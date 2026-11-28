@@ -126,10 +126,11 @@ impl CommandPalette {
         })
     }
 
-    /// A border glyph in the border color.
-    fn border_cell(&self, ch: char) -> Cell {
+    /// A border glyph in the border color, on the palette's background.
+    fn border_cell(&self, layout: &Layout, ch: char) -> Cell {
         let mut cell = Cell::new(ch);
         cell.fg = Some(self.border_color);
+        cell.bg = Some(layout.bg);
         cell
     }
 }

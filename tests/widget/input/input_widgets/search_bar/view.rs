@@ -162,7 +162,8 @@ fn bg_row(buffer: &revue::render::Buffer, css: Color) -> String {
 #[test]
 fn test_search_bar_takes_the_stylesheet_background() {
     // The field, the icon, the text, the cursor's glyph and the error mark
-    // take the stylesheet's background; the borders draw on none (#1636)
+    // take the stylesheet's background (#1636), and so do the borders on
+    // both edges (#1642)
     use revue::layout::Rect;
     use revue::style::{Style, VisualStyle};
     use revue::widget::traits::RenderContext;
@@ -185,7 +186,7 @@ fn test_search_bar_takes_the_stylesheet_background() {
     s.focus();
     // The cursor, on the last column of the visible text, is drawn in the
     // text color; the error mark is two columns before the right border
-    let want = ".cccccccccccwcc.";
+    let want = "ccccccccccccwccc";
     let b = styled(&s);
     assert_eq!(row(&b, 0), "│ 🔍:invalid ! │");
     assert_eq!(bg_row(&b, Color::GREEN), want);

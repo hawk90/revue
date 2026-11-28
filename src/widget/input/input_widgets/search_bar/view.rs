@@ -47,6 +47,7 @@ impl SearchBar {
         } else {
             self.border_color
         });
+        left_border.bg = Some(bg);
         ctx.set(0, 0, left_border);
 
         let mut right_border = Cell::new('│');
@@ -55,6 +56,7 @@ impl SearchBar {
         } else {
             self.border_color
         });
+        right_border.bg = Some(bg);
         ctx.set(width - 1, 0, right_border);
 
         // Draw search icon (an emoji by default: two columns)

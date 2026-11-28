@@ -29,23 +29,23 @@ impl CommandPalette {
         left: char,
         right: char,
     ) {
-        ctx.set(layout.x, y, self.border_cell(left));
+        ctx.set(layout.x, y, self.border_cell(layout, left));
 
         for dx in 1..layout.width.saturating_sub(1) {
-            ctx.set(layout.x + dx, y, self.border_cell('─'));
+            ctx.set(layout.x + dx, y, self.border_cell(layout, '─'));
         }
 
-        ctx.set(layout.right_x, y, self.border_cell(right));
+        ctx.set(layout.right_x, y, self.border_cell(layout, right));
     }
 
     /// The left border of a row.
     pub(super) fn draw_left(&self, ctx: &mut RenderContext, layout: &Layout, y: u16) {
-        ctx.set(layout.x, y, self.border_cell('│'));
+        ctx.set(layout.x, y, self.border_cell(layout, '│'));
     }
 
     /// The right border of a row.
     pub(super) fn draw_right(&self, ctx: &mut RenderContext, layout: &Layout, y: u16) {
-        ctx.set(layout.right_x, y, self.border_cell('│'));
+        ctx.set(layout.right_x, y, self.border_cell(layout, '│'));
     }
 
     /// Both side borders of an empty row.
