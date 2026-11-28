@@ -449,6 +449,7 @@ fn color_pairs() -> Vec<(&'static str, Pair)> {
         "Tooltip" => Tooltip::new("text").visible(true),
         "StatusBar" => StatusBar::new().left(StatusSection::new("a")),
         "MenuBar" => MenuBar::new().menu(Menu::new("one")).menu(Menu::new("two")),
+        "CodeEditor" => CodeEditor::new().content("text"),
     ];
     let bg = pairs![bg = BG, color_style(false);
         "Text" => Text::new("text"),
@@ -471,6 +472,7 @@ fn color_pairs() -> Vec<(&'static str, Pair)> {
         "Tooltip" => Tooltip::new("text").visible(true),
         "StatusBar" => StatusBar::new().left(StatusSection::new("a")),
         "MenuBar" => MenuBar::new().menu(Menu::new("one")).menu(Menu::new("two")),
+        "CodeEditor" => CodeEditor::new().content("text"),
     ];
     fg.into_iter()
         .map(|p| ("fg", p))

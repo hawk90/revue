@@ -10,6 +10,7 @@ use revue::widget::code_editor::EditorConfig;
 use revue::widget::CodeEditor;
 
 use super::render::{row, screen};
+use super::{base_bg, base_fg};
 use crate::traits::placement::{assert_same_when_offset, assert_zero_areas_draw_nothing};
 
 /// An editor without the gutter, the band or bracket matching, so cells
@@ -63,7 +64,7 @@ fn test_code_editor_whitespace_markers() {
     // Markers in the line-number color, text in the text color
     assert_eq!(buffer.get(1, 0).unwrap().fg, Some(editor.line_number_fg));
     assert_eq!(buffer.get(4, 0).unwrap().fg, Some(editor.line_number_fg));
-    assert_eq!(buffer.get(2, 0).unwrap().fg, editor.fg);
+    assert_eq!(buffer.get(2, 0).unwrap().fg, base_fg(&editor));
     // Off by default: blanks stay blank
     let buffer = screen(&plain("x a").focused(false), 10, 1);
     assert_eq!(row(&buffer, 0), "x a");
@@ -76,12 +77,12 @@ fn test_code_editor_find_matches_highlighted_current_apart() {
     let buffer = screen(&editor, 10, 1);
     let bgs: Vec<_> = (0..5).map(|x| buffer.get(x, 0).unwrap().bg).collect();
     let (cur, other) = (Some(editor.current_find_bg), Some(editor.find_match_bg));
-    assert_eq!(bgs, vec![cur, cur, editor.bg, other, other]);
+    assert_eq!(bgs, vec![cur, cur, base_bg(&editor), other, other]);
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::BLACK));
     editor.find_next();
     let buffer = screen(&editor.clone().focused(false), 10, 1);
     let bgs: Vec<_> = (0..5).map(|x| buffer.get(x, 0).unwrap().bg).collect();
-    assert_eq!(bgs, vec![other, other, editor.bg, cur, cur]);
+    assert_eq!(bgs, vec![other, other, base_bg(&editor), cur, cur]);
 }
 
 #[test]
@@ -144,7 +145,7 @@ fn test_code_editor_find_box_shows_query_and_count() {
         Some(Color::rgb(180, 190, 254))
     );
     assert_eq!(buffer.get(34, 0).unwrap().bg, Some(Color::rgb(49, 50, 68)));
-    assert_eq!(buffer.get(35, 0).unwrap().bg, editor.bg);
+    assert_eq!(buffer.get(35, 0).unwrap().bg, base_bg(&editor));
     // The lines start below it
     assert_eq!(row(&buffer, 1), "1  abc");
     // A long query scrolls to its end, before the count, with a cell for
@@ -214,7 +215,7 @@ fn test_code_editor_goto_box_shows_typed_number() {
     assert_eq!(row(&buffer, 0), "     Go to line: 12");
     assert_eq!(buffer.get(5, 0).unwrap().bg, Some(Color::rgb(49, 50, 68)));
     assert_eq!(buffer.get(24, 0).unwrap().bg, Some(Color::rgb(49, 50, 68)));
-    assert_eq!(buffer.get(25, 0).unwrap().bg, editor.bg);
+    assert_eq!(buffer.get(25, 0).unwrap().bg, base_bg(&editor));
     assert_eq!(row(&buffer, 1), "1  a");
     // In a single row the box is drawn over the line's row
     let buffer = screen(&editor, 30, 1);

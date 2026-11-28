@@ -31,6 +31,11 @@ pub use types::{BracketMatch, BracketPair, EditOp, EditorConfig, IndentStyle};
 /// the editor has been rendered and so knows how many rows it shows
 const DEFAULT_PAGE_HEIGHT: usize = 20;
 
+/// The editor background when neither `bg` nor the stylesheet sets one
+pub(crate) const EDITOR_BG: Color = Color::rgb(30, 30, 46);
+/// The editor text color when neither `fg` nor the stylesheet sets one
+pub(crate) const EDITOR_FG: Color = Color::rgb(205, 214, 244);
+
 /// Code editor widget
 #[derive(Clone)]
 pub struct CodeEditor {
@@ -78,9 +83,11 @@ pub struct CodeEditor {
     /// Current find match index
     find_index: usize,
     /// Colors
-    /// Background color
+    /// Background color: `None` (the default) takes the stylesheet's
+    /// background, else rgb(30, 30, 46) (#1636, as RichTextEditor)
     pub bg: Option<Color>,
-    /// Foreground color
+    /// Foreground color: `None` (the default) takes the stylesheet's color,
+    /// else rgb(205, 214, 244)
     pub fg: Option<Color>,
     /// Cursor background color
     pub cursor_bg: Color,
@@ -127,8 +134,8 @@ impl CodeEditor {
             find_scroll: std::cell::Cell::new(0),
             find_matches: Vec::new(),
             find_index: 0,
-            bg: Some(Color::rgb(30, 30, 46)),
-            fg: Some(Color::rgb(205, 214, 244)),
+            bg: None,
+            fg: None,
             cursor_bg: Color::rgb(166, 227, 161),
             selection_bg: Color::rgb(69, 71, 90),
             line_number_fg: Color::rgb(88, 91, 112),
