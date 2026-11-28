@@ -4,6 +4,7 @@ use revue::event::{Event, Key};
 use revue::testing::{HeadlessRun, MockTime};
 use serial_test::serial;
 use std::fmt::Debug;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime};
 
 /// 2024-03-15 10:30:00 UTC, in UTC: dates and clocks the examples show
@@ -24,6 +25,48 @@ fn quit_then_resize() -> HeadlessRun {
         .events([Event::Resize(40, 10)])
 }
 
+/// Set while an example's `main` runs
+static IN_MAIN: AtomicBool = AtomicBool::new(false);
+
+/// Make a process exit from inside an example's `main` a failure: it would
+/// end the test process with the status the example chose, 0 being a pass,
+/// and skip every check after it (#1632)
+#[cfg(unix)]
+fn fail_an_exit_from_main() {
+    extern "C" fn on_exit() {
+        if IN_MAIN.load(Ordering::SeqCst) {
+            eprintln!("an example's main exited the process; return from main instead");
+            std::process::abort();
+        }
+    }
+    extern "C" {
+        fn atexit(callback: extern "C" fn()) -> std::ffi::c_int;
+    }
+    static REGISTERED: std::sync::Once = std::sync::Once::new();
+    // SAFETY: `on_exit` is a plain function that only reads an atomic,
+    // prints and aborts
+    REGISTERED.call_once(|| assert_eq!(unsafe { atexit(on_exit) }, 0));
+}
+
+#[cfg(not(unix))]
+fn fail_an_exit_from_main() {}
+
+/// Run `main` inside `run`, with an exit from it failing the test
+fn capture<T>(run: HeadlessRun, main: impl FnOnce() -> T) -> revue::testing::HeadlessCapture<T> {
+    /// Clears `IN_MAIN` also when `main` panics, so the test fails as a panic
+    struct InMain;
+    impl Drop for InMain {
+        fn drop(&mut self) {
+            IN_MAIN.store(false, Ordering::SeqCst);
+        }
+    }
+
+    fail_an_exit_from_main();
+    IN_MAIN.store(true, Ordering::SeqCst);
+    let _in_main = InMain;
+    run.capture(main)
+}
+
 /// Run `main` on `script` with a fixed clock; it returns `Ok`, draws once, its
 /// first frame is not blank, and its first and last frames match the
 /// snapshots `<name>_first` and `<name>_last`
@@ -35,7 +78,7 @@ fn check<E: Debug>(name: &str, script: HeadlessRun, main: impl FnOnce() -> Resul
     );
     let _clock = time.install();
 
-    let run = script.capture(main);
+    let run = capture(script, main);
     if let Err(e) = run.output {
         panic!("{name}: main failed: {e:?}");
     }
@@ -48,7 +91,7 @@ fn check<E: Debug>(name: &str, script: HeadlessRun, main: impl FnOnce() -> Resul
 
 /// `main` of an example that opens no app: it returns without failing
 fn check_no_app<T: Debug>(name: &str, main: impl FnOnce() -> T) -> T {
-    let run = HeadlessRun::new(80, 24).capture(main);
+    let run = capture(HeadlessRun::new(80, 24), main);
     assert_eq!(run.runs, 0, "{name}: an app ran");
     run.output
 }
