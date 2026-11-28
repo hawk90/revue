@@ -122,24 +122,23 @@ impl SearchBar {
         }
     }
 
-    /// The hint on row 1, while focused
+    /// The hint on row 1, while focused, on the field's background across
+    /// the bar's width (#1650)
     fn draw_hints(&self, ctx: &mut RenderContext, width: u16, height: u16) {
-        // Draw hints (on second line if available)
-        if height > 1 {
-            if let Some(hint) = self.hint() {
-                for (i, ch) in hint.chars().enumerate() {
-                    if i as u16 >= width {
-                        break;
-                    }
-                    let mut cell = Cell::new(ch);
-                    cell.fg = Some(if self.parse_error.is_some() {
-                        self.error_color
-                    } else {
-                        self.placeholder_color
-                    });
-                    ctx.set(i as u16, 1, cell);
-                }
-            }
+        if height < 2 {
+            return;
         }
+        let Some(hint) = self.hint() else {
+            return;
+        };
+        let bg = self.field_bg(ctx);
+        let fg = if self.parse_error.is_some() {
+            self.error_color
+        } else {
+            self.placeholder_color
+        };
+        ctx.fill_row(1, width, None, Some(bg));
+        // In terminal columns, cut at the bar's width
+        ctx.put_str_with(0, 1, hint, width, |ch| Cell::new(ch).fg(fg).bg(bg));
     }
 }
