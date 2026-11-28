@@ -48,14 +48,13 @@ impl Gauge {
     fn body_size(&self, avail_w: u16, avail_h: u16) -> (u16, u16) {
         let (w, h) = match self.style {
             GaugeStyle::Bar => (self.width.min(avail_w), 1),
-            GaugeStyle::Battery => (self.width.min(avail_w).max(6), 1),
+            GaugeStyle::Battery => (self.battery_width(avail_w), 1),
             GaugeStyle::Segments => (self.segments.min(avail_w / 2).saturating_mul(2), 1),
             GaugeStyle::Dots => (self.segments.min(avail_w), 1),
             GaugeStyle::Vertical => (1, self.height.min(avail_h)),
-            GaugeStyle::Thermometer => (1, self.height.min(avail_h).max(3)),
+            GaugeStyle::Thermometer => (1, self.thermometer_height(avail_h)),
             GaugeStyle::Arc => (self.arc_width(avail_w), avail_h.min(3)),
-            // `(` + five dots + `)`
-            GaugeStyle::Circle => (7, 1),
+            GaugeStyle::Circle => (self.circle_dots(avail_w).map_or(0, |dots| dots + 2), 1),
         };
         (w.min(avail_w), h.min(avail_h))
     }
@@ -71,6 +70,37 @@ impl Gauge {
         } else {
             width
         }
+    }
+
+    /// The columns the battery takes in an area `avail_w` wide: at least 6,
+    /// but never wider than the area, as the arc; 0 (nothing drawn) below 4,
+    /// where `[`, one cell of charge, `]` and the cap no longer fit
+    fn battery_width(&self, avail_w: u16) -> u16 {
+        let width = self.width.max(6).min(avail_w);
+        if width < 4 {
+            0
+        } else {
+            width
+        }
+    }
+
+    /// The rows the thermometer takes in an area `avail_h` tall: at least 3,
+    /// but never taller than the area; 0 (nothing drawn) below 2, where only
+    /// the bulb would fit and no tube shows the reading
+    fn thermometer_height(&self, avail_h: u16) -> u16 {
+        let height = self.height.max(3).min(avail_h);
+        if height < 2 {
+            0
+        } else {
+            height
+        }
+    }
+
+    /// The dots of the circle in an area `avail_w` wide: five, or as many as
+    /// fit between `(` and `)`; `None` (nothing drawn) when not one does
+    fn circle_dots(&self, avail_w: u16) -> Option<u16> {
+        let dots = avail_w.saturating_sub(2).min(5);
+        (dots > 0).then_some(dots)
     }
 
     /// Render bar style
@@ -129,8 +159,10 @@ impl Gauge {
 
     /// Render battery style
     fn render_battery(&self, ctx: &mut RenderContext) {
-        let area = ctx.area;
-        let width = self.width.min(area.width).max(6);
+        let width = self.battery_width(ctx.area.width);
+        if width == 0 {
+            return;
+        }
         let inner_width = width - 3; // Account for borders and cap
         let filled = (self.value * inner_width as f64).round() as u16;
         let color = self.current_color(ctx);
@@ -161,8 +193,10 @@ impl Gauge {
 
     /// Render thermometer style
     fn render_thermometer(&self, ctx: &mut RenderContext) {
-        let area = ctx.area;
-        let height = self.height.min(area.height).max(3);
+        let height = self.thermometer_height(ctx.area.height);
+        if height == 0 {
+            return;
+        }
         let filled = (self.value * (height - 1) as f64).round() as u16;
         let color = self.current_color(ctx);
 
@@ -282,8 +316,11 @@ impl Gauge {
 
         let label = self.get_label();
 
-        // Simple representation: (●●●○○) 60%
-        let segments = 5u16;
+        // Simple representation: (●●●○○) 60%, with fewer dots in an area
+        // too narrow for five
+        let Some(segments) = self.circle_dots(ctx.area.width) else {
+            return;
+        };
         let filled = (self.value * segments as f64).round() as u16;
 
         let outline = self.border_color.unwrap_or(Color::WHITE);
