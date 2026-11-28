@@ -1,6 +1,6 @@
 //! The examples' `main`s, run headless
 
-use revue::event::Key;
+use revue::event::{Event, Key};
 use revue::testing::{HeadlessRun, MockTime};
 use serial_test::serial;
 use std::fmt::Debug;
@@ -15,6 +15,13 @@ fn moves() -> HeadlessRun {
         .ticks(3)
         .keys([Key::Down, Key::Down, Key::Up, Key::Tab, Key::Right])
         .ticks(3)
+}
+
+/// [`moves`], then `q` and a resize that only an app still running would draw
+fn quit_then_resize() -> HeadlessRun {
+    moves()
+        .keys([Key::Char('q')])
+        .events([Event::Resize(40, 10)])
 }
 
 /// Run `main` on `script` with a fixed clock; it returns `Ok`, draws once, its
@@ -70,8 +77,10 @@ examples! {
     card,
     chat,
     counter,
-    css_features,
-    dashboard,
+    // `q` quits through the app (#1632): the resize after it never comes,
+    // so the last frame is still 80x24
+    css_features => quit_then_resize(),
+    dashboard => quit_then_resize(),
     data_explorer,
     datetime_picker,
     demo,
