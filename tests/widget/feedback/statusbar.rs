@@ -1343,7 +1343,7 @@ fn test_statusbar_background_comes_from_the_stylesheet_unless_set() {
         .key("q", "quit");
     let buffer = drawn(&bar, Some(&style));
     let text = |y: u16| -> String { (0..20).map(|x| buffer.get(x, y).unwrap().symbol).collect() };
-    assert_eq!(text(0), "a|b|own           r ");
+    assert_eq!(text(0), "a|b|own            r");
     assert_eq!(text(1), "q quit              ");
     assert_bar_bg(&buffer, Color::BLUE);
     // A background set on the bar wins over the stylesheet, and with neither
@@ -1515,6 +1515,47 @@ fn editor_bar() -> StatusBar {
         .right(StatusSection::new("Ln 10, Col 5").priority(1))
 }
 
+/// #1643: the right group ends in the last column at every width, one
+/// section or several, with or without a separator, with a wide glyph last;
+/// the left and center groups do not move
+#[test]
+fn the_right_group_ends_at_the_last_column() {
+    let one = statusbar().right_text("r");
+    let several = statusbar().right_text("ab").right_text("cd");
+    let separated = several.clone().separator('|');
+    let wide = statusbar().right_text("x").right_text("한");
+    for (width, bar, want) in [
+        (1, &one, "r"),
+        (2, &one, " r"),
+        (20, &one, "                   r"),
+        (5, &several, "ab cd"),
+        (6, &several, " ab cd"),
+        (12, &several, "       ab cd"),
+        (12, &separated, "       ab|cd"),
+    ] {
+        assert_eq!(bar_row(bar, width), want, "{width} columns");
+    }
+    // A wide glyph last: its halves sit in the last two columns
+    let mut buffer = Buffer::new(8, 1);
+    wide.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 8, 1)));
+    assert_eq!(buffer.get(6, 0).unwrap().symbol, '한');
+    assert!(buffer.get(7, 0).unwrap().is_continuation());
+    assert_eq!(buffer.get(4, 0).unwrap().symbol, 'x');
+    assert_eq!(buffer.get(5, 0).unwrap().symbol, ' ');
+
+    // In an area at an offset, it ends at the area's last column, not the
+    // buffer's
+    let mut buffer = Buffer::new(14, 2);
+    several.render(&mut RenderContext::new(&mut buffer, Rect::new(2, 1, 10, 1)));
+    let text: String = (0..14).map(|x| buffer.get(x, 1).unwrap().symbol).collect();
+    assert_eq!(text, "       ab cd  ");
+
+    // Left and center keep their columns beside a right group: the center
+    // still counts its trailing gap when it centers
+    let all = statusbar().left_text("L").center_text("C").right_text("R");
+    assert_eq!(bar_row(&all, 11), "L   C     R");
+}
+
 #[test]
 fn test_priority_wide_bar_shows_every_section() {
     let row = bar_row(&editor_bar(), 40);
@@ -1530,7 +1571,7 @@ fn test_priority_narrow_bar_hides_the_least_important_section() {
         "the priority-0 section was kept: {row:?}"
     );
     assert!(row.starts_with("main.rs "), "{row:?}");
-    assert!(row.ends_with("Ln 10, Col 5 "), "{row:?}");
+    assert!(row.ends_with(" Ln 10, Col 5"), "{row:?}");
 }
 
 #[test]
@@ -1569,7 +1610,7 @@ fn test_priority_equal_priorities_hide_nothing() {
 fn a_section_styles_both_halves_of_a_wide_glyph() {
     use crate::wide_glyphs::{assert_wide_glyphs_keep_their_style, draw_at_offset, glyph};
     let (fg, bg) = (Color::rgb(1, 2, 3), Color::rgb(4, 5, 6));
-    // The right section ends before the gap in the area's last column
+    // The right section ends in the area's last column (#1643)
     let bar = StatusBar::new()
         .left(status_section("가나").fg(fg).bg(bg).bold())
         .right(status_section("다").fg(fg).bg(bg));
@@ -1584,6 +1625,6 @@ fn a_section_styles_both_halves_of_a_wide_glyph() {
         );
     }
     let (x, _, cell) = glyph(&glyphs, '다');
-    assert_eq!(x, 11);
+    assert_eq!(x, 12);
     assert_eq!((cell.fg, cell.bg), (Some(fg), Some(bg)));
 }

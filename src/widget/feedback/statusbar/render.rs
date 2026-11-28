@@ -54,8 +54,10 @@ impl View for StatusBar {
         let center_start = (area.width.saturating_sub(center_width)) / 2;
         self.render_group(ctx, &center, center_start.max(x + 1), y);
 
-        // Render right sections
-        self.render_group(ctx, &right, area.width.saturating_sub(right_width), y);
+        // Render right sections, ending at the last column: the group's
+        // trailing gap falls past the edge (#1643)
+        let right_start = area.width.saturating_sub(right_width.saturating_sub(1));
+        self.render_group(ctx, &right, right_start, y);
 
         // Render key hints on second row if height > 1
         if self.height > 1 && !self.key_hints.is_empty() {
@@ -63,7 +65,7 @@ impl View for StatusBar {
         } else if self.height == 1 && !self.key_hints.is_empty() {
             // Render key hints in remaining space
             let hints_start = left_width + 2;
-            let hints_end = area.width.saturating_sub(right_width).saturating_sub(2);
+            let hints_end = right_start.saturating_sub(2);
             if hints_start < hints_end {
                 self.render_key_hints_inline(ctx, hints_start, y, hints_end - hints_start);
             }
@@ -285,11 +287,11 @@ mod tests {
 
     #[test]
     fn test_render_inline_hints_without_room_beside_right_sections() {
-        // The right section leaves one column, less than the hints' margin
+        // The right section leaves two columns, the hints' margin alone
         let bar = StatusBar::new().right_text("12345678").key("q", "Quit");
         let buffer = render_bar(&bar, 10);
-        assert_eq!(buffer.get(1, 0).unwrap().symbol, '1');
-        assert_eq!(buffer.get(8, 0).unwrap().symbol, '8');
+        assert_eq!(buffer.get(2, 0).unwrap().symbol, '1');
+        assert_eq!(buffer.get(9, 0).unwrap().symbol, '8');
     }
 
     fn row(buffer: &Buffer, width: u16) -> String {
@@ -307,13 +309,13 @@ mod tests {
     #[test]
     fn test_render_right_sections_without_separator_sit_where_separated_ones_do() {
         let plain = StatusBar::new().right_text("ab").right_text("cd");
-        assert_eq!(row(&render_bar(&plain, 10), 10), "    ab cd ");
+        assert_eq!(row(&render_bar(&plain, 10), 10), "     ab cd");
 
         let separated = StatusBar::new()
             .right_text("ab")
             .right_text("cd")
             .separator('|');
-        assert_eq!(row(&render_bar(&separated, 10), 10), "    ab|cd ");
+        assert_eq!(row(&render_bar(&separated, 10), 10), "     ab|cd");
     }
 
     #[test]
