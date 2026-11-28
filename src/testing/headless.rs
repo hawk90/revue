@@ -3,7 +3,9 @@
 
 use crate::event::{Event, Key, KeyEvent};
 use crate::render::Buffer;
+use crate::testing::MockTime;
 use std::cell::RefCell;
+use std::time::Duration;
 
 /// A screen size and a script of events for every
 /// [`App::run`](crate::core::app::App::run) on this thread during
@@ -20,9 +22,9 @@ use std::cell::RefCell;
 /// Bubble Tea's `WithInput`/`WithOutput` separate the program from its
 /// terminal.
 ///
-/// The script does not move the clock. Install a
-/// [`MockTime`](crate::testing::MockTime) for frames that do not depend on
-/// when the test runs.
+/// The script does not move the clock unless [`clock`](Self::clock) gives it
+/// a [`MockTime`] to advance on each `Tick`. Install a `MockTime` for frames
+/// that do not depend on when the test runs.
 ///
 /// ```rust
 /// use revue::core::app::App;
@@ -52,6 +54,7 @@ use std::cell::RefCell;
 ///     .capture(app_main);
 /// assert!(run.output.is_ok());
 /// assert_eq!(run.runs, 1);
+/// assert!(run.quit_by_app, "it quit on 'q', before the script ran out");
 /// assert_eq!(run.first_text(), "ready");
 /// ```
 #[derive(Debug, Clone)]
@@ -59,6 +62,7 @@ pub struct HeadlessRun {
     width: u16,
     height: u16,
     events: Vec<Event>,
+    clock: Option<(MockTime, Duration)>,
 }
 
 /// What [`HeadlessRun::capture`] saw
@@ -72,6 +76,10 @@ pub struct HeadlessCapture<R> {
     pub first_frame: Option<Buffer>,
     /// The frame on screen when the last run ended, `None` when nothing ran
     pub last_frame: Option<Buffer>,
+    /// Whether the last run ended because the app quit (with
+    /// [`App::quit`](crate::core::app::App::quit) or Ctrl+C), not because
+    /// the script ran out; `false` when nothing ran
+    pub quit_by_app: bool,
 }
 
 impl<R> HeadlessCapture<R> {
@@ -101,7 +109,19 @@ impl HeadlessRun {
             width,
             height,
             events: Vec::new(),
+            clock: None,
         }
+    }
+
+    /// Advance `time` by `per_tick` just before each scripted
+    /// [`Event::Tick`] reaches the app, so whatever the app measures with
+    /// [`utils::clock`](crate::utils::clock) moves a fixed step per frame
+    ///
+    /// `time` must also be [installed](MockTime::install) on the thread for
+    /// the app to read it.
+    pub fn clock(mut self, time: &MockTime, per_tick: Duration) -> Self {
+        self.clock = Some((time.clone(), per_tick));
+        self
     }
 
     /// Append a press of each key, without modifiers
@@ -135,6 +155,7 @@ impl HeadlessRun {
                 runs: 0,
                 first_frame: None,
                 last_frame: None,
+                quit_by_app: false,
             })
         });
         let guard = Restore(Some(previous));
@@ -145,6 +166,7 @@ impl HeadlessRun {
             runs: session.runs,
             first_frame: session.first_frame,
             last_frame: session.last_frame,
+            quit_by_app: session.quit_by_app,
         }
     }
 }
@@ -155,6 +177,7 @@ struct Session {
     runs: usize,
     first_frame: Option<Buffer>,
     last_frame: Option<Buffer>,
+    quit_by_app: bool,
 }
 
 thread_local! {
@@ -181,21 +204,44 @@ impl Drop for Restore {
     }
 }
 
-/// The screen size and script of the run installed on this thread, if any
-pub(crate) fn installed() -> Option<(u16, u16, Vec<Event>)> {
+/// One `App::run`'s copy of the installed script
+pub(crate) struct Script {
+    pub(crate) width: u16,
+    pub(crate) height: u16,
+    events: std::vec::IntoIter<Event>,
+    clock: Option<(MockTime, Duration)>,
+    ran_out: bool,
+}
+
+impl Script {
+    /// The next event, `None` once the script ran out
+    pub(crate) fn next_event(&mut self) -> Option<Event> {
+        let event = self.events.next();
+        match (&event, &self.clock) {
+            (Some(Event::Tick), Some((time, per_tick))) => time.advance(*per_tick),
+            (None, _) => self.ran_out = true,
+            _ => {}
+        }
+        event
+    }
+}
+
+/// The script of the run installed on this thread, if any
+pub(crate) fn installed() -> Option<Script> {
     INSTALLED.with_borrow(|slot| {
-        slot.as_ref().map(|session| {
-            (
-                session.run.width,
-                session.run.height,
-                session.run.events.clone(),
-            )
+        slot.as_ref().map(|session| Script {
+            width: session.run.width,
+            height: session.run.height,
+            events: session.run.events.clone().into_iter(),
+            clock: session.run.clock.clone(),
+            ran_out: false,
         })
     })
 }
 
-/// One `App::run` of the installed run ended with these frames
-pub(crate) fn record(first: &Buffer, last: &Buffer) {
+/// One `App::run` of the installed run ended with these frames, after
+/// running `script`
+pub(crate) fn record(first: &Buffer, last: &Buffer, script: &Script) {
     INSTALLED.with_borrow_mut(|slot| {
         if let Some(session) = slot.as_mut() {
             session.runs += 1;
@@ -203,6 +249,7 @@ pub(crate) fn record(first: &Buffer, last: &Buffer) {
                 session.first_frame = Some(first.clone());
             }
             session.last_frame = Some(last.clone());
+            session.quit_by_app = !script.ran_out;
         }
     });
 }

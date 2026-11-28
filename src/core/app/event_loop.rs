@@ -72,8 +72,8 @@ impl App {
     {
         use crate::event::EventReader;
 
-        if let Some((width, height, script)) = crate::testing::headless::installed() {
-            return self.run_headless(view, handler, width, height, script);
+        if let Some(script) = crate::testing::headless::installed() {
+            return self.run_headless(view, handler, script);
         }
 
         // From here on `kill`, a closed terminal window or `kill -INT` ends the
@@ -174,14 +174,13 @@ impl App {
         &mut self,
         mut view: V,
         mut handler: H,
-        width: u16,
-        height: u16,
-        script: Vec<Event>,
+        mut script: crate::testing::headless::Script,
     ) -> crate::Result<()>
     where
         V: View,
         H: FnMut(&Event, &mut V, &mut Self) -> bool,
     {
+        let (width, height) = (script.width, script.height);
         let mut terminal = Terminal::with_size(std::io::sink(), width, height);
         self.buffers[0].resize(width, height);
         self.buffers[1].resize(width, height);
@@ -193,9 +192,10 @@ impl App {
 
         self.start_loop(&view, &mut terminal)?;
         let first = self.presented_buffer().clone();
-        let mut script = script.into_iter();
-        let result = self.loop_events(&mut view, &mut terminal, &mut handler, || Ok(script.next()));
-        crate::testing::headless::record(&first, self.presented_buffer());
+        let result = self.loop_events(&mut view, &mut terminal, &mut handler, || {
+            Ok(script.next_event())
+        });
+        crate::testing::headless::record(&first, self.presented_buffer(), &script);
         result
     }
 

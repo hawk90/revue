@@ -33651,6 +33651,7 @@ pub struct revue::testing::HeadlessCapture<R>
 pub revue::testing::HeadlessCapture::first_frame: core::option::Option<revue::prelude::Buffer>
 pub revue::testing::HeadlessCapture::last_frame: core::option::Option<revue::prelude::Buffer>
 pub revue::testing::HeadlessCapture::output: R
+pub revue::testing::HeadlessCapture::quit_by_app: bool
 pub revue::testing::HeadlessCapture::runs: usize
 impl<R> revue::testing::HeadlessCapture<R>
 pub fn revue::testing::HeadlessCapture<R>::first_text(&self) -> alloc::string::String
@@ -33667,6 +33668,7 @@ impl<R> core::panic::unwind_safe::UnwindSafe for revue::testing::HeadlessCapture
 pub struct revue::testing::HeadlessRun
 impl revue::testing::HeadlessRun
 pub fn revue::testing::HeadlessRun::capture<R>(self, impl core::ops::function::FnOnce() -> R) -> revue::testing::HeadlessCapture<R>
+pub fn revue::testing::HeadlessRun::clock(self, &revue::testing::MockTime, core::time::Duration) -> Self
 pub fn revue::testing::HeadlessRun::events(self, impl core::iter::traits::collect::IntoIterator<Item = revue::runtime::event::Event>) -> Self
 pub fn revue::testing::HeadlessRun::keys(self, impl core::iter::traits::collect::IntoIterator<Item = revue::prelude::Key>) -> Self
 pub fn revue::testing::HeadlessRun::new(u16, u16) -> Self

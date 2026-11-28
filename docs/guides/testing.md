@@ -177,9 +177,27 @@ fn main_runs_headless() {
 
 `events` appends any `Event` (a resize, a mouse click). Every `App::run` in
 the closure gets the whole script; `first_frame` is the first run's first
-frame and `last_frame` is what was on screen when the last run ended. The
-script does not move the clock: install a `MockTime`, and `set_wall_clock` for
-dates. `tests/examples.rs` runs every example this way.
+frame and `last_frame` is what was on screen when the last run ended.
+`quit_by_app` says whether the last run ended because the app quit (its quit
+key, `app.quit()` or Ctrl+C) rather than because the script ran out, so a test
+that ends its script with the quit key proves the key works.
+
+The script does not move the clock by itself: install a `MockTime`, and
+`set_wall_clock` for dates. `clock(&time, per_tick)` advances that mock by
+`per_tick` just before each scripted `Tick`, for an app that measures time
+with `revue::utils::clock`:
+
+```rust
+let time = MockTime::new();
+let _clock = time.install();
+let run = HeadlessRun::new(80, 24)
+    .clock(&time, Duration::from_secs(1))
+    .ticks(10)                                 // ten seconds pass
+    .capture(my_app::main);
+assert!(run.quit_by_app, "it stopped by itself after its five seconds");
+```
+
+`tests/examples.rs` runs every example this way.
 
 ## Snapshot Testing
 
