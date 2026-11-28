@@ -42,6 +42,9 @@ fn the_end_and_a_lists_comma_still_end_a_selector() {
     }
     assert_eq!(parse_selectors("Text , Dock.a").unwrap().len(), 2);
     assert_eq!(parse_selectors("Text,").unwrap().len(), 1);
+    // A single-selector parse still names a list a list, not garbage
+    let err = parse_selector("Text , Dock").unwrap_err();
+    assert!(err.message.contains("parse_selectors"), "{}", err.message);
 }
 
 #[test]
