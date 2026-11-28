@@ -284,6 +284,11 @@ impl App {
     /// This is a convenience method that wraps `run` with a simpler handler signature
     /// that only receives `KeyEvent` instead of all `Event` types.
     ///
+    /// The handler has no access to the app, so it cannot quit it: returning
+    /// `false` only skips the redraw, and only Ctrl+C (or a termination
+    /// signal) ends the loop. For a quit key such as `q`, use [`App::run`]
+    /// and call [`App::quit`] from its handler.
+    ///
     /// # Arguments
     ///
     /// * `view` - The root view component

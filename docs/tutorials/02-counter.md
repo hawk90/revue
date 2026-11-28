@@ -48,11 +48,17 @@ fn main() -> Result<()> {
     let mut app = App::builder().build();
     let counter = Counter::new();
 
-    // run_with_handler provides a simplified keyboard-only handler (key_event, view).
-    // For full event access (mouse, resize, etc.), use app.run(view, |event, view, app| { ... }).
-    app.run_with_handler(counter, |event, counter| {
-        match event.key {
-            Key::Char('q') | Key::Escape => false,
+    // The handler gets every event (keys, mouse, resize), the view and the
+    // app. It returns whether to redraw; only `app.quit()` ends the app.
+    app.run(counter, |event, counter, app| {
+        let Event::Key(key) = event else {
+            return false;
+        };
+        match key.key {
+            Key::Char('q') | Key::Escape => {
+                app.quit();
+                false
+            }
             Key::Char('+') | Key::Char('=') => {
                 counter.increment();
                 true
@@ -61,7 +67,7 @@ fn main() -> Result<()> {
                 counter.decrement();
                 true
             }
-            _ => true,
+            _ => false,
         }
     })
 }
@@ -105,12 +111,13 @@ use revue::prelude::*;
 // A Signal by itself is not a View, so wrap it in a view type that can render it.
 struct ReactiveCounter {
     count: Signal<i32>,
+    display: Computed<String>,
 }
 
 impl View for ReactiveCounter {
     fn render(&self, ctx: &mut RenderContext) {
         vstack()
-            .child(Text::new(format!("Count: {}", self.count.get())).bold())
+            .child(Text::new(self.display.get()).bold())
             .child(Text::muted("[+/-] Change  [r] Reset  [q] Quit"))
             .render(ctx);
     }
@@ -135,16 +142,23 @@ fn main() -> Result<()> {
         move || {
             let value = count.get();
             if value % 10 == 0 && value > 0 {
-                announce(&format!("Milestone: {}", value));
+                announce(format!("Milestone: {}", value));
             }
         }
     });
 
     // Wrap the signal in a view so it can be passed to the runtime.
-    let view = ReactiveCounter { count: count.clone() };
+    let view = ReactiveCounter { count, display };
 
-    app.run_with_handler(view, |event, view| {
-        match event.key {
+    app.run(view, |event, view, app| {
+        let Event::Key(key) = event else {
+            return false;
+        };
+        match key.key {
+            Key::Char('q') | Key::Escape => {
+                app.quit();
+                false
+            }
             Key::Char('+') | Key::Char('=') | Key::Up => {
                 view.count.set(view.count.get() + 1);
                 true
@@ -154,7 +168,7 @@ fn main() -> Result<()> {
                 true
             }
             Key::Char('r') => {
-                view.count.set(0);  // Reset
+                view.count.set(0); // Reset
                 true
             }
             _ => false,
@@ -270,11 +284,21 @@ impl View for AnimatedCounter {
 
 ## Complete Example
 
-See the full working example at `examples/counter.rs`:
+`examples/counter.rs` is a fuller version of the reactive counter: a
+`Signal<i32>` with two `Computed` values, a key list, and `q` to quit through
+`app.run` and `app.quit()` as above. Run it with:
 
 ```bash
 cargo run --example counter
 ```
+
+### `run_with_handler`
+
+`app.run_with_handler(view, |key_event, view| ..)` is a shorter form of `run`
+that hands the handler only key events and the view. Its handler has no `app`,
+so it cannot quit the app: returning `false` only skips the redraw, and only
+Ctrl+C (or a termination signal) ends it. Use `app.run` when a key such as `q`
+should quit.
 
 ## Exercises
 

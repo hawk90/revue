@@ -48,12 +48,13 @@ fn main() -> Result<()> {
         .build();
 
     let counter = Counter::new();
-    app.run(counter, |event, counter, _app| {
-        if let Event::Key(key) = event {
-            counter.handle_key(&key.key)
-        } else {
+    app.run(counter, |event, counter, app| match event {
+        Event::Key(key) if key.key == Key::Char('q') => {
+            app.quit();
             false
         }
+        Event::Key(key) => counter.handle_key(&key.key),
+        _ => false,
     })
 }
 

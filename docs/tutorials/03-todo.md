@@ -229,10 +229,15 @@ fn main() -> Result<()> {
 
     let todo_app = TodoApp::new();
 
-    app.run_with_handler(todo_app, |event, state| {
+    // `app.run` hands the handler the app too, so a key can quit it with
+    // `app.quit()`. The return value only says whether to redraw.
+    app.run(todo_app, |event, state, app| {
+        let Event::Key(key) = event else {
+            return false;
+        };
         if state.editing {
-            // Input mode
-            match event.key {
+            // Input mode: every character is text, so `q` does not quit here
+            match key.key {
                 Key::Escape => {
                     state.editing = false;
                     true
@@ -254,8 +259,11 @@ fn main() -> Result<()> {
             }
         } else {
             // Navigation mode
-            match event.key {
-                Key::Char('q') | Key::Escape => false,
+            match key.key {
+                Key::Char('q') | Key::Escape => {
+                    app.quit();
+                    false
+                }
                 Key::Char('a') => {
                     state.editing = true;
                     true
@@ -357,7 +365,10 @@ To switch DevTools from code, call `App::enable_devtools()`,
 
 ## Complete Example
 
-See the full working example at `examples/todo.rs`:
+`examples/todo.rs` is a reactive version of this app: its list, filter and
+counts are `Signal`s and `Computed` values. It takes every printable key as a
+command or as text, so it quits with Ctrl+C, which revue handles by default.
+Run it with:
 
 ```bash
 cargo run --example todo
