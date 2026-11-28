@@ -77,3 +77,69 @@ fn an_invalid_selector_drops_only_its_rule() {
     assert_eq!(cell(0), ('A', Some(Color::rgb(255, 0, 0)), green));
     assert_eq!(cell(1), ('B', green, green));
 }
+
+#[test]
+fn an_unclosed_not_is_invalid() {
+    // #1645: the `)` that closes `:not(` is required, at the end, before
+    // more parts, and inside a nested `:not(`
+    for bad in [
+        ":not(:hover",
+        ":not(:hover ",
+        "Text:not(:focus",
+        "Text:not(:focus.a",
+        ":not(:not(:hover)",
+        ":not(:not(:hover",
+        ":not(",
+        ":not(:not(a))",
+    ] {
+        assert!(parse_selector(bad).is_err(), "{bad}");
+        assert!(parse_selectors(bad).is_err(), "{bad}");
+    }
+    assert!(parse_selectors("Text, :not(:hover").is_err());
+    let err = parse_selector(":not(:hover").unwrap_err();
+    assert!(err.message.contains(":not("), "{}", err.message);
+}
+
+#[test]
+fn a_closed_not_still_parses() {
+    for good in [
+        ":not(:hover)",
+        ":not( :hover )",
+        "Text:not(:focus).a",
+        ":not(:not(:hover))",
+        ":not(:nth-child(2))",
+    ] {
+        let sel = parse_selector(good).unwrap_or_else(|e| panic!("{good}: {}", e.message));
+        assert!(sel.to_string().contains(":not("), "{good}: {sel}");
+    }
+    assert_eq!(
+        parse_selector(":not(:not(:hover))").unwrap().to_string(),
+        ":not(:not(:hover))"
+    );
+}
+
+#[test]
+fn an_unclosed_not_drops_its_rule() {
+    // Read as `:not(:hover)`, the unclosed rule would color `a` blue
+    let css = "
+        Text { color: #ff0000; }
+        Text:not(:hover { color: #0000ff; }
+        #b:not(:focus) { color: #00ff00; }
+    ";
+    let mut h = PipelineHarness::with_css(css, 20, 2);
+    h.draw(
+        &vstack()
+            .child(Text::new("A").element_id("a"))
+            .child(Text::new("B").element_id("b")),
+    );
+    assert_eq!(h.computed_color("a"), Some(Color::rgb(255, 0, 0)));
+    assert_eq!(h.computed_color("b"), Some(Color::rgb(0, 255, 0)));
+    assert_eq!(
+        h.buffer().get(0, 0).unwrap().fg,
+        Some(Color::rgb(255, 0, 0))
+    );
+    assert_eq!(
+        h.buffer().get(0, 1).unwrap().fg,
+        Some(Color::rgb(0, 255, 0))
+    );
+}

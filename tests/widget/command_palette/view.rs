@@ -446,19 +446,20 @@ fn the_palette_takes_the_stylesheet_background_unless_set() {
         .commands(vec![Command::new("a", "Alpha"), Command::new("b", "Beta")]);
     p.show();
     let selected = Color::rgb(50, 80, 120);
-    // The frame's inside, the title, the search line, the plain row and the
-    // count take the stylesheet's background (#1636); the selected row keeps
-    // its own, and the cursor its white
+    // The whole frame takes the stylesheet's background (#1636): the
+    // borders, the title, the search icon and line, the plain row and the
+    // count (#1642); the selected row keeps its own between its borders, and
+    // the cursor its white
     let want = [
         "........................",
         "........................",
-        "........................",
-        ".cccccccccccccccccccccc.",
-        ".c..?cccccccccccccccccc.",
-        "........................",
-        ".ssssssssssssssssssssss.",
-        ".cccccccccccccccccccccc.",
-        "...................ccc..",
+        "cccccccccccccccccccccccc",
+        "cccccccccccccccccccccccc",
+        "cccc?ccccccccccccccccccc",
+        "cccccccccccccccccccccccc",
+        "cssssssssssssssssssssssc",
+        "cccccccccccccccccccccccc",
+        "cccccccccccccccccccccccc",
     ];
     let b = styled(&p);
     assert_eq!(row(&b, 7), "│   Beta               │");

@@ -57,19 +57,23 @@ impl Sidebar {
         self
     }
 
-    /// Set header text
+    /// Set header text, drawn bold and centered at the top in the
+    /// [`fg`](Self::fg) color, else the stylesheet's `color` (as plain rows)
     pub fn header(mut self, header: impl Into<String>) -> Self {
         self.header = Some(header.into());
         self
     }
 
-    /// Set footer text
+    /// Set footer text, drawn centered at the bottom in the
+    /// [`section_color`](Self::section_color), as section titles: the
+    /// stylesheet's `color` does not reach it
     pub fn footer(mut self, footer: impl Into<String>) -> Self {
         self.footer = Some(footer.into());
         self
     }
 
-    /// Set foreground color
+    /// Set the color of plain rows and the header; without it they take the
+    /// stylesheet's `color`
     pub fn fg(mut self, color: Color) -> Self {
         self.fg = Some(color);
         self
@@ -101,7 +105,8 @@ impl Sidebar {
         self
     }
 
-    /// Set section title color
+    /// Set the color of section titles and the footer (a muted grey by
+    /// default, which the stylesheet's `color` does not replace)
     pub fn section_color(mut self, color: Color) -> Self {
         self.section_fg = Some(color);
         self

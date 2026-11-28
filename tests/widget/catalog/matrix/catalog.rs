@@ -384,7 +384,12 @@ pub fn catalog() -> Vec<Entry> {
             Box::new(DateTimePicker::new().focused(f))
         }),
         e("DropZone", |c, _| Box::new(drop_zone(t(c)))),
-        e("FilePicker", |c, _| Box::new(FilePicker::new().title(t(c)))),
+        // A fixed directory that does not exist: the checkout path and its
+        // files differ per machine, and the text rules mask every cell with
+        // one of the text's letters, the path's too (#1647)
+        e("FilePicker", |c, _| {
+            Box::new(FilePicker::new().start_dir("/catalog/picker").title(t(c)))
+        }),
         e("Form", |c, _| {
             let label = t(c);
             let state = FormState::new()

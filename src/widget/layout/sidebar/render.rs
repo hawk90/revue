@@ -50,7 +50,10 @@ impl Sidebar {
         // Render header if present
         if let Some(header) = &self.header {
             if !is_collapsed {
-                self.draw_centered(ctx, header, y, content_width, self.fg, true);
+                // The header takes the plain rows' color: the builder's,
+                // else the stylesheet's (#1644)
+                let fg = self.fg.or_else(|| ctx.css_color_if_set());
+                self.draw_centered(ctx, header, y, content_width, fg, true);
             }
             y += 1;
 
@@ -98,6 +101,8 @@ impl Sidebar {
             let footer_y = area.height - 2;
             self.draw_separator(ctx, 0..content_width, footer_y);
 
+            // The footer keeps the section titles' color, which the
+            // stylesheet's `color` does not replace (#1644)
             if !is_collapsed {
                 self.draw_centered(
                     ctx,

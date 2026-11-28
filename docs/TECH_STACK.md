@@ -142,7 +142,7 @@ let sheet = StyleSheet::parse(css_text)?;
 - Element: `text`, `button`
 - Class: `.container`
 - ID: `#header`
-- Pseudo-class: `:focus`, `:hover`, `:disabled`, `:not()`, `:nth-child(An+B)`
+- Pseudo-class: `:focus`, `:hover`, `:disabled`, `:not(<pseudo-class>)`, `:nth-child(An+B)`
 - Combinators: ` ` (descendant), `>` (child)
 
 ### Custom Layout Engine (in-tree)

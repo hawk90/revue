@@ -42,28 +42,46 @@ impl View for StatusBar {
         // Leave out the least important sections that do not fit
         let [left, center, right] = self.visible_sections(area.width);
 
-        // Calculate section widths
+        // Columns each group takes when drawn: sections and the gaps
+        // between them, not a gap after the last one
         let left_width = group_width(&left);
         let center_width = group_width(&center);
         let right_width = group_width(&right);
 
         // Render left sections
-        let x = self.render_group(ctx, &left, 0, y);
+        self.render_group(ctx, &left, 0, y);
+        // First column a later group may use: one gap after the left group
+        let after_left = if left.is_empty() {
+            0
+        } else {
+            left_width.saturating_add(1)
+        };
+        // The right group ends at the last column (#1643)
+        let right_start = area.width.saturating_sub(right_width);
 
-        // Render center sections
-        let center_start = (area.width.saturating_sub(center_width)) / 2;
-        self.render_group(ctx, &center, center_start.max(x + 1), y);
+        // Render center sections, centered (#1648) but kept one gap clear of
+        // the right group, then of the left group, which wins
+        let before_right = if right.is_empty() {
+            area.width
+        } else {
+            right_start.saturating_sub(1)
+        };
+        let center_start = (area.width.saturating_sub(center_width) / 2)
+            .min(before_right.saturating_sub(center_width))
+            .max(after_left);
+        self.render_group(ctx, &center, center_start, y);
 
-        // Render right sections
-        self.render_group(ctx, &right, area.width.saturating_sub(right_width), y);
+        // Render right sections, last: in a bar too narrow for its sections,
+        // they are drawn over the others
+        self.render_group(ctx, &right, right_start, y);
 
         // Render key hints on second row if height > 1
         if self.height > 1 && !self.key_hints.is_empty() {
             self.render_key_hints(ctx, 0, y + 1, area.width);
         } else if self.height == 1 && !self.key_hints.is_empty() {
             // Render key hints in remaining space
-            let hints_start = left_width + 2;
-            let hints_end = area.width.saturating_sub(right_width).saturating_sub(2);
+            let hints_start = after_left + 2;
+            let hints_end = right_start.saturating_sub(2);
             if hints_start < hints_end {
                 self.render_key_hints_inline(ctx, hints_start, y, hints_end - hints_start);
             }
@@ -71,9 +89,13 @@ impl View for StatusBar {
     }
 }
 
-/// Columns a group takes: each section plus the gap after it.
+/// Columns a group takes when drawn: its sections and the one-column gap
+/// between each two of them, none after the last.
 fn group_width(sections: &[&StatusSection]) -> u16 {
-    sections.iter().map(|s| s.width() + 1).sum()
+    let gaps = (sections.len() as u16).saturating_sub(1);
+    sections
+        .iter()
+        .fold(gaps, |sum, s| sum.saturating_add(s.width()))
 }
 
 impl StatusBar {
@@ -91,14 +113,18 @@ impl StatusBar {
             .flat_map(|g| g.iter().map(|s| s.priority))
             .max()
             .unwrap_or(0);
+        // The kept sections side by side, one gap between each two, none
+        // after the last (#1649): how the groups are drawn when they fit
         let needed = |shown: &[Vec<bool>]| -> u32 {
-            groups
+            let (count, widths) = groups
                 .iter()
                 .zip(shown)
                 .flat_map(|(g, keep)| g.iter().zip(keep))
                 .filter(|(_, keep)| **keep)
-                .map(|(s, _)| u32::from(s.width()) + 1)
-                .sum()
+                .fold((0u32, 0u32), |(n, w), (s, _)| {
+                    (n + 1, w + u32::from(s.width()))
+                });
+            widths + count.saturating_sub(1)
         };
 
         while needed(&shown) > u32::from(width) {
@@ -285,11 +311,11 @@ mod tests {
 
     #[test]
     fn test_render_inline_hints_without_room_beside_right_sections() {
-        // The right section leaves one column, less than the hints' margin
+        // The right section leaves two columns, the hints' margin alone
         let bar = StatusBar::new().right_text("12345678").key("q", "Quit");
         let buffer = render_bar(&bar, 10);
-        assert_eq!(buffer.get(1, 0).unwrap().symbol, '1');
-        assert_eq!(buffer.get(8, 0).unwrap().symbol, '8');
+        assert_eq!(buffer.get(2, 0).unwrap().symbol, '1');
+        assert_eq!(buffer.get(9, 0).unwrap().symbol, '8');
     }
 
     fn row(buffer: &Buffer, width: u16) -> String {
@@ -307,13 +333,13 @@ mod tests {
     #[test]
     fn test_render_right_sections_without_separator_sit_where_separated_ones_do() {
         let plain = StatusBar::new().right_text("ab").right_text("cd");
-        assert_eq!(row(&render_bar(&plain, 10), 10), "    ab cd ");
+        assert_eq!(row(&render_bar(&plain, 10), 10), "     ab cd");
 
         let separated = StatusBar::new()
             .right_text("ab")
             .right_text("cd")
             .separator('|');
-        assert_eq!(row(&render_bar(&separated, 10), 10), "    ab|cd ");
+        assert_eq!(row(&render_bar(&separated, 10), 10), "     ab|cd");
     }
 
     #[test]
