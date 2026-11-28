@@ -78,6 +78,13 @@ fn first_difference(a: &Buffer, b: &Buffer) -> Option<String> {
         })
 }
 
+/// The type a CSS type selector matches: the DOM node's, from `meta()`.
+/// `widget_type()` of a generic widget names its type parameters too
+/// (`Dock<'_>`, `String>` for `List<String>`).
+fn css_type(view: &dyn View) -> String {
+    view.meta().widget_type
+}
+
 /// One frame of `view` through the app with `css`, `None` if it panics
 fn app_drawn(view: &dyn View, css: &str, size: (u16, u16)) -> Option<Buffer> {
     catch(|| {
@@ -174,14 +181,22 @@ fn resizing_draws_what_a_fresh_app_draws() {
 
 // ─── A rule that matches nothing changes nothing ────────────────────────────
 
-/// Rules for no widget: an id, a class, a descendant of an absent type, and a
-/// pseudo-class on an absent id. They set what the cascade can reach.
-const NO_MATCH: &str = "\
-#no-such-widget { color: #0000ff; background: #00ff00; display: none; padding: 3; }
-.no-such-class { color: #ff00ff; border: solid #ff0000; width: 3; }
-NoSuchWidget Text { color: #00ffff; margin: 2; }
-#no-such-widget:focus { background: #123456; }
-";
+/// Rules for no widget. The selector index only checks the rules filed
+/// under the node's type, classes, id, or `*`; the ones for the widget's type
+/// (`t`) are checked and must be turned down by the rest of the selector: a
+/// class, an ancestor, a parent, a position. The others are not even checked.
+fn no_match(t: &str) -> String {
+    format!(
+        "\
+#no-such-widget {{ color: #0000ff; background: #00ff00; display: none; padding: 3; }}
+.no-such-class {{ color: #ff00ff; border: solid #ff0000; width: 3; }}
+{t}.no-such-class {{ color: #0000ff; background: #00ff00; display: none; padding: 3; }}
+NoSuchWidget {t} {{ color: #00ffff; margin: 2; }}
+NoSuchWidget > {t} {{ background: #123456; width: 3; }}
+{t}:nth-child(7) {{ color: #ff00ff; padding: 2; }}
+"
+    )
+}
 
 /// A stylesheet that does match, so the relation also holds next to rules
 /// that apply
@@ -192,25 +207,26 @@ const NO_MATCH_BUGS: &[(&str, &str)] = &[];
 
 #[test]
 fn a_rule_that_matches_nothing_changes_nothing() {
-    let sheets = [
-        ("empty", "".to_string(), NO_MATCH.to_string()),
-        (
-            "after",
-            SOME_MATCH.to_string(),
-            format!("{SOME_MATCH}\n{NO_MATCH}"),
-        ),
-        (
-            "before",
-            SOME_MATCH.to_string(),
-            format!("{NO_MATCH}\n{SOME_MATCH}"),
-        ),
-    ];
     let mut failing = BTreeMap::new();
     let mut cases = 0;
     for e in entries() {
         let Some(view) = build(&e) else {
             continue;
         };
+        let none = no_match(&css_type(&*view));
+        let sheets = [
+            ("empty", String::new(), none.clone()),
+            (
+                "after",
+                SOME_MATCH.to_string(),
+                format!("{SOME_MATCH}\n{none}"),
+            ),
+            (
+                "before",
+                SOME_MATCH.to_string(),
+                format!("{none}\n{SOME_MATCH}"),
+            ),
+        ];
         for (label, base, with) in &sheets {
             cases += 1;
             let (Some(a), Some(b)) = (app_drawn(&*view, base, AREA), app_drawn(&*view, with, AREA))
@@ -230,6 +246,9 @@ fn a_rule_that_matches_nothing_changes_nothing() {
 /// Known failures of the specificity relation
 const ORDER_BUGS: &[(&str, &str)] = &[];
 
+/// The color of the most specific rule
+const WINNER: Color = Color::rgb(10, 11, 12);
+
 #[test]
 fn reordering_rules_of_different_specificity_changes_nothing() {
     let mut failing = BTreeMap::new();
@@ -239,30 +258,31 @@ fn reordering_rules_of_different_specificity_changes_nothing() {
         let Some(view) = build(&e) else {
             continue;
         };
-        // `*` is 0-0-0, the widget's type 0-0-1: the type's values win in
-        // either order, for the widget; its children only match `*`.
-        let universal = "* { color: #fe0102; background: #03fd04; padding: 1; }";
-        let typed = format!(
-            "{} {{ color: #0a0b0c; background: #0d0e0f; padding: 0; }}",
-            view.widget_type()
-        );
+        // 0-0-0, 0-0-1 and 0-1-1: the last one's values win for the widget
+        // in any order, and its children only match `*`. The selector index
+        // files the last two under the type, in rule order, so only the sort
+        // by specificity puts them right.
+        let t = css_type(&*view);
+        let rules = [
+            "* { color: #fe0102; background: #03fd04; padding: 1; }".to_string(),
+            format!("{t} {{ color: #a1a2a3; background: #b1b2b3; padding: 2; }}"),
+            format!("{t}:enabled {{ color: #0a0b0c; background: #0d0e0f; padding: 0; }}"),
+        ];
         cases += 1;
-        let first = app_drawn(&*view, &format!("{universal}\n{typed}"), AREA);
-        let last = app_drawn(&*view, &format!("{typed}\n{universal}"), AREA);
-        let (Some(a), Some(b)) = (first, last) else {
+        let forward = app_drawn(&*view, &rules.join("\n"), AREA);
+        let reversed: Vec<&str> = rules.iter().rev().map(String::as_str).collect();
+        let backward = app_drawn(&*view, &reversed.join("\n"), AREA);
+        let (Some(a), Some(b)) = (forward, backward) else {
             continue;
         };
-        if cells(&a)
-            .iter()
-            .any(|c| c.fg == Some(Color::rgb(10, 11, 12)))
-        {
+        if cells(&a).iter().any(|c| c.fg == Some(WINNER)) {
             applied += 1;
         }
         if let Some(d) = first_difference(&a, &b) {
             failing.insert(e.name.to_string(), d);
         }
     }
-    eprintln!("metamorphic [specificity]: the type rule's color shows in {applied} widgets");
+    eprintln!("metamorphic [specificity]: the winning color shows in {applied} widgets");
     ratchet("specificity", cases, failing, ORDER_BUGS);
 }
 
@@ -484,7 +504,7 @@ fn a_builder_color_draws_like_the_same_inline_style() {
     for (which, (name, built, inline)) in color_pairs() {
         let typed = format!(
             "{} {{ color: #fe0102; background: #03fd04; }}",
-            built.widget_type()
+            css_type(&*built)
         );
         for (label, css) in [("plain", ""), ("css", typed.as_str())] {
             cases += 1;
