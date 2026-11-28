@@ -1803,10 +1803,16 @@ items:
       - TestApp::new(view)
       - send_key/send_click, render
       - contains/screen_text for assertions and insta snapshots
+      - HeadlessRun runs a program's own main unchanged; App::run inside it draws into a buffer, takes the scripted
+        events and returns the first and last frames
+      - every example runs headless in tests/examples.rs with first and last frame snapshots
     evidence:
       - src/testing/test_app.rs::send_key
       - src/testing/test_app.rs::screen_text
       - tests/e2e/screens.rs
+      - src/testing/headless.rs::capture
+      - tests/testing/headless.rs::the_script_reaches_the_handler_in_order_and_the_run_ends_with_it
+      - tests/examples/run.rs::check
     source:
       - FEATURES.md §7 Developer Experience / Testing
   - id: THEME-001

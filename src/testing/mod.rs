@@ -99,6 +99,25 @@
 //! let app = TestApp::with_config(MyView::new(), config);
 //! ```
 //!
+//! # Running `main` headless
+//!
+//! [`HeadlessRun`] runs a program's own `main`, unchanged, against a screen
+//! buffer and a script of events: inside [`HeadlessRun::capture`],
+//! `App::run` on that thread does not open the terminal, and the capture
+//! returns the first and last frames.
+//!
+//! ```rust,ignore
+//! use revue::testing::HeadlessRun;
+//! use revue::event::Key;
+//!
+//! let run = HeadlessRun::new(80, 24)
+//!     .ticks(3)
+//!     .keys([Key::Down, Key::Enter, Key::Char('q')])
+//!     .capture(my_app::main);
+//! assert!(run.output.is_ok());
+//! assert!(run.last_text().contains("Saved"));
+//! ```
+//!
 //! # Action Sequences
 //!
 //! Build reusable action sequences:
@@ -187,6 +206,7 @@
 mod actions;
 mod assertions;
 pub mod ci;
+pub(crate) mod headless;
 pub mod mock;
 mod pilot;
 mod pipeline;
@@ -197,6 +217,7 @@ pub mod visual;
 
 pub use actions::{Action, ActionSequence, KeyAction, MouseAction};
 pub use assertions::{Assertion, AssertionResult};
+pub use headless::{HeadlessCapture, HeadlessRun};
 pub use mock::{
     capture_render, mock_alt_key, mock_click, mock_ctrl_key, mock_key, mock_mouse, mock_terminal,
     mock_time, simulate_user, EventSimulator, MockState, MockTerminal, MockTime, RenderCapture,

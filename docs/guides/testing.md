@@ -144,6 +144,43 @@ let found = pilot.find_text("hello");       // (x, y) position
 let has = pilot.screen_contains("world");   // Boolean check
 ```
 
+## Running `main` Headless
+
+`TestApp` tests a view. `HeadlessRun` tests a whole program as it is: the
+`main` that builds the app and calls `app.run(view, handler)`. Inside
+`capture`, `App::run` and `App::run_with_handler` on the calling thread do not
+open the terminal. The app draws into a buffer of the given size, receives the
+scripted events in order and nothing else (no input, no `Tick` unless
+scripted, no signals), and `run` returns `Ok(())` when the app quits or the
+script ends. Outside `capture`, `App::run` is unchanged.
+
+```rust
+use revue::event::Key;
+use revue::testing::{HeadlessRun, MockTime};
+
+#[test]
+fn main_runs_headless() {
+    let time = MockTime::new();
+    let _clock = time.install(); // the frames do not depend on when it runs
+
+    let run = HeadlessRun::new(80, 24)
+        .ticks(3)                              // three frames' Tick events
+        .keys([Key::Down, Key::Enter])         // key presses, in order
+        .capture(my_app::main);
+
+    assert!(run.output.is_ok());               // what main returned
+    assert_eq!(run.runs, 1);                   // how many times App::run ran
+    assert!(run.first_text().contains("Welcome"));
+    insta::assert_snapshot!(run.last_text());  // first_frame/last_frame hold the buffers
+}
+```
+
+`events` appends any `Event` (a resize, a mouse click). Every `App::run` in
+the closure gets the whole script; `first_frame` is the first run's first
+frame and `last_frame` is what was on screen when the last run ended. The
+script does not move the clock: install a `MockTime`, and `set_wall_clock` for
+dates. `tests/examples.rs` runs every example this way.
+
 ## Snapshot Testing
 
 Compare widget output against saved snapshots:
