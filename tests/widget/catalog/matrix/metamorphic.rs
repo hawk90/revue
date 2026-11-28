@@ -424,6 +424,7 @@ fn color_pairs() -> Vec<(&'static str, Pair)> {
         "Sparkline" => Sparkline::new(vec![1.0, 2.0]),
         "Tooltip" => Tooltip::new("text").visible(true),
         "StatusBar" => StatusBar::new().left(StatusSection::new("a")),
+        "MenuBar" => MenuBar::new().menu(Menu::new("one")).menu(Menu::new("two")),
     ];
     let bg = pairs![bg = BG, color_style(false);
         "Text" => Text::new("text"),
@@ -445,6 +446,7 @@ fn color_pairs() -> Vec<(&'static str, Pair)> {
         "Sparkline" => Sparkline::new(vec![1.0, 2.0]),
         "Tooltip" => Tooltip::new("text").visible(true),
         "StatusBar" => StatusBar::new().left(StatusSection::new("a")),
+        "MenuBar" => MenuBar::new().menu(Menu::new("one")).menu(Menu::new("two")),
     ];
     fg.into_iter()
         .map(|p| ("fg", p))
@@ -478,20 +480,7 @@ fn box_filled(built: &Buffer, inline: &Buffer) -> Buffer {
 }
 
 /// Known failures of the builder/inline relation
-const INLINE_BUGS: &[(&str, &str)] = &[
-    // Its own default background is a color, not "unset", so a CSS or
-    // inline background never reaches the cells it paints with it
-    (
-        "Sidebar bg plain",
-        "sidebar bg defaults to Some(rgb(30, 30, 40))",
-    ),
-    (
-        "Sidebar bg css",
-        "sidebar bg defaults to Some(rgb(30, 30, 40))",
-    ),
-    ("StatusBar bg plain", "status bar bg defaults to DARK_BG"),
-    ("StatusBar bg css", "status bar bg defaults to DARK_BG"),
-];
+const INLINE_BUGS: &[(&str, &str)] = &[];
 
 #[test]
 fn a_builder_color_draws_like_the_same_inline_style() {

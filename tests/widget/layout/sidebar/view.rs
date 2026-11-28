@@ -75,6 +75,77 @@ fn test_sidebar_plain_rows_take_the_stylesheet_color() {
     assert_eq!(buffer.get(3, 1).unwrap().fg, Some(Color::YELLOW));
 }
 
+/// Every cell of the bar (12 columns of a 14-wide area) is in `bg`, and the
+/// two columns past it are untouched
+fn assert_bar_in(buffer: &Buffer, bg: Color) {
+    for y in 0..buffer.height() {
+        for x in 0..buffer.width() {
+            let want = (x < 12).then_some(bg);
+            assert_eq!(buffer.get(x, y).unwrap().bg, want, "({x}, {y})");
+        }
+    }
+}
+
+#[test]
+fn test_sidebar_background_comes_from_the_stylesheet_unless_set() {
+    // The header, a section title, a plain and a disabled row, a divider,
+    // empty rows, the footer and the border: nothing hovered or selected
+    // draws in a color of its own (row 0 of the list, the title, holds the
+    // hover). A stylesheet background reaches every one of them (#1636).
+    let style = Style {
+        visual: VisualStyle {
+            background: Color::GREEN,
+            ..VisualStyle::default()
+        },
+        ..Default::default()
+    };
+    let draw = |sb: &Sidebar, style: Option<&Style>| {
+        let mut buffer = Buffer::new(14, 10);
+        let area = Rect::new(0, 0, 14, 10);
+        let mut ctx = match style {
+            Some(style) => RenderContext::with_style(&mut buffer, area, style),
+            None => RenderContext::new(&mut buffer, area),
+        };
+        sb.render(&mut ctx);
+        buffer
+    };
+    let sb = Sidebar::new()
+        .expanded_width(12)
+        .header("App")
+        .section(SidebarSection::titled(
+            "Main",
+            vec![SidebarItem::new("a", "A")],
+        ))
+        .section(SidebarSection::new(vec![
+            SidebarItem::new("off", "Off").disabled(true)
+        ]))
+        .footer("v1");
+    let buffer = draw(&sb, Some(&style));
+    assert_eq!(
+        super::rows_of(&buffer),
+        [
+            "    App    │  ",
+            "───────────│  ",
+            " Main      │  ",
+            "   A       │  ",
+            " ──────────│  ",
+            "   Off     │  ",
+            "           │  ",
+            "           │  ",
+            "───────────│  ",
+            "     v1    │  ",
+        ]
+    );
+    assert_bar_in(&buffer, Color::GREEN);
+    // A background set on the sidebar wins over the stylesheet, and with
+    // neither the bar keeps its own
+    assert_bar_in(
+        &draw(&sb.clone().bg(Color::YELLOW), Some(&style)),
+        Color::YELLOW,
+    );
+    assert_bar_in(&draw(&sb, None), BAR_BG);
+}
+
 #[test]
 fn test_sidebar_long_label_stops_before_the_badge() {
     let sb = Sidebar::new().items(vec![

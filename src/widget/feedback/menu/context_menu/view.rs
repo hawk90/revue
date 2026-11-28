@@ -35,7 +35,8 @@ impl View for ContextMenu {
         // check marks, shortcuts and submenu markers (#1051)
         let colors = ListColors {
             fg,
-            bg: self.bg,
+            // Its own background is the default the stylesheet's replaces
+            bg: ctx.css_background(self.bg),
             selected_fg: self.selected_fg,
             selected_bg: self.selected_bg,
             disabled_fg: self.disabled_fg,

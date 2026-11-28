@@ -27,13 +27,14 @@ impl View for StatusBar {
         }
 
         // Fill background
+        let bg = self.bar_bg(ctx);
         for row in 0..self.height {
             if y + row >= area.height {
                 break;
             }
             for x in 0..area.width {
                 let mut cell = Cell::new(' ');
-                cell.bg = Some(self.bg);
+                cell.bg = Some(bg);
                 ctx.set(x, y + row, cell);
             }
         }
@@ -143,7 +144,7 @@ impl StatusBar {
             if let Some(sep) = self.separator.filter(|_| i + 1 < sections.len()) {
                 let mut cell = Cell::new(sep);
                 cell.fg = Some(self.fg.unwrap_or_else(|| ctx.css_color(Color::WHITE)));
-                cell.bg = Some(self.bg);
+                cell.bg = Some(self.bar_bg(ctx));
                 ctx.set(x, y, cell);
             }
             x += 1;
@@ -162,7 +163,7 @@ impl StatusBar {
         let fg = section
             .fg
             .unwrap_or_else(|| self.fg.unwrap_or_else(|| ctx.css_color(Color::WHITE)));
-        let bg = section.bg.unwrap_or(self.bg);
+        let bg = section.bg.unwrap_or_else(|| self.bar_bg(ctx));
 
         // Advance by each character's column width, so a section takes the
         // columns `StatusSection::width` reports.
@@ -201,7 +202,7 @@ impl StatusBar {
     /// at `x + width`
     fn render_key_hints(&self, ctx: &mut RenderContext, x: u16, y: u16, width: u16) {
         let fg = self.fg.unwrap_or_else(|| ctx.css_color(Color::WHITE));
-        let (key_fg, key_bg, bg) = (self.key_fg, self.key_bg, self.bg);
+        let (key_fg, key_bg, bg) = (self.key_fg, self.key_bg, self.bar_bg(ctx));
         let end = x.saturating_add(width);
         let mut current_x = x;
 
@@ -228,7 +229,7 @@ impl StatusBar {
         // Resolved once: the builder's color if it named one, else the
         // stylesheet's, else white.
         let fg = self.fg.unwrap_or_else(|| ctx.css_color(Color::WHITE));
-        let (key_fg, key_bg, bg) = (self.key_fg, self.key_bg, self.bg);
+        let (key_fg, key_bg, bg) = (self.key_fg, self.key_bg, self.bar_bg(ctx));
         let end = x.saturating_add(width);
         let mut current_x = x;
 

@@ -75,7 +75,7 @@ fn test_menu_bar_render() {
 #[test]
 fn test_menu_bar_colors() {
     let bar = MenuBar::new().bg(Color::BLACK).fg(Color::WHITE);
-    assert_eq!(bar.bg, Color::BLACK);
+    assert_eq!(bar.bg, Some(Color::BLACK));
     assert_eq!(bar.fg, Some(Color::WHITE));
 }
 

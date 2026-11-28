@@ -1295,23 +1295,64 @@ fn test_statusbar_duplicate_class_not_added() {
     assert!(classes.contains(&"test".to_string()));
 }
 
-#[test]
-fn test_statusbar_css_colors_from_context() {
-    let bar = StatusBar::new().left_text("CSS");
-    let mut buffer = Buffer::new(80, 24);
-    let area = Rect::new(0, 0, 80, 24);
+/// Draw `bar` in a 20x2 area, over `style` if given
+fn drawn(bar: &StatusBar, style: Option<&Style>) -> Buffer {
+    let mut buffer = Buffer::new(20, 2);
+    let area = Rect::new(0, 0, 20, 2);
+    let mut ctx = match style {
+        Some(style) => RenderContext::with_style(&mut buffer, area, style),
+        None => RenderContext::new(&mut buffer, area),
+    };
+    bar.render(&mut ctx);
+    buffer
+}
 
+/// Every cell of a [`drawn`] two-row bar is in `bg`, except the section
+/// with its own background and the key, which keep theirs
+fn assert_bar_bg(buffer: &Buffer, bg: Color) {
+    for y in 0..2 {
+        for x in 0..20 {
+            let want = match (x, y) {
+                (4..=6, 0) => Color::RED,
+                (0, 1) => revue::widget::SECONDARY_TEXT,
+                _ => bg,
+            };
+            assert_eq!(buffer.get(x, y).unwrap().bg, Some(want), "({x}, {y})");
+        }
+    }
+}
+
+#[test]
+fn test_statusbar_background_comes_from_the_stylesheet_unless_set() {
+    // The fill, plain sections, separators, a key hint's description, and
+    // the blank columns all take the stylesheet's background (#1636)
     let style = Style {
         visual: VisualStyle {
-            color: Color::RED,
             background: Color::BLUE,
             ..VisualStyle::default()
         },
         ..Default::default()
     };
-
-    let mut ctx = RenderContext::with_style(&mut buffer, area, &style);
-    bar.render(&mut ctx);
+    let bar = StatusBar::new()
+        .height(2)
+        .separator('|')
+        .left_text("a")
+        .left_text("b")
+        .left(StatusSection::new("own").bg(Color::RED))
+        .right_text("r")
+        .key("q", "quit");
+    let buffer = drawn(&bar, Some(&style));
+    let text = |y: u16| -> String { (0..20).map(|x| buffer.get(x, y).unwrap().symbol).collect() };
+    assert_eq!(text(0), "a|b|own           r ");
+    assert_eq!(text(1), "q quit              ");
+    assert_bar_bg(&buffer, Color::BLUE);
+    // A background set on the bar wins over the stylesheet, and with neither
+    // the bar keeps its own
+    assert_bar_bg(
+        &drawn(&bar.clone().bg(Color::YELLOW), Some(&style)),
+        Color::YELLOW,
+    );
+    assert_bar_bg(&drawn(&bar, None), revue::widget::DARK_BG);
 }
 
 #[test]

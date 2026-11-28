@@ -36,10 +36,11 @@ impl Sidebar {
         let ctx = &mut ctx.sub_ctx(bar_area);
 
         // Fill background
+        let bar_bg = self.bar_bg(ctx);
         for y in 0..area.height {
             for x in 0..content_width {
                 let mut cell = Cell::new(' ');
-                cell.bg = self.bg;
+                cell.bg = bar_bg;
                 ctx.set(x, y, cell);
             }
         }
@@ -115,10 +116,20 @@ impl Sidebar {
             if border_x < area.width {
                 let mut cell = Cell::new('│');
                 cell.fg = self.border_fg;
-                cell.bg = self.bg;
+                cell.bg = bar_bg;
                 ctx.set(border_x, y, cell);
             }
         }
+    }
+
+    /// The bar's background: the builder's, else the stylesheet's, else
+    /// [`BAR_BG`](super::BAR_BG)
+    fn bar_bg(&self, ctx: &RenderContext) -> Option<Color> {
+        Some(
+            self.bg
+                .or_else(|| ctx.css_background_if_set())
+                .unwrap_or(super::BAR_BG),
+        )
     }
 
     /// The columns the bar takes in an area `area_width` wide.
@@ -172,7 +183,7 @@ impl Sidebar {
                 Cell::new(ch)
             };
             cell.fg = fg;
-            cell.bg = self.bg;
+            cell.bg = self.bar_bg(ctx);
             ctx.set(x_offset as u16 + dx, y, cell);
             dx += cw;
         }
@@ -183,7 +194,7 @@ impl Sidebar {
         for x in xs {
             let mut cell = Cell::new('─');
             cell.fg = self.border_fg;
-            cell.bg = self.bg;
+            cell.bg = self.bar_bg(ctx);
             ctx.set(x, y, cell);
         }
     }
@@ -205,7 +216,7 @@ impl Sidebar {
                     }
                     let mut cell = Cell::new(ch);
                     cell.fg = self.section_fg;
-                    cell.bg = self.bg;
+                    cell.bg = self.bar_bg(ctx);
                     ctx.set(1 + dx, y, cell);
                     dx += cw;
                 }
@@ -233,7 +244,7 @@ impl Sidebar {
 
         // Determine colors
         let (fg, bg) = if item.disabled {
-            (self.disabled_fg, self.bg)
+            (self.disabled_fg, self.bar_bg(ctx))
         } else if is_selected {
             (self.selected_fg, self.selected_bg)
         } else if is_hovered {
@@ -241,10 +252,7 @@ impl Sidebar {
         } else {
             // Unselected items take the stylesheet; the selected
             // and hovered ones keep their own.
-            (
-                self.fg.or_else(|| ctx.css_color_if_set()),
-                self.bg.or_else(|| ctx.css_background_if_set()),
-            )
+            (self.fg.or_else(|| ctx.css_color_if_set()), self.bar_bg(ctx))
         };
 
         // Fill row background

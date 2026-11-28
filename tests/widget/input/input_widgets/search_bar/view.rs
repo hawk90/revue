@@ -145,3 +145,53 @@ fn the_cursor_keeps_the_placeholders_first_letter() {
     );
     assert_eq!(cursor_cells(&buffer), vec![4]);
 }
+
+/// Each cell's background on row 0 as a letter: `c` for `css`, `w` for the
+/// cursor's white, `.` for none, `?` for anything else
+fn bg_row(buffer: &revue::render::Buffer, css: Color) -> String {
+    (0..buffer.width())
+        .map(|x| match buffer.get(x, 0).unwrap().bg {
+            Some(c) if c == css => 'c',
+            Some(Color::WHITE) => 'w',
+            None => '.',
+            Some(_) => '?',
+        })
+        .collect()
+}
+
+#[test]
+fn test_search_bar_takes_the_stylesheet_background() {
+    // The field, the icon, the text, the cursor's glyph and the error mark
+    // take the stylesheet's background; the borders draw on none (#1636)
+    use revue::layout::Rect;
+    use revue::style::{Style, VisualStyle};
+    use revue::widget::traits::RenderContext;
+    use revue::widget::View;
+    let style = Style {
+        visual: VisualStyle {
+            background: Color::GREEN,
+            ..VisualStyle::default()
+        },
+        ..Default::default()
+    };
+    let styled = |s: &SearchBar| {
+        let mut buffer = revue::render::Buffer::new(16, 1);
+        let mut ctx = RenderContext::with_style(&mut buffer, Rect::new(0, 0, 16, 1), &style);
+        s.render(&mut ctx);
+        buffer
+    };
+    let mut s = SearchBar::new().width(16);
+    s.set_query(super::INVALID);
+    s.focus();
+    // The cursor, on the last column of the visible text, is drawn in the
+    // text color; the error mark is two columns before the right border
+    let want = ".cccccccccccwcc.";
+    let b = styled(&s);
+    assert_eq!(row(&b, 0), "│ 🔍:invalid ! │");
+    assert_eq!(bg_row(&b, Color::GREEN), want);
+    // A background set on the bar wins over the stylesheet, and with
+    // neither it keeps its own
+    let built = s.clone().colors(Color::YELLOW, Color::BLUE, Color::WHITE);
+    assert_eq!(bg_row(&styled(&built), Color::YELLOW), want);
+    assert_eq!(bg_row(&screen(&s, 16, 1), BG), want);
+}

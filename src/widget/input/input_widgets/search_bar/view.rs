@@ -37,7 +37,8 @@ impl SearchBar {
     /// The background, the borders and the icon on row 0
     fn draw_frame(&self, ctx: &mut RenderContext, width: u16) {
         // Draw background
-        ctx.fill_row(0, width, None, Some(self.bg_color));
+        let bg = self.field_bg(ctx);
+        ctx.fill_row(0, width, None, Some(bg));
 
         // Draw border (left and right)
         let mut left_border = Cell::new('│');
@@ -59,7 +60,7 @@ impl SearchBar {
         // Draw search icon (an emoji by default: two columns)
         ctx.put_edit_line(2, 0, &self.icon.to_string(), 0, 2, NO_TABS, |_, ch| {
             let mut cell = Cell::new(ch);
-            cell.bg = Some(self.bg_color);
+            cell.bg = Some(bg);
             cell
         });
     }
@@ -83,13 +84,14 @@ impl SearchBar {
         let scroll = field.scroll(self.scroll_x.get(), input_width);
         self.scroll_x.set(scroll);
         let selected = crate::widget::traits::render_context::edit_line::selection_colors();
+        let bg = self.field_bg(ctx);
         ctx.put_edit_field(input_x, 0, input_width, &field, scroll, |kind, ch| {
             let mut cell = Cell::new(ch);
             (cell.fg, cell.bg) = match kind {
-                FieldCell::Cursor => (Some(self.bg_color), Some(text_color)),
+                FieldCell::Cursor => (Some(bg), Some(text_color)),
                 FieldCell::Selected => (Some(selected.0), Some(selected.1)),
-                FieldCell::Placeholder => (Some(self.placeholder_color), Some(self.bg_color)),
-                FieldCell::Text => (Some(input_fg), Some(self.bg_color)),
+                FieldCell::Placeholder => (Some(self.placeholder_color), Some(bg)),
+                FieldCell::Text => (Some(input_fg), Some(bg)),
             };
             cell
         });
@@ -98,7 +100,7 @@ impl SearchBar {
         if self.parse_error.is_some() {
             let mut error_cell = Cell::new('!');
             error_cell.fg = Some(self.error_color);
-            error_cell.bg = Some(self.bg_color);
+            error_cell.bg = Some(bg);
             error_cell.modifier |= Modifier::BOLD;
             ctx.set(width - 3, 0, error_cell);
         }
