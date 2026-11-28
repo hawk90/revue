@@ -1256,3 +1256,150 @@ fn test_gauge_arc_narrower_than_3_draws_nothing() {
         }
     }
 }
+
+/// `g` drawn in a `width` x `height` area at (2, 1) of a buffer two columns
+/// wider and a row taller on each side: the buffer and each row's symbols
+fn drawn_at_offset(g: &Gauge, width: u16, height: u16) -> (Buffer, Vec<String>) {
+    let mut buffer = Buffer::new(width + 4, height + 2);
+    g.render(&mut RenderContext::new(
+        &mut buffer,
+        Rect::new(2, 1, width, height),
+    ));
+    let rows = (0..height + 2)
+        .map(|y| {
+            (0..width + 4)
+                .map(|x| buffer.get(x, y).unwrap().symbol)
+                .collect()
+        })
+        .collect();
+    (buffer, rows)
+}
+
+/// Each row's foreground colors as letters: `w` white, `g` green, `e` the
+/// empty color, `.` none
+fn fg_rows(buffer: &Buffer) -> Vec<String> {
+    let empty = Color::rgb(60, 60, 60);
+    (0..buffer.height())
+        .map(|y| {
+            (0..buffer.width())
+                .map(|x| match buffer.get(x, y).unwrap().fg {
+                    None => '.',
+                    Some(Color::WHITE) => 'w',
+                    Some(Color::GREEN) => 'g',
+                    Some(c) if c == empty => 'e',
+                    Some(_) => '?',
+                })
+                .collect()
+        })
+        .collect()
+}
+
+fn assert_blank(buffer: &Buffer, what: &str) {
+    let blank = revue::render::Cell::default();
+    for y in 0..buffer.height() {
+        for x in 0..buffer.width() {
+            assert_eq!(*buffer.get(x, y).unwrap(), blank, "{what}: {x},{y}");
+        }
+    }
+}
+
+fn styled(style: GaugeStyle, value: f64) -> Gauge {
+    Gauge::new()
+        .style(style)
+        .value(value)
+        .fill_color(Color::GREEN)
+        .empty_color(Color::rgb(60, 60, 60))
+        .label_position(LabelPosition::None)
+}
+
+/// In an area narrower than its 6 columns the battery shrinks to the area,
+/// keeping `]` and its cap, instead of being cut at the edge (#1626)
+#[test]
+fn test_gauge_battery_shrinks_to_a_narrow_area() {
+    let g = styled(GaugeStyle::Battery, 0.5);
+    let (buffer, rows) = drawn_at_offset(&g, 5, 1);
+    assert_eq!(rows, ["         ", "  [█ ]▌  ", "         "]);
+    assert_eq!(fg_rows(&buffer), [".........", "..wgeww..", "........."]);
+
+    // The smallest: one cell of charge
+    let (buffer, rows) = drawn_at_offset(&g, 4, 1);
+    assert_eq!(rows, ["        ", "  [█]▌  ", "        "]);
+    assert_eq!(fg_rows(&buffer), ["........", "..wgww..", "........"]);
+
+    // At its minimum of 6 it keeps that width in a wider area
+    let (_, rows) = drawn_at_offset(&g.clone().width(3), 10, 1);
+    assert_eq!(rows[1], "  [██ ]▌      ");
+
+    // A label to the right leaves the battery the rest: it shrinks to that
+    let right = g.clone().label_position(LabelPosition::Right);
+    let (_, rows) = drawn_at_offset(&right, 8, 1);
+    assert_eq!(rows[1], "  [█]▌ 50%  ");
+}
+
+/// Below 4 columns no cell of charge fits between `[` and `]`: nothing
+#[test]
+fn test_gauge_battery_narrower_than_4_draws_nothing() {
+    for width in [1, 2, 3] {
+        let (buffer, _) = drawn_at_offset(&styled(GaugeStyle::Battery, 0.5), width, 1);
+        assert_blank(&buffer, &format!("battery in {width}"));
+    }
+}
+
+/// In an area shorter than its 3 rows the thermometer shrinks to the area,
+/// keeping its bulb on the last row, instead of losing it (#1626)
+#[test]
+fn test_gauge_thermometer_shrinks_to_a_short_area() {
+    let g = styled(GaugeStyle::Thermometer, 0.5);
+    let (buffer, rows) = drawn_at_offset(&g, 1, 2);
+    assert_eq!(rows, ["     ", "  █  ", "  ●  ", "     "]);
+    assert_eq!(fg_rows(&buffer), [".....", "..g..", "..g..", "....."]);
+
+    let (buffer, rows) = drawn_at_offset(&g.clone().height(2), 1, 3);
+    assert_eq!(rows, ["     ", "  │  ", "  █  ", "  ●  ", "     "]);
+    assert_eq!(
+        fg_rows(&buffer),
+        [".....", "..e..", "..g..", "..g..", "....."]
+    );
+
+    // A label below leaves the thermometer the rest: it shrinks to that
+    let below = g.clone().label_position(LabelPosition::Below);
+    let (_, rows) = drawn_at_offset(&below, 3, 3);
+    assert_eq!(
+        rows,
+        ["       ", "  █    ", "  ●    ", "  50%  ", "       "]
+    );
+}
+
+/// One row holds only the bulb and no tube to read: nothing
+#[test]
+fn test_gauge_thermometer_in_one_row_draws_nothing() {
+    let (buffer, _) = drawn_at_offset(&styled(GaugeStyle::Thermometer, 0.5), 3, 1);
+    assert_blank(&buffer, "thermometer in 1 row");
+}
+
+/// In an area narrower than its 7 columns the circle draws as many dots as
+/// fit between `(` and `)`, instead of being cut without `)` (#1626)
+#[test]
+fn test_gauge_circle_shrinks_to_a_narrow_area() {
+    let g = styled(GaugeStyle::Circle, 0.6);
+    let (_, rows) = drawn_at_offset(&g, 7, 1);
+    assert_eq!(rows[1], "  (●●●○○)  ");
+
+    let (buffer, rows) = drawn_at_offset(&g, 5, 1);
+    assert_eq!(rows, ["         ", "  (●●○)  ", "         "]);
+    assert_eq!(fg_rows(&buffer), [".........", "..wggew..", "........."]);
+
+    // The smallest: one dot
+    let (buffer, rows) = drawn_at_offset(&g, 3, 1);
+    assert_eq!(rows, ["       ", "  (●)  ", "       "]);
+    assert_eq!(fg_rows(&buffer), [".......", "..wgw..", "......."]);
+}
+
+/// Below 3 columns not one dot fits between `(` and `)`: nothing
+#[test]
+fn test_gauge_circle_narrower_than_3_draws_nothing() {
+    for width in [1, 2] {
+        let (buffer, _) = drawn_at_offset(&styled(GaugeStyle::Circle, 0.6), width, 1);
+        assert_blank(&buffer, &format!("circle in {width}"));
+    }
+}

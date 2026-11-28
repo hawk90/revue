@@ -26,8 +26,8 @@ pub struct StatusBar {
     right: Vec<StatusSection>,
     /// Position
     position: StatusBarPosition,
-    /// Background color
-    bg: Color,
+    /// Background color: `None` takes the stylesheet's, else [`DARK_BG`]
+    bg: Option<Color>,
     /// Default foreground color
     fg: Option<Color>,
     /// Key hints
@@ -52,7 +52,7 @@ impl StatusBar {
             center: Vec::new(),
             right: Vec::new(),
             position: StatusBarPosition::Bottom,
-            bg: DARK_BG,
+            bg: None,
             fg: None,
             key_hints: Vec::new(),
             key_fg: Color::BLACK,
@@ -116,7 +116,7 @@ impl StatusBar {
 
     /// Set background color
     pub fn bg(mut self, color: Color) -> Self {
-        self.bg = color;
+        self.bg = Some(color);
         self
     }
 
@@ -211,7 +211,13 @@ impl StatusBar {
 
     #[doc(hidden)]
     pub fn get_bg(&self) -> Color {
-        self.bg
+        self.bg.unwrap_or(DARK_BG)
+    }
+
+    /// The bar's background: the builder's, else the stylesheet's, else
+    /// [`DARK_BG`]
+    fn bar_bg(&self, ctx: &crate::widget::traits::RenderContext) -> Color {
+        self.bg.unwrap_or_else(|| ctx.css_background(DARK_BG))
     }
 
     #[doc(hidden)]

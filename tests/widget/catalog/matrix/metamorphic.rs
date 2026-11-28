@@ -78,11 +78,35 @@ fn first_difference(a: &Buffer, b: &Buffer) -> Option<String> {
         })
 }
 
-/// The type a CSS type selector matches: the DOM node's, from `meta()`.
-/// `widget_type()` of a generic widget names its type parameters too
-/// (`Dock<'_>`, `String>` for `List<String>`).
+/// The type a CSS type selector matches: the DOM node's, from `meta()`,
+/// which `widget_type()` agrees with (see below).
 fn css_type(view: &dyn View) -> String {
     view.meta().widget_type
+}
+
+#[test]
+fn widget_type_is_the_type_css_matches() {
+    // It used to keep the generics (`Dock<'_>`, `String>` for
+    // `List<String>`) or the Rust name (`FormFieldWidget`) (#1638)
+    let mut names = BTreeMap::new();
+    for e in super::catalog::catalog() {
+        let Some(view) = build(&e) else {
+            continue;
+        };
+        let (rust, css) = (view.widget_type(), css_type(&*view));
+        assert_eq!(rust, css, "{}", e.name);
+        names.insert(e.name, css);
+    }
+    for (entry, css) in [
+        ("Dock", "Dock"),
+        ("SplitView", "SplitView"),
+        ("TabView", "TabView"),
+        ("List", "List"),
+        ("VirtualList", "VirtualList"),
+        ("FormFieldWidget", "FormField"),
+    ] {
+        assert_eq!(names.get(entry).map(String::as_str), Some(css), "{entry}");
+    }
 }
 
 /// One frame of `view` through the app with `css`, `None` if it panics
@@ -424,6 +448,7 @@ fn color_pairs() -> Vec<(&'static str, Pair)> {
         "Sparkline" => Sparkline::new(vec![1.0, 2.0]),
         "Tooltip" => Tooltip::new("text").visible(true),
         "StatusBar" => StatusBar::new().left(StatusSection::new("a")),
+        "MenuBar" => MenuBar::new().menu(Menu::new("one")).menu(Menu::new("two")),
     ];
     let bg = pairs![bg = BG, color_style(false);
         "Text" => Text::new("text"),
@@ -445,6 +470,7 @@ fn color_pairs() -> Vec<(&'static str, Pair)> {
         "Sparkline" => Sparkline::new(vec![1.0, 2.0]),
         "Tooltip" => Tooltip::new("text").visible(true),
         "StatusBar" => StatusBar::new().left(StatusSection::new("a")),
+        "MenuBar" => MenuBar::new().menu(Menu::new("one")).menu(Menu::new("two")),
     ];
     fg.into_iter()
         .map(|p| ("fg", p))
@@ -478,20 +504,7 @@ fn box_filled(built: &Buffer, inline: &Buffer) -> Buffer {
 }
 
 /// Known failures of the builder/inline relation
-const INLINE_BUGS: &[(&str, &str)] = &[
-    // Its own default background is a color, not "unset", so a CSS or
-    // inline background never reaches the cells it paints with it
-    (
-        "Sidebar bg plain",
-        "sidebar bg defaults to Some(rgb(30, 30, 40))",
-    ),
-    (
-        "Sidebar bg css",
-        "sidebar bg defaults to Some(rgb(30, 30, 40))",
-    ),
-    ("StatusBar bg plain", "status bar bg defaults to DARK_BG"),
-    ("StatusBar bg css", "status bar bg defaults to DARK_BG"),
-];
+const INLINE_BUGS: &[(&str, &str)] = &[];
 
 #[test]
 fn a_builder_color_draws_like_the_same_inline_style() {

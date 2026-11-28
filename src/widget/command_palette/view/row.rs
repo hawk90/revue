@@ -29,7 +29,7 @@ impl CommandPalette {
         let row_bg = if is_selected {
             self.selected_bg
         } else {
-            self.bg_color
+            layout.bg
         };
         for dx in 1..layout.width.saturating_sub(1) {
             let mut cell = Cell::new(' ');

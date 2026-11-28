@@ -28,6 +28,9 @@ use crate::widget::theme::PLACEHOLDER_FG;
 use crate::widget::traits::{WidgetProps, DISABLED_FG};
 use crate::{impl_props_builders, impl_styled_view};
 
+/// The bar's background when neither the builder nor the stylesheet sets one
+const BAR_BG: Color = Color::rgb(30, 30, 40);
+
 /// Sidebar widget for vertical navigation
 #[derive(Clone, Debug)]
 pub struct Sidebar {
@@ -54,6 +57,7 @@ pub struct Sidebar {
     scroll: ScrollState,
     // Styling
     fg: Option<Color>,
+    /// The bar's background: `None` takes the stylesheet's, else [`BAR_BG`]
     bg: Option<Color>,
     selected_fg: Option<Color>,
     selected_bg: Option<Color>,
@@ -91,7 +95,7 @@ impl Sidebar {
             footer: None,
             scroll: ScrollState::new(),
             fg: None,
-            bg: Some(Color::rgb(30, 30, 40)),
+            bg: None,
             selected_fg: Some(Color::WHITE),
             selected_bg: Some(Color::BLUE),
             hover_fg: Some(Color::WHITE),

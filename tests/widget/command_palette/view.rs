@@ -406,3 +406,66 @@ fn a_shortcut_wider_than_u16_is_not_drawn() {
         assert!(!row(&buffer, y).contains('k'), "{y}");
     }
 }
+
+/// Each cell's background as a letter: `c` for `css`, `s` for the selected
+/// row's, `.` for none, `?` for anything else
+fn bg_map(buffer: &Buffer, css: Color, selected: Color) -> Vec<String> {
+    (0..buffer.height())
+        .map(|y| {
+            (0..buffer.width())
+                .map(|x| match buffer.get(x, y).unwrap().bg {
+                    Some(c) if c == css => 'c',
+                    Some(c) if c == selected => 's',
+                    None => '.',
+                    Some(_) => '?',
+                })
+                .collect()
+        })
+        .collect()
+}
+
+#[test]
+fn the_palette_takes_the_stylesheet_background_unless_set() {
+    use revue::style::{Style, VisualStyle};
+    let style = Style {
+        visual: VisualStyle {
+            background: Color::GREEN,
+            ..VisualStyle::default()
+        },
+        ..Default::default()
+    };
+    let styled = |p: &CommandPalette| {
+        let mut buffer = Buffer::new(24, 9);
+        let mut ctx = RenderContext::with_style(&mut buffer, Rect::new(0, 0, 24, 9), &style);
+        p.render(&mut ctx);
+        buffer
+    };
+    let mut p = CommandPalette::new()
+        .width(20)
+        .title("T")
+        .commands(vec![Command::new("a", "Alpha"), Command::new("b", "Beta")]);
+    p.show();
+    let selected = Color::rgb(50, 80, 120);
+    // The frame's inside, the title, the search line, the plain row and the
+    // count take the stylesheet's background (#1636); the selected row keeps
+    // its own, and the cursor its white
+    let want = [
+        "........................",
+        "........................",
+        "........................",
+        ".cccccccccccccccccccccc.",
+        ".c..?cccccccccccccccccc.",
+        "........................",
+        ".ssssssssssssssssssssss.",
+        ".cccccccccccccccccccccc.",
+        "...................ccc..",
+    ];
+    let b = styled(&p);
+    assert_eq!(row(&b, 7), "│   Beta               │");
+    assert_eq!(bg_map(&b, Color::GREEN, selected), want);
+    // A background set on the palette wins over the stylesheet, and with
+    // neither it keeps its own
+    let built = p.clone().colors(Color::YELLOW, SUBTLE_GRAY, selected);
+    assert_eq!(bg_map(&styled(&built), Color::YELLOW, selected), want);
+    assert_eq!(bg_map(&render(&p, 24, 9), EDITOR_BG, selected), want);
+}

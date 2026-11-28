@@ -220,8 +220,12 @@ pub trait View {
 
     /// Get widget type name (for CSS type selectors)
     ///
-    /// The default implementation extracts the type name from the Rust type.
-    /// For example, `MyApp::MyWidget` becomes `"MyWidget"`.
+    /// The default implementation extracts the type name from the Rust type,
+    /// without its path or generic arguments. For example, `MyApp::MyWidget`
+    /// and `MyApp::MyWidget<'_, String>` both become `"MyWidget"`.
+    ///
+    /// A widget whose [`meta`](Self::meta) names another type (as
+    /// `impl_view_meta!` does) overrides this with the same name.
     ///
     /// Override this if you want a custom type name for CSS matching:
     ///
@@ -231,10 +235,11 @@ pub trait View {
     /// }
     /// ```
     fn widget_type(&self) -> &'static str {
-        std::any::type_name::<Self>()
-            .rsplit("::")
-            .next()
-            .unwrap_or("Unknown")
+        // The path is cut after the generics are, so a path inside them
+        // (`List<alloc::string::String>`) is not taken for the type's (#1638)
+        let name = std::any::type_name::<Self>();
+        let without_generics = name.split('<').next().unwrap_or(name);
+        without_generics.rsplit("::").next().unwrap_or("Unknown")
     }
 
     /// Get element ID (for CSS #id selectors)
