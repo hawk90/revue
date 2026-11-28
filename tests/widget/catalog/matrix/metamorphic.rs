@@ -78,11 +78,35 @@ fn first_difference(a: &Buffer, b: &Buffer) -> Option<String> {
         })
 }
 
-/// The type a CSS type selector matches: the DOM node's, from `meta()`.
-/// `widget_type()` of a generic widget names its type parameters too
-/// (`Dock<'_>`, `String>` for `List<String>`).
+/// The type a CSS type selector matches: the DOM node's, from `meta()`,
+/// which `widget_type()` agrees with (see below).
 fn css_type(view: &dyn View) -> String {
     view.meta().widget_type
+}
+
+#[test]
+fn widget_type_is_the_type_css_matches() {
+    // It used to keep the generics (`Dock<'_>`, `String>` for
+    // `List<String>`) or the Rust name (`FormFieldWidget`) (#1638)
+    let mut names = BTreeMap::new();
+    for e in super::catalog::catalog() {
+        let Some(view) = build(&e) else {
+            continue;
+        };
+        let (rust, css) = (view.widget_type(), css_type(&*view));
+        assert_eq!(rust, css, "{}", e.name);
+        names.insert(e.name, css);
+    }
+    for (entry, css) in [
+        ("Dock", "Dock"),
+        ("SplitView", "SplitView"),
+        ("TabView", "TabView"),
+        ("List", "List"),
+        ("VirtualList", "VirtualList"),
+        ("FormFieldWidget", "FormField"),
+    ] {
+        assert_eq!(names.get(entry).map(String::as_str), Some(css), "{entry}");
+    }
 }
 
 /// One frame of `view` through the app with `css`, `None` if it panics

@@ -135,6 +135,12 @@ impl View for FormFieldWidget {
     }
     crate::impl_view_meta!("FormField");
 
+    /// The name its DOM node and CSS type selector use, not the Rust type's
+    /// (#1638)
+    fn widget_type(&self) -> &'static str {
+        "FormField"
+    }
+
     fn render(&self, ctx: &mut RenderContext) {
         let area = ctx.area;
 
