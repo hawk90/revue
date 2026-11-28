@@ -96,6 +96,15 @@ pub fn parse(css: &str) -> Result<StyleSheet, ParseError> {
         // Parse selector
         let (selector, new_pos) = parse_selector_str(css, pos)?;
         pos = new_pos;
+        // An invalid selector never matches (the cascade skips a selector it
+        // cannot parse), so its rule is dropped, as in CSS (#1637)
+        #[cfg(debug_assertions)]
+        if let Err(e) = crate::runtime::dom::parse_selectors(&selector) {
+            eprintln!(
+                "[revue css] warning: invalid selector '{selector}' ({}); its rule never applies",
+                e.message
+            );
+        }
 
         // Skip whitespace and comments
         pos = skip_whitespace_and_comments_bytes(bytes, pos);

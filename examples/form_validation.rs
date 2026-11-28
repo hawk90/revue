@@ -323,7 +323,8 @@ impl View for SignupForm {
             "[Shift+Tab] Prev",
             "[Enter] Submit",
             "[Esc] Reset",
-            "[q] Quit",
+            // Every other key is typed into the field
+            "[Ctrl+C] Quit",
         ] {
             controls = controls.child_sized(Text::muted(hint), display_width(hint) as u16);
         }
@@ -337,7 +338,7 @@ impl View for SignupForm {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("Form Validation Example");
     println!("Demonstrates various validation rules with the FormState API.\n");
 

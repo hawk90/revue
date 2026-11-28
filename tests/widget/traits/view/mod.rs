@@ -62,6 +62,28 @@ fn test_view_widget_type_is_the_type_name() {
     assert_eq!(TestView::new().widget_type(), "TestView");
 }
 
+/// A generic view with a lifetime, a path in its type argument and a nested
+/// generic, and no `widget_type` of its own
+struct Generic<'a, T>(std::marker::PhantomData<&'a T>);
+
+impl<T> View for Generic<'_, T> {
+    fn render(&self, _: &mut RenderContext) {}
+}
+
+#[test]
+fn test_view_widget_type_drops_the_generics() {
+    // Neither `Generic<'_, alloc::string::String>`'s last path segment
+    // (`String>`) nor the generics (#1638); the DOM node gets the same name
+    use std::marker::PhantomData;
+    assert_eq!(Generic::<String>(PhantomData).widget_type(), "Generic");
+    assert_eq!(
+        Generic::<Vec<Option<u8>>>(PhantomData).widget_type(),
+        "Generic"
+    );
+    assert_eq!(Generic::<u8>(PhantomData).widget_type(), "Generic");
+    assert_eq!(Generic::<String>(PhantomData).meta().widget_type, "Generic");
+}
+
 #[test]
 fn test_view_id_and_classes() {
     let plain = TestView::new();

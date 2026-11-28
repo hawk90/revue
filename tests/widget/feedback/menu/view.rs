@@ -133,6 +133,85 @@ fn test_context_menu_takes_the_stylesheet_color() {
     assert_eq!(b.get(2, 2).unwrap().bg, Some(DARK_BG));
 }
 
+/// Each cell's background as a letter: `c` for `css`, `s` for the selected
+/// highlight, `.` for none, `?` for anything else
+fn bg_map(buffer: &Buffer, css: Color) -> Vec<String> {
+    (0..buffer.height())
+        .map(|y| {
+            (0..buffer.width())
+                .map(|x| match buffer.get(x, y).unwrap().bg {
+                    Some(c) if c == css => 'c',
+                    Some(SELECTED_BG) => 's',
+                    None => '.',
+                    Some(_) => '?',
+                })
+                .collect()
+        })
+        .collect()
+}
+
+/// `view` drawn over a stylesheet that sets only the background
+fn on_background(view: &dyn View, bg: Color, width: u16, height: u16) -> Buffer {
+    let style = Style {
+        visual: VisualStyle {
+            background: bg,
+            ..VisualStyle::default()
+        },
+        ..Default::default()
+    };
+    let mut buffer = Buffer::new(width, height);
+    let mut ctx = RenderContext::with_style(&mut buffer, Rect::new(0, 0, width, height), &style);
+    view.render(&mut ctx);
+    buffer
+}
+
+#[test]
+fn test_menu_bar_and_dropdown_take_the_stylesheet_background() {
+    // The bar, the unselected title, the dropdown's frame and its plain rows
+    // take the stylesheet's background; the selected title and row keep the
+    // highlight (#1636)
+    let open = || {
+        let mut bar = file_edit();
+        bar.open_menu(0);
+        bar
+    };
+    let want = [
+        "sssssscccccccccccccc",
+        "ccccccccccccccc.....",
+        "csssssssssssssc.....",
+        "ccccccccccccccc.....",
+        "ccccccccccccccc.....",
+        "ccccccccccccccc.....",
+    ];
+    let b = on_background(&open(), Color::GREEN, 20, 6);
+    assert_eq!(row(&b, 0), " File  편집         ");
+    assert_eq!(row(&b, 5), "└─────────────┘     ");
+    assert_eq!(bg_map(&b, Color::GREEN), want);
+    // A background set on the bar wins over the stylesheet, and with
+    // neither the bar keeps its own
+    let b = on_background(&open().bg(Color::YELLOW), Color::GREEN, 20, 6);
+    assert_eq!(bg_map(&b, Color::YELLOW), want);
+    assert_eq!(bg_map(&render(&open(), 20, 6), DARK_BG), want);
+}
+
+#[test]
+fn test_context_menu_takes_the_stylesheet_background() {
+    let mut m = ContextMenu::new()
+        .item(MenuItem::new("Cut"))
+        .item(MenuItem::new("Copy"));
+    m.show(1, 0);
+    let want = [
+        ".cccccccc...",
+        ".cssssssc...",
+        ".cccccccc...",
+        ".cccccccc...",
+    ];
+    let b = on_background(&m, Color::GREEN, 12, 4);
+    assert_eq!(row(&b, 2), " │ Copy │   ");
+    assert_eq!(bg_map(&b, Color::GREEN), want);
+    assert_eq!(bg_map(&render(&m, 12, 4), DARK_BG), want);
+}
+
 #[test]
 fn test_menu_bar_item_states_on_screen() {
     let mut bar = MenuBar::new().menu(

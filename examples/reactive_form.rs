@@ -245,7 +245,8 @@ impl View for ReactiveForm {
             ("[Tab]", "Next field"),
             ("[Shift+Tab]", "Previous field"),
             ("[Enter]", "Submit form"),
-            ("[q]", "Quit"),
+            // Every other key is typed into the field
+            ("[Ctrl+C]", "Quit"),
         ] {
             controls = controls.child_sized(
                 hstack()
@@ -295,7 +296,7 @@ impl View for ReactiveForm {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("Reactive Form Example (FormState API)");
     println!("Demonstrates the high-level form API with automatic validation.\n");
 

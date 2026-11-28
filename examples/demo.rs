@@ -4,7 +4,7 @@
 
 use revue::prelude::App;
 use revue::{
-    event::Key,
+    event::{Event, Key},
     style::Color,
     utils::unicode::display_width,
     widget::{hstack, vstack, Border, Input, List, Progress, RenderContext, Text, View},
@@ -145,11 +145,16 @@ impl View for MainView {
     }
 }
 
-fn main() -> revue::Result<()> {
+pub fn main() -> revue::Result<()> {
     let mut app = App::builder().build();
     let view = MainView::new();
 
-    app.run_with_handler(view, |key_event, view: &mut MainView| {
-        view.handle_key(&key_event.key)
+    app.run(view, |event, view: &mut MainView, app| match event {
+        Event::Key(key_event) if key_event.key == Key::Char('q') => {
+            app.quit();
+            false
+        }
+        Event::Key(key_event) => view.handle_key(&key_event.key),
+        _ => false,
     })
 }

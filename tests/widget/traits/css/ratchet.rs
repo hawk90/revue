@@ -58,7 +58,6 @@ const NOT_YET_READING_CSS: &[&str] = &[
     // value, a log's timestamp against its source, a diff's additions against
     // its deletions, a syntax highlighter's keywords - the colors are how the
     // content is read, and one `color` cannot say all of them at once.
-    "CodeEditor",
     "DiffViewer",
     "LogViewer",
     "Markdown",

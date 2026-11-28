@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: run.last_text()
+---
+ Alert Widget Demo  | Tab/1-3 to switch
+[1] Levels  [2] Variants  [3] Features
+
+╭─Alert Variants───────────────────────────────────────────────────────────────╮
+│Alert Variants:                                                               │
+│                                                                              │
+│Filled (default):                                                             │
+│╭────────────────────────────────────────────────────────────────────────────╮│
+││ ℹ Filled variant with background color                                     ││
+│╰────────────────────────────────────────────────────────────────────────────╯│
+│                                                                              │
+│Outlined:                                                                     │
+│┃ ✓ Outlined variant with border                                              │
+│                                                                              │
+│Minimal:                                                                      │
+│✗ Minimal variant - just icon and text                                        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Press 'q' to quit | Tab: next | 'd': dismiss | 'r': reset

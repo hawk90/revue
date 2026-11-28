@@ -54,8 +54,8 @@ pub struct SearchBar {
     show_hints: bool,
     /// Search icon
     icon: char,
-    /// Colors
-    bg_color: Color,
+    /// Colors (`bg_color: None` takes the stylesheet's, else [`BAR_BG`])
+    bg_color: Option<Color>,
     border_color: Color,
     /// The color the builder named, if it named one - see #656.
     text_color: Option<Color>,
@@ -65,7 +65,16 @@ pub struct SearchBar {
     props: WidgetProps,
 }
 
+/// The field's background when neither the builder nor the stylesheet sets one
+const BAR_BG: Color = Color::rgb(30, 30, 40);
+
 impl SearchBar {
+    /// The field's background: the builder's, else the stylesheet's, else
+    /// [`BAR_BG`]
+    fn field_bg(&self, ctx: &crate::widget::traits::RenderContext) -> Color {
+        self.bg_color.unwrap_or_else(|| ctx.css_background(BAR_BG))
+    }
+
     /// Create a new search bar
     pub fn new() -> Self {
         Self {
@@ -78,7 +87,7 @@ impl SearchBar {
             focused: false,
             show_hints: true,
             icon: '🔍',
-            bg_color: Color::rgb(30, 30, 40),
+            bg_color: None,
             border_color: Color::rgb(80, 80, 100),
             text_color: None,
             placeholder_color: Color::rgb(100, 100, 120),
@@ -113,7 +122,7 @@ impl SearchBar {
 
     /// Set colors
     pub fn colors(mut self, bg: Color, border: Color, text: Color) -> Self {
-        self.bg_color = bg;
+        self.bg_color = Some(bg);
         self.border_color = border;
         self.text_color = Some(text);
         self

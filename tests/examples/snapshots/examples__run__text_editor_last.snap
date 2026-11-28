@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: run.last_text()
+---
+ untitled.rs   52 lines
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 1 //! Welcome to the Revue Text Editor                                       │
+│ 2 //!                                                                        │
+│ 3 //! This is a demonstration of the TextArea widget with vim-like keybinding│
+│ 4                                                                            │
+│ 5 use revue::prelude::*;                                                     │
+│ 6                                                                            │
+│ 7 fn main() -> Result<()> {                                                  │
+│ 8     // Create a simple application                                         │
+│ 9     let mut app = App::builder()                                           │
+│10         .style("styles.css")                                               │
+│11         .hot_reload(true)                                                  │
+│12         .build();                                                          │
+│13                                                                            │
+│14     // Create a view with styling                                          │
+│15     let view = vstack()                                                    │
+│16         .child(Text::new("Hello, World!").fg(Color::CYAN))                 │
+│17         .child(Text::new("Press 'q' to quit").fg(Color::GRAY));            │
+│18                                                                            │
+│19     // Run the application                                                 │
+└──────────────────────────────────────────────────────────────────────────────┘
+ NORMAL  untitled.rs Press 'i' to insert, ':' for commands, 'q' to quit 1%  2:2
+i: Insert | v: Visual | :: Command | /: Search | hjkl: Move | u: Undo | q: Quit

@@ -1,5 +1,6 @@
 //! Rendering tests
 
+use super::{base_bg, base_fg};
 use revue::layout::Rect;
 use revue::render::Buffer;
 use revue::style::Color;
@@ -44,8 +45,8 @@ fn test_render_empty() {
     assert_eq!(bg(&buffer, 39, 0), Some(editor.current_line_bg));
     for y in 1..10 {
         assert_eq!(row(&buffer, y), "", "row {y}");
-        assert_eq!(bg(&buffer, 0, y), editor.bg, "row {y}");
-        assert_eq!(bg(&buffer, 4, y), editor.bg, "row {y}");
+        assert_eq!(bg(&buffer, 0, y), base_bg(&editor), "row {y}");
+        assert_eq!(bg(&buffer, 4, y), base_bg(&editor), "row {y}");
     }
 }
 
@@ -63,11 +64,11 @@ fn test_render_with_content() {
     // on the background below it
     assert_eq!(
         (fg(&buffer, 4, 0), bg(&buffer, 4, 0)),
-        (editor.fg, Some(editor.current_line_bg))
+        (base_fg(&editor), Some(editor.current_line_bg))
     );
     assert_eq!(
         (fg(&buffer, 3, 1), bg(&buffer, 3, 1)),
-        (editor.fg, editor.bg)
+        (base_fg(&editor), base_bg(&editor))
     );
 }
 
@@ -80,7 +81,7 @@ fn test_render_with_line_numbers() {
     // The cursor line's number is white, the others in the number color
     assert_eq!(fg(&buffer, 0, 0), Some(Color::WHITE));
     assert_eq!(fg(&buffer, 0, 1), Some(editor.line_number_fg));
-    assert_eq!(bg(&buffer, 0, 1), editor.bg);
+    assert_eq!(bg(&buffer, 0, 1), base_bg(&editor));
 
     // Ten lines widen the gutter by a column
     let editor = CodeEditor::new().content("x\n".repeat(10));
@@ -160,7 +161,7 @@ fn test_render_with_selection() {
     // "hello" selected, in the text color
     for x in 3..8 {
         assert_eq!(bg(&buffer, x, 0), Some(editor.selection_bg), "col {x}");
-        assert_eq!(fg(&buffer, x, 0), editor.fg, "col {x}");
+        assert_eq!(fg(&buffer, x, 0), base_fg(&editor), "col {x}");
     }
     // The cursor on the space after it, then the plain band
     assert_eq!(bg(&buffer, 8, 0), Some(editor.cursor_bg));

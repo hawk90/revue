@@ -1,7 +1,7 @@
 //! Picker widget demos (ColorPicker, FilePicker, DateTimePicker)
 
-use crate::example::Example;
-use crate::theme_colors;
+use super::super::super::example::Example;
+use super::super::super::theme_colors;
 use revue::prelude::*;
 use revue::widget::{date_picker, datetime_picker, file_picker, time_picker, ColorPicker};
 

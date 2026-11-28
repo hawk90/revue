@@ -243,7 +243,7 @@ impl View for Dashboard {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder()
         .css(
             r#"
@@ -256,26 +256,35 @@ fn main() -> Result<()> {
 
     let dashboard = Dashboard::new();
 
-    app.run_with_handler(dashboard, |event, dashboard| match event.key {
-        Key::Char('q') | Key::Escape => std::process::exit(0),
-        Key::Up | Key::Char('k') => {
-            dashboard.selected_row = dashboard.selected_row.saturating_sub(1);
-            true
+    app.run(dashboard, |event, dashboard, app| {
+        let Event::Key(event) = event else {
+            return false;
+        };
+        match event.key {
+            Key::Char('q') | Key::Escape => {
+                // Quitting through the app restores the terminal
+                app.quit();
+                false
+            }
+            Key::Up | Key::Char('k') => {
+                dashboard.selected_row = dashboard.selected_row.saturating_sub(1);
+                true
+            }
+            Key::Down | Key::Char('j') => {
+                dashboard.selected_row = (dashboard.selected_row + 1).min(3);
+                true
+            }
+            Key::Char('+') | Key::Char('=') => {
+                dashboard.progress1 = (dashboard.progress1 + 0.05).min(1.0);
+                dashboard.progress2 = (dashboard.progress2 + 0.03).min(1.0);
+                true
+            }
+            Key::Char('-') => {
+                dashboard.progress1 = (dashboard.progress1 - 0.05).max(0.0);
+                dashboard.progress2 = (dashboard.progress2 - 0.03).max(0.0);
+                true
+            }
+            _ => false,
         }
-        Key::Down | Key::Char('j') => {
-            dashboard.selected_row = (dashboard.selected_row + 1).min(3);
-            true
-        }
-        Key::Char('+') | Key::Char('=') => {
-            dashboard.progress1 = (dashboard.progress1 + 0.05).min(1.0);
-            dashboard.progress2 = (dashboard.progress2 + 0.03).min(1.0);
-            true
-        }
-        Key::Char('-') => {
-            dashboard.progress1 = (dashboard.progress1 - 0.05).max(0.0);
-            dashboard.progress2 = (dashboard.progress2 - 0.03).max(0.0);
-            true
-        }
-        _ => false,
     })
 }

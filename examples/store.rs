@@ -76,7 +76,7 @@ impl UserStore {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     // Demonstrate CounterStore
     println!("=== Counter Store Demo ===");
     let counter = use_store::<CounterStore>();

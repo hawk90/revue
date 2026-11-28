@@ -66,6 +66,8 @@ fn a_builder_foreground_wins_over_the_stylesheet() {
         "Sparkline" => Sparkline::new(vec![1.0, 2.0]),
         "Tooltip" => Tooltip::new("text").visible(true),
         "StatusBar" => StatusBar::new().left(StatusSection::new("a")),
+        "MenuBar" => MenuBar::new().menu(Menu::new("one")).menu(Menu::new("two")),
+        "CodeEditor" => CodeEditor::new().content("text"),
     ];
     let mut failures = Vec::new();
     for (name, view) in cases {
@@ -105,6 +107,8 @@ fn a_builder_background_wins_over_the_stylesheet() {
         "Sparkline" => Sparkline::new(vec![1.0, 2.0]),
         "Tooltip" => Tooltip::new("text").visible(true),
         "StatusBar" => StatusBar::new().left(StatusSection::new("a")),
+        "MenuBar" => MenuBar::new().menu(Menu::new("one")).menu(Menu::new("two")),
+        "CodeEditor" => CodeEditor::new().content("text"),
     ];
     let mut failures = Vec::new();
     for (name, view) in cases {

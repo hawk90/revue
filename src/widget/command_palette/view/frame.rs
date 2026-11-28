@@ -14,7 +14,7 @@ impl CommandPalette {
         for dy in 0..layout.height {
             for dx in 0..layout.width {
                 let mut cell = Cell::new(' ');
-                cell.bg = Some(self.bg_color);
+                cell.bg = Some(layout.bg);
                 ctx.set(layout.x + dx, layout.y + dy, cell);
             }
         }
@@ -65,7 +65,7 @@ impl CommandPalette {
             let cw = char_width(ch) as u16;
             let mut cell = Cell::new(ch);
             cell.fg = Some(DARK_GRAY);
-            cell.bg = Some(self.bg_color);
+            cell.bg = Some(layout.bg);
             ctx.set(count_x + dx, bottom_y, cell);
             dx += cw;
         }

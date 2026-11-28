@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: first
+---
+╔═📊 Worker Progress Demo══════════════════════════════════════════════════════╗
+║Status:  Ready                                                                ║
+║                                                                              ║
+║Running:  No                                                                  ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─Progress─────────────────────────────┐ ┌─Final Result────────────────────────┐
+│[                                     │ │Not completed yet                    │
+│0.0% complete                         │ │                                     │
+└──────────────────────────────────────┘ └─────────────────────────────────────┘
+
+┌─Partial Results (last 5)─────────────────────────────────────────────────────┐
+│No partial results yet                                                        │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─✨ Features Demonstrated─────────────┐ ╭─Controls────────────────────────────╮
+│✓ WorkerChannel: Bidirectional communi│ │[s]  Start processing                │
+│✓ Progress updates (0.0 to 1.0)       │ │[c]  Cancel task                     │
+│✓ Status messages                     │ │[p]  Pause task                      │
+│✓ Partial results                     │ │[r]  Resume task                     │
+│✓ Commands: Cancel, Pause, Resume     │ │[x]  Clear all                       │
+│                                      │ │[q]  Quit                            │
+└──────────────────────────────────────┘ ╰─────────────────────────────────────╯
