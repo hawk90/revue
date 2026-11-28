@@ -1,0 +1,76 @@
+//! A selector with something no selector can hold is invalid as a whole, and
+//! its rule never applies, as in CSS: not the selector up to that point
+//! (#1637)
+
+use revue::dom::{parse_selector, parse_selectors};
+use revue::style::Color;
+use revue::testing::PipelineHarness;
+use revue::widget::{vstack, Text};
+
+#[test]
+fn garbage_after_a_part_makes_the_selector_invalid() {
+    for bad in [
+        "Text<'_>",
+        "Dock<'_>.no-such-class",
+        "Text!",
+        ".a$",
+        "#b%",
+        "A > B<",
+        "A B)",
+        "A ~ B ]",
+    ] {
+        assert!(parse_selector(bad).is_err(), "{bad}");
+        assert!(parse_selectors(bad).is_err(), "{bad}");
+    }
+    // In a list, one invalid selector makes the list invalid
+    assert!(parse_selectors("Text, Dock<'_>").is_err());
+    assert!(parse_selectors("Dock<'_>, Text").is_err());
+}
+
+#[test]
+fn the_end_and_a_lists_comma_still_end_a_selector() {
+    for good in [
+        "Text",
+        "  Text  ",
+        "Dock.a",
+        "A > B",
+        "A B",
+        "A + B ~ C",
+        "*",
+    ] {
+        assert!(parse_selector(good).is_ok(), "{good}");
+    }
+    assert_eq!(parse_selectors("Text , Dock.a").unwrap().len(), 2);
+    assert_eq!(parse_selectors("Text,").unwrap().len(), 1);
+}
+
+#[test]
+fn an_invalid_selector_drops_only_its_rule() {
+    // Each invalid rule would match `a` if read as the part before the
+    // garbage; the valid rules around them still apply
+    let css = "
+        Text { color: #ff0000; }
+        Text<'_> { color: #0000ff; }
+        #b { color: #00ff00; }
+        Text.x<y> { color: #0000ff; }
+        .x, Text<'_> { background: #0000ff; }
+        #b, #a { background: #00ff00; }
+    ";
+    let mut h = PipelineHarness::with_css(css, 20, 2);
+    h.draw(
+        &vstack()
+            .child(Text::new("A").element_id("a").class("x"))
+            .child(Text::new("B").element_id("b")),
+    );
+    assert_eq!(h.computed_color("a"), Some(Color::rgb(255, 0, 0)));
+    assert_eq!(h.computed_color("b"), Some(Color::rgb(0, 255, 0)));
+    // On the screen too: the text in its color, on the list rule's
+    // background that the invalid list did not give it
+    let cell = |y| {
+        let c = h.buffer().get(0, y).unwrap();
+        (c.symbol, c.fg, c.bg)
+    };
+    let green = Some(Color::rgb(0, 255, 0));
+    assert_eq!(cell(0), ('A', Some(Color::rgb(255, 0, 0)), green));
+    assert_eq!(cell(1), ('B', green, green));
+}
