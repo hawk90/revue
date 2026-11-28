@@ -1550,10 +1550,136 @@ fn the_right_group_ends_at_the_last_column() {
     let text: String = (0..14).map(|x| buffer.get(x, 1).unwrap().symbol).collect();
     assert_eq!(text, "       ab cd  ");
 
-    // Left and center keep their columns beside a right group: the center
-    // still counts its trailing gap when it centers
+    // The left group keeps its columns beside a right group
     let all = statusbar().left_text("L").center_text("C").right_text("R");
-    assert_eq!(bar_row(&all, 11), "L   C     R");
+    assert_eq!(bar_row(&all, 11), "L    C    R");
+}
+
+/// #1648: the center group is centered by the columns it draws, without a
+/// gap after its last section; at an odd leftover the extra column is on
+/// the right
+#[test]
+fn the_center_group_sits_in_the_middle() {
+    let one = statusbar().center_text("C");
+    let several = statusbar().center_text("ab").center_text("cd");
+    let separated = several.clone().separator('|');
+    let all = statusbar().left_text("L").center_text("C").right_text("R");
+    for (width, bar, want) in [
+        (1, &one, "C"),
+        (2, &one, "C "),
+        (3, &one, " C "),
+        (10, &one, "    C     "),
+        (11, &one, "     C     "),
+        (5, &several, "ab cd"),
+        (10, &several, "  ab cd   "),
+        (11, &several, "   ab cd   "),
+        (11, &separated, "   ab|cd   "),
+        (10, &all, "L   C    R"),
+        (11, &all, "L    C    R"),
+    ] {
+        assert_eq!(bar_row(bar, width), want, "{width} columns");
+    }
+
+    // A wide glyph: both halves count, and sit in the middle two columns
+    let wide = statusbar().center_text("x").center_text("한");
+    let mut buffer = Buffer::new(8, 1);
+    wide.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 8, 1)));
+    let cells: Vec<char> = (0..8).map(|x| buffer.get(x, 0).unwrap().symbol).collect();
+    assert_eq!(&cells[..4], [' ', ' ', 'x', ' ']);
+    assert_eq!(buffer.get(4, 0).unwrap().symbol, '한');
+    assert!(buffer.get(5, 0).unwrap().is_continuation());
+    assert_eq!(&cells[6..], [' ', ' ']);
+
+    // In an area at an offset, the middle of the area, not of the buffer
+    let mut buffer = Buffer::new(14, 2);
+    one.render(&mut RenderContext::new(&mut buffer, Rect::new(3, 1, 11, 1)));
+    let text: String = (0..14).map(|x| buffer.get(x, 1).unwrap().symbol).collect();
+    assert_eq!(text, "        C     ");
+}
+
+/// The center group keeps one gap clear of the left and right groups:
+/// a long left group pushes it right, a long right group pushes it left,
+/// and where both cannot hold, the left group wins
+#[test]
+fn the_center_group_keeps_a_gap_beside_the_other_groups() {
+    let long_left = statusbar()
+        .left_text("abcdef")
+        .center_text("C")
+        .right_text("R");
+    assert_eq!(bar_row(&long_left, 11), "abcdef C  R");
+    let long_right = statusbar()
+        .left_text("L")
+        .center_text("C")
+        .right_text("rrrrrr");
+    assert_eq!(bar_row(&long_right, 11), "L  C rrrrrr");
+    // Exactly enough columns: one gap between every two groups
+    let both = statusbar()
+        .left_text("abc")
+        .center_text("C")
+        .right_text("rrrr");
+    assert_eq!(bar_row(&both, 10), "abc C rrrr");
+    // Too few, with equal priorities: the center keeps the left gap and the
+    // right group is drawn over it
+    assert_eq!(bar_row(&both, 8), "abc rrrr");
+    // No left group: the center may move to the first column
+    let no_left = statusbar().center_text("C").right_text("rrrrrrr");
+    assert_eq!(bar_row(&no_left, 9), "C rrrrrrr");
+}
+
+/// #1649: a bar whose sections fit with one gap between each two keeps
+/// them all; one column fewer leaves out the least important one
+#[test]
+fn a_bar_that_fits_exactly_keeps_every_section() {
+    let two = statusbar()
+        .left(status_section("ab").priority(1))
+        .right_text("cd");
+    assert_eq!(bar_row(&two, 5), "ab cd");
+    assert_eq!(bar_row(&two, 4), "ab  ");
+
+    // Two sections in one group, with and without a separator
+    let one_group = statusbar()
+        .left(status_section("ab").priority(1))
+        .left_text("cd");
+    assert_eq!(bar_row(&one_group, 5), "ab cd");
+    assert_eq!(bar_row(&one_group, 4), "ab  ");
+    let separated = one_group.clone().separator('|');
+    assert_eq!(bar_row(&separated, 5), "ab|cd");
+    assert_eq!(bar_row(&separated, 4), "ab  ");
+
+    // All three groups: the later of two equal priorities goes first
+    let three = statusbar()
+        .left(status_section("a").priority(1))
+        .center_text("b")
+        .right_text("c");
+    assert_eq!(bar_row(&three, 5), "a b c");
+    assert_eq!(bar_row(&three, 4), "a b ");
+    assert_eq!(bar_row(&three, 2), "a ");
+
+    // The editor bar: 7 + 1 + 5 + 1 + 12 = 26 columns
+    assert_eq!(bar_row(&editor_bar(), 26), "main.rs utf-8 Ln 10, Col 5");
+    assert_eq!(bar_row(&editor_bar(), 25), "main.rs      Ln 10, Col 5");
+
+    // Wide glyphs count both columns
+    let wide = statusbar()
+        .left(status_section("한").priority(1))
+        .right_text("글");
+    let draw = |width: u16| {
+        let mut buffer = Buffer::new(width, 1);
+        wide.render(&mut RenderContext::new(
+            &mut buffer,
+            Rect::new(0, 0, width, 1),
+        ));
+        buffer
+    };
+    let b = draw(5);
+    assert_eq!(b.get(0, 0).unwrap().symbol, '한');
+    assert!(b.get(1, 0).unwrap().is_continuation());
+    assert_eq!(b.get(2, 0).unwrap().symbol, ' ');
+    assert_eq!(b.get(3, 0).unwrap().symbol, '글');
+    assert!(b.get(4, 0).unwrap().is_continuation());
+    let b = draw(4);
+    assert_eq!(b.get(0, 0).unwrap().symbol, '한');
+    assert!((2..4).all(|x| b.get(x, 0).unwrap().symbol == ' '));
 }
 
 #[test]
