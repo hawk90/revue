@@ -48,6 +48,7 @@ jobs:
               - 'examples/**'
               - 'scripts/public-api.sh'
               - 'scripts/public-api-removed.py'
+              - 'scripts/mutants.sh'
               - '.github/workflows/ci.yml'
             # A crate the root `cargo` jobs above never build: revue-cli (a
             # workspace member they skip; its lock is the root Cargo.lock).
@@ -428,6 +429,109 @@ jobs:
             echo "::error::This PR removes or changes public items (listed above). 3.x stays additive: keep them (deprecate instead), or mark the title as breaking (feat!:) and re-run this job."
             exit 1
           fi
+
+  # cargo-mutants on the lines the PR changes (#1159). It reports and does
+  # not gate: the mutants no test catches go to the job summary, and the job
+  # passes with them. It is NOT in the ci-gate needs below, so it is not
+  # required; it becomes required only after the survivor rate on real PRs
+  # has been measured. Whole-crate runs take hours, so they are not part of
+  # PR CI. scripts/mutants.sh runs the same steps locally.
+  mutants-plan:
+    name: Mutants (plan)
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      mutants: ${{ steps.plan.outputs.mutants }}
+      shards: ${{ steps.plan.outputs.shards }}
+      tests: ${{ steps.plan.outputs.tests }}
+    steps:
+      # The whole history, for the merge base with the base branch
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          cache: false
+      - uses: taiki-e/install-action@0a0c50fe05aa033ec260d3cad6f57802a568e4d6 # cargo-nextest
+        with:
+          tool: cargo-mutants@27.1.0
+          fallback: none
+      - name: Mutants in the src/ diff
+        id: plan
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          scripts/mutants.sh plan "$BASE" "$RUNNER_TEMP/mutants" | tee -a "$GITHUB_OUTPUT"
+          if [ ! -s "$RUNNER_TEMP/mutants/pr.diff" ]; then
+            echo "No library code under src/ changed; no mutants to test." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  mutants:
+    name: Mutants (shard ${{ matrix.shard }})
+    needs: mutants-plan
+    if: needs.mutants-plan.outputs.shards != '[]'
+    runs-on: ubuntu-24.04
+    # The run below stops itself at 100 minutes, which leaves time to write
+    # the summary of what it tested
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.mutants-plan.outputs.shards) }}
+    env:
+      SHARDS: ${{ strategy.job-total }}
+      SHARD: ${{ matrix.shard }}
+      TESTS: ${{ needs.mutants-plan.outputs.tests }}
+      BASE: origin/${{ github.base_ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          cache: false
+      - uses: taiki-e/install-action@0a0c50fe05aa033ec260d3cad6f57802a568e4d6 # cargo-nextest
+        with:
+          tool: cargo-mutants@27.1.0,cargo-nextest
+          fallback: none
+      - name: cargo mutants
+        id: run
+        run: |
+          dir="$RUNNER_TEMP/mutants"
+          scripts/mutants.sh plan "$BASE" "$dir" >/dev/null
+          # Each mutant is built in a copy of the tree, so a target cache would
+          # not be used. --cap-lints: the workflow's -Dwarnings would make a
+          # mutant that leaves an unused variable unviable instead of tested.
+          # The test timeout is set from the unmutated run, at least 60 s.
+          # TESTS is a list of cargo arguments, split on purpose.
+          status=0
+          # shellcheck disable=SC2086
+          timeout --signal=INT --kill-after=5m 100m \
+            cargo mutants --in-diff "$dir/pr.diff" --all-features \
+              --shard "$SHARD/$SHARDS" --test-tool nextest --cap-lints true \
+              --minimum-test-timeout 60 -o "$dir" \
+              -- $TESTS || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Summary
+        if: always() && steps.run.outputs.status != ''
+        env:
+          STATUS: ${{ steps.run.outputs.status }}
+        run: |
+          scripts/mutants.sh summary "$RUNNER_TEMP/mutants" "$SHARD" "$SHARDS" "$STATUS" >> "$GITHUB_STEP_SUMMARY"
+          # Missed mutants and timeouts are the report, not a failure; any
+          # other status means the run itself broke
+          case $STATUS in
+            0|2|3|124) ;;
+            *) echo "::error::cargo mutants exited with $STATUS"; exit 1 ;;
+          esac
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.run.outputs.status != ''
+        with:
+          name: mutants-${{ matrix.shard }}
+          path: ${{ runner.temp }}/mutants/mutants.out
+          retention-days: 14
 
   # Aggregate gate: single required status check for branch protection.
   # Code jobs are path-filtered (skipped on docs-only PRs); rulesets treat a
