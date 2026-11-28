@@ -84,7 +84,7 @@ fn shows_along_or_down(b: &Buffer, text: &str) -> bool {
 }
 
 /// The entries the rules run on
-fn entries() -> Vec<Entry> {
+pub(super) fn entries() -> Vec<Entry> {
     catalog()
         .into_iter()
         .filter(|e| !UNSTABLE.contains(&e.name))
