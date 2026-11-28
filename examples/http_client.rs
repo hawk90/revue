@@ -94,7 +94,7 @@ impl View for Demo {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let url = std::env::args()
         .nth(1)
         .unwrap_or_else(|| "https://example.com".to_string());

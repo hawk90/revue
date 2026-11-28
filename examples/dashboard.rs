@@ -243,7 +243,7 @@ impl View for Dashboard {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder()
         .css(
             r#"

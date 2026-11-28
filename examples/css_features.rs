@@ -102,7 +102,7 @@ impl View for CssShowcase {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     App::builder()
         .css(CSS)
         .build()

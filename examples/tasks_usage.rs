@@ -290,7 +290,7 @@ impl View for TasksDemo {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("📋 Tasks Module Usage Example");
     println!("Demonstrates TaskRunner, Timer, and EventBus.\n");
 

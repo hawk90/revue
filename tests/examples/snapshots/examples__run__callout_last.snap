@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: run.last_text()
+---
+ Callout Widget Demo  | Tab/Shift+Tab or 1-3 to switch
+[1] Types  [2] Variants  [3] Collapsible
+
+╭─Callout Variants─────────────────────────────────────────────────────────────╮
+│Callout Variants:                                                             │
+│                                                                              │
+│Filled (default):                                                             │
+│┃ 💡Tip                                                                       │
+│┃ Filled variant with background color.                                       │
+│                                                                              │
+│Left Border:                                                                  │
+│┃ ⚠ Warning                                                                   │
+│┃ Left border variant - minimal with accent.                                  │
+│                                                                              │
+│Minimal:                                                                      │
+│ℹ Info                                                                        │
+│  Minimal variant - just icon and text.                                       │
+│                                                                              │
+│Custom Title and Icon:                                                        │
+│┃ * Custom Title                                                              │
+│┃ You can customize the title and icon.                                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Press 'q' to quit | Tab: next | Shift+Tab: prev

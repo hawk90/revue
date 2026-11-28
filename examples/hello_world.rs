@@ -4,7 +4,7 @@
 
 use revue::prelude::*;
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     // A stack gives each child the size of its content: one row per line.
     let view = vstack()
         .gap(1)

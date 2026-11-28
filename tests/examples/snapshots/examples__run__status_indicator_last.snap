@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: run.last_text()
+---
+ StatusIndicator Demo  | Tab/1-3 to switch
+[1] States  [2] Styles  [3] Sizes
+
+╭─Display Styles───────────────────────────────────────────────────────────────╮
+│Display Styles:                                                               │
+│                                                                              │
+│Dot (default):                                                                │
+│●    ●    ●    ●                                                              │
+│                                                                              │
+│Dot with Label:                                                               │
+│● Online  ● Busy  ● Away                                                      │
+│                                                                              │
+│Label Only:                                                                   │
+│Online  Busy  Offline                                                         │
+│                                                                              │
+│Badge:                                                                        │
+│ ● Online    ● Busy    ● Away                                                 │
+│                                                                              │
+│Custom Label:                                                                 │
+│● Available  ● In Meeting  ● Back at 2                                        │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Press 'q' to quit | Tab: next | 'p': toggle pulse

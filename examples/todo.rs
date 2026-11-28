@@ -417,7 +417,7 @@ impl View for ReactiveTodoList {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("📝 Reactive Todo List Example");
     println!("Demonstrates Signal, Computed, and derived state.\n");
 

@@ -270,7 +270,7 @@ fn cols(s: &str) -> u16 {
     revue::utils::unicode::display_width(s) as u16
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let demo = AlertDemo::new();
 

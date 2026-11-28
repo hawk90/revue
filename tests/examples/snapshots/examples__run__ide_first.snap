@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: first
+---
+ Revue IDE  | p: Commands | Tab: Files | Enter: Open | [ ]: Tabs | i: Insert | :
+╭─Explorer─────────╮│ main.rs
+│📁 src/           ││┌─────────────────────────────────────────────────────────┐
+│📄   main.rs [+]  │││ 1 //! Revue - A Vue-style TUI framework for Rust        │
+│📄   lib.rs       │││ 2 //!                                                   │
+│📁   app/         │││ 3 //! This is a sample file showing syntax highlighting.│
+│📄     mod.rs     │││ 4                                                       │
+│📄     screen.rs [│││ 5 use revue::prelude::*;                                │
+│📄 Cargo.toml     │││ 6                                                       │
+│📄 README.md      │││ 7 fn main() -> Result<()> {                             │
+│                  │││ 8     let mut app = App::builder()                      │
+│                  │││ 9         .style("styles.css")                          │
+│                  │││10         .hot_reload(true)                             │
+│                  │││11         .build();                                     │
+│                  │││12                                                       │
+│                  │││13     let view = Text::new("Hello, Revue!")             │
+│                  │││14         .fg(Color::CYAN)                              │
+│                  │││15         .bold();                                      │
+│                  │││16                                                       │
+│                  │││17     app.run(&view)                                    │
+│                  │││18 }                                                     │
+│                  ││└─────────────────────────────────────────────────────────┘
+╰──────────────────╯│Ln 1, Col 1
+ NORMAL   main.rs   Ready                                                   1:1

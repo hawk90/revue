@@ -337,7 +337,7 @@ impl View for SignupForm {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("Form Validation Example");
     println!("Demonstrates various validation rules with the FormState API.\n");
 

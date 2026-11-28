@@ -272,7 +272,7 @@ impl View for WorkerDemo {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("⚙️  Worker Handle Basic Usage Example");
     println!("Demonstrates WorkerHandle state tracking and control.\n");
 

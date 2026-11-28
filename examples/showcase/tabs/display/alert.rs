@@ -1,7 +1,7 @@
 //! Alert widget demos (Alert, Callout, EmptyState)
 
-use crate::example::Example;
-use crate::theme_colors;
+use super::super::super::example::Example;
+use super::super::super::theme_colors;
 use revue::prelude::*;
 use revue::widget::{Alert, Callout, EmptyState, Toast};
 

@@ -268,7 +268,7 @@ impl View for Showcase {
 
 // ─── Main Entry ────────────────────────────────────────────────────────────────
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let showcase = Showcase::new();
 

@@ -389,7 +389,7 @@ fn process_items(sender: WorkerSender<String>) {
     sender.complete(format!("Successfully processed {} items", total_items));
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("📊 Worker Progress Example");
     println!("Demonstrates WorkerChannel with progress updates.\n");
 

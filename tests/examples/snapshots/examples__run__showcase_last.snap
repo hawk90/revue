@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: run.last_text()
+---
+ REVUE SHOWCASE   │ Theme: Dark  │ 00:00:11  │ [1-7] Tabs
+
+[1] Input [2] Display [3] Chart [4] Data [5] Layout [6] Feedback [7] Developer
+
+Button │ Input │ Toggle │ Select │ Slider │ Form │ Picker │ Autocomplete │ Numbe
+
+▸ Example 1/5: Text Input  — Single line text input with placeholder and value
+
+╭─ Text Input ─────────────────────────────────────────────────────────────────╮
+│Basic text field:                                                             │
+│                                                                              │
+│Enter text...                                                                 │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│With default value:                                                           │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[↑/↓] Example 1/5   [←/→] Sub-tab   [t] theme   [q] quit   │ 92+ widgets

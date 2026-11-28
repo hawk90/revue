@@ -599,7 +599,7 @@ fn notification_area(width: u16, height: u16, messages: &[String]) -> (u16, u16,
     (width - w, above_status - h, w, h)
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let ide = IdeApp::new();
 

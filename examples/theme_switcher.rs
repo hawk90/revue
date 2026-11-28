@@ -17,7 +17,7 @@ const THEMES: [&str; 6] = [
     "solarized_dark",
 ];
 
-fn main() -> revue::Result<()> {
+pub fn main() -> revue::Result<()> {
     // Colors come from the active theme in `render`, so they follow every
     // switch; a stylesheet is parsed once and would not.
     let mut app = App::builder().build();

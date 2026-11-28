@@ -372,7 +372,7 @@ impl PluginDemoApp {
 // Main
 // =============================================================================
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("🔌 Plugin System Example");
     println!("========================\n");
     println!("This example demonstrates:");

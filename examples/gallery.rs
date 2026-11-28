@@ -17,7 +17,7 @@ fn cols(text: &str) -> u16 {
     display_width(text) as u16
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let gallery = Gallery::new();
 

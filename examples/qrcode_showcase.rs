@@ -104,7 +104,7 @@ impl View for QrShowcase {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let showcase = QrShowcase::new();
 

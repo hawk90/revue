@@ -8,7 +8,7 @@
 use revue::prelude::*;
 use std::time::Instant;
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let start = Instant::now();
     let test_duration_secs = std::env::args()
         .nth(1)

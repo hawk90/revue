@@ -276,7 +276,7 @@ impl View for ChatApp {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let chat = ChatApp::new();
 

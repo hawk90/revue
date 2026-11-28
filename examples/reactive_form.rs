@@ -295,7 +295,7 @@ impl View for ReactiveForm {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("Reactive Form Example (FormState API)");
     println!("Demonstrates the high-level form API with automatic validation.\n");
 

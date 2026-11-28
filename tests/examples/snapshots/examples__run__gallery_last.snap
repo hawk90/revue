@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: run.last_text()
+---
+Revue Widget Gallery
+Interactive showcase of 70+ widgets
+
+ □ Basic   [⊞ Layout]   ▤ Data    ▁ Charts    ◐ Feedback
+
+╭─ Layout Widgets ────────────────────╮  ╭─ Preview ───────────────────────────╮
+│▶ VStack                             │  │VStack                               │
+│  HStack                             │  │                                     │
+│  Grid                               │  │Vertical stack layout                │
+│  Splitter                           │  │                                     │
+│  Scroll                             │  │                                     │
+│  Tabs                               │  │                                     │
+│                                     │  │VStack widget demo                   │
+│                                     │  │Coming soon...                       │
+│                                     │  │                                     │
+│                                     │  │                                     │
+│                                     │  │                                     │
+│                                     │  │                                     │
+│                                     │  │                                     │
+│                                     │  │                                     │
+│                                     │  │                                     │
+╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
+
+[Tab] Category  [↑↓] Navigate  [q] Quit

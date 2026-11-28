@@ -173,7 +173,7 @@ impl View for ReactiveCounter {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("🔄 Reactive Counter Example");
     println!("This example demonstrates Signal, Computed, and Effect.\n");
 

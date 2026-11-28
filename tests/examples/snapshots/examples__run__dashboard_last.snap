@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: run.last_text()
+---
+ Posting data to httpbin.org
+╭─ JSON ───────────────────────────────╮ ╭─ CSV Data ──────────────────────────╮
+│{                                     │ │ Name       │ Value │ Status         │
+│  "title": "Revue TUI Framework",     │ │────────────┼───────┼────────        │
+│  "version": "0.1.0",                 │ │ Alpha      │   100 │ OK             │
+│  "features": ["css", "reactive", "wid│ │ Beta       │   250 │ OK             │
+│  "author": {                         │ │ Gamma      │    75 │ WARN           │
+│    "name": "Developer",              │ │ Delta      │   320 │ OK             │
+│    "active": true                    │ ╰─────────────────────────────────────╯
+│  }                                   │ ╭─ Progress ──────────────────────────╮
+│}                                     │ │ Downloading...                      │
+╰──────────────────────────────────────╯ │                                     │
+╭─ Markdown ───────────────────────────╮ │━━━━━━━━━━━━━━━━━━━━━─────────  70%  │
+│Revue is a Vue-style TUI framework    │ │                                     │
+│                                      │ │                                     │
+╰──────────────────────────────────────╯ ╰─────────────────────────────────────╯
+╭─ Log ────────────────────────────────────────────────────────────────────────╮
+│12:00:01 INFO  Application started                                            │
+│12:00:02 INFO  Loading config...                                              │
+│12:00:03 WARN  Cache miss                                                     │
+│12:00:04 INFO  Connected to server                                            │
+│12:00:05 ERROR Request timeout                                                │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ Q Quit  ↑↓ Navigate  Tab Switch panel

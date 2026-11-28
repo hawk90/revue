@@ -14,7 +14,7 @@
 use revue::prelude::*;
 
 /// Sample presentation content
-const SAMPLE_PRESENTATION: &str = r#"
+pub const SAMPLE_PRESENTATION: &str = r#"
 # Welcome to Revue Slides
 
 Terminal presentations with style!
@@ -168,7 +168,7 @@ impl View for Slideshow {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     // Check for file argument
     let args: Vec<String> = std::env::args().collect();
     let source = if args.len() > 1 {
@@ -179,9 +179,13 @@ fn main() -> Result<()> {
     } else {
         SAMPLE_PRESENTATION.to_string()
     };
+    show(&source)
+}
 
+/// Present `source`, a Markdown text with slides split by `---`
+pub fn show(source: &str) -> Result<()> {
     let mut app = App::builder().build();
-    let slideshow = Slideshow::new(&source);
+    let slideshow = Slideshow::new(source);
 
     app.run(slideshow, |event, slideshow, _app| match event {
         Event::Key(key_event) => slideshow.handle_key(&key_event.key),

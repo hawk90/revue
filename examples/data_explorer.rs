@@ -763,7 +763,7 @@ impl View for DataExplorer {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let explorer = DataExplorer::new();
 

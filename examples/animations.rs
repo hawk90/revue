@@ -491,7 +491,7 @@ impl View for AnimationShowcase {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("🎬 Animation Showcase");
     println!("Demonstrating Revue's animation capabilities\n");
 

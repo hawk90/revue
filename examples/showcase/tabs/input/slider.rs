@@ -1,7 +1,7 @@
 //! Slider widget demos (Slider, Rating, Stepper)
 
-use crate::example::Example;
-use crate::theme_colors;
+use super::super::super::example::Example;
+use super::super::super::theme_colors;
 use revue::prelude::*;
 use revue::widget::{slider_range, step, Rating, Slider, StepStatus, Stepper};
 

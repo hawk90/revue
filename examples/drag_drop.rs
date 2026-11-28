@@ -428,7 +428,7 @@ fn demonstrate_drag_context_api() {
 // Main
 // =============================================================================
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("🎯 Drag & Drop Example");
     println!("======================\n");
     println!("This example demonstrates:");

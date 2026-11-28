@@ -145,7 +145,7 @@ impl View for MainView {
     }
 }
 
-fn main() -> revue::Result<()> {
+pub fn main() -> revue::Result<()> {
     let mut app = App::builder().build();
     let view = MainView::new();
 
