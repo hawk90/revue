@@ -9,7 +9,8 @@
 //! - `matrix/contents.rs` - edge contents, one ordinary area;
 //! - `matrix/pairwise.rs` - all pairs of {size, content, focus, path};
 //! - `matrix/measure.rs` - `measure` against `render`;
-//! - `matrix/focus.rs` - a focusable widget shows its focus.
+//! - `matrix/focus.rs` - a focusable widget shows its focus;
+//! - `matrix/metamorphic.rs` - two ways to the same screen draw the same.
 //!
 //! `matrix/completeness.rs` checks that every `View` in `src/` is in the
 //! catalog.
@@ -51,6 +52,7 @@ pub mod contents;
 mod focus;
 pub mod known_failures;
 pub mod measure;
+mod metamorphic;
 pub mod pairwise;
 mod selection;
 pub mod sentinel;
