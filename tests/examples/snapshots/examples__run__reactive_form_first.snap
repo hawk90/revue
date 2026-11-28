@@ -24,5 +24,5 @@ expression: first
 │[Tab]        Next field       │ │Auto validation: errors update on value chang│
 │[Shift+Tab]  Previous field   │ │matches() validator for password confirmation│
 │[Enter]      Submit form      │ │→ Minimal boilerplate, maximum reactivity!   │
-│[q]          Quit             │ │                                             │
+│[Ctrl+C]     Quit             │ │                                             │
 ╰──────────────────────────────╯ └─────────────────────────────────────────────┘

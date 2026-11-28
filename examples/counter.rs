@@ -180,7 +180,11 @@ pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let counter = ReactiveCounter::new();
 
-    app.run(counter, |event, counter, _app| match event {
+    app.run(counter, |event, counter, app| match event {
+        Event::Key(key_event) if key_event.key == Key::Char('q') => {
+            app.quit();
+            false
+        }
         Event::Key(key_event) => counter.handle_key(&key_event.key),
         _ => false,
     })

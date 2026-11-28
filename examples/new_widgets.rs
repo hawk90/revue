@@ -609,8 +609,18 @@ pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let demo = NewWidgetsDemo::new();
 
-    app.run_with_handler(demo, |key_event, demo| {
-        demo.update();
-        demo.handle_key(&key_event.key)
+    app.run(demo, |event, demo, app| match event {
+        // The masked inputs take `q` as text
+        Event::Key(key_event)
+            if key_event.key == Key::Char('q') && demo.tab != DemoTab::MaskedInput =>
+        {
+            app.quit();
+            false
+        }
+        Event::Key(key_event) => {
+            demo.update();
+            demo.handle_key(&key_event.key)
+        }
+        _ => false,
     })
 }

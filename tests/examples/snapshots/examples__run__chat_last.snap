@@ -25,4 +25,4 @@ expression: run.last_text()
 │                      │ │Type a message...                                    │
 ╰──────────────────────╯ ╰─────────────────────────────────────────────────────╯
 
-Enter: Send | Esc: Back to contacts
+Tab: Type message | j/k: Select contact | PgUp/PgDn: Scroll | q: Quit

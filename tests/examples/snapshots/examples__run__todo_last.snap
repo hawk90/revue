@@ -12,13 +12,13 @@ expression: run.last_text()
 └──────────────────────────────────────────────────────────────────────────────┘
 
 ╭─Controls─────────────────────────────────────────────────────────────────────╮
-│[Type]   Add text to new item                                                 │
-│[Enter]  Add item                                                             │
-│[↑/↓]    Navigate                                                             │
-│[Space]  Toggle completed                                                     │
-│[d]      Delete item                                                          │
-│[f]      Cycle filter                                                         │
-│[q]      Quit                                                                 │
+│[Type]    Add text to new item                                                │
+│[Enter]   Add item                                                            │
+│[↑/↓]     Navigate                                                            │
+│[Space]   Toggle completed                                                    │
+│[d]       Delete item                                                         │
+│[f]       Cycle filter                                                        │
+│[Ctrl+C]  Quit                                                                │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 ┌─✨ Reactive Features─────────────────────────────────────────────────────────┐

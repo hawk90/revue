@@ -24,7 +24,14 @@ pub fn main() -> revue::Result<()> {
 
     let state = ThemeSwitcherState::new();
 
-    app.run_with_handler(state, |event, state| state.handle_key(&event.key))
+    app.run(state, |event, state, app| match event {
+        Event::Key(key_event) if key_event.key == Key::Char('q') => {
+            app.quit();
+            false
+        }
+        Event::Key(key_event) => state.handle_key(&key_event.key),
+        _ => false,
+    })
 }
 
 struct ThemeSwitcherState {
@@ -40,7 +47,6 @@ impl ThemeSwitcherState {
 
     fn handle_key(&mut self, key: &Key) -> bool {
         match key {
-            Key::Char('q') => false,
             Key::Char('t') | Key::Tab => {
                 cycle_theme();
                 true

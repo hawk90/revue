@@ -21,8 +21,13 @@ pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let gallery = Gallery::new();
 
-    app.run_with_handler(gallery, |event: &KeyEvent, state: &mut Gallery| {
-        state.handle_event(event)
+    app.run(gallery, |event, state: &mut Gallery, app| match event {
+        Event::Key(key_event) if matches!(key_event.key, Key::Char('q') | Key::Escape) => {
+            app.quit();
+            false
+        }
+        Event::Key(key_event) => state.handle_event(key_event),
+        _ => false,
     })
 }
 
@@ -196,7 +201,6 @@ impl Gallery {
 
     fn handle_event(&mut self, event: &KeyEvent) -> bool {
         match event.key {
-            Key::Char('q') | Key::Escape => return false,
             Key::Tab => {
                 if event.shift {
                     self.category = self.category.saturating_sub(1);

@@ -1,6 +1,6 @@
 //! The examples' `main`s, run headless
 
-use revue::event::{Event, Key};
+use revue::event::{Event, Key, KeyEvent};
 use revue::testing::{HeadlessRun, MockTime};
 use serial_test::serial;
 use std::fmt::Debug;
@@ -18,11 +18,16 @@ fn moves() -> HeadlessRun {
         .ticks(3)
 }
 
-/// [`moves`], then `q` and a resize that only an app still running would draw
-fn quit_then_resize() -> HeadlessRun {
-    moves()
-        .keys([Key::Char('q')])
-        .events([Event::Resize(40, 10)])
+/// [`moves`], then `quit`, the key the example says quits it. The test
+/// requires the app to quit on it: a script that runs out fails (#1639).
+fn moves_then(quit: Key) -> HeadlessRun {
+    moves().keys([quit])
+}
+
+/// [`moves`], then Ctrl+C: the quit key of examples that take every
+/// character as text
+fn moves_then_ctrl_c() -> HeadlessRun {
+    moves().events([Event::Key(KeyEvent::ctrl(Key::Char('c')))])
 }
 
 /// Set while an example's `main` runs
@@ -67,10 +72,15 @@ fn capture<T>(run: HeadlessRun, main: impl FnOnce() -> T) -> revue::testing::Hea
     run.capture(main)
 }
 
-/// Run `main` on `script` with a fixed clock; it returns `Ok`, draws once, its
-/// first frame is not blank, and its first and last frames match the
-/// snapshots `<name>_first` and `<name>_last`
-fn check<E: Debug>(name: &str, script: HeadlessRun, main: impl FnOnce() -> Result<(), E>) {
+/// Run `main` on the script `script` makes for the fixed clock; it returns
+/// `Ok`, draws once, quits by itself before the script runs out, its first
+/// frame is not blank, and its first and last frames match the snapshots
+/// `<name>_first` and `<name>_last`
+fn check<E: Debug>(
+    name: &str,
+    script: impl FnOnce(&MockTime) -> HeadlessRun,
+    main: impl FnOnce() -> Result<(), E>,
+) {
     let time = MockTime::new();
     time.set_wall_clock(
         SystemTime::UNIX_EPOCH + Duration::from_secs(WALL_CLOCK_SECS),
@@ -78,11 +88,15 @@ fn check<E: Debug>(name: &str, script: HeadlessRun, main: impl FnOnce() -> Resul
     );
     let _clock = time.install();
 
-    let run = capture(script, main);
+    let run = capture(script(&time), main);
     if let Err(e) = run.output {
         panic!("{name}: main failed: {e:?}");
     }
     assert_eq!(run.runs, 1, "{name}: App::run ran {} times", run.runs);
+    assert!(
+        run.quit_by_app,
+        "{name}: the script ran out before the app quit"
+    );
     let first = run.first_text();
     assert!(!first.trim().is_empty(), "{name}: the first frame is blank");
     insta::assert_snapshot!(format!("{name}_first"), first);
@@ -103,7 +117,7 @@ macro_rules! examples {
             #[serial]
             fn $name() {
                 #[allow(unused_variables)]
-                let script = moves();
+                let script = |_: &MockTime| moves_then(Key::Char('q'));
                 $(let script = $script;)?
                 check(stringify!($name), script, crate::$name::main);
             }
@@ -114,35 +128,48 @@ macro_rules! examples {
 examples! {
     alert,
     animations,
-    // Its frames are fixed; the time it prints after quitting is real
-    benchmark_rendering,
+    // It quits by itself after its duration, 5 seconds unless the command
+    // line says otherwise; the time it prints after quitting is real
+    benchmark_rendering => |time: &MockTime| {
+        HeadlessRun::new(80, 24)
+            .clock(time, Duration::from_secs(1))
+            .ticks(60)
+    },
     callout,
     card,
-    chat,
+    // Tab moved into the message field: Escape leaves it, then `q` quits
+    chat => |_: &MockTime| moves().keys([Key::Escape, Key::Char('q')]),
     counter,
-    // `q` quits through the app (#1632): the resize after it never comes,
-    // so the last frame is still 80x24
-    css_features => quit_then_resize(),
-    dashboard => quit_then_resize(),
+    // `q` quits through the app (#1632)
+    css_features,
+    dashboard,
     data_explorer,
     datetime_picker,
     demo,
     drag_drop,
-    form_validation,
+    form_validation => |_: &MockTime| moves_then_ctrl_c(),
     gallery,
     hello_world,
-    ide,
+    ide => |_: &MockTime| moves().keys([Key::Escape, Key::Char(':'), Key::Char('q'), Key::Enter]),
     new_widgets,
     plugins,
-    qrcode_generator,
+    qrcode_generator => |_: &MockTime| moves_then(Key::Escape),
     qrcode_showcase,
-    reactive_form,
+    reactive_form => |_: &MockTime| moves_then_ctrl_c(),
     showcase,
-    status_indicator,
+    // On the States tab `p` starts the pulse, which moves every 100ms of the
+    // mock clock; on its sixth step the pulsing dot is off (#1640)
+    status_indicator => |time: &MockTime| {
+        moves()
+            .clock(time, Duration::from_millis(100))
+            .keys([Key::Char('1'), Key::Char('p')])
+            .ticks(6)
+            .keys([Key::Char('q')])
+    },
     tasks_usage,
     text_editor,
     theme_switcher,
-    todo,
+    todo => |_: &MockTime| moves_then_ctrl_c(),
     worker_basic,
     worker_progress,
 }
@@ -152,11 +179,29 @@ examples! {
 #[test]
 #[serial]
 fn slideshow() {
-    // `main` is the command-line front of `show`; it is built, not run
+    // `main` hands the command line to `present`; it is built, not run
     let _ = crate::slideshow::main;
-    check("slideshow", moves(), || {
-        crate::slideshow::show(crate::slideshow::SAMPLE_PRESENTATION)
-    });
+    check(
+        "slideshow",
+        |_| moves_then(Key::Char('q')),
+        || crate::slideshow::present(None),
+    );
+}
+
+/// A file it cannot read is an error from `main`, before any app runs
+#[test]
+#[serial]
+fn slideshow_without_its_file() {
+    let error = check_no_app("slideshow", || {
+        crate::slideshow::present(Some("tests/examples/no such presentation.md"))
+    })
+    .unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("failed to read tests/examples/no such presentation.md"),
+        "{error}"
+    );
 }
 
 #[test]

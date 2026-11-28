@@ -767,8 +767,16 @@ pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let explorer = DataExplorer::new();
 
-    app.run_with_handler(explorer, |key_event, explorer| {
-        explorer.update_notifications();
-        explorer.handle_key(&key_event.key)
+    app.run(explorer, |event, explorer, app| match event {
+        // While filtering, `q` is part of the filter
+        Event::Key(key_event) if key_event.key == Key::Char('q') && !explorer.filter_mode => {
+            app.quit();
+            false
+        }
+        Event::Key(key_event) => {
+            explorer.update_notifications();
+            explorer.handle_key(&key_event.key)
+        }
+        _ => false,
     })
 }

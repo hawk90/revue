@@ -5,23 +5,23 @@ expression: run.last_text()
  StatusIndicator Demo  | Tab/1-3 to switch
 [1] States  [2] Styles  [3] Sizes
 
-╭─Display Styles───────────────────────────────────────────────────────────────╮
-│Display Styles:                                                               │
+╭─Status States────────────────────────────────────────────────────────────────╮
+│Status States:                                                                │
 │                                                                              │
-│Dot (default):                                                                │
-│●    ●    ●    ●                                                              │
+│   Online - User is available                                                 │
 │                                                                              │
-│Dot with Label:                                                               │
-│● Online  ● Busy  ● Away                                                      │
+│●  Offline - User is disconnected                                             │
 │                                                                              │
-│Label Only:                                                                   │
-│Online  Busy  Offline                                                         │
+│   Busy - Do not disturb                                                      │
 │                                                                              │
-│Badge:                                                                        │
-│ ● Online    ● Busy    ● Away                                                 │
+│●  Away - Temporarily unavailable                                             │
 │                                                                              │
-│Custom Label:                                                                 │
-│● Available  ● In Meeting  ● Back at 2                                        │
+│●  Unknown - Status not determined                                            │
+│                                                                              │
+│   Error - Connection issue                                                   │
+│                                                                              │
+│Press 'p' to toggle pulsing (currently: ON)                                   │
+│                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 

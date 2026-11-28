@@ -25,4 +25,4 @@ expression: run.last_text()
 │                  │││18 }                                                     │
 │                  ││└─────────────────────────────────────────────────────────┘
 ╰──────────────────╯│Ln 2, Col 2
- NORMAL   main.rs   Ready                                                   2:2
+ NORMAL   main.rs   :q                                                      2:2

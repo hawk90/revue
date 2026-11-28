@@ -73,6 +73,8 @@ struct TextEditor {
     show_line_numbers: bool,
     /// Word wrap enabled
     word_wrap: bool,
+    /// `q` or `:q` asked to quit; `main` quits the app
+    quit_requested: bool,
 }
 
 impl TextEditor {
@@ -152,6 +154,7 @@ impl Default for Config {
             search_index: 0,
             show_line_numbers: true,
             word_wrap: false,
+            quit_requested: false,
         }
     }
 
@@ -535,6 +538,11 @@ impl Default for Config {
                 }
                 true
             }
+            Key::Char('q') => {
+                // Like :q, which refuses while there are unsaved changes
+                self.execute_command("q");
+                true
+            }
 
             _ => false,
         }
@@ -817,15 +825,16 @@ impl Default for Config {
                 if self.modified {
                     self.status_message = "No write since last change (use :q! to override)".into();
                 } else {
-                    self.status_message = "Use Ctrl+C to quit".into();
+                    self.quit_requested = true;
                 }
             }
             "q!" => {
-                self.status_message = "Use Ctrl+C to quit".into();
+                self.quit_requested = true;
             }
             "wq" | "x" => {
                 self.status_message = format!("\"{}\" written, quitting...", self.filename);
                 self.modified = false;
+                self.quit_requested = true;
             }
             "set number" | "set nu" => {
                 self.show_line_numbers = true;
@@ -1060,8 +1069,15 @@ pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let editor = TextEditor::new();
 
-    app.run_with_handler(editor, |key_event, editor| {
+    app.run(editor, |event, editor, app| {
+        let Event::Key(key_event) = event else {
+            return false;
+        };
         editor.ensure_visible(18);
-        editor.handle_key(&key_event.key)
+        let redraw = editor.handle_key(&key_event.key);
+        if editor.quit_requested {
+            app.quit();
+        }
+        redraw
     })
 }

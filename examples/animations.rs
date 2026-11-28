@@ -498,7 +498,11 @@ pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let showcase = AnimationShowcase::new();
 
-    app.run(showcase, |event, showcase, _app| match event {
+    app.run(showcase, |event, showcase, app| match event {
+        Event::Key(key_event) if key_event.key == Key::Char('q') => {
+            app.quit();
+            false
+        }
         Event::Key(key_event) => showcase.handle_key(&key_event.key),
         // The animations read the clock when they render, so redraw on every tick
         Event::Tick => true,

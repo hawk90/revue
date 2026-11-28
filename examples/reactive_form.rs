@@ -245,7 +245,8 @@ impl View for ReactiveForm {
             ("[Tab]", "Next field"),
             ("[Shift+Tab]", "Previous field"),
             ("[Enter]", "Submit form"),
-            ("[q]", "Quit"),
+            // Every other key is typed into the field
+            ("[Ctrl+C]", "Quit"),
         ] {
             controls = controls.child_sized(
                 hstack()

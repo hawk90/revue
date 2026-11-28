@@ -14,7 +14,7 @@
 use revue::prelude::*;
 
 /// Sample presentation content
-pub const SAMPLE_PRESENTATION: &str = r#"
+const SAMPLE_PRESENTATION: &str = r#"
 # Welcome to Revue Slides
 
 Terminal presentations with style!
@@ -169,25 +169,30 @@ impl View for Slideshow {
 }
 
 pub fn main() -> Result<()> {
-    // Check for file argument
-    let args: Vec<String> = std::env::args().collect();
-    let source = if args.len() > 1 {
-        std::fs::read_to_string(&args[1]).unwrap_or_else(|_| {
-            eprintln!("Failed to read file: {}", args[1]);
-            std::process::exit(1);
-        })
-    } else {
-        SAMPLE_PRESENTATION.to_string()
+    present(std::env::args().nth(1).as_deref())
+}
+
+/// Present the Markdown file at `path`, or the sample presentation without one
+pub fn present(path: Option<&str>) -> Result<()> {
+    let source = match path {
+        // Before the terminal opens: the error is printed as main's result
+        Some(path) => std::fs::read_to_string(path)
+            .map_err(|e| std::io::Error::new(e.kind(), format!("failed to read {path}: {e}")))?,
+        None => SAMPLE_PRESENTATION.to_string(),
     };
     show(&source)
 }
 
 /// Present `source`, a Markdown text with slides split by `---`
-pub fn show(source: &str) -> Result<()> {
+fn show(source: &str) -> Result<()> {
     let mut app = App::builder().build();
     let slideshow = Slideshow::new(source);
 
-    app.run(slideshow, |event, slideshow, _app| match event {
+    app.run(slideshow, |event, slideshow, app| match event {
+        Event::Key(key_event) if key_event.key == Key::Char('q') => {
+            app.quit();
+            false
+        }
         Event::Key(key_event) => slideshow.handle_key(&key_event.key),
         _ => false,
     })

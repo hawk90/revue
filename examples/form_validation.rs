@@ -323,7 +323,8 @@ impl View for SignupForm {
             "[Shift+Tab] Prev",
             "[Enter] Submit",
             "[Esc] Reset",
-            "[q] Quit",
+            // Every other key is typed into the field
+            "[Ctrl+C] Quit",
         ] {
             controls = controls.child_sized(Text::muted(hint), display_width(hint) as u16);
         }

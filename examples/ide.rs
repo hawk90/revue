@@ -42,6 +42,8 @@ struct IdeApp {
     mode: EditorMode,
     /// Notifications
     notifications: Vec<String>,
+    /// `:q` or `:wq` asked to quit; `main` quits the app
+    quit_requested: bool,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -167,6 +169,7 @@ impl IdeApp {
             status_message: "Ready".into(),
             mode: EditorMode::Normal,
             notifications: Vec::new(),
+            quit_requested: false,
         }
     }
 
@@ -395,8 +398,7 @@ impl IdeApp {
     fn execute_vim_command(&mut self, cmd: &str) {
         match cmd {
             "w" => self.status_message = format!("\"{}\" written", self.current_file().name),
-            "q" => self.status_message = "Use Ctrl+C to quit".into(),
-            "wq" => self.status_message = "Saved and quit".into(),
+            "q" | "wq" => self.quit_requested = true,
             _ => self.status_message = format!("Unknown command: {}", cmd),
         }
     }
@@ -603,7 +605,13 @@ pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let ide = IdeApp::new();
 
-    app.run(ide, |event, ide, _app| ide.handle_event(event))
+    app.run(ide, |event, ide, app| {
+        let redraw = ide.handle_event(event);
+        if ide.quit_requested {
+            app.quit();
+        }
+        redraw
+    })
 }
 
 #[cfg(test)]

@@ -280,5 +280,12 @@ pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let chat = ChatApp::new();
 
-    app.run_with_handler(chat, |key_event, chat| chat.handle_key(&key_event.key))
+    app.run(chat, |event, chat, app| match event {
+        Event::Key(key_event) if key_event.key == Key::Char('q') && !chat.editing => {
+            app.quit();
+            false
+        }
+        Event::Key(key_event) => chat.handle_key(&key_event.key),
+        _ => false,
+    })
 }
