@@ -6,10 +6,13 @@
 //! This will run for 5 seconds and report statistics.
 
 use revue::prelude::*;
-use std::time::Instant;
+use revue::utils::clock;
+use std::time::Duration;
 
-fn main() -> Result<()> {
-    let start = Instant::now();
+pub fn main() -> Result<()> {
+    // The clock a test can mock, so the benchmark's own run time is the
+    // only thing that is real
+    let start = clock::now();
     let test_duration_secs = std::env::args()
         .nth(1)
         .and_then(|s| s.parse().ok())
@@ -77,9 +80,15 @@ fn main() -> Result<()> {
     // system resources and responsiveness
 
     let mut app = App::builder().build();
-    app.run(view, |_event, _view, _app| false)?;
+    let duration = Duration::from_secs(test_duration_secs);
+    app.run(view, |event, _view, app| {
+        if matches!(event, Event::Tick) && clock::since(start) >= duration {
+            app.quit();
+        }
+        false
+    })?;
 
-    let elapsed = start.elapsed();
+    let elapsed = clock::since(start);
     println!("\n╔══════════════════════════════════════════════════════════╗");
     println!("║                  BENCHMARK COMPLETE                      ║");
     println!("╠══════════════════════════════════════════════════════════╣");

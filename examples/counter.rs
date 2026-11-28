@@ -173,14 +173,18 @@ impl View for ReactiveCounter {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("🔄 Reactive Counter Example");
     println!("This example demonstrates Signal, Computed, and Effect.\n");
 
     let mut app = App::builder().build();
     let counter = ReactiveCounter::new();
 
-    app.run(counter, |event, counter, _app| match event {
+    app.run(counter, |event, counter, app| match event {
+        Event::Key(key_event) if key_event.key == Key::Char('q') => {
+            app.quit();
+            false
+        }
         Event::Key(key_event) => counter.handle_key(&key_event.key),
         _ => false,
     })

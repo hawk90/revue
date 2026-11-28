@@ -283,7 +283,7 @@ let mut app = App::builder()
 
 ## App Instance Methods
 
-After calling `.build()`, you get an `App` instance with two run methods. Use `run()` when you need full event access (mouse, resize, etc.), or `run_with_handler()` for keyboard-only apps.
+After calling `.build()`, you get an `App` instance with two run methods. Use `run()` when you need full event access (mouse, resize, etc.) or a key that quits the app, and `run_with_handler()` for keyboard-only apps that quit with Ctrl+C.
 
 ### run<V, H>(view, handler)
 
@@ -349,7 +349,7 @@ Signals are separate. In raw mode Ctrl+C is a key, not `SIGINT`. `SIGTERM`, `SIG
 
 ### run_with_handler<V, H>(view, handler)
 
-Simplified version for keyboard-only apps. The handler receives only key events and the view — no app instance or mouse/resize events. It returns whether to redraw. Ctrl+C still quits, and there is no `app` to call `prevent_default()` on; use `run()` for that.
+Simplified version for keyboard-only apps. The handler receives only key events and the view — no app instance or mouse/resize events. It returns whether to redraw. With no `app`, the handler cannot quit the app: returning `false` only skips the redraw, and only Ctrl+C (or a termination signal) ends it. It cannot call `prevent_default()` either. Use `run()` with `app.quit()` for a quit key such as `q`.
 
 ```rust
 app.run_with_handler(MyView, |key, view| view.handle_key(&key.key));

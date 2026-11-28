@@ -24,6 +24,13 @@ impl App {
     /// Shift+Tab move focus. A handler that used the key itself calls
     /// [`prevent_default`](Self::prevent_default) to skip that for the event.
     ///
+    /// # Headless
+    ///
+    /// Inside [`HeadlessRun::capture`](crate::testing::HeadlessRun::capture)
+    /// on this thread, `run` leaves the process terminal alone: it draws into
+    /// a buffer, takes the scripted events and returns when the app quits or
+    /// the script ends.
+    ///
     /// # Shutdown
     ///
     /// `run` returns `Ok(())` after [`quit`](Self::quit), after plugins have
@@ -64,6 +71,10 @@ impl App {
         H: FnMut(&Event, &mut V, &mut Self) -> bool,
     {
         use crate::event::EventReader;
+
+        if let Some(script) = crate::testing::headless::installed() {
+            return self.run_headless(view, handler, script);
+        }
 
         // From here on `kill`, a closed terminal window or `kill -INT` ends the
         // loop like `quit()` does, so plugins unmount and the terminal is
@@ -156,9 +167,71 @@ impl App {
         })
     }
 
+    /// [`run`](Self::run) inside a [`HeadlessRun`](crate::testing::HeadlessRun):
+    /// a buffer of the given size, the scripted events and nothing else, then
+    /// the frames go back to the run
+    fn run_headless<V, H>(
+        &mut self,
+        mut view: V,
+        mut handler: H,
+        mut script: crate::testing::headless::Script,
+    ) -> crate::Result<()>
+    where
+        V: View,
+        H: FnMut(&Event, &mut V, &mut Self) -> bool,
+    {
+        let (width, height) = (script.width, script.height);
+        let mut terminal = Terminal::with_size(std::io::sink(), width, height);
+        self.buffers[0].resize(width, height);
+        self.buffers[1].resize(width, height);
+        self.plugins.update_terminal_size(width, height);
+
+        if let Err(e) = self.plugins.mount() {
+            crate::log_warn!("Plugin mount failed: {}", e);
+        }
+
+        self.start_loop(&view, &mut terminal)?;
+        let first = self.presented_buffer().clone();
+        let result = self.loop_events(&mut view, &mut terminal, &mut handler, || {
+            Ok(script.next_event())
+        });
+        crate::testing::headless::record(&first, self.presented_buffer(), &script);
+        result
+    }
+
     /// Draw, then handle events and draw again until the app quits or
     /// `next_event` has no more. Unmounts plugins at the end.
     fn run_loop<V, H, W>(
+        &mut self,
+        view: &mut V,
+        terminal: &mut Terminal<W>,
+        handler: &mut H,
+        next_event: impl FnMut() -> crate::Result<Option<Event>>,
+    ) -> crate::Result<()>
+    where
+        V: View,
+        H: FnMut(&Event, &mut V, &mut Self) -> bool,
+        W: Write,
+    {
+        self.start_loop(&*view, terminal)?;
+        self.loop_events(view, terminal, handler, next_event)
+    }
+
+    /// The first frame of [`run_loop`](Self::run_loop)
+    fn start_loop<V: View, W: Write>(
+        &mut self,
+        view: &V,
+        terminal: &mut Terminal<W>,
+    ) -> crate::Result<()> {
+        self.running = true;
+        self.last_tick = crate::utils::clock::now();
+
+        self.dom.build(view);
+        self.draw(view, terminal, true)
+    }
+
+    /// The rest of [`run_loop`](Self::run_loop), after the first frame
+    fn loop_events<V, H, W>(
         &mut self,
         view: &mut V,
         terminal: &mut Terminal<W>,
@@ -170,12 +243,6 @@ impl App {
         H: FnMut(&Event, &mut V, &mut Self) -> bool,
         W: Write,
     {
-        self.running = true;
-        self.last_tick = crate::utils::clock::now();
-
-        self.dom.build(&*view);
-        self.draw(&*view, terminal, true)?;
-
         while self.running {
             // Check for hot reload events
             #[cfg(feature = "hot-reload")]
@@ -216,6 +283,11 @@ impl App {
     ///
     /// This is a convenience method that wraps `run` with a simpler handler signature
     /// that only receives `KeyEvent` instead of all `Event` types.
+    ///
+    /// The handler has no access to the app, so it cannot quit it: returning
+    /// `false` only skips the redraw, and only Ctrl+C (or a termination
+    /// signal) ends the loop. For a quit key such as `q`, use [`App::run`]
+    /// and call [`App::quit`] from its handler.
     ///
     /// # Arguments
     ///

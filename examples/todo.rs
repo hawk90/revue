@@ -10,8 +10,8 @@
 use revue::prelude::*;
 use revue::utils::unicode::display_width;
 
-/// Width of the key column in the Controls list (`[Space]`, `[Enter]`).
-const KEY_COLS: u16 = 7;
+/// Width of the key column in the Controls list (`[Space]`, `[Ctrl+C]`).
+const KEY_COLS: u16 = 8;
 
 /// Columns `text` occupies, for sizing single-line text in an `hstack`.
 fn cols(text: &str) -> u16 {
@@ -381,7 +381,7 @@ impl View for ReactiveTodoList {
                         .child_sized(
                             hstack()
                                 .gap(2)
-                                .child_sized(Text::muted("[q]"), KEY_COLS)
+                                .child_sized(Text::muted("[Ctrl+C]"), KEY_COLS)
                                 .child(Text::new("Quit")),
                             1,
                         ),
@@ -417,7 +417,7 @@ impl View for ReactiveTodoList {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("📝 Reactive Todo List Example");
     println!("Demonstrates Signal, Computed, and derived state.\n");
 

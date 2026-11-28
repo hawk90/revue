@@ -1,7 +1,7 @@
 //! Header rendering for the showcase
 
-use crate::theme_colors;
-use crate::MainTab;
+use super::theme_colors;
+use super::MainTab;
 use revue::prelude::*;
 use revue::utils::unicode::display_width;
 
@@ -40,7 +40,7 @@ pub fn render_main_tabs(active_main_tab: MainTab) -> impl View {
     tabs
 }
 
-pub fn render_sub_tabs(sub_tabs: &[crate::SubTab], active_sub_tab: usize) -> impl View {
+pub fn render_sub_tabs(sub_tabs: &[super::SubTab], active_sub_tab: usize) -> impl View {
     let (primary, _, _, _, _, muted, _, _) = theme_colors();
 
     let mut tabs = hstack().gap(1);

@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: first
+---
+╭──────────────────────────────────────────────────────────────────────────────╮
+│● Alice - Working on Revue          Chat App                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─Contacts─────────────╮ ╭─Messages (1/5)──────────────────────────────────────╮
+│● Alice (2)           │ │    Alice [10:30]: Hey! Have you seen the new Revue f│
+│● Bob                 │ │                                                     │
+│○ Charlie             │ │  > You [10:31]: Yes! It's amazing for building TUIs │
+│● Diana (5)           │ │                                                     │
+│                      │ │    Alice [10:32]: The CSS styling is so intuitive   │
+│                      │ │                                                     │
+│                      │ │  > You [10:33]: And the reactive state management is│
+│                      │ │                                                     │
+│                      │ │    Alice [10:35]: We should build something cool wit│
+│                      │ │                                                     │
+│                      │ │                                                     │
+│                      │ │                                                     │
+│                      │ │                                                     │
+│                      │ ╰─────────────────────────────────────────────────────╯
+│                      │ ╭─────────────────────────────────────────────────────╮
+│                      │ │Type a message...                                    │
+╰──────────────────────╯ ╰─────────────────────────────────────────────────────╯
+
+Tab: Type message | j/k: Select contact | PgUp/PgDn: Scroll | q: Quit

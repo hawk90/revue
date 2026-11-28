@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: first
+---
+Revue Widget Gallery
+Interactive showcase of 70+ widgets
+
+[□ Basic]   ⊞ Layout    ▤ Data    ▁ Charts    ◐ Feedback
+
+╭─ Basic Widgets ─────────────────────╮  ╭─ Preview ───────────────────────────╮
+│▶ Text                               │  │Text                                 │
+│  Button                             │  │                                     │
+│  Input                              │  │Display styled text content          │
+│  Checkbox                           │  │                                     │
+│  Radio                              │  │                                     │
+│  Switch                             │  │                                     │
+│                                     │  │Normal text                          │
+│                                     │  │Bold text                            │
+│                                     │  │Muted text                           │
+│                                     │  │                                     │
+│                                     │  │                                     │
+│                                     │  │                                     │
+│                                     │  │                                     │
+│                                     │  │                                     │
+│                                     │  │                                     │
+╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
+
+[Tab] Category  [↑↓] Navigate  [q] Quit

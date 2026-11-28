@@ -271,6 +271,11 @@ clipboard = ["dep:arboard"]
 hot-reload = ["dep:notify"]
 http = ["dep:reqwest"]
 
+# Every example, run headless (#1165); the showcase needs `full`
+[[test]]
+name = "examples"
+required-features = ["full"]
+
 # Examples with required features
 [[example]]
 name = "http_client"

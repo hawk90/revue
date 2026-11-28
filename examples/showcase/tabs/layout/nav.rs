@@ -1,7 +1,7 @@
 //! Navigation widget demos
 
-use crate::example::Example;
-use crate::theme_colors;
+use super::super::super::example::Example;
+use super::super::super::theme_colors;
 use revue::prelude::*;
 use revue::widget::{
     breadcrumb, step, stepper, Breadcrumb, Pagination, Sidebar, SidebarItem, Stepper,

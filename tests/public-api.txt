@@ -33647,6 +33647,43 @@ impl core::marker::Unpin for revue::testing::EventSimulator
 impl core::marker::UnsafeUnpin for revue::testing::EventSimulator
 impl core::panic::unwind_safe::RefUnwindSafe for revue::testing::EventSimulator
 impl core::panic::unwind_safe::UnwindSafe for revue::testing::EventSimulator
+pub struct revue::testing::HeadlessCapture<R>
+pub revue::testing::HeadlessCapture::first_frame: core::option::Option<revue::prelude::Buffer>
+pub revue::testing::HeadlessCapture::last_frame: core::option::Option<revue::prelude::Buffer>
+pub revue::testing::HeadlessCapture::output: R
+pub revue::testing::HeadlessCapture::quit_by_app: bool
+pub revue::testing::HeadlessCapture::runs: usize
+impl<R> revue::testing::HeadlessCapture<R>
+pub fn revue::testing::HeadlessCapture<R>::first_text(&self) -> alloc::string::String
+pub fn revue::testing::HeadlessCapture<R>::last_text(&self) -> alloc::string::String
+impl<R: core::fmt::Debug> core::fmt::Debug for revue::testing::HeadlessCapture<R>
+pub fn revue::testing::HeadlessCapture<R>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<R> core::marker::Freeze for revue::testing::HeadlessCapture<R> where R: core::marker::Freeze
+impl<R> core::marker::Send for revue::testing::HeadlessCapture<R> where R: core::marker::Send
+impl<R> core::marker::Sync for revue::testing::HeadlessCapture<R> where R: core::marker::Sync
+impl<R> core::marker::Unpin for revue::testing::HeadlessCapture<R> where R: core::marker::Unpin
+impl<R> core::marker::UnsafeUnpin for revue::testing::HeadlessCapture<R> where R: core::marker::UnsafeUnpin
+impl<R> core::panic::unwind_safe::RefUnwindSafe for revue::testing::HeadlessCapture<R> where R: core::panic::unwind_safe::RefUnwindSafe
+impl<R> core::panic::unwind_safe::UnwindSafe for revue::testing::HeadlessCapture<R> where R: core::panic::unwind_safe::UnwindSafe
+pub struct revue::testing::HeadlessRun
+impl revue::testing::HeadlessRun
+pub fn revue::testing::HeadlessRun::capture<R>(self, impl core::ops::function::FnOnce() -> R) -> revue::testing::HeadlessCapture<R>
+pub fn revue::testing::HeadlessRun::clock(self, &revue::testing::MockTime, core::time::Duration) -> Self
+pub fn revue::testing::HeadlessRun::events(self, impl core::iter::traits::collect::IntoIterator<Item = revue::runtime::event::Event>) -> Self
+pub fn revue::testing::HeadlessRun::keys(self, impl core::iter::traits::collect::IntoIterator<Item = revue::prelude::Key>) -> Self
+pub fn revue::testing::HeadlessRun::new(u16, u16) -> Self
+pub fn revue::testing::HeadlessRun::ticks(self, usize) -> Self
+impl core::clone::Clone for revue::testing::HeadlessRun
+pub fn revue::testing::HeadlessRun::clone(&self) -> Self
+impl core::fmt::Debug for revue::testing::HeadlessRun
+pub fn revue::testing::HeadlessRun::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for revue::testing::HeadlessRun
+impl core::marker::Send for revue::testing::HeadlessRun
+impl core::marker::Sync for revue::testing::HeadlessRun
+impl core::marker::Unpin for revue::testing::HeadlessRun
+impl core::marker::UnsafeUnpin for revue::testing::HeadlessRun
+impl core::panic::unwind_safe::RefUnwindSafe for revue::testing::HeadlessRun
+impl core::panic::unwind_safe::UnwindSafe for revue::testing::HeadlessRun
 pub struct revue::testing::MockState<T>
 impl<T: core::clone::Clone> revue::testing::MockState<T>
 pub fn revue::testing::MockState<T>::update(&self, impl core::ops::function::FnOnce(&mut T))

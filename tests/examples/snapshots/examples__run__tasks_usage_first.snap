@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: first
+---
+╔═📋 Tasks Module Demo═════════════════════════════════════════════════════════╗
+║Status:  Ready                                                                ║
+║Task running:  No                                                             ║
+║Timers active:  1                                                             ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+╭─Message──────────────────────────────────────────────────────────────────────╮
+│(no message)                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+┌─✨ Features Demonstrated─────────────────────────────────────────────────────┐
+│✓ TaskRunner: Background fetch with result polling                            │
+│✓ Timer: Message auto-clear after 2 seconds                                   │
+│✓ Timer: Auto-refresh every 5 seconds                                         │
+│✓ EventBus: Task lifecycle events                                             │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+╭─Controls─────────────────────────────────────────────────────────────────────╮
+│[f]  Fetch data                                                               │
+│[c]  Clear data                                                               │
+│[s]  Show test message                                                        │
+│[q]  Quit                                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯

@@ -186,7 +186,7 @@ impl View for QrGenerator {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let generator = QrGenerator::new();
 

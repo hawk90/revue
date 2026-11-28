@@ -104,11 +104,15 @@ impl View for QrShowcase {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let showcase = QrShowcase::new();
 
-    app.run(showcase, |event, showcase, _app| match event {
+    app.run(showcase, |event, showcase, app| match event {
+        Event::Key(key_event) if matches!(key_event.key, Key::Char('q') | Key::Escape) => {
+            app.quit();
+            false
+        }
         Event::Key(key_event) => showcase.handle_key(&key_event.key),
         _ => false,
     })

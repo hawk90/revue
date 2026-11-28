@@ -8,8 +8,8 @@ pub mod feedback;
 pub mod input;
 pub mod layout;
 
-use crate::example::Example;
-use crate::SubTab;
+use super::example::Example;
+use super::SubTab;
 
 // A demo dispatcher: every sub-tab needs a different slice of the showcase's
 // state, so it threads all of it. Bundling the arguments into a struct would

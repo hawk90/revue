@@ -372,7 +372,7 @@ impl PluginDemoApp {
 // Main
 // =============================================================================
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("🔌 Plugin System Example");
     println!("========================\n");
     println!("This example demonstrates:");
@@ -395,7 +395,11 @@ fn main() -> Result<()> {
 
     let demo = PluginDemoApp::new();
 
-    app.run(demo, |event, app_view, _app| match event {
+    app.run(demo, |event, app_view, app| match event {
+        Event::Key(key_event) if key_event.key == Key::Char('q') => {
+            app.quit();
+            false
+        }
         Event::Key(key_event) => app_view.handle_key(&key_event.key),
         _ => false,
     })

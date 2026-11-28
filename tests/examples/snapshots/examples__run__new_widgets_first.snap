@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: first
+---
+ New Widgets Demo  | Tab/Shift+Tab or 1-5 to switch
+[1] Digits  [2] Links  [3] MaskedInput  [4] SelectionList  [5] OptionList
+
+╭─Digits Widget────────────────────────────────────────────────────────────────╮
+│Style: Block (press 's' to change)                                            │
+│                                                                              │
+│Timer (↑↓: +/-1s, ←→: +/-1m, r: reset):                                       │
+│███   █   ███   █   ███   █                                                   │
+│█ █   █ █ █ █   █ █ █ █   █                                                   │
+│█ █   █   █ █   █   █ █   █                                                   │
+│█ █   █ █ █ █   █ █ █ █   █                                                   │
+│███   █   ███   █   ███   █                                                   │
+│                                                                              │
+│Frame Counter:                                                                │
+│███ ███ ███ ███                                                               │
+│█ █ █ █ █ █ █ █                                                               │
+│█ █ █ █ █ █ █ █                                                               │
+│█ █ █ █ █ █ █ █                                                               │
+│███ ███ ███ ███                                                               │
+│                                                                              │
+│Price Display:                                                                │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Press 'q' to quit | Tab: next | Shift+Tab: prev

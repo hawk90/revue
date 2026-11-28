@@ -1,0 +1,25 @@
+---
+source: tests/examples/run.rs
+expression: run.last_text()
+---
+╔═🔄 Reactive Counter══════════════════════════════════════════════════════════╗
+║                                  Count: -1                                   ║
+║                                                                              ║
+║                                 Doubled: -2                                  ║
+║                                                                              ║
+║                             Status: Negative: -1                             ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─Controls─────────────────────────────────────────────────────────────────────┐
+│[+/-/↑/↓]  Increment/Decrement                                                │
+│[r]        Reset                                                              │
+│[q]        Quit                                                               │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+╭─ℹ  How It Works──────────────────────────────────────────────────────────────╮
+│✓ count is a Signal<i32>                                                      │
+│✓ doubled is a Computed value                                                 │
+│✓ status is computed based on count                                           │
+│→ Computed values auto-update!                                                │
+│→ No manual recalculation needed!                                             │
+╰──────────────────────────────────────────────────────────────────────────────╯
