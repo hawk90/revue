@@ -167,6 +167,8 @@ PRs must pass all CI checks:
 - `actionlint` (workflow files under `.github/workflows/`, with shellcheck on their `run:` scripts)
 - `scripts/public-api.sh` (public API snapshot, see below)
 
+The Mutants jobs also run on PRs but only report (see below).
+
 ### Public API Snapshot
 
 `tests/public-api.txt` lists every public item, as `cargo public-api` prints it.
@@ -205,6 +207,33 @@ cargo bench --bench instructions
 
 The Criterion benches (`cargo bench --bench frame` and the others) stay for
 wall-clock time on one machine.
+
+### Mutants on Changed Lines
+
+The Mutants jobs run [cargo-mutants](https://mutants.rs) on the lines a PR
+changes under `src/` (test files left out): each mutant is a small change to
+the code, such as `<` to `<=`, and a mutant that no test fails on is a boundary
+no test checks. The surviving (missed) mutants are listed in each shard's job
+summary, and `mutants.out` is uploaded as the `mutants-<shard>` artifact. The
+tests are the unit tests plus `tests/<module>.rs` of each module the diff
+touches, so a survivor is a lead: another test binary may still catch it.
+
+The jobs report and do not fail on survivors, and they are not part of CI Gate,
+so they are not required; they become required once the survivor rate on real
+PRs is known. A PR gets one shard (a runner) per 25 mutants, at most 4, and
+each shard stops after 100 minutes and reports what it tested. A run over the whole
+crate takes hours, so it is not part of PR CI.
+
+Locally (cargo-mutants 27.1.0, as CI installs it):
+
+```bash
+cargo install cargo-mutants --version 27.1.0 --locked
+dir=$(mktemp -d)
+scripts/mutants.sh plan origin/main "$dir"   # prints the mutant count and the tests
+cargo mutants --in-diff "$dir/pr.diff" --all-features --test-tool nextest \
+  --cap-lints true -o "$dir" -- --lib --test widget   # the tests `plan` printed
+scripts/mutants.sh summary "$dir" 0 1 $?
+```
 
 ### Code Guidelines
 
