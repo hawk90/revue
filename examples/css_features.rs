@@ -106,13 +106,14 @@ fn main() -> Result<()> {
     App::builder()
         .css(CSS)
         .build()
-        .run(CssShowcase, |event, _view, _app| {
+        .run(CssShowcase, |event, _view, app| {
             if let Event::Key(KeyEvent {
                 key: Key::Char('q'),
                 ..
             }) = event
             {
-                std::process::exit(0);
+                // Quitting through the app restores the terminal
+                app.quit();
             }
             false
         })
