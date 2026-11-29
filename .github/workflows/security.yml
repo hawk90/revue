@@ -35,7 +35,7 @@ jobs:
           shared-key: "security"
       # `rustsec/audit-check` runs on Node 20, which GitHub is retiring, and
       # the action has no Node 24 release. Install the binary and run it.
-      - uses: taiki-e/install-action@d3987c21c5eaa7032030b1443adb92ad26c75295 # cargo-audit
+      - uses: taiki-e/install-action@2a0bd1db7151464fb91064fd467b7504ffde6a8e # cargo-audit
       - run: cargo audit
 
   deny:
@@ -44,6 +44,6 @@ jobs:
     if: github.actor != 'github-actions[bot]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
         with:
           command: check all
