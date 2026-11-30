@@ -68,13 +68,15 @@ impl AxisRange {
         let fixed_max = axis.max.filter(|v| v.is_finite());
         let (mut min, mut max) = match (fixed_min, fixed_max, data) {
             (Some(a), Some(b), _) => (a.min(b), a.max(b)),
-            (Some(a), None, Some((_, hi))) => (a, hi.max(a)),
-            (None, Some(b), Some((lo, _))) => (lo.min(b), b),
+            (Some(a), None, Some((_, hi))) => (a, hi),
+            (None, Some(b), Some((lo, _))) => (lo, b),
             (Some(a), None, None) => (a, a),
             (None, Some(b), None) => (b, b),
             (None, None, Some(d)) => d,
             (None, None, None) => (0.0, 1.0),
         };
+        // A fixed bound past the data leaves `max <= min`: the end that is
+        // not fixed gives way to it, as for a zero range
         if max <= min {
             match (fixed_min.is_some(), fixed_max.is_some()) {
                 (true, false) => max = min + 1.0,
