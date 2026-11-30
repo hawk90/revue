@@ -7152,6 +7152,7 @@ pub fn revue::patterns::form::FormFieldBuilder::number(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::password(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::placeholder(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::required(self) -> Self
+pub fn revue::patterns::form::FormFieldBuilder::rule(self, revue::validation::Validator) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::text(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::textarea(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::validator(self, revue::patterns::form::ValidatorFn) -> Self
@@ -7218,6 +7219,8 @@ pub fn revue::prelude::ValidationError::clone(&self) -> Self
 impl core::cmp::PartialEq for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::eq(&self, &Self) -> bool
 impl core::fmt::Debug for revue::prelude::ValidationError
+pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for revue::prelude::ValidationError
 impl core::marker::Freeze for revue::prelude::ValidationError
@@ -8128,6 +8131,8 @@ pub fn revue::prelude::ValidationError::clone(&self) -> Self
 impl core::cmp::PartialEq for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::eq(&self, &Self) -> bool
 impl core::fmt::Debug for revue::prelude::ValidationError
+pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for revue::prelude::ValidationError
 impl core::marker::Freeze for revue::prelude::ValidationError
@@ -17998,6 +18003,8 @@ impl core::cmp::PartialEq for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::eq(&self, &Self) -> bool
 impl core::fmt::Debug for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::prelude::ValidationError
+pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for revue::prelude::ValidationError
 impl core::marker::Freeze for revue::prelude::ValidationError
 impl core::marker::Send for revue::prelude::ValidationError
@@ -18006,6 +18013,52 @@ impl core::marker::Unpin for revue::prelude::ValidationError
 impl core::marker::UnsafeUnpin for revue::prelude::ValidationError
 impl core::panic::unwind_safe::RefUnwindSafe for revue::prelude::ValidationError
 impl core::panic::unwind_safe::UnwindSafe for revue::prelude::ValidationError
+pub struct revue::prelude::Validator
+impl revue::validation::Validator
+pub fn revue::validation::Validator::all_of(impl core::iter::traits::collect::IntoIterator<Item = revue::validation::Validator>) -> Self
+pub fn revue::validation::Validator::and(self, revue::validation::Validator) -> Self
+pub fn revue::validation::Validator::any_of(impl core::iter::traits::collect::IntoIterator<Item = revue::validation::Validator>) -> Self
+pub fn revue::validation::Validator::new<F>(F) -> Self where F: core::ops::function::Fn(&str) -> core::result::Result<(), revue::validation::ValidationError> + core::marker::Send + core::marker::Sync + 'static
+pub fn revue::validation::Validator::not(self, impl core::convert::Into<alloc::borrow::Cow<'static, str>>, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::validation::Validator::or(self, revue::validation::Validator) -> Self
+pub fn revue::validation::Validator::validate(&self, &str) -> core::result::Result<(), revue::validation::ValidationError>
+pub fn revue::validation::Validator::with_message(self, impl core::convert::Into<alloc::string::String>) -> Self
+impl revue::validation::Validator
+pub fn revue::validation::Validator::alphabetic() -> Self
+pub fn revue::validation::Validator::alphanumeric() -> Self
+pub fn revue::validation::Validator::contains(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::validation::Validator::custom<F>(F, impl core::convert::Into<alloc::string::String>) -> Self where F: core::ops::function::Fn(&str) -> bool + core::marker::Send + core::marker::Sync + 'static
+pub fn revue::validation::Validator::email() -> Self
+pub fn revue::validation::Validator::equal_to(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::validation::Validator::integer() -> Self
+pub fn revue::validation::Validator::length_range(usize, usize) -> Self
+pub fn revue::validation::Validator::lowercase() -> Self
+pub fn revue::validation::Validator::max(f64) -> Self
+pub fn revue::validation::Validator::max_length(usize) -> Self
+pub fn revue::validation::Validator::min(f64) -> Self
+pub fn revue::validation::Validator::min_length(usize) -> Self
+pub fn revue::validation::Validator::no_whitespace() -> Self
+pub fn revue::validation::Validator::not_one_of<S: core::convert::Into<alloc::string::String>>(impl core::iter::traits::collect::IntoIterator<Item = S>) -> Self
+pub fn revue::validation::Validator::numeric() -> Self
+pub fn revue::validation::Validator::one_of<S: core::convert::Into<alloc::string::String>>(impl core::iter::traits::collect::IntoIterator<Item = S>) -> Self
+pub fn revue::validation::Validator::pattern(&str) -> Self
+pub fn revue::validation::Validator::required() -> Self
+pub fn revue::validation::Validator::uppercase() -> Self
+pub fn revue::validation::Validator::url() -> Self
+pub fn revue::validation::Validator::value_range(f64, f64) -> Self
+impl core::clone::Clone for revue::validation::Validator
+pub fn revue::validation::Validator::clone(&self) -> Self
+impl core::convert::From<revue::validation::Validator> for revue::patterns::form::ValidatorFn
+pub fn revue::patterns::form::ValidatorFn::from(revue::validation::Validator) -> Self
+impl core::fmt::Debug for revue::validation::Validator
+pub fn revue::validation::Validator::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for revue::validation::Validator
+impl core::marker::Send for revue::validation::Validator
+impl core::marker::Sync for revue::validation::Validator
+impl core::marker::Unpin for revue::validation::Validator
+impl core::marker::UnsafeUnpin for revue::validation::Validator
+impl !core::panic::unwind_safe::RefUnwindSafe for revue::validation::Validator
+impl !core::panic::unwind_safe::UnwindSafe for revue::validation::Validator
 pub struct revue::prelude::Validators
 impl revue::prelude::Validators
 pub fn revue::prelude::Validators::alphanumeric() -> revue::patterns::form::ValidatorFn
@@ -28661,6 +28714,7 @@ pub fn revue::patterns::form::FormFieldBuilder::number(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::password(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::placeholder(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::required(self) -> Self
+pub fn revue::patterns::form::FormFieldBuilder::rule(self, revue::validation::Validator) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::text(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::textarea(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::validator(self, revue::patterns::form::ValidatorFn) -> Self
@@ -28727,6 +28781,8 @@ pub fn revue::prelude::ValidationError::clone(&self) -> Self
 impl core::cmp::PartialEq for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::eq(&self, &Self) -> bool
 impl core::fmt::Debug for revue::prelude::ValidationError
+pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for revue::prelude::ValidationError
 impl core::marker::Freeze for revue::prelude::ValidationError
@@ -29637,6 +29693,8 @@ pub fn revue::prelude::ValidationError::clone(&self) -> Self
 impl core::cmp::PartialEq for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::eq(&self, &Self) -> bool
 impl core::fmt::Debug for revue::prelude::ValidationError
+pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for revue::prelude::ValidationError
 impl core::marker::Freeze for revue::prelude::ValidationError
@@ -40796,6 +40854,80 @@ pub type revue::utils::EasingFn = fn(f64) -> f64
 pub type revue::utils::LocaleId = alloc::string::String
 pub type revue::utils::ValidationResult = core::result::Result<(), revue::utils::validation::ValidationError>
 pub type revue::utils::Validator = alloc::boxed::Box<(dyn core::ops::function::Fn(&str) -> revue::utils::validation::ValidationResult + core::marker::Send + core::marker::Sync)>
+pub mod revue::validation
+#[non_exhaustive] pub struct revue::validation::ValidationError
+pub revue::validation::ValidationError::code: alloc::borrow::Cow<'static, str>
+pub revue::validation::ValidationError::message: alloc::string::String
+impl revue::validation::ValidationError
+pub fn revue::validation::ValidationError::custom(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::validation::ValidationError::new(impl core::convert::Into<alloc::borrow::Cow<'static, str>>, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::validation::ValidationError::with_message(self, impl core::convert::Into<alloc::string::String>) -> Self
+impl core::clone::Clone for revue::validation::ValidationError
+pub fn revue::validation::ValidationError::clone(&self) -> Self
+impl core::cmp::Eq for revue::validation::ValidationError
+impl core::cmp::PartialEq for revue::validation::ValidationError
+pub fn revue::validation::ValidationError::eq(&self, &Self) -> bool
+impl core::error::Error for revue::validation::ValidationError
+impl core::fmt::Debug for revue::validation::ValidationError
+pub fn revue::validation::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::validation::ValidationError
+pub fn revue::validation::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for revue::validation::ValidationError
+pub fn revue::validation::ValidationError::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::StructuralPartialEq for revue::validation::ValidationError
+impl core::marker::Freeze for revue::validation::ValidationError
+impl core::marker::Send for revue::validation::ValidationError
+impl core::marker::Sync for revue::validation::ValidationError
+impl core::marker::Unpin for revue::validation::ValidationError
+impl core::marker::UnsafeUnpin for revue::validation::ValidationError
+impl core::panic::unwind_safe::RefUnwindSafe for revue::validation::ValidationError
+impl core::panic::unwind_safe::UnwindSafe for revue::validation::ValidationError
+pub struct revue::validation::Validator
+impl revue::validation::Validator
+pub fn revue::validation::Validator::all_of(impl core::iter::traits::collect::IntoIterator<Item = revue::validation::Validator>) -> Self
+pub fn revue::validation::Validator::and(self, revue::validation::Validator) -> Self
+pub fn revue::validation::Validator::any_of(impl core::iter::traits::collect::IntoIterator<Item = revue::validation::Validator>) -> Self
+pub fn revue::validation::Validator::new<F>(F) -> Self where F: core::ops::function::Fn(&str) -> core::result::Result<(), revue::validation::ValidationError> + core::marker::Send + core::marker::Sync + 'static
+pub fn revue::validation::Validator::not(self, impl core::convert::Into<alloc::borrow::Cow<'static, str>>, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::validation::Validator::or(self, revue::validation::Validator) -> Self
+pub fn revue::validation::Validator::validate(&self, &str) -> core::result::Result<(), revue::validation::ValidationError>
+pub fn revue::validation::Validator::with_message(self, impl core::convert::Into<alloc::string::String>) -> Self
+impl revue::validation::Validator
+pub fn revue::validation::Validator::alphabetic() -> Self
+pub fn revue::validation::Validator::alphanumeric() -> Self
+pub fn revue::validation::Validator::contains(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::validation::Validator::custom<F>(F, impl core::convert::Into<alloc::string::String>) -> Self where F: core::ops::function::Fn(&str) -> bool + core::marker::Send + core::marker::Sync + 'static
+pub fn revue::validation::Validator::email() -> Self
+pub fn revue::validation::Validator::equal_to(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::validation::Validator::integer() -> Self
+pub fn revue::validation::Validator::length_range(usize, usize) -> Self
+pub fn revue::validation::Validator::lowercase() -> Self
+pub fn revue::validation::Validator::max(f64) -> Self
+pub fn revue::validation::Validator::max_length(usize) -> Self
+pub fn revue::validation::Validator::min(f64) -> Self
+pub fn revue::validation::Validator::min_length(usize) -> Self
+pub fn revue::validation::Validator::no_whitespace() -> Self
+pub fn revue::validation::Validator::not_one_of<S: core::convert::Into<alloc::string::String>>(impl core::iter::traits::collect::IntoIterator<Item = S>) -> Self
+pub fn revue::validation::Validator::numeric() -> Self
+pub fn revue::validation::Validator::one_of<S: core::convert::Into<alloc::string::String>>(impl core::iter::traits::collect::IntoIterator<Item = S>) -> Self
+pub fn revue::validation::Validator::pattern(&str) -> Self
+pub fn revue::validation::Validator::required() -> Self
+pub fn revue::validation::Validator::uppercase() -> Self
+pub fn revue::validation::Validator::url() -> Self
+pub fn revue::validation::Validator::value_range(f64, f64) -> Self
+impl core::clone::Clone for revue::validation::Validator
+pub fn revue::validation::Validator::clone(&self) -> Self
+impl core::convert::From<revue::validation::Validator> for revue::patterns::form::ValidatorFn
+pub fn revue::patterns::form::ValidatorFn::from(revue::validation::Validator) -> Self
+impl core::fmt::Debug for revue::validation::Validator
+pub fn revue::validation::Validator::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for revue::validation::Validator
+impl core::marker::Send for revue::validation::Validator
+impl core::marker::Sync for revue::validation::Validator
+impl core::marker::Unpin for revue::validation::Validator
+impl core::marker::UnsafeUnpin for revue::validation::Validator
+impl !core::panic::unwind_safe::RefUnwindSafe for revue::validation::Validator
+impl !core::panic::unwind_safe::UnwindSafe for revue::validation::Validator
 pub mod revue::widget
 pub mod revue::widget::accordion
 pub struct revue::widget::accordion::Accordion

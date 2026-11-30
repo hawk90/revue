@@ -2139,3 +2139,30 @@ items:
       - tests/core/app/run_on.rs::it_takes_the_terminals_size_and_follows_a_resize
       - tests/core/app/run_on.rs::a_channel_ends_when_every_sender_is_gone
       - tests/core/app/run_on.rs::ticks_keep_coming_under_input_that_never_stops
+  - id: UTIL-011
+    title: One validator set for forms, widgets and app code
+    area: util
+    priority: P2
+    status: done
+    phase: 3.19.0
+    acceptance:
+      - revue::validation::Validator is a cloneable Send + Sync check on a &str with and, or, not, all_of, any_of
+      - built-ins required, lengths (in characters), email, url, numeric (finite), integer, min/max/value_range,
+        alphanumeric/alphabetic (Unicode), lowercase/uppercase, no_whitespace, contains, one_of/not_one_of, equal_to,
+        custom, and pattern with the regex crate (feature regex)
+      - each failure is a ValidationError with a machine-readable code and a message, no field name
+      - FormState takes a Validator with FormFieldBuilder::rule
+      - utils::validation, widget::validation and patterns::form::{Validators, ValidationError} are deprecated
+        in its favor (removed in 4.0, #801)
+    evidence:
+      - src/validation/validator.rs::Validator
+      - src/validation/builtins.rs::pattern
+      - src/state/patterns/form/field.rs::rule
+      - tests/validation.rs::all_of_reports_the_first_failure_and_passes_when_empty
+      - tests/validation.rs::email_matches_the_form_sets_strict_check
+      - src/state/patterns/form/tests/rule.rs::rule_reports_the_validators_message
+      - examples/form_validation.rs
+    source:
+      - issue #1268
+    notes: pattern() exists only with the regex feature; an invalid regex gives a validator that fails every value with
+      the code "pattern".

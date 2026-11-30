@@ -395,6 +395,7 @@ pub use transition::{
     transition, transition_group, Animation, AnimationPreset, Transition as AnimationTransition,
     TransitionGroup, TransitionPhase,
 };
+#[allow(deprecated)] // kept re-exported until 4.0 so users see the warning
 pub use validation::{validators, Validatable, ValidationError, ValidationResult};
 pub use zen::{zen, zen_dark, zen_light, ZenMode};
 

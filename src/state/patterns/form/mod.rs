@@ -76,29 +76,30 @@
 //! | `email()` | Email field, validates the format | - |
 //! | `number()` / `integer()` | Numeric field, validates the number | - |
 //! | `matches()` | Must equal another field (password confirmation) | field name |
-//! | `validator()` | Any [`ValidatorFn`], e.g. from [`Validators`] | `ValidatorFn` |
+//! | `rule()` | Any [`Validator`](crate::validation::Validator) from [`revue::validation`](crate::validation) | `Validator` |
+//! | `validator()` | Any [`ValidatorFn`] closure | `ValidatorFn` |
 //!
 //! # Custom Validators
 //!
-//! ```
-//! use revue::patterns::form::{FormState, ValidationError, Validators};
+//! [`revue::validation`](crate::validation) has the validator set (`email`, `url`, `pattern`,
+//! `one_of`, …) and its combinators; `rule` adds one to a field:
 //!
-//! let password_validator = Validators::custom(|value| {
-//!     if value.len() < 8 {
-//!         return Err(ValidationError::new("Password must be at least 8 characters"));
-//!     }
-//!     Ok(())
-//! });
+//! ```
+//! use revue::patterns::form::FormState;
+//! use revue::validation::Validator;
+//!
+//! let strong = Validator::min_length(8)
+//!     .and(Validator::custom(|v| v.chars().any(|c| c.is_ascii_digit()), "Must contain a digit"));
 //!
 //! let form = FormState::new()
 //!     .field("password", |f| f
 //!         .label("Password")
 //!         .required()
-//!         .validator(password_validator))
+//!         .rule(strong))
 //!     .build();
 //!
-//! form.set_value("password", "short");
-//! assert!(!form.is_valid());
+//! form.set_value("password", "longpassword");
+//! assert_eq!(form.get("password").unwrap().first_error().as_deref(), Some("Must contain a digit"));
 //! ```
 
 mod field;
@@ -109,7 +110,10 @@ mod validators;
 pub use field::{FormField, FormFieldBuilder};
 pub use state::{FormState, FormStateBuilder};
 pub use types::FieldType;
-pub use validators::{ValidationError, ValidatorFn, Validators};
+pub use validators::ValidatorFn;
+#[allow(deprecated)] // kept re-exported until 4.0 so users see the warning
+pub use validators::{ValidationError, Validators};
 
 #[cfg(test)]
+#[allow(deprecated)] // tests of the deprecated Validators and ValidationError
 mod tests;
