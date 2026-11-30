@@ -157,6 +157,23 @@ mod tests {
     }
 
     #[test]
+    fn custom_format_gets_the_value_without_float_noise() {
+        // #1664: computed ticks carry float noise that Display prints
+        let axis = Axis::new().format(AxisFormat::Custom("{} ms".into()));
+        assert_eq!(axis.format_value(0.1 + 0.2), "0.3 ms");
+        assert_eq!(axis.format_value(1.0 - 0.9), "0.1 ms");
+        assert_eq!(axis.format_value(0.1 * 3.0), "0.3 ms");
+        // Every real digit stays, trailing zeros go
+        assert_eq!(axis.format_value(0.125), "0.125 ms");
+        assert_eq!(axis.format_value(1.05), "1.05 ms");
+        assert_eq!(axis.format_value(1234.56), "1234.56 ms");
+        assert_eq!(axis.format_value(2.0), "2 ms");
+        assert_eq!(axis.format_value(-2.5), "-2.5 ms");
+        assert_eq!(axis.format_value(-0.0), "0 ms");
+        assert_eq!(axis.format_value(f64::NAN), "NaN ms");
+    }
+
+    #[test]
     fn test_axis_clone() {
         let axis1 = Axis::new().title("Test").bounds(0.0, 100.0);
         let axis2 = axis1.clone();

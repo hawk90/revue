@@ -1,4 +1,5 @@
 use crate::style::Color;
+use crate::utils::number_fit::without_noise;
 use crate::widget::theme::DISABLED_FG;
 
 /// Axis configuration for charts
@@ -106,6 +107,10 @@ impl Axis {
     }
 
     /// Format a value using the axis format
+    ///
+    /// A `Custom` template gets the value to 15 significant digits, without
+    /// trailing zeros, so a computed tick reads `0.3`, not
+    /// `0.30000000000000004` (#1664).
     pub fn format_value(&self, value: f64) -> String {
         match &self.format {
             AxisFormat::Auto => {
@@ -120,7 +125,7 @@ impl Axis {
             AxisFormat::Integer => format!("{:.0}", value),
             AxisFormat::Fixed(n) => format!("{:.1$}", value, *n),
             AxisFormat::Percent => format!("{:.0}%", value * 100.0),
-            AxisFormat::Custom(fmt) => fmt.replace("{}", &value.to_string()),
+            AxisFormat::Custom(fmt) => fmt.replace("{}", &without_noise(value)),
         }
     }
 }

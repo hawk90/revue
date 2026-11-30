@@ -119,6 +119,7 @@ pub mod i18n;
 pub mod keymap;
 pub mod layout;
 pub mod lock;
+pub(crate) mod number_fit;
 pub mod once;
 pub mod overlay;
 pub mod path;
