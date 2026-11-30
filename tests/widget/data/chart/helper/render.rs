@@ -43,11 +43,31 @@ fn test_chart_too_small_renders_nothing() {
     }
 }
 
+/// The background reaches every cell, including the labels, titles and
+/// grid lines drawn over it; rendered inside a stack as other widgets are,
+/// so the claimed box background fills the cells they leave unset (#990)
 #[test]
 fn test_chart_bg() {
-    let buffer = render(&plain().bg(Color::BLUE), 40, 20);
-    assert_eq!(buffer.get(0, 0).unwrap().bg, Some(Color::BLUE));
-    assert_eq!(buffer.get(39, 19).unwrap().bg, Some(Color::BLUE));
+    let chart = plain()
+        .bg(Color::BLUE)
+        .title("Title")
+        .x_axis(Axis::new().title("x axis").grid(true))
+        .y_axis(Axis::new().title("y axis").grid(true))
+        .series(diagonal());
+    for (w, h) in [(40, 20), (25, 12)] {
+        let buffer = render(&revue::widget::vstack().child(chart.clone()), w, h);
+        for y in 0..h {
+            for x in 0..w {
+                let cell = buffer.get(x, y).unwrap();
+                assert_eq!(
+                    cell.bg,
+                    Some(Color::BLUE),
+                    "({x}, {y}) {:?} at {w}x{h}",
+                    cell.symbol
+                );
+            }
+        }
+    }
 }
 
 #[test]
