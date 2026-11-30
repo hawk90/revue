@@ -43192,6 +43192,10 @@ pub fn revue::widget::data::chart::candlechart::CandleChart::keyed(self, impl co
 impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::current_price(&self) -> core::option::Option<f64>
 pub fn revue::widget::data::chart::candlechart::CandleChart::price_change(&self) -> core::option::Option<(f64, f64)>
+impl revue::widget::data::chart::candlechart::CandleChart
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_key(&mut self, &revue::prelude::Key) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_mouse(&mut self, &revue::runtime::event::MouseEvent) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::push(&mut self, revue::widget::Candle)
 impl core::clone::Clone for revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::clone(&self) -> Self
 impl core::fmt::Debug for revue::widget::data::chart::candlechart::CandleChart
@@ -45321,6 +45325,10 @@ pub fn revue::widget::data::chart::candlechart::CandleChart::keyed(self, impl co
 impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::current_price(&self) -> core::option::Option<f64>
 pub fn revue::widget::data::chart::candlechart::CandleChart::price_change(&self) -> core::option::Option<(f64, f64)>
+impl revue::widget::data::chart::candlechart::CandleChart
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_key(&mut self, &revue::prelude::Key) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_mouse(&mut self, &revue::runtime::event::MouseEvent) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::push(&mut self, revue::widget::Candle)
 impl core::clone::Clone for revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::clone(&self) -> Self
 impl core::fmt::Debug for revue::widget::data::chart::candlechart::CandleChart
@@ -48747,6 +48755,10 @@ pub fn revue::widget::data::chart::candlechart::CandleChart::keyed(self, impl co
 impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::current_price(&self) -> core::option::Option<f64>
 pub fn revue::widget::data::chart::candlechart::CandleChart::price_change(&self) -> core::option::Option<(f64, f64)>
+impl revue::widget::data::chart::candlechart::CandleChart
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_key(&mut self, &revue::prelude::Key) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_mouse(&mut self, &revue::runtime::event::MouseEvent) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::push(&mut self, revue::widget::Candle)
 impl core::clone::Clone for revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::clone(&self) -> Self
 impl core::fmt::Debug for revue::widget::data::chart::candlechart::CandleChart
@@ -70366,6 +70378,10 @@ pub fn revue::widget::data::chart::candlechart::CandleChart::keyed(self, impl co
 impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::current_price(&self) -> core::option::Option<f64>
 pub fn revue::widget::data::chart::candlechart::CandleChart::price_change(&self) -> core::option::Option<(f64, f64)>
+impl revue::widget::data::chart::candlechart::CandleChart
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_key(&mut self, &revue::prelude::Key) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_mouse(&mut self, &revue::runtime::event::MouseEvent) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::push(&mut self, revue::widget::Candle)
 impl core::clone::Clone for revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::clone(&self) -> Self
 impl core::fmt::Debug for revue::widget::data::chart::candlechart::CandleChart

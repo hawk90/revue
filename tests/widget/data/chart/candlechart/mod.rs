@@ -8,6 +8,7 @@ mod scale;
 mod series;
 mod view;
 mod volume;
+mod window;
 
 use super::render_rows;
 use revue::widget::{Candle, CandleChart};

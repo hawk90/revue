@@ -18,6 +18,14 @@
 //!     .title("AAPL")
 //!     .show_volume(true);
 //! ```
+//!
+//! # Pan and zoom
+//!
+//! The chart shows a window of `width` candles from `scroll`. Keep it in
+//! your state and pass it the keys ([`CandleChart::handle_key`]: Left/Right,
+//! PageUp/PageDown, Home/End, `+`/`-`) and the mouse wheel
+//! ([`CandleChart::handle_mouse`]); [`CandleChart::push`] adds a candle,
+//! and a window showing the latest candle follows it.
 
 mod axis;
 mod candle;
@@ -26,6 +34,7 @@ mod scale;
 mod series;
 mod view;
 mod volume;
+mod window;
 
 pub use candle::{Candle, ChartStyle};
 
