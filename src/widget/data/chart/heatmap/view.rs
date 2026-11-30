@@ -88,17 +88,21 @@ impl View for HeatMap {
     crate::impl_view_meta!("HeatMap");
 
     fn measure(&self, max_width: u16, max_height: u16) -> Option<(u16, u16)> {
-        self.content().measure(max_width, max_height)
+        self.content(max_height).measure(max_width, max_height)
     }
 
     fn render(&self, ctx: &mut RenderContext) {
-        self.content().render(ctx);
+        self.content(ctx.area.height).render(ctx);
     }
 }
 
 impl HeatMap {
-    /// What the map draws; `render` and `measure` share it.
-    fn content(&self) -> Stack {
+    /// What the map draws in `lines` lines; `render` and `measure` share it.
+    /// Only the data lines that fit are built, so a tall map or a large
+    /// `cell_height` costs no more than the area (#1676).
+    fn content(&self, lines: u16) -> Stack {
+        let lines = usize::from(lines);
+        let mut used = 0usize;
         // Every line is one row tall and every piece of a line exactly as
         // wide as its text, so the column header, row labels and cells line
         // up instead of being spread over equal shares of the area.
@@ -107,17 +111,23 @@ impl HeatMap {
         // Title
         if let Some(title) = &self.title {
             content = content.child_sized(Text::new(title).bold(), 1);
+            used += 1;
         }
 
         // Column labels, indented past the row-label column
         if let Some(labels) = &self.col_labels {
             content = content.child_sized(self.column_header(labels), 1);
+            used += 1;
         }
 
-        // Data rows
-        for (row_idx, row) in self.data.iter().enumerate() {
+        // Data rows, `cell_height` lines each, while they fit
+        'rows: for (row_idx, row) in self.data.iter().enumerate() {
             for _ in 0..self.cell_height {
+                if used >= lines {
+                    break 'rows;
+                }
                 content = content.child_sized(self.data_line(row_idx, row), 1);
+                used += 1;
             }
         }
 
@@ -127,5 +137,37 @@ impl HeatMap {
         }
 
         content
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Only the lines that fit are built: a map far taller than the area
+    /// builds as many data lines as the area has rows, whatever its rows
+    /// or `cell_height` (#1676). Counted here, as the built lines are not
+    /// seen from outside.
+    #[test]
+    fn content_builds_only_the_lines_that_fit() {
+        let tall = HeatMap::from_flat(&[1.0; 4], 2, 2).cell_height(30_000);
+        assert_eq!(tall.content(5).len(), 5);
+        // 5 data lines, then the legend, which the area cuts as before
+        assert_eq!(tall.clone().show_legend(true).content(5).len(), 6);
+        let many = HeatMap::from_flat(&[], 65_535, 1);
+        assert_eq!(many.content(5).len(), 5);
+        // The title and the column header take their lines first
+        let titled = HeatMap::from_flat(&[1.0; 4], 2, 2)
+            .cell_height(30_000)
+            .title("T")
+            .col_labels(vec!["a".into(), "b".into()]);
+        assert_eq!(titled.content(5).len(), 5);
+        assert_eq!(titled.content(1).len(), 2, "the header lines stay");
+        assert_eq!(titled.content(0).len(), 2);
+        // A map that fits builds every line: 2 rows of 2 lines
+        let small = HeatMap::from_flat(&[1.0; 4], 2, 2).cell_height(2);
+        assert_eq!(small.content(4).len(), 4);
+        assert_eq!(small.content(100).len(), 4);
+        assert_eq!(small.content(3).len(), 3);
     }
 }
