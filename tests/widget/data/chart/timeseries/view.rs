@@ -61,15 +61,16 @@ fn test_time_series_legend_name_near_u16_max() {
         .series(long)
         .series(TimeSeriesData::new("B").line_style(TimeLineStyle::Dashed));
     let rows = render_rows(&chart, 40, 12);
-    assert_eq!(rows[0], format!("  ─ {}", "x".repeat(36)));
+    // A name is cut with `…` at the area's edge (#1692)
+    assert_eq!(rows[0], format!("  ─ {}…", "x".repeat(35)));
 
-    // Two short entries, the second cut at the last column
+    // Two short entries, the second cut with `…` at the last column
     let chart = TimeSeries::new()
         .time_range(fixed_range())
         .series(TimeSeriesData::new("Alpha"))
         .series(TimeSeriesData::new("Beta").line_style(TimeLineStyle::Dashed));
     let rows = render_rows(&chart, 16, 12);
-    assert_eq!(rows[0], "  ─ Alpha   ╌ Be");
+    assert_eq!(rows[0], "  ─ Alpha   ╌ B…");
 }
 
 #[test]
@@ -128,6 +129,29 @@ fn y_label_is_drawn_above_the_value_axis() {
         .map(|x| buffer.get(x, 0).map(|c| c.symbol).unwrap_or(' '))
         .collect();
     assert!(top.starts_with("GB"), "y label not drawn: {top:?}");
+}
+
+/// A unit label wider than the area is cut with `…`, a wide glyph on a
+/// cell boundary, in the chart's text style, at an offset (#1692)
+#[test]
+fn the_unit_label_is_cut_with_an_ellipsis() {
+    let chart = TimeSeries::new()
+        .time_range(fixed_range())
+        .show_legend(false)
+        .y_label("단위단위단위")
+        .bg(Color::BLUE);
+    let buffer = render_at(&chart, Rect::new(3, 2, 10, 8));
+    let cell = |x: u16| buffer.get(x, 2).unwrap();
+    let symbols: Vec<char> = (3..13).map(|x| cell(x).symbol).collect();
+    assert_eq!(
+        symbols,
+        ['단', '\0', '위', '\0', '단', '\0', '위', '\0', '…', ' ']
+    );
+    for x in 3..12 {
+        assert_eq!(cell(x).bg, Some(Color::BLUE), "{x}");
+        assert_eq!(cell(x).fg, Some(Color::WHITE), "{x}");
+    }
+    assert_eq!(cell(13).symbol, ' ');
 }
 
 #[test]
@@ -228,7 +252,8 @@ fn test_time_series_legend_wide_names() {
     assert_eq!(wide, "  ─ 갃갌   ╌ B      ");
     assert_eq!(at(11).symbol, '╌');
     assert_eq!(at(13).symbol, 'B');
-    // A wide glyph on the last column is not drawn half
+    // A wide glyph that would reach past the last column is cut with `…`
+    // on a cell boundary (#1692)
     let buffer = render(&chart("abcdefghijklmno갃"), 20, 12);
-    assert_eq!(rows(&buffer)[0], "  ─ abcdefghijklmno ");
+    assert_eq!(rows(&buffer)[0], "  ─ abcdefghijklmno…");
 }

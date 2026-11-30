@@ -47,21 +47,20 @@ fn test_boxplot_long_category_label_clipped() {
     let bp = BoxPlot::new().group("VeryLongGroupName", &[1.0, 2.0, 3.0]);
     let rows = rows(&render(&bp, 20, 10));
     // The value labels ("3.20" down to "0.80") are 4 columns wide, so the
-    // chart starts at column 5. The label is centered on column 12 (the
-    // box's center), so it starts at column 4; cells left of the chart area
-    // (the value-label column, x < 5) are not drawn
-    assert_eq!(rows[9].trim_end(), "     eryLongGroupNam");
+    // chart starts at column 5, and the one group's band is its 14
+    // columns. The name is cut with `…` to the band (#1692).
+    assert_eq!(rows[9], "     VeryLongGroup… ");
 }
 
-/// A label of 65536+ columns is centered by its real width, not the width
-/// cut to u16 (which would be 0 and start it at the box's center): it
-/// covers every chart column of the label row (#1587)
+/// A label of 65536+ columns is measured by its real width, not the width
+/// cut to u16 (#1587): it is cut with `…` to its band, the chart's columns
+/// (#1692)
 #[test]
 fn test_boxplot_category_label_wider_than_u16() {
     for n in [65_536, 131_072] {
         let bp = BoxPlot::new().group("x".repeat(n), &[1.0, 2.0, 3.0]);
         let rows = rows(&render(&bp, 20, 10));
-        assert_eq!(rows[9], format!("     {}", "x".repeat(15)), "{n}");
+        assert_eq!(rows[9], format!("     {}… ", "x".repeat(13)), "{n}");
     }
 }
 
@@ -149,12 +148,11 @@ fn test_boxplot_groups_beyond_width_are_marked() {
 
 #[test]
 fn test_boxplot_far_too_many_groups() {
-    // 1000 groups in 20 chart columns (6..26): 19 drawn, `…` at 25. The
-    // labels overlap; the last one stops before the `…`.
-    // "grp18" is centered on column 24: its "18" would reach past it.
+    // 1000 groups in 20 chart columns (6..26): 19 drawn, `…` at 25. Each
+    // name is cut to its one-column band, a lone `…` (#1692)
     let buffer = render(&many(1000, |i| format!("grp{i}")), 27, 20);
     assert_eq!(cols(&buffer, 8, 6, 27), format!("{}  ", "├".repeat(19)));
-    assert_eq!(cols(&buffer, 19, 22, 27), "grp… ");
+    assert_eq!(cols(&buffer, 19, 6, 27), format!("{}… ", "…".repeat(19)));
 }
 
 #[test]
@@ -168,15 +166,15 @@ fn test_boxplot_more_than_65535_groups() {
 
 #[test]
 fn test_boxplot_wide_label_next_to_the_marker() {
-    // 32 of 34 groups drawn, `…` at 38. "한" is 2 wide, on its group's
-    // column and the one before: the last drawn group's (31, at 36..38)
-    // fits.
+    // 32 of 34 groups drawn, one column each (6..37), `…` at 38. "한" is
+    // 2 wide: each name is cut to its one-column band, a lone `…` (#1692),
+    // so none reaches the marker's column
     let buffer = render(&many(34, |_| "한".into()), 40, 20);
     let at = |x| buffer.get(x, 19).unwrap().symbol;
-    assert_eq!([at(36), at(37), at(38), at(39)], ['한', '\0', '…', ' ']);
+    assert_eq!([at(36), at(37), at(38), at(39)], ['…', '…', '…', ' ']);
 
-    // "a한" on group 31 puts '한' on 37..39, over the `…` column: only the
-    // 'a' is drawn, and column 37 stays untouched
+    // "a한" on group 31 (column 37) is cut to its band too; the
+    // one-column names beside it are whole
     let buffer = render(
         &many(34, |i| if i == 31 { "a한".into() } else { "x".into() }),
         40,
@@ -185,9 +183,8 @@ fn test_boxplot_wide_label_next_to_the_marker() {
     let at = |x| buffer.get(x, 19).unwrap().symbol;
     assert_eq!(
         [at(35), at(36), at(37), at(38), at(39)],
-        ['x', 'a', ' ', '…', ' ']
+        ['x', 'x', '…', '…', ' ']
     );
-    assert_eq!(buffer.get(37, 19).unwrap().fg, None);
 }
 
 #[test]

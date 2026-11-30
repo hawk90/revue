@@ -4,7 +4,7 @@ use super::render::BoxPlotRender;
 use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
-use crate::utils::unicode::truncate_with_ellipsis;
+use crate::utils::unicode::{display_width_u16, truncate_with_ellipsis};
 use crate::utils::{char_width, display_width};
 use crate::widget::data::chart::chart_common::Axis;
 use crate::widget::data::chart::chart_render::{render_chart_y_labels, render_value_x_labels};
@@ -113,7 +113,7 @@ impl<'a> BoxPlotRender<'a> {
         );
 
         // Category axis labels (bottom), centered under each group's band
-        // of the chart columns. When groups are left out, `…` takes the
+        // of the chart columns and cut with `…` to it. When groups are left out, `…` takes the
         // column after the last band and labels stop before it.
         let chart = self.chart_area;
         let (shown, group_width, marker) = self.group_bands(chart.width);
@@ -129,12 +129,19 @@ impl<'a> BoxPlotRender<'a> {
         };
 
         for (i, group) in self.groups.iter().enumerate().take(shown) {
-            let x = chart.x + (i as u16 * group_width) + group_width / 2;
-            let half = u16::try_from(display_width(&group.label) / 2).unwrap_or(u16::MAX);
-            let label_start = x.saturating_sub(half);
+            let band_x = chart.x + (i as u16 * group_width);
+            // A name, cut with `…` to its band (#1692), and to the room
+            // left before the area's edge or the marker
+            let slot = group_width.min(right_edge.saturating_sub(band_x));
+            let label = truncate_with_ellipsis(&group.label, usize::from(slot));
+            let x = band_x + group_width / 2;
+            let half = u16::try_from(display_width(&label) / 2).unwrap_or(u16::MAX);
+            let label_start = x.saturating_sub(half).max(band_x);
+            let label_start =
+                label_start.min((band_x + slot).saturating_sub(display_width_u16(&label)));
 
             let mut dx: u16 = 0;
-            for ch in group.label.chars() {
+            for ch in label.chars() {
                 let label_x = label_start.saturating_add(dx);
                 let w = char_width(ch) as u16;
                 if label_x >= right_edge {
