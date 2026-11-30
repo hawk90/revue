@@ -55,13 +55,15 @@ fn test_histogram_horizontal_differs_from_vertical() {
 
 #[test]
 fn test_histogram_horizontal_bars() {
-    // The 18 rows cover 0..30, so the bins take rows 0..6, 6..12 and
-    // 12..18, and bars of 3, 1 and 2 grow right over the 34 columns from
-    // column 5 to lengths 34, 11 and 22, each ending in a half block
+    // The 18 rows cover 0..30 on the cells of the bin labels, 0 on row 0
+    // and 30 on row 17, so the bins' edges 10 and 20 are on rows 5 and 11
+    // (#1627): the bins take rows 0..5, 5..11 and 11..18, and bars of 3, 1
+    // and 2 grow right over the 34 columns from column 5 to lengths 34, 11
+    // and 22, each ending in a half block
     let buffer = render(&three_bins().horizontal(), 40, 20);
     let rows = rows(&buffer);
     let bar = |y: usize| -> String { rows[y].chars().skip(5).collect::<String>() };
-    for (ys, len) in [(0..6, 34), (6..12, 11), (12..18, 22)] {
+    for (ys, len) in [(0..5, 34), (5..11, 11), (11..18, 22)] {
         for y in ys {
             let expected = format!("{}▌", "█".repeat(len - 1));
             assert_eq!(bar(y).trim_end(), expected, "row {y}");
@@ -104,5 +106,46 @@ proptest! {
                 }
             }
         }
+    }
+}
+
+/// Bins spanning less than 1 fill the plot, on the columns of the bin
+/// labels: 0 on the first column and the last edge on the last (#1627)
+#[test]
+fn test_histogram_small_range_bars_fill_the_plot() {
+    use revue::widget::data::chart::{BinConfig, Histogram};
+    // Bins [0, 0.2) [0.2, 0.4] holding 2 and 2: the plot is columns 2..28,
+    // 0.2 on column 15
+    let hist = Histogram::new(&[0.05, 0.1, 0.3, 0.35])
+        .bins(BinConfig::Edges(vec![0.0, 0.2, 0.4]))
+        .bar_border(Color::WHITE);
+    let buffer = render(&hist, 30, 10);
+    let bottom: String = (0..30).map(|x| sym(&buffer, x, 7)).collect();
+    assert_eq!(
+        bottom,
+        format!("0 │{}││{}│ ", "█".repeat(11), "█".repeat(12))
+    );
+    assert_eq!(rows(&buffer)[9], "0.00  0.10   0.20  0.30   0.40");
+
+    // Horizontal: rows 0..7, 0.2 on row 3
+    let buffer = render(&hist.horizontal(), 30, 10);
+    let lines = rows(&buffer);
+    let heads: Vec<String> = lines[..8]
+        .iter()
+        .map(|r| r.chars().take(5).collect())
+        .collect();
+    assert_eq!(
+        heads,
+        ["0.00 ", "0.10 ", "     ", "0.20 ", "     ", "0.30 ", "     ", "0.40 "]
+    );
+    for y in 0..8u16 {
+        let border = sym(&buffer, 5, y);
+        let first_or_last = [0, 2, 3, 7].contains(&y);
+        assert_eq!(
+            border == '─',
+            first_or_last,
+            "row {y}: {:?}",
+            lines[usize::from(y)]
+        );
     }
 }

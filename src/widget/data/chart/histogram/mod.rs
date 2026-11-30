@@ -68,8 +68,10 @@ impl Histogram {
             bins: Vec::new(),
             bin_config: BinConfig::Auto,
             orientation: ChartOrientation::Vertical,
-            x_axis: Axis::default(),
-            y_axis: Axis::default(),
+            // Four tick intervals, the five labels a histogram has always
+            // drawn; an axis given with `x_axis` / `y_axis` brings its own
+            x_axis: Axis::default().ticks(4),
+            y_axis: Axis::default().ticks(4),
             legend: Legend::none(),
             grid: ChartGrid::new().y(true),
             fill_color: None,

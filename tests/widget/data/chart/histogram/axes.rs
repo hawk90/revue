@@ -48,7 +48,9 @@ fn test_histogram_horizontal_bin_labels_past_a_third_are_cut_with_an_ellipsis() 
     use super::super::render;
     use revue::style::Color;
     use revue::widget::data::chart::{Axis, AxisFormat};
+    // Four ticks, as the histogram's own axes have
     let axis = Axis::new()
+        .ticks(4)
         .color(Color::RED)
         .format(AxisFormat::Custom("{}abcdefghij".into()));
     let buffer = render(&three_bins().horizontal().x_axis(axis), 30, 12);
@@ -153,7 +155,11 @@ fn test_histogram_x_labels_are_cut_to_their_slot() {
     assert_eq!(rows[9], " 0.… 2.5 5.0 7.5 10…");
     // "0가나" cut to 3 columns keeps no wide glyph: "0…", 2 columns,
     // centered on its tick
-    let wide = hist.x_axis(Axis::new().format(AxisFormat::Custom("{}가나".into())));
+    let wide = hist.x_axis(
+        Axis::new()
+            .ticks(4)
+            .format(AxisFormat::Custom("{}가나".into())),
+    );
     let rows = render_rows(&wide, 20, 10);
     assert_eq!(rows[9], " 0…  2.… 5…  7.… 10…");
 }

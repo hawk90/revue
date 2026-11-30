@@ -5,70 +5,78 @@ use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
 use crate::utils::char_width;
-use crate::widget::data::chart::chart_render::{
-    label_ticks, put_label, put_x_labels, x_label_slot,
-};
+use crate::widget::data::chart::chart_common::plot::label_ticks;
+use crate::widget::data::chart::chart_render::{put_label, render_x_tick_labels};
 use crate::widget::traits::RenderContext;
 
 impl Histogram {
+    /// The decimals of a count axis label: none for counts; for density
+    /// and cumulative histograms two, unless the maximum is under 0.01,
+    /// which two decimals show as `0.00`: then as many as two significant
+    /// digits of it take, so the maximum keeps its label (#1630)
+    fn count_decimals(&self) -> usize {
+        if !(self.density || self.cumulative) {
+            return 0;
+        }
+        let max = self.max_value();
+        if max >= 0.01 {
+            return 2;
+        }
+        // f64 has about 17 significant digits
+        (1.0 - max.log10().floor()).clamp(2.0, 17.0) as usize
+    }
+
     /// The count axis label of `value`
     fn count_label(&self, value: f64) -> String {
-        if self.density || self.cumulative {
-            format!("{:.2}", value)
-        } else {
-            format!("{:.0}", value)
-        }
+        format!("{:.1$}", value, self.count_decimals())
     }
 
-    /// `value` as its count axis label shows it: a whole count, or two
-    /// decimals for density and cumulative histograms
+    /// `value` as its count axis label shows it: a whole count, or the
+    /// decimals of [`count_decimals`](Self::count_decimals)
     fn shown_count(&self, value: f64) -> f64 {
-        if self.density || self.cumulative {
-            (value * 100.0).round() / 100.0
-        } else {
-            value.round()
-        }
+        let scale = 10f64.powi(self.count_decimals() as i32);
+        (value * scale).round() / scale
     }
 
-    /// The count axis values labeled, from the maximum down to 0, with
-    /// their labels: the five ticks at the maximum times 1, 3/4, 1/2, 1/4
-    /// and 0, each taken at the value its label shows, and a tick whose
-    /// label is the one before it again skipped. The labels fall with the
-    /// ticks, so none repeats; the maximum count is whole and so is 0, so
-    /// both ends are kept (#1624).
-    fn count_ticks(&self) -> Vec<(f64, String)> {
+    /// The count axis values labeled along `cells` cells, from the maximum
+    /// down to 0, with their labels: tick `i` of the Y axis's ticks at the
+    /// maximum times `1 - i / ticks`, taken at the value its label shows,
+    /// and a tick whose label is the one before it again skipped. The
+    /// labels fall with the ticks, so none repeats; the maximum count is
+    /// whole and so is 0, so both ends are kept (#1624, #990). Past four
+    /// ticks per cell only four per cell are looked at, so a huge tick
+    /// count costs no more than the cells (#1616).
+    fn count_ticks(&self, cells: u16) -> Vec<(f64, String)> {
         let y_max = self.max_value();
-        let mut ticks: Vec<(f64, String)> = Vec::new();
-        for i in 0..=4 {
-            let value = self.shown_count(y_max * (1.0 - f64::from(i) / 4.0));
+        let ticks = self.y_axis.ticks.max(1);
+        let mut kept: Vec<(f64, String)> = Vec::new();
+        for (i, _) in label_ticks(ticks, cells.saturating_mul(4).max(1), 1) {
+            let value = self.shown_count(y_max * (1.0 - i as f64 / ticks as f64));
             let label = self.count_label(value);
-            if ticks.last().is_some_and(|(_, last)| *last == label) {
+            if kept.last().is_some_and(|(_, last)| *last == label) {
                 continue;
             }
-            ticks.push((value, label));
+            kept.push((value, label));
         }
-        ticks
+        kept
     }
 
-    /// The labels left of the chart, from the top row down: counts from
-    /// the maximum down to 0 for a vertical histogram (each once), the
-    /// five bin values from the lowest up for a horizontal one (no labels
-    /// without bins)
-    pub(super) fn left_labels(&self, horizontal: bool) -> Vec<String> {
-        if self.bins.is_empty() {
+    /// The labels left of a plot `rows` rows tall, from the top row down:
+    /// counts from the maximum down to 0 for a vertical histogram (each
+    /// once), the X axis's bin value ticks from the lowest up for a
+    /// horizontal one (no labels without bins)
+    pub(super) fn left_labels(&self, horizontal: bool, rows: u16) -> Vec<String> {
+        let Some(range) = self.bin_range() else {
             return Vec::new();
-        }
+        };
         if horizontal {
-            let x_min = self.bins.first().map(|b| b.start).unwrap_or(0.0);
-            let x_max = self.bins.last().map(|b| b.end).unwrap_or(1.0);
-            (0..=4)
-                .map(|i| {
-                    self.x_axis
-                        .format_value(x_min + (x_max - x_min) * i as f64 / 4.0)
-                })
+            range
+                .ticks(&self.x_axis, rows.saturating_sub(1), 1, false)
+                .into_iter()
+                .map(|tick| tick.label)
                 .collect()
         } else {
-            self.count_ticks()
+            self.count_ticks(rows)
                 .into_iter()
                 .map(|(_, label)| label)
                 .collect()
@@ -83,24 +91,22 @@ impl Histogram {
         area: Rect,
         chart_area: Rect,
     ) {
-        if self.bins.is_empty() {
+        let Some(range) = self.bin_range() else {
             return;
-        }
+        };
 
-        // Bin value labels down the left side, lowest at the top, in the
-        // label column before the chart's gap column; a wider label is cut
-        // with `…`
+        // Bin value labels down the left side, lowest at the top, on the
+        // rows of the bars (#1627), in the label column before the chart's
+        // gap column; a wider label is cut with `…`
         let columns = chart_area.x.saturating_sub(area.x + 1);
         let span = chart_area.height.saturating_sub(1);
         let style = Cell {
             fg: Some(self.x_axis.color),
             ..Cell::default()
         };
-        for (i, label) in (0u16..).zip(self.left_labels(true)) {
-            let y = chart_area.y + i * span / 4;
-            if y < area.y + area.height {
-                put_label(ctx, &label, (area.x, y), columns, false, style);
-            }
+        for tick in range.ticks(&self.x_axis, span, 1, false) {
+            let y = chart_area.y + tick.cell;
+            put_label(ctx, &tick.label, (area.x, y), columns, false, style);
         }
 
         let mut put_str = |text: &str, x: u16, y: u16, max_x: u16, fg: Color| {
@@ -126,7 +132,7 @@ impl Histogram {
         let y = area.y + area.height - 1;
         let right_edge = chart_area.x + chart_area.width;
         let mut next_free = chart_area.x;
-        for (value, label) in self.count_ticks().into_iter().rev() {
+        for (value, label) in self.count_ticks(chart_area.width).into_iter().rev() {
             let width = crate::utils::unicode::display_width_u16(&label);
             let tick = chart_area.x + self.bar_cells(value, chart_area.width).max(1) - 1;
             let start = tick
@@ -143,12 +149,9 @@ impl Histogram {
 
     /// Render axis labels: counts left of `chart_area`, bin values under it
     pub(super) fn render_axes(&self, ctx: &mut RenderContext, area: Rect, chart_area: Rect) {
-        if self.bins.is_empty() {
+        let Some(range) = self.bin_range() else {
             return;
-        }
-
-        let x_min = self.bins.first().map(|b| b.start).unwrap_or(0.0);
-        let x_max = self.bins.last().map(|b| b.end).unwrap_or(1.0);
+        };
 
         // Count labels, left-aligned in the label column before the
         // chart's gap column, each on the top row of a bar of its count
@@ -163,7 +166,7 @@ impl Histogram {
         };
         let rows = chart_area.height;
         let mut labels: Vec<(u16, String)> = Vec::new();
-        let ticks = self.count_ticks();
+        let ticks = self.count_ticks(rows);
         let last = ticks.len().saturating_sub(1);
         for (n, (value, label)) in ticks.into_iter().enumerate() {
             let y = chart_area.y + rows - self.bar_cells(value, rows).max(1);
@@ -180,27 +183,22 @@ impl Histogram {
         }
 
         // Bin value labels under the chart: the first bin's start on its
-        // first column and the last bin's end on its last, centered on
-        // their ticks and cut with `…` to the columns between labeled
-        // ticks less one (#1623)
+        // first column and the last bin's end on its last, on the columns
+        // of the bars (#1627), centered on their ticks and cut with `…` to
+        // the columns between labeled ticks less one (#1623)
         let span = chart_area.width.saturating_sub(1);
-        let labeled = label_ticks(4, span, 2);
-        let slot = x_label_slot(&labeled, span);
-        let labels = labeled.into_iter().map(|(i, offset)| {
-            let value = x_min + (x_max - x_min) * i as f64 / 4.0;
-            (chart_area.x + offset, self.x_axis.format_value(value))
-        });
+        let ticks = range.ticks(&self.x_axis, span, 2, false);
         let style = Cell {
             fg: Some(self.x_axis.color),
             ..Cell::default()
         };
         let right = area.x.saturating_add(area.width);
-        put_x_labels(
+        render_x_tick_labels(
             ctx,
-            labels,
-            area.y + area.height - 1,
-            (area.x, right),
-            slot,
+            chart_area.x,
+            &ticks,
+            (area.y + area.height - 1, (area.x, right)),
+            span,
             style,
         );
     }
