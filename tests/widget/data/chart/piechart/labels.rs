@@ -209,3 +209,40 @@ fn test_pie_value_labels_are_formatted_together() {
         format!("{}1234567.00{}", " ".repeat(20), " ".repeat(10))
     );
 }
+
+/// An exploded slice's label moves out with the slice: every label is
+/// shown whole, with a free cell between it and any slice cell, however
+/// far the slice is pulled out (#1689)
+#[test]
+fn an_exploded_slice_keeps_its_label_clear() {
+    for distance in [0.15, 0.3, 0.5] {
+        for index in 0..3 {
+            let chart = PieChart::new()
+                .slice("A", 50.0)
+                .slice("B", 30.0)
+                .slice("C", 20.0)
+                .labels(PieLabelStyle::Percent)
+                .explode(index)
+                .explode_distance(distance)
+                .no_legend();
+            for (w, h) in [(40u16, 20u16), (60, 20), (40, 30)] {
+                let rows = super::super::render_rows(&chart, w, h);
+                let case = format!("explode {index} by {distance} in {w}x{h}: {rows:#?}");
+                for label in ["50%", "30%", "20%"] {
+                    let (y, row) = rows
+                        .iter()
+                        .enumerate()
+                        .find(|(_, r)| r.contains(label))
+                        .unwrap_or_else(|| panic!("{label} missing, {case}"));
+                    let chars: Vec<char> = row.chars().collect();
+                    let start = row[..row.find(label).unwrap()].chars().count();
+                    let end = start + label.len();
+                    let before = start.checked_sub(1).map(|x| chars[x]);
+                    let after = chars.get(end).copied();
+                    assert_ne!(before, Some('█'), "{label} on row {y}, {case}");
+                    assert_ne!(after, Some('█'), "{label} on row {y}, {case}");
+                }
+            }
+        }
+    }
+}
