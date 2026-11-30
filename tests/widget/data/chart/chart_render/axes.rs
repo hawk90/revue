@@ -304,3 +304,49 @@ fn test_render_grid_at_an_offset_reaches_the_last_row_and_column() {
         assert_eq!(*line, want, "row {y}");
     }
 }
+
+/// Grid lines in each `GridStyle` (#1720), at an offset: the lines in
+/// the style's glyphs and color to the last row and column, each still
+/// meeting the left or bottom edge in its `├` or `┴` tick mark, nothing
+/// outside the area
+#[test]
+fn test_render_grid_draws_each_style() {
+    use revue::widget::data::chart::GridStyle;
+    for (style, across, upright) in [
+        (GridStyle::Solid, '─', '│'),
+        (GridStyle::Dashed, '╌', '╎'),
+        (GridStyle::Dotted, '·', '·'),
+    ] {
+        let grid = ChartGrid::x_only().color(Color::RED).style(style);
+        let buffer = draw(14, 8, |ctx, _| {
+            render_grid(ctx, Rect::new(2, 1, 10, 5), &grid, 2, 2);
+        });
+        let line = format!("  {upright}   {upright}    {upright}  ");
+        let mut want = vec![" ".repeat(14)];
+        want.extend(std::iter::repeat_n(line, 4));
+        want.push("  ┴   ┴    ┴  ".to_string());
+        want.extend([" ".repeat(14), " ".repeat(14)]);
+        assert_eq!(rows(&buffer), want, "{style:?}");
+        let grid = ChartGrid::y_only().color(Color::RED).style(style);
+        let buffer = draw(14, 8, |ctx, _| {
+            render_grid(ctx, Rect::new(2, 1, 10, 5), &grid, 2, 2);
+        });
+        let lines = rows(&buffer);
+        for (y, line) in lines.iter().enumerate() {
+            let want = if [1, 3, 5].contains(&y) {
+                format!("  ├{}  ", across.to_string().repeat(9))
+            } else {
+                " ".repeat(14)
+            };
+            assert_eq!(*line, want, "{style:?} row {y}");
+        }
+        // Each drawn cell in the grid's color, none outside
+        for y in 0..8 {
+            for x in 0..14 {
+                let cell = buffer.get(x, y).unwrap();
+                let fg = (cell.symbol != ' ').then_some(Color::RED);
+                assert_eq!(cell.fg, fg, "{style:?} ({x}, {y})");
+            }
+        }
+    }
+}

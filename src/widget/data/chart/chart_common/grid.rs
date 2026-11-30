@@ -80,6 +80,16 @@ impl ChartGrid {
         }
     }
 
+    /// The glyph of a vertical grid line in this style: `│`, `╎` or `·`,
+    /// the upright partner of [`char`](Self::char) (#1720)
+    pub(crate) fn vertical_char(&self) -> char {
+        match self.style {
+            GridStyle::Solid => '│',
+            GridStyle::Dashed => '╎',
+            GridStyle::Dotted => '·',
+        }
+    }
+
     /// Get the effective color (default if not set)
     pub fn effective_color(&self) -> Color {
         self.color.unwrap_or(SEPARATOR_COLOR)

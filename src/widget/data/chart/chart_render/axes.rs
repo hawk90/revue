@@ -47,7 +47,9 @@ pub fn render_grid(
 /// `columns` and a horizontal one on each of `rows` (offsets from the
 /// area's left column and top row) that `grid` turns on; offsets past the
 /// area are skipped. For a chart whose ticks are not evenly spaced, so
-/// the lines sit on its labels.
+/// the lines sit on its labels. The lines are drawn in `grid`'s
+/// [`GridStyle`](crate::widget::data::chart::GridStyle) (#1720); each
+/// line still meets the left or bottom edge in `├` or `┴`, its tick mark.
 pub(crate) fn render_grid_lines(
     ctx: &mut RenderContext,
     chart_area: Rect,
@@ -59,6 +61,7 @@ pub(crate) fn render_grid_lines(
         return;
     }
     let grid_color = grid.effective_color();
+    let (across, upright) = (grid.char(), grid.vertical_char());
     let bottom = chart_area.y + chart_area.height - 1;
 
     if grid.x {
@@ -66,7 +69,7 @@ pub(crate) fn render_grid_lines(
         for &offset in columns.iter().filter(|&&c| c < chart_area.width) {
             let x = chart_area.x + offset;
             for y in chart_area.y..=bottom {
-                let ch = if y == bottom { '┴' } else { '│' };
+                let ch = if y == bottom { '┴' } else { upright };
                 let mut cell = Cell::new(ch);
                 cell.fg = Some(grid_color);
                 ctx.set(x, y, cell);
@@ -79,7 +82,7 @@ pub(crate) fn render_grid_lines(
         for &offset in rows.iter().filter(|&&r| r < chart_area.height) {
             let y = chart_area.y + offset;
             for x in chart_area.x..chart_area.x + chart_area.width {
-                let ch = if x == chart_area.x { '├' } else { '─' };
+                let ch = if x == chart_area.x { '├' } else { across };
                 let mut cell = Cell::new(ch);
                 cell.fg = Some(grid_color);
                 ctx.set(x, y, cell);

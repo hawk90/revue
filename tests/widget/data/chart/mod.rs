@@ -64,3 +64,50 @@ pub fn count_char(buffer: &Buffer, ch: char) -> usize {
         .map(|r| r.chars().filter(|&c| c == ch).count())
         .sum()
 }
+
+/// The grid color the style tests give their grids, unlike any mark's
+pub const GRID_COLOR: revue::style::Color = revue::style::Color::rgb(1, 2, 3);
+
+/// Check that a chart draws its grid in every `GridStyle` (#1720):
+/// `chart(style)` with a `GRID_COLOR` grid drawn into `area` of a buffer
+/// with blank cells around it is, cell by cell, the solid one with each
+/// grid `─` drawn as the style's horizontal glyph and each `│` as its
+/// vertical one, the `├` and `┴` tick marks and every other cell kept.
+/// Returns how many cells of each line the solid grid has, so a caller
+/// can check that both kinds were drawn.
+pub fn assert_grid_in_every_style<V: View>(
+    chart: impl Fn(revue::widget::data::chart::GridStyle) -> V,
+    area: Rect,
+) -> (usize, usize) {
+    use revue::widget::data::chart::GridStyle;
+    let solid = render_at(&chart(GridStyle::Solid), area);
+    let is_grid = |cell: &revue::render::Cell| cell.fg == Some(GRID_COLOR);
+    let count = |ch: char| {
+        (0..solid.height())
+            .flat_map(|y| (0..solid.width()).map(move |x| (x, y)))
+            .filter(|&(x, y)| {
+                let cell = solid.get(x, y).unwrap();
+                is_grid(cell) && cell.symbol == ch
+            })
+            .count()
+    };
+    for (style, across, upright) in [
+        (GridStyle::Solid, '─', '│'),
+        (GridStyle::Dashed, '╌', '╎'),
+        (GridStyle::Dotted, '·', '·'),
+    ] {
+        let buffer = render_at(&chart(style), area);
+        for y in 0..solid.height() {
+            for x in 0..solid.width() {
+                let mut want = *solid.get(x, y).unwrap();
+                if is_grid(&want) && want.symbol == '─' {
+                    want.symbol = across;
+                } else if is_grid(&want) && want.symbol == '│' {
+                    want.symbol = upright;
+                }
+                assert_eq!(*buffer.get(x, y).unwrap(), want, "{style:?} ({x}, {y})");
+            }
+        }
+    }
+    (count('─'), count('│'))
+}

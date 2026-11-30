@@ -393,3 +393,21 @@ fn a_long_chart_title_ends_with_an_ellipsis() {
     let row = &rows(&render(&chart, 20, 10))[0];
     assert_eq!(*row, format!("{}… ", "가\0".repeat(9)));
 }
+
+/// The grid is drawn in its `GridStyle`, cell by cell, both lines, at an
+/// offset and in the narrowest area the chart draws in (#1720)
+#[test]
+fn test_scatter_grid_in_every_style() {
+    use super::super::{assert_grid_in_every_style, GRID_COLOR};
+    use revue::layout::Rect;
+    let chart = |style| {
+        ScatterChart::new()
+            .no_legend()
+            .series(ScatterSeries::new("D").points(&[(0.0, 0.0), (5.0, 5.0), (10.0, 10.0)]))
+            .grid(ChartGrid::both().color(GRID_COLOR).style(style))
+    };
+    for area in [Rect::new(3, 2, 40, 20), Rect::new(0, 0, 15, 8)] {
+        let (across, upright) = assert_grid_in_every_style(chart, area);
+        assert!(across > 0 && upright > 0, "{area:?}: {across} {upright}");
+    }
+}

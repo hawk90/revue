@@ -1449,8 +1449,10 @@ items:
       - Axis title/min/max/ticks/grid
       - Legend position/orientation
       - ColorScheme default palette / monochrome
+      - ChartGrid lines drawn in their GridStyle (solid, dashed, dotted)
     evidence:
       - src/widget/data/chart/chart_common
+      - tests/widget/data/chart/chart_render/axes.rs::test_render_grid_draws_each_style
       - tests/widget/data/chart/chart_common/axis.rs
       - tests/widget/data/chart/chart_common/legend.rs
       - tests/widget/data/chart/chart_common/color_scheme.rs
