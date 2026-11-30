@@ -3,15 +3,28 @@
 //! Provides a consistent color palette based on GitHub's dark theme.
 //! These colors have been tested for readability in terminal environments.
 //!
+//! # Which color type
+//!
+//! The constants and helpers at the top of this module are
+//! `crossterm::style::Color` values, for code that writes to the terminal
+//! with crossterm itself. The same colors as
+//! [`revue::style::Color`](crate::style::Color) values, which
+//! `RenderContext` drawing calls, widgets and styles take, are in
+//! [`palette`] (#826).
+//!
 //! # Example
 //!
 //! ```
 //! use revue::patterns::colors::*;
 //!
-//! // The constants are `crossterm::style::Color` values
+//! // The constants here are `crossterm::style::Color` values
 //! let color = if 3 > 2 { GREEN } else { RED };
 //! assert_eq!(color, GREEN);
 //! assert_eq!(status_color(false), ERROR);
+//!
+//! // `palette` has them as revue colors, for widgets and styles
+//! let text = revue::widget::Text::new("ok").fg(palette::GREEN);
+//! assert_eq!(palette::GREEN, revue::style::Color::rgb(63, 185, 80));
 //! ```
 
 use crossterm::style::Color;
@@ -237,6 +250,97 @@ pub fn priority_color(level: u8) -> Color {
         2 => YELLOW, // Medium
         3 => BLUE,   // Low
         _ => FG_DIM, // Lowest/None
+    }
+}
+
+/// The same palette as `revue::style::Color` values
+///
+/// For [`RenderContext`](crate::widget::traits::RenderContext) drawing calls,
+/// widget builders and styles. Each constant and helper matches the
+/// crossterm one of the same name in the parent module.
+///
+/// ```
+/// use revue::patterns::colors::palette;
+/// use revue::style::Color;
+///
+/// assert_eq!(palette::CYAN, Color::rgb(118, 217, 224));
+/// assert_eq!(palette::status_color(false), palette::ERROR);
+/// ```
+pub mod palette {
+    use crate::style::Color;
+
+    /// Cyan - For highlights, borders, titles; RGB(118, 217, 224)
+    pub const CYAN: Color = Color::rgb(118, 217, 224);
+    /// Green - For success states, checkmarks; RGB(63, 185, 80)
+    pub const GREEN: Color = Color::rgb(63, 185, 80);
+    /// Yellow - For warnings, in-progress states; RGB(210, 153, 34)
+    pub const YELLOW: Color = Color::rgb(210, 153, 34);
+    /// Red - For errors, failures, destructive actions; RGB(248, 81, 73)
+    pub const RED: Color = Color::rgb(248, 81, 73);
+    /// Blue - For info, links, secondary highlights; RGB(88, 166, 255)
+    pub const BLUE: Color = Color::rgb(88, 166, 255);
+    /// Purple - For special states; RGB(163, 113, 247)
+    pub const PURPLE: Color = Color::rgb(163, 113, 247);
+    /// Orange - For attention, moderate warnings; RGB(219, 109, 40)
+    pub const ORANGE: Color = Color::rgb(219, 109, 40);
+
+    /// Primary foreground - For main text content; RGB(230, 237, 243)
+    pub const FG: Color = Color::rgb(230, 237, 243);
+    /// Dimmed foreground - For secondary text, hints; RGB(139, 148, 158)
+    pub const FG_DIM: Color = Color::rgb(139, 148, 158);
+    /// Subtle foreground - For very low emphasis text; RGB(88, 96, 105)
+    pub const FG_SUBTLE: Color = Color::rgb(88, 96, 105);
+
+    /// Primary background - For main canvas; RGB(13, 17, 23)
+    pub const BG: Color = Color::rgb(13, 17, 23);
+    /// Subtle background - For panels, cards; RGB(22, 27, 34)
+    pub const BG_SUBTLE: Color = Color::rgb(22, 27, 34);
+    /// Inset background - For inset/recessed areas; RGB(1, 4, 9)
+    pub const BG_INSET: Color = Color::rgb(1, 4, 9);
+
+    /// Default border - For standard borders; RGB(48, 54, 61)
+    pub const BORDER: Color = Color::rgb(48, 54, 61);
+    /// Muted border - For subtle dividers; RGB(33, 38, 45)
+    pub const BORDER_MUTED: Color = Color::rgb(33, 38, 45);
+
+    /// Success color (alias for GREEN)
+    pub const SUCCESS: Color = GREEN;
+    /// Error color (alias for RED)
+    pub const ERROR: Color = RED;
+    /// Warning color (alias for YELLOW)
+    pub const WARNING: Color = YELLOW;
+    /// Info color (alias for BLUE)
+    pub const INFO: Color = BLUE;
+
+    /// Color for success/failure states
+    pub fn status_color(success: bool) -> Color {
+        if success {
+            SUCCESS
+        } else {
+            ERROR
+        }
+    }
+
+    /// Color for build/job status: building wins over the last result
+    pub fn build_color(building: bool, success: bool) -> Color {
+        if building {
+            YELLOW
+        } else if success {
+            GREEN
+        } else {
+            RED
+        }
+    }
+
+    /// Color for priority levels (0=highest, 4 and past it=lowest)
+    pub fn priority_color(level: u8) -> Color {
+        match level {
+            0 => RED,
+            1 => ORANGE,
+            2 => YELLOW,
+            3 => BLUE,
+            _ => FG_DIM,
+        }
     }
 }
 

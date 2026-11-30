@@ -51,7 +51,7 @@
 //!
 //! | Pattern | Description | Use Case |
 //! |---------|-------------|----------|
-//! | [`colors`] | Color constants | Themed UIs |
+//! | [`colors`] | Color constants (crossterm; revue colors in [`colors::palette`]) | Themed UIs |
 //!
 //! # Examples
 //!
