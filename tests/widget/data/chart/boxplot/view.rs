@@ -110,36 +110,36 @@ fn test_boxplot_draws_the_grid_it_is_given() {
     assert_eq!(
         plain,
         [
-            "6.2                 ────────  ",
-            "4.9                 ┌──────┐  ",
-            "                    ├──────┤  ",
-            "3.5                 │      │  ",
-            "        ┌──────┐    └──────┘  ",
-            "2.1     ├──────┤    ────────  ",
-            "        └──────┘              ",
-            "0.75                          ",
+            "6.250              ───────    ",
+            "4.875              ┌─────┐    ",
+            "                   ├─────┤    ",
+            "3.500              │     │    ",
+            "        ┌─────┐    └─────┘    ",
+            "2.125   ├─────┤    ───────    ",
+            "        └─────┘               ",
+            "0.750                         ",
             "                              ",
-            "           a           b      ",
+            "           a          b       ",
         ]
     );
     let buffer = render(&two_groups().grid(ChartGrid::both()), 30, 10);
     assert_eq!(
         rows(&buffer),
         [
-            "6.2  ├─────────────────────── ",
-            "4.9  ├──────────────┌──────┐─ ",
-            "           │        ├──────┤  ",
-            "3.5  ├──────────────│      │─ ",
-            "        ┌──────┐    └──────┘  ",
-            "2.1  ├──├──────┤───────────── ",
-            "        └──────┘       │      ",
-            "0.75 ├─────────────────────── ",
+            "6.250 ├────────────────────── ",
+            "4.875 ├────────────┌─────┐─── ",
+            "           │       ├─────┤    ",
+            "3.500 ├────────────│     │─── ",
+            "        ┌─────┐    └─────┘    ",
+            "2.125 ├─├─────┤────────────── ",
+            "        └─────┘       │       ",
+            "0.750 ├────────────────────── ",
             "                              ",
-            "           a           b      ",
+            "           a          b       ",
         ]
     );
     let grid = ChartGrid::both().effective_color();
-    for (x, y) in [(5, 0), (29 - 1, 0), (11, 2), (23, 6), (5, 7)] {
+    for (x, y) in [(6, 0), (29 - 1, 0), (11, 2), (22, 6), (6, 7)] {
         assert_eq!(buffer.get(x, y).unwrap().fg, Some(grid), "({x}, {y})");
     }
     // Only the lines asked for
@@ -149,14 +149,14 @@ fn test_boxplot_draws_the_grid_it_is_given() {
         10,
     ));
     assert_eq!(y_only[2], plain[2]);
-    assert_eq!(y_only[0], "6.2  ├─────────────────────── ");
+    assert_eq!(y_only[0], "6.250 ├────────────────────── ");
     let x_only = rows(&render(
         &two_groups().grid(ChartGrid::new().x(true)),
         30,
         10,
     ));
-    assert_eq!(x_only[0], "6.2        │        ────────  ");
-    assert_eq!(x_only[7], "0.75       ┴           ┴      ");
+    assert_eq!(x_only[0], "6.250      │       ───────    ");
+    assert_eq!(x_only[7], "0.750      ┴          ┴       ");
 
     let horizontal = rows(&render(
         &two_groups().horizontal().grid(ChartGrid::both()),
@@ -175,7 +175,7 @@ fn test_boxplot_draws_the_grid_it_is_given() {
             "b ├────│────│    │    │───│── ",
             "  │    ││   └────┴────┘   │ │ ",
             "  ┴     ┴      ┴     ┴      ┴ ",
-            "  0.75 2.1    3.5   4.9   6.2 ",
+            "  0.75       3.50        6.25 ",
         ]
     );
 }
@@ -188,18 +188,18 @@ fn test_boxplot_draws_its_legend() {
     assert_eq!(
         rows(&buffer)[..5],
         [
-            "6.2                 ────────  ",
-            " ┌───┐              ┌──────┐  ",
-            " │■ a│              ├──────┤  ",
-            " │■ b│              │      │  ",
-            " └───┘  ┌──────┐    └──────┘  ",
+            "6.250              ───────    ",
+            " ┌───┐             ┌─────┐    ",
+            " │■ a│             ├─────┤    ",
+            " │■ b│             │     │    ",
+            " └───┘  ┌─────┐    └─────┘    ",
         ]
     );
     // The swatches in the group colors: the boxes' colors
     let box_color = |x: u16, y: u16| buffer.get(x, y).unwrap().fg;
     assert_eq!(buffer.get(2, 2).unwrap().fg, box_color(8, 4));
-    assert_eq!(buffer.get(2, 3).unwrap().fg, box_color(20, 1));
-    assert_ne!(box_color(8, 4), box_color(20, 1));
+    assert_eq!(buffer.get(2, 3).unwrap().fg, box_color(19, 1));
+    assert_ne!(box_color(8, 4), box_color(19, 1));
     // A group's own color too
     let colored = boxplot()
         .add_group(
