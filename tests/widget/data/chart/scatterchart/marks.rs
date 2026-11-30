@@ -95,3 +95,24 @@ proptest! {
         prop_assert!(stars >= 1);
     }
 }
+
+/// A huge bubble size draws only the cells inside the chart: the render
+/// returns at once and the bubble covers the plot (#1480)
+#[test]
+fn test_scatter_huge_bubble_size_renders_quickly() {
+    let chart = bare().series(
+        ScatterSeries::new("b")
+            .points(&[(0.0, 0.0), (1.0, 1.0)])
+            .sizes(vec![1e12, 1.0]),
+    );
+    let start = std::time::Instant::now();
+    let buffer = render(&chart, 40, 12);
+    assert!(start.elapsed().as_secs() < 1);
+    // Every plot cell (columns 6..38, rows 0..9) is the bubble
+    for y in 0..10 {
+        for x in 6..39 {
+            assert_eq!(buffer.get(x, y).unwrap().symbol, '●', "({x}, {y})");
+        }
+    }
+    assert_eq!(buffer.get(39, 0).unwrap().symbol, ' ');
+}

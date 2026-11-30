@@ -5,8 +5,10 @@ use super::draw;
 use revue::layout::Rect;
 use revue::render::Buffer;
 use revue::style::Color;
+#[allow(deprecated)] // still tested until it goes in 4.0 (#1634)
+use revue::widget::data::chart::chart_render::render_y_axis_labels;
 use revue::widget::data::chart::chart_render::{
-    render_axis_title, render_grid, render_x_axis_labels, render_y_axis_labels,
+    render_axis_title, render_grid, render_x_axis_labels,
 };
 use revue::widget::data::chart::{Axis, AxisFormat, ChartGrid};
 use revue::widget::traits::RenderContext;
@@ -148,6 +150,7 @@ fn test_render_grid_caps_huge_tick_counts_at_the_cells() {
 }
 
 /// Y labels on rows 1..=5 of a 10x6 area, `ticks` ticks over 0..10
+#[allow(deprecated)] // still tested until it goes in 4.0 (#1634)
 fn y_labels(ticks: usize, format: AxisFormat, label_width: u16) -> Vec<String> {
     let axis = Axis::new().ticks(ticks).format(format).color(Color::RED);
     let buffer = draw(10, 6, |ctx, area| {

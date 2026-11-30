@@ -57,7 +57,8 @@ impl View for Histogram {
             return;
         }
 
-        // Render components
+        // Render components: the grid under the bars
+        self.render_grid(ctx, chart_area, horizontal);
         if horizontal {
             self.render_bars_horizontal(ctx, chart_area);
             self.render_stats_horizontal(ctx, chart_area);

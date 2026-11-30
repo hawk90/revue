@@ -5,15 +5,9 @@ use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
 use crate::utils::{char_width, display_width, truncate_to_width};
-use crate::widget::data::chart::chart_common::Axis;
-use crate::widget::data::chart::chart_render::put_label;
+use crate::widget::data::chart::chart_common::plot::Tick;
+use crate::widget::data::chart::chart_render::render_chart_y_labels;
 use crate::widget::traits::RenderContext;
-
-/// The five value labels of a vertical plot, from `max` at the top to `min`
-/// at the bottom
-pub(super) fn value_labels(value_axis: &Axis, (min, max): (f64, f64)) -> [String; 5] {
-    std::array::from_fn(|i| value_axis.format_value(max - (max - min) * i as f64 / 4.0))
-}
 
 impl<'a> BoxPlotRender<'a> {
     /// Render axis labels for a horizontal plot: group labels to the left of
@@ -73,19 +67,17 @@ impl<'a> BoxPlotRender<'a> {
             );
         }
 
-        // Five value labels under the chart, from min (left) to max (right),
-        // centered on their tick and kept inside the chart columns. A label
-        // that would touch the previous one is skipped.
-        let (min, max) = self.bounds;
+        // The value axis's ticks under the chart, from min (left) to max
+        // (right), on the columns of the boxes (#990), centered on their
+        // tick and kept inside the chart columns. A label that would touch
+        // the previous one is skipped.
         let y = chart.y + chart.height;
         let right_edge = chart.x + chart.width;
         let span = chart.width.saturating_sub(1);
         let mut next_free = chart.x;
-        for i in 0..=4u16 {
-            let value = min + (max - min) * i as f64 / 4.0;
-            let label = value_axis.format_value(value);
+        for Tick { cell, label } in self.bounds.ticks(value_axis, span, 1, false) {
             let width = crate::utils::unicode::display_width_u16(&label);
-            let tick = chart.x + i * span / 4;
+            let tick = chart.x + cell;
             let start = tick
                 .saturating_sub(width / 2)
                 .max(chart.x)
@@ -110,19 +102,17 @@ impl<'a> BoxPlotRender<'a> {
             return;
         }
 
-        // Value axis labels (left side), left-aligned in the label column
-        // before the chart's gap column; a wider label is cut with `…`
+        // Value axis labels (left side), on the rows of the boxes (#990),
+        // left-aligned in the label column before the chart's gap column;
+        // a wider label is cut with `…`
         let columns = self.chart_area.x.saturating_sub(area.x + 1);
-        let style = Cell {
-            fg: Some(value_axis.color),
-            ..Cell::default()
-        };
-        for (i, label) in value_labels(value_axis, self.bounds).iter().enumerate() {
-            let y = area.y + 1 + (i as u16 * (area.height - 3) / 4);
-            if y < area.y + area.height {
-                put_label(ctx, label, (area.x, y), columns, false, style);
-            }
-        }
+        render_chart_y_labels(
+            ctx,
+            self.chart_area,
+            (area.x, columns),
+            (value_axis, self.bounds),
+            None,
+        );
 
         // Category axis labels (bottom), centered under each group's band
         // of the chart columns. When groups are left out, `…` takes the

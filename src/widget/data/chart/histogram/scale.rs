@@ -3,32 +3,43 @@
 
 use super::{Histogram, HistogramBin};
 use crate::widget::data::chart::chart_common::plot::{AxisRange, Padding};
-use crate::widget::data::chart::chart_common::Axis;
 
 impl Histogram {
     /// The range of the bin axis, from the first bin's start to the last
-    /// bin's end, a zero range widened (#990); `None` without bins
+    /// bin's end, a zero range widened (#990); `None` without bins. The
+    /// X axis's `min` / `max` set the range shown instead, the bins
+    /// unchanged (as matplotlib's `set_xlim`)
     pub(super) fn bin_range(&self) -> Option<AxisRange> {
         let first = self.bins.first()?;
         let last = self.bins.last()?;
-        // The bins are the bounds: `Axis::min` / `max` do not reach the
-        // bins today
         Some(AxisRange::new(
             [first.start, last.end],
-            &Axis::default(),
-            Padding::NONE,
+            &self.x_axis,
+            Padding::None,
         ))
     }
 
     /// The cells `bin` covers along the bin axis of `span + 1` cells: from
-    /// its start's cell to the next bin's, the last bin through the last
-    /// cell, at least one; the same cells as the bin labels (#1627)
-    pub(super) fn bin_cells(&self, bin: &HistogramBin, range: AxisRange, span: u16) -> (u16, u16) {
+    /// its start's cell to the next bin's, a bin reaching the range's end
+    /// through the last cell, at least one; the same cells as the bin
+    /// labels (#1627). `None` for a bin outside the range shown, and a bin
+    /// partly outside it covers only its cells inside.
+    pub(super) fn bin_cells(
+        &self,
+        bin: &HistogramBin,
+        range: AxisRange,
+        span: u16,
+    ) -> Option<(u16, u16)> {
+        let outside = bin.end < range.min
+            || bin.start > range.max
+            || (bin.end == range.min && bin.start < bin.end);
+        if outside {
+            return None;
+        }
         let start = range.cell(bin.start, span);
         let end = range.cell(bin.end, span);
-        let is_last = self.bins.last().is_some_and(|last| std::ptr::eq(last, bin));
-        let end = if is_last { end + 1 } else { end };
-        (start, end.saturating_sub(start).max(1))
+        let end = if bin.end >= range.max { end + 1 } else { end };
+        Some((start, end.saturating_sub(start).max(1)))
     }
 
     /// The value of the tallest bar, which fills the plot: 1 for a

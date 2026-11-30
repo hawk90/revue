@@ -218,3 +218,37 @@ fn test_chart_mixed_series() {
     assert!(text.contains("■ With NaN"));
     assert!(text.contains("■ Normal"));
 }
+
+/// Every series' fill is drawn before any line, so a filled series never
+/// covers the line of a series drawn before it (#1674)
+#[test]
+fn test_chart_fills_are_drawn_under_every_line() {
+    let chart = Chart::new()
+        .no_legend()
+        .y_axis(Axis::new().bounds(0.0, 10.0).grid(false))
+        .x_axis(Axis::new().grid(false))
+        .series(
+            Series::new("a")
+                .data(vec![(0.0, 1.0), (1.0, 1.0)])
+                .line()
+                .color(Color::RED),
+        )
+        .series(
+            Series::new("b")
+                .data(vec![(0.0, 10.0), (1.0, 10.0)])
+                .area(Color::BLUE),
+        );
+    let buffer = render(&chart, 40, 12);
+    // 0..10 over the plot's rows 0..9 (columns 3..39): y = 1 is 0.9 rows
+    // up from the bottom, so on row 9, under the blue fill that reaches
+    // the bottom row; the whole line is red, on every plot column
+    for x in 3..40 {
+        let cell = buffer.get(x, 9).unwrap();
+        assert_eq!((cell.symbol, cell.fg), ('─', Some(Color::RED)), "x={x}");
+    }
+    // The fill is still drawn above the line, and the filled series' own
+    // line on top
+    assert_eq!(buffer.get(3, 8).unwrap().fg, Some(Color::BLUE));
+    assert_eq!(sym(&buffer, 3, 8), '▓');
+    assert_eq!(sym(&buffer, 3, 0), '─');
+}

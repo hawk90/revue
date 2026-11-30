@@ -4,14 +4,15 @@ use super::group::BoxGroup;
 use super::stats::WhiskerStyle;
 use crate::layout::Rect;
 use crate::style::Color;
+use crate::widget::data::chart::chart_common::plot::AxisRange;
 use crate::widget::data::chart::chart_render::fit_items;
 
 /// Box plot rendering state
 pub struct BoxPlotRender<'a> {
     /// Box groups
     pub groups: &'a [BoxGroup],
-    /// Value to screen coordinate mapping state
-    pub bounds: (f64, f64),
+    /// The value range
+    pub bounds: AxisRange,
     pub chart_area: Rect,
     pub box_width: f64,
     pub whisker_style: WhiskerStyle,
@@ -25,7 +26,7 @@ impl<'a> BoxPlotRender<'a> {
     /// Create new render state
     pub fn new(
         groups: &'a [BoxGroup],
-        bounds: (f64, f64),
+        bounds: AxisRange,
         chart_area: Rect,
         box_width: f64,
         whisker_style: WhiskerStyle,
