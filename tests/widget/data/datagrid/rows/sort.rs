@@ -235,3 +235,56 @@ fn test_datagrid_sort_keeps_the_selected_row() {
     grid.sort(0); // descending
     assert_eq!(grid.copy_cell(), "z");
 }
+
+/// 30 rows "00".."29" in a one-column grid; the viewport is the default 10
+/// data rows until the first render
+fn thirty_rows() -> DataGrid {
+    let rows = (0..30)
+        .map(|i| GridRow::new().cell("a", format!("{i:02}")))
+        .collect();
+    DataGrid::new().column(GridColumn::new("a", "A")).rows(rows)
+}
+
+/// Sorting scrolls the view to the row the selection moved to, both ways,
+/// and leaves it where the row is already in view (#1714)
+#[test]
+fn test_datagrid_sort_scrolls_to_the_selected_row() {
+    let mut grid = thirty_rows();
+    grid.selected_row = 0; // "00"
+    grid.sort(0); // ascending: "00" stays first
+    assert_eq!((grid.selected_row, grid.scroll_row), (0, 0));
+    grid.sort(0); // descending: "00" is last, the view ends on it
+    assert_eq!((grid.selected_row, grid.scroll_row), (29, 20));
+    assert_eq!(grid.copy_cell(), "00");
+    grid.sort(0); // ascending again: back to the top
+    assert_eq!((grid.selected_row, grid.scroll_row), (0, 0));
+
+    // Rows 11..=20 in view, "20" selected on the last line: descending
+    // moves it to 9, one above the view, so the view starts on it
+    let mut grid = thirty_rows();
+    grid.sort(0);
+    (grid.selected_row, grid.scroll_row) = (20, 11);
+    grid.sort(0);
+    assert_eq!((grid.selected_row, grid.scroll_row), (9, 9));
+    assert_eq!(grid.copy_cell(), "20");
+
+    // "18" moves to 11, the first line in view: the view stays
+    let mut grid = thirty_rows();
+    grid.sort(0);
+    (grid.selected_row, grid.scroll_row) = (18, 11);
+    grid.sort(0);
+    assert_eq!((grid.selected_row, grid.scroll_row), (11, 11));
+    assert_eq!(grid.copy_cell(), "18");
+}
+
+/// The multi-column sort scrolls to the selected row too (#1714)
+#[test]
+fn test_datagrid_add_sort_scrolls_to_the_selected_row() {
+    let mut grid = thirty_rows();
+    grid.selected_row = 0; // "00"
+    grid.add_sort(0); // ascending
+    assert_eq!((grid.selected_row, grid.scroll_row), (0, 0));
+    grid.add_sort(0); // descending
+    assert_eq!((grid.selected_row, grid.scroll_row), (29, 20));
+    assert_eq!(grid.copy_cell(), "00");
+}
