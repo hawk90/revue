@@ -179,7 +179,44 @@ fn test_time_series_value_label_column_fits_the_widest_label() {
     assert_eq!(rows[3], format!("    0 {grid} "));
     assert_eq!(rows[4], format!(" -50k {grid} "));
     assert_eq!(rows[6], format!("-100k {grid} "));
-    assert_eq!(rows[7], " ".repeat(15));
+    // No tick on the bottom row: the baseline is drawn there (#1705)
+    assert_eq!(rows[7], format!("      {} ", "─".repeat(8)));
+}
+
+/// The plot's bottom row gets the solid baseline whenever the grid is
+/// shown, with or without a tick there, and the ticks keep their dotted
+/// lines; every cell of it in the grid color, from the plot's first column
+/// to its last. Without the grid there is none (#1705)
+#[test]
+fn the_baseline_is_on_the_bottom_row_without_a_tick() {
+    let chart = || {
+        TimeSeries::new()
+            .time_range(super::fixed_range())
+            .y_range(-123_456.0, 123_456.0)
+            .grid_color(Color::MAGENTA)
+    };
+    // 8 plot rows from column 6 to 13: ticks on rows 0, 2, 3, 4 and 6
+    let buffer = render(&chart(), 15, 10);
+    let rows = super::super::rows(&buffer);
+    for (y, want) in [(0, '┄'), (2, '┄'), (3, '┄'), (4, '┄'), (6, '┄'), (7, '─')] {
+        for x in 6..14 {
+            let cell = buffer.get(x, y).unwrap();
+            assert_eq!(cell.symbol, want, "({x}, {y}): {rows:#?}");
+            assert_eq!(cell.fg, Some(Color::MAGENTA), "({x}, {y})");
+        }
+        assert_eq!(buffer.get(14, y).unwrap().symbol, ' ', "row {y}");
+        assert_eq!(buffer.get(5, y).unwrap().symbol, ' ', "row {y}");
+    }
+    for y in [1, 5] {
+        assert_eq!(rows[y], " ".repeat(15), "row {y}");
+    }
+    // A tick on the bottom row is drawn once, solid
+    let on_tick = render_rows(&chart().y_range(0.0, 1.0), 20, 10);
+    assert_eq!(on_tick[7], format!("  0 {} ", "─".repeat(15)));
+    // Without the grid, no baseline and no dotted lines
+    let plain = render_rows(&chart().show_grid(false), 15, 10);
+    assert_eq!(plain[7], " ".repeat(15));
+    assert_eq!(plain[6], format!("{:<15}", "-100k"));
 }
 
 /// Under a day, Auto shows the tick's minutes: ticks are evenly spaced, so
