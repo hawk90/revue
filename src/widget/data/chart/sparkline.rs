@@ -78,13 +78,13 @@ impl Sparkline {
         self
     }
 
-    /// Set maximum value (for scaling)
+    /// Set maximum value (for scaling); a NaN or infinite one is ignored
     pub fn max(mut self, max: f64) -> Self {
         self.max = Some(max);
         self
     }
 
-    /// Set minimum value (for scaling)
+    /// Set minimum value (for scaling); a NaN or infinite one is ignored
     pub fn min(mut self, min: f64) -> Self {
         self.min = Some(min);
         self
@@ -145,8 +145,13 @@ impl Sparkline {
         let data_min = finite().fold(f64::INFINITY, f64::min);
         let data_max = finite().fold(f64::NEG_INFINITY, f64::max);
 
-        let min = self.min.unwrap_or(data_min.min(0.0));
-        let max = self.max.unwrap_or(data_max);
+        // A NaN or infinite bound is ignored, as an axis ignores one: the
+        // data gives that end (#990)
+        let min = self
+            .min
+            .filter(|v| v.is_finite())
+            .unwrap_or(data_min.min(0.0));
+        let max = self.max.filter(|v| v.is_finite()).unwrap_or(data_max);
 
         // Ensure we have a valid range
         if (max - min).abs() < f64::EPSILON {
