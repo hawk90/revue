@@ -1,14 +1,14 @@
-//! Vertical bars: value above (all values formatted together in the bar's
-//! columns and its gap but one, never cut, #1659), bar rising from the
-//! label row, label below (cut to the bar's width);
-//! `…` after the last bar when bars are left out
+//! Vertical bars: value above (all values formatted together, each in the
+//! free cells of its row around its bar, never cut, #1659 and #1693), bar
+//! rising from the label row, label below (cut with `…` to the bar's
+//! width); `…` after the last bar when bars are left out
 
 use super::BarChart;
 use crate::render::Cell;
 use crate::style::Color;
 use crate::utils::char_width;
-use crate::utils::number_fit::format_set;
-use crate::utils::truncate_to_width;
+use crate::utils::number_fit::format_set_slots;
+use crate::utils::unicode::{display_width_u16, truncate_with_ellipsis};
 use crate::widget::data::chart::chart_render::fit_items;
 use crate::widget::traits::RenderContext;
 
@@ -34,29 +34,20 @@ impl BarChart {
             fit_items(self.bars.len(), total_bar_width, self.bar_width, area.width);
         let mut x = 0u16;
 
-        // A value takes its bar's columns and the gap after it but one, so
-        // it never touches the next bar's; the values are one column of
-        // numbers, formatted together, and the last bar's room at the area
-        // edge bounds them all
-        let value_labels = if self.show_values && shown > 0 {
-            let slot = self.bar_width.saturating_add(self.gap.saturating_sub(1));
-            let last_x = (shown as u16 - 1).saturating_mul(total_bar_width);
-            let width = slot.min(area.width.saturating_sub(last_x));
-            let values: Vec<f64> = self.bars.iter().take(shown).map(|b| b.value).collect();
-            format_set(&values, usize::from(width), None)
+        let heights: Vec<u16> = self
+            .bars
+            .iter()
+            .take(shown)
+            .map(|bar| self.bar_height(bar.value, max_value, bar_area_height))
+            .collect();
+        let value_labels = if self.show_values && shown > 0 && bar_area_height > 0 {
+            self.value_labels(&heights, bar_area_height, area.width)
         } else {
             Vec::new()
         };
 
         for (n, bar) in self.bars.iter().take(shown).enumerate() {
-            // Calculate bar height (use absolute value, as horizontal bars do)
-            let bar_height = if max_value > 0.0 {
-                // A `max` below the data still draws inside the chart.
-                ((bar.value.abs() / max_value) * bar_area_height as f64)
-                    .min(f64::from(bar_area_height)) as u16
-            } else {
-                0
-            };
+            let bar_height = heights[n];
 
             // A bar's own color wins; otherwise the stylesheet, then the chart's.
             let color = bar
@@ -77,21 +68,22 @@ impl BarChart {
             }
 
             // Draw value above bar
-            if let (Some(value_str), true) = (value_labels.get(n), bar_area_height > 0) {
-                let value_y = bar_area_height - bar_height.saturating_sub(1).min(bar_area_height);
+            if let Some(Some((value_x, value_y, value_str))) = value_labels.get(n) {
                 let mut dx: u16 = 0;
                 for ch in value_str.chars() {
-                    if x + dx < area.width && value_y > 0 {
-                        ctx.set(x + dx, value_y - 1, Cell::new(ch));
+                    if value_x + dx < area.width {
+                        ctx.set(value_x + dx, *value_y, Cell::new(ch));
                     }
                     dx += char_width(ch) as u16;
                 }
             }
 
-            // Draw label below
+            // Draw label below: a name, cut with `…` to the bar's columns
+            // in the area (#1692)
             if label_height > 0 {
                 let label_y = area.height - 1;
-                let label = truncate_to_width(&bar.label, self.bar_width as usize);
+                let slot = self.bar_width.min(area.width.saturating_sub(x));
+                let label = truncate_with_ellipsis(&bar.label, usize::from(slot));
                 let mut dx: u16 = 0;
                 for ch in label.chars() {
                     if x + dx < area.width {
@@ -107,5 +99,112 @@ impl BarChart {
         if let Some(marker_x) = marker {
             ctx.set(marker_x, area.height - 1, Cell::new('…'));
         }
+    }
+}
+
+impl BarChart {
+    /// The rows a bar of `value` takes in `rows` rows (by its absolute
+    /// value, as horizontal bars do; a `max` below the data still draws
+    /// inside the chart)
+    fn bar_height(&self, value: f64, max_value: f64, rows: u16) -> u16 {
+        if max_value > 0.0 {
+            ((value.abs() / max_value) * rows as f64).min(f64::from(rows)) as u16
+        } else {
+            0
+        }
+    }
+
+    /// Each shown bar's value label: its column, its row and its text
+    ///
+    /// A value sits on the row above its bar, centered on the bar. It may
+    /// spread over the free cells of that row (#1693): over a neighbor's
+    /// columns when that neighbor's bar does not reach the row, and halfway
+    /// into the free columns toward a neighbor whose value is on the same
+    /// row, keeping one free column between the two numbers. A value never
+    /// takes less than its bar's columns and its gap but one. The values
+    /// are formatted together, each in its own room, by the number-fit rule
+    /// (#1659): spreading is the widening step, before short notation. A
+    /// value with no row above its bar is `None`.
+    fn value_labels(
+        &self,
+        heights: &[u16],
+        bar_area_height: u16,
+        width: u16,
+    ) -> Vec<Option<(u16, u16, String)>> {
+        let step = self.bar_width.saturating_add(self.gap);
+        let x_of = |n: usize| (n as u16).saturating_mul(step);
+        // The first row of the bar area is row 1, below the value row
+        let top = |n: usize| (heights[n] > 0).then(|| 1 + bar_area_height - heights[n]);
+        let row = |n: usize| {
+            let value_y = bar_area_height - heights[n].saturating_sub(1).min(bar_area_height);
+            value_y.checked_sub(1)
+        };
+        // The columns value `n` may take: from its left bound to its right
+        let room = |n: usize| -> Option<(u16, u16)> {
+            let r = row(n)?;
+            let own_end = x_of(n)
+                .saturating_add(self.bar_width)
+                .saturating_add(self.gap.saturating_sub(1));
+            let (mut left, mut right) = (0u16, width);
+            for j in 0..heights.len() {
+                if j == n {
+                    continue;
+                }
+                let reaches = top(j).is_some_and(|t| t <= r);
+                if reaches {
+                    // A bar on this row: up to its columns
+                    if j < n {
+                        left = left.max(x_of(j).saturating_add(self.bar_width));
+                    } else {
+                        right = right.min(x_of(j));
+                    }
+                } else if row(j) == Some(r) {
+                    // A value on this row: each takes half of the free
+                    // columns between their own slots, with one between
+                    let (a, b) = if j < n {
+                        let a = x_of(j)
+                            .saturating_add(self.bar_width)
+                            .saturating_add(self.gap.saturating_sub(1));
+                        (a, x_of(n))
+                    } else {
+                        (own_end, x_of(j))
+                    };
+                    let usable = b.saturating_sub(a).saturating_sub(1);
+                    if j < n {
+                        left = left.max(b - (usable - usable / 2));
+                    } else {
+                        right = right.min(a + usable / 2);
+                    }
+                }
+            }
+            (left < right).then_some((left, right))
+        };
+        let rooms: Vec<Option<(u16, u16)>> = (0..heights.len()).map(room).collect();
+        let values: Vec<f64> = self
+            .bars
+            .iter()
+            .take(heights.len())
+            .map(|b| b.value)
+            .collect();
+        let widths: Vec<usize> = rooms
+            .iter()
+            .map(|room| room.map_or(usize::MAX, |(l, r)| usize::from(r - l)))
+            .collect();
+        let labels = format_set_slots(&values, &widths, None);
+        labels
+            .into_iter()
+            .enumerate()
+            .map(|(n, label)| {
+                let (left, right) = rooms[n]?;
+                let r = row(n)?;
+                let w = display_width_u16(&label);
+                // Centered on the bar, then moved into its room
+                let centered = i32::from(x_of(n)) + (i32::from(self.bar_width) - i32::from(w)) / 2;
+                let x = centered
+                    .min(i32::from(right) - i32::from(w))
+                    .max(i32::from(left));
+                Some((u16::try_from(x).unwrap_or(left), r, label))
+            })
+            .collect()
     }
 }

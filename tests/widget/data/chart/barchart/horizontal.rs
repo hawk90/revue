@@ -125,10 +125,10 @@ fn test_barchart_label_width() {
 #[test]
 fn test_barchart_long_labels_truncated() {
     // Label width is capped at a third of the area width (10 / 3 = 3)
+    // A name is cut with `…` (#1692)
     let chart = BarChart::new().bar("Very Long Label", 50.0).max(100.0);
     let rows = render_rows(&chart, 10, 1);
-    assert!(rows[0].starts_with("Ver "));
-    assert!(!rows[0].contains("Very"));
+    assert!(rows[0].starts_with("Ve… "), "{rows:?}");
 }
 
 /// Three bars, one row each with a one-row gap: A at 0, B at 2, C at 4
@@ -242,13 +242,13 @@ proptest! {
 }
 
 /// A label of 65536 columns is not measured as 0: the label column takes
-/// its limit, a third of the width, and the label is cut to it; inside an
-/// area at an offset (#1596)
+/// its limit, a third of the width, and the label is cut to it with `…`
+/// (#1692); inside an area at an offset (#1596)
 #[test]
 fn test_barchart_horizontal_label_wider_than_u16() {
     let chart = BarChart::new().bar("b".repeat(65_536), 10.0).bar("B", 5.0);
     let rows = rows(&render_at(&chart, Rect::new(3, 2, 30, 4)));
-    assert_eq!(rows[2], format!("   {} {} 10   ", "b".repeat(10), bar(15)));
+    assert_eq!(rows[2], format!("   {}… {} 10   ", "b".repeat(9), bar(15)));
     assert_eq!(
         rows[4],
         format!("{}B {} 5{}", " ".repeat(12), bar(7), " ".repeat(12))

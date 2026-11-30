@@ -61,6 +61,7 @@ fn test_barchart_vertical_negative_values_use_magnitude() {
     assert_eq!(rows[4].trim_end(), "A B");
 }
 
+/// A name is cut with `…` to its bar's columns (#1692)
 #[test]
 fn test_barchart_vertical_long_labels_truncated() {
     let chart = BarChart::new()
@@ -69,23 +70,24 @@ fn test_barchart_vertical_long_labels_truncated() {
         .bar_width(5)
         .max(100.0);
     let rows = render_rows(&chart, 10, 10);
-    assert_eq!(rows[9].trim_end(), "VeryL");
+    assert_eq!(rows[9], "Very…     ");
 }
 
-/// A value takes its bar's columns and the gap after it but one, so it
-/// does not run into the next bars' columns (#1586); one that does not fit
-/// is a lone `…`, never its leading digits (#1659, #1660)
+/// A value spreads over the free cells of its row, centered on its bar
+/// (#1693); one that still does not fit is a lone `…`, never its leading
+/// digits (#1659, #1660)
 #[test]
 fn test_barchart_vertical_values_are_never_cut() {
     // bar_width(1), gap 1: A at 0, B at 2; 6 rows = value, 4 bars, label
+    // A's value is alone on row 0, over B's columns
     let chart = BarChart::new().bar("A", 150.0).bar("B", 5.0).vertical();
     let rows = render_rows(&chart, 10, 6);
-    assert_eq!(rows[0], "…         ");
+    assert_eq!(rows[0], "150       ");
     assert_eq!(rows[3], "█ 5       ");
     assert_eq!(rows[5], "A B       ");
 
-    // A value that fits its bar is drawn whole, the last bar's value at
-    // the area's last columns
+    // Values on one row keep their own bars' columns; the last bar's value
+    // ends at the area's last column
     let chart = BarChart::new()
         .bar("A", 150.0)
         .bar("B", 150.0)
@@ -187,29 +189,96 @@ fn test_barchart_vertical_wide_labels_next_to_the_marker() {
     assert_eq!(rows(&buffer)[0], "████ ");
 }
 
-/// The values are one column of numbers formatted together in the bar's
-/// columns and the gap after it but one: a value that does not fit is
-/// shortened, never cut to its leading digits (#1660)
+/// The values are one set of numbers formatted together, each in its own
+/// room on its row: a value that does not fit is shortened, never cut to
+/// its leading digits (#1660, #1693)
 #[test]
 fn test_barchart_vertical_values_are_shortened_together() {
-    // bar_width(1), gap 3: A at 0, B at 4, a value slot of 3 columns
+    // bar_width(1), gap 3: A at 0, B at 4. On one row, A keeps its bar's
+    // columns and the gap but one (3); B has up to the area's edge (6).
+    // Both share the short form A needs.
+    let chart = BarChart::new()
+        .bar("A", 12345.0)
+        .bar("B", -12345.0)
+        .vertical()
+        .gap(3);
+    let rows = render_rows(&chart, 10, 6);
+    assert_eq!(rows[0], "12k -12k  ");
+    // A slot of 5 holds both in full
+    let rows = render_rows(&chart.gap(5), 12, 6);
+    assert_eq!(rows[0], "12345 -12345");
+    // Values on different rows each take their free cells: -12 spreads
+    // left of its bar, up to A's bar
     let chart = BarChart::new()
         .bar("A", 12345.0)
         .bar("B", -12.0)
         .vertical()
         .gap(3);
     let rows = render_rows(&chart, 10, 6);
-    assert_eq!(rows[0], "12k       ");
-    assert_eq!(rows[3], "█   0k    ");
-    // A slot of 5 holds both in full
-    let rows = render_rows(&chart.gap(5), 12, 6);
-    assert_eq!(rows[0], "12345       ");
-    assert_eq!(rows[3], "█     -12   ");
-    // The last bar's room at the area's edge bounds the column
+    assert_eq!(rows[0], "12345     ");
+    assert_eq!(rows[3], "█  -12    ");
+    // The area's edge bounds the last value: no form of 150 fits one
+    // column, so B's is a lone `…`, and A's stays whole
     let chart = BarChart::new()
         .bar("A", 150.0)
         .bar("B", 150.0)
         .vertical()
         .gap(3);
-    assert_eq!(render_rows(&chart, 5, 6)[0], "…   …");
+    assert_eq!(render_rows(&chart, 5, 6)[0], "150 …");
+}
+
+/// A value spreads over the free cells of its row, centered on its bar,
+/// before it is shortened: a neighbor's columns are free above that
+/// neighbor's bar (#1693)
+#[test]
+fn test_barchart_vertical_values_spread_over_free_cells() {
+    // The issue's chart: bar_width 1, gap 1, A at 0, B at 2. 12345 is
+    // alone on row 0; -12 is on row 3, left of B up to A's bar.
+    let chart = BarChart::new()
+        .bar("A", 12345.0)
+        .bar("B", -12.0)
+        .vertical()
+        .show_values(true);
+    let rows = render_rows(&chart, 10, 6);
+    let expected = [
+        "12345     ",
+        "█         ",
+        "█         ",
+        "█-12      ",
+        "█         ",
+        "A B       ",
+    ];
+    assert_eq!(rows, expected, "{rows:#?}");
+
+    // B's bar reaches the row of A's and C's values: A has only its own
+    // columns (0..2), C those right of B (3..7). The three are formatted
+    // together in the short form A's room takes.
+    let chart = BarChart::new()
+        .bar("A", 1500.0)
+        .bar("B", 10000.0)
+        .bar("C", 1500.0)
+        .vertical();
+    let rows = render_rows(&chart, 7, 6);
+    // Bars A and C are 1500 / 10000 of 4 rows: none, their values on the
+    // bar area's last row
+    let expected = [
+        " 10k   ", //
+        "  █    ",
+        "  █    ",
+        "2k█ 2k ",
+        "  █    ",
+        "A B C  ",
+    ];
+    assert_eq!(rows, expected, "{rows:#?}");
+
+    // A value at the area's last column ends there, moved left from its
+    // centered place
+    let chart = BarChart::new()
+        .bar("A", 1.0)
+        .bar("B", 1.0)
+        .bar("C", 1000.0)
+        .vertical();
+    let rows = render_rows(&chart, 5, 6);
+    assert_eq!(rows[0], " 1000", "{rows:#?}");
+    assert_eq!(rows[3], "1 1 █", "{rows:#?}");
 }
