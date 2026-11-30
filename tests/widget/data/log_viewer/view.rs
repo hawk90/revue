@@ -214,7 +214,35 @@ fn test_log_viewer_narrow_timestamp_drops_whole_fields() {
     assert_eq!(cells(&buffer, 2, 0, 8), "yester… ");
 }
 
-/// Each prefix column, when turned off, gives its width to the message.
+/// A source longer than its 11 cells (12 with the space) is cut with `…`;
+/// a wide glyph that would cross the cut is dropped whole (#1712)
+#[test]
+fn test_log_viewer_long_source_is_cut_with_an_ellipsis() {
+    const SOURCE_FG: Color = Color::rgb(150, 120, 200);
+    // (source, the row, the cells the source covers)
+    for (source, row, covered) in [
+        ("abcdefghijk", "  abcdefghijk m", 11),
+        ("abcdefghijkl", "  abcdefghij… m", 11),
+        ("가나다라마바", "  가나다라마… m", 11),
+        ("a가나다라마바", "  a가나다라…  m", 10),
+    ] {
+        let mut viewer = bare().show_source(true);
+        viewer.push_entry(LogEntry::new("raw", 1).source(source).message("m"));
+        let buffer = render(&viewer, 20, 1);
+        assert_eq!(row_text(&buffer, 0), row, "{source}");
+        for x in 2..2 + covered {
+            let cell = buffer.get(x, 0).unwrap();
+            assert_eq!(cell.fg, Some(SOURCE_FG), "{source} x {x}");
+        }
+        // The cells after the source up to the message stay blank
+        for x in 2 + covered..14 {
+            assert_eq!(buffer.get(x, 0).unwrap().symbol, ' ', "{source} x {x}");
+        }
+        assert_eq!(buffer.get(14, 0).unwrap().symbol, 'm', "{source}");
+    }
+}
+
+/// Each prefix column, when turned off, gives its width to the message./// Each prefix column, when turned off, gives its width to the message.
 #[test]
 fn test_log_viewer_message_starts_after_the_shown_columns() {
     for mask in 0..16u8 {
