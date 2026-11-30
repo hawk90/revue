@@ -251,7 +251,13 @@ impl View for CandleChart {
                 height: self.height,
                 ..plot
             };
-            render_grid_lines(ctx, grid_area, &ChartGrid::y_only(), &[], &rows);
+            render_grid_lines(
+                ctx,
+                grid_area,
+                &ChartGrid::y_only().style(self.grid_style),
+                &[],
+                &rows,
+            );
         }
 
         // One column per candle, each on the rows of its prices

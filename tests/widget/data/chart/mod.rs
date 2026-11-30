@@ -81,33 +81,46 @@ pub fn assert_grid_in_every_style<V: View>(
 ) -> (usize, usize) {
     use revue::widget::data::chart::GridStyle;
     let solid = render_at(&chart(GridStyle::Solid), area);
-    let is_grid = |cell: &revue::render::Cell| cell.fg == Some(GRID_COLOR);
+    assert_grid_restyled(&solid, chart, area, (GRID_COLOR, '─', '│'))
+}
+
+/// Check that `chart(style)` drawn into `area` (as `render_at` does) is,
+/// cell by cell, `base` with each `color` cell showing `across` drawn as
+/// the style's horizontal grid glyph (`─`, `╌`, `·`) and each showing
+/// `upright` as its vertical one (`│`, `╎`, `·`), every other cell kept
+/// (#1720). Returns how many cells of each `base` has.
+pub fn assert_grid_restyled<V: View>(
+    base: &Buffer,
+    chart: impl Fn(revue::widget::data::chart::GridStyle) -> V,
+    area: Rect,
+    (color, across, upright): (revue::style::Color, char, char),
+) -> (usize, usize) {
+    use revue::widget::data::chart::GridStyle;
+    let is_grid =
+        |cell: &revue::render::Cell, ch: char| cell.fg == Some(color) && cell.symbol == ch;
     let count = |ch: char| {
-        (0..solid.height())
-            .flat_map(|y| (0..solid.width()).map(move |x| (x, y)))
-            .filter(|&(x, y)| {
-                let cell = solid.get(x, y).unwrap();
-                is_grid(cell) && cell.symbol == ch
-            })
+        (0..base.height())
+            .flat_map(|y| (0..base.width()).map(move |x| (x, y)))
+            .filter(|&(x, y)| is_grid(base.get(x, y).unwrap(), ch))
             .count()
     };
-    for (style, across, upright) in [
+    for (style, to_across, to_upright) in [
         (GridStyle::Solid, '─', '│'),
         (GridStyle::Dashed, '╌', '╎'),
         (GridStyle::Dotted, '·', '·'),
     ] {
         let buffer = render_at(&chart(style), area);
-        for y in 0..solid.height() {
-            for x in 0..solid.width() {
-                let mut want = *solid.get(x, y).unwrap();
-                if is_grid(&want) && want.symbol == '─' {
-                    want.symbol = across;
-                } else if is_grid(&want) && want.symbol == '│' {
-                    want.symbol = upright;
+        for y in 0..base.height() {
+            for x in 0..base.width() {
+                let mut want = *base.get(x, y).unwrap();
+                if is_grid(&want, across) {
+                    want.symbol = to_across;
+                } else if is_grid(&want, upright) {
+                    want.symbol = to_upright;
                 }
                 assert_eq!(*buffer.get(x, y).unwrap(), want, "{style:?} ({x}, {y})");
             }
         }
     }
-    (count('─'), count('│'))
+    (count(across), count(upright))
 }

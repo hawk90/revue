@@ -73,21 +73,13 @@ impl ChartGrid {
 
     /// Get the grid character for rendering
     pub fn char(&self) -> char {
-        match self.style {
-            GridStyle::Solid => '─',
-            GridStyle::Dashed => '╌',
-            GridStyle::Dotted => '·',
-        }
+        self.style.across()
     }
 
     /// The glyph of a vertical grid line in this style: `│`, `╎` or `·`,
     /// the upright partner of [`char`](Self::char) (#1720)
     pub(crate) fn vertical_char(&self) -> char {
-        match self.style {
-            GridStyle::Solid => '│',
-            GridStyle::Dashed => '╎',
-            GridStyle::Dotted => '·',
-        }
+        self.style.upright()
     }
 
     /// Get the effective color (default if not set)
@@ -106,4 +98,25 @@ pub enum GridStyle {
     Dashed,
     /// Dotted lines
     Dotted,
+}
+
+impl GridStyle {
+    /// The glyph of a horizontal grid line in this style: `─`, `╌` or `·`;
+    /// every chart's grid takes its glyphs from here (#1720)
+    pub(crate) fn across(self) -> char {
+        match self {
+            GridStyle::Solid => '─',
+            GridStyle::Dashed => '╌',
+            GridStyle::Dotted => '·',
+        }
+    }
+
+    /// The glyph of a vertical grid line in this style: `│`, `╎` or `·`
+    pub(crate) fn upright(self) -> char {
+        match self {
+            GridStyle::Solid => '│',
+            GridStyle::Dashed => '╎',
+            GridStyle::Dotted => '·',
+        }
+    }
 }

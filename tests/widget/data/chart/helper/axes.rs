@@ -590,3 +590,50 @@ fn test_chart_y_title_has_its_own_column() {
     assert_eq!(plain_rows[0], "10.00                      ╱╱ ");
     super::super::assert_same_when_offset(chart(), 30, 12);
 }
+
+/// `grid_style` draws Chart's grid lines in the `ChartGrid` glyphs, cell by
+/// cell, where the unset chart draws `┄` and `┊`: every other cell, color
+/// included, is kept; at an offset and in a narrow area (#1720)
+#[test]
+fn test_chart_grid_style_draws_each_style() {
+    use super::super::{assert_grid_restyled, render_at};
+    use revue::style::Color;
+    let chart = || Chart::new().no_legend().series(diagonal());
+    for area in [Rect::new(3, 2, 40, 20), Rect::new(0, 0, 16, 9)] {
+        let base = render_at(&chart(), area);
+        let (across, upright) = assert_grid_restyled(
+            &base,
+            |style| chart().grid_style(style),
+            area,
+            (Color::rgb(50, 50, 50), '┄', '┊'),
+        );
+        assert!(across > 0 && upright > 0, "{area:?}: {across} {upright}");
+    }
+    // The axes' switches still decide whether lines are drawn
+    use revue::widget::data::chart::GridStyle;
+    let off = plain().series(diagonal()).grid_style(GridStyle::Solid);
+    assert_eq!(
+        render_rows(&off, 40, 20),
+        render_rows(&plain().series(diagonal()), 40, 20)
+    );
+}
+
+/// Unset, Chart's grid is the dashed `┄` and `┊` it always drew (#1720)
+#[test]
+fn test_chart_grid_style_unset_is_unchanged() {
+    let rows = render_rows(&Chart::new().no_legend().series(diagonal()), 16, 9);
+    assert_eq!(
+        rows,
+        [
+            "10   ┊ ┊ ┊ ┊ ╱╱ ",
+            " 8 ┄┄┊┄┊┄┊┄╱╱┄┄ ",
+            " 6 ┄┄┊┄┊┄╱╱┊┄┄┄ ",
+            " 4 ┄┄┊┄╱╱┊┄┊┄┄┄ ",
+            " 2 ┄┄╱╱┊┄┊┄┊┄┄┄ ",
+            " 0 ╱╱┊┄┊┄┊┄┊┄┄┄ ",
+            "     ┊ ┊ ┊ ┊    ",
+            "                ",
+            "   0         10 ",
+        ]
+    );
+}

@@ -7,7 +7,7 @@ mod marks;
 mod render;
 mod scale;
 
-use super::chart_common::{Axis, LegendPosition};
+use super::chart_common::{Axis, GridStyle, LegendPosition};
 use super::types::Series;
 use crate::style::Color;
 use crate::widget::traits::WidgetProps;
@@ -32,6 +32,8 @@ pub struct Chart {
     border_color: Option<Color>,
     /// Use Braille for higher resolution
     braille_mode: bool,
+    /// The grid lines' style; unset, the dashed `┄` and `┊`
+    grid_style: Option<GridStyle>,
     /// Widget properties
     props: WidgetProps,
 }
@@ -48,6 +50,7 @@ impl Chart {
             bg_color: None,
             border_color: None,
             braille_mode: false,
+            grid_style: None,
             props: WidgetProps::new(),
         }
     }
@@ -113,6 +116,15 @@ impl Chart {
     /// Markers, area fills, axes and labels still use whole cells.
     pub fn braille(mut self) -> Self {
         self.braille_mode = true;
+        self
+    }
+
+    /// Draw the grid lines in `style`: `─` and `│` solid, `╌` and `╎`
+    /// dashed, `·` dotted, as a `ChartGrid` draws them (#1720). Whether a
+    /// line is drawn is still each axis's `grid`; unset, the lines are `┄`
+    /// and `┊`.
+    pub fn grid_style(mut self, style: GridStyle) -> Self {
+        self.grid_style = Some(style);
         self
     }
 

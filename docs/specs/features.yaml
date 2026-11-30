@@ -1449,10 +1449,13 @@ items:
       - Axis title/min/max/ticks/grid
       - Legend position/orientation
       - ColorScheme default palette / monochrome
-      - ChartGrid lines drawn in their GridStyle (solid, dashed, dotted)
+      - ChartGrid lines drawn in their GridStyle (solid, dashed, dotted); Chart, CandleChart and TimeSeries take one with grid_style
     evidence:
       - src/widget/data/chart/chart_common
       - tests/widget/data/chart/chart_render/axes.rs::test_render_grid_draws_each_style
+      - tests/widget/data/chart/helper/axes.rs::test_chart_grid_style_draws_each_style
+      - tests/widget/data/chart/candlechart/view.rs::test_candle_grid_style_draws_each_style
+      - tests/widget/data/chart/timeseries/view.rs::test_time_series_grid_style_draws_each_style
       - tests/widget/data/chart/chart_common/axis.rs
       - tests/widget/data/chart/chart_common/legend.rs
       - tests/widget/data/chart/chart_common/color_scheme.rs

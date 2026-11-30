@@ -253,3 +253,56 @@ fn test_time_series_legend_wide_names() {
     let buffer = render(&chart("abcdefghijklmno갃"), 20, 12);
     assert_eq!(rows(&buffer)[0], "  ─ abcdefghijklmno…");
 }
+
+/// `grid_style` draws the value grid lines in the `ChartGrid` glyphs,
+/// cell by cell, where the unset chart draws `┄`; the bottom baseline
+/// stays solid and every other cell is kept; `show_grid` still decides;
+/// at an offset and in a narrow area (#1720)
+#[test]
+fn test_time_series_grid_style_draws_each_style() {
+    use super::super::{assert_grid_restyled, GRID_COLOR};
+    use revue::widget::data::chart::GridStyle;
+    let chart = || {
+        TimeSeries::new()
+            .series(two_points())
+            .time_range(fixed_range())
+            .grid_color(GRID_COLOR)
+    };
+    for area in [Rect::new(3, 2, 60, 20), Rect::new(0, 0, 20, 8)] {
+        let base = render_at(&chart(), area);
+        let (across, _) = assert_grid_restyled(
+            &base,
+            |style| chart().grid_style(style),
+            area,
+            (GRID_COLOR, '┄', '│'),
+        );
+        assert!(across > 0, "{area:?}");
+    }
+    let off = chart().show_grid(false);
+    assert_eq!(
+        render_rows(&off.clone().grid_style(GridStyle::Dotted), 60, 20),
+        render_rows(&off, 60, 20)
+    );
+}
+
+/// Unset, the TimeSeries grid is the dashed `┄` it always drew, over a
+/// solid baseline (#1720)
+#[test]
+fn test_time_series_grid_style_unset_is_unchanged() {
+    let chart = TimeSeries::new()
+        .series(two_points())
+        .time_range(fixed_range());
+    assert_eq!(
+        render_rows(&chart, 20, 8),
+        [
+            "  ─ Data            ",
+            "70 ┄┄┄┄┄┄┄┄●┄┄┄┄┄┄┄ ",
+            "          ─         ",
+            "60 ┄┄┄┄┄──┄┄┄┄┄┄┄┄┄ ",
+            "50 ┄┄┄┄●┄┄┄┄┄┄┄┄┄┄┄ ",
+            "   ──────────────── ",
+            "                    ",
+            " 00:00         01:00",
+        ]
+    );
+}
