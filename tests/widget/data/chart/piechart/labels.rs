@@ -64,6 +64,16 @@ fn test_pie_percent_labels_sum_to_100() {
     let rows = render_rows(&small, 60, 20);
     assert_eq!(rows[0], format!("{}1%{}", " ".repeat(29), " ".repeat(29)));
     assert!(!rows.concat().contains("0%"), "{rows:#?}");
+    // With both labels beside the pie: 99% + 1%, not 100% + 1%
+    let both = PieChart::new()
+        .no_legend()
+        .start_angle(0.0)
+        .slice("b", 1.0)
+        .slice("a", 999.0)
+        .labels(PieLabelStyle::Percent);
+    let rows = render_rows(&both, 60, 20);
+    assert_eq!(&rows[9][..6], "   99%", "{rows:#?}");
+    assert!(rows[10].ends_with("█    1%     "), "{rows:#?}");
     // Thirds: 34 + 33 + 33, the first remainder winning the tie. The third
     // slice's label is past the bottom of the area.
     let thirds = PieChart::new()
