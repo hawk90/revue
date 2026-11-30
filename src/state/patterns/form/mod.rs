@@ -110,10 +110,10 @@ mod validators;
 pub use field::{FormField, FormFieldBuilder};
 pub use state::{FormState, FormStateBuilder};
 pub use types::FieldType;
-pub use validators::ValidatorFn;
 #[allow(deprecated)] // kept re-exported until 4.0 so users see the warning
-pub use validators::{ValidationError, Validators};
+pub use validators::Validators;
+pub use validators::{ValidationError, ValidatorFn};
 
 #[cfg(test)]
-#[allow(deprecated)] // tests of the deprecated Validators and ValidationError
+#[allow(deprecated)] // tests of the deprecated Validators
 mod tests;

@@ -172,9 +172,9 @@ pub use colors::*;
 #[cfg(feature = "config")]
 pub use config::{AppConfig, ConfigError};
 pub use confirm::{ConfirmAction, ConfirmState};
-pub use form::{FieldType, FormField, FormState};
 #[allow(deprecated)] // kept re-exported until 4.0 so users see the warning
-pub use form::{ValidationError, Validators};
+pub use form::Validators;
+pub use form::{FieldType, FormField, FormState, ValidationError};
 pub use keys::KeyHandler;
 pub use lazy::{
     lazy, lazy_reloadable, lazy_sync, paged, progressive, LazyData, LazyList, LazyReloadable,

@@ -1,12 +1,14 @@
 //! Form validation types and common validators
-// The deprecated types stay usable here until 4.0 (#1268)
+// Validators stays usable here until 4.0 (#1268)
 #![allow(deprecated)]
 
-/// Validation error
-#[deprecated(
-    since = "3.19.0",
-    note = "use revue::validation::ValidationError; FormFieldBuilder::rule takes a revue::validation::Validator (#1268)"
-)]
+/// Validation error of a form field
+///
+/// [`FormField::errors`](super::FormField::errors) returns these; each displays as its message.
+/// New checks come from [`revue::validation`](crate::validation) through
+/// [`FormFieldBuilder::rule`](super::FormFieldBuilder::rule). In 4.0 (#801) the form's errors
+/// become [`revue::validation::ValidationError`](crate::validation::ValidationError) with the
+/// field and the validator's code.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ValidationError {
     /// Error message
@@ -22,7 +24,7 @@ impl ValidationError {
     }
 }
 
-/// The message, so a form's errors read without naming the deprecated `message` field
+/// The message
 impl std::fmt::Display for ValidationError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.message)

@@ -2152,8 +2152,8 @@ items:
         custom, and pattern with the regex crate (feature regex)
       - each failure is a ValidationError with a machine-readable code and a message, no field name
       - FormState takes a Validator with FormFieldBuilder::rule
-      - utils::validation, widget::validation and patterns::form::{Validators, ValidationError} are deprecated
-        in its favor (removed in 4.0, #801)
+      - utils::validation, widget::validation and patterns::form::Validators are deprecated in its favor (removed
+        in 4.0, #801)
     evidence:
       - src/validation/validator.rs::Validator
       - src/validation/builtins.rs::pattern

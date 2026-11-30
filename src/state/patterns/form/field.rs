@@ -1,5 +1,5 @@
 //! Form field with builder and reactive validation
-// The form's own ValidationError and Validators stay until 4.0 (#1268)
+// The form's own Validators stays until 4.0 (#1268)
 #![allow(deprecated)]
 
 use super::types::FieldType;

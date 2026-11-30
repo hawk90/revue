@@ -9,6 +9,7 @@ Revue provides a high-level `FormState` API that handles reactive validation aut
 ```rust
 use revue::prelude::*;
 use revue::patterns::form::FormState;
+use revue::validation::Validator;
 
 let form = FormState::new()
     .field("name", |f| f
@@ -78,7 +79,7 @@ Each field is configured using a builder pattern:
 .rule(Validator::custom(|v| ..., "message")) // Custom check
 ```
 
-`rule()` takes any `Validator` from `revue::validation` (also in the prelude):
+`rule()` takes any `revue::validation::Validator`:
 the built-ins (`url`, `one_of`, `length_range`, `pattern` with the `regex`
 feature, …) and their combinators `and`, `or`, `not`, `all_of`, `any_of`.
 Each failure has a machine-readable `code` (`"email"`, `"min_length"`, …)
@@ -280,6 +281,7 @@ let username = Validator::length_range(3, 20)
 ```rust
 use revue::prelude::*;
 use revue::patterns::form::FormState;
+use revue::validation::Validator;
 
 struct RegistrationForm {
     form: FormState,
@@ -579,6 +581,7 @@ Group related fields together:
 ```rust
 use revue::prelude::*;
 use revue::patterns::form::FormState;
+use revue::validation::Validator;
 
 struct SectionedForm {
     personal: FormState,
