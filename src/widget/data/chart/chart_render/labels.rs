@@ -7,6 +7,7 @@ use crate::render::Cell;
 use crate::utils::char_width;
 use crate::utils::number_fit::{format_set, format_set_with, without_noise, ELLIPSIS};
 use crate::utils::unicode::{display_width, display_width_u16, truncate_with_ellipsis};
+use crate::widget::data::chart::chart_common::plot::thin_ticks;
 use crate::widget::data::chart::chart_common::AxisFormat;
 use crate::widget::traits::RenderContext;
 
@@ -105,31 +106,9 @@ pub(crate) fn fit_column(
 }
 
 /// `points` (columns from left to right, each with its value) thinned to
-/// at most one per `gap` columns: a point is kept `gap` columns or more past
-/// the one kept before it, and the last always is, in place of kept ones
-/// closer than `gap` to it, so both ends stay (#1661)
+/// at most one per `gap` columns, both ends kept (#1661): [`thin_ticks`]
 pub(crate) fn thin_points(points: &[(u16, f64)], gap: u16) -> Vec<(u16, f64)> {
-    let (Some(&first), Some(&last)) = (points.first(), points.last()) else {
-        return Vec::new();
-    };
-    let mut kept = vec![first];
-    if points.len() == 1 {
-        return kept;
-    }
-    let after = |kept: &[(u16, f64)]| kept[kept.len() - 1].0.saturating_add(gap);
-    for &point in &points[1..points.len() - 1] {
-        if point.0 >= after(&kept) {
-            kept.push(point);
-        }
-    }
-    while kept.len() > 1 && last.0 < after(&kept) {
-        kept.pop();
-    }
-    // With the first closer than `gap` to the last, the first alone
-    if last.0 >= after(&kept) {
-        kept.push(last);
-    }
-    kept
+    thin_ticks(points, gap)
 }
 
 /// The columns each label among `points` may take: the fewest columns

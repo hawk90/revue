@@ -260,9 +260,9 @@ fn x_labels_take_the_last_row() {
     let chart = three().x_labels(labels).bg(Color::BLUE);
     let buffer = render(&chart, 33, 10);
     let rows = rows(&buffer, 33, 10);
-    // Where the later labels go is #990's (they are spread over the width,
-    // not placed at the points: #990); the first is at column 0
-    assert!(rows[9].starts_with("Q1"), "{rows:?}");
+    // Each label centered on its point's column: points on columns 0,
+    // 10, 21 and 32, the ends moved inside the area (#990)
+    assert_eq!(rows[9], "Q1       Q2         Q3         Q4");
     assert!(!rows[8].contains('Q'), "{rows:?}");
     assert_eq!(buffer.get(0, 9).unwrap().bg, Some(Color::BLUE));
     assert_eq!(buffer.get(0, 9).unwrap().fg, Some(Color::WHITE));
@@ -554,8 +554,7 @@ fn test_streamline_orders_layers_with_nan() {
 }
 
 /// A title of 65536 columns fills the first row from the left edge, and
-/// an x label of 65536 columns is centered on its point by its real width,
-/// so it starts at the left edge instead of at its point; inside an area at
+/// an x label of 65536 columns is cut by its real width; inside an area at
 /// an offset (#1596)
 #[test]
 fn title_and_x_label_wider_than_u16() {
@@ -568,8 +567,67 @@ fn title_and_x_label_wider_than_u16() {
     chart.render(&mut ctx);
     let rows = rows(&buffer, 35, 12);
     assert_eq!(rows[2], format!("   {}  ", "x".repeat(30)));
-    // The middle label from column 0; "c" is drawn after it on the last column
-    assert_eq!(rows[9], format!("   {}c  ", "l".repeat(29)));
+    // Label `i` under point `i`: "a" on column 0, the long one under the
+    // last point, moved in after "a" and cut with `…` to the columns
+    // between the points; "c" has no point and is left out (#990)
+    assert_eq!(rows[9], format!("   a {}…  ", "l".repeat(27)));
     assert!(rows[..2].iter().all(|r| r.trim().is_empty()), "{rows:#?}");
     assert!(rows[10..].iter().all(|r| r.trim().is_empty()), "{rows:#?}");
+}
+
+/// Label `i` is under point `i`: twelve monthly labels on twelve points in
+/// 40 columns are thinned to every other one, the last kept, each on its
+/// point's column, and a label past the last point is left out (#990)
+#[test]
+fn x_labels_sit_at_their_points() {
+    let months: Vec<String> = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect();
+    let chart = |labels: Vec<String>| {
+        Streamline::new()
+            .show_legend(false)
+            .show_labels(false)
+            .layer(StreamLayer::new("A").data(vec![5.0; 12]))
+            .x_labels(labels)
+    };
+    let row = |c: &Streamline, w: u16| rows(&render(c, w, 10), w, 10)[9].clone();
+    // Points on columns 39 * i / 11: Jan on 0, Mar on 7, May on 14, Jul
+    // on 21, Sep on 28, Dec on 39 (Nov, on 35, is closer than 5 to it)
+    assert_eq!(
+        row(&chart(months.clone()), 40),
+        "Jan   Mar    May    Jul    Sep       Dec"
+    );
+    // One label per point when there is room: points 8 columns apart,
+    // each label centered on its point, the last moved in from the edge
+    let mut want = vec![' '; 89];
+    for (i, month) in months.iter().enumerate() {
+        let start = (8 * i).saturating_sub(1).min(86);
+        for (dx, ch) in month.chars().enumerate() {
+            want[start + dx] = ch;
+        }
+    }
+    assert_eq!(
+        row(&chart(months.clone()), 89),
+        want.iter().collect::<String>()
+    );
+    // A thirteenth label has no point
+    let mut more = months.clone();
+    more.push("Next".into());
+    assert_eq!(row(&chart(more), 40), row(&chart(months), 40));
+    // Wide glyphs step by their columns: "일월" is 4 columns
+    let wide = Streamline::new()
+        .show_legend(false)
+        .show_labels(false)
+        .layer(StreamLayer::new("A").data(vec![5.0; 2]))
+        .x_labels(vec!["일월".into(), "이월".into()]);
+    let buffer = render(&wide, 20, 10);
+    assert_eq!(buffer.get(0, 9).unwrap().symbol, '일');
+    assert_eq!(buffer.get(2, 9).unwrap().symbol, '월');
+    // The second point is on the last column: "이월" is moved in to end
+    // on it
+    assert_eq!(buffer.get(16, 9).unwrap().symbol, '이');
+    assert_eq!(buffer.get(18, 9).unwrap().symbol, '월');
 }

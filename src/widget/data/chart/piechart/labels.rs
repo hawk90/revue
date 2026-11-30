@@ -111,18 +111,26 @@ impl PieChart {
         let (width, height) = (f64::from(area.width), f64::from(area.height));
         let top = f64::from(frame.top);
         let mut radius = f64::from(frame.radius);
-        for (text, angle) in texts.iter().zip(self.label_angles()) {
+        for (i, (text, angle)) in texts.iter().zip(self.label_angles()).enumerate() {
             let w = display_width(text) as f64;
             let (cos, sin) = (angle.cos(), angle.sin());
+            // An exploded slice's label moves out with it: its share of the
+            // radius on top of the label's own (#1689)
+            let explode = if self.explode == Some(i) {
+                self.explode_distance
+            } else {
+                0.0
+            };
+            let columns = LABEL_DISTANCE + 2.0 * explode;
             // Columns: a label right of the center starts at its point,
             // one left of it ends there
             if cos > 0.0 {
-                radius = radius.min((width - cx - w) / (LABEL_DISTANCE * cos));
+                radius = radius.min((width - cx - w) / (columns * cos));
             } else if cos < 0.0 {
-                radius = radius.min((cx - w) / (LABEL_DISTANCE * -cos));
+                radius = radius.min((cx - w) / (columns * -cos));
             }
             // Rows: half as far out as columns, from `top` to the last row
-            let rows = LABEL_DISTANCE / 2.0;
+            let rows = columns / 2.0;
             if sin > 0.0 {
                 radius = radius.min((height - 1.0 - cy) / (rows * sin));
             } else if sin < 0.0 {
@@ -150,23 +158,34 @@ impl PieChart {
         let radius = f64::from(frame.radius);
         let last_row = area.height - 1;
 
-        let in_pie = |x: u16, y: u16| {
-            let dx = f64::from(x) - f64::from(cx);
-            let dy = (f64::from(y) - f64::from(cy)) * 2.0;
+        // The exploded slice is drawn away from the center: its cells are
+        // in a circle moved by its offset
+        let exploded = self.explode.and_then(|i| {
+            let angle = *self.label_angles().get(i)?;
+            Some(self.explode_offset(i, angle, frame.radius))
+        });
+        let in_circle = |x: u16, y: u16, (ox, oy): (f64, f64)| {
+            let dx = f64::from(x) - f64::from(cx) - ox.trunc();
+            let dy = (f64::from(y) - f64::from(cy) - oy.trunc()) * 2.0;
             (dx * dx + dy * dy).sqrt() <= radius
+        };
+        let in_pie = |x: u16, y: u16| {
+            in_circle(x, y, (0.0, 0.0)) || exploded.is_some_and(|o| in_circle(x, y, o))
         };
         let mut placed: Vec<Rect> = Vec::new();
 
-        for (text, angle) in texts.iter().zip(self.label_angles()) {
+        for (i, (text, angle)) in texts.iter().zip(self.label_angles()).enumerate() {
             let w = display_width_u16(text);
             if w == 0 {
                 continue;
             }
-            // Its point just outside the pie; the label starts there right
-            // of the center and ends there left of it, inside the area
+            // Its point just outside the pie, moved with its slice when
+            // that is exploded (#1689); the label starts there right of the
+            // center and ends there left of it, inside the area
             let distance = radius * LABEL_DISTANCE;
-            let point_x = f64::from(cx) + distance * angle.cos();
-            let point_y = f64::from(cy) + distance * angle.sin() / 2.0;
+            let (ox, oy) = self.explode_offset(i, angle, frame.radius);
+            let point_x = f64::from(cx) + distance * angle.cos() + ox;
+            let point_y = f64::from(cy) + distance * angle.sin() / 2.0 + oy;
             let x = if angle.cos() < 0.0 {
                 (point_x - f64::from(w)).max(0.0) as u16
             } else {

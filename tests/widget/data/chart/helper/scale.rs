@@ -9,24 +9,27 @@ use revue::widget::data::chart::{Axis, Marker, Series};
 #[test]
 fn test_chart_empty_uses_unit_bounds() {
     let buffer = render(&plain(), 40, 20);
-    // X runs 0..1; Y runs 0..1 padded by 5%
-    // The Y labels are 5 columns ("-0.05"), so the plot starts at 6; the
+    // X runs 0..1; Y runs 0..1 padded by 5%, its labels on the nice
+    // ticks 0.0..1.0 (#1691), on the rows of their values (#990)
+    // The Y labels are 4 columns ("0.00"), so the plot starts at 5; the
     // X labels are formatted together, "0.0" centered on it (#1659), on
     // the last row under a free row, "1.0" centered on the plot's last
     // column (38)
     let rows = rows(&buffer);
     assert!(rows[18].trim().is_empty(), "{:?}", rows[18]);
-    assert_eq!(rows[19], "     0.0   0.2   0.4    0.6   0.8    1.0");
-    assert!(rows[17].starts_with("-0.05 "), "{:?}", rows[17]);
-    assert!(rows[0].starts_with(" 1.05 "), "{:?}", rows[0]);
+    assert_eq!(rows[19], "    0.0   0.2    0.4   0.6    0.8    1.0");
+    assert!(rows[16].starts_with("0.00 "), "{:?}", rows[16]);
+    assert!(rows[0].starts_with("1.00 "), "{:?}", rows[0]);
 }
 
 #[test]
 fn test_chart_identical_values_draw_flat_line() {
-    // A zero Y range is widened to +-0.5 around the value: row 9
+    // A zero Y range is widened to +-0.5 around the value: row 8 of
+    // 0..17, the row of its label 5.00
     let buffer = render(&plain().series(flat()), 40, 20);
+    assert!(rows(&buffer)[8].starts_with("5.00 "));
     for x in 5..39 {
-        assert_eq!(sym(&buffer, x, 9), '─', "x={x}");
+        assert_eq!(sym(&buffer, x, 8), '─', "x={x}");
     }
     assert_eq!(plot_line_cells(&buffer), 34);
 }
@@ -38,8 +41,10 @@ fn test_chart_single_point_marker_is_centered() {
         .marker(Marker::Star);
     let buffer = render(&plain().series(s), 40, 20);
     assert_eq!(count_char(&buffer, '★'), 1);
-    // The plot is columns 6..39: 6 + 0.5 * 32
-    assert_eq!(sym(&buffer, 22, 9), '★');
+    // The plot is columns 6..39: 6 + 0.5 * 32, and row 8 of 0..17, the
+    // row of its label 10.00
+    assert_eq!(sym(&buffer, 22, 8), '★');
+    assert!(rows(&buffer)[8].starts_with("10.00 "));
     assert_eq!(plot_line_cells(&buffer), 0);
 }
 
@@ -54,11 +59,11 @@ fn test_chart_nan_points_are_skipped() {
         ])
         .marker(Marker::Star);
     let buffer = render(&plain().series(s), 40, 20);
-    // Only the two finite points get markers: (1,2) -> (5,17), (4,5) -> (38,1)
-    // (the Y labels are 4 columns, "1.85")
+    // Only the two finite points get markers: (1,2) -> (5,16), (4,5) -> (38,0)
+    // (the Y labels are 4 columns, "2.00")
     assert_eq!(count_char(&buffer, '★'), 2);
-    assert_eq!(sym(&buffer, 5, 17), '★');
-    assert_eq!(sym(&buffer, 38, 1), '★');
+    assert_eq!(sym(&buffer, 5, 16), '★');
+    assert_eq!(sym(&buffer, 38, 0), '★');
     // ... joined by a single rising line
     assert!(rows(&buffer).iter().all(|r| !r.contains('╲')));
 }
@@ -75,8 +80,8 @@ fn test_chart_infinite_points_are_skipped() {
         .marker(Marker::Star);
     let buffer = render(&plain().series(s), 40, 20);
     assert_eq!(count_char(&buffer, '★'), 2);
-    assert_eq!(sym(&buffer, 5, 17), '★');
-    assert_eq!(sym(&buffer, 38, 1), '★');
+    assert_eq!(sym(&buffer, 5, 16), '★');
+    assert_eq!(sym(&buffer, 38, 0), '★');
 }
 
 #[test]
@@ -91,9 +96,9 @@ fn test_chart_points_outside_axis_bounds_are_clipped() {
         .y_axis(Axis::new().bounds(0.0, 10.0).grid(false));
     let buffer = render(&chart, 40, 20);
     // Only (5, 5) is inside the plot, which starts at 3 after the labels
-    // "0".."10": x = 3 + 5/10*35, y = 17 - 5/10*17
+    // "0".."10": x = 3 + 5/10*35, y = 5/10*17 down from the top
     assert_eq!(count_char(&buffer, '★'), 1);
-    assert_eq!(sym(&buffer, 20, 9), '★');
+    assert_eq!(sym(&buffer, 20, 8), '★');
     // The line through it is cut off at the plot edges, not dropped: it
     // runs from the bottom-left corner to the top-right corner
     assert_eq!(sym(&buffer, 3, 17), '╱');
@@ -109,7 +114,8 @@ fn test_chart_segment_crossing_the_plot_is_clipped() {
         .x_axis(Axis::new().bounds(0.0, 10.0).grid(false))
         .y_axis(Axis::new().bounds(0.0, 10.0).grid(false));
     let buffer = render(&chart, 40, 20);
-    let row: String = rows(&buffer)[9].chars().skip(3).collect();
+    // y = 5 on 0..10 is 8.5 rows down from the top: row 8
+    let row: String = rows(&buffer)[8].chars().skip(3).collect();
     assert_eq!(row, format!("{} ", "─".repeat(36)));
 }
 
@@ -141,7 +147,8 @@ fn test_chart_segment_missing_the_plot_draws_nothing() {
 #[test]
 fn test_chart_axis_bounds_override() {
     // Both bounds fixed, so no padding; the Y labels "0".."30" leave the
-    // plot at 3: (5, 10) -> x = 3 + 5/20*35, y = 17 - 10/30*17
+    // plot at 3: (5, 10) -> x = 3 + 5/20*35, y = 20/30*17 down from the
+    // top, the row of its label 10
     let chart = plain()
         .series(
             Series::new("P")
@@ -151,8 +158,9 @@ fn test_chart_axis_bounds_override() {
         .x_axis(Axis::new().bounds(0.0, 20.0).grid(false))
         .y_axis(Axis::new().bounds(0.0, 30.0).grid(false));
     let buffer = render(&chart, 40, 20);
-    assert_eq!(sym(&buffer, 11, 12), '★');
+    assert_eq!(sym(&buffer, 11, 11), '★');
     let rows = rows(&buffer);
+    assert!(rows[11].starts_with("10 "), "{:?}", rows[11]);
     assert!(rows[17].starts_with(" 0 "), "{:?}", rows[17]);
     assert!(rows[0].starts_with("30 "), "{:?}", rows[0]);
     assert!(rows[19].trim_end().ends_with("20"), "{:?}", rows[19]);
@@ -175,12 +183,16 @@ proptest! {
     ) {
         let series = Series::new("s").data(points.clone()).scatter().marker(Marker::Star);
         let buffer = render(&plain().series(series), w, h);
-        // The bottom tick's label, right-aligned and with no spaces in it,
-        // ends before the gap column; the plot starts after the gap
-        let bottom: Vec<char> = (0..w).map(|x| buffer.get(x, h - 3).unwrap().symbol).collect();
-        let label_start = bottom.iter().position(|&c| c != ' ').unwrap() as u16;
+        // A tick's label (on the top plot row that has one), right-aligned
+        // and with no spaces in it, ends before the gap column; the plot
+        // starts after the gap
+        let labeled: Vec<char> = (0..h - 2)
+            .map(|y| (0..w).map(|x| buffer.get(x, y).unwrap().symbol).collect::<Vec<char>>())
+            .find(|row| row.iter().any(|&c| c != ' ') && row.iter().find(|&&c| c != ' ') != Some(&'★'))
+            .unwrap();
+        let label_start = labeled.iter().position(|&c| c != ' ').unwrap() as u16;
         let gap = label_start
-            + bottom[label_start as usize..].iter().position(|&c| c == ' ' || c == '★').unwrap() as u16;
+            + labeled[label_start as usize..].iter().position(|&c| c == ' ' || c == '★').unwrap() as u16;
         prop_assert!(gap <= w / 3, "label column {} in {}", gap, w);
         let plot_x = gap + 1;
         let mut stars = 0;

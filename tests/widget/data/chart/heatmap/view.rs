@@ -43,15 +43,34 @@ fn test_col_label_truncation() {
         .cell_width(3)
         .col_labels(vec!["VeryLongLabel".into()]);
     let rows = render_rows(&hm, 30, 2);
-    assert_eq!(rows[0].trim(), "Ver");
+    // Cut with `…` to the cell width (#1692)
+    assert_eq!(rows[0], format!("Ve…{}", " ".repeat(27)));
+    // A label that fits is whole, a wide glyph cut on a cell boundary
+    for (label, want) in [("Abc", "Abc"), ("가나", "가…"), ("A가나", "A…")] {
+        let hm = HeatMap::new(vec![vec![0.5]])
+            .cell_width(3)
+            .col_labels(vec![label.into()]);
+        let row = render_rows(&hm, 30, 2)[0].replace('\0', "");
+        assert_eq!(row.trim_end(), want, "{label}");
+    }
 }
 
 #[test]
 fn test_row_label_truncation() {
     let hm = HeatMap::new(vec![vec![0.5]]).row_labels(vec!["VeryLongRowLabel".into()]);
     let rows = render_rows(&hm, 30, 1);
-    assert!(rows[0].starts_with("VeryLo "), "{rows:?}");
-    assert!(!rows[0].contains("VeryLon"));
+    // Cut with `…` to the 6 label columns, then the gap (#1692)
+    assert!(rows[0].starts_with("VeryL… █"), "{rows:?}");
+    // Six columns fit whole, right-aligned; a wide glyph is cut on a cell
+    for (label, want) in [
+        ("Sixcol", "Sixcol █"),
+        ("R1", "    R1 █"),
+        ("가나다라", " 가나… █"),
+    ] {
+        let hm = HeatMap::new(vec![vec![0.5]]).row_labels(vec![label.into()]);
+        let row = render_rows(&hm, 30, 1)[0].replace('\0', "");
+        assert!(row.starts_with(want), "{label}: {row:?}");
+    }
 }
 
 #[test]
@@ -68,6 +87,36 @@ fn test_show_legend() {
     // Ten color swatches from the low to the high end of the scale
     assert_eq!(fg(&buffer, 4, 1), Some(ColorScale::BlueRed.color_at(0.0)));
     assert_eq!(fg(&buffer, 13, 1), Some(ColorScale::BlueRed.color_at(1.0)));
+}
+
+/// The legend's range is fitted to the columns the line leaves after the
+/// scale, half each, by the number-fit ladder, instead of every digit of a
+/// computed bound; with values shown it uses the cells' decimals (#1700)
+#[test]
+fn test_legend_range_fits_the_line() {
+    let thirds = || HeatMap::new(vec![vec![1.0 / 3.0, 2.0 / 3.0]]).show_legend(true);
+    let legend = |hm: &HeatMap, w: u16| render_rows(hm, w, 2)[1].trim_end().to_string();
+    // 40 columns: 7 for each end
+    assert_eq!(
+        legend(&thirds(), 40),
+        "Low ██████████ High  (0.33333 - 0.66667)"
+    );
+    // 34 columns: 4 each
+    assert_eq!(legend(&thirds(), 34), "Low ██████████ High  (0.33 - 0.67)");
+    // 28 columns: 1 each, too narrow for a digit and a point
+    assert_eq!(legend(&thirds(), 28), "Low ██████████ High  (… - …)");
+    // No room for a column each: no range
+    assert_eq!(legend(&thirds(), 27), "Low ██████████ High");
+    // With values shown, the cells' decimals
+    let shown = thirds().show_values(true).value_decimals(2);
+    let rows = render_rows(&shown, 60, 2);
+    assert_eq!(rows[1].trim_end(), "Low ██████████ High  (0.33 - 0.67)");
+    assert!(
+        rows[0].contains("0.33") && rows[0].contains("0.67"),
+        "{rows:?}"
+    );
+    // A width too narrow for those decimals is a lone `…`, never rounded
+    assert_eq!(legend(&shown, 32), "Low ██████████ High  (… - …)");
 }
 
 /// The legend goes through the same colors as the cells, so custom colors
@@ -169,12 +218,13 @@ fn a_map_taller_than_the_area_fills_it() {
 }
 
 /// The legend's range ends are formatted together, as the values they
-/// are, not to one decimal each (#1690)
+/// are, not to one decimal each (#1690), in full when the line has room
+/// (60 columns: 17 each, #1700)
 #[test]
 fn test_legend_range_is_formatted_together() {
     let range = |values: Vec<f64>| {
         let hm = HeatMap::new(vec![values]).show_legend(true);
-        let rows = render_rows(&hm, 40, 2);
+        let rows = render_rows(&hm, 60, 2);
         rows[1][rows[1].find('(').unwrap()..].trim_end().to_string()
     };
     assert_eq!(range(vec![0.04, 0.06]), "(0.04 - 0.06)");

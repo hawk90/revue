@@ -5,8 +5,9 @@ use crate::render::Cell;
 use crate::style::Color;
 use crate::utils::unicode::display_width_u16;
 use crate::utils::{char_width, display_width};
-use crate::widget::data::chart::chart_common::plot::{AxisRange, Padding};
+use crate::widget::data::chart::chart_common::plot::{thin_ticks, AxisRange, Padding};
 use crate::widget::data::chart::chart_common::Axis;
+use crate::widget::data::chart::chart_render::put_x_labels;
 use crate::widget::traits::{RenderContext, View};
 
 /// Where the plot sits and how stacked values map to its cells
@@ -131,7 +132,7 @@ impl View for Streamline {
 
         // X-axis labels
         if !self.x_labels.is_empty() {
-            self.draw_x_labels(ctx, chart_y + plot_height, chrome);
+            self.draw_x_labels(ctx, &plot, chart_y + plot_height, chrome);
         }
     }
 
@@ -236,18 +237,39 @@ impl Streamline {
         }
     }
 
-    /// The x labels on row `y`, spread evenly over the width (at most one
-    /// per 8 columns)
-    fn draw_x_labels(&self, ctx: &mut RenderContext, y: u16, chrome: Color) {
+    /// The x labels on row `y`, each centered on the column of its data
+    /// point (label `i` under point `i`; labels past the last point are
+    /// left out), as the frame's X tick labels (#990): thinned to at most
+    /// one per widest label plus two columns (half the area at most), the first
+    /// and last kept, and cut with `…` to the columns between two kept ones
+    fn draw_x_labels(&self, ctx: &mut RenderContext, plot: &Plot, y: u16, chrome: Color) {
         let area = ctx.area;
-        let num_labels = self.x_labels.len().min(area.width as usize / 8);
-
-        for (i, label) in self.x_labels.iter().take(num_labels).enumerate() {
-            let x = (i as f64 / (num_labels - 1).max(1) as f64 * (area.width - 1) as f64) as u16;
-            let half = u16::try_from(display_width(label) / 2).unwrap_or(u16::MAX);
-            let label_x = x.saturating_sub(half);
-            draw_chars(ctx, label_x, y, label, chrome, self.bg_color);
-        }
+        let labels = &self.x_labels[..self.x_labels.len().min(plot.num_points)];
+        let widest = labels
+            .iter()
+            .map(|l| display_width_u16(l))
+            .max()
+            .unwrap_or(0);
+        let points: Vec<(u16, f64)> = (0..labels.len()).map(|i| (plot.col(i), i as f64)).collect();
+        // Room for the widest label centered on its point and a free
+        // column, but never so much that a label wider than half the area
+        // leaves only the first
+        let gap = widest.saturating_add(2).min(area.width / 2).max(1);
+        let kept = thin_ticks(&points, gap);
+        let slot = kept
+            .windows(2)
+            .map(|pair| pair[1].0.saturating_sub(pair[0].0).saturating_sub(1))
+            .min()
+            .unwrap_or(area.width);
+        let style = Cell {
+            fg: Some(chrome),
+            bg: self.bg_color,
+            ..Cell::default()
+        };
+        let items = kept
+            .into_iter()
+            .map(|(column, i)| (column, labels[i as usize].clone(), style));
+        put_x_labels(ctx, items, (y, (0, area.width)), slot, None);
     }
 }
 

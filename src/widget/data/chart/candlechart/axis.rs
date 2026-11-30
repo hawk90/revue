@@ -1,30 +1,27 @@
-//! Price axis: the labeled prices on the top, middle and bottom rows,
-//! formatted together to fit one label column (#990, #1659)
+//! Price axis: the labeled prices, on nice values (#1691), formatted
+//! together to fit one label column (#990, #1659)
 
 use super::CandleChart;
 use crate::utils::number_fit::format_set;
 use crate::utils::unicode::display_width_u16;
-use crate::widget::data::chart::chart_common::plot::{label_ticks, AxisRange};
+use crate::widget::data::chart::chart_common::plot::AxisRange;
 
-/// The intervals of the price axis: a label on the top, middle and bottom
-/// rows
+/// About two intervals on the price axis, on nice prices (#1691)
 const PRICE_TICKS: usize = 2;
 
 /// A width every price fits in full
 const FULL_WIDTH: usize = u16::MAX as usize;
 
 impl CandleChart {
-    /// The labeled prices: each with its row, down from the top, the row
+    /// The labeled prices: the nice prices of about two intervals
+    /// (#1691), each with its row, down from the top, the row
     /// [`AxisRange::cell_from_max`] puts that price on. One row has room
     /// for one label, the highest price
-    fn price_ticks(&self, range: AxisRange) -> Vec<(u16, f64)> {
+    pub(super) fn price_ticks(&self, range: AxisRange) -> Vec<(u16, f64)> {
         if self.height == 0 {
             return Vec::new();
         }
-        label_ticks(PRICE_TICKS, self.height - 1, 1)
-            .into_iter()
-            .map(|(i, row)| (row, range.tick_value(PRICE_TICKS - i, PRICE_TICKS)))
-            .collect()
+        range.tick_points(PRICE_TICKS, (self.height - 1, 1), true)
     }
 
     /// The price labels in `width` columns, each with its row: the prices

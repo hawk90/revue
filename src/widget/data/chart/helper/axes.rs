@@ -8,16 +8,17 @@ use crate::style::Color;
 use crate::widget::data::chart::chart_common::plot::AxisRange;
 use crate::widget::data::chart::chart_render::{
     fit_column, format_axis, put_label, put_text_centered, render_value_x_labels, widest_label,
-    x_axis_points,
+    y_axis_ticks,
 };
 use crate::widget::traits::RenderContext;
 
 impl Chart {
-    /// The Y ticks labeled on a plot of `rows` rows, with their rows up
-    /// from the bottom and their values: at most one per row, both ends
-    /// kept (#1615)
+    /// The Y ticks labeled on a plot of `rows` rows, from the top row
+    /// down: each tick's row and value, on the nice values of the range
+    /// (#1691) and the rows [`AxisRange::cell_from_max`] gives them, the
+    /// rows the marks are on (#990), at most one per row (#1615)
     fn y_ticks(&self, y_range: AxisRange, rows: u16) -> Vec<(u16, f64)> {
-        x_axis_points(y_range, self.y_axis.ticks, (0, rows.saturating_sub(1)), 1)
+        y_axis_ticks(rows, self.y_axis.ticks, y_range)
     }
 
     /// The width of the widest Y tick label drawn on a plot of `rows` rows,
@@ -32,8 +33,8 @@ impl Chart {
         widest_label(|v, w, l| format_axis(&self.y_axis.format, v, w, l), &values)
     }
 
-    /// Draw Y axis labels, right-aligned in the label column, at most one
-    /// per row with both ends kept (#1615); the axis is formatted together
+    /// Draw Y axis labels, right-aligned in the label column on the rows
+    /// of their values' marks, at most one per row (#1615); the axis is formatted together
     /// and a label is never cut: a shorter notation, then a lone `…` (#1659)
     pub(super) fn draw_y_axis(&self, ctx: &mut RenderContext, plot: &PlotLayout, bounds: Bounds) {
         let PlotLayout {
@@ -60,7 +61,7 @@ impl Chart {
             columns,
         );
         for ((cell, _), label) in ticks.into_iter().zip(labels) {
-            let y = inner_y + span - cell;
+            let y = inner_y + cell;
             put_label(ctx, &label, (y_label_x, y), columns, true, style);
 
             // Draw grid line between the ends
@@ -134,7 +135,15 @@ impl Chart {
             // Draw vertically on the left (one char per row, so char count governs height)
             let char_count = u16::try_from(title.chars().count()).unwrap_or(u16::MAX);
             let y_start = inner_y + (inner_h.saturating_sub(char_count)) / 2;
-            for (y, ch) in (y_start..bottom).zip(title.chars()) {
+            // A title longer than the rows down to the frame's bottom is
+            // cut with `…` on its last row (#1692)
+            let rows = usize::from(bottom.saturating_sub(y_start));
+            let cut = title.chars().count() > rows;
+            let shown = title
+                .chars()
+                .take(if cut { rows.saturating_sub(1) } else { rows })
+                .chain(cut.then_some('…').filter(|_| rows > 0));
+            for (y, ch) in (y_start..bottom).zip(shown) {
                 let mut cell = Cell::new(ch);
                 cell.fg = Some(self.y_axis.color);
                 ctx.set(y_label_x, y, cell);

@@ -30,6 +30,18 @@ impl PieChart {
         }
     }
 
+    /// How far slice `index`, whose middle angle is `mid_angle` radians,
+    /// is moved out of a pie of `radius`: `(columns, rows)`, nothing for a
+    /// slice that is not exploded. Its labels move with it (#1689).
+    pub(super) fn explode_offset(&self, index: usize, mid_angle: f64, radius: u16) -> (f64, f64) {
+        if self.explode != Some(index) {
+            return (0.0, 0.0);
+        }
+        let offset = self.explode_distance * f64::from(radius);
+        // Two columns per row, as the pie is drawn
+        (offset * mid_angle.cos() * 2.0, offset * mid_angle.sin())
+    }
+
     /// Render the pie chart using simple ASCII/Unicode
     pub(super) fn render_pie(
         &self,
@@ -56,16 +68,10 @@ impl PieChart {
             let color = self.slice_color(slice_idx);
 
             // Calculate explode offset if this slice is exploded
-            let (offset_x, offset_y) = if self.explode == Some(slice_idx) {
+            let (offset_x, offset_y) = {
                 let mid_angle = current_angle + slice_angle / 2.0;
-                let rad = mid_angle.to_radians();
-                let offset = self.explode_distance * radius as f64;
-                (
-                    (offset * rad.cos() * aspect_ratio) as i32,
-                    (offset * rad.sin()) as i32,
-                )
-            } else {
-                (0, 0)
+                let (x, y) = self.explode_offset(slice_idx, mid_angle.to_radians(), radius);
+                (x as i32, y as i32)
             };
 
             // Draw filled slice

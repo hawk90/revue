@@ -252,12 +252,15 @@ impl Chart {
                 continue;
             }
             let marker_char = marker.char();
+            let (x_range, y_range) = bounds;
             for &(x, y) in &shape.points {
-                let p = Self::grid_offset(x, y, bounds, w, h);
-                if !grid_contains(p, w, h) {
+                if !grid_contains(Self::grid_offset(x, y, bounds, w, h), w, h) {
                     continue;
                 }
-                let (col, row) = grid_cell(p, w, h);
+                // The cells the grid and labels use, `max` on the top row
+                // as on every chart of the frame (#990)
+                let col = x_range.cell(x, w - 1);
+                let row = y_range.cell_from_max(y, h - 1);
                 let mut cell = Cell::new(marker_char);
                 cell.fg = Some(series.color);
                 ctx.set(chart_bounds.x + col, chart_bounds.y + row, cell);

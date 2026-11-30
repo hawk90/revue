@@ -150,7 +150,7 @@ fn test_chart_builder_chain() {
         .bearish_color(Color::YELLOW)
         .show_volume(true)
         .show_axis(false)
-        .show_grid(true)
+        .show_grid(false)
         .title("BTC/USD")
         .crosshair(3)
         .precision(3)
@@ -174,14 +174,67 @@ fn test_chart_builder_chain() {
     );
 }
 
+/// `show_grid(true)` draws a line on each price label's row under the
+/// candles, from the plot's first column to the area's edge, and nothing
+/// on the other rows (#1695)
 #[test]
-fn test_chart_show_grid_builder() {
-    let chart = CandleChart::new(sample_data()).show_grid(true);
+fn test_chart_show_grid_draws_lines_on_the_label_rows() {
+    for (w, h) in [(80u16, 15u16), (30, 15), (40, 6)] {
+        let plain = CandleChart::new(sample_data()).height(h);
+        let grid = plain.clone().show_grid(true);
+        let (plain, grid) = (render_rows(&plain, w, h), render_rows(&grid, w, h));
+        assert_ne!(plain, grid, "{w}x{h}");
+        // The label rows, and the plot's first column after the label
+        // column and its gap
+        let label_rows: Vec<usize> = (0..usize::from(h))
+            .filter(|&y| {
+                plain[y]
+                    .trim_start()
+                    .starts_with(|c: char| c.is_ascii_digit())
+            })
+            .collect();
+        assert!(!label_rows.is_empty(), "{plain:#?}");
+        let label = &plain[label_rows[0]];
+        let start = label.len() - label.trim_start().len();
+        let plot_x = start + label[start..].find(' ').unwrap() + 1;
+        for y in 0..usize::from(h) {
+            let (p, g): (Vec<char>, Vec<char>) =
+                (plain[y].chars().collect(), grid[y].chars().collect());
+            assert_eq!(p[..plot_x], g[..plot_x], "labels unchanged, row {y}");
+            for x in plot_x..usize::from(w) {
+                if p[x] != ' ' {
+                    // A candle is drawn over the line
+                    assert_eq!(g[x], p[x], "({x}, {y})");
+                } else if label_rows.contains(&y) {
+                    let want = if x == plot_x { '├' } else { '─' };
+                    assert_eq!(g[x], want, "({x}, {y}) {w}x{h}: {grid:#?}");
+                } else {
+                    assert_eq!(g[x], ' ', "({x}, {y}) {w}x{h}: {grid:#?}");
+                }
+            }
+        }
+    }
+}
 
-    let mut buffer = Buffer::new(80, 20);
-    let area = Rect::new(0, 0, 80, 20);
-    let mut ctx = RenderContext::new(&mut buffer, area);
-    chart.render(&mut ctx);
+/// A previous close of 0 has no percent change: the header leaves the
+/// percent out instead of `inf%` or `NaN%`, and keeps the change (#1696)
+#[test]
+fn test_header_leaves_out_the_percent_of_a_zero_close() {
+    let header = |prev: f64, close: f64| {
+        let chart = CandleChart::new(vec![
+            Candle::new(prev, prev, prev, prev),
+            Candle::new(1.0, 2.0, -2.0, close),
+        ])
+        .title("T");
+        render_rows(&chart, 40, 10)[0].trim_end().to_string()
+    };
+    assert_eq!(header(0.0, 1.0), "T  1.00  +1.00");
+    assert_eq!(header(0.0, -1.0), "T  -1.00  -1.00");
+    assert_eq!(header(0.0, 0.0), "T  0.00  +0.00");
+    // A non-finite previous close has no percent either
+    assert_eq!(header(f64::INFINITY, 1.0), "T  1.00  -inf");
+    // A close that is not 0 keeps it
+    assert_eq!(header(2.0, 1.0), "T  1.00  -1.00 (-50.00%)");
 }
 
 #[test]
@@ -263,8 +316,8 @@ fn candles_with_non_finite_prices_are_skipped() {
     let rows = render_rows(&CandleChart::new(data), 80, 20);
     let plain = render_rows(&CandleChart::new(sample_data()), 80, 20);
     // The same labels as without them
-    assert_eq!(rows[0].split_whitespace().next(), Some("119.00"));
-    assert_eq!(rows[14].split_whitespace().next(), Some("97.00"));
+    assert_eq!(rows[5].split_whitespace().next(), Some("110.00"));
+    assert_eq!(rows[12].split_whitespace().next(), Some("100.00"));
     // Columns 1 and 3 of the candles are empty
     let column = |rows: &[String], x: usize| -> String {
         rows[..15]

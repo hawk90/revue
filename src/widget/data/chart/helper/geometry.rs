@@ -90,9 +90,13 @@ pub(super) fn bresenham(
 }
 
 /// The grid cell (column, row from the top) holding a point inside a
-/// `gw` x `gh` grid.
+/// `gw` x `gh` grid: the cells `AxisRange::cell` and
+/// `AxisRange::cell_from_max` give, so the rows are counted down from the
+/// top as on every chart of the shared frame (#990)
 pub(super) fn grid_cell((x, y): GridPoint, gw: u16, gh: u16) -> (u16, u16) {
-    let col = x.floor().clamp(0.0, gw as f64 - 1.0) as u16;
-    let up = y.floor().clamp(0.0, gh as f64 - 1.0) as u16;
-    (col, gh - 1 - up)
+    // The same rounding as `axis_cell`: a value a hair under its cell
+    // after the arithmetic still lands on it
+    let cell = |offset: f64, span: f64| (offset + 1e-9).floor().clamp(0.0, span) as u16;
+    let (x_span, y_span) = (gw as f64 - 1.0, gh as f64 - 1.0);
+    (cell(x, x_span), cell(y_span - y, y_span))
 }

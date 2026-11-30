@@ -171,8 +171,9 @@ fn y_labels(ticks: usize, format: AxisFormat, label_width: u16) -> Vec<String> {
     rows(&buffer)
 }
 
-/// Ten ticks on five rows: one label per row, the first tick of each row,
-/// from the top (10) to the bottom (0) (#1615), right-aligned (#1659)
+/// Ten ticks on five rows: the nice step 1 grows to 5, the first of its
+/// multiples at least a row apart (#1615, #1691), from the top (10) to the
+/// bottom (0), right-aligned (#1659)
 #[test]
 fn test_render_y_axis_labels_draw_one_label_per_row() {
     let rows = y_labels(10, AxisFormat::Integer, 4);
@@ -181,35 +182,35 @@ fn test_render_y_axis_labels_draw_one_label_per_row() {
         [
             "          ",
             "  10      ",
-            "   7      ",
+            "          ",
             "   5      ",
-            "   2      ",
+            "          ",
             "   0      "
         ]
     );
-    // Five ticks on five rows: all of them
+    // Four ticks on five rows: the nice step 2 is closer than a row, so 5
     let rows = y_labels(4, AxisFormat::Fixed(1), 4);
     assert_eq!(
         rows[1..],
         [
             "10.0      ",
-            " 7.5      ",
+            "          ",
             " 5.0      ",
-            " 2.5      ",
+            "          ",
             " 0.0      "
         ]
     );
 }
 
-/// A huge tick count labels each row once, and returns instead of
-/// formatting every tick (#1616)
+/// A huge tick count labels at most one tick per row, on the nice step
+/// the rows have room for (5 over 0..10 on five rows), and returns
+/// instead of formatting every tick (#1616, #1691)
 #[test]
 fn test_render_y_axis_labels_cap_huge_tick_counts_at_the_rows() {
     let rows = y_labels(usize::MAX, AxisFormat::Custom("v".into()), 4);
-    assert_eq!(rows[0], " ".repeat(10));
-    for (y, row) in rows.iter().enumerate().skip(1) {
-        assert_eq!(*row, format!("   v{}", " ".repeat(6)), "row {y}");
-    }
+    let label = format!("   v{}", " ".repeat(6));
+    let blank = " ".repeat(10);
+    assert_eq!(rows, [&blank[..], &label, &blank, &label, &blank, &label]);
 }
 
 /// A number label wider than its columns is never cut: with the precision
@@ -232,8 +233,10 @@ fn test_render_y_axis_labels_too_wide_are_a_lone_ellipsis() {
     assert_eq!(rows[5], " 0        ");
 }
 
-/// A huge tick count labels every other column, from the first one past
-/// the offset, and returns instead of formatting every tick (#1615, #1616)
+/// A huge tick count labels the nice values at least two columns apart
+/// (0.2 apart over the 15 columns past the offset), from the first column
+/// past the offset, and returns instead of formatting every tick (#1615,
+/// #1616, #1691)
 #[test]
 fn test_render_x_axis_labels_draw_one_label_per_two_columns() {
     let axis = Axis::new()
@@ -244,8 +247,8 @@ fn test_render_x_axis_labels_draw_one_label_per_two_columns() {
         render_x_axis_labels(ctx, area, &axis, 0.0, 1.0, 0, 4);
     });
     let rows = rows(&buffer);
-    assert_eq!(rows[2], "    x x x x x x x x ");
-    for x in (4..20).step_by(2) {
+    assert_eq!(rows[2], "    x x  x  x  x  x ");
+    for x in [4, 6, 9, 12, 15, 18] {
         assert_eq!(buffer.get(x, 2).unwrap().fg, Some(Color::RED), "x={x}");
     }
     assert!(rows[0].trim().is_empty() && rows[1].trim().is_empty());
@@ -254,7 +257,8 @@ fn test_render_x_axis_labels_draw_one_label_per_two_columns() {
 /// The X labels span the chart area `calculate_chart_area` leaves after
 /// the offset, x_max on its last column, each centered on its tick (#1622,
 /// #1623). Numbers are never cut: labels that do not fit the columns
-/// between their ticks are thinned, both ends kept (#1659)
+/// between their ticks are thinned (#1659), to the multiples of a larger
+/// nice step (20 for the step 10 of `ticks(3)` over 0..30, #1691)
 #[test]
 fn test_render_x_axis_labels_reach_the_last_column_thinned_to_fit() {
     let axis = Axis::new()
@@ -264,9 +268,9 @@ fn test_render_x_axis_labels_reach_the_last_column_thinned_to_fit() {
     let buffer = draw(20, 3, |ctx, area| {
         render_x_axis_labels(ctx, area, &axis, 0.0, 30.0, 0, 4);
     });
-    // The chart is columns 4..18: ticks on 4, 8, 13 and 18
+    // The chart is columns 4..18: 0 on 4 and 20 on 13
     let row = &rows(&buffer)[2];
-    assert_eq!(row, "  0.00         30.00");
+    assert_eq!(row, "  0.00     20.00    ");
     for (x, ch) in (0u16..).zip(row.chars()) {
         let fg = buffer.get(x, 2).unwrap().fg;
         assert_eq!(fg, (ch != ' ').then_some(Color::RED), "x={x}");

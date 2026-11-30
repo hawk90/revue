@@ -8,6 +8,8 @@ use crate::render::{Cell, Modifier};
 use crate::style::Color;
 use crate::utils::unicode::display_width_u16;
 use crate::widget::data::chart::chart_common::plot::{AxisRange, PlotLayout, PlotParts};
+use crate::widget::data::chart::chart_common::ChartGrid;
+use crate::widget::data::chart::chart_render::render_grid_lines;
 use crate::widget::theme::{DISABLED_FG, MUTED_TEXT, PLACEHOLDER_FG, SEPARATOR_COLOR};
 use crate::widget::traits::{RenderContext, View};
 
@@ -87,18 +89,13 @@ impl CandleChart {
                     self.bearish_color
                 };
                 let sign = if change >= 0.0 { "+" } else { "" };
-                fields.push((
-                    format!(
-                        "  {}{:.prec$} ({}{:.2}%)",
-                        sign,
-                        change,
-                        sign,
-                        percent,
-                        prec = self.precision
-                    ),
-                    Some(color),
-                    false,
-                ));
+                let mut text = format!("  {sign}{change:.prec$}", prec = self.precision);
+                // A previous close of 0 (or not finite) has no percent
+                // change: the field is left out, the change kept (#1696)
+                if percent.is_finite() {
+                    text.push_str(&format!(" ({sign}{percent:.2}%)"));
+                }
+                fields.push((text, Some(color), false));
             }
         }
         fields
@@ -243,6 +240,17 @@ impl View for CandleChart {
                     cell(ch, Some(DISABLED_FG))
                 });
             }
+        }
+
+        // The grid under the candles: a line on each price label's row
+        // (#1695); the chart has no time ticks, so no vertical lines
+        if self.show_grid {
+            let rows: Vec<u16> = self.price_ticks(range).iter().map(|&(r, _)| r).collect();
+            let grid_area = Rect {
+                height: self.height,
+                ..plot
+            };
+            render_grid_lines(ctx, grid_area, &ChartGrid::y_only(), &[], &rows);
         }
 
         // One column per candle, each on the rows of its prices

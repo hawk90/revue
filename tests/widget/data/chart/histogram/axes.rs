@@ -20,25 +20,32 @@ fn test_histogram_axis_labels() {
         };
         assert_eq!(head, expected, "row {y}");
     }
-    // X: bin range 0..30 in five ticks over the chart's 37 columns from
-    // column 2, 0 on its first and 30 on its last (36), each centered on
-    // its tick (#1622, #1623), formatted together (#1659)
-    assert_eq!(rows[19], " 0.0      7.5     15.0     22.5     30.0");
+    // X: bin range 0..30 on the nice ticks 0..30 by 10 (#1691) over the
+    // chart's 37 columns from column 2, 0 on its first and 30 on its last
+    // (38), each centered on its tick (#1622, #1623), formatted together
+    // (#1659)
+    assert_eq!(rows[19], "  0          10          20          30 ");
 }
 
 #[test]
 fn test_histogram_horizontal_axis_labels() {
     let rows = render_rows(&three_bins().horizontal(), 40, 20);
-    // Bin values down the left side, lowest first, formatted together and
-    // right-aligned (#1659)
-    assert!(rows[0].starts_with(" 0.0 "), "{:?}", rows[0]);
-    assert!(rows[4].starts_with(" 7.5 "), "{:?}", rows[4]);
-    assert!(rows[17].starts_with("30.0 "), "{:?}", rows[17]);
+    // Bin values down the left side, lowest first, on the nice ticks 0..30
+    // by 10 (#1691), formatted together and right-aligned (#1659)
+    let heads: Vec<(usize, String)> = (0..18)
+        .map(|y| (y, rows[y].chars().take(2).collect::<String>()))
+        .filter(|(_, h)| h.trim() != "")
+        .collect();
+    let want: Vec<(usize, String)> = [(0, " 0"), (5, "10"), (11, "20"), (17, "30")]
+        .iter()
+        .map(|&(y, l)| (y, l.to_string()))
+        .collect();
+    assert_eq!(heads, want, "{rows:#?}");
     // Counts 0, 1, 2 and 3 along the bottom, each once, on the last
-    // column of a bar of that count: the bin labels are at most four
-    // columns wide, so the chart is columns 5..39, which 3 fills, 2 fills
-    // 22 of and 1 fills 11 of (#1624)
-    assert_eq!(rows[19], "     0         1          2           3 ");
+    // column of a bar of that count: the bin labels are two columns wide,
+    // so the chart is columns 3..39, which 3 fills, 2 fills 24 of and 1
+    // fills 12 of (#1624)
+    assert_eq!(rows[19], "   0          1           2           3 ");
 }
 
 /// The label column left of the chart is as wide as the widest of its
@@ -57,9 +64,9 @@ fn test_histogram_horizontal_bin_labels_past_a_third_are_a_lone_ellipsis() {
     let buffer = render(&three_bins().horizontal().x_axis(axis), 30, 12);
     let rows = super::super::rows(&buffer);
     let head = |y: usize| -> String { rows[y].chars().take(12).collect() };
-    // Bin values 0, 7.5, 15, 22.5 and 30 on rows 0, 2, 4, 6 and 9, wider
+    // Bin values 0, 10, 20 and 30 (#1691) on rows 0, 3, 6 and 9, wider
     // than the 10 columns of a third of 30; the bars start at 11
-    for y in [0, 2, 4, 6, 9] {
+    for y in [0, 3, 6, 9] {
         assert_eq!(head(y), "         … █", "row {y}");
     }
     assert_eq!(buffer.get(9, 0).unwrap().fg, Some(Color::RED));
@@ -75,8 +82,8 @@ fn test_histogram_count_labels_past_a_third_are_shortened() {
     // so every count is in thousands, right-aligned in the 5 columns, and
     // the bar starts at 6; each count on the top row of a bar of that
     // count in the 8 rows, 0 on the bottom one. The bin values along the
-    // bottom are thinned to fit, both ends kept, instead of each being
-    // cut to `…` (#1633)
+    // bottom (the nice ticks of 0..10) are thinned to fit, instead of each
+    // being cut to `…` (#1633, #1691)
     let hist = Histogram::new(&vec![1.0; 123_456]).bins(BinConfig::Edges(vec![0.0, 10.0]));
     let rows = super::super::rows(&render(&hist, 15, 10));
     let head = |y: usize| -> String { rows[y].chars().take(7).collect() };
@@ -88,7 +95,7 @@ fn test_histogram_count_labels_past_a_third_are_shortened() {
     assert_eq!(head(5), "      █");
     assert_eq!(head(6), "  31k █");
     assert_eq!(head(7), "   0k █");
-    assert_eq!(rows[9], "      0  5  10 ");
+    assert_eq!(rows[9], "      0     10 ");
 }
 
 /// The first glyphs of rows `0..rows` of `hist` drawn `width`x`height`,
@@ -151,12 +158,14 @@ fn test_histogram_count_labels_one_per_row() {
 #[test]
 fn test_histogram_x_labels_are_thinned_to_fit() {
     use revue::widget::data::chart::{Axis, AxisFormat, BinConfig, Histogram};
-    // The chart is columns 2..18: ticks on 2, 6, 10, 14 and 18, 3 columns
-    // each
+    // The chart is columns 2..18: the nice ticks 0..10 by 2 (#1691) are
+    // 3 or 4 columns apart, room for every label
     let hist = Histogram::new(&[1.0]).bins(BinConfig::Edges(vec![0.0, 10.0]));
     let rows = render_rows(&hist, 20, 10);
-    assert_eq!(rows[9], "  0       5      10 ");
-    // "0가나" and "10가나" are 5 and 6 columns: three of them fit
+    assert_eq!(rows[9], "  0  2  4  6  8  10 ");
+    // "0가나" and "10가나" are 5 and 6 columns: too wide for the step 2,
+    // which grows through its multiples to 10 (5 is not one, so the
+    // labels stay on the step-2 grid lines, #1691): both ends
     let wide = hist.x_axis(
         Axis::new()
             .ticks(4)
@@ -164,7 +173,7 @@ fn test_histogram_x_labels_are_thinned_to_fit() {
     );
     let rows = render_rows(&wide, 20, 10);
     // (`rows` shows the right half of a wide glyph as '\0')
-    assert_eq!(rows[9], "0가\0나\0   5가\0나\0 10가\0나\0");
+    assert_eq!(rows[9], "0가\0나\0         10가\0나\0");
 }
 
 /// An explicit count axis format is used for the count labels, and the

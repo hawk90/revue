@@ -9,7 +9,10 @@ impl CandleChart {
         self.data.last().map(|c| c.close)
     }
 
-    /// Get price change
+    /// The change of the last close from the one before it and that
+    /// change in percent of the previous close; `None` with fewer than two
+    /// candles. The percent is infinite or NaN when the previous close is
+    /// 0 (the header then leaves it out)
     pub fn price_change(&self) -> Option<(f64, f64)> {
         if self.data.len() < 2 {
             return None;

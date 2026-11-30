@@ -7,22 +7,23 @@ use revue::widget::data::chart::{Axis, Chart, ChartType, LineStyle, Marker, Seri
 
 #[test]
 fn test_chart_line_series() {
-    // (0,0) -> (6,17), (10,10) -> (38,1); Y is padded to -0.5..10.5
+    // (0,0) -> (6,16), (10,10) -> (38,0): Y is padded to -0.5..10.5 and
+    // the rows count down from 10.5 on row 0, as the labels' do (#990)
     let buffer = render(&plain().series(diagonal()), 40, 20);
-    assert_eq!(sym(&buffer, 6, 17), '╱');
-    assert_eq!(sym(&buffer, 38, 1), '╱');
+    assert_eq!(sym(&buffer, 6, 16), '╱');
+    assert_eq!(sym(&buffer, 38, 0), '╱');
     // Bresenham visits max(dx, dy) + 1 cells
     assert_eq!(plot_line_cells(&buffer), 33);
     // Series default color
-    assert_eq!(buffer.get(6, 17).unwrap().fg, Some(Color::WHITE));
+    assert_eq!(buffer.get(6, 16).unwrap().fg, Some(Color::WHITE));
 }
 
 #[test]
 fn test_chart_descending_line() {
     let s = Series::new("D").data(vec![(0.0, 10.0), (10.0, 0.0)]);
     let buffer = render(&plain().series(s), 40, 20);
-    assert_eq!(sym(&buffer, 6, 1), '╲');
-    assert_eq!(sym(&buffer, 38, 17), '╲');
+    assert_eq!(sym(&buffer, 6, 0), '╲');
+    assert_eq!(sym(&buffer, 38, 16), '╲');
 }
 
 #[test]
@@ -33,8 +34,8 @@ fn test_chart_series_colors() {
             .color(Color::BLUE),
     );
     let buffer = render(&chart, 40, 20);
-    assert_eq!(buffer.get(6, 17).unwrap().fg, Some(Color::RED));
-    assert_eq!(buffer.get(6, 1).unwrap().fg, Some(Color::BLUE));
+    assert_eq!(buffer.get(6, 16).unwrap().fg, Some(Color::RED));
+    assert_eq!(buffer.get(6, 0).unwrap().fg, Some(Color::BLUE));
 }
 
 #[test]
@@ -51,9 +52,9 @@ fn test_chart_type_scatter_draws_its_points_without_lines() {
     let buffer = render(&plain().series(s.clone()), 40, 20);
     assert_eq!(plot_line_cells(&buffer), 0);
     let dot = Marker::Dot.char();
-    assert_eq!(sym(&buffer, 6, 17), dot);
-    assert_eq!(sym(&buffer, 38, 1), dot);
-    assert_eq!(buffer.get(6, 17).unwrap().fg, Some(Color::WHITE));
+    assert_eq!(sym(&buffer, 6, 16), dot);
+    assert_eq!(sym(&buffer, 38, 0), dot);
+    assert_eq!(buffer.get(6, 16).unwrap().fg, Some(Color::WHITE));
     assert_eq!(count_char(&buffer, dot), 2);
     // The same plot as scatter()
     assert_eq!(
@@ -68,8 +69,8 @@ fn test_chart_type_scatter_keeps_an_explicit_marker() {
         .marker(Marker::Star)
         .chart_type(ChartType::Scatter);
     let buffer = render(&plain().series(s), 40, 20);
-    assert_eq!(sym(&buffer, 6, 17), '★');
-    assert_eq!(sym(&buffer, 38, 1), '★');
+    assert_eq!(sym(&buffer, 6, 16), '★');
+    assert_eq!(sym(&buffer, 38, 0), '★');
     assert_eq!(count_char(&buffer, Marker::Dot.char()), 0);
 }
 
@@ -97,9 +98,9 @@ fn test_chart_type_step_after() {
     // Horizontal along the first point's row, then up at the second x
     let buffer = render(&plain().series(diagonal().step()), 40, 20);
     for x in 6..38 {
-        assert_eq!(sym(&buffer, x, 17), '─', "x={x}");
+        assert_eq!(sym(&buffer, x, 16), '─', "x={x}");
     }
-    for y in 1..17 {
+    for y in 0..16 {
         assert_eq!(sym(&buffer, 38, y), '│', "y={y}");
     }
 }
@@ -109,11 +110,11 @@ fn test_chart_type_step_before() {
     // Up at the first x, then horizontal along the second point's row
     let s = diagonal().chart_type(ChartType::StepBefore);
     let buffer = render(&plain().series(s), 40, 20);
-    for y in 2..18 {
+    for y in 1..17 {
         assert_eq!(sym(&buffer, 6, y), '│', "y={y}");
     }
     for x in 7..39 {
-        assert_eq!(sym(&buffer, x, 1), '─', "x={x}");
+        assert_eq!(sym(&buffer, x, 0), '─', "x={x}");
     }
 }
 
@@ -149,8 +150,8 @@ fn test_chart_markers() {
 #[test]
 fn test_chart_markers_drawn_over_lines() {
     let buffer = render(&plain().series(diagonal().marker(Marker::Circle)), 40, 20);
-    assert_eq!(sym(&buffer, 6, 17), '○');
-    assert_eq!(sym(&buffer, 38, 1), '○');
+    assert_eq!(sym(&buffer, 6, 16), '○');
+    assert_eq!(sym(&buffer, 38, 0), '○');
     assert_eq!(plot_line_cells(&buffer), 31);
 }
 
@@ -170,19 +171,20 @@ fn test_chart_braille_draws_lines_with_dots() {
     );
     // No box-drawing line cells; the line is made of Braille dots instead
     assert_eq!(plot_line_cells(&buffer), 0);
-    // On a 66x72 dot grid the line starts at the bottom-left dot of the plot
-    // (column 6, row 17) and climbs to the top-right cell, touching every row
-    // on the way up (row 0 is the top padding)
-    assert_eq!(sym(&buffer, 6, 17), '\u{2801}');
-    assert!(is_braille(sym(&buffer, 38, 1)));
-    for y in 1..18 {
+    // On a 66x72 dot grid the line starts at the bottom-left dot of the
+    // cell of (0, 0) (column 6, row 16, the row of its label) and climbs
+    // to the top-right cell, touching every row on the way up (row 17 is
+    // the bottom padding)
+    assert_eq!(sym(&buffer, 6, 16), '\u{2860}');
+    assert!(is_braille(sym(&buffer, 38, 0)));
+    for y in 0..17 {
         assert!(
             (6..39).any(|x| is_braille(sym(&buffer, x, y))),
             "row {y}: {:?}",
             rows(&buffer)[y as usize]
         );
     }
-    assert_eq!(buffer.get(6, 17).unwrap().fg, Some(Color::CYAN));
+    assert_eq!(buffer.get(6, 16).unwrap().fg, Some(Color::CYAN));
 }
 
 #[test]
@@ -200,7 +202,7 @@ fn test_chart_braille_keeps_markers_and_clips() {
     let buffer = render(&chart, 40, 20);
     // Y labels "0".."10": the plot starts at column 3
     assert_eq!(count_char(&buffer, '★'), 1);
-    assert_eq!(sym(&buffer, 20, 9), '★');
+    assert_eq!(sym(&buffer, 20, 8), '★');
     assert!(is_braille(sym(&buffer, 3, 17)));
     assert!(is_braille(sym(&buffer, 38, 0)));
     assert_eq!(plot_line_cells(&buffer), 0);
@@ -239,16 +241,16 @@ fn test_chart_fills_are_drawn_under_every_line() {
                 .area(Color::BLUE),
         );
     let buffer = render(&chart, 40, 12);
-    // 0..10 over the plot's rows 0..9 (columns 3..39): y = 1 is 0.9 rows
-    // up from the bottom, so on row 9, under the blue fill that reaches
+    // 0..10 over the plot's rows 0..9 (columns 3..39): y = 1 is 8.1 rows
+    // down from the top, so on row 8, under the blue fill that reaches
     // the bottom row; the whole line is red, on every plot column
     for x in 3..39 {
-        let cell = buffer.get(x, 9).unwrap();
+        let cell = buffer.get(x, 8).unwrap();
         assert_eq!((cell.symbol, cell.fg), ('─', Some(Color::RED)), "x={x}");
     }
     // The fill is still drawn above the line, and the filled series' own
     // line on top
-    assert_eq!(buffer.get(3, 8).unwrap().fg, Some(Color::BLUE));
-    assert_eq!(sym(&buffer, 3, 8), '▓');
+    assert_eq!(buffer.get(3, 7).unwrap().fg, Some(Color::BLUE));
+    assert_eq!(sym(&buffer, 3, 7), '▓');
     assert_eq!(sym(&buffer, 3, 0), '─');
 }

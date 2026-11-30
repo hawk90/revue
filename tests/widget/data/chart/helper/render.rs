@@ -30,8 +30,8 @@ fn test_chart_title_shifts_plot_down() {
     // labels on row 19
     let buffer = render(&plain().title("T").series(diagonal()), 40, 20);
     assert_eq!(sym(&buffer, 6, 19), '0');
-    assert_eq!(sym(&buffer, 6, 17), '╱');
-    assert_eq!(sym(&buffer, 38, 2), '╱');
+    assert_eq!(sym(&buffer, 6, 16), '╱');
+    assert_eq!(sym(&buffer, 38, 1), '╱');
 }
 
 #[test]
@@ -78,10 +78,10 @@ fn test_chart_border() {
     assert_eq!(sym(&buffer, 0, 19), '└');
     assert_eq!(sym(&buffer, 39, 19), '┘');
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::GREEN));
-    // Plot moves in by one cell: x=7..38, y=1..17, labels on row 18
+    // Plot moves in by one cell: x=7..38, y=1..16, labels on row 18
     assert_eq!(sym(&buffer, 7, 18), '0');
     assert!(rows(&buffer)[17].chars().skip(1).take(38).all(|c| c == ' '));
-    assert_eq!(sym(&buffer, 7, 16), '╱');
+    assert_eq!(sym(&buffer, 7, 15), '╱');
 }
 
 #[test]
@@ -229,9 +229,10 @@ fn test_chart_long_title_keeps_the_border() {
 fn test_chart_uses_the_frame_default_parts() {
     let buffer = render(&plain().series(diagonal()), 40, 20);
     let rows = rows(&buffer);
-    // The plot is rows 0..18: the line's top end on row 1, its bottom on 17
-    assert_eq!(sym(&buffer, 6, 17), '╱');
-    assert_eq!(sym(&buffer, 38, 1), '╱');
+    // The plot is rows 0..18: the line's top end on row 0, its bottom on
+    // 16, the rows of their labels 10.00 and 0.00
+    assert_eq!(sym(&buffer, 6, 16), '╱');
+    assert_eq!(sym(&buffer, 38, 0), '╱');
     // Row 18 is free and the X labels are on the last row
     assert_eq!(rows[18], " ".repeat(40));
     assert_eq!(sym(&buffer, 6, 19), '0');

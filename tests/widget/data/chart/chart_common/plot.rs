@@ -27,13 +27,14 @@ fn y_labels(rows: &[String], columns: usize) -> Vec<(usize, String)> {
 
 #[test]
 fn every_chart_reads_axis_ticks_the_same_way() {
-    // ScatterChart: `ticks(0)` is one tick, both ends labeled
+    // ScatterChart: `ticks(0)` is one interval, on the nice step 10 over
+    // -0.5..10.5 (#1691)
     let scatter = scatter_chart()
         .series(ScatterSeries::new("s").points(&[(0.0, 0.0), (10.0, 10.0)]))
         .no_legend()
         .x_axis(Axis::new().ticks(0));
     let rows = render_rows(&scatter, 40, 12);
-    assert_eq!(rows[11], "   -0.5                             10.5");
+    assert_eq!(rows[11], "    0                              10   ");
 
     // Histogram reads the Y axis's ticks: `ticks(2)` labels the maximum,
     // half of it and 0, on the top rows of bars of those counts
@@ -46,12 +47,12 @@ fn every_chart_reads_axis_ticks_the_same_way() {
         .collect();
     assert_eq!(labels, want, "{rows:#?}");
 
-    // The maximum X tick is labeled, on the last column
+    // The last nice X tick is labeled, on its column
     let scatter = scatter_chart()
         .series(ScatterSeries::new("s").points(&[(0.0, 0.0), (10.0, 10.0)]))
         .no_legend();
     let last = render_rows(&scatter, 40, 12).last().unwrap().clone();
-    assert!(last.ends_with("10.5"), "{last:?}");
+    assert_eq!(last, "    0     2      4     6      8    10   ");
 }
 
 /// Without points the range is 0..1, padded, as Chart's is (#1628)
@@ -60,15 +61,16 @@ fn an_empty_scatter_chart_labels_a_default_range() {
     let chart = ScatterChart::new().no_legend().x_axis(Axis::new().ticks(1));
     let rows = render_rows(&chart, 30, 12);
     assert!(!rows.concat().contains("NaN"), "{rows:#?}");
-    assert_eq!(rows[11], "    -0.05                 1.05");
-    let labels = y_labels(&rows[..10], 5);
+    assert_eq!(rows[11], "     0                    1   ");
+    // The nice ticks inside -0.05..1.05 (#1691)
+    let labels = y_labels(&rows[..10], 3);
     let want: Vec<(usize, String)> = [
-        (0, "1.05"),
-        (1, "0.83"),
-        (3, "0.61"),
-        (5, "0.39"),
-        (7, "0.17"),
-        (9, "-0.05"),
+        (0, "1.0"),
+        (2, "0.8"),
+        (3, "0.6"),
+        (5, "0.4"),
+        (6, "0.2"),
+        (8, "0.0"),
     ]
     .iter()
     .map(|&(y, l)| (y, l.to_string()))
@@ -84,15 +86,15 @@ fn an_empty_scatter_chart_labels_a_default_range() {
 
 /// One point is a zero range, widened by half a unit each way before the
 /// padding: the labels differ and the point is in the middle (#990). The
-/// labels are shown in full; the X labels, too wide for every other
-/// column, are thinned with both ends kept before any is rounded (#1659)
+/// labels are on the nice ticks of 4.45..5.55, short and shown in full
+/// (#1659, #1691)
 #[test]
 fn a_zero_range_is_widened() {
     let chart = bare().series(ScatterSeries::new("s").points(&[(5.0, 5.0)]));
     let rows = render_rows(&chart, 30, 12);
-    assert_eq!(rows[11], "   4.45     4.89     5.33 5.55");
+    assert_eq!(rows[11], "      4.6 4.8  5.0 5.2 5.4    ");
     let labels: Vec<String> = y_labels(&rows[..10], 4).into_iter().map(|l| l.1).collect();
-    assert_eq!(labels, ["5.55", "5.33", "5.11", "4.89", "4.67", "4.45"]);
+    assert_eq!(labels, ["5.4", "5.2", "5.0", "4.8", "4.6"]);
     // The plot is columns 5..28 and rows 0..9: 5 on the middle of each
     assert_eq!(rows[4].chars().position(|c| c == '●'), Some(16));
     assert_eq!(rows.iter().filter(|r| r.contains('●')).count(), 1);
@@ -111,7 +113,7 @@ fn a_fixed_bound_past_the_data_wins() {
     // min 80 over 50..75: 80..81, padded
     let rows = render_rows(&chart(Axis::new().min(80.0)), 30, 12);
     let labels: Vec<(usize, String)> = y_labels(&rows[..10], 6);
-    let want: Vec<(usize, String)> = [(0, "81.050"), (4, "80.525"), (9, "80.000")]
+    let want: Vec<(usize, String)> = [(0, "81.0"), (4, "80.5"), (9, "80.0")]
         .iter()
         .map(|&(y, l)| (y, l.to_string()))
         .collect();
@@ -120,7 +122,7 @@ fn a_fixed_bound_past_the_data_wins() {
     // max 40 over 50..75: 39..40, the points on the top row
     let rows = render_rows(&chart(Axis::new().max(40.0)), 30, 12);
     let labels: Vec<String> = y_labels(&rows[..10], 6).into_iter().map(|l| l.1).collect();
-    assert_eq!(labels, ["40.000", "39.475", "38.950"], "{rows:#?}");
+    assert_eq!(labels, ["40.0", "39.5", "39.0"], "{rows:#?}");
     assert_eq!(rows[0].matches('●').count(), 2, "{rows:#?}");
     // Two fixed bounds the wrong way round are swapped
     let swapped = render_rows(&chart(Axis::new().bounds(100.0, 0.0)), 30, 12);
@@ -149,7 +151,7 @@ fn the_x_title_has_its_own_row() {
         12,
     );
     assert_eq!(rows[9], " ".repeat(40));
-    assert_eq!(rows[10], "   -0.5   1.7    3.9   6.1    8.3   10.5");
+    assert_eq!(rows[10], "    0     2      4     6      8    10   ");
     assert_eq!(
         rows[11],
         format!("{}Time{}", " ".repeat(18), " ".repeat(18))
@@ -204,11 +206,14 @@ fn a_histogram_caps_huge_tick_counts_at_the_cells() {
         .collect();
     assert_eq!(labels, want, "{rows:#?}");
     let rows = render_rows(&hist.horizontal(), 30, 10);
-    // The bin values on each of the 8 rows
-    assert!(
-        (0..8).all(|y| rows[y].starts_with(|c: char| c.is_ascii_digit())),
-        "{rows:#?}"
-    );
+    // The bin values (1..9) on the nice step the 8 rows have room for,
+    // 2, one per two rows
+    let labels: Vec<(usize, String)> = y_labels(&rows[..8], 1);
+    let want: Vec<(usize, String)> = [(0, "2"), (2, "4"), (4, "6"), (6, "8")]
+        .iter()
+        .map(|&(y, l)| (y, l.to_string()))
+        .collect();
+    assert_eq!(labels, want, "{rows:#?}");
     let _ = Histogram::new(&[]);
 }
 
@@ -223,26 +228,29 @@ fn padding_is_five_percent_of_the_range_on_free_ends() {
             .y_axis(axis.ticks(1))
             .series(ScatterSeries::new("s").points(points))
     };
-    // 0.2..0.4: padded by 0.01 each way
+    // 0.2..0.4: padded by 0.01 each way, to 0.19..0.41; the ticks are
+    // on the nice values inside it, 0.2 and 0.4 (#1691)
     let rows = render_rows(&chart(Axis::new(), &[(0.0, 0.2), (1.0, 0.4)]), 30, 12);
     let labels: Vec<(usize, String)> = y_labels(&rows[..10], 4);
-    let want: Vec<(usize, String)> = [(0, "0.41"), (9, "0.19")]
+    let want: Vec<(usize, String)> = [(0, "0.4"), (8, "0.2")]
         .iter()
         .map(|&(y, l)| (y, l.to_string()))
         .collect();
     assert_eq!(labels, want, "{rows:#?}");
-    // The points on the rows 0.2 and 0.4 have on that scale: 0.4 is
-    // 0.41 of 0.22 below the top, row 0 of 0..9, and 0.2 on row 8
+    // The points on the rows 0.2 and 0.4 have on that scale, their
+    // labels' rows: 0.4 is 0.01 of 0.22 below the top, row 0 of 0..9,
+    // and 0.2 on row 8
     let marked: Vec<usize> = (0..10).filter(|&y| rows[y].contains('●')).collect();
     assert_eq!(marked, [0, 8], "{rows:#?}");
-    // min fixed at 0 over 0..10: only the top is padded, by 0.5
+    // min fixed at 0 over 0..10: only the top is padded, by 0.5; the
+    // labels are the nice ticks 0 and 10
     let rows = render_rows(
         &chart(Axis::new().min(0.0), &[(0.0, 0.0), (1.0, 10.0)]),
         30,
         12,
     );
     let labels: Vec<String> = y_labels(&rows[..10], 4).into_iter().map(|l| l.1).collect();
-    assert_eq!(labels, ["10.5", "0.0"], "{rows:#?}");
+    assert_eq!(labels, ["10", "0"], "{rows:#?}");
     assert!(
         rows[9].contains('●'),
         "the point at the fixed end: {rows:#?}"
@@ -281,4 +289,124 @@ fn data_past_f64_max_keeps_finite_bounds() {
     let rows = render_rows(&one, 40, 12);
     assert!(!rows.concat().contains("NaN"), "{rows:#?}");
     assert_eq!(rows.iter().filter(|r| r.contains('●')).count(), 1);
+}
+
+/// The Y labels of a scatter chart 40x24 (plot rows 0..21) whose Y axis is
+/// fixed to `lo..hi` with `ticks` intervals, each with its row
+fn fixed_y_labels(lo: f64, hi: f64, ticks: usize) -> Vec<(usize, String)> {
+    let chart = bare()
+        .series(ScatterSeries::new("s").points(&[(0.0, lo), (1.0, hi)]))
+        .y_axis(Axis::new().bounds(lo, hi).ticks(ticks));
+    let rows = render_rows(&chart, 40, 24);
+    let columns = rows[..22]
+        .iter()
+        .filter_map(|r| r.find("  "))
+        .max()
+        .unwrap_or(0);
+    y_labels(&rows[..22], columns)
+}
+
+fn pinned(want: &[(usize, &str)]) -> Vec<(usize, String)> {
+    want.iter().map(|&(y, l)| (y, l.to_string())).collect()
+}
+
+/// The ticks are on nice values, 1, 2 or 5 × 10^k, about `ticks`
+/// intervals of them inside the range; a fixed bound is labeled only when
+/// it is on a multiple, and each label is on the row of its value (#1691)
+#[test]
+fn ticks_are_on_nice_values() {
+    for (lo, hi, ticks, want) in [
+        (
+            0.0,
+            1.0,
+            5,
+            &[
+                (0, "1.0"),
+                (4, "0.8"),
+                (8, "0.6"),
+                (12, "0.4"),
+                (16, "0.2"),
+                (21, "0.0"),
+            ][..],
+        ),
+        // 7 / 5 = 1.4 rounds to the step 1
+        (
+            0.0,
+            7.0,
+            5,
+            &[
+                (0, "7"),
+                (3, "6"),
+                (6, "5"),
+                (9, "4"),
+                (12, "3"),
+                (15, "2"),
+                (18, "1"),
+                (21, "0"),
+            ][..],
+        ),
+        (
+            0.1,
+            0.5,
+            5,
+            &[
+                (0, "0.5"),
+                (5, "0.4"),
+                (10, "0.3"),
+                (15, "0.2"),
+                (21, "0.1"),
+            ][..],
+        ),
+        // The ends are not multiples of 2: not labeled
+        (
+            69.0,
+            82.0,
+            5,
+            &[
+                (0, "82"),
+                (3, "80"),
+                (6, "78"),
+                (9, "76"),
+                (12, "74"),
+                (16, "72"),
+                (19, "70"),
+            ][..],
+        ),
+        (
+            -3.0,
+            1e6,
+            5,
+            &[
+                (0, "1000000"),
+                (4, "800000"),
+                (8, "600000"),
+                (12, "400000"),
+                (16, "200000"),
+                (20, "0"),
+            ][..],
+        ),
+        // One interval: the step 5 over 0..7
+        (0.0, 7.0, 1, &[(6, "5"), (21, "0")][..]),
+        // Ends that are not multiples of 0.5 keep their places unlabeled
+        (
+            69.375,
+            76.25,
+            5,
+            &[
+                (0, "76"),
+                (3, "75"),
+                (6, "74"),
+                (9, "73"),
+                (12, "72"),
+                (16, "71"),
+                (19, "70"),
+            ][..],
+        ),
+    ] {
+        assert_eq!(
+            fixed_y_labels(lo, hi, ticks),
+            pinned(want),
+            "{lo}..{hi} ticks({ticks})"
+        );
+    }
 }
