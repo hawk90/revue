@@ -47,11 +47,11 @@ fn test_boxplot_category_labels() {
 fn test_boxplot_long_category_label_clipped() {
     let bp = BoxPlot::new().group("VeryLongGroupName", &[1.0, 2.0, 3.0]);
     let rows = rows(&render(&bp, 20, 10));
-    // The value labels ("3.20" down to "0.80") are 4 columns wide, so the
-    // chart starts at column 5, and the one group's band is its 14
-    // columns. The name spreads over the free cell after the band and is
-    // cut with `…` at the area's edge (#1692, #1699).
-    assert_eq!(rows[9], "     VeryLongGroupN…");
+    // The value labels ("3.0" down to "1.0", the nice ticks, #1691) are 3
+    // columns wide, so the chart starts at column 4, and the one group's
+    // band is its 15 columns. The name spreads over the free cell after the
+    // band and is cut with `…` at the area's edge (#1692, #1699).
+    assert_eq!(rows[9], "    VeryLongGroupNa…");
 }
 
 /// A label of 65536+ columns is measured by its real width, not the width
@@ -61,7 +61,7 @@ fn test_boxplot_category_label_wider_than_u16() {
     for n in [65_536, 131_072] {
         let bp = BoxPlot::new().group("x".repeat(n), &[1.0, 2.0, 3.0]);
         let rows = rows(&render(&bp, 20, 10));
-        assert_eq!(rows[9], format!("     {}…", "x".repeat(14)), "{n}");
+        assert_eq!(rows[9], "    xxxxxxxxxxxxxxx…", "{n}");
     }
 }
 
@@ -328,7 +328,9 @@ fn test_boxplot_horizontal_value_axis_keeps_the_maximum() {
 /// row (#1699): 33 groups in the 33 chart columns 6..39
 #[test]
 fn test_boxplot_names_spread_on_one_column_bands() {
-    // Only group 10 (column 16) is named: centered on its band, 13..19
+    // The value labels take 3 columns (nice ticks, #1691), so the bands
+    // start at column 4. Only group 10 (column 14) is named: centered on
+    // its band, 11..17
     let buffer = render(
         &many(33, |i| {
             if i == 10 {
@@ -342,13 +344,13 @@ fn test_boxplot_names_spread_on_one_column_bands() {
     );
     assert_eq!(
         cols(&buffer, 19, 0, 40),
-        format!("{}Median{}", " ".repeat(13), " ".repeat(21))
+        format!("{}Median{}", " ".repeat(11), " ".repeat(23))
     );
     // Every third group is "ab": each takes its band and the free column
     // before it, one free column between names; the first is cut at the
     // chart's left edge
     let buffer = render(
-        &many(34, |i| {
+        &many(36, |i| {
             if i % 3 == 0 {
                 "ab".into()
             } else {
@@ -358,12 +360,12 @@ fn test_boxplot_names_spread_on_one_column_bands() {
         40,
         20,
     );
-    // 34 groups: 32 drawn (6..37), `…` at 38; names at 6, 9, .., 36
-    let mut want = format!("{}…", " ".repeat(6));
-    for _ in 0..10 {
+    // 36 groups: 34 drawn (4..37), `…` at 38; names at 4, 7, .., 37
+    let mut want = format!("{}…", " ".repeat(4));
+    for _ in 0..11 {
         want.push_str(" ab");
     }
-    want.push_str(" … ");
+    want.push_str("… ");
     assert_eq!(cols(&buffer, 19, 0, 40), want);
 }
 
@@ -385,14 +387,14 @@ fn test_boxplot_hangul_names_on_one_column_bands() {
     );
     let at = |x| buffer.get(x, 19).unwrap().symbol;
     // 한 (2 wide) centered on band x starts at x - 1: group 0's room is
-    // its own column (6), so `…`; the others take x - 1..x + 1
+    // its own column (4), so `…`; the others take x - 1..x + 1
     assert_eq!(
-        [at(5), at(6), at(7), at(8), at(9), at(10)],
+        [at(3), at(4), at(5), at(6), at(7), at(8)],
         [' ', '…', ' ', '한', '\0', ' ']
     );
-    // Group 30 (column 36) is the last named one: 35..37, then blanks
+    // Group 30 (column 34) is the last named one: 33..35, then blanks
     assert_eq!(
-        [at(35), at(36), at(37), at(38), at(39)],
+        [at(33), at(34), at(35), at(36), at(37)],
         ['한', '\0', ' ', ' ', ' ']
     );
     assert_same_when_offset(
