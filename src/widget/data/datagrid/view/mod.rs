@@ -1,5 +1,7 @@
 //! DataGrid rendering: the frame plan, then header, rows, footer and scrollbar
 
+// `body` reads `edit_state`, deprecated for users only (#1297)
+#[allow(deprecated)]
 mod body;
 mod footer;
 mod header;

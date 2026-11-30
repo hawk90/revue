@@ -1422,6 +1422,7 @@ items:
     acceptance:
       - rows sort by a column (natural or ASCII order) and filter by a query; the selection and scroll follow
       - cells edit in place with the shared text-editing keys; non-editable columns refuse it
+      - the edited cell, its text and cursor are read and set through methods (edit_cell, edit_cursor, set_edit_buffer, set_edit_cursor)
       - columns resize, reorder and freeze left or right; the rest scroll horizontally
       - keyboard and mouse navigation, single or multi-row selection, CSV/TSV export in display order
       - tree mode draws child rows under their parent, expanded and collapsed
@@ -1429,7 +1430,9 @@ items:
       - src/widget/data/datagrid/mod.rs::datagrid
       - tests/widget/data/datagrid/rows/sort.rs::test_natural_sorting
       - tests/widget/data/datagrid/rows/filter.rs::test_filter_then_navigate_works
+      - tests/widget/data/datagrid/rows/filter.rs::filter_keeps_the_selected_row_while_it_matches
       - tests/widget/data/datagrid/input/editing.rs::test_cell_edit_commit
+      - tests/widget/data/datagrid/input/editing.rs::edit_setters_replace_the_text_and_move_the_cursor
       - tests/widget/data/datagrid/columns/freeze.rs::test_horizontal_scroll
       - tests/widget/data/datagrid/export.rs::test_export_follows_the_display_order
       - examples/data_explorer.rs

@@ -58,6 +58,17 @@ pub struct DataGrid {
     // Editing
     // ─────────────────────────────────────────────────────────────────────────
     /// Cell editing state
+    ///
+    /// Read and write it through [`is_editing`](Self::is_editing),
+    /// [`edit_cell`](Self::edit_cell), [`edit_buffer`](Self::edit_buffer),
+    /// [`edit_cursor`](Self::edit_cursor),
+    /// [`set_edit_buffer`](Self::set_edit_buffer) and
+    /// [`set_edit_cursor`](Self::set_edit_cursor); the field becomes private
+    /// in 4.0 (#1297).
+    #[deprecated(
+        since = "3.19.0",
+        note = "use is_editing, edit_cell, edit_buffer, edit_cursor, set_edit_buffer and set_edit_cursor; the field becomes private in 4.0 (#1297)"
+    )]
     pub edit_state: EditState,
 
     // ─────────────────────────────────────────────────────────────────────────

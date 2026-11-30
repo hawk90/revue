@@ -226,6 +226,7 @@ impl App {
         self.running = true;
         self.last_tick = crate::utils::clock::now();
 
+        self.apply_late_plugin_styles();
         self.dom.build(view);
         self.draw(view, terminal, true)
     }
@@ -265,7 +266,9 @@ impl App {
             // Changes background threads made to signals reach the effects
             // and computed values tracked here (#873)
             crate::reactive::cross_thread::drain();
-            let should_draw = self.handle_event(event, view, handler);
+            let mut should_draw = self.handle_event(event, view, handler);
+            // A plugin the handler registered brings its styles (#1395)
+            should_draw |= self.apply_late_plugin_styles();
 
             if should_draw {
                 self.draw(&*view, terminal, false)?;
@@ -414,11 +417,32 @@ impl App {
     /// Re-read the stylesheet files and, if any changed, replace the
     /// stylesheet with one rebuilt from all sources. Returns whether it did.
     #[cfg(feature = "hot-reload")]
-    fn reload_styles(&mut self) -> bool {
+    pub(super) fn reload_styles(&mut self) -> bool {
         if !self.style_sources.reload_files() {
             return false;
         }
         self.dom.set_stylesheet(self.style_sources.stylesheet());
+        self.needs_force_redraw = true;
+        true
+    }
+
+    /// Add the styles of the plugins registered after the app was built to
+    /// the stylesheet, and to the hot reload sources so a reload keeps them
+    /// (#1395). Returns whether the stylesheet changed.
+    pub(super) fn apply_late_plugin_styles(&mut self) -> bool {
+        let Some(css) = self.plugins.take_pending_styles() else {
+            return false;
+        };
+        let sheet = match crate::style::parse_css(&css) {
+            Ok(sheet) => sheet,
+            Err(e) => {
+                crate::log_warn!("Plugin styles failed to parse: {}", e);
+                return false;
+            }
+        };
+        #[cfg(feature = "hot-reload")]
+        self.style_sources.push_fixed(sheet.clone());
+        self.dom.stylesheet_mut().merge(sheet);
         self.needs_force_redraw = true;
         true
     }

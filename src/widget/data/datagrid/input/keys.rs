@@ -9,7 +9,7 @@ impl DataGrid {
     /// moves and deletes, Shift selection, Ctrl+A, undo and redo included;
     /// otherwise as [`handle_key`](Self::handle_key)
     pub fn handle_key_event(&mut self, event: &KeyEvent) -> bool {
-        if self.edit_state.active {
+        if self.is_editing() {
             return self.handle_edit_key_event(event);
         }
         self.handle_key(&event.key)
@@ -18,7 +18,7 @@ impl DataGrid {
     /// Handle key input
     pub fn handle_key(&mut self, key: &Key) -> bool {
         // If editing, delegate to edit handler
-        if self.edit_state.active {
+        if self.is_editing() {
             return self.handle_edit_key(key);
         }
 

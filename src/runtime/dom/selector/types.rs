@@ -149,6 +149,47 @@ pub struct AttributeSelector {
     pub case_insensitive: bool,
 }
 
+impl fmt::Display for AttributeOp {
+    /// The operator as CSS writes it; `Exists` has none
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            AttributeOp::Exists => "",
+            AttributeOp::Equals => "=",
+            AttributeOp::ContainsWord => "~=",
+            AttributeOp::StartsWithWord => "|=",
+            AttributeOp::StartsWith => "^=",
+            AttributeOp::EndsWith => "$=",
+            AttributeOp::Contains => "*=",
+        })
+    }
+}
+
+impl fmt::Display for AttributeSelector {
+    /// CSS syntax that parses back to the same selector: `[name]`,
+    /// `[name=value]`, `[name^="two words"]`, `[name=value i]`
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "[{}", self.name)?;
+        if let (false, Some(value)) = (self.op == AttributeOp::Exists, &self.value) {
+            write!(f, "{}", self.op)?;
+            // Unquoted unless the parser would stop early or read a quote
+            let bare = !value.is_empty()
+                && !value.starts_with(['"', '\''])
+                && !value.chars().any(|c| c == ']' || c.is_whitespace());
+            if bare {
+                f.write_str(value)?;
+            } else if !value.contains('"') {
+                write!(f, "\"{}\"", value)?;
+            } else {
+                write!(f, "'{}'", value)?;
+            }
+            if self.case_insensitive {
+                f.write_str(" i")?;
+            }
+        }
+        f.write_str("]")
+    }
+}
+
 /// A single selector part (between combinators)
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SelectorPart {
@@ -257,6 +298,9 @@ impl fmt::Display for SelectorPart {
         }
         for class in &self.classes {
             write!(f, ".{}", class)?;
+        }
+        for attribute in &self.attributes {
+            write!(f, "{}", attribute)?;
         }
         for pseudo in &self.pseudo_classes {
             write!(f, "{}", pseudo)?;

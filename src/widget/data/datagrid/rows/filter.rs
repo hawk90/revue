@@ -4,16 +4,29 @@ use crate::widget::data::datagrid::DataGrid;
 
 impl DataGrid {
     /// Set filter (cancels any active edit)
+    ///
+    /// The selected row stays selected when it still matches; otherwise the
+    /// first row is selected.
     pub fn set_filter(&mut self, filter: impl Into<String>) {
         // Cancel any active edit before filtering (row visibility will change)
-        if self.edit_state.active {
+        if self.is_editing() {
             self.cancel_edit();
         }
+        // The selection stays on its row while the row still matches (#975,
+        // #1604); it goes to the first row only when the row is filtered out
+        let selected = self.filtered_cache.get(self.selected_row).copied();
         self.filter = filter.into().to_lowercase();
         self.recompute_cache();
-        // Reset selection to avoid pointing past filtered results
-        self.selected_row = 0;
-        self.scroll_row = 0;
+        match selected.and_then(|row| self.filtered_cache.iter().position(|&r| r == row)) {
+            Some(pos) => {
+                self.selected_row = pos;
+                self.ensure_visible();
+            }
+            None => {
+                self.selected_row = 0;
+                self.scroll_row = 0;
+            }
+        }
     }
 
     /// Compute filtered row indices (internal)

@@ -1,6 +1,7 @@
 //! DataGrid filter + selection interaction tests
 //!
-//! Verifies that filtering resets selection to prevent OOB access.
+//! The selection stays on its row while the row matches, and never points
+//! past the filtered rows.
 
 use super::super::footer_cells;
 use proptest::prelude::*;
@@ -22,16 +23,97 @@ fn make_grid() -> DataGrid {
 }
 
 #[test]
-fn test_filter_resets_selection_to_zero() {
+fn filter_keeps_the_selected_row_while_it_matches() {
     let mut grid = make_grid();
 
     grid.select_next();
     grid.select_next();
     grid.select_next();
-    assert_eq!(grid.selected_row, 3);
+    assert_eq!(grid.selected_row, 3); // Date
 
+    // Apple, Banana, Date match: Date is the third of them
+    grid.set_filter("a");
+    assert_eq!(grid.filtered_indices(), &[0, 1, 3]);
+    assert_eq!(grid.selected_row, 2);
+
+    // Narrower: only Date is left
+    grid.set_filter("dat");
+    assert_eq!(grid.filtered_indices(), &[3]);
+    assert_eq!(grid.selected_row, 0);
+
+    // Cleared: Date is back at its own position
+    grid.set_filter("");
+    assert_eq!(grid.selected_row, 3);
+}
+
+#[test]
+fn filter_keeps_the_last_row_selected() {
+    let mut grid = make_grid();
+    grid.select_last();
+    assert_eq!(grid.selected_row, 4); // Elderberry
+
+    grid.set_filter("rr"); // Cherry, Elderberry
+    assert_eq!(grid.filtered_indices(), &[2, 4]);
+    assert_eq!(grid.selected_row, 1);
+}
+
+#[test]
+fn filter_selects_the_first_row_when_the_selected_row_is_filtered_out() {
+    let mut grid = make_grid();
+    grid.select_next();
+    grid.select_next();
+    assert_eq!(grid.selected_row, 2); // Cherry
+
+    grid.set_filter("a"); // Apple, Banana, Date
+    assert_eq!(grid.selected_row, 0);
+    assert_eq!(grid.scroll_row, 0);
+
+    // The first row now, not Cherry, stays selected when the filter is cleared
+    grid.set_filter("");
+    assert_eq!(grid.selected_row, 0);
+}
+
+#[test]
+fn filter_on_an_empty_grid_selects_nothing_past_the_end() {
+    let mut grid = DataGrid::new().column(GridColumn::new("name", "Name"));
     grid.set_filter("a");
     assert_eq!(grid.selected_row, 0);
+    assert_eq!(grid.scroll_row, 0);
+    grid.set_filter("");
+    assert_eq!(grid.selected_row, 0);
+}
+
+#[test]
+fn filter_scrolls_to_the_kept_row() {
+    let rows: Vec<GridRow> = (0..30)
+        .map(|i| {
+            let name = if i >= 20 {
+                format!("x{i}")
+            } else {
+                format!("y{i}")
+            };
+            GridRow::new().cell("name", name)
+        })
+        .collect();
+    let mut grid = DataGrid::new()
+        .column(GridColumn::new("name", "Name"))
+        .rows(rows);
+    for _ in 0..25 {
+        grid.select_next();
+    }
+    assert_eq!(grid.selected_row, 25);
+    let viewport = 10; // the viewport height before the first render
+    assert!(grid.scroll_row > 0);
+
+    // x20..x29 are left; x25 is the sixth of them and stays in view
+    grid.set_filter("x");
+    assert_eq!(grid.selected_row, 5);
+    assert!(grid.scroll_row <= 5 && 5 < grid.scroll_row + viewport);
+
+    // Cleared: x25 is back at 25 and still in view
+    grid.set_filter("");
+    assert_eq!(grid.selected_row, 25);
+    assert!(grid.scroll_row <= 25 && 25 < grid.scroll_row + viewport);
 }
 
 #[test]
