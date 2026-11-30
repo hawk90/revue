@@ -6,14 +6,14 @@ use crate::utils::number_fit::format_set;
 use crate::utils::unicode::display_width_u16;
 use crate::widget::data::chart::chart_common::plot::AxisRange;
 
-/// About two intervals on the price axis, on nice prices (#1691)
-const PRICE_TICKS: usize = 2;
+/// About four intervals on the price axis, on nice prices (#1691, #1709)
+const PRICE_TICKS: usize = 4;
 
 /// A width every price fits in full
 const FULL_WIDTH: usize = u16::MAX as usize;
 
 impl CandleChart {
-    /// The labeled prices: the nice prices of about two intervals
+    /// The labeled prices: the nice prices of about four intervals
     /// (#1691), each with its row, down from the top, the row
     /// [`AxisRange::cell_from_max`] puts that price on. One row has room
     /// for one label, the highest price

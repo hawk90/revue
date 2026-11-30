@@ -12,14 +12,18 @@ fn test_chart_new_default() {
     let chart = CandleChart::new(data);
 
     // 15 chart rows over the price range padded by 5% (98..118 → 97..119);
-    // the axis labels the nice prices of about two intervals, 100 and 110
-    // (#1691), each on its row
+    // the axis labels the nice prices of about four intervals, 100 to 115
+    // by 5 (#1691, #1709), each on its row
     let rows = render_rows(&chart, 80, 20);
     let labeled: Vec<(usize, &str)> = (0..15)
         .filter(|&y| rows[y].starts_with(|c: char| c.is_ascii_digit()))
         .map(|y| (y, first_word(&rows[y])))
         .collect();
-    assert_eq!(labeled, [(5, "110.00"), (12, "100.00")], "{rows:#?}");
+    assert_eq!(
+        labeled,
+        [(2, "115.00"), (5, "110.00"), (8, "105.00"), (12, "100.00")],
+        "{rows:#?}"
+    );
     assert!(rows[15..].iter().all(|r| r.trim().is_empty()), "{rows:#?}");
 
     // One column per candle
@@ -88,14 +92,14 @@ fn candle_columns_line_up_on_every_row() {
     assert_eq!(
         rows,
         [
-            "        │",
-            "        █",
-            "105.00 │█",
+            "108.00  │",
+            "106.00  █",
             "       │█",
-            "       ██",
+            "104.00 │█",
+            "102.00 ██",
             "       █",
             "100.00 █",
-            "       │",
+            " 98.00 │",
             "",
         ]
     );
@@ -103,7 +107,7 @@ fn candle_columns_line_up_on_every_row() {
     for y in 0..9 {
         assert_eq!(buffer.get(6, y).unwrap().symbol, ' ', "row {y}");
     }
-    assert_eq!(buffer.get(0, 2).unwrap().fg, Some(DISABLED_FG));
+    assert_eq!(buffer.get(0, 6).unwrap().fg, Some(DISABLED_FG));
     assert_eq!(buffer.get(7, 4).unwrap().fg, Some(Color::GREEN));
     assert_eq!(buffer.get(8, 0).unwrap().fg, Some(LIGHT_GRAY));
 }
@@ -172,6 +176,42 @@ fn labels_in_a_narrow_area_are_whole_numbers() {
 #[test]
 fn a_one_row_chart_labels_its_highest_price() {
     let rows = render_rows(&CandleChart::new(two_candles()).height(1), 30, 2);
-    assert_eq!(rows[0].trim_end(), "105.00 ██");
+    assert_eq!(rows[0].trim_end(), "108.00 ██");
     assert!(rows[1].trim().is_empty());
+}
+
+/// The price axis has about four intervals on nice prices, one label per
+/// row at most (#1709): on 8, 15 and 30 rows the sample's 97..119 is
+/// labeled every 5. Every row of the label column is pinned: the labels
+/// right-aligned in 6 columns and a gap, the other rows blank
+#[test]
+fn the_price_axis_has_about_four_intervals() {
+    for (height, want) in [
+        (
+            8u16,
+            &[(1, "115.00"), (2, "110.00"), (4, "105.00"), (6, "100.00")][..],
+        ),
+        (
+            15,
+            &[(2, "115.00"), (5, "110.00"), (8, "105.00"), (12, "100.00")][..],
+        ),
+        (
+            30,
+            &[
+                (5, "115.00"),
+                (11, "110.00"),
+                (18, "105.00"),
+                (25, "100.00"),
+            ][..],
+        ),
+    ] {
+        let chart = CandleChart::new(sample_data()).height(height);
+        let rows = render_rows(&chart, 30, height + 2);
+        for (y, row) in rows.iter().enumerate().take(usize::from(height)) {
+            let column: String = row.chars().take(7).collect();
+            let label = want.iter().find(|&&(r, _)| r == y).map(|&(_, l)| l);
+            let expected = format!("{:>6} ", label.unwrap_or(""));
+            assert_eq!(column, expected, "{height} rows, row {y}: {rows:#?}");
+        }
+    }
 }
