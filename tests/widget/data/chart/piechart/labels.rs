@@ -2,7 +2,7 @@
 
 use super::super::render_rows;
 use super::halves;
-use revue::widget::data::chart::PieLabelStyle;
+use revue::widget::data::chart::{PieChart, PieLabelStyle};
 
 #[test]
 fn test_pie_labels() {
@@ -28,13 +28,24 @@ fn test_pie_labels_none_draws_no_text() {
     assert!(rows.iter().all(|r| r.chars().all(|c| c == ' ' || c == '█')));
 }
 
-/// A NaN slice's share is 0%, and the other slices' shares leave it out (#994)
+/// A NaN, infinite or negative slice's share is 0%, and the other slices'
+/// shares leave it out (#994)
 #[test]
-fn test_pie_nan_slice_share_is_zero() {
-    let chart = halves().slice("N", f64::NAN).labels(PieLabelStyle::Percent);
-    let rows = render_rows(&chart, 80, 20);
-    let text = rows.concat();
-    assert!(!text.contains("NaN"), "{rows:#?}");
-    assert_eq!(text.matches("50%").count(), 2, "{rows:#?}");
-    assert_eq!(text.matches("0%").count(), 3, "{rows:#?}"); // 50%, 50%, 0%
+fn test_pie_slice_that_is_not_positive_shares_zero() {
+    for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -4.0] {
+        // First, so an infinite value does not make every other share 0
+        let chart = PieChart::new()
+            .no_legend()
+            .slice("N", value)
+            .slice("A", 50.0)
+            .slice("B", 50.0)
+            .labels(PieLabelStyle::Percent);
+        let rows = render_rows(&chart, 80, 20);
+        let text = rows.concat();
+        assert!(!text.contains("NaN"), "{value} {rows:#?}");
+        assert!(!text.contains('-'), "{value} {rows:#?}");
+        assert_eq!(text.matches("50%").count(), 2, "{value} {rows:#?}");
+        // 50%, 50%, 0%
+        assert_eq!(text.matches("0%").count(), 3, "{value} {rows:#?}");
+    }
 }
