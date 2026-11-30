@@ -33,7 +33,7 @@ pub(crate) fn put_label(
     }
 }
 
-/// The columns each X label among `labeled` (from [`label_ticks`] along
+/// The columns each X label among `labeled` (from `label_ticks` along
 /// `span` cells) may take: the fewest columns between two labeled ticks
 /// less one, so neighbors never touch, or the whole axis for one label.
 /// At least one (#1606).

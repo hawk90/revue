@@ -16,7 +16,7 @@ use crate::widget::traits::RenderContext;
 
 /// Render grid lines in the chart area, at most one per row or column
 /// however many ticks there are: tick `i` of `ticks` on the column and
-/// row its tick label and [`AxisRange::cell`] use, the first on the left and
+/// row its tick label and the marks use, the first on the left and
 /// top edges and the last on the right and bottom ones (#1622)
 ///
 /// The `chart_area` parameter uses **relative** coordinates.
