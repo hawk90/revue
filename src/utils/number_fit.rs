@@ -467,6 +467,54 @@ pub(crate) fn fit_percent(ratio: f64, width: usize, precision: Option<usize>) ->
     fit_first(forms, width)
 }
 
+/// `total` whole units shared out by `weights` (largest remainder)
+///
+/// Each weight gets the whole part of its exact share, and the units left
+/// over go to the largest fractional parts (the earlier weight on a tie), so
+/// the parts always sum to `total` when any weight is above 0. A weight above
+/// 0 never gets 0 units while there are enough units to give each one at
+/// least 1: the unit is taken from the part that rounding favored most. A
+/// weight that is 0, negative or not finite gets 0, and so does every weight
+/// when none is above 0.
+pub(crate) fn largest_remainder(weights: &[f64], total: u64) -> Vec<u64> {
+    let weight = |w: f64| if w.is_finite() && w > 0.0 { w } else { 0.0 };
+    let sum: f64 = weights.iter().map(|&w| weight(w)).sum();
+    if sum <= 0.0 || !sum.is_finite() {
+        return vec![0; weights.len()];
+    }
+    let quotas: Vec<f64> = weights
+        .iter()
+        .map(|&w| weight(w) / sum * total as f64)
+        .collect();
+    let mut parts: Vec<u64> = quotas.iter().map(|q| q.floor() as u64).collect();
+    let given: u64 = parts.iter().sum();
+    let mut order: Vec<usize> = (0..quotas.len()).collect();
+    // Largest fractional part first; the sort is stable, so ties keep order
+    order.sort_by(|&a, &b| {
+        let frac = |i: usize| quotas[i] - quotas[i].floor();
+        frac(b).total_cmp(&frac(a))
+    });
+    for &i in order.iter().take(total.saturating_sub(given) as usize) {
+        parts[i] += 1;
+    }
+    let positive = quotas.iter().filter(|&&q| q > 0.0).count() as u64;
+    if positive <= total {
+        while let Some(empty) = (0..parts.len()).find(|&i| parts[i] == 0 && quotas[i] > 0.0) {
+            // The part with the most units above its exact share that can
+            // spare one
+            let Some(donor) = (0..parts.len()).filter(|&i| parts[i] > 1).max_by(|&a, &b| {
+                let over = |i: usize| parts[i] as f64 - quotas[i];
+                over(a).total_cmp(&over(b))
+            }) else {
+                break;
+            };
+            parts[donor] -= 1;
+            parts[empty] = 1;
+        }
+    }
+    parts
+}
+
 /// A time (Unix seconds, UTC) in `width` columns, never rounded
 ///
 /// `MM/DD HH:MM:SS` drops its seconds first, then its date (shown once
@@ -506,6 +554,34 @@ mod tests {
 
     fn set(values: &[f64], width: usize) -> Vec<String> {
         format_set(values, width, None)
+    }
+
+    // --- largest remainder ---
+
+    #[test]
+    fn largest_remainder_sums_to_the_total() {
+        assert_eq!(largest_remainder(&[1.0, 1.0, 1.0], 100), vec![34, 33, 33]);
+        assert_eq!(largest_remainder(&[2.0, 1.0], 100), vec![67, 33]);
+        assert_eq!(largest_remainder(&[1.0], 100), vec![100]);
+        assert_eq!(largest_remainder(&[], 100), Vec::<u64>::new());
+    }
+
+    #[test]
+    fn largest_remainder_gives_every_positive_weight_a_unit() {
+        assert_eq!(largest_remainder(&[999.0, 1.0], 100), vec![99, 1]);
+        assert_eq!(largest_remainder(&[9999.0, 1.0, 1.0], 100), vec![98, 1, 1]);
+        // Not enough units for each: the plain shares
+        assert_eq!(largest_remainder(&[100.0, 1.0, 1.0], 1), vec![1, 0, 0]);
+    }
+
+    #[test]
+    fn largest_remainder_skips_weights_without_a_size() {
+        let parts = largest_remainder(&[f64::NAN, 1.0, f64::INFINITY, -2.0, 0.0, 1.0], 100);
+        assert_eq!(parts, vec![0, 50, 0, 0, 0, 50]);
+        assert_eq!(
+            largest_remainder(&[0.0, -1.0, f64::NAN], 100),
+            vec![0, 0, 0]
+        );
     }
 
     // --- one value: the ladder ---

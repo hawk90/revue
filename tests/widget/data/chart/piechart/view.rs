@@ -65,3 +65,33 @@ fn test_pie_draws_the_same_when_offset() {
     assert_same_when_offset(pie.clone(), 40, 20);
     assert_same_when_offset(pie.donut(0.5), 40, 20);
 }
+
+/// The background is the whole box's, so the slices, labels, title and
+/// legend drawn on it keep it (#990)
+#[test]
+fn test_pie_background_reaches_every_cell() {
+    use revue::layout::Rect;
+    use revue::render::Buffer;
+    use revue::widget::traits::RenderContext;
+    use revue::widget::{vstack, View};
+    let pie = pie_chart()
+        .title("Share")
+        .slice("a", 3.0)
+        .slice("b", 1.0)
+        .labels(PieLabelStyle::LabelPercent)
+        .bg(Color::BLUE);
+    let mut buffer = Buffer::new(40, 20);
+    vstack().child(pie).render(&mut RenderContext::new(
+        &mut buffer,
+        Rect::new(0, 0, 40, 20),
+    ));
+    for y in 0..20 {
+        for x in 0..40 {
+            assert_eq!(
+                buffer.get(x, y).unwrap().bg,
+                Some(Color::BLUE),
+                "({x}, {y})"
+            );
+        }
+    }
+}

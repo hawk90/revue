@@ -16,8 +16,9 @@ pub(super) fn width_of(text: &str) -> u16 {
 }
 
 impl HeatMap {
-    /// Column labels, indented past the row-label column
-    fn column_header(&self, labels: &[String]) -> Stack {
+    /// Column labels, indented past the row-label column, each centered
+    /// in a column `cell_width` wide
+    fn column_header(&self, labels: &[String], cell_width: usize) -> Stack {
         let mut col_header = hstack();
         if self.row_labels.is_some() {
             col_header = col_header.child_sized(
@@ -27,10 +28,8 @@ impl HeatMap {
         }
 
         for label in labels.iter().take(self.cols) {
-            let truncated = truncate_to_width(label, self.drawn_cell_width());
-            let pad = self
-                .drawn_cell_width()
-                .saturating_sub(display_width(truncated));
+            let truncated = truncate_to_width(label, cell_width);
+            let pad = cell_width.saturating_sub(display_width(truncated));
             let centered = format!(
                 "{}{}{}",
                 " ".repeat(pad / 2),
@@ -43,8 +42,16 @@ impl HeatMap {
         col_header
     }
 
-    /// One terminal line of data row `row_idx`: its label and its cells
-    fn data_line(&self, row_idx: usize, row: &[f64]) -> Stack {
+    /// One terminal line of data row `row_idx`: its label and its cells,
+    /// `cell_width` wide, showing `texts` (the row's values as shown) when
+    /// values are shown
+    fn data_line(
+        &self,
+        row_idx: usize,
+        row: &[f64],
+        texts: Option<&[String]>,
+        cell_width: usize,
+    ) -> Stack {
         let mut row_view = hstack();
 
         // Row label, right-aligned in its column (blank for rows
@@ -59,8 +66,9 @@ impl HeatMap {
 
         // Cells
         for (col_idx, &value) in row.iter().enumerate() {
-            let (cell_text, cell_width) = self.cell_text(row_idx, col_idx, value);
-            row_view = row_view.child_sized(cell_text, cell_width);
+            let text = texts.and_then(|t| t.get(col_idx)).map(String::as_str);
+            let (cell_text, width) = self.cell_text(row_idx, col_idx, value, text, cell_width);
+            row_view = row_view.child_sized(cell_text, width);
         }
         row_view
     }
@@ -108,6 +116,14 @@ impl HeatMap {
         // up instead of being spread over equal shares of the area.
         let mut content = vstack();
 
+        // The values as shown, formatted together, and the column width
+        // they need
+        let texts = self.shows_values().then(|| self.value_texts());
+        let cell_width = match &texts {
+            Some(texts) => self.value_column_width(texts),
+            None => self.cell_width,
+        };
+
         // Title
         if let Some(title) = &self.title {
             content = content.child_sized(Text::new(title).bold(), 1);
@@ -116,7 +132,7 @@ impl HeatMap {
 
         // Column labels, indented past the row-label column
         if let Some(labels) = &self.col_labels {
-            content = content.child_sized(self.column_header(labels), 1);
+            content = content.child_sized(self.column_header(labels, cell_width), 1);
             used += 1;
         }
 
@@ -126,13 +142,16 @@ impl HeatMap {
                 if used >= lines {
                     break 'rows;
                 }
-                content = content.child_sized(self.data_line(row_idx, row), 1);
+                let row_texts = texts.as_ref().and_then(|t| t.get(row_idx));
+                let line = self.data_line(row_idx, row, row_texts.map(Vec::as_slice), cell_width);
+                content = content.child_sized(line, 1);
                 used += 1;
             }
         }
 
-        // Legend
-        if self.show_legend {
+        // Legend, when its line fits: a legend the area cuts off would still
+        // count toward the measured width (#1685)
+        if self.show_legend && used < lines {
             content = content.child_sized(self.legend_line(), 1);
         }
 
@@ -152,8 +171,11 @@ mod tests {
     fn content_builds_only_the_lines_that_fit() {
         let tall = HeatMap::from_flat(&[1.0; 4], 2, 2).cell_height(30_000);
         assert_eq!(tall.content(5).len(), 5);
-        // 5 data lines, then the legend, which the area cuts as before
-        assert_eq!(tall.clone().show_legend(true).content(5).len(), 6);
+        // 5 data lines; the legend has no line left, so it is not built
+        assert_eq!(tall.clone().show_legend(true).content(5).len(), 5);
+        let short = HeatMap::from_flat(&[1.0; 4], 2, 2).show_legend(true);
+        assert_eq!(short.content(2).len(), 2);
+        assert_eq!(short.content(3).len(), 3, "the legend line fits");
         let many = HeatMap::from_flat(&[], 65_535, 1);
         assert_eq!(many.content(5).len(), 5);
         // The title and the column header take their lines first

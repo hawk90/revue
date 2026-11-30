@@ -5,6 +5,8 @@ use crate::render::Cell;
 use crate::style::Color;
 use crate::utils::unicode::display_width_u16;
 use crate::utils::{char_width, display_width};
+use crate::widget::data::chart::chart_common::plot::{AxisRange, Padding};
+use crate::widget::data::chart::chart_common::Axis;
 use crate::widget::traits::{RenderContext, View};
 
 /// Where the plot sits and how stacked values map to its cells
@@ -17,10 +19,8 @@ struct Plot {
     width: u16,
     /// Number of data points across
     num_points: usize,
-    /// Lowest stacked value
-    min_y: f64,
-    /// Stacked value span over the plot's height
-    y_range: f64,
+    /// The stacked values' range, on the shared scale (#990)
+    range: AxisRange,
 }
 
 impl Plot {
@@ -28,29 +28,18 @@ impl Plot {
     fn new(stacks: &[Vec<(f64, f64)>], top: u16, height: u16, width: u16) -> Self {
         let num_points = stacks[0].len();
 
-        // Find global min/max for scaling
-        let mut min_y = f64::MAX;
-        let mut max_y = f64::MIN;
-        for layer_stack in stacks {
-            for &(y0, y1) in layer_stack {
-                min_y = min_y.min(y0);
-                max_y = max_y.max(y1);
-            }
-        }
-
-        if min_y == max_y {
-            max_y = min_y + 1.0;
-        }
-
-        let y_range = max_y - min_y;
+        // Both ends of every band: a negative value's band ends below its
+        // start, so the lowest end is not always a start (#990). Values
+        // that are not finite are left out of the range.
+        let ends = stacks.iter().flatten().flat_map(|&(y0, y1)| [y0, y1]);
+        let range = AxisRange::new(ends, &Axis::new(), Padding::None);
 
         Self {
             top,
             height,
             width,
             num_points,
-            min_y,
-            y_range,
+            range,
         }
     }
 
@@ -59,11 +48,10 @@ impl Plot {
         (x_idx as f64 / (self.num_points - 1).max(1) as f64 * (self.width - 1) as f64) as u16
     }
 
-    /// The row of stacked value `value`
+    /// The row of stacked value `value`, the maximum on the top row; a
+    /// value past an end goes on that end
     fn row(&self, value: f64) -> u16 {
-        self.top + self.height
-            - 1
-            - ((value - self.min_y) / self.y_range * (self.height - 1) as f64) as u16
+        self.top + self.range.cell_from_max(value, self.height - 1)
     }
 
     /// Whether `y` is one of the plot's rows
@@ -86,9 +74,10 @@ impl View for Streamline {
         // around it (title, legend names, axis labels) is ordinary text.
         let chrome = ctx.css_color(crate::style::Color::WHITE);
 
-        // Background
+        // The background is the whole box's, so the glyphs drawn on it
+        // keep it (#990)
         if let Some(bg) = self.bg_color {
-            fill_background(ctx, height.min(area.height), bg);
+            ctx.fill_box_background(bg);
         }
 
         let mut chart_y: u16 = 0;
@@ -292,17 +281,6 @@ fn draw_stream_label(
 
     if plot.contains_row(screen_y) {
         draw_chars(ctx, label_x, screen_y, label, chrome, Some(display_color));
-    }
-}
-
-/// Fill the first `rows` rows of the area with `bg`
-fn fill_background(ctx: &mut RenderContext, rows: u16, bg: Color) {
-    for y in 0..rows {
-        for x in 0..ctx.area.width {
-            let mut cell = Cell::new(' ');
-            cell.bg = Some(bg);
-            ctx.set(x, y, cell);
-        }
     }
 }
 

@@ -5,7 +5,9 @@ use super::stats::WhiskerStyle;
 use crate::layout::Rect;
 use crate::style::Color;
 use crate::widget::data::chart::chart_common::plot::AxisRange;
-use crate::widget::data::chart::chart_render::fit_items;
+use crate::widget::data::chart::chart_common::{Axis, ChartGrid};
+use crate::widget::data::chart::chart_render::{fit_items, render_grid_lines};
+use crate::widget::traits::RenderContext;
 
 /// Box plot rendering state
 pub struct BoxPlotRender<'a> {
@@ -69,5 +71,39 @@ impl<'a> BoxPlotRender<'a> {
             .get(index)
             .and_then(|g| g.color)
             .unwrap_or_else(|| colors.get(index))
+    }
+
+    /// Draw the grid `grid` turns on, under the boxes: its lines on the
+    /// value ticks' cells (the value labels' rows, or columns for a
+    /// horizontal plot) and on the groups' centers
+    pub fn render_grid(
+        &self,
+        ctx: &mut RenderContext,
+        grid: &ChartGrid,
+        value_axis: &Axis,
+        horizontal: bool,
+    ) {
+        let chart = self.chart_area;
+        let (value_extent, group_extent) = if horizontal {
+            (chart.width, chart.height)
+        } else {
+            (chart.height, chart.width)
+        };
+        let values: Vec<u16> = self
+            .bounds
+            .ticks(value_axis, value_extent.saturating_sub(1), 1, !horizontal)
+            .iter()
+            .map(|tick| tick.cell)
+            .collect();
+        let (shown, band, _) = self.group_bands(group_extent);
+        let groups: Vec<u16> = (0..shown)
+            .map(|i| (i as u16).saturating_mul(band).saturating_add(band / 2))
+            .collect();
+        let (columns, rows) = if horizontal {
+            (values, groups)
+        } else {
+            (groups, values)
+        };
+        render_grid_lines(ctx, chart, grid, &columns, &rows);
     }
 }

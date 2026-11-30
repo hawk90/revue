@@ -1,7 +1,7 @@
 //! The wave in each style, one method per `WaveStyle`
 
 use super::Waveline;
-use crate::render::Cell;
+use crate::render::{Cell, Modifier};
 use crate::widget::traits::RenderContext;
 
 impl Waveline {
@@ -141,9 +141,9 @@ impl Waveline {
             let target_y = position as u16;
             // The tip glyph: the eighths of the tip row the bar covers, at
             // least one, from the bottom of the row up to the value for a
-            // bar above the baseline and from the top down to it below, so
-            // a larger value never draws a shorter bar (#1675). A bar that
-            // does not leave the baseline row is the smallest glyph.
+            // bar above the baseline, so a larger value never draws a
+            // shorter bar (#1675). A bar that does not leave the baseline
+            // row is the smallest glyph.
             let fract = position.fract();
             let tip = |covered: f64| {
                 if target_y == baseline_row {
@@ -171,11 +171,24 @@ impl Waveline {
                     }
                 }
             } else {
+                // The tip hangs from the top of its row: the eighths it
+                // covers are drawn as the cell's background by the lower
+                // block of the eighths it leaves, with fg and bg swapped
+                let covered = if target_y == baseline_row {
+                    1
+                } else {
+                    ((fract * 8.0).round() as usize).clamp(1, 8)
+                };
                 for dy in baseline_row..=target_y {
                     if dy < chart_height {
                         let screen_y = chart_y + dy;
-                        let ch = if dy == target_y { tip(fract) } else { '█' };
-                        let mut cell = Cell::new(ch);
+                        let mut cell = if dy == target_y && covered < 8 {
+                            let mut cell = Cell::new(bar_chars[8 - covered - 1]);
+                            cell.modifier |= Modifier::REVERSE;
+                            cell
+                        } else {
+                            Cell::new('█')
+                        };
                         cell.bg = self.bg_color;
                         cell.fg = Some(self.get_color(y_ratio));
                         ctx.set(screen_x, screen_y, cell);

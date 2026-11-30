@@ -6,6 +6,7 @@ use crate::render::Cell;
 use crate::style::Color;
 use crate::utils::{char_width, display_width, truncate_to_width};
 use crate::widget::data::chart::chart_common::plot::Tick;
+use crate::widget::data::chart::chart_common::Axis;
 use crate::widget::data::chart::chart_render::render_chart_y_labels;
 use crate::widget::traits::RenderContext;
 
@@ -90,13 +91,14 @@ impl<'a> BoxPlotRender<'a> {
         }
     }
 
-    /// Render axis labels for a vertical plot
+    /// Render axis labels for a vertical plot; a value label that would
+    /// share a cell with `cover` (the legend box) is left out
     pub fn render_axes(
         &self,
         ctx: &mut RenderContext,
         area: Rect,
-        value_axis: &crate::widget::data::chart::chart_common::Axis,
-        category_axis: &crate::widget::data::chart::chart_common::Axis,
+        (value_axis, category_axis): (&Axis, &Axis),
+        cover: Option<Rect>,
     ) {
         if self.groups.is_empty() {
             return;
@@ -111,7 +113,7 @@ impl<'a> BoxPlotRender<'a> {
             self.chart_area,
             (area.x, columns),
             (value_axis, self.bounds),
-            None,
+            cover,
         );
 
         // Category axis labels (bottom), centered under each group's band
