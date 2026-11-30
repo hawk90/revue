@@ -6929,6 +6929,8 @@ pub fn revue::state::patterns::async_ops::AsyncTask<T>::is_running(&self) -> boo
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::spawn<F>(F) -> Self where F: core::ops::function::FnOnce() -> T + core::marker::Send + 'static
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::try_recv(&mut self) -> core::option::Option<T>
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::wait(self) -> core::option::Option<T>
+impl<T> revue::state::patterns::async_ops::AsyncTask<T>
+pub fn revue::state::patterns::async_ops::AsyncTask<T>::detach(self)
 impl<T> core::marker::Freeze for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Freeze
 impl<T> core::marker::Send for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Send
 impl<T> !core::marker::Sync for revue::state::patterns::async_ops::AsyncTask<T>
@@ -6941,6 +6943,29 @@ pub fn revue::patterns::async_ops::spawn_task<T, F>(F) -> (std::sync::mpsc::Rece
 pub fn revue::patterns::async_ops::spawn_with_sender<T, F>(F) -> std::sync::mpsc::Receiver<T> where T: core::marker::Send + 'static, F: core::ops::function::FnOnce(std::sync::mpsc::Sender<T>) + core::marker::Send + 'static
 pub fn revue::patterns::async_ops::spinner_char(usize) -> &'static str
 pub mod revue::patterns::colors
+pub mod revue::patterns::colors::palette
+pub const revue::patterns::colors::palette::BG: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::BG_INSET: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::BG_SUBTLE: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::BLUE: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::BORDER: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::BORDER_MUTED: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::CYAN: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::ERROR: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::FG: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::FG_DIM: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::FG_SUBTLE: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::GREEN: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::INFO: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::ORANGE: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::PURPLE: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::RED: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::SUCCESS: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::WARNING: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::YELLOW: revue::runtime::style::Color
+pub fn revue::patterns::colors::palette::build_color(bool, bool) -> revue::runtime::style::Color
+pub fn revue::patterns::colors::palette::priority_color(u8) -> revue::runtime::style::Color
+pub fn revue::patterns::colors::palette::status_color(bool) -> revue::runtime::style::Color
 pub const revue::patterns::colors::BG: crossterm::style::types::color::Color
 pub const revue::patterns::colors::BG_INSET: crossterm::style::types::color::Color
 pub const revue::patterns::colors::BG_SUBTLE: crossterm::style::types::color::Color
@@ -6993,6 +7018,8 @@ pub fn revue::patterns::config::AppConfig::load() -> core::result::Result<Self, 
 pub fn revue::patterns::config::AppConfig::load_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::patterns::config::AppConfig::load_or_default() -> Self where Self: core::default::Default
 pub fn revue::patterns::config::AppConfig::load_or_exit() -> Self
+pub fn revue::patterns::config::AppConfig::load_validated() -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
+pub fn revue::patterns::config::AppConfig::load_validated_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::patterns::config::AppConfig::validate(&self) -> core::result::Result<(), revue::state::patterns::config::ConfigError>
 pub fn revue::patterns::config::ensure_config_dir(&str) -> core::result::Result<std::path::PathBuf, revue::state::patterns::config::ConfigError>
 pub fn revue::patterns::config::write_default_config(&str, &str, &str) -> core::result::Result<std::path::PathBuf, revue::state::patterns::config::ConfigError>
@@ -7494,6 +7521,29 @@ impl core::panic::unwind_safe::RefUnwindSafe for revue::state::patterns::navigat
 impl core::panic::unwind_safe::UnwindSafe for revue::state::patterns::navigation::Route
 pub fn revue::patterns::navigation::build_breadcrumbs(&revue::state::patterns::navigation::NavigationState, &std::collections::hash::map::HashMap<&str, &str>) -> alloc::vec::Vec<revue::state::patterns::navigation::BreadcrumbItem>
 pub type revue::patterns::navigation::NavigationListener = alloc::boxed::Box<(dyn core::ops::function::Fn(&revue::state::patterns::navigation::Route, &revue::state::patterns::navigation::NavigationEvent) + core::marker::Send + core::marker::Sync)>
+pub mod revue::patterns::palette
+pub const revue::patterns::palette::BG: revue::runtime::style::Color
+pub const revue::patterns::palette::BG_INSET: revue::runtime::style::Color
+pub const revue::patterns::palette::BG_SUBTLE: revue::runtime::style::Color
+pub const revue::patterns::palette::BLUE: revue::runtime::style::Color
+pub const revue::patterns::palette::BORDER: revue::runtime::style::Color
+pub const revue::patterns::palette::BORDER_MUTED: revue::runtime::style::Color
+pub const revue::patterns::palette::CYAN: revue::runtime::style::Color
+pub const revue::patterns::palette::ERROR: revue::runtime::style::Color
+pub const revue::patterns::palette::FG: revue::runtime::style::Color
+pub const revue::patterns::palette::FG_DIM: revue::runtime::style::Color
+pub const revue::patterns::palette::FG_SUBTLE: revue::runtime::style::Color
+pub const revue::patterns::palette::GREEN: revue::runtime::style::Color
+pub const revue::patterns::palette::INFO: revue::runtime::style::Color
+pub const revue::patterns::palette::ORANGE: revue::runtime::style::Color
+pub const revue::patterns::palette::PURPLE: revue::runtime::style::Color
+pub const revue::patterns::palette::RED: revue::runtime::style::Color
+pub const revue::patterns::palette::SUCCESS: revue::runtime::style::Color
+pub const revue::patterns::palette::WARNING: revue::runtime::style::Color
+pub const revue::patterns::palette::YELLOW: revue::runtime::style::Color
+pub fn revue::patterns::palette::build_color(bool, bool) -> revue::runtime::style::Color
+pub fn revue::patterns::palette::priority_color(u8) -> revue::runtime::style::Color
+pub fn revue::patterns::palette::status_color(bool) -> revue::runtime::style::Color
 pub mod revue::patterns::search
 pub enum revue::patterns::search::SearchMode
 pub revue::patterns::search::SearchMode::Contains
@@ -7717,6 +7767,8 @@ pub fn revue::state::patterns::async_ops::AsyncTask<T>::is_running(&self) -> boo
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::spawn<F>(F) -> Self where F: core::ops::function::FnOnce() -> T + core::marker::Send + 'static
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::try_recv(&mut self) -> core::option::Option<T>
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::wait(self) -> core::option::Option<T>
+impl<T> revue::state::patterns::async_ops::AsyncTask<T>
+pub fn revue::state::patterns::async_ops::AsyncTask<T>::detach(self)
 impl<T> core::marker::Freeze for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Freeze
 impl<T> core::marker::Send for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Send
 impl<T> !core::marker::Sync for revue::state::patterns::async_ops::AsyncTask<T>
@@ -8135,6 +8187,8 @@ pub fn revue::patterns::AppConfig::load() -> core::result::Result<Self, revue::s
 pub fn revue::patterns::AppConfig::load_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::patterns::AppConfig::load_or_default() -> Self where Self: core::default::Default
 pub fn revue::patterns::AppConfig::load_or_exit() -> Self
+pub fn revue::patterns::AppConfig::load_validated() -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
+pub fn revue::patterns::AppConfig::load_validated_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::patterns::AppConfig::validate(&self) -> core::result::Result<(), revue::state::patterns::config::ConfigError>
 pub trait revue::patterns::KeyHandler
 pub fn revue::patterns::KeyHandler::handle_confirm_key(&mut self, &crossterm::event::KeyCode) -> bool
@@ -13163,6 +13217,8 @@ pub fn revue::state::patterns::async_ops::AsyncTask<T>::is_running(&self) -> boo
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::spawn<F>(F) -> Self where F: core::ops::function::FnOnce() -> T + core::marker::Send + 'static
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::try_recv(&mut self) -> core::option::Option<T>
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::wait(self) -> core::option::Option<T>
+impl<T> revue::state::patterns::async_ops::AsyncTask<T>
+pub fn revue::state::patterns::async_ops::AsyncTask<T>::detach(self)
 impl<T> core::marker::Freeze for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Freeze
 impl<T> core::marker::Send for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Send
 impl<T> !core::marker::Sync for revue::state::patterns::async_ops::AsyncTask<T>
@@ -18283,6 +18339,8 @@ pub fn revue::prelude::AppConfig::load() -> core::result::Result<Self, revue::st
 pub fn revue::prelude::AppConfig::load_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::prelude::AppConfig::load_or_default() -> Self where Self: core::default::Default
 pub fn revue::prelude::AppConfig::load_or_exit() -> Self
+pub fn revue::prelude::AppConfig::load_validated() -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
+pub fn revue::prelude::AppConfig::load_validated_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::prelude::AppConfig::validate(&self) -> core::result::Result<(), revue::state::patterns::config::ConfigError>
 pub trait revue::prelude::Interactive: revue::widget::View
 pub fn revue::prelude::Interactive::focusable(&self) -> bool
@@ -28380,6 +28438,8 @@ pub fn revue::state::patterns::async_ops::AsyncTask<T>::is_running(&self) -> boo
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::spawn<F>(F) -> Self where F: core::ops::function::FnOnce() -> T + core::marker::Send + 'static
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::try_recv(&mut self) -> core::option::Option<T>
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::wait(self) -> core::option::Option<T>
+impl<T> revue::state::patterns::async_ops::AsyncTask<T>
+pub fn revue::state::patterns::async_ops::AsyncTask<T>::detach(self)
 impl<T> core::marker::Freeze for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Freeze
 impl<T> core::marker::Send for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Send
 impl<T> !core::marker::Sync for revue::state::patterns::async_ops::AsyncTask<T>
@@ -28392,6 +28452,29 @@ pub fn revue::state::patterns::async_ops::spawn_task<T, F>(F) -> (std::sync::mps
 pub fn revue::state::patterns::async_ops::spawn_with_sender<T, F>(F) -> std::sync::mpsc::Receiver<T> where T: core::marker::Send + 'static, F: core::ops::function::FnOnce(std::sync::mpsc::Sender<T>) + core::marker::Send + 'static
 pub fn revue::state::patterns::async_ops::spinner_char(usize) -> &'static str
 pub mod revue::state::patterns::colors
+pub mod revue::state::patterns::colors::palette
+pub const revue::state::patterns::colors::palette::BG: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::BG_INSET: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::BG_SUBTLE: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::BLUE: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::BORDER: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::BORDER_MUTED: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::CYAN: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::ERROR: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::FG: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::FG_DIM: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::FG_SUBTLE: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::GREEN: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::INFO: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::ORANGE: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::PURPLE: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::RED: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::SUCCESS: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::WARNING: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::YELLOW: revue::runtime::style::Color
+pub fn revue::state::patterns::colors::palette::build_color(bool, bool) -> revue::runtime::style::Color
+pub fn revue::state::patterns::colors::palette::priority_color(u8) -> revue::runtime::style::Color
+pub fn revue::state::patterns::colors::palette::status_color(bool) -> revue::runtime::style::Color
 pub const revue::state::patterns::colors::BG: crossterm::style::types::color::Color
 pub const revue::state::patterns::colors::BG_INSET: crossterm::style::types::color::Color
 pub const revue::state::patterns::colors::BG_SUBTLE: crossterm::style::types::color::Color
@@ -28444,6 +28527,8 @@ pub fn revue::state::patterns::config::AppConfig::load() -> core::result::Result
 pub fn revue::state::patterns::config::AppConfig::load_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::state::patterns::config::AppConfig::load_or_default() -> Self where Self: core::default::Default
 pub fn revue::state::patterns::config::AppConfig::load_or_exit() -> Self
+pub fn revue::state::patterns::config::AppConfig::load_validated() -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
+pub fn revue::state::patterns::config::AppConfig::load_validated_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::state::patterns::config::AppConfig::validate(&self) -> core::result::Result<(), revue::state::patterns::config::ConfigError>
 pub fn revue::state::patterns::config::ensure_config_dir(&str) -> core::result::Result<std::path::PathBuf, revue::state::patterns::config::ConfigError>
 pub fn revue::state::patterns::config::write_default_config(&str, &str, &str) -> core::result::Result<std::path::PathBuf, revue::state::patterns::config::ConfigError>
@@ -28945,6 +29030,29 @@ impl core::panic::unwind_safe::RefUnwindSafe for revue::state::patterns::navigat
 impl core::panic::unwind_safe::UnwindSafe for revue::state::patterns::navigation::Route
 pub fn revue::state::patterns::navigation::build_breadcrumbs(&revue::state::patterns::navigation::NavigationState, &std::collections::hash::map::HashMap<&str, &str>) -> alloc::vec::Vec<revue::state::patterns::navigation::BreadcrumbItem>
 pub type revue::state::patterns::navigation::NavigationListener = alloc::boxed::Box<(dyn core::ops::function::Fn(&revue::state::patterns::navigation::Route, &revue::state::patterns::navigation::NavigationEvent) + core::marker::Send + core::marker::Sync)>
+pub mod revue::state::patterns::palette
+pub const revue::state::patterns::palette::BG: revue::runtime::style::Color
+pub const revue::state::patterns::palette::BG_INSET: revue::runtime::style::Color
+pub const revue::state::patterns::palette::BG_SUBTLE: revue::runtime::style::Color
+pub const revue::state::patterns::palette::BLUE: revue::runtime::style::Color
+pub const revue::state::patterns::palette::BORDER: revue::runtime::style::Color
+pub const revue::state::patterns::palette::BORDER_MUTED: revue::runtime::style::Color
+pub const revue::state::patterns::palette::CYAN: revue::runtime::style::Color
+pub const revue::state::patterns::palette::ERROR: revue::runtime::style::Color
+pub const revue::state::patterns::palette::FG: revue::runtime::style::Color
+pub const revue::state::patterns::palette::FG_DIM: revue::runtime::style::Color
+pub const revue::state::patterns::palette::FG_SUBTLE: revue::runtime::style::Color
+pub const revue::state::patterns::palette::GREEN: revue::runtime::style::Color
+pub const revue::state::patterns::palette::INFO: revue::runtime::style::Color
+pub const revue::state::patterns::palette::ORANGE: revue::runtime::style::Color
+pub const revue::state::patterns::palette::PURPLE: revue::runtime::style::Color
+pub const revue::state::patterns::palette::RED: revue::runtime::style::Color
+pub const revue::state::patterns::palette::SUCCESS: revue::runtime::style::Color
+pub const revue::state::patterns::palette::WARNING: revue::runtime::style::Color
+pub const revue::state::patterns::palette::YELLOW: revue::runtime::style::Color
+pub fn revue::state::patterns::palette::build_color(bool, bool) -> revue::runtime::style::Color
+pub fn revue::state::patterns::palette::priority_color(u8) -> revue::runtime::style::Color
+pub fn revue::state::patterns::palette::status_color(bool) -> revue::runtime::style::Color
 pub mod revue::state::patterns::search
 pub enum revue::state::patterns::search::SearchMode
 pub revue::state::patterns::search::SearchMode::Contains
@@ -29168,6 +29276,8 @@ pub fn revue::state::patterns::async_ops::AsyncTask<T>::is_running(&self) -> boo
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::spawn<F>(F) -> Self where F: core::ops::function::FnOnce() -> T + core::marker::Send + 'static
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::try_recv(&mut self) -> core::option::Option<T>
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::wait(self) -> core::option::Option<T>
+impl<T> revue::state::patterns::async_ops::AsyncTask<T>
+pub fn revue::state::patterns::async_ops::AsyncTask<T>::detach(self)
 impl<T> core::marker::Freeze for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Freeze
 impl<T> core::marker::Send for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Send
 impl<T> !core::marker::Sync for revue::state::patterns::async_ops::AsyncTask<T>
@@ -29586,6 +29696,8 @@ pub fn revue::state::patterns::AppConfig::load() -> core::result::Result<Self, r
 pub fn revue::state::patterns::AppConfig::load_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::state::patterns::AppConfig::load_or_default() -> Self where Self: core::default::Default
 pub fn revue::state::patterns::AppConfig::load_or_exit() -> Self
+pub fn revue::state::patterns::AppConfig::load_validated() -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
+pub fn revue::state::patterns::AppConfig::load_validated_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::state::patterns::AppConfig::validate(&self) -> core::result::Result<(), revue::state::patterns::config::ConfigError>
 pub trait revue::state::patterns::KeyHandler
 pub fn revue::state::patterns::KeyHandler::handle_confirm_key(&mut self, &crossterm::event::KeyCode) -> bool
@@ -46388,7 +46500,11 @@ impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::cancel_edit(&mut self)
 pub fn revue::widget::DataGrid::commit_edit(&mut self) -> bool
 pub fn revue::widget::DataGrid::edit_buffer(&self) -> core::option::Option<&str>
+pub fn revue::widget::DataGrid::edit_cell(&self) -> core::option::Option<(usize, usize)>
+pub fn revue::widget::DataGrid::edit_cursor(&self) -> core::option::Option<usize>
 pub fn revue::widget::DataGrid::is_editing(&self) -> bool
+pub fn revue::widget::DataGrid::set_edit_buffer(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn revue::widget::DataGrid::set_edit_cursor(&mut self, usize)
 pub fn revue::widget::DataGrid::start_edit(&mut self) -> bool
 impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::class(self, impl core::convert::Into<alloc::string::String>) -> Self
@@ -49008,7 +49124,11 @@ impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::cancel_edit(&mut self)
 pub fn revue::widget::DataGrid::commit_edit(&mut self) -> bool
 pub fn revue::widget::DataGrid::edit_buffer(&self) -> core::option::Option<&str>
+pub fn revue::widget::DataGrid::edit_cell(&self) -> core::option::Option<(usize, usize)>
+pub fn revue::widget::DataGrid::edit_cursor(&self) -> core::option::Option<usize>
 pub fn revue::widget::DataGrid::is_editing(&self) -> bool
+pub fn revue::widget::DataGrid::set_edit_buffer(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn revue::widget::DataGrid::set_edit_cursor(&mut self, usize)
 pub fn revue::widget::DataGrid::start_edit(&mut self) -> bool
 impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::class(self, impl core::convert::Into<alloc::string::String>) -> Self
@@ -50491,7 +50611,11 @@ impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::cancel_edit(&mut self)
 pub fn revue::widget::DataGrid::commit_edit(&mut self) -> bool
 pub fn revue::widget::DataGrid::edit_buffer(&self) -> core::option::Option<&str>
+pub fn revue::widget::DataGrid::edit_cell(&self) -> core::option::Option<(usize, usize)>
+pub fn revue::widget::DataGrid::edit_cursor(&self) -> core::option::Option<usize>
 pub fn revue::widget::DataGrid::is_editing(&self) -> bool
+pub fn revue::widget::DataGrid::set_edit_buffer(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn revue::widget::DataGrid::set_edit_cursor(&mut self, usize)
 pub fn revue::widget::DataGrid::start_edit(&mut self) -> bool
 impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::class(self, impl core::convert::Into<alloc::string::String>) -> Self
@@ -71392,7 +71516,11 @@ impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::cancel_edit(&mut self)
 pub fn revue::widget::DataGrid::commit_edit(&mut self) -> bool
 pub fn revue::widget::DataGrid::edit_buffer(&self) -> core::option::Option<&str>
+pub fn revue::widget::DataGrid::edit_cell(&self) -> core::option::Option<(usize, usize)>
+pub fn revue::widget::DataGrid::edit_cursor(&self) -> core::option::Option<usize>
 pub fn revue::widget::DataGrid::is_editing(&self) -> bool
+pub fn revue::widget::DataGrid::set_edit_buffer(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn revue::widget::DataGrid::set_edit_cursor(&mut self, usize)
 pub fn revue::widget::DataGrid::start_edit(&mut self) -> bool
 impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::class(self, impl core::convert::Into<alloc::string::String>) -> Self
