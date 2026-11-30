@@ -398,6 +398,30 @@ fn test_pie_labels_stay_beside_the_legend() {
             "                        ",
         ]
     );
+    // Labels sized inside the area keep the pie off the legend: a pie
+    // sized for labels past the area's edge would reach under it
+    let named = PieChart::new()
+        .slice("Alpha", 50.0)
+        .slice("Beta", 30.0)
+        .slice("Gamma", 20.0)
+        .labels(PieLabelStyle::LabelPercent);
+    assert_eq!(
+        render_rows(&named, 36, 12),
+        [
+            "                                    ",
+            "                          ┌───────┐ ",
+            "                          │■ Alpha│ ",
+            "   Gamma (20%)            │■ Beta │ ",
+            "               ███████    │■ Gamma│ ",
+            "              █████████   └───────┘ ",
+            "             ███████████Alpha (50%) ",
+            "  Beta (30%)  █████████             ",
+            "               ███████              ",
+            "                                    ",
+            "                                    ",
+            "                                    ",
+        ]
+    );
     // With a title the pie is below it
     let titled = PieChart::new()
         .title("Share")
