@@ -471,9 +471,26 @@ pub fn format_percent(ratio: f64) -> String {
     super::number_fit::fit_percent(ratio, usize::MAX, Some(0))
 }
 
-/// Format a percentage with decimals
+/// Format a percentage with exactly `decimals` decimals
+///
+/// Like [`format_percent`], it reads 100% only at exactly 1 and 0% only at
+/// exactly 0: a value that rounds to either is shown one step (one unit of
+/// the last decimal) toward its real value.
+///
+/// # Example
+///
+/// ```
+/// use revue::utils::format::format_percent_precise;
+///
+/// assert_eq!(format_percent_precise(0.5, 2), "50.00%");
+/// assert_eq!(format_percent_precise(0.99999, 2), "99.99%");
+/// assert_eq!(format_percent_precise(0.00001, 2), "0.01%");
+/// ```
 pub fn format_percent_precise(ratio: f64, decimals: usize) -> String {
-    format!("{:.1$}%", ratio * 100.0, decimals)
+    if !ratio.is_finite() {
+        return format!("{:.1$}%", ratio * 100.0, decimals);
+    }
+    super::number_fit::fit_percent(ratio, usize::MAX, Some(decimals))
 }
 
 // ============================================================================
