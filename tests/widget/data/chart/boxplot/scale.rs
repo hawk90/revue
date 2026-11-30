@@ -13,7 +13,7 @@ fn test_boxplot_value_axis_bounds_override() {
     // Fixed ends are not padded (#990): 0..1000, five intervals from the
     // top row to the plot's last row (17)
     assert!(rows[0].starts_with("1000 "), "{rows:#?}");
-    assert!(rows[17].starts_with("0.00 "), "{rows:#?}");
+    assert!(rows[17].starts_with("   0 "), "{rows:#?}");
     // The box (25..75) sits low on that scale, the median on row 16
     assert!(rows[16].contains('├'), "{rows:#?}");
 }
@@ -31,11 +31,11 @@ fn test_boxplot_without_finite_values_labels_a_default_range() {
         .filter_map(|(y, r)| r.split_whitespace().next().map(|w| (y, w.to_string())))
         .collect();
     let want: Vec<(usize, String)> = [
-        (0, "1.1"),
-        (2, "0.78"),
-        (4, "0.50"),
-        (6, "0.23"),
-        (9, "-0.05"),
+        (0, "1.050"),
+        (2, "0.775"),
+        (4, "0.500"),
+        (6, "0.225"),
+        (9, "-0.050"),
     ]
     .iter()
     .map(|&(y, l)| (y, l.to_string()))
@@ -80,7 +80,7 @@ fn test_boxplot_reads_value_axis_ticks() {
             (!head.trim().is_empty()).then(|| (y, head.trim().to_string()))
         })
         .collect();
-    let want: Vec<(usize, String)> = [(0, "105.0"), (8, "50.0"), (17, "-5.0")]
+    let want: Vec<(usize, String)> = [(0, "105"), (8, "50"), (17, "-5")]
         .iter()
         .map(|&(y, l)| (y, l.to_string()))
         .collect();

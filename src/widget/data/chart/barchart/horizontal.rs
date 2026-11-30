@@ -5,6 +5,8 @@ use super::BarChart;
 use crate::render::Cell;
 use crate::style::Color;
 use crate::utils::char_width;
+use crate::utils::number_fit::format_set;
+use crate::utils::unicode::display_width_u16;
 use crate::widget::data::chart::chart_render::fit_items;
 use crate::widget::traits::RenderContext;
 
@@ -28,8 +30,22 @@ impl BarChart {
                 .min(area.width / 3)
         });
 
-        // Calculate available bar space
-        let value_width = if self.show_values { 8 } else { 0 };
+        // The value column: a space and the widest value shown in full, at
+        // most a third of the area; the values are one column of numbers,
+        // formatted together and never cut (#1659)
+        let (value_width, value_labels) = if self.show_values {
+            let values: Vec<f64> = self.bars.iter().map(|b| b.value).collect();
+            let widest = format_set(&values, usize::MAX, None)
+                .iter()
+                .map(|label| display_width_u16(label))
+                .max()
+                .unwrap_or(0);
+            let columns = widest.min((area.width / 3).saturating_sub(1));
+            let labels = format_set(&values, usize::from(columns), None);
+            (columns.saturating_add(1), labels)
+        } else {
+            (0, Vec::new())
+        };
         let bar_area_width = area
             .width
             .saturating_sub(label_width.saturating_add(2).saturating_add(value_width));
@@ -41,7 +57,7 @@ impl BarChart {
         let (shown, marker) = fit_items(self.bars.len(), slot, 1, area.height);
 
         let mut y = 0u16;
-        for bar in self.bars.iter().take(shown) {
+        for (n, bar) in self.bars.iter().take(shown).enumerate() {
             // Calculate bar length (use absolute value for rendering)
             let bar_length = if max_value > 0.0 {
                 ((bar.value.abs() / max_value) * bar_area_width as f64) as u16
@@ -94,8 +110,8 @@ impl BarChart {
                 }
 
                 // Draw value (only on first row)
-                if row == 0 && self.show_values {
-                    let value_str = format!(" {:.1}", bar.value);
+                if let (0, Some(label)) = (row, value_labels.get(n)) {
+                    let value_str = format!(" {label}");
                     let value_x = bar_start.saturating_add(bar_length);
                     let mut dx: u16 = 0;
                     for ch in value_str.chars() {

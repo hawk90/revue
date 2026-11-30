@@ -88,7 +88,8 @@ fn test_chart_legend_series_count_near_u16_max() {
     for row in &rows[2..8] {
         assert_eq!(&row[7..], format!("│■ s│{}", " ".repeat(28)), "{row:?}");
     }
-    assert_eq!(&rows[8][6..], "0   0.20   0.40  0.60   0.80     1");
+    // The X labels formatted together (#990, #1659)
+    assert_eq!(&rows[8][5..], "0.0   0.2    0.4   0.6    0.8   1.0");
     for y in 2..8 {
         assert_eq!(
             buffer.get(10, y).unwrap().fg,

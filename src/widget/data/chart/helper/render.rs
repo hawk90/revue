@@ -6,7 +6,7 @@ use super::Chart;
 use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
-use crate::utils::unicode::display_width_u16;
+use crate::utils::unicode::{display_width_u16, truncate_with_ellipsis};
 use crate::widget::data::chart::chart_common::plot::{PlotLayout as FrameLayout, PlotParts};
 use crate::widget::traits::{RenderContext, View};
 
@@ -112,13 +112,14 @@ impl Chart {
         }
     }
 
-    /// Draw the title, centered inside the frame and cut at its right
-    /// edge, so it never covers the border (#990)
+    /// Draw the title, centered inside the frame and cut with `…` at its
+    /// right edge, so it never covers the border (#990, #1681)
     fn draw_title(&self, ctx: &mut RenderContext, plot: &PlotLayout, chrome: Color) {
         let (Some(title), Some(y)) = (self.title.as_deref(), plot.title_row) else {
             return;
         };
         let inside = plot.inside;
+        let title = &truncate_with_ellipsis(title, usize::from(inside.width));
         let x = inside.x + inside.width.saturating_sub(display_width_u16(title)) / 2;
         let right = inside.x.saturating_add(inside.width);
         ctx.put_str_with(x, y, title, right, |ch| {

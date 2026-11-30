@@ -164,7 +164,8 @@ fn test_time_series_title_wider_than_u16_fills_the_first_row() {
         .bg(Color::BLUE);
     let buffer = render_at(&chart, Rect::new(3, 2, 30, 12));
     let rows = rows(&buffer);
-    assert_eq!(rows[2], format!("   {}  ", "x".repeat(30)));
+    // Cut with `…` to the 30 columns (#1681)
+    assert_eq!(rows[2], format!("   {}…  ", "x".repeat(29)));
     for x in 3..33 {
         assert_eq!(buffer.get(x, 2).unwrap().bg, Some(Color::BLUE), "{x}");
     }

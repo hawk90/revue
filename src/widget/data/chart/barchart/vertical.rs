@@ -1,11 +1,14 @@
-//! Vertical bars: value above, bar rising from the label row, label below
-//! (both cut to the bar's width);
+//! Vertical bars: value above (all values formatted together in the bar's
+//! columns and its gap but one, never cut, #1659), bar rising from the
+//! label row, label below (cut to the bar's width);
 //! `…` after the last bar when bars are left out
 
 use super::BarChart;
 use crate::render::Cell;
 use crate::style::Color;
-use crate::utils::{char_width, truncate_to_width};
+use crate::utils::char_width;
+use crate::utils::number_fit::format_set;
+use crate::utils::truncate_to_width;
 use crate::widget::data::chart::chart_render::fit_items;
 use crate::widget::traits::RenderContext;
 
@@ -31,7 +34,21 @@ impl BarChart {
             fit_items(self.bars.len(), total_bar_width, self.bar_width, area.width);
         let mut x = 0u16;
 
-        for bar in self.bars.iter().take(shown) {
+        // A value takes its bar's columns and the gap after it but one, so
+        // it never touches the next bar's; the values are one column of
+        // numbers, formatted together, and the last bar's room at the area
+        // edge bounds them all
+        let value_labels = if self.show_values && shown > 0 {
+            let slot = self.bar_width.saturating_add(self.gap.saturating_sub(1));
+            let last_x = (shown as u16 - 1).saturating_mul(total_bar_width);
+            let width = slot.min(area.width.saturating_sub(last_x));
+            let values: Vec<f64> = self.bars.iter().take(shown).map(|b| b.value).collect();
+            format_set(&values, usize::from(width), None)
+        } else {
+            Vec::new()
+        };
+
+        for (n, bar) in self.bars.iter().take(shown).enumerate() {
             // Calculate bar height (use absolute value, as horizontal bars do)
             let bar_height = if max_value > 0.0 {
                 // A `max` below the data still draws inside the chart.
@@ -59,10 +76,8 @@ impl BarChart {
                 }
             }
 
-            // Draw value above bar, cut to the bar's width like the label
-            if self.show_values && bar_area_height > 0 {
-                let value_str = format!("{:.0}", bar.value);
-                let value_str = truncate_to_width(&value_str, self.bar_width as usize);
+            // Draw value above bar
+            if let (Some(value_str), true) = (value_labels.get(n), bar_area_height > 0) {
                 let value_y = bar_area_height - bar_height.saturating_sub(1).min(bar_area_height);
                 let mut dx: u16 = 0;
                 for ch in value_str.chars() {

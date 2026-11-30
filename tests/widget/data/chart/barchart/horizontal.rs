@@ -9,20 +9,21 @@ use revue::widget::data::chart::BarChart;
 
 #[test]
 fn test_barchart_render_horizontal() {
-    // label width 1, bar area = 40 - (1 + 2 + 8 value chars) = 29
+    // label width 1, value column a space and the widest value "100"
+    // (#1659), bar area = 40 - (1 + 2 + 4) = 33
     let chart = BarChart::new().bar("A", 50.0).bar("B", 100.0).max(100.0);
     let rows = render_rows(&chart, 40, 5);
-    assert_eq!(rows[0].trim_end(), format!("A {} 50.0", bar(14)));
+    assert_eq!(rows[0], format!("A {} 50{}", bar(16), " ".repeat(19)));
     assert!(rows[1].trim().is_empty(), "default gap is one row");
-    assert_eq!(rows[2].trim_end(), format!("B {} 100.0", bar(29)));
+    assert_eq!(rows[2], format!("B {} 100 ", bar(33)));
 }
 
 #[test]
 fn test_barchart_negative_values_use_magnitude() {
     let chart = BarChart::new().bar("A", -50.0).bar("B", 100.0);
     let rows = render_rows(&chart, 40, 3);
-    assert_eq!(rows[0].trim_end(), format!("A {} -50.0", bar(14)));
-    assert!(rows[2].contains(&bar(29)));
+    assert_eq!(rows[0].trim_end(), format!("A {} -50", bar(16)));
+    assert_eq!(rows[2], format!("B {} 100 ", bar(33)));
 }
 
 #[test]
@@ -73,8 +74,9 @@ fn test_barchart_gap_zero() {
 
 #[test]
 fn test_barchart_show_values_false() {
+    // The value column is " 50": bar area 40 - (1 + 2 + 3) = 34
     let shown = render_rows(&BarChart::new().bar("A", 50.0), 40, 1);
-    assert!(shown[0].contains("50.0"));
+    assert_eq!(shown[0], format!("A {} 50 ", bar(34)));
 
     let hidden = render_rows(&BarChart::new().bar("A", 50.0).show_values(false), 40, 1);
     assert!(!hidden[0].contains('5'));
@@ -88,7 +90,7 @@ fn test_barchart_show_values_toggle() {
         .bar("A", 50.0)
         .show_values(false)
         .show_values(true);
-    assert!(render_rows(&chart, 40, 1)[0].contains("50.0"));
+    assert_eq!(render_rows(&chart, 40, 1)[0], format!("A {} 50 ", bar(34)));
 }
 
 #[test]
@@ -246,15 +248,29 @@ proptest! {
 fn test_barchart_horizontal_label_wider_than_u16() {
     let chart = BarChart::new().bar("b".repeat(65_536), 10.0).bar("B", 5.0);
     let rows = rows(&render_at(&chart, Rect::new(3, 2, 30, 4)));
-    assert_eq!(
-        rows[2],
-        format!("   {} {} 10.0      ", "b".repeat(10), bar(10))
-    );
+    assert_eq!(rows[2], format!("   {} {} 10   ", "b".repeat(10), bar(15)));
     assert_eq!(
         rows[4],
-        format!("{}B {} 5.0{}", " ".repeat(12), bar(5), " ".repeat(12))
+        format!("{}B {} 5{}", " ".repeat(12), bar(7), " ".repeat(12))
     );
     for y in [0, 1, 3, 5, 6, 7] {
         assert!(rows[y].trim().is_empty(), "row {y}: {:?}", rows[y]);
     }
+}
+
+/// The value column is a space and the widest value, so no value is cut
+/// at the area's edge; past a third of the area the values are shortened
+/// together (#1660)
+#[test]
+fn test_barchart_horizontal_values_are_never_cut() {
+    let chart = BarChart::new().bar("A", 123_456.0).bar("B", -7.0).gap(0);
+    // " 123456": 7 columns, bar area 30 - (1 + 2 + 7) = 20
+    let rows = render_rows(&chart, 30, 2);
+    assert_eq!(rows[0], format!("A {} 123456 ", bar(20)));
+    assert_eq!(rows[1], format!("B  -7{}", " ".repeat(25)));
+    // 15 columns: the values get a third, 5 with the space: thousands
+    // for the whole column, -7 rounding to 0 (#1659)
+    let rows = render_rows(&chart, 15, 2);
+    assert_eq!(rows[0], format!("A {} 123k ", bar(7)));
+    assert_eq!(rows[1], format!("B  0k{}", " ".repeat(10)));
 }

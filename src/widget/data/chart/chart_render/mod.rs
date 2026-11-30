@@ -13,13 +13,16 @@ mod legend;
 
 #[allow(deprecated)] // kept re-exported until 4.0 so users see the warning (#1634)
 pub use axes::render_y_axis_labels;
-pub use axes::{render_axis_title, render_grid, render_x_axis_labels};
 pub(crate) use axes::{
-    render_chart_x_labels, render_chart_y_labels, render_grid_lines, render_x_tick_labels,
-    y_axis_label_columns,
+    put_text_centered, render_chart_x_labels, render_chart_y_labels, render_grid_lines,
+    render_value_x_labels, x_axis_points, y_axis_label_columns,
 };
+pub use axes::{render_axis_title, render_grid, render_x_axis_labels};
 pub(crate) use fit::fit_items;
 pub use frame::{calculate_chart_area, fill_background, render_title};
-pub(crate) use labels::put_label;
+pub(crate) use labels::{
+    draw_x_labels, fit_column, fit_x_labels, format_axis, put_label, put_x_labels, thin_points,
+    widest_label,
+};
 pub use legend::{calculate_legend_position, render_horizontal_legend, render_legend, LegendItem};
 pub(crate) use legend::{legend_box, render_legend_in};

@@ -4,7 +4,7 @@ use super::super::{count_char, render, rows};
 use super::{count_colored, even_stats, row_chars};
 use proptest::prelude::*;
 use revue::style::Color;
-use revue::widget::data::chart::{BoxGroup, BoxPlot, ColorScheme, WhiskerStyle};
+use revue::widget::data::chart::{Axis, AxisFormat, BoxGroup, BoxPlot, ColorScheme, WhiskerStyle};
 
 #[test]
 fn test_boxplot_box_layout() {
@@ -223,11 +223,13 @@ fn test_boxplot_notch_layout() {
     // 0..30: n = 30, Q1 = 7.25, median = 14.5, Q3 = 21.75, so the notch is
     // 14.5 ± 1.57 * 14.5 / sqrt(30) = 10.34..18.66. On the padded
     // -1.45..30.45 scale over 18 rows that is rows 6..10 inside the box
-    // (rows 4..12), with the median on row 8. The value labels ("30.4"
-    // down to "-1.5") are 4 columns wide, so the chart starts at column 5
-    // and the box spans columns 12..32.
+    // (rows 4..12), with the median on row 8. The value labels, with one
+    // decimal ("30.5" down to "-1.5"), are 4 columns wide, so the chart
+    // starts at column 5 and the box spans columns 12..32.
     let data: Vec<f64> = (0..30).map(|x| x as f64).collect();
-    let buffer = render(&BoxPlot::new().group("Data", &data).notched(true), 40, 20);
+    let axis = Axis::new().ticks(4).format(AxisFormat::Fixed(1));
+    let plot = BoxPlot::new().group("Data", &data).notched(true);
+    let buffer = render(&plot.value_axis(axis), 40, 20);
     let (left, right) = (12usize, 32usize);
 
     let start = row_chars(&buffer, 6);

@@ -2,9 +2,11 @@
 //!
 //! Layout used below: a 40x20 chart without border or title has its plot
 //! area at y=0..18 and X labels on row 18. The Y label column is as wide as
-//! the widest Y label (#1606), with one gap column after it, so the plot
-//! starts at x=6 for the `diagonal` and empty charts (labels such as
-//! "-0.50" and "-0.05", 5 columns) and at x=5 for `flat` ("4.50", 4).
+//! the widest Y label (#1606), with one gap column after it. `plain` fixes
+//! two Y decimals so the mark tests do not depend on the default label
+//! format: the plot starts at x=6 for the `diagonal` and empty charts
+//! (labels such as "-0.50" and "-0.05", 5 columns) and at x=5 for `flat`
+//! ("4.50", 4).
 
 mod axes;
 mod constructors;
@@ -14,14 +16,15 @@ mod render;
 mod scale;
 
 use revue::render::Buffer;
-use revue::widget::data::chart::{Axis, Chart, Series};
+use revue::widget::data::chart::{Axis, AxisFormat, Chart, Series};
 
-/// A chart with no legend and no grid lines.
+/// A chart with no legend and no grid lines, its Y labels with two
+/// decimals.
 pub(super) fn plain() -> Chart {
     Chart::new()
         .no_legend()
         .x_axis(Axis::new().grid(false))
-        .y_axis(Axis::new().grid(false))
+        .y_axis(Axis::new().grid(false).format(AxisFormat::Fixed(2)))
 }
 
 pub(super) fn diagonal() -> Series {

@@ -140,33 +140,33 @@ fn y_labeled(format: &str) -> revue::render::Buffer {
 /// the area, and the plot starts after it and a gap column (#1614)
 #[test]
 fn test_scatter_y_label_column_fits_the_widest_label() {
-    // "-0.25" and "1.25": 5 columns, the plot (its grid lines) at 6, each
-    // label on its grid line's row: the top and bottom of the plot (#1622)
+    // "-0.25" and "1.25": 5 columns, right-aligned (#1659), the plot (its
+    // grid lines) at 6, each label on its grid line's row: the top and
+    // bottom of the plot (#1622)
     let rows = rows(&y_labeled("{}"));
-    assert_eq!(rows[0], format!("1.25  ├{} ", "─".repeat(22)));
+    assert_eq!(rows[0], format!(" 1.25 ├{} ", "─".repeat(22)));
     for (y, row) in rows.iter().enumerate().take(9).skip(1) {
         assert_eq!(*row, " ".repeat(30), "row {y}");
     }
     assert_eq!(rows[9], format!("-0.25 ├{} ", "─".repeat(22)));
 }
 
+/// A custom label is opaque: one wider than the column is a lone `…`,
+/// never part of it (#1659)
 #[test]
-fn test_scatter_y_labels_past_a_third_are_cut_with_an_ellipsis() {
+fn test_scatter_y_labels_past_a_third_are_a_lone_ellipsis() {
     use revue::style::Color;
-    // "1.25xxxxxxxxxx" is 14 columns: cut to the 10 of the column, the
-    // plot at 11
+    // "1.25xxxxxxxxxx" is 14 columns, past the 10 of the column: the plot
+    // at 11
     let buffer = y_labeled("{}xxxxxxxxxx");
     let lines = rows(&buffer);
-    assert_eq!(lines[0], format!("1.25xxxxx… ├{} ", "─".repeat(17)));
-    assert_eq!(lines[9], format!("-0.25xxxx… ├{} ", "─".repeat(17)));
-    for x in 0..10 {
-        assert_eq!(buffer.get(x, 0).unwrap().fg, Some(Color::RED), "x={x}");
-        assert_eq!(buffer.get(x, 9).unwrap().fg, Some(Color::RED), "x={x}");
-    }
-    // Wide glyphs stay whole: "1.25가나다라" is 12 columns, cut to 9
-    // (`rows` shows the right half of a wide glyph as '\0')
+    assert_eq!(lines[0], format!("         … ├{} ", "─".repeat(17)));
+    assert_eq!(lines[9], format!("         … ├{} ", "─".repeat(17)));
+    assert_eq!(buffer.get(9, 0).unwrap().fg, Some(Color::RED));
+    assert_eq!(buffer.get(9, 9).unwrap().fg, Some(Color::RED));
+    // Wide glyphs: "1.25가나다라" is 12 columns
     let lines = rows(&y_labeled("{}가나다라"));
-    assert_eq!(lines[0], format!("1.25가\0나\0…  ├{} ", "─".repeat(17)));
+    assert_eq!(lines[0], format!("         … ├{} ", "─".repeat(17)));
 }
 
 /// A huge tick count draws one grid line and Y label per row and an X
@@ -225,22 +225,22 @@ fn test_scatter_labels_grid_and_points_share_the_chart_cells() {
     use super::super::render_at;
     use revue::layout::Rect;
     use revue::style::Color;
-    let plain = format!("      {} ", "│     │     │      │     │      │");
-    let line = |label: &str| format!("{label:<6}├{} ", "─".repeat(32));
+    let plain = format!("     {} ", "│     │      │     │      │      │");
+    let line = |label: &str| format!("{label:>4} ├{} ", "─".repeat(33));
     let mut expected: Vec<String> = (0..20).map(|_| plain.clone()).collect();
-    expected[0] = format!("10.5  ├{}★── ", "─".repeat(29));
+    expected[0] = format!("10.5 ├{}★── ", "─".repeat(30));
     for (y, label) in [
         (3, "8.3"),
         (6, "6.1"),
         (10, "3.9"),
         (13, "1.7"),
-        (17, "-0.50"),
+        (17, "-0.5"),
     ] {
         expected[y] = line(label);
     }
-    expected[16] = format!("      │★{}", &plain[10..]);
+    expected[16] = format!("     │★{}", &plain[9..]);
     expected[18] = " ".repeat(40);
-    expected[19] = "    -0.50  1.7   3.9    6.1   8.3   10.5".to_string();
+    expected[19] = "   -0.5   1.7    3.9   6.1    8.3   10.5".to_string();
     assert_eq!(rows(&render(&two_points(), 40, 20)), expected);
 
     let buffer = render_at(&two_points(), Rect::new(3, 2, 40, 20));
@@ -293,32 +293,32 @@ fn x_labeled(format: &str, ticks: usize, width: u16) -> (String, String) {
     (rows[5].clone(), rows[7].clone())
 }
 
-/// Each X label is centered on its tick and cut with `…` to the columns
-/// between labeled ticks less one, so neighbors never overwrite each
-/// other; one past the right edge is moved in, whole (#1623)
+/// Each X label is centered on its tick, so neighbors never overwrite
+/// each other; one past the right edge is moved in, whole (#1623). Labels
+/// too wide for the columns between their ticks are thinned, both ends
+/// kept, and never cut (#1659)
 #[test]
-fn test_scatter_x_labels_are_cut_to_their_slot() {
-    // Ticks on columns 6, 10, 14 and 18: 3 columns each
+fn test_scatter_x_labels_are_thinned_to_fit() {
+    // Ticks on columns 5, 9, 14 and 18: 3 columns, too few for "-0.50"
     let (grid, labels) = x_labeled("fixed2", 3, 20);
-    assert_eq!(grid, "-0.50 ┴   ┴   ┴   ┴ ");
-    assert_eq!(labels, "     -0… 3.… 6.… 10…");
+    assert_eq!(grid, "-0.5 ┴   ┴   ┴    ┴ ");
+    assert_eq!(labels, "   -0.50       10.50");
     // Ticks 6 or 7 columns apart: "10.50" moves in to end on the last
     // column
     let (grid, labels) = x_labeled("fixed2", 5, 40);
-    assert_eq!(grid, "-0.50 ┴     ┴     ┴      ┴     ┴      ┴ ");
-    assert_eq!(labels, "    -0.50 1.70  3.90   6.10  8.30  10.50");
+    assert_eq!(grid, "-0.5 ┴     ┴      ┴     ┴      ┴      ┴ ");
+    assert_eq!(labels, "   -0.50 1.70   3.90  6.10   8.30  10.50");
 }
 
-/// A label moved in onto the one before it starts a column after that
-/// one and is cut with `…` to the columns left; wide glyphs stay whole
-/// (`rows` shows the right half of a wide glyph as '\0')
+/// Labels moved in never overwrite each other: too wide for the columns
+/// between their ticks, they are thinned to both ends, whole; wide glyphs
+/// stay whole (`rows` shows the right half of a wide glyph as '\0')
 #[test]
 fn test_scatter_x_labels_moved_in_never_overwrite() {
-    // Ticks on columns 6, 12, 18 and 24, each label cut to 5 columns;
-    // "가10…" would start at 21, inside "가6.…" (16..20) and its gap
+    // Ticks on columns 5, 11, 17 and 24; "가10.5" is 6 columns
     let (grid, labels) = x_labeled("가{}", 3, 26);
-    assert_eq!(grid, "-0.50 ┴     ┴     ┴     ┴ ");
-    assert_eq!(labels, "    가\0-0… 가\x003.… 가\x006.… 가\x001…");
+    assert_eq!(grid, "-0.5 ┴     ┴     ┴      ┴ ");
+    assert_eq!(labels, "  가\0-0.5            가\x0010.5");
 }
 
 /// A legend box drawn over the axis labels leaves out each label it would
@@ -346,5 +346,20 @@ fn test_scatter_legend_leaves_out_the_labels_it_covers() {
     let rows = render_rows(&titled, 50, 25);
     let head: String = rows[23].chars().take(14).collect();
     assert_eq!(head, " └──────────┘ ", "{rows:#?}");
-    assert!(rows[23].trim_end().ends_with("2.0"), "{rows:#?}");
+    assert!(rows[23].trim_end().ends_with("2.05"), "{rows:#?}");
+}
+
+/// A title wider than the area is cut with `…` (#1681), on a cell
+/// boundary for wide glyphs
+#[test]
+fn a_long_chart_title_ends_with_an_ellipsis() {
+    let points = || ScatterSeries::new("s").points(&[(0.0, 0.0), (1.0, 1.0)]);
+    let chart = scatter_chart()
+        .title("a very long title that does not fit")
+        .series(points());
+    assert_eq!(render_rows(&chart, 20, 10)[0], "a very long title t…");
+    // (`rows` shows the right half of a wide glyph as '\0')
+    let chart = scatter_chart().title("가".repeat(20)).series(points());
+    let row = &rows(&render(&chart, 20, 10))[0];
+    assert_eq!(*row, format!("{}… ", "가\0".repeat(9)));
 }

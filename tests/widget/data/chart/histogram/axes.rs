@@ -22,16 +22,17 @@ fn test_histogram_axis_labels() {
     }
     // X: bin range 0..30 in five ticks over the chart's 37 columns from
     // column 2, 0 on its first and 30 on its last (36), each centered on
-    // its tick (#1622, #1623)
-    assert_eq!(rows[19], "0.00      7.5     15.0     22.5     30.0");
+    // its tick (#1622, #1623), formatted together (#1659)
+    assert_eq!(rows[19], " 0.0      7.5     15.0     22.5     30.0");
 }
 
 #[test]
 fn test_histogram_horizontal_axis_labels() {
     let rows = render_rows(&three_bins().horizontal(), 40, 20);
-    // Bin values down the left side, lowest first
-    assert!(rows[0].starts_with("0.00 "), "{:?}", rows[0]);
-    assert!(rows[4].starts_with("7.5 "), "{:?}", rows[4]);
+    // Bin values down the left side, lowest first, formatted together and
+    // right-aligned (#1659)
+    assert!(rows[0].starts_with(" 0.0 "), "{:?}", rows[0]);
+    assert!(rows[4].starts_with(" 7.5 "), "{:?}", rows[4]);
     assert!(rows[17].starts_with("30.0 "), "{:?}", rows[17]);
     // Counts 0, 1, 2 and 3 along the bottom, each once, on the last
     // column of a bar of that count: the bin labels are at most four
@@ -42,9 +43,9 @@ fn test_histogram_horizontal_axis_labels() {
 
 /// The label column left of the chart is as wide as the widest of its
 /// labels, at most a third of the area, with a gap column before the
-/// chart; a wider label is cut with `…` (#1614)
+/// chart (#1614); a wider custom label is opaque, a lone `…` (#1659)
 #[test]
-fn test_histogram_horizontal_bin_labels_past_a_third_are_cut_with_an_ellipsis() {
+fn test_histogram_horizontal_bin_labels_past_a_third_are_a_lone_ellipsis() {
     use super::super::render;
     use revue::style::Color;
     use revue::widget::data::chart::{Axis, AxisFormat};
@@ -56,37 +57,38 @@ fn test_histogram_horizontal_bin_labels_past_a_third_are_cut_with_an_ellipsis() 
     let buffer = render(&three_bins().horizontal().x_axis(axis), 30, 12);
     let rows = super::super::rows(&buffer);
     let head = |y: usize| -> String { rows[y].chars().take(12).collect() };
-    // Bin values 0, 7.5, 15, 22.5 and 30 on rows 0, 2, 4, 6 and 9, cut to
-    // the 10 columns of a third of 30; the bars start at 11
-    assert_eq!(head(0), "0abcdefgh… █");
-    assert_eq!(head(2), "7.5abcdef… █");
-    assert_eq!(head(4), "15abcdefg… █");
-    assert_eq!(head(6), "22.5abcde… █");
-    assert_eq!(head(9), "30abcdefg… █");
-    for x in 0..10 {
-        assert_eq!(buffer.get(x, 0).unwrap().fg, Some(Color::RED), "x={x}");
+    // Bin values 0, 7.5, 15, 22.5 and 30 on rows 0, 2, 4, 6 and 9, wider
+    // than the 10 columns of a third of 30; the bars start at 11
+    for y in [0, 2, 4, 6, 9] {
+        assert_eq!(head(y), "         … █", "row {y}");
     }
+    assert_eq!(buffer.get(9, 0).unwrap().fg, Some(Color::RED));
 }
 
+/// Counts wider than the label column are never cut to their leading
+/// digits: the column is formatted together in a shorter notation (#1659)
 #[test]
-fn test_histogram_count_labels_past_a_third_are_cut_with_an_ellipsis() {
+fn test_histogram_count_labels_past_a_third_are_shortened() {
     use super::super::render;
     use revue::widget::data::chart::{BinConfig, Histogram};
     // 123456 values in one bin: "123456" is 6 columns, past a third of 15,
-    // so it is cut to 5, the 5-column counts are whole, and the bar starts
-    // at 6; each count on the top row of a bar of that count in the 8
-    // rows, 0 on the bottom one
+    // so every count is in thousands, right-aligned in the 5 columns, and
+    // the bar starts at 6; each count on the top row of a bar of that
+    // count in the 8 rows, 0 on the bottom one. The bin values along the
+    // bottom are thinned to fit, both ends kept, instead of each being
+    // cut to `…` (#1633)
     let hist = Histogram::new(&vec![1.0; 123_456]).bins(BinConfig::Edges(vec![0.0, 10.0]));
     let rows = super::super::rows(&render(&hist, 15, 10));
     let head = |y: usize| -> String { rows[y].chars().take(7).collect() };
-    assert_eq!(head(0), "1234… ▀");
+    assert_eq!(head(0), " 123k ▀");
     assert_eq!(head(1), "      █");
-    assert_eq!(head(2), "92592 █");
+    assert_eq!(head(2), "  93k █");
     assert_eq!(head(3), "      █");
-    assert_eq!(head(4), "61728 █");
+    assert_eq!(head(4), "  62k █");
     assert_eq!(head(5), "      █");
-    assert_eq!(head(6), "30864 █");
-    assert_eq!(head(7), "0     █");
+    assert_eq!(head(6), "  31k █");
+    assert_eq!(head(7), "   0k █");
+    assert_eq!(rows[9], "      0  5  10 ");
 }
 
 /// The first glyphs of rows `0..rows` of `hist` drawn `width`x`height`,
@@ -137,31 +139,32 @@ fn test_histogram_count_labels_one_per_row() {
     use revue::widget::data::chart::{BinConfig, Histogram};
     let hist = Histogram::new(&[1.0; 30]).bins(BinConfig::Edges(vec![0.0, 10.0]));
     let heads = label_heads(&hist, 40, 5, 3);
-    assert_eq!(heads[..3], ["30 ", "23 ", "0  "]);
+    assert_eq!(heads[..3], ["30 ", "23 ", " 0 "]);
     assert_same_when_offset(three_bins(), 40, 5);
     assert_same_when_offset(three_bins(), 40, 10);
 }
 
 /// The bin value labels are centered on their ticks, the last on the
-/// chart's last column, each cut with `…` to the columns between labeled
-/// ticks less one so neighbors never overwrite each other (#1623)
+/// chart's last column, so neighbors never overwrite each other (#1623);
+/// labels too wide for the columns between their ticks are thinned, both
+/// ends kept, never cut (#1659)
 #[test]
-fn test_histogram_x_labels_are_cut_to_their_slot() {
+fn test_histogram_x_labels_are_thinned_to_fit() {
     use revue::widget::data::chart::{Axis, AxisFormat, BinConfig, Histogram};
     // The chart is columns 2..18: ticks on 2, 6, 10, 14 and 18, 3 columns
     // each
     let hist = Histogram::new(&[1.0]).bins(BinConfig::Edges(vec![0.0, 10.0]));
     let rows = render_rows(&hist, 20, 10);
-    assert_eq!(rows[9], " 0.… 2.5 5.0 7.5 10…");
-    // "0가나" cut to 3 columns keeps no wide glyph: "0…", 2 columns,
-    // centered on its tick
+    assert_eq!(rows[9], "  0       5      10 ");
+    // "0가나" and "10가나" are 5 and 6 columns: three of them fit
     let wide = hist.x_axis(
         Axis::new()
             .ticks(4)
             .format(AxisFormat::Custom("{}가나".into())),
     );
     let rows = render_rows(&wide, 20, 10);
-    assert_eq!(rows[9], " 0…  2.… 5…  7.… 10…");
+    // (`rows` shows the right half of a wide glyph as '\0')
+    assert_eq!(rows[9], "0가\0나\0   5가\0나\0 10가\0나\0");
 }
 
 /// An explicit count axis format is used for the count labels, and the
@@ -194,5 +197,17 @@ fn test_histogram_explicit_count_format_is_honored() {
     );
     let rows = render_rows(&custom, 40, 20);
     assert!(rows[0].starts_with("<0.05> "), "{rows:#?}");
-    assert!(rows[17].starts_with("<0> "), "{rows:#?}");
+    assert!(rows[17].starts_with("   <0> "), "{rows:#?}");
+}
+
+/// A horizontal histogram's count axis keeps both ends: on a collision an
+/// inner label is left out, never the maximum (#1661)
+#[test]
+fn test_histogram_horizontal_counts_keep_the_maximum() {
+    use revue::widget::data::chart::histogram;
+    let data: Vec<f64> = (0..30000).map(|i| ((i * 37) % 101) as f64).collect();
+    let rows = render_rows(&histogram(&data).horizontal(), 20, 12);
+    assert_eq!(rows[11], "    0   1040   2080 ");
+    let rows = render_rows(&histogram(&data).horizontal(), 24, 12);
+    assert_eq!(rows[11], "    0     1040     2080 ");
 }

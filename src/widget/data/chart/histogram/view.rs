@@ -3,7 +3,6 @@
 use super::Histogram;
 use crate::layout::Rect;
 use crate::style::Color;
-use crate::utils::unicode::display_width_u16;
 use crate::widget::data::chart::chart_common::plot::PlotLayout;
 use crate::widget::data::chart::chart_common::ChartOrientation;
 use crate::widget::data::chart::chart_render::render_title;
@@ -36,11 +35,7 @@ impl View for Histogram {
         // and the X labels
         let horizontal = self.orientation == ChartOrientation::Horizontal;
         let layout = PlotLayout::new(rel_area, self.title.is_some(), false, |rows| {
-            self.left_labels(horizontal, rows)
-                .iter()
-                .map(|label| display_width_u16(label))
-                .max()
-                .unwrap_or(0)
+            self.left_label_columns(horizontal, rows)
         });
         let chart_area = layout.plot;
 

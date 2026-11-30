@@ -129,14 +129,15 @@ fn relative_time_labels_draw_from_the_mocked_time() {
         .series(TimeSeriesData::new("cpu").point(super::NOW - 60, 5.0));
     let rows = render_rows(&chart, 40, 12);
     // Two minutes ago on the left, now on the right
-    assert_eq!(rows[11], "   2m                                0s ");
+    assert_eq!(rows[11], "     2m                              0s ");
     // A minute ago is the middle of the plot
-    assert_eq!(rows[5], "5.0 ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄●┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄ ");
+    assert_eq!(rows[5], "5.000 ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄●┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄ ");
 }
 
 /// The value labels' column is as wide as the widest label, at most a
-/// third of the area, with a gap column before the plot; labels are
-/// right-aligned and a wider one is cut with `…` (#1614)
+/// third of the area, with a gap column before the plot (#1614); labels
+/// are formatted together, right-aligned, and never cut: a shorter
+/// notation when they do not fit (#1659)
 #[test]
 fn test_time_series_value_label_column_fits_the_widest_label() {
     let chart = |min: f64, max: f64| {
@@ -145,7 +146,7 @@ fn test_time_series_value_label_column_fits_the_widest_label() {
             .y_range(min, max)
             .bg(Color::BLUE)
     };
-    // "0.75", "0.50", ...: 4 columns, the plot at 5..19 on rows 0..7, a
+    // "1.00", "0.75", ...: 4 columns, the plot at 5..19 on rows 0..7, a
     // tick on the row of its value: 7 rows for four intervals put them on
     // rows 0, 1, 3, 5 and 7, the last on the plot's bottom row (#990)
     let buffer = render(&chart(0.0, 1.0), 20, 10);
@@ -155,7 +156,7 @@ fn test_time_series_value_label_column_fits_the_widest_label() {
     assert_eq!(
         rows[..9],
         [
-            format!(" 1.0 {grid} "),
+            format!("1.00 {grid} "),
             format!("0.75 {grid} "),
             blank.clone(),
             format!("0.50 {grid} "),
@@ -170,14 +171,14 @@ fn test_time_series_value_label_column_fits_the_widest_label() {
     for x in 0..4 {
         assert_eq!(buffer.get(x, 1).unwrap().bg, Some(Color::BLUE), "x={x}");
     }
-    // "-123.5k" is 7 columns, past a third of 15: cut to 5
+    // "-123456" is 7 columns, past a third of 15: all in thousands, 5
     let rows = super::super::rows(&render(&chart(-123_456.0, 123_456.0), 15, 10));
     let grid = "┄".repeat(8);
-    assert_eq!(rows[0], format!("123.… {grid} "));
-    assert_eq!(rows[1], format!("61.7k {grid} "));
-    assert_eq!(rows[3], format!(" 0.00 {grid} "));
-    assert_eq!(rows[5], format!("-61.… {grid} "));
-    assert_eq!(rows[7], format!("-123… {} ", "─".repeat(8)));
+    assert_eq!(rows[0], format!(" 123k {grid} "));
+    assert_eq!(rows[1], format!("  62k {grid} "));
+    assert_eq!(rows[3], format!("   0k {grid} "));
+    assert_eq!(rows[5], format!(" -62k {grid} "));
+    assert_eq!(rows[7], format!("-123k {} ", "─".repeat(8)));
 }
 
 /// Under a day, Auto shows the tick's minutes: ticks are evenly spaced, so
@@ -211,12 +212,12 @@ fn value_labels_sit_on_their_rows_with_or_without_the_grid() {
     assert_eq!(
         labels[..11],
         [
-            "75.0 ", "     ", "68.8 ", "     ", "62.5 ", "     ", "56.2 ", "     ", "     ",
-            "50.0 ", "     "
+            "75.00", "     ", "68.75", "     ", "62.50", "     ", "56.25", "     ", "     ",
+            "50.00", "     "
         ]
     );
     // The lowest point is on the lowest label's row, the highest on the top one's
-    assert_eq!(rows[9].chars().nth(5), Some('●'), "{rows:#?}");
+    assert_eq!(rows[9].chars().nth(6), Some('●'), "{rows:#?}");
     assert_eq!(rows[0].chars().nth(38), Some('●'), "{rows:#?}");
     // With the grid: the same labels, the grid lines on their rows
     let grid = render_rows(&chart(true), 40, 12);
@@ -230,4 +231,43 @@ fn value_labels_sit_on_their_rows_with_or_without_the_grid() {
         };
         assert_eq!(line, want, "row {y}: {row:?}");
     }
+}
+
+/// The last time label is moved in to end at the area's edge, whole, and
+/// the time labels are thinned, both ends kept, before any is cut (#1677)
+#[test]
+fn last_time_label_is_whole() {
+    use revue::widget::data::chart::timeseries::TimeSeriesData;
+    let ts = TimeSeries::new().series(TimeSeriesData::new("a").points(vec![
+        (0, 0.0),
+        (100, 10.0),
+        (200, 5.0),
+    ]));
+    let rows = render_rows(&ts, 40, 12);
+    assert_eq!(rows[11], "    00:00                          00:03");
+    // Too narrow for both ends whole: each a lone `…`, never cut
+    let rows = render_rows(&ts, 12, 12);
+    assert_eq!(rows[11], "     …    … ");
+}
+
+/// An explicit `Hours` format puts its ticks on whole hours, so each label
+/// `HH:00` is the time of its column; without a whole hour in the range
+/// the labels keep their minutes (decided for #990)
+#[test]
+fn hours_ticks_are_on_whole_hours() {
+    use revue::widget::data::chart::timeseries::TimeSeriesData;
+    let ts = |from: u64, to: u64| {
+        TimeSeries::new()
+            .time_format(TimeFormat::Hours)
+            .series(TimeSeriesData::new("a").points(vec![(from, 0.0), (to, 10.0)]))
+    };
+    // 00:16..05:33: whole hours 1 to 5, the ends on 01:00 and 05:00
+    let rows = render_rows(&ts(1000, 20000), 40, 12);
+    assert_eq!(rows[11], "        01:00                   05:00   ");
+    // 01:00 is on the column of 3600 s: (3600 - 1000) / 19000 of the 33
+    // plot columns from column 6
+    assert_eq!(rows[11].find("01:00"), Some(6 + 4 - 2));
+    // 00:16..00:33: no whole hour
+    let rows = render_rows(&ts(1000, 2000), 40, 12);
+    assert_eq!(rows[11], "    00:16                          00:33");
 }

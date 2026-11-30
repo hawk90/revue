@@ -165,7 +165,8 @@ fn test_chart_title_wider_than_u16_fills_the_first_row() {
     use super::super::render_at;
     let buffer = render_at(&plain().title("x".repeat(65_536)), Rect::new(3, 2, 30, 12));
     let rows = rows(&buffer);
-    assert_eq!(rows[2], format!("   {}  ", "x".repeat(30)));
+    // Cut with `…` to the 30 columns (#1681)
+    assert_eq!(rows[2], format!("   {}…  ", "x".repeat(29)));
     for x in 3..33 {
         assert!(
             buffer.get(x, 2).unwrap().modifier.contains(Modifier::BOLD),
@@ -175,8 +176,8 @@ fn test_chart_title_wider_than_u16_fills_the_first_row() {
     assert!(rows[..2].iter().all(|r| r.trim().is_empty()), "{rows:#?}");
 }
 
-/// A title wider than the frame is cut inside the border instead of
-/// covering it (#990)
+/// A title wider than the frame is cut with `…` inside the border instead
+/// of covering it (#990, #1681)
 #[test]
 fn test_chart_long_title_keeps_the_border() {
     let chart = line_chart(&[1.0, 2.0])
@@ -185,7 +186,7 @@ fn test_chart_long_title_keeps_the_border() {
         .title("A title much wider than the chart area itself");
     let buffer = render(&chart, 30, 8);
     let rows = rows(&buffer);
-    assert_eq!(rows[1], "│A title much wider than the │");
+    assert_eq!(rows[1], "│A title much wider than the…│");
     assert!(buffer.get(1, 1).unwrap().modifier.contains(Modifier::BOLD));
     // A title that fits stays centered on the whole width
     let rows = render_rows(

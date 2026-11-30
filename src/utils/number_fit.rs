@@ -287,6 +287,19 @@ struct Notation {
 /// notation fits every value, the one that fits the most is used and the
 /// others become a lone `…` (thinning the labels is the caller's step).
 pub(crate) fn format_set(values: &[f64], width: usize, precision: Option<usize>) -> Vec<String> {
+    format_set_with(values, width, precision, true)
+}
+
+/// [`format_set`], with the lossy notations only when `lossy` (and no
+/// `precision`): an axis tries the lossless notations, then thins its
+/// labels, and only then rounds them (#1659)
+pub(crate) fn format_set_with(
+    values: &[f64],
+    width: usize,
+    precision: Option<usize>,
+    lossy: bool,
+) -> Vec<String> {
+    let lossy_allowed = lossy && precision.is_none();
     let decs: Vec<Option<Dec>> = values.iter().map(|&v| Dec::from_f64(v)).collect();
     // The leading place of the largest value, after rounding off the noise
     // below its significant digits
@@ -328,7 +341,7 @@ pub(crate) fn format_set(values: &[f64], width: usize, precision: Option<usize>)
         });
         scale -= 3 * scale.signum();
     }
-    if precision.is_none() {
+    if lossy_allowed {
         if let Some(top) = top {
             // Lossy notations, the finest resolution first, then the larger
             // scale. The largest values keep their leading digit: rounding
@@ -754,6 +767,16 @@ mod tests {
         assert_eq!(format_set(&[0.5, 1.0], 4, Some(2)), ["0.50", "1.00"]);
         assert_eq!(format_set(&[0.5, 1.0], 3, Some(2)), ["…", "…"]);
         assert_eq!(format_set(&[1000.0, 2500.0], 4, Some(1)), ["1.0k", "2.5k"]);
+    }
+
+    #[test]
+    fn set_without_lossy_keeps_every_digit() {
+        // An axis tries the lossless notations before thinning its labels
+        assert_eq!(format_set_with(&[150_000.0], 4, None, false), ["150k"]);
+        assert_eq!(format_set_with(&[1234.5678], 5, None, false), ["…"]);
+        assert_eq!(format_set_with(&[1234.5678], 5, None, true), ["1235"]);
+        // A precision is never lossy
+        assert_eq!(format_set_with(&[1.25], 3, Some(2), true), ["…"]);
     }
 
     #[test]

@@ -4,10 +4,10 @@ use super::render::BoxPlotRender;
 use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
-use crate::utils::{char_width, display_width, truncate_to_width};
-use crate::widget::data::chart::chart_common::plot::Tick;
+use crate::utils::unicode::truncate_with_ellipsis;
+use crate::utils::{char_width, display_width};
 use crate::widget::data::chart::chart_common::Axis;
-use crate::widget::data::chart::chart_render::render_chart_y_labels;
+use crate::widget::data::chart::chart_render::{render_chart_y_labels, render_value_x_labels};
 use crate::widget::traits::RenderContext;
 
 impl<'a> BoxPlotRender<'a> {
@@ -47,9 +47,10 @@ impl<'a> BoxPlotRender<'a> {
         let (shown, group_height, marker) = self.group_bands(chart.height);
         for (i, group) in self.groups.iter().enumerate().take(shown) {
             let y = chart.y + (i as u16 * group_height) + group_height / 2;
-            let label = truncate_to_width(&group.label, label_width);
+            // A name: cut with `…` (#1659)
+            let label = truncate_with_ellipsis(&group.label, label_width);
             put_str(
-                label,
+                &label,
                 area.x,
                 y,
                 area.x,
@@ -69,26 +70,21 @@ impl<'a> BoxPlotRender<'a> {
         }
 
         // The value axis's ticks under the chart, from min (left) to max
-        // (right), on the columns of the boxes (#990), centered on their
-        // tick and kept inside the chart columns. A label that would touch
-        // the previous one is skipped.
+        // (right), on the columns of the boxes (#990), inside the chart
+        // columns, by the number-fit rule: thinned with both ends kept
+        // (#1661), never cut (#1659)
         let y = chart.y + chart.height;
-        let right_edge = chart.x + chart.width;
-        let span = chart.width.saturating_sub(1);
-        let mut next_free = chart.x;
-        for Tick { cell, label } in self.bounds.ticks(value_axis, span, 1, false) {
-            let width = crate::utils::unicode::display_width_u16(&label);
-            let tick = chart.x + cell;
-            let start = tick
-                .saturating_sub(width / 2)
-                .max(chart.x)
-                .min(right_edge.saturating_sub(width));
-            if start < next_free {
-                continue;
-            }
-            put_str(&label, start, y, chart.x, right_edge, value_axis.color);
-            next_free = start.saturating_add(width).saturating_add(1);
-        }
+        let style = Cell {
+            fg: Some(value_axis.color),
+            ..Cell::default()
+        };
+        render_value_x_labels(
+            ctx,
+            (chart.x, chart.width.saturating_sub(1)),
+            (self.bounds, value_axis.ticks, &value_axis.format),
+            (y, (chart.x, chart.x + chart.width)),
+            (style, None),
+        );
     }
 
     /// Render axis labels for a vertical plot; a value label that would
