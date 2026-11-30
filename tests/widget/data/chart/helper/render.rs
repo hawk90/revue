@@ -26,11 +26,12 @@ fn test_chart_title() {
 
 #[test]
 fn test_chart_title_shifts_plot_down() {
-    // With a title the plot is rows 1..18 and the X labels stay on row 18
+    // With a title the plot is rows 1..18, then a free row and the X
+    // labels on row 19
     let buffer = render(&plain().title("T").series(diagonal()), 40, 20);
-    assert_eq!(sym(&buffer, 6, 18), '0');
+    assert_eq!(sym(&buffer, 6, 19), '0');
     assert_eq!(sym(&buffer, 6, 17), '╱');
-    assert_eq!(sym(&buffer, 39, 2), '╱');
+    assert_eq!(sym(&buffer, 38, 2), '╱');
 }
 
 #[test]
@@ -57,8 +58,9 @@ fn test_chart_border() {
     assert_eq!(sym(&buffer, 0, 19), '└');
     assert_eq!(sym(&buffer, 39, 19), '┘');
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::GREEN));
-    // Plot moves in by one cell: x=7..39, y=1..17, labels on row 17
-    assert_eq!(sym(&buffer, 7, 17), '0');
+    // Plot moves in by one cell: x=7..38, y=1..17, labels on row 18
+    assert_eq!(sym(&buffer, 7, 18), '0');
+    assert!(rows(&buffer)[17].chars().skip(1).take(38).all(|c| c == ' '));
     assert_eq!(sym(&buffer, 7, 16), '╱');
 }
 
@@ -198,4 +200,34 @@ fn test_chart_long_title_keeps_the_border() {
         8,
     );
     assert_eq!(rows[1], format!("│{}T{}│", " ".repeat(13), " ".repeat(14)));
+}
+
+/// Chart takes the shared frame's default parts, as ScatterChart and
+/// Histogram do (#990): a free row between the plot and the X labels, a
+/// free column right of the plot, and an X title row only with an X title
+#[test]
+fn test_chart_uses_the_frame_default_parts() {
+    let buffer = render(&plain().series(diagonal()), 40, 20);
+    let rows = rows(&buffer);
+    // The plot is rows 0..18: the line's top end on row 1, its bottom on 17
+    assert_eq!(sym(&buffer, 6, 17), '╱');
+    assert_eq!(sym(&buffer, 38, 1), '╱');
+    // Row 18 is free and the X labels are on the last row
+    assert_eq!(rows[18], " ".repeat(40));
+    assert_eq!(sym(&buffer, 6, 19), '0');
+    assert_eq!(sym(&buffer, 38, 19), '0');
+    assert_eq!(sym(&buffer, 37, 19), '1');
+    // Column 39 is free on every row
+    for (y, row) in rows.iter().enumerate() {
+        assert_eq!(row.chars().nth(39), Some(' '), "row {y}: {row:?}");
+    }
+
+    // An X title takes the last row, the X labels the one above
+    let chart = plain()
+        .series(diagonal())
+        .x_axis(Axis::new().title("X").grid(false));
+    let rows = render_rows(&chart, 40, 20);
+    assert_eq!(rows[19].trim(), "X");
+    assert!(rows[18].trim_start().starts_with('0'), "{:?}", rows[18]);
+    assert_eq!(rows[17], " ".repeat(40));
 }
