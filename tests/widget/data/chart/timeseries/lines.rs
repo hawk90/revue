@@ -78,6 +78,131 @@ fn test_time_series_render_filled() {
     assert_eq!(buffer.get(9, 2).unwrap().bg, None);
 }
 
+/// A plot row by row: the glyph of each cell, or `#` for a blank cell with
+/// the fill shade and `?` for any other background
+fn fill_rows(buffer: &revue::render::Buffer, shade: Color) -> Vec<String> {
+    (0..buffer.height())
+        .map(|y| {
+            (0..buffer.width())
+                .map(|x| {
+                    let c = buffer.get(x, y).unwrap();
+                    match (c.symbol, c.bg) {
+                        (_, None) => c.symbol,
+                        (' ', Some(bg)) if bg == shade => '#',
+                        _ => '?',
+                    }
+                })
+                .collect()
+        })
+        .collect()
+}
+
+fn filled_chart(points: Vec<(u64, f64)>, style: TimeLineStyle, filled: bool) -> TimeSeries {
+    let data = TimeSeriesData::new("Data").points(points).line_style(style);
+    TimeSeries::new()
+        .series(if filled { data.filled() } else { data })
+        .show_grid(false)
+        .show_legend(false)
+}
+
+/// The fill goes under the line: the line and the points are drawn over it
+/// (#996)
+#[test]
+fn test_time_series_filled_keeps_its_line() {
+    let chart = filled_chart(vec![(1000, 50.0), (2000, 75.0)], TimeLineStyle::Solid, true);
+    let buffer = render(&chart, 36, 8);
+    let shade = Color::rgb(0, 76, 76);
+    assert_eq!(
+        fill_rows(&buffer, shade)[..6],
+        [
+            "                                    ",
+            "                               ───● ",
+            "                        ───────#### ",
+            "                ────────########### ",
+            "         ───────################### ",
+            "     ●───########################## ",
+        ]
+    );
+    // The line keeps the series color
+    assert_eq!(buffer.get(31, 1).unwrap().fg, Some(Color::CYAN));
+    assert_eq!(buffer.get(34, 1).unwrap().fg, Some(Color::CYAN));
+}
+
+/// A step's fill follows the step: flat under the first value, rising at
+/// the next timestamp
+#[test]
+fn test_time_series_filled_step_follows_the_step() {
+    let points = vec![(1000, 50.0), (1500, 90.0), (2000, 10.0)];
+    let buffer = render(&filled_chart(points, TimeLineStyle::Step, true), 40, 12);
+    assert_eq!(
+        fill_rows(&buffer, Color::rgb(0, 76, 76))[..10],
+        [
+            "                                        ",
+            "                     ●────────────────│ ",
+            "                     │################│ ",
+            "                     │################│ ",
+            "                     │################│ ",
+            "     ●───────────────│################│ ",
+            "     #################################│ ",
+            "     #################################│ ",
+            "     #################################│ ",
+            "     #################################● ",
+        ]
+    );
+}
+
+/// For each line style, area and data: the glyphs are the same with and
+/// without the fill, no fill is above the line, and every cell below the
+/// line down to the bottom row of the plot is filled
+#[test]
+fn test_time_series_fill_stays_under_the_line() {
+    let data = [
+        vec![(1000, 50.0), (2000, 75.0)],
+        vec![(1000, 50.0), (1500, 90.0), (2000, 10.0)],
+        vec![(0, 0.0), (10, 100.0), (11, 0.0), (40, 60.0)],
+    ];
+    let styles = [
+        TimeLineStyle::Solid,
+        TimeLineStyle::Step,
+        TimeLineStyle::Dashed,
+        TimeLineStyle::Dotted,
+    ];
+    for points in &data {
+        for style in styles {
+            for (w, h) in [(40, 12), (10, 5), (13, 30)] {
+                let plain = render(&filled_chart(points.clone(), style, false), w, h);
+                let filled = render(&filled_chart(points.clone(), style, true), w, h);
+                let case = format!("{points:?} {style:?} {w}x{h}");
+                assert_eq!(
+                    super::super::rows(&filled),
+                    super::super::rows(&plain),
+                    "{case}"
+                );
+                // The plot is rows 0..h-2. Dashed and dotted lines leave
+                // gaps, which the fill shows through, so the columns are
+                // checked for solid and step lines.
+                if !matches!(style, TimeLineStyle::Solid | TimeLineStyle::Step) {
+                    continue;
+                }
+                for x in 0..w {
+                    let column: Vec<_> = (0..h - 2).map(|y| filled.get(x, y).unwrap()).collect();
+                    let top = column
+                        .iter()
+                        .position(|c| c.symbol != ' ')
+                        .unwrap_or(column.len());
+                    assert!(column[..top].iter().all(|c| c.bg.is_none()), "{case} x={x}");
+                    for (y, c) in column.iter().enumerate().skip(top) {
+                        assert!(
+                            c.symbol != ' ' || c.bg.is_some(),
+                            "{case} gap at ({x}, {y})"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(256))]
 
