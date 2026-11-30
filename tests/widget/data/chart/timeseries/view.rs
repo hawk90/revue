@@ -13,12 +13,12 @@ use revue::widget::traits::{RenderContext, View};
 #[test]
 fn test_time_series_new() {
     // No series: no legend and no points, but the grid and the value
-    // labels of the default range 0..100, padded by 10%
+    // labels of the default range 0..100, padded by 5%
     let chart = TimeSeries::new();
     let rows = render_rows(&chart, 60, 20);
     assert_eq!(
         rows[0].split_whitespace().next(),
-        Some("110.0"),
+        Some("105.0"),
         "{rows:#?}"
     );
     assert!(rows[0].contains('┄'));
@@ -169,4 +169,65 @@ fn test_time_series_title_wider_than_u16_fills_the_first_row() {
         assert_eq!(buffer.get(x, 2).unwrap().bg, Some(Color::BLUE), "{x}");
     }
     assert!(rows[..2].iter().all(|r| r.trim().is_empty()), "{rows:#?}");
+}
+
+/// Every cell keeps the widget background: the grid, the lines, the points
+/// and the markers too, at an offset as well (#1673)
+#[test]
+fn the_background_reaches_every_cell() {
+    let chart = TimeSeries::new()
+        .title("T")
+        .y_label("%")
+        .series(TimeSeriesData::new("a").points(vec![(0, 0.0), (100, 10.0), (200, 5.0)]))
+        .series(
+            TimeSeriesData::new("b")
+                .points(vec![(0, 5.0), (200, 2.0)])
+                .line_style(TimeLineStyle::Step),
+        )
+        .marker(TimeMarker::new(150, "M"))
+        .bg(Color::BLACK);
+    for area in [Rect::new(0, 0, 40, 12), Rect::new(3, 2, 40, 12)] {
+        let buffer = render_at(&chart, area);
+        for y in area.y..area.y + area.height {
+            for x in area.x..area.x + area.width {
+                assert_eq!(
+                    buffer.get(x, y).unwrap().bg,
+                    Some(Color::BLACK),
+                    "({x}, {y}) {:?}",
+                    rows(&buffer)[usize::from(y)]
+                );
+            }
+        }
+    }
+}
+
+/// The legend steps by display width: a wide name takes two columns a
+/// glyph and the next entry starts after it (#1527)
+#[test]
+fn test_time_series_legend_wide_names() {
+    let chart = |name: &str| {
+        TimeSeries::new()
+            .time_range(fixed_range())
+            .series(TimeSeriesData::new(name))
+            .series(TimeSeriesData::new("B").line_style(TimeLineStyle::Dashed))
+    };
+    let buffer = render(&chart("갃갌"), 20, 12);
+    let at = |x: u16| buffer.get(x, 0).unwrap();
+    assert_eq!(at(4).symbol, '갃');
+    assert!(at(5).is_continuation());
+    assert_eq!(at(6).symbol, '갌');
+    assert!(at(7).is_continuation());
+    // The same layout as a narrow name of the same width
+    let narrow = rows(&render(&chart("QXZJ"), 20, 12))[0].clone();
+    assert_eq!(narrow, "  ─ QXZJ   ╌ B      ");
+    let wide: String = (0..20)
+        .filter(|&x| !at(x).is_continuation())
+        .map(|x| at(x).symbol)
+        .collect();
+    assert_eq!(wide, "  ─ 갃갌   ╌ B      ");
+    assert_eq!(at(11).symbol, '╌');
+    assert_eq!(at(13).symbol, 'B');
+    // A wide glyph on the last column is not drawn half
+    let buffer = render(&chart("abcdefghijklmno갃"), 20, 12);
+    assert_eq!(rows(&buffer)[0], "  ─ abcdefghijklmno ");
 }

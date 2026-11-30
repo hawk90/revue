@@ -58,8 +58,8 @@ fn test_time_series_dates_past_the_calendar_range() {
 }
 
 /// Auto picks the format from the axis span: under a minute HH:MM:SS,
-/// under an hour HH:MM, under a day HH:00, under 30 days MM/DD, else
-/// YYYY/MM (#1574)
+/// under a day HH:MM (ticks fall anywhere in the hour, so not HH:00,
+/// #1663), under 30 days MM/DD, else YYYY/MM (#1574)
 #[test]
 fn test_time_series_auto_format_follows_the_range() {
     let chart = TimeSeries::new();
@@ -68,8 +68,8 @@ fn test_time_series_auto_format_follows_the_range() {
         (59, "22:13:20"),
         (60, "22:13"),
         (3599, "22:13"),
-        (3600, "22:00"),
-        (86_399, "22:00"),
+        (3600, "22:13"),
+        (86_399, "22:13"),
         (86_400, "11/14"),
         (86_400 * 30 - 1, "11/14"),
         (86_400 * 30, "2023/11"),
@@ -145,23 +145,89 @@ fn test_time_series_value_label_column_fits_the_widest_label() {
             .y_range(min, max)
             .bg(Color::BLUE)
     };
-    // "0.75", "0.50", ...: 4 columns, the plot at 5..19
+    // "0.75", "0.50", ...: 4 columns, the plot at 5..19 on rows 0..7, a
+    // tick on the row of its value: 7 rows for four intervals put them on
+    // rows 0, 1, 3, 5 and 7, the last on the plot's bottom row (#990)
     let buffer = render(&chart(0.0, 1.0), 20, 10);
     let rows = super::super::rows(&buffer);
     let grid = "┄".repeat(14);
-    assert_eq!(rows[0], format!(" 1.0 {grid} "));
-    assert_eq!(rows[2], format!("0.75 {grid} "));
-    assert_eq!(rows[8], format!("0.00 {} ", "─".repeat(14)));
+    let blank = " ".repeat(20);
+    assert_eq!(
+        rows[..9],
+        [
+            format!(" 1.0 {grid} "),
+            format!("0.75 {grid} "),
+            blank.clone(),
+            format!("0.50 {grid} "),
+            blank.clone(),
+            format!("0.25 {grid} "),
+            blank.clone(),
+            format!("0.00 {} ", "─".repeat(14)),
+            blank,
+        ]
+    );
     // The labels keep the background
     for x in 0..4 {
-        assert_eq!(buffer.get(x, 2).unwrap().bg, Some(Color::BLUE), "x={x}");
+        assert_eq!(buffer.get(x, 1).unwrap().bg, Some(Color::BLUE), "x={x}");
     }
     // "-123.5k" is 7 columns, past a third of 15: cut to 5
     let rows = super::super::rows(&render(&chart(-123_456.0, 123_456.0), 15, 10));
     let grid = "┄".repeat(8);
     assert_eq!(rows[0], format!("123.… {grid} "));
-    assert_eq!(rows[2], format!("61.7k {grid} "));
-    assert_eq!(rows[4], format!(" 0.00 {grid} "));
-    assert_eq!(rows[6], format!("-61.… {grid} "));
-    assert_eq!(rows[8], format!("-123… {} ", "─".repeat(8)));
+    assert_eq!(rows[1], format!("61.7k {grid} "));
+    assert_eq!(rows[3], format!(" 0.00 {grid} "));
+    assert_eq!(rows[5], format!("-61.… {grid} "));
+    assert_eq!(rows[7], format!("-123… {} ", "─".repeat(8)));
+}
+
+/// Under a day, Auto shows the tick's minutes: ticks are evenly spaced, so
+/// they rarely fall on the hour (#1663)
+#[test]
+fn auto_under_a_day_keeps_the_minutes() {
+    let chart = TimeSeries::new();
+    assert_eq!(chart.format_time(13 * 3600 + 45 * 60, 7200), "13:45");
+    assert_eq!(chart.format_time(13 * 3600, 3600), "13:00");
+    assert_eq!(chart.format_time(23 * 3600 + 59 * 60 + 59, 86_399), "23:59");
+    // An explicit Hours format is still HH:00
+    let hours = TimeSeries::new().time_format(TimeFormat::Hours);
+    assert_eq!(hours.format_time(13 * 3600 + 45 * 60, 7200), "13:00");
+}
+
+/// The value labels belong to the axis: they stay without the grid, each
+/// on the row of its value, the lowest on the plot's last row with the
+/// lowest point (#990)
+#[test]
+fn value_labels_sit_on_their_rows_with_or_without_the_grid() {
+    let chart = |grid: bool| {
+        TimeSeries::new()
+            .series(two_points())
+            .y_range(50.0, 75.0)
+            .show_legend(false)
+            .show_grid(grid)
+    };
+    let rows = render_rows(&chart(false), 40, 12);
+    // 10 plot rows: ticks on rows 0, 2, 4, 6 and 9
+    let labels: Vec<String> = rows.iter().map(|r| r[..5].to_string()).collect();
+    assert_eq!(
+        labels[..11],
+        [
+            "75.0 ", "     ", "68.8 ", "     ", "62.5 ", "     ", "56.2 ", "     ", "     ",
+            "50.0 ", "     "
+        ]
+    );
+    // The lowest point is on the lowest label's row, the highest on the top one's
+    assert_eq!(rows[9].chars().nth(5), Some('●'), "{rows:#?}");
+    assert_eq!(rows[0].chars().nth(38), Some('●'), "{rows:#?}");
+    // With the grid: the same labels, the grid lines on their rows
+    let grid = render_rows(&chart(true), 40, 12);
+    for (y, row) in grid.iter().enumerate().take(11) {
+        assert_eq!(row[..5], rows[y][..5], "row {y}");
+        let line = row.chars().nth(20).unwrap();
+        let want = match y {
+            0 | 2 | 4 | 6 => '┄',
+            9 => '─',
+            _ => rows[y].chars().nth(20).unwrap(),
+        };
+        assert_eq!(line, want, "row {y}: {row:?}");
+    }
 }
