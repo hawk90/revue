@@ -7,11 +7,7 @@ use crate::widget::data::chart::chart_common::Axis;
 
 /// The value axis pads each end that is not fixed by 5% of the range, the
 /// rule every chart on the shared frame follows
-const VALUE_PADDING: Padding = Padding {
-    fraction: 0.05,
-    min_range: 0.0,
-    fixed_ends: false,
-};
+const VALUE_PADDING: Padding = Padding::FreeEnds;
 
 impl TimeSeries {
     /// Get time bounds for the current time range
@@ -96,6 +92,6 @@ impl TimeSeries {
             max: Some(max as f64),
             ..Axis::default()
         };
-        (AxisRange::new([], &axis, Padding::NONE), (min, max))
+        (AxisRange::new([], &axis, Padding::None), (min, max))
     }
 }

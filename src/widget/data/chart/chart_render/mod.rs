@@ -11,7 +11,6 @@ mod frame;
 mod labels;
 mod legend;
 
-pub(crate) use crate::widget::data::chart::chart_common::plot::y_label_column;
 #[allow(deprecated)] // kept re-exported until 4.0 so users see the warning (#1634)
 pub use axes::render_y_axis_labels;
 pub use axes::{render_axis_title, render_grid, render_x_axis_labels};
