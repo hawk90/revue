@@ -440,6 +440,10 @@ pub fn format_number(n: u64) -> String {
 
 /// Format a number with K/M/B suffixes
 ///
+/// One decimal, unless the number is a whole number of its unit. The
+/// decimal is rounded half away from zero, and a value that rounds to 1000
+/// of a unit is written in the next one.
+///
 /// # Example
 ///
 /// ```
@@ -447,31 +451,30 @@ pub fn format_number(n: u64) -> String {
 ///
 /// assert_eq!(format_number_short(1500), "1.5K");
 /// assert_eq!(format_number_short(1500000), "1.5M");
+/// // Rounded half away from zero, then carried into the next unit
+/// assert_eq!(format_number_short(999_950), "1.0M");
 /// ```
 pub fn format_number_short(n: u64) -> String {
+    use super::number_fit::Dec;
+
+    const UNITS: [&str; 3] = ["K", "M", "B"];
     if n < 1000 {
-        n.to_string()
-    } else if n < 1_000_000 {
-        let val = n as f64 / 1000.0;
-        if val == val.trunc() {
-            format!("{}K", val as u64)
-        } else {
-            format!("{:.1}K", val)
+        return n.to_string();
+    }
+    let dec = Dec::from_u64(n);
+    let lead = dec.lead().unwrap_or(0);
+    // The unit is chosen after rounding: 999_950 rounds to 1000.0K, which
+    // is 1.0M (#1670)
+    let mut unit = (lead / 3).clamp(1, 3) as usize;
+    loop {
+        let scale = 3 * unit as i32;
+        let decimals = if dec.is_multiple_of(scale) { 0 } else { 1 };
+        let rounded = dec.round_to(scale - decimals as i32);
+        if unit < 3 && rounded.lead().is_some_and(|l| l >= scale + 3) {
+            unit += 1;
+            continue;
         }
-    } else if n < 1_000_000_000 {
-        let val = n as f64 / 1_000_000.0;
-        if val == val.trunc() {
-            format!("{}M", val as u64)
-        } else {
-            format!("{:.1}M", val)
-        }
-    } else {
-        let val = n as f64 / 1_000_000_000.0;
-        if val == val.trunc() {
-            format!("{}B", val as u64)
-        } else {
-            format!("{:.1}B", val)
-        }
+        return format!("{}{}", dec.mantissa(scale, decimals), UNITS[unit - 1]);
     }
 }
 
