@@ -235,6 +235,25 @@ fn percent_reads_done_and_empty_only_at_the_ends() {
 }
 
 #[test]
+fn precise_percent_reads_done_and_empty_only_at_the_ends() {
+    assert_eq!(format_percent_precise(0.0, 2), "0.00%");
+    assert_eq!(format_percent_precise(1.0, 2), "100.00%");
+    assert_eq!(format_percent_precise(0.5, 2), "50.00%");
+    assert_eq!(format_percent_precise(0.12345, 2), "12.35%");
+    assert_eq!(format_percent_precise(0.99999, 2), "99.99%");
+    assert_eq!(format_percent_precise(0.99994, 2), "99.99%");
+    assert_eq!(format_percent_precise(0.00001, 2), "0.01%");
+    assert_eq!(format_percent_precise(0.000_000_1, 1), "0.1%");
+    assert_eq!(format_percent_precise(0.999_999, 0), "99%");
+    assert_eq!(format_percent_precise(0.25, 0), "25%");
+    // Past the ends: one step outside 100% and 0%
+    assert_eq!(format_percent_precise(1.00001, 2), "100.01%");
+    assert_eq!(format_percent_precise(-0.00001, 2), "-0.01%");
+    assert_eq!(format_percent_precise(-0.0, 1), "0.0%");
+    assert_eq!(format_percent_precise(f64::NAN, 1), "NaN%");
+}
+
+#[test]
 fn test_pluralize() {
     assert_eq!(pluralize(0, "item", "items"), "0 items");
     assert_eq!(pluralize(1, "item", "items"), "1 item");
