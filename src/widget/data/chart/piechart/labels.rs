@@ -121,7 +121,7 @@ impl PieChart {
             } else {
                 0.0
             };
-            let columns = LABEL_DISTANCE + 2.0 * explode;
+            let columns = LABEL_DISTANCE + explode;
             // Columns: a label right of the center starts at its point,
             // one left of it ends there
             if cos > 0.0 {

@@ -38,8 +38,9 @@ impl PieChart {
             return (0.0, 0.0);
         }
         let offset = self.explode_distance * f64::from(radius);
-        // Two columns per row, as the pie is drawn
-        (offset * mid_angle.cos() * 2.0, offset * mid_angle.sin())
+        // The pie is `radius` columns and half as many rows from its
+        // center, so the slice moves that fraction of each (#1706)
+        (offset * mid_angle.cos(), offset * mid_angle.sin() / 2.0)
     }
 
     /// Render the pie chart using simple ASCII/Unicode
