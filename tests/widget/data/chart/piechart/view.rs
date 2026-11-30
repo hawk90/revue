@@ -95,3 +95,398 @@ fn test_pie_background_reaches_every_cell() {
         }
     }
 }
+
+/// The pie goes beside the legend, on the side it leaves free, sized with
+/// its labels inside that part of the area: the legend never covers it
+/// (#1704). In each area, at each position
+#[test]
+fn test_pie_is_drawn_beside_the_legend() {
+    use revue::widget::data::chart::LegendPosition;
+    let chart = || {
+        PieChart::new()
+            .slice("Alpha", 50.0)
+            .slice("Beta", 30.0)
+            .slice("Gamma", 20.0)
+    };
+    let cases: Vec<((u16, u16), LegendPosition, [&str; 10])> = vec![
+        (
+            (24, 10),
+            LegendPosition::TopLeft,
+            [
+                "                        ",
+                " ┌───────┐              ",
+                " │■ Alpha│              ",
+                " │■ Beta │    ███████   ",
+                " │■ Gamma│   █████████  ",
+                " └───────┘  ███████████ ",
+                "             █████████  ",
+                "              ███████   ",
+                "                        ",
+                "                        ",
+            ],
+        ),
+        (
+            (24, 10),
+            LegendPosition::TopCenter,
+            [
+                "                        ",
+                "       ┌───────┐        ",
+                "       │■ Alpha│        ",
+                "       │■ Beta │        ",
+                "       │■ Gamma│    █   ",
+                "       └───────┘  █████ ",
+                "                    █   ",
+                "                        ",
+                "                        ",
+                "                        ",
+            ],
+        ),
+        (
+            (24, 10),
+            LegendPosition::TopRight,
+            [
+                "                        ",
+                "              ┌───────┐ ",
+                "              │■ Alpha│ ",
+                "    ███████   │■ Beta │ ",
+                "   █████████  │■ Gamma│ ",
+                "  ███████████ └───────┘ ",
+                "   █████████            ",
+                "    ███████             ",
+                "                        ",
+                "                        ",
+            ],
+        ),
+        (
+            (24, 10),
+            LegendPosition::BottomLeft,
+            [
+                "                        ",
+                "                        ",
+                "                        ",
+                "              ███████   ",
+                " ┌───────┐   █████████  ",
+                " │■ Alpha│  ███████████ ",
+                " │■ Beta │   █████████  ",
+                " │■ Gamma│    ███████   ",
+                " └───────┘              ",
+                "                        ",
+            ],
+        ),
+        (
+            (24, 10),
+            LegendPosition::BottomCenter,
+            [
+                "                        ",
+                "                        ",
+                "                        ",
+                "                        ",
+                "       ┌───────┐    █   ",
+                "       │■ Alpha│  █████ ",
+                "       │■ Beta │    █   ",
+                "       │■ Gamma│        ",
+                "       └───────┘        ",
+                "                        ",
+            ],
+        ),
+        (
+            (24, 10),
+            LegendPosition::BottomRight,
+            [
+                "                        ",
+                "                        ",
+                "                        ",
+                "    ███████             ",
+                "   █████████  ┌───────┐ ",
+                "  ███████████ │■ Alpha│ ",
+                "   █████████  │■ Beta │ ",
+                "    ███████   │■ Gamma│ ",
+                "              └───────┘ ",
+                "                        ",
+            ],
+        ),
+        (
+            (24, 10),
+            LegendPosition::Left,
+            [
+                "                        ",
+                "                        ",
+                " ┌───────┐              ",
+                " │■ Alpha│    ███████   ",
+                " │■ Beta │   █████████  ",
+                " │■ Gamma│  ███████████ ",
+                " └───────┘   █████████  ",
+                "              ███████   ",
+                "                        ",
+                "                        ",
+            ],
+        ),
+        (
+            (24, 10),
+            LegendPosition::Right,
+            [
+                "                        ",
+                "                        ",
+                "              ┌───────┐ ",
+                "    ███████   │■ Alpha│ ",
+                "   █████████  │■ Beta │ ",
+                "  ███████████ │■ Gamma│ ",
+                "   █████████  └───────┘ ",
+                "    ███████             ",
+                "                        ",
+                "                        ",
+            ],
+        ),
+        (
+            (30, 10),
+            LegendPosition::TopLeft,
+            [
+                "                              ",
+                " ┌───────┐          █         ",
+                " │■ Alpha│     ███████████    ",
+                " │■ Beta │    █████████████   ",
+                " │■ Gamma│   ███████████████  ",
+                " └───────┘  █████████████████ ",
+                "             ███████████████  ",
+                "              █████████████   ",
+                "               ███████████    ",
+                "                    █         ",
+            ],
+        ),
+        (
+            (30, 10),
+            LegendPosition::TopCenter,
+            [
+                "                              ",
+                "          ┌───────┐           ",
+                "          │■ Alpha│           ",
+                "          │■ Beta │           ",
+                "   █████  │■ Gamma│           ",
+                "  ███████ └───────┘           ",
+                "   █████                      ",
+                "                              ",
+                "                              ",
+                "                              ",
+            ],
+        ),
+        (
+            (30, 10),
+            LegendPosition::TopRight,
+            [
+                "                              ",
+                "          █         ┌───────┐ ",
+                "     ███████████    │■ Alpha│ ",
+                "    █████████████   │■ Beta │ ",
+                "   ███████████████  │■ Gamma│ ",
+                "  █████████████████ └───────┘ ",
+                "   ███████████████            ",
+                "    █████████████             ",
+                "     ███████████              ",
+                "          █                   ",
+            ],
+        ),
+        (
+            (30, 10),
+            LegendPosition::BottomLeft,
+            [
+                "                              ",
+                "                    █         ",
+                "               ███████████    ",
+                "              █████████████   ",
+                " ┌───────┐   ███████████████  ",
+                " │■ Alpha│  █████████████████ ",
+                " │■ Beta │   ███████████████  ",
+                " │■ Gamma│    █████████████   ",
+                " └───────┘     ███████████    ",
+                "                    █         ",
+            ],
+        ),
+        (
+            (30, 10),
+            LegendPosition::BottomCenter,
+            [
+                "                              ",
+                "                              ",
+                "                              ",
+                "                              ",
+                "   █████  ┌───────┐           ",
+                "  ███████ │■ Alpha│           ",
+                "   █████  │■ Beta │           ",
+                "          │■ Gamma│           ",
+                "          └───────┘           ",
+                "                              ",
+            ],
+        ),
+        (
+            (30, 10),
+            LegendPosition::BottomRight,
+            [
+                "                              ",
+                "          █                   ",
+                "     ███████████              ",
+                "    █████████████             ",
+                "   ███████████████  ┌───────┐ ",
+                "  █████████████████ │■ Alpha│ ",
+                "   ███████████████  │■ Beta │ ",
+                "    █████████████   │■ Gamma│ ",
+                "     ███████████    └───────┘ ",
+                "          █                   ",
+            ],
+        ),
+        (
+            (30, 10),
+            LegendPosition::Left,
+            [
+                "                              ",
+                "                    █         ",
+                " ┌───────┐     ███████████    ",
+                " │■ Alpha│    █████████████   ",
+                " │■ Beta │   ███████████████  ",
+                " │■ Gamma│  █████████████████ ",
+                " └───────┘   ███████████████  ",
+                "              █████████████   ",
+                "               ███████████    ",
+                "                    █         ",
+            ],
+        ),
+        (
+            (30, 10),
+            LegendPosition::Right,
+            [
+                "                              ",
+                "          █                   ",
+                "     ███████████    ┌───────┐ ",
+                "    █████████████   │■ Alpha│ ",
+                "   ███████████████  │■ Beta │ ",
+                "  █████████████████ │■ Gamma│ ",
+                "   ███████████████  └───────┘ ",
+                "    █████████████             ",
+                "     ███████████              ",
+                "          █                   ",
+            ],
+        ),
+    ];
+    for ((w, h), position, want) in cases {
+        let pie = chart().legend(Legend::new().position(position));
+        let rows = render_rows(&pie, w, h);
+        assert_eq!(rows, want, "{w}x{h} {position:?}");
+        assert_same_when_offset(pie, w, h);
+    }
+}
+
+/// The pie's labels are sized inside the part beside the legend, and stay
+/// off the legend (#1704)
+#[test]
+fn test_pie_labels_stay_beside_the_legend() {
+    let pie = PieChart::new()
+        .slice("Alpha", 50.0)
+        .slice("Beta", 30.0)
+        .slice("Gamma", 20.0)
+        .labels(PieLabelStyle::Percent);
+    assert_eq!(
+        render_rows(&pie, 24, 10),
+        [
+            "                        ",
+            "              ┌───────┐ ",
+            "              │■ Alpha│ ",
+            " 20%          │■ Beta │ ",
+            "     █████    │■ Gamma│ ",
+            "    ███████   └───────┘ ",
+            "30%  █████50%           ",
+            "                        ",
+            "                        ",
+            "                        ",
+        ]
+    );
+    // With a title the pie is below it
+    let titled = PieChart::new()
+        .title("Share")
+        .slice("Alpha", 50.0)
+        .slice("Beta", 30.0)
+        .slice("Gamma", 20.0);
+    assert_eq!(
+        render_rows(&titled, 24, 10),
+        [
+            "         Share          ",
+            "              ┌───────┐ ",
+            "              │■ Alpha│ ",
+            "    ███████   │■ Beta │ ",
+            "   █████████  │■ Gamma│ ",
+            "  ███████████ └───────┘ ",
+            "   █████████            ",
+            "    ███████             ",
+            "                        ",
+            "                        ",
+        ]
+    );
+}
+
+/// An exploded slice is kept beside the legend too: the pie shrinks until
+/// the slice's moved disk fits (#1704, #1706)
+#[test]
+fn test_pie_exploded_slice_stays_beside_the_legend() {
+    let pie = PieChart::new()
+        .slice("Alpha", 50.0)
+        .slice("Beta", 30.0)
+        .slice("Gamma", 20.0)
+        .explode(0)
+        .explode_distance(0.5);
+    assert_eq!(
+        render_rows(&pie, 30, 10),
+        [
+            "                              ",
+            "                    ┌───────┐ ",
+            "             █      │■ Alpha│ ",
+            "      ████   █████  │■ Beta │ ",
+            "     █████   ██████ │■ Gamma│ ",
+            "    ██████   ███████└───────┘ ",
+            "     ██████   █████           ",
+            "      █████   ████            ",
+            "          █                   ",
+            "                              ",
+        ]
+    );
+}
+
+/// A pie of radius 1 beside the legend is still drawn there; with no room
+/// for one beside it, the legend is drawn over the pie as before (#1704)
+#[test]
+fn test_pie_with_no_room_beside_the_legend_is_under_it() {
+    use revue::widget::data::chart::LegendPosition;
+    let chart = || {
+        PieChart::new()
+            .slice("Alpha", 50.0)
+            .slice("Beta", 30.0)
+            .slice("Gamma", 20.0)
+    };
+    // Four columns left of the legend: a pie of radius 1
+    assert_eq!(
+        render_rows(&chart(), 14, 5),
+        [
+            "              ",
+            "    ┌───────┐ ",
+            " ███│■ Alpha│ ",
+            "    │■ Beta │ ",
+            "    │■ Gamma│ ",
+        ]
+    );
+    // A legend as tall as the area with one column left of it and two
+    // right of it: no room, so the whole area's pie is drawn under it,
+    // its right edge showing past the legend
+    let under = chart()
+        .slice("Delta", 10.0)
+        .slice("Epsilon", 10.0)
+        .legend(Legend::new().position(LegendPosition::Left));
+    assert_eq!(
+        render_rows(&under, 14, 7),
+        [
+            " ┌─────────┐  ",
+            " │■ Alpha  │  ",
+            " │■ Beta   │  ",
+            " │■ Gamma  │█ ",
+            " │■ Delta  │  ",
+            " │■ Epsilon│  ",
+            " └─────────┘  ",
+        ]
+    );
+}
