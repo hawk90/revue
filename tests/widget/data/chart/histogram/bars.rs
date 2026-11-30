@@ -228,3 +228,31 @@ fn test_histogram_grid_is_drawn_on_the_labels() {
     assert_eq!(column(38), format!("{}▀{}", "│".repeat(6), "█".repeat(11)));
     assert_eq!(count_char(&buffer, '─'), 0);
 }
+
+/// Every bin value label sits on an X grid line: the grid is drawn on
+/// every tick of the step, as Chart's, so the labels of any gap are on
+/// lines (#1707). 0..130 on 23 columns steps by 10 and the labels by 50,
+/// which a grid by 20 missed
+#[test]
+fn test_histogram_x_labels_sit_on_grid_lines() {
+    use revue::widget::data::chart::{Axis, BinConfig, ChartGrid, Histogram};
+    let mut data = vec![0.0; 9];
+    data.push(130.0);
+    let hist = Histogram::new(&data)
+        .bins(BinConfig::Edges(vec![0.0, 1.3, 130.0]))
+        .grid(ChartGrid::x_only())
+        .x_axis(Axis::new().ticks(10));
+    let rows = render_rows(&hist, 26, 12);
+    let line = "█│ │ ││ │ ││ │ ││ │ │ │ ";
+    assert_eq!(rows[11], "  0      50      100      ");
+    assert_eq!(rows[0], format!("9 ▀{}", &line[3..]));
+    for y in [1, 2, 4, 6, 7] {
+        assert_eq!(rows[y], format!("  {line}"), "row {y}: {rows:#?}");
+    }
+    // "50" centered on column 10, "100" on 18: both grid columns
+    for x in [10, 18] {
+        for (y, row) in rows.iter().enumerate().take(9) {
+            assert_eq!(row.chars().nth(x), Some('│'), "({x}, {y}): {rows:#?}");
+        }
+    }
+}

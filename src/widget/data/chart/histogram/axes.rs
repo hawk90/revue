@@ -162,9 +162,10 @@ impl Histogram {
         } else {
             (chart_area.width, chart_area.height)
         };
-        let gap = if horizontal { 1 } else { 2 };
+        // Every tick of the step, at most one per cell, so the bin value
+        // labels of any gap are on lines, as Chart's (#1707)
         let bins: Vec<u16> = range
-            .ticks(&self.x_axis, along.saturating_sub(1), gap, false)
+            .ticks(&self.x_axis, along.saturating_sub(1), 1, false)
             .iter()
             .map(|tick| tick.cell)
             .collect();
