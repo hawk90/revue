@@ -217,6 +217,53 @@ fn test_card_stylesheet_colors_under_the_builders() {
     assert_eq!(b.get(4, 1).unwrap().bg, Some(Color::RED));
 }
 
+/// The fg of every frame cell of a `w` x `h` card at the top left
+fn frame_colors(b: &Buffer, w: u16, h: u16) -> Vec<Option<Color>> {
+    let mut cells = Vec::new();
+    for y in 0..h {
+        for x in 0..w {
+            if y == 0 || y == h - 1 || x == 0 || x == w - 1 {
+                cells.push(b.get(x, y).unwrap().fg);
+            }
+        }
+    }
+    cells
+}
+
+#[test]
+fn test_clickable_card_focus_wins_over_every_border_color() {
+    let css_border = with_visual(VisualStyle {
+        border_color: Color::rgb(4, 5, 6),
+        ..VisualStyle::default()
+    });
+    let css_text = with_visual(VisualStyle {
+        color: Color::RED,
+        ..VisualStyle::default()
+    });
+    let builders: [fn() -> Card; 2] = [
+        || Card::new().title("T"),
+        || Card::new().title("T").border_color(Color::BLUE),
+    ];
+    for builder in builders {
+        for style in [None, Some(&css_border), Some(&css_text)] {
+            let focused = builder().clickable(true).focused(true);
+            let b = render_buffer(&focused, 8, 3, style);
+            let frame = frame_colors(&b, 8, 3);
+            assert!(frame.iter().all(|c| *c == Some(Color::CYAN)), "{frame:?}");
+            // The title keeps its own color
+            assert_eq!(b.get(2, 1).unwrap().fg, Some(Color::WHITE));
+
+            // Unfocused, or focused but not clickable: the resting color
+            let resting = render_buffer(&builder(), 8, 3, style).get(0, 0).unwrap().fg;
+            assert_ne!(resting, Some(Color::CYAN));
+            for c in [builder().clickable(true), builder().focused(true)] {
+                let b = render_buffer(&c, 8, 3, style);
+                assert!(frame_colors(&b, 8, 3).iter().all(|f| *f == resting));
+            }
+        }
+    }
+}
+
 #[test]
 fn test_card_variant_colors() {
     let at = |c: Card, x, y| *render_buffer(&c.title("T"), 10, 5, None).get(x, y).unwrap();

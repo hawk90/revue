@@ -26,7 +26,10 @@ impl Card {
             .filter(|c| *c != Color::default());
         let bg = self.bg_color.or(css_bg).or(bg);
 
+        // A focused clickable card shows its focus color over the resting
+        // border color of the builder and of the stylesheet alike (#1031)
         let border = match (self.border_color, ctx.css_border_or_text_color()) {
+            _ if self.shows_focus() => border,
             (Some(explicit), _) => explicit,
             (None, Some(css)) => css,
             (None, None) => border,
@@ -52,6 +55,11 @@ impl Card {
         }
     }
 
+    /// Whether the border shows the focus color: a focused clickable card
+    fn shows_focus(&self) -> bool {
+        self.state.focused && self.clickable
+    }
+
     /// Get effective colors based on variant and state
     fn effective_colors(&self) -> (Option<Color>, Color, Color) {
         let default_bg: Option<Color> = match self.variant {
@@ -75,7 +83,7 @@ impl Card {
         let title = self.title_color.unwrap_or(default_title);
 
         // Adjust for focus state
-        if self.state.focused && self.clickable {
+        if self.shows_focus() {
             (bg, Color::CYAN, title)
         } else {
             (bg, border, title)
