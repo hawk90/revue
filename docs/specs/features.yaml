@@ -3,7 +3,7 @@
 # Verified against the code on 2026-10-05 (code wins over docs). `source` § refers to the
 # pre-2026-10-05 docs/FEATURES.md layout (see git history / docs narrative).
 schema: 1
-updated: '2026-11-28'
+updated: '2026-11-30'
 sources:
   - 'docs/FEATURES.md (pre-2026-10-05 layout: §1–§11, Advanced Widgets, Feature Comparison)'
 statuses:
@@ -1566,9 +1566,18 @@ items:
     status: done
     acceptance:
       - candle_chart(data) with title
+      - on the shared plot frame (#990) - price labels in one column as wide as the widest price, on the rows of their
+        prices
+      - pan and zoom the window of candles with Left/Right, PageUp/PageDown, Home/End, +/- and the mouse wheel; a window
+        showing the latest candle follows pushed candles (#1258)
     evidence:
       - src/widget/data/chart/candlechart/mod.rs::candle_chart
       - tests/widget/data/chart/candlechart
+      - tests/widget/data/chart/candlechart/axis.rs::candle_columns_line_up_on_every_row
+      - src/widget/data/chart/candlechart/window.rs::handle_key
+      - src/widget/data/chart/candlechart/window.rs::push
+      - tests/widget/data/chart/candlechart/window.rs::keys_pan_by_a_candle_and_by_a_window
+      - tests/widget/data/chart/candlechart/window.rs::a_window_at_the_latest_candle_follows_pushed_candles
     source:
       - FEATURES.md §Advanced Widgets / Advanced Charts
   - id: NAV-001

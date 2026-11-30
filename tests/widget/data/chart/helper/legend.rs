@@ -22,7 +22,7 @@ fn test_chart_legend_lists_series_in_order() {
 #[test]
 fn test_chart_legend_positions() {
     // Legend for "Data" is 8 wide and 3 tall; the Y labels ("1.50") are 4
-    // columns, so the plot is columns 5..40
+    // columns, so the plot is columns 5..39 (the frame keeps column 39 free)
     let corner = |pos: LegendPosition| {
         let chart = plain()
             .legend(pos)
@@ -39,9 +39,9 @@ fn test_chart_legend_positions() {
         found
     };
     assert_eq!(corner(LegendPosition::TopLeft), Some((6, 1)));
-    assert_eq!(corner(LegendPosition::TopRight), Some((31, 1)));
+    assert_eq!(corner(LegendPosition::TopRight), Some((30, 1)));
     assert_eq!(corner(LegendPosition::BottomLeft), Some((6, 14)));
-    assert_eq!(corner(LegendPosition::BottomRight), Some((31, 14)));
+    assert_eq!(corner(LegendPosition::BottomRight), Some((30, 14)));
     assert_eq!(corner(LegendPosition::None), None);
 }
 
@@ -83,13 +83,14 @@ fn test_chart_legend_series_count_near_u16_max() {
     let buffer = render(&chart, 40, 10);
     let rows = rows(&buffer);
     // The box is cut at the plot's bottom, and the entries fill every row
-    // down to it (#1565); the plot is columns 6..40
+    // down to it (#1565); the plot is columns 6..39, then a free row
     assert_eq!(&rows[1][7..], format!("┌───┐{}", " ".repeat(28)));
     for row in &rows[2..8] {
         assert_eq!(&row[7..], format!("│■ s│{}", " ".repeat(28)), "{row:?}");
     }
-    // The X labels formatted together (#990, #1659)
-    assert_eq!(&rows[8][5..], "0.0   0.2    0.4   0.6    0.8   1.0");
+    // The X labels formatted together (#990, #1659), on the last row
+    assert!(rows[8].trim().is_empty(), "{:?}", rows[8]);
+    assert_eq!(&rows[9][5..], "0.0   0.2   0.4    0.6   0.8    1.0");
     for y in 2..8 {
         assert_eq!(
             buffer.get(10, y).unwrap().fg,
@@ -125,29 +126,30 @@ fn test_chart_legend_sizes_wide_names_by_columns() {
 }
 
 /// A legend cut at the plot's right edge stops its names there: a name
-/// does not cross the chart's border, and a wide glyph that would end on
-/// it is not drawn (#1564)
+/// does not cross the frame's free column or the border, and a wide glyph
+/// that would end on it is not drawn (#1564)
 #[test]
 fn test_chart_legend_names_stop_at_the_plot_edge() {
     use revue::style::Color;
-    // The plot is columns 7..16 after the 5-column Y labels, ending at the
-    // chart's border; "abcd" ends at 14 and "매" would take 15 and 16
+    // The plot is columns 7..15 after the 5-column Y labels, ending at the
+    // frame's free column before the border; "abcd" ends at 13 and "매"
+    // would take 14 and 15
     let chart = plain()
         .border(Color::BLUE)
         .legend(LegendPosition::TopLeft)
         .series(Series::new("abcd매"));
     let buffer = render(&chart, 17, 8);
     let rows = rows(&buffer);
-    assert_eq!(rows[2], "│ 0.83  ┌───────│");
+    assert_eq!(rows[2], "│ 0.83  ┌────── │");
     // Six ticks on four rows: one label per row, both ends kept (#1615)
     assert_eq!(rows[3], "│ 0.39  │■ abcd │");
-    assert_eq!(rows[4], "│-0.05  └───────│");
+    assert_eq!(rows[4], "│-0.05  └────── │");
     assert_eq!(buffer.get(16, 3).unwrap().fg, Some(Color::BLUE));
-    // An ASCII name is cut at the border the same way
+    // An ASCII name is cut at the plot's edge the same way
     let chart = plain()
         .border(Color::BLUE)
         .legend(LegendPosition::TopLeft)
         .series(Series::new("A very long series name"));
     let rows = render_rows(&chart, 20, 8);
-    assert_eq!(rows[3], "│ 0.39  │■ A very l│");
+    assert_eq!(rows[3], "│ 0.39  │■ A very  │");
 }

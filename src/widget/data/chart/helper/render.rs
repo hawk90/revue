@@ -7,7 +7,7 @@ use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
 use crate::utils::unicode::{display_width_u16, truncate_with_ellipsis};
-use crate::widget::data::chart::chart_common::plot::{PlotLayout as FrameLayout, PlotParts};
+use crate::widget::data::chart::chart_common::plot::PlotLayout as FrameLayout;
 use crate::widget::traits::{RenderContext, View};
 
 /// Where the plot and its labels go inside the widget's area
@@ -30,8 +30,8 @@ pub(super) struct PlotLayout {
 
 impl Chart {
     /// Lay out the plot inside `area` on the shared frame (#990): inside
-    /// the border, a title row, the Y label column, and under the plot
-    /// the X label row and a row for the X title; `None` when it is too
+    /// the border, a title row, the Y label column, and under the plot a
+    /// free row, the X label row and the X title row; `None` when it is too
     /// small to draw. `bounds` are the data bounds, which the Y labels are
     /// formatted from.
     fn plot_layout(&self, area: Rect, bounds: Bounds) -> Option<PlotLayout> {
@@ -43,18 +43,17 @@ impl Chart {
             width: area.width.saturating_sub(2 * inset),
             height: area.height.saturating_sub(2 * inset),
         };
-        // The X title row is kept with or without a title, and the plot
-        // reaches the X labels and the border, as Chart has always drawn
-        let parts = PlotParts {
-            title: self.title.is_some(),
-            x_title: true,
-            gap_row: false,
-            right_gap: false,
-        };
+        // The frame's default parts, as ScatterChart and Histogram have
+        // them: an X title row only with an X title, a free row between
+        // the plot and the X labels and a free column right of the plot.
         // The Y label column fits the widest Y label drawn on the plot's
         // rows (#1606)
-        let frame =
-            FrameLayout::with_parts(inside, parts, |rows| self.y_label_columns(bounds, rows));
+        let frame = FrameLayout::new(
+            inside,
+            self.title.is_some(),
+            self.x_axis.title.is_some(),
+            |rows| self.y_label_columns(bounds, rows),
+        );
         let plot = frame.plot;
         if plot.width < 5 || plot.height < 3 {
             return None;

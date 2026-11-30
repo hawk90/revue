@@ -11,9 +11,12 @@ fn test_chart_empty_uses_unit_bounds() {
     let buffer = render(&plain(), 40, 20);
     // X runs 0..1; Y runs 0..1 padded by 5%
     // The Y labels are 5 columns ("-0.05"), so the plot starts at 6; the
-    // X labels are formatted together, "0.0" centered on it (#1659)
+    // X labels are formatted together, "0.0" centered on it (#1659), on
+    // the last row under a free row, "1.0" centered on the plot's last
+    // column (38)
     let rows = rows(&buffer);
-    assert_eq!(rows[18], "     0.0   0.2    0.4   0.6    0.8   1.0");
+    assert!(rows[18].trim().is_empty(), "{:?}", rows[18]);
+    assert_eq!(rows[19], "     0.0   0.2   0.4    0.6   0.8    1.0");
     assert!(rows[17].starts_with("-0.05 "), "{:?}", rows[17]);
     assert!(rows[0].starts_with(" 1.05 "), "{:?}", rows[0]);
 }
@@ -22,10 +25,10 @@ fn test_chart_empty_uses_unit_bounds() {
 fn test_chart_identical_values_draw_flat_line() {
     // A zero Y range is widened to +-0.5 around the value: row 9
     let buffer = render(&plain().series(flat()), 40, 20);
-    for x in 5..40 {
+    for x in 5..39 {
         assert_eq!(sym(&buffer, x, 9), '─', "x={x}");
     }
-    assert_eq!(plot_line_cells(&buffer), 35);
+    assert_eq!(plot_line_cells(&buffer), 34);
 }
 
 #[test]
@@ -35,7 +38,7 @@ fn test_chart_single_point_marker_is_centered() {
         .marker(Marker::Star);
     let buffer = render(&plain().series(s), 40, 20);
     assert_eq!(count_char(&buffer, '★'), 1);
-    // The plot is columns 6..40: 6 + 0.5 * 33
+    // The plot is columns 6..39: 6 + 0.5 * 32
     assert_eq!(sym(&buffer, 22, 9), '★');
     assert_eq!(plot_line_cells(&buffer), 0);
 }
@@ -51,11 +54,11 @@ fn test_chart_nan_points_are_skipped() {
         ])
         .marker(Marker::Star);
     let buffer = render(&plain().series(s), 40, 20);
-    // Only the two finite points get markers: (1,2) -> (5,17), (4,5) -> (39,1)
+    // Only the two finite points get markers: (1,2) -> (5,17), (4,5) -> (38,1)
     // (the Y labels are 4 columns, "1.85")
     assert_eq!(count_char(&buffer, '★'), 2);
     assert_eq!(sym(&buffer, 5, 17), '★');
-    assert_eq!(sym(&buffer, 39, 1), '★');
+    assert_eq!(sym(&buffer, 38, 1), '★');
     // ... joined by a single rising line
     assert!(rows(&buffer).iter().all(|r| !r.contains('╲')));
 }
@@ -73,7 +76,7 @@ fn test_chart_infinite_points_are_skipped() {
     let buffer = render(&plain().series(s), 40, 20);
     assert_eq!(count_char(&buffer, '★'), 2);
     assert_eq!(sym(&buffer, 5, 17), '★');
-    assert_eq!(sym(&buffer, 39, 1), '★');
+    assert_eq!(sym(&buffer, 38, 1), '★');
 }
 
 #[test]
@@ -88,13 +91,13 @@ fn test_chart_points_outside_axis_bounds_are_clipped() {
         .y_axis(Axis::new().bounds(0.0, 10.0).grid(false));
     let buffer = render(&chart, 40, 20);
     // Only (5, 5) is inside the plot, which starts at 3 after the labels
-    // "0".."10": x = 3 + 5/10*36, y = 17 - 5/10*17
+    // "0".."10": x = 3 + 5/10*35, y = 17 - 5/10*17
     assert_eq!(count_char(&buffer, '★'), 1);
-    assert_eq!(sym(&buffer, 21, 9), '★');
+    assert_eq!(sym(&buffer, 20, 9), '★');
     // The line through it is cut off at the plot edges, not dropped: it
     // runs from the bottom-left corner to the top-right corner
     assert_eq!(sym(&buffer, 3, 17), '╱');
-    assert_eq!(sym(&buffer, 39, 0), '╱');
+    assert_eq!(sym(&buffer, 38, 0), '╱');
 }
 
 #[test]
@@ -107,7 +110,7 @@ fn test_chart_segment_crossing_the_plot_is_clipped() {
         .y_axis(Axis::new().bounds(0.0, 10.0).grid(false));
     let buffer = render(&chart, 40, 20);
     let row: String = rows(&buffer)[9].chars().skip(3).collect();
-    assert_eq!(row, "─".repeat(37));
+    assert_eq!(row, format!("{} ", "─".repeat(36)));
 }
 
 #[test]
@@ -138,7 +141,7 @@ fn test_chart_segment_missing_the_plot_draws_nothing() {
 #[test]
 fn test_chart_axis_bounds_override() {
     // Both bounds fixed, so no padding; the Y labels "0".."30" leave the
-    // plot at 3: (5, 10) -> x = 3 + 5/20*36, y = 17 - 10/30*17
+    // plot at 3: (5, 10) -> x = 3 + 5/20*35, y = 17 - 10/30*17
     let chart = plain()
         .series(
             Series::new("P")
@@ -148,11 +151,11 @@ fn test_chart_axis_bounds_override() {
         .x_axis(Axis::new().bounds(0.0, 20.0).grid(false))
         .y_axis(Axis::new().bounds(0.0, 30.0).grid(false));
     let buffer = render(&chart, 40, 20);
-    assert_eq!(sym(&buffer, 12, 12), '★');
+    assert_eq!(sym(&buffer, 11, 12), '★');
     let rows = rows(&buffer);
     assert!(rows[17].starts_with(" 0 "), "{:?}", rows[17]);
     assert!(rows[0].starts_with("30 "), "{:?}", rows[0]);
-    assert!(rows[18].trim_end().ends_with("20"), "{:?}", rows[18]);
+    assert!(rows[19].trim_end().ends_with("20"), "{:?}", rows[19]);
 }
 
 proptest! {
@@ -163,7 +166,7 @@ proptest! {
     /// without title or border), the label column is at most a third of
     /// the width (#1606), and the x bounds are the data's own, so the
     /// smallest x lands in the plot's first column and the largest in its
-    /// last
+    /// last (the column before the free one on the right)
     #[test]
     fn test_chart_points_land_inside_the_plot(
         points in prop::collection::vec((-1e6f64..1e6, -1e6f64..1e6), 1..20),
@@ -194,7 +197,7 @@ proptest! {
         if x_spread {
             let in_col = |x: u16| (0..h).any(|y| buffer.get(x, y).unwrap().symbol == '★');
             prop_assert!(in_col(plot_x), "nothing in the first plot column");
-            prop_assert!(in_col(w - 1), "nothing in the last plot column");
+            prop_assert!(in_col(w - 2), "nothing in the last plot column");
         }
     }
 }
