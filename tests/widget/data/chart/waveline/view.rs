@@ -1,7 +1,7 @@
 //! Waveline layout tests: empty and narrow areas, baseline, background, height, label and the data window
 
 use super::super::{count_char, render, render_rows, rows};
-use super::{blank, dot_rows};
+use super::{blank, dot_rows, sym};
 use revue::style::Color;
 use revue::widget::data::chart::{sine_wave, waveline, WaveStyle, Waveline};
 
@@ -21,6 +21,41 @@ fn test_waveline_baseline() {
     // Baseline at the bottom: 0 is the bottom row, 1 the top
     let buffer = render(&waveline(vec![0.0, 1.0]).baseline(0.0), 2, 5);
     assert_eq!(dot_rows(&buffer), vec![Some(4), Some(0)]);
+}
+
+#[test]
+fn test_waveline_baseline_keeps_both_signs() {
+    // 1 reaches the top row and -1 the bottom row for any baseline (#1481)
+    let data = vec![1.0, 0.0, -1.0, 0.0, 1.0];
+    let line = |baseline| render_rows(&waveline(data.clone()).baseline(baseline), 5, 5);
+    assert_eq!(line(1.0), vec!["●● ●●", "     ", "     ", "     ", "  ●  "]);
+    assert_eq!(
+        line(0.75),
+        vec!["●   ●", " ● ● ", "     ", "     ", "  ●  "]
+    );
+    assert_eq!(line(0.5), vec!["●   ●", "     ", " ● ● ", "     ", "  ●  "]);
+    assert_eq!(
+        line(0.25),
+        vec!["●   ●", "     ", "     ", " ● ● ", "  ●  "]
+    );
+    assert_eq!(line(0.0), vec!["●   ●", "     ", "     ", "     ", " ●●● "]);
+
+    // Filled and Bars run from the baseline row down to the bottom row
+    let filled = render_rows(
+        &waveline(vec![-1.0]).style(WaveStyle::Filled).baseline(0.25),
+        2,
+        5,
+    );
+    assert_eq!(filled, vec!["  ", "  ", "  ", "▓▓", "██"]);
+    let bars = render(
+        &waveline(vec![-1.0]).style(WaveStyle::Bars).baseline(0.75),
+        2,
+        5,
+    );
+    let column: Vec<char> = (0..5).map(|y| sym(&bars, 0, y)).collect();
+    assert_eq!(column[0], ' ');
+    assert_eq!(&column[1..4], &['█', '█', '█']);
+    assert_ne!(column[4], ' ');
 }
 
 #[test]

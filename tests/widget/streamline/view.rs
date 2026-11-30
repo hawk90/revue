@@ -125,6 +125,50 @@ fn every_point_has_a_band_in_the_plot() {
     assert!((0..31).any(|x| buffer.get(x, 0).unwrap().symbol == '█'));
 }
 
+/// Every column between two points draws the band at values interpolated
+/// between them, so the stream is one shape, not a row of bars (#1098)
+#[test]
+fn bands_cover_the_columns_between_points() {
+    let flat = Streamline::new()
+        .show_legend(false)
+        .show_labels(false)
+        .layer(StreamLayer::new("A").data(vec![5.0, 5.0, 5.0, 5.0]));
+    let buffer = render(&flat, 40, 10);
+    let drawn = (0..40)
+        .filter(|&x| (0..10).any(|y| buffer.get(x, y).unwrap().symbol == '█'))
+        .count();
+    assert_eq!(drawn, 40);
+
+    // Zero baseline over 0..6 in 7 rows: the top edge climbs from 2 to 6
+    let rising = Streamline::new()
+        .show_legend(false)
+        .show_labels(false)
+        .baseline(StreamBaseline::Zero)
+        .layer(StreamLayer::new("A").data(vec![2.0, 6.0]).color(Color::RED))
+        .bg(Color::BLUE);
+    let buffer = render(&rising, 5, 7);
+    assert_eq!(
+        rows(&buffer, 5, 7),
+        vec![
+            "    █",
+            "   ██",
+            "  ███",
+            " ████",
+            "█████",
+            "█████",
+            "█████"
+        ]
+    );
+    for x in 0..5 {
+        let cell = buffer.get(x, 6).unwrap();
+        assert_eq!(
+            (cell.fg, cell.bg),
+            (Some(Color::RED), Some(Color::BLUE)),
+            "col {x}"
+        );
+    }
+}
+
 #[test]
 fn bands_use_the_layer_colors_and_highlight_dims_the_others() {
     let chart = Streamline::new()
@@ -164,7 +208,8 @@ fn stream_label_sits_on_the_widest_point() {
     let buffer = render(&chart, 41, 11);
     let rows = rows(&buffer, 41, 11);
     // Point 2 is at column 20; its band 0..9 is centered on 4.5, row 5
-    assert_eq!(&rows[5][18..22], "Peak", "{rows:?}");
+    let at_peak: String = rows[5].chars().skip(18).take(4).collect();
+    assert_eq!(at_peak, "Peak", "{rows:?}");
     let cell = buffer.get(18, 5).unwrap();
     assert_eq!((cell.fg, cell.bg), (Some(Color::WHITE), Some(Color::GREEN)));
 
@@ -361,7 +406,8 @@ proptest! {
     }
 
     /// Any positive data draws inside its plot rows, with a band at every
-    /// data point's column (negative values panic: #990).
+    /// data point's column and every column between them (negative values
+    /// panic: #990).
     #[test]
     fn plot_draws_a_band_at_every_point(
         values in layers_strategy(),
@@ -388,6 +434,16 @@ proptest! {
                 (top..h).any(|y| buffer.get(x, y).unwrap().symbol == '█'),
                 "no band at point {} (col {})", i, x
             );
+        }
+        // With two points or more the bands span every column between the
+        // first and the last (#1098)
+        if points > 1 {
+            for x in 0..w {
+                prop_assert!(
+                    (top..h).any(|y| buffer.get(x, y).unwrap().symbol == '█'),
+                    "no band at col {}", x
+                );
+            }
         }
     }
 }

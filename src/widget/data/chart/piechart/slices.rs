@@ -6,9 +6,9 @@ use crate::style::Color;
 use crate::widget::traits::RenderContext;
 
 impl PieChart {
-    /// Get total of all slice values
+    /// Get total of all slice values (a NaN value counts as 0)
     pub(super) fn total(&self) -> f64 {
-        self.slices.iter().map(|s| s.value).sum()
+        self.slices.iter().map(|s| share_value(s.value)).sum()
     }
 
     /// Get color for slice at index
@@ -25,7 +25,7 @@ impl PieChart {
         if total == 0.0 {
             0.0
         } else {
-            (value / total) * 360.0
+            (share_value(value) / total) * 360.0
         }
     }
 
@@ -125,5 +125,15 @@ impl PieChart {
 
             current_angle += slice_angle;
         }
+    }
+}
+
+/// The value a slice takes its share of the pie by: NaN has no size, so it
+/// takes none, like a slice of 0
+pub(super) fn share_value(value: f64) -> f64 {
+    if value.is_nan() {
+        0.0
+    } else {
+        value
     }
 }

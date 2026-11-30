@@ -104,7 +104,11 @@ impl HeatMap {
     }
 
     /// Create from flat data with dimensions
+    ///
+    /// Rows past the data are empty. At most `u16::MAX` rows are kept, as no
+    /// area is taller.
     pub fn from_flat(data: &[f64], rows: usize, cols: usize) -> Self {
+        let rows = rows.min(usize::from(u16::MAX));
         let mut grid = Vec::with_capacity(rows);
         for r in 0..rows {
             // Rows past the data are empty
@@ -122,15 +126,20 @@ impl HeatMap {
         let days = 7;
         let mut data = vec![vec![0.0; weeks]; days];
 
-        let max_contrib = *contributions.iter().max().unwrap_or(&1) as f64;
+        let max_contrib = contributions.iter().max().copied().unwrap_or(0) as f64;
 
-        for (i, &count) in contributions.iter().take(weeks * days).enumerate() {
-            let week = i / days;
-            let day = i % days;
-            data[day][week] = count as f64 / max_contrib;
+        if max_contrib > 0.0 {
+            for (i, &count) in contributions.iter().take(weeks * days).enumerate() {
+                let week = i / days;
+                let day = i % days;
+                data[day][week] = count as f64 / max_contrib;
+            }
         }
 
+        // The counts are scaled to 0..1 above, so the bounds are 0..1 too:
+        // a year with no contributions is drawn in the empty color
         Self::new(data)
+            .bounds(0.0, 1.0)
             .color_scale(ColorScale::Green)
             .cell_width(2)
             .cell_height(1)

@@ -5,6 +5,18 @@ use super::{Interpolation, Waveline};
 use crate::style::Color;
 
 impl Waveline {
+    /// The height (0.0 = bottom, 1.0 = top) of a value in -1..1: values above
+    /// 0 use the room above the baseline, values below it the room below, so
+    /// 1.0 reaches the top and -1.0 the bottom for any baseline
+    pub(super) fn height_ratio(&self, val: f64) -> f64 {
+        let room = if val >= 0.0 {
+            1.0 - self.baseline
+        } else {
+            self.baseline
+        };
+        self.baseline + val * room
+    }
+
     pub(super) fn get_color(&self, ratio: f64) -> Color {
         if let Some(end) = self.gradient_color {
             let r = (self.color.r as f64 * (1.0 - ratio) + end.r as f64 * ratio).round() as u8;
