@@ -90,7 +90,7 @@ impl PieChart {
     }
 
     /// Each slice's middle angle in radians, in slice order
-    fn label_angles(&self) -> Vec<f64> {
+    pub(super) fn label_angles(&self) -> Vec<f64> {
         let mut current = self.start_angle;
         self.slices
             .iter()
@@ -108,7 +108,8 @@ impl PieChart {
     /// least 1
     pub(super) fn radius_for_labels(&self, texts: &[String], frame: PieFrame, area: Rect) -> u16 {
         let (cx, cy) = (f64::from(frame.center.0), f64::from(frame.center.1));
-        let (width, height) = (f64::from(area.width), f64::from(area.height));
+        let (left, right) = (f64::from(area.x), f64::from(area.x) + f64::from(area.width));
+        let bottom = f64::from(area.y) + f64::from(area.height);
         let top = f64::from(frame.top);
         let mut radius = f64::from(frame.radius);
         for (i, (text, angle)) in texts.iter().zip(self.label_angles()).enumerate() {
@@ -121,18 +122,18 @@ impl PieChart {
             } else {
                 0.0
             };
-            let columns = LABEL_DISTANCE + 2.0 * explode;
+            let columns = LABEL_DISTANCE + explode;
             // Columns: a label right of the center starts at its point,
             // one left of it ends there
             if cos > 0.0 {
-                radius = radius.min((width - cx - w) / (columns * cos));
+                radius = radius.min((right - cx - w) / (columns * cos));
             } else if cos < 0.0 {
-                radius = radius.min((cx - w) / (columns * -cos));
+                radius = radius.min((cx - left - w) / (columns * -cos));
             }
             // Rows: half as far out as columns, from `top` to the last row
             let rows = columns / 2.0;
             if sin > 0.0 {
-                radius = radius.min((height - 1.0 - cy) / (rows * sin));
+                radius = radius.min((bottom - 1.0 - cy) / (rows * sin));
             } else if sin < 0.0 {
                 radius = radius.min((cy - top) / (rows * -sin));
             }

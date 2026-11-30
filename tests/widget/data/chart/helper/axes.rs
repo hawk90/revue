@@ -201,13 +201,13 @@ fn test_chart_x_labels_and_y_title_wider_than_u16() {
     let column: String = (0..16).map(|y| sym(&buffer, 3, y)).collect();
     assert_eq!(column, format!("  {}…  ", "v".repeat(11)));
     // The X label row (area row 11, under a free row): the title in
-    // column 0, then the labels, wider than any slot, thinned to both ends
+    // column 0, then, past the Y label column (#1708), the labels, wider than any slot, thinned to both ends
     // (the last on the plot's last column, the frame's free column after
     // it) and each a lone `…`: a custom label is opaque and never cut
     // (#1659)
     assert_eq!(rows[12].trim(), "v", "{:?}", rows[12]);
     assert_eq!(
-        rows[13], "   …   …                       …   ",
+        rows[13], "   …    …                      …   ",
         "{:?}",
         rows[13]
     );
@@ -401,7 +401,7 @@ fn test_chart_x_labels_closer_than_two_columns_draw_every_other() {
 #[test]
 fn test_chart_huge_tick_counts_are_capped_at_the_cells() {
     // usize::MAX ticks: the same labels as for 100, drawn without one
-    // loop per tick, with the grid lines on the labeled ticks
+    // loop per tick, with a grid line on every tick of the step
     let rows = crowded(usize::MAX, false);
     assert_eq!(rows, crowded(100, false));
     let rows = crowded(usize::MAX, true);
@@ -410,10 +410,11 @@ fn test_chart_huge_tick_counts_are_capped_at_the_cells() {
         assert!(rows[y].starts_with("y "), "row {y}: {:?}", rows[y]);
     }
     // The inner labeled rows are grid lines across the plot (columns
-    // 2..29), crossed by the inner columns', the frame's free column
-    // after them
-    assert_eq!(rows[2], "y ┄┄┊┄┄┊┄┊┄┄┊┄┄┊┄┊┄┄┊┄┊┄┄┊┄┄┄ ", "{rows:?}");
-    assert_eq!(rows[1], "    ┊  ┊ ┊  ┊  ┊ ┊  ┊ ┊  ┊    ", "{rows:?}");
+    // 2..29), crossed by the columns of every tick of the step, 0.05: at
+    // most one per column, each label on one (#1707), the frame's free
+    // column after them
+    assert_eq!(rows[2], "y ┄┊┊┊┄┊┊┊┄┊┊┊┄┊┊┊┊┄┊┊┊┄┊┊┊┄┄ ", "{rows:?}");
+    assert_eq!(rows[1], "   ┊┊┊ ┊┊┊ ┊┊┊ ┊┊┊┊ ┊┊┊ ┊┊┊   ", "{rows:?}");
 }
 
 /// Chart's X labels stay inside the frame, whole: the last one is moved in
@@ -424,7 +425,7 @@ fn test_chart_last_x_label_is_whole() {
     let rows = render_rows(&plain().series(s), 40, 20);
     // The nice ticks 0..12000 by 2000, exact in `k` notation (#1659,
     // #1691); the last tick, 12000, is not the end of the axis
-    assert_eq!(rows[19], "    0k   2k   4k    6k   8k   10k   12k ");
+    assert_eq!(rows[19], "     0   2k   4k    6k   8k   10k   12k ");
     // A last tick on the plot's last column (38) is moved in to end on
     // the frame's free column
     let s = Series::new("D").data(vec![(0.0, 0.0), (100.0, 1.0)]);
@@ -500,4 +501,92 @@ fn test_chart_marks_and_y_labels_share_rows_at_every_height() {
             );
         }
     }
+}
+
+/// Every X label sits on a grid line: the grid is drawn on every tick of
+/// the step, at most one per column, as ScatterChart's, and the labels of
+/// any gap are on multiples of that step (#1707). 0..130 on 22 columns
+/// steps by 10; the labels step by 50, which a grid by 20 missed
+#[test]
+fn test_chart_x_labels_sit_on_grid_lines() {
+    let chart = || {
+        let s = Series::new("D").data(vec![(0.0, 0.0), (130.0, 0.0)]);
+        plain().series(s).x_axis(Axis::new().ticks(10).grid(true))
+    };
+    for (width, grid, labels, ticks) in [
+        (
+            30,
+            "       ┊ ┊ ┊┊ ┊ ┊┊ ┊ ┊┊ ┊ ┊   ",
+            "      0      50      100      ",
+            [14, 22],
+        ),
+        (
+            33,
+            "       ┊ ┊ ┊ ┊ ┊ ┊ ┊ ┊ ┊ ┊ ┊ ┊   ",
+            "      0       50        100      ",
+            [15, 25],
+        ),
+    ] {
+        let rows = render_rows(&chart(), width, 12);
+        assert_eq!(rows[11], labels, "{width}: {rows:#?}");
+        for y in [0, 3, 5, 8, 9] {
+            assert_eq!(rows[y], grid, "{width}, row {y}: {rows:#?}");
+        }
+        // The inner labels' ticks (each label centered on its own) are
+        // grid columns on every plot row but the series' line (row 4)
+        for x in ticks {
+            for (y, row) in rows.iter().enumerate().take(10).filter(|&(y, _)| y != 4) {
+                assert_eq!(row.chars().nth(x), Some('┊'), "{width}: ({x}, {y})");
+            }
+        }
+    }
+}
+
+/// The vertical Y title has its own column left of the Y labels: no label
+/// is overwritten, and the labels, plot and X labels move one column
+/// right (#1708). Every cell pinned, at an offset too, and the title in
+/// the Y axis color
+#[test]
+fn test_chart_y_title_has_its_own_column() {
+    use revue::style::Color;
+    let chart = || {
+        plain()
+            .y_axis(
+                Axis::new()
+                    .title("Value")
+                    .grid(false)
+                    .format(AxisFormat::Fixed(2))
+                    .color(Color::RED),
+            )
+            .series(Series::new("Test").data(vec![(0.0, 0.0), (10.0, 10.0)]))
+    };
+    let buffer = render(&chart(), 30, 12);
+    assert_eq!(
+        rows(&buffer),
+        [
+            " 10.00                     ╱╱ ",
+            "                         ╱╱   ",
+            "V 8.00                ╱╱╱     ",
+            "a 6.00             ╱╱╱        ",
+            "l                ╱╱           ",
+            "u 4.00        ╱╱╱             ",
+            "e 2.00     ╱╱╱                ",
+            "         ╱╱                   ",
+            "  0.00 ╱╱                     ",
+            "                              ",
+            "                              ",
+            "       0   2   4   6   8   10 ",
+        ]
+    );
+    for y in 2..7 {
+        assert_eq!(buffer.get(0, y).unwrap().fg, Some(Color::RED), "row {y}");
+    }
+    // Without the title the labels start in column 0
+    let plain_rows = render_rows(
+        &plain().series(Series::new("Test").data(vec![(0.0, 0.0), (10.0, 10.0)])),
+        30,
+        12,
+    );
+    assert_eq!(plain_rows[0], "10.00                      ╱╱ ");
+    super::super::assert_same_when_offset(chart(), 30, 12);
 }

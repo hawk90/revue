@@ -558,8 +558,8 @@ fn tick_cell(i: usize, span: u16, ticks: usize) -> u16 {
 // ============================================================================
 
 /// Where the parts of an axis chart go in its area: a title row on top,
-/// a Y label column on the left with a gap column after it, and under the
-/// plot the X label row and the X title row. By default
+/// a Y title column on the left, then a Y label column with a gap column
+/// after it, and under the plot the X label row and the X title row. By default
 /// ([`PlotLayout::new`]) one free column is left on the right and one free
 /// row between the plot and the X labels ([`PlotParts`])
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -575,6 +575,9 @@ pub(crate) struct PlotLayout {
     pub x_label_row: u16,
     /// The X axis title row, when there is an X title
     pub x_title_row: Option<u16>,
+    /// The Y axis title column, left of the Y labels, when there is a Y
+    /// title (#1708)
+    pub y_title_column: Option<u16>,
 }
 
 /// The parts of the frame a chart has, for [`PlotLayout::with_parts`]
@@ -584,6 +587,8 @@ pub(crate) struct PlotParts {
     pub title: bool,
     /// An X axis title row at the bottom
     pub x_title: bool,
+    /// A Y axis title column on the left, before the Y labels (#1708)
+    pub y_title: bool,
     /// A free row between the plot and the X labels
     pub gap_row: bool,
     /// A free column right of the plot
@@ -604,6 +609,7 @@ impl PlotLayout {
         let parts = PlotParts {
             title,
             x_title,
+            y_title: false,
             gap_row: true,
             right_gap: true,
         };
@@ -623,21 +629,24 @@ impl PlotLayout {
         // plot
         let below = u16::from(parts.gap_row) + 1 + x_title_rows;
         let height = area.height.saturating_sub(title_rows + below);
-        let column = y_label_column(y_label_columns(height), area.width);
+        // The Y title's column first, then the label column beside it
+        let y_title_columns = u16::from(parts.y_title).min(area.width);
+        let left = area.x + y_title_columns;
+        let width = area.width - y_title_columns;
+        let column = y_label_column(y_label_columns(height), width);
         let bottom = area.y + area.height.saturating_sub(1);
         Self {
             plot: Rect {
-                x: area.x + column,
+                x: left + column,
                 y: area.y + title_rows,
-                width: area
-                    .width
-                    .saturating_sub(column + u16::from(parts.right_gap)),
+                width: width.saturating_sub(column + u16::from(parts.right_gap)),
                 height,
             },
             title_row: parts.title.then_some(area.y),
-            y_labels: (area.x, column.saturating_sub(1)),
+            y_labels: (left, column.saturating_sub(1)),
             x_label_row: bottom.saturating_sub(x_title_rows),
             x_title_row: parts.x_title.then_some(bottom),
+            y_title_column: (y_title_columns > 0).then_some(area.x),
         }
     }
 }

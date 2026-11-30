@@ -303,7 +303,17 @@ fn candles_past_the_last_column_are_clipped() {
         );
     }
     assert_eq!(glyph_columns(&rows), 6, "{rows:#?}");
-    assert_eq!(rows[2].chars().skip(3).take(4).collect::<String>(), "  … ");
+    // The prices 104, 102, 100 and 98 do not fit 3 columns (#1709)
+    for (y, want) in [
+        (2, "    "),
+        (4, "  … "),
+        (8, "  … "),
+        (11, "  … "),
+        (15, "  … "),
+    ] {
+        let column: String = rows[y].chars().skip(3).take(4).collect();
+        assert_eq!(column, want, "row {y}: {rows:#?}");
+    }
 }
 
 /// A candle with a NaN or infinite price is not drawn and does not move

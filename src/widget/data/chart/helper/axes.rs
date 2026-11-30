@@ -8,7 +8,7 @@ use crate::style::Color;
 use crate::widget::data::chart::chart_common::plot::AxisRange;
 use crate::widget::data::chart::chart_render::{
     fit_column, format_axis, put_label, put_text_centered, render_value_x_labels, widest_label,
-    y_axis_ticks,
+    x_axis_points, y_axis_ticks,
 };
 use crate::widget::traits::RenderContext;
 
@@ -104,14 +104,16 @@ impl Chart {
             (style, None),
         );
 
-        // Grid lines between the ends, at most one per two columns (#1615)
+        // Grid lines between the ends on every tick of the step, at most
+        // one per column, as ScatterChart draws them: the labels of any
+        // gap are on multiples of that step, so each sits on a line (#1707)
         if self.x_axis.grid {
-            let ticks = x_range.ticks_with(self.x_axis.ticks, (span, 2), false, |_| String::new());
-            for tick in ticks.iter().filter(|t| t.cell > 0 && t.cell < span) {
+            let columns = x_axis_points(x_range, self.x_axis.ticks, (0, span), 1);
+            for (column, _) in columns.into_iter().filter(|&(c, _)| c > 0 && c < span) {
                 for y in inner_y..inner_y + inner_h {
                     let mut cell = Cell::new('┊');
                     cell.fg = Some(Color::rgb(50, 50, 50));
-                    ctx.set(inner_x + tick.cell, y, cell);
+                    ctx.set(inner_x + column, y, cell);
                 }
             }
         }
@@ -124,15 +126,16 @@ impl Chart {
             inner_y,
             inner_w,
             inner_h,
-            y_label_x,
             x_label_y,
+            y_title_x,
             inside,
             ..
         } = *plot;
         let right = inside.x.saturating_add(inside.width);
         let bottom = inside.y.saturating_add(inside.height);
-        if let Some(ref title) = self.y_axis.title {
-            // Draw vertically on the left (one char per row, so char count governs height)
+        if let (Some(title), Some(x)) = (self.y_axis.title.as_deref(), y_title_x) {
+            // Draw vertically in its own column left of the labels (#1708),
+            // one char per row, so char count governs height
             let char_count = u16::try_from(title.chars().count()).unwrap_or(u16::MAX);
             let y_start = inner_y + (inner_h.saturating_sub(char_count)) / 2;
             // A title longer than the rows down to the frame's bottom is
@@ -146,7 +149,7 @@ impl Chart {
             for (y, ch) in (y_start..bottom).zip(shown) {
                 let mut cell = Cell::new(ch);
                 cell.fg = Some(self.y_axis.color);
-                ctx.set(y_label_x, y, cell);
+                ctx.set(x, y, cell);
             }
         }
 

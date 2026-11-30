@@ -160,6 +160,46 @@ fn test_pie_explode_moves_slice_out() {
     assert_eq!(min_x(&halves().explode(1)), plain);
 }
 
+/// An exploded slice moves `explode_distance` of the radius: the pie is
+/// `radius` columns wide and half as many rows tall from its center, so a
+/// slice exploded by 0.5 on the radius-18 pie moves 9 columns sideways or
+/// 4 rows (4.5, cut) down, every cell of it (#1706)
+#[test]
+fn test_pie_explode_moves_the_slice_its_distance() {
+    let moved = |cells: Vec<(u16, u16)>, (dx, dy): (u16, u16)| -> Vec<(u16, u16)> {
+        let mut out: Vec<(u16, u16)> = cells
+            .into_iter()
+            .map(|(x, y)| (x + dx, y + dy))
+            .filter(|&(x, y)| x < 40 && y < 20)
+            .collect();
+        out.sort();
+        out
+    };
+    let sorted = |mut cells: Vec<(u16, u16)>| {
+        cells.sort();
+        cells
+    };
+    // A's middle points right: 0.5 of 18 columns
+    let plain = cells(&render(&halves(), 40, 20), Color::RED);
+    let half = render(&halves().explode(0).explode_distance(0.5), 40, 20);
+    assert_eq!(
+        sorted(cells(&half, Color::RED)),
+        moved(plain.clone(), (9, 0))
+    );
+    // The default 0.15 of 18 is 2.7: 2 columns
+    let default = render(&halves().explode(0), 40, 20);
+    assert_eq!(sorted(cells(&default, Color::RED)), moved(plain, (2, 0)));
+    // From the right, A's middle points down: 0.5 of 9 rows
+    let down = || halves().start_angle(0.0);
+    let plain = cells(&render(&down(), 40, 20), Color::RED);
+    let half = render(&down().explode(0).explode_distance(0.5), 40, 20);
+    assert_eq!(sorted(cells(&half, Color::RED)), moved(plain, (0, 4)));
+    // B is not moved
+    let plain_b = cells(&render(&halves(), 40, 20), Color::BLUE);
+    let half = render(&halves().explode(0).explode_distance(0.5), 40, 20);
+    assert_eq!(sorted(cells(&half, Color::BLUE)), sorted(plain_b));
+}
+
 #[test]
 fn test_pie_is_round_on_terminal_cells() {
     // Radius 18: 18 columns either side of x=20 and 9 rows either side of

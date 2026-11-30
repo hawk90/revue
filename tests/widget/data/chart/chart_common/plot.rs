@@ -70,7 +70,7 @@ fn an_empty_scatter_chart_labels_a_default_range() {
         (3, "0.6"),
         (5, "0.4"),
         (6, "0.2"),
-        (8, "0.0"),
+        (8, "0"),
     ]
     .iter()
     .map(|&(y, l)| (y, l.to_string()))
@@ -326,7 +326,7 @@ fn ticks_are_on_nice_values() {
                 (8, "0.6"),
                 (12, "0.4"),
                 (16, "0.2"),
-                (21, "0.0"),
+                (21, "0"),
             ][..],
         ),
         // 7 / 5 = 1.4 rounds to the step 1
