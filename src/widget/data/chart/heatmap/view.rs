@@ -72,7 +72,7 @@ impl HeatMap {
 
         for i in 0..10 {
             let v = i as f64 / 9.0;
-            let color = self.color_scale.color_at(v);
+            let color = self.color_at_position(v);
             legend = legend.child_sized(Text::new("█").fg(color), 1);
         }
 

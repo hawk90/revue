@@ -4,6 +4,7 @@ use super::super::{
     assert_same_when_offset, assert_zero_areas_draw_nothing, render, render_rows, rows,
 };
 use super::fg;
+use revue::style::Color;
 use revue::widget::data::chart::{heatmap, ColorScale, HeatMap};
 
 #[test]
@@ -67,6 +68,40 @@ fn test_show_legend() {
     // Ten color swatches from the low to the high end of the scale
     assert_eq!(fg(&buffer, 4, 1), Some(ColorScale::BlueRed.color_at(0.0)));
     assert_eq!(fg(&buffer, 13, 1), Some(ColorScale::BlueRed.color_at(1.0)));
+}
+
+/// The legend goes through the same colors as the cells, so custom colors
+/// show in it instead of white blocks; a flat map's legend still runs from
+/// the low color to the high one (#993)
+#[test]
+fn test_legend_uses_the_custom_colors() {
+    let low = Color::rgb(0, 0, 200);
+    let high = Color::rgb(200, 0, 0);
+    for hm in [
+        heatmap(vec![vec![0.0, 1.0]]),
+        heatmap(vec![vec![10.0, 20.0]]),
+        heatmap(vec![vec![5.0, 5.0]]),
+    ] {
+        let hm = hm.custom_colors(low, high).show_legend(true);
+        let buffer = render(&hm, 40, 2);
+        for i in 0..10u16 {
+            let t = f64::from(i) / 9.0;
+            let cell = buffer.get(4 + i, 1).unwrap();
+            assert_eq!(cell.symbol, '█', "swatch {i}");
+            assert_eq!(
+                cell.fg,
+                Some(Color::rgb((200.0 * t) as u8, 0, (200.0 - 200.0 * t) as u8)),
+                "swatch {i}"
+            );
+        }
+        assert_eq!(fg(&buffer, 4, 1), Some(low));
+        assert_eq!(fg(&buffer, 13, 1), Some(high));
+    }
+    // The cells use the same blend
+    let hm = heatmap(vec![vec![0.0, 1.0]]).custom_colors(low, high);
+    let buffer = render(&hm, 4, 1);
+    assert_eq!(fg(&buffer, 0, 0), Some(low));
+    assert_eq!(fg(&buffer, 2, 0), Some(high));
 }
 
 #[test]
