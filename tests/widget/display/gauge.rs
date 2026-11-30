@@ -1403,3 +1403,31 @@ fn test_gauge_circle_narrower_than_3_draws_nothing() {
         assert_blank(&buffer, &format!("circle in {width}"));
     }
 }
+
+/// The symbols of row `y`, one per cell
+fn row_symbols(buffer: &Buffer, y: u16) -> String {
+    (0..buffer.width())
+        .map(|x| buffer.get(x, y).unwrap().symbol)
+        .collect()
+}
+
+#[test]
+fn percent_label_reads_done_and_empty_only_at_the_ends() {
+    // (value, label): 100% only when full, 0% only when empty (#1665)
+    for (value, label) in [(0.996, "99%"), (1.0, "100%"), (0.004, "1%"), (0.0, "0%")] {
+        let mut buffer = Buffer::new(20, 1);
+        let mut ctx = RenderContext::new(&mut buffer, Rect::new(0, 0, 20, 1));
+        Gauge::new()
+            .value(value)
+            .width(10)
+            .label_position(LabelPosition::Right)
+            .render(&mut ctx);
+        let row = row_symbols(&buffer, 0);
+        // The bar takes columns 0-9, the label starts at 11
+        assert_eq!(
+            &row[..].chars().skip(11).collect::<String>(),
+            &format!("{label:<9}"),
+            "{value}: {row:?}"
+        );
+    }
+}

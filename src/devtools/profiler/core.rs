@@ -417,6 +417,12 @@ impl Profiler {
 
         let stats = self.stats_by_count();
         let max_count = stats.first().map(|s| s.render_count).unwrap_or(1);
+        // The counts are right-aligned in a column as wide as the largest,
+        // at least 6, and the bars start one column after it (#1668). In a
+        // narrower area a count that does not fit is a lone `…`.
+        let count_width = crate::utils::number_fit::digits(max_count).max(6);
+        let count_room = usize::from(area.width).saturating_sub(21).min(count_width);
+        let bar_offset = u16::try_from(21 + count_width + 1).unwrap_or(u16::MAX);
 
         for (i, stat) in stats
             .iter()
@@ -435,11 +441,12 @@ impl Profiler {
             let bar_width = bar_width.max(1);
 
             // Draw name and count
-            let count_str = format!("{} {:>6}", name, stat.render_count);
+            let count = crate::utils::number_fit::fit_exact(stat.render_count, count_room);
+            let count_str = format!("{} {:>count_room$}", name, count);
             self.render_text(buffer, area, area.x, y, &count_str, config.fg_color);
 
             // Draw bar
-            let bar_start = area.x.saturating_add(28);
+            let bar_start = area.x.saturating_add(bar_offset);
             for x in bar_start..bar_start.saturating_add(bar_width) {
                 if x < area.x.saturating_add(area.width) {
                     if let Some(cell) = buffer.get_mut(x, y) {

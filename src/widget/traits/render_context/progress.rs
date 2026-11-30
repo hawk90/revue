@@ -32,8 +32,9 @@ impl RenderContext<'_> {
         fg: Color,
     ) {
         let progress = progress.clamp(0.0, 1.0);
-        let percent = (progress * 100.0).round() as u8;
-        let label = format!("{:>3}%", percent);
+        // 100% only when done and 0% only before the start (#1665)
+        let percent = crate::utils::format::format_percent(f64::from(progress));
+        let label = format!("{:>4}", percent);
 
         self.draw_text(x, y, &label, fg);
         let bar_x = x + 4;

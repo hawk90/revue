@@ -1123,3 +1123,21 @@ mod snapshots {
         pilot.snapshot("progress_with_label");
     }
 }
+
+#[test]
+fn percentage_reads_done_and_empty_only_at_the_ends() {
+    // (value, label in the last 4 columns): 100% only when done, 0% only
+    // before the start (#1665)
+    for (value, label) in [
+        (0.996, " 99%"),
+        (1.0, "100%"),
+        (0.004, "  1%"),
+        (0.0, "  0%"),
+    ] {
+        let mut buffer = Buffer::new(15, 1);
+        let mut ctx = RenderContext::new(&mut buffer, Rect::new(0, 0, 15, 1));
+        Progress::new(value).show_percentage(true).render(&mut ctx);
+        let shown: String = (11..15).map(|x| buffer.get(x, 0).unwrap().symbol).collect();
+        assert_eq!(shown, label, "{value}");
+    }
+}

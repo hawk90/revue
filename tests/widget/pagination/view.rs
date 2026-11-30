@@ -480,3 +480,42 @@ proptest! {
         }
     }
 }
+
+/// Simple and Compact never cut a page number (#1669): Simple drops its
+/// words, then its arrows; both are a lone `…` when the numbers do not fit.
+#[test]
+fn simple_and_compact_never_cut_the_page_numbers() {
+    let simple = Pagination::new(1000)
+        .current(12)
+        .style(PaginationStyle::Simple);
+    for (width, shown) in [
+        (21, "← Page 12 of 1000 →"),
+        (19, "← Page 12 of 1000 →"),
+        (18, "← 12 of 1000 →"),
+        (14, "← 12 of 1000 →"),
+        (13, "← 12/1000 →"),
+        (11, "← 12/1000 →"),
+        (10, "12/1000"),
+        (7, "12/1000"),
+        (6, "…"),
+        (1, "…"),
+    ] {
+        assert_eq!(text(&render(&simple, width)), shown, "width {width}");
+    }
+    let compact = Pagination::new(1000)
+        .current(12)
+        .style(PaginationStyle::Compact);
+    for (width, shown) in [(8, "12/1000"), (7, "12/1000"), (6, "…"), (4, "…"), (1, "…")] {
+        assert_eq!(text(&render(&compact, width)), shown, "width {width}");
+    }
+}
+
+/// The arrows keep their end colors in a shortened Simple row
+#[test]
+fn a_shortened_simple_row_keeps_its_arrow_colors() {
+    let buffer = render(&colored(1000, 1, PaginationStyle::Simple), 12);
+    assert_eq!(text(&buffer), "← 1/1000 →");
+    assert_eq!(fg_of(&buffer, '←'), INACTIVE);
+    assert_eq!(fg_of(&buffer, '→'), ACTIVE);
+    assert_eq!(fg_of(&buffer, '1'), INACTIVE);
+}

@@ -131,10 +131,65 @@ fn rows_below_the_glyphs_are_left_alone_and_the_area_clips() {
     for (y, line) in block_lines("88").iter().take(3).enumerate() {
         assert_eq!(row(&buffer, y as u16).trim_end(), line.trim_end());
     }
-    // A narrow area cuts the rows, never wraps them
+    // A narrow area never cuts the glyphs to the leading digits (#1669):
+    // the value is drawn as plain text on the first row
     let buffer = render(&d, 5, 6);
-    assert_eq!(row(&buffer, 0), "███ █");
-    assert_eq!(row(&buffer, 5).trim(), "");
+    assert_eq!(row(&buffer, 0), "88   ");
+    for y in 1..6 {
+        assert_eq!(row(&buffer, y), "     ", "row {y}");
+    }
+}
+
+#[test]
+fn glyphs_wider_than_the_area_fall_back_to_plain_text() {
+    // 12345: 19 columns of glyphs. At 19 they are drawn
+    let d = Digits::new(12345);
+    let buffer = render(&d, 19, 5);
+    for (y, line) in block_lines("12345").iter().enumerate() {
+        assert_eq!(
+            row(&buffer, y as u16).trim_end(),
+            line.trim_end(),
+            "row {y}"
+        );
+    }
+    // At 18 and down to 5: the number as text, the other rows left alone
+    for width in [18, 9, 5] {
+        let buffer = render(&d, width, 5);
+        assert_eq!(
+            row(&buffer, 0),
+            format!("{:<w$}", "12345", w = width as usize)
+        );
+        for y in 1..5 {
+            assert_eq!(row(&buffer, y).trim(), "", "width {width} row {y}");
+        }
+    }
+    // Narrower than the number: a lone `…`, never its leading digits
+    assert_eq!(row(&render(&d, 4, 5), 0), "…   ");
+    assert_eq!(row(&render(&d, 1, 5), 0), "…");
+    // The label (prefix, value, suffix) when it fits, else the value alone
+    let d = Digits::new(12345).prefix("$").suffix(" USD");
+    assert_eq!(row(&render(&d, 12, 6), 0), "$12345 USD  ");
+    assert_eq!(row(&render(&d, 9, 6), 0), "12345    ");
+    assert_eq!(row(&render(&d, 9, 6), 1), "         ");
+    // The fallback keeps the colors
+    let d = Digits::new(12345).fg(Color::RED).bg(Color::BLUE);
+    let buffer = render(&d, 9, 5);
+    for x in 0..5 {
+        let cell = buffer.get(x, 0).unwrap();
+        assert_eq!(
+            (cell.fg, cell.bg),
+            (Some(Color::RED), Some(Color::BLUE)),
+            "x {x}"
+        );
+    }
+}
+
+#[test]
+fn a_label_wider_than_the_area_is_a_lone_ellipsis() {
+    // The glyphs of 1 fit 4 columns; "$1 per unit" does not
+    let d = Digits::new(1).prefix("$").suffix(" per unit");
+    let buffer = render(&d, 4, 6);
+    assert_eq!(row(&buffer, 5), "…   ");
 }
 
 #[test]
@@ -258,14 +313,33 @@ proptest! {
         let mut buffer = Buffer::new(aw + 2, ah + 2);
         d.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, aw, ah)));
         let lines = block_lines(&shown);
+        // Text that does not fit the area is a lone `…` (#1669)
+        let fit = |text: String| -> Vec<char> {
+            if text.chars().count() <= usize::from(aw) {
+                text.chars().collect()
+            } else {
+                vec!['…']
+            }
+        };
+        let label_row = label.as_ref().map(|l| format!("{shown}{l}"));
+        // Glyphs wider than the area: the label or the value as text on the
+        // first row instead (#1669)
+        let glyphs = lines.iter().map(|l| l.trim_end().chars().count()).max().unwrap_or(0);
+        let fallback = glyphs > usize::from(aw);
         for y in 0..ah + 2 {
-            let want: Vec<char> = if y < ah && y < 5 {
+            let want: Vec<char> = if fallback {
+                if y == 0 && y < ah {
+                    match &label_row {
+                        Some(l) if l.chars().count() <= usize::from(aw) => l.chars().collect(),
+                        _ => fit(shown.clone()),
+                    }
+                } else {
+                    Vec::new()
+                }
+            } else if y < ah && y < 5 {
                 lines[usize::from(y)].chars().collect()
             } else if y < ah && y == 5 {
-                label
-                    .as_ref()
-                    .map(|l| format!("{shown}{l}").chars().collect())
-                    .unwrap_or_default()
+                label_row.clone().map(fit).unwrap_or_default()
             } else {
                 Vec::new()
             };
@@ -274,7 +348,7 @@ proptest! {
                 let inside = x < aw && usize::from(x) < want.len();
                 let symbol = if inside { want[usize::from(x)] } else { ' ' };
                 prop_assert_eq!(cell.symbol, symbol, "({}, {})", x, y);
-                if inside && y < 5 {
+                if inside && (y < 5 || fallback) {
                     prop_assert_eq!(cell.fg, fg, "fg ({}, {})", x, y);
                     prop_assert_eq!(cell.bg, bg, "bg ({}, {})", x, y);
                 } else if inside {

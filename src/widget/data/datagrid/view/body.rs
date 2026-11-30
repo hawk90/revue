@@ -3,8 +3,9 @@
 use super::{CellPos, CellState, RowRenderParams};
 use crate::render::Cell;
 use crate::style::Color;
-use crate::utils::unicode::display_width_u16;
-use crate::utils::{char_width, truncate_to_width};
+use crate::utils::char_width;
+use crate::utils::number_fit::fit_exact;
+use crate::utils::unicode::{display_width, display_width_u16, truncate_with_ellipsis};
 use crate::widget::data::datagrid::types::{Alignment, GridColumn, GridRow};
 use crate::widget::data::datagrid::DataGrid;
 use crate::widget::theme::DISABLED_FG;
@@ -209,7 +210,8 @@ impl DataGrid {
         row_bg: Color,
         is_selected: bool,
     ) {
-        let truncated = truncate_to_width(value, (pos.width as usize).saturating_sub(1));
+        let truncated = fit_cell(value, (pos.width as usize).saturating_sub(1));
+        let truncated = truncated.as_str();
         let dw = display_width_u16(truncated);
         let start_x = match col.align {
             Alignment::Left => pos.x,
@@ -238,4 +240,33 @@ impl DataGrid {
             dx += cw;
         }
     }
+}
+
+/// A cell value in `width` columns (#1671)
+///
+/// Text that does not fit is cut with `…`. A number is the caller's
+/// formatted output, so it is never shortened or cut to its leading digits:
+/// it is a lone `…` when it does not fit (the number-fit rule, #1659).
+fn fit_cell(value: &str, width: usize) -> String {
+    if display_width(value) <= width {
+        value.to_string()
+    } else if is_number(value) {
+        fit_exact(value, width)
+    } else {
+        truncate_with_ellipsis(value, width)
+    }
+}
+
+/// Whether `value` reads as a number: a sign, digits with maybe thousands
+/// separators and a fraction or exponent, and maybe a `%` (`-1,234.5`,
+/// `1e6`, `42%`)
+fn is_number(value: &str) -> bool {
+    let trimmed = value.trim();
+    let bare: String = trimmed
+        .strip_suffix('%')
+        .unwrap_or(trimmed)
+        .chars()
+        .filter(|&c| c != ',' && c != '_')
+        .collect();
+    bare.bytes().any(|b| b.is_ascii_digit()) && bare.parse::<f64>().is_ok()
 }

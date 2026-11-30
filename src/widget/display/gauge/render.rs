@@ -36,7 +36,8 @@ impl Gauge {
         if let Some(ref label) = self.label {
             label.clone()
         } else if self.show_percent {
-            format!("{:.0}%", self.value * 100.0)
+            // 100% only when full and 0% only when empty (#1665)
+            crate::utils::format::format_percent(self.value)
         } else {
             let display_value = self.min + self.value * (self.max - self.min);
             format!("{:.0}", display_value)
