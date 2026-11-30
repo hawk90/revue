@@ -77,8 +77,9 @@ impl HeatMap {
         row_view
     }
 
-    /// The color scale from low to high, then the value range
-    fn legend_line(&self) -> Stack {
+    /// The color scale from low to high, then the value range in the
+    /// columns of `width` the scale leaves
+    fn legend_line(&self, width: u16) -> Stack {
         let mut legend = hstack();
         legend = legend.child_sized(Text::new("Low ").fg(PLACEHOLDER_FG), 4);
 
@@ -89,33 +90,45 @@ impl HeatMap {
         }
 
         legend = legend.child_sized(Text::new(" High").fg(PLACEHOLDER_FG), 5);
-        // The range's ends formatted together, as the values they are
-        // (#1690, #1659)
-        let ends = format_set(&[self.min_val, self.max_val], usize::MAX, None);
-        let range = format!("  ({} - {})", ends[0], ends[1]);
-        let range_width = width_of(&range);
-        legend = legend.child_sized(Text::new(range).fg(DISABLED_FG), range_width);
+        // The range's ends formatted together in the columns left after the
+        // scale and `  ( - )`, half each, so the number-fit ladder shortens
+        // them (#1700, #1659); with the values shown, in the cells' decimals.
+        // No room for a digit each: no range.
+        let slot = usize::from(width.saturating_sub(LEGEND_FIXED)) / 2;
+        if slot > 0 {
+            let precision = self.shows_values().then_some(self.value_decimals);
+            let ends = format_set(&[self.min_val, self.max_val], slot, precision);
+            let range = format!("  ({} - {})", ends[0], ends[1]);
+            let range_width = width_of(&range);
+            legend = legend.child_sized(Text::new(range).fg(DISABLED_FG), range_width);
+        }
         legend
     }
 }
+
+/// The legend's columns besides the two range ends: `Low `, the 10-cell
+/// scale, ` High`, `  (`, ` - ` and `)`
+const LEGEND_FIXED: u16 = 4 + 10 + 5 + 3 + 3 + 1;
 
 impl View for HeatMap {
     crate::impl_view_meta!("HeatMap");
 
     fn measure(&self, max_width: u16, max_height: u16) -> Option<(u16, u16)> {
-        self.content(max_height).measure(max_width, max_height)
+        self.content(max_width, max_height)
+            .measure(max_width, max_height)
     }
 
     fn render(&self, ctx: &mut RenderContext) {
-        self.content(ctx.area.height).render(ctx);
+        self.content(ctx.area.width, ctx.area.height).render(ctx);
     }
 }
 
 impl HeatMap {
-    /// What the map draws in `lines` lines; `render` and `measure` share it.
+    /// What the map draws in `width` columns and `lines` lines; `render`
+    /// and `measure` share it.
     /// Only the data lines that fit are built, so a tall map or a large
     /// `cell_height` costs no more than the area (#1676).
-    fn content(&self, lines: u16) -> Stack {
+    fn content(&self, width: u16, lines: u16) -> Stack {
         let lines = usize::from(lines);
         let mut used = 0usize;
         // Every line is one row tall and every piece of a line exactly as
@@ -159,7 +172,7 @@ impl HeatMap {
         // Legend, when its line fits: a legend the area cuts off would still
         // count toward the measured width (#1685)
         if self.show_legend && used < lines {
-            content = content.child_sized(self.legend_line(), 1);
+            content = content.child_sized(self.legend_line(width), 1);
         }
 
         content
@@ -177,26 +190,26 @@ mod tests {
     #[test]
     fn content_builds_only_the_lines_that_fit() {
         let tall = HeatMap::from_flat(&[1.0; 4], 2, 2).cell_height(30_000);
-        assert_eq!(tall.content(5).len(), 5);
+        assert_eq!(tall.content(80, 5).len(), 5);
         // 5 data lines; the legend has no line left, so it is not built
-        assert_eq!(tall.clone().show_legend(true).content(5).len(), 5);
+        assert_eq!(tall.clone().show_legend(true).content(80, 5).len(), 5);
         let short = HeatMap::from_flat(&[1.0; 4], 2, 2).show_legend(true);
-        assert_eq!(short.content(2).len(), 2);
-        assert_eq!(short.content(3).len(), 3, "the legend line fits");
+        assert_eq!(short.content(80, 2).len(), 2);
+        assert_eq!(short.content(80, 3).len(), 3, "the legend line fits");
         let many = HeatMap::from_flat(&[], 65_535, 1);
-        assert_eq!(many.content(5).len(), 5);
+        assert_eq!(many.content(80, 5).len(), 5);
         // The title and the column header take their lines first
         let titled = HeatMap::from_flat(&[1.0; 4], 2, 2)
             .cell_height(30_000)
             .title("T")
             .col_labels(vec!["a".into(), "b".into()]);
-        assert_eq!(titled.content(5).len(), 5);
-        assert_eq!(titled.content(1).len(), 2, "the header lines stay");
-        assert_eq!(titled.content(0).len(), 2);
+        assert_eq!(titled.content(80, 5).len(), 5);
+        assert_eq!(titled.content(80, 1).len(), 2, "the header lines stay");
+        assert_eq!(titled.content(80, 0).len(), 2);
         // A map that fits builds every line: 2 rows of 2 lines
         let small = HeatMap::from_flat(&[1.0; 4], 2, 2).cell_height(2);
-        assert_eq!(small.content(4).len(), 4);
-        assert_eq!(small.content(100).len(), 4);
-        assert_eq!(small.content(3).len(), 3);
+        assert_eq!(small.content(80, 4).len(), 4);
+        assert_eq!(small.content(80, 100).len(), 4);
+        assert_eq!(small.content(80, 3).len(), 3);
     }
 }
