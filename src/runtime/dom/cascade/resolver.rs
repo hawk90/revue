@@ -15,29 +15,34 @@ use super::merge::StyleMerge;
 /// Check if a selector contains state-dependent or position-dependent pseudo-classes
 /// These pseudo-classes depend on runtime state or DOM position and shouldn't be cached
 fn has_dynamic_pseudo_class(selector: &Selector) -> bool {
-    for (part, _) in &selector.parts {
-        for pseudo in &part.pseudo_classes {
-            match pseudo {
-                // Dynamic pseudo-classes that depend on node state
-                PseudoClass::Focus
-                | PseudoClass::Hover
-                | PseudoClass::Active
-                | PseudoClass::Disabled
-                | PseudoClass::Enabled
-                | PseudoClass::Checked
-                | PseudoClass::Selected => return true,
-                // Position-dependent pseudo-classes (structural but can change without DomId change)
-                PseudoClass::FirstChild
-                | PseudoClass::LastChild
-                | PseudoClass::OnlyChild
-                | PseudoClass::NthChild(_)
-                | PseudoClass::NthLastChild(_) => return true,
-                // Empty and Not are relatively stable (can be cached)
-                PseudoClass::Empty | PseudoClass::Not(_) => continue,
-            }
-        }
+    selector
+        .parts
+        .iter()
+        .any(|(part, _)| part.pseudo_classes.iter().any(is_dynamic_pseudo_class))
+}
+
+/// Whether `pseudo` can change its match without the node's DomId changing
+fn is_dynamic_pseudo_class(pseudo: &PseudoClass) -> bool {
+    match pseudo {
+        // Dynamic pseudo-classes that depend on node state
+        PseudoClass::Focus
+        | PseudoClass::Hover
+        | PseudoClass::Active
+        | PseudoClass::Disabled
+        | PseudoClass::Enabled
+        | PseudoClass::Checked
+        | PseudoClass::Selected => true,
+        // Position-dependent pseudo-classes (structural but can change without DomId change)
+        PseudoClass::FirstChild
+        | PseudoClass::LastChild
+        | PseudoClass::OnlyChild
+        | PseudoClass::NthChild(_)
+        | PseudoClass::NthLastChild(_) => true,
+        // Empty is relatively stable (can be cached)
+        PseudoClass::Empty => false,
+        // `:not(:hover)` changes whenever `:hover` does (#1683)
+        PseudoClass::Not(inner) => is_dynamic_pseudo_class(inner),
     }
-    false
 }
 
 /// Cache entry for matched rules

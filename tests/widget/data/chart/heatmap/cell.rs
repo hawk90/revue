@@ -143,7 +143,62 @@ fn test_show_values_overrides_display_and_decimals() {
         .cell_display(CellDisplay::Block)
         .show_values(true)
         .value_decimals(3);
-    assert_eq!(hm.render_cell(0.5), "0.500");
+    assert_eq!(hm.render_cell(0.5), " 0.500");
+}
+
+/// Every column is as wide as the widest value plus a one-column gap, so
+/// values never touch and every row's columns line up; the column labels
+/// use that width too (#993)
+#[test]
+fn test_value_columns_fit_the_widest_value() {
+    let hm = heatmap(vec![vec![1.0, 12.5], vec![2.0, 3.0]]).show_values(true);
+    assert_eq!(render_rows(&hm, 12, 2), ["  1.0 12.5  ", "  2.0  3.0  "]);
+    let hm = heatmap(vec![vec![1.0, 12345.6], vec![2.0, 3.0]]).show_values(true);
+    assert_eq!(
+        render_rows(&hm, 16, 2),
+        ["     1.0 12345.6", "     2.0     3.0"]
+    );
+    // A negative value counts its sign; `-0` reads `0`
+    let hm = heatmap(vec![vec![-10.0, -0.0]]).show_values(true);
+    assert_eq!(render_rows(&hm, 12, 1), [" -10.0   0.0"]);
+    // The precision is the caller's: never rounded away
+    let hm = heatmap(vec![vec![1.0, 2.25]])
+        .show_values(true)
+        .value_decimals(2);
+    assert_eq!(render_rows(&hm, 10, 1), [" 1.00 2.25"]);
+    // A wider `cell_width` stays
+    let hm = heatmap(vec![vec![1.0, 2.0]])
+        .show_values(true)
+        .cell_width(6);
+    assert_eq!(render_rows(&hm, 12, 1), ["   1.0   2.0"]);
+    // `CellDisplay::Value` widens the same way
+    let hm = heatmap(vec![vec![1.0, 12.5]]).cell_display(CellDisplay::Value);
+    assert_eq!(render_rows(&hm, 10, 1), ["  1.0 12.5"]);
+    // Column labels are centered in the widened columns
+    let hm = heatmap(vec![vec![1.0, 12345.6]])
+        .show_values(true)
+        .col_labels(vec!["a".into(), "b".into()]);
+    assert_eq!(
+        render_rows(&hm, 16, 2),
+        ["   a       b    ", "     1.0 12345.6"]
+    );
+    // Every value cell keeps its background, gap included
+    let hm = heatmap(vec![vec![0.0, 10.0]])
+        .color_scale(ColorScale::Gray)
+        .show_values(true);
+    let buffer = render(&hm, 10, 1);
+    for x in 0..5 {
+        assert_eq!(
+            buffer.get(x, 0).unwrap().bg,
+            Some(Color::rgb(0, 0, 0)),
+            "{x}"
+        );
+        assert_eq!(
+            buffer.get(x + 5, 0).unwrap().bg,
+            Some(Color::rgb(255, 255, 255)),
+            "{x}"
+        );
+    }
 }
 
 #[test]

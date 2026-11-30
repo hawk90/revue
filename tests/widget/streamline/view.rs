@@ -271,18 +271,90 @@ fn x_labels_take_the_last_row() {
     assert!((0..33).any(|x| plain.get(x, 9).unwrap().symbol == '█'));
 }
 
+/// The background is the whole box's, rows past `height` included, and
+/// every glyph drawn on it keeps it: bands, legend swatches and names,
+/// title and x labels (#990)
 #[test]
-fn background_fills_the_chart_rows() {
-    let chart = three().bg(Color::BLUE).height(6).show_labels(false);
-    let buffer = render(&chart, 20, 10);
-    // Row 0 is the legend: its gaps and names keep the background
-    assert_eq!(buffer.get(0, 0).unwrap().bg, Some(Color::BLUE));
-    assert_eq!(buffer.get(3, 0).unwrap().bg, Some(Color::BLUE));
-    // The last chart row, between two point columns (0, 6, 13, 19)
-    assert_eq!(buffer.get(3, 5).unwrap().bg, Some(Color::BLUE));
-    for y in 6..10 {
-        assert_eq!(buffer.get(5, y).unwrap().bg, None, "row {y}");
+fn background_fills_the_box() {
+    use revue::widget::vstack;
+    let chart = three()
+        .bg(Color::BLUE)
+        .title("T")
+        .height(6)
+        .show_labels(false)
+        .x_labels(vec!["Q1".into(), "Q2".into()]);
+    let mut buffer = Buffer::new(20, 10);
+    vstack().child(chart).render(&mut RenderContext::new(
+        &mut buffer,
+        Rect::new(0, 0, 20, 10),
+    ));
+    for y in 0..10 {
+        for x in 0..20 {
+            assert_eq!(
+                buffer.get(x, y).unwrap().bg,
+                Some(Color::BLUE),
+                "({x}, {y})"
+            );
+        }
     }
+    let legend_swatch = buffer.get(1, 1).unwrap();
+    assert_eq!(legend_swatch.symbol, '█');
+    assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
+}
+
+/// Only negative data: each band ends below its start, and the range
+/// covers both ends, so no row is computed past the plot (#990: an
+/// overflow panic with the Symmetric and Wiggle baselines)
+#[test]
+fn negative_values_stay_in_the_plot() {
+    for baseline in [
+        StreamBaseline::Symmetric,
+        StreamBaseline::Wiggle,
+        StreamBaseline::Zero,
+        StreamBaseline::Expand,
+    ] {
+        let chart = Streamline::new()
+            .baseline(baseline)
+            .show_legend(false)
+            .show_labels(false)
+            .layer(StreamLayer::new("Loss").data(vec![-10.0, -5.0]));
+        let buffer = render(&chart, 30, 10);
+        // A band in the first and the last column, inside the plot
+        for x in [0, 29] {
+            assert!(
+                (0..10).any(|y| buffer.get(x, y).unwrap().symbol == '█'),
+                "{baseline:?} x={x}: {:#?}",
+                rows(&buffer, 30, 10)
+            );
+        }
+    }
+    // Zero baseline: -10 reaches the bottom row from 0 on the top row,
+    // and -5 half way
+    let chart = Streamline::new()
+        .baseline(StreamBaseline::Zero)
+        .show_legend(false)
+        .show_labels(false)
+        .layer(StreamLayer::new("Loss").data(vec![-10.0, -5.0]));
+    let buffer = render(&chart, 30, 10);
+    let column = |x: u16| -> String { (0..10).map(|y| buffer.get(x, y).unwrap().symbol).collect() };
+    assert_eq!(column(0), "██████████");
+    assert_eq!(column(29), "█████     ");
+}
+
+/// An infinite value is left out of the range: the other points keep
+/// their scale instead of all landing on the bottom row (#990)
+#[test]
+fn an_infinite_value_keeps_the_other_points_in_scale() {
+    let chart = Streamline::new()
+        .baseline(StreamBaseline::Zero)
+        .show_legend(false)
+        .show_labels(false)
+        .layer(StreamLayer::new("A").data(vec![1.0, f64::INFINITY, 2.0]));
+    let buffer = render(&chart, 30, 10);
+    let column = |x: u16| -> String { (0..10).map(|y| buffer.get(x, y).unwrap().symbol).collect() };
+    // 0..2 over 10 rows: 1 reaches half way, 2 the top
+    assert_eq!(column(0), "    ██████");
+    assert_eq!(column(29), "██████████");
 }
 
 #[test]
@@ -405,9 +477,9 @@ proptest! {
         }
     }
 
-    /// Any positive data draws inside its plot rows, with a band at every
-    /// data point's column and every column between them (negative values
-    /// panic: #990).
+    /// Any data of one sign draws inside its plot rows, with a band at
+    /// every data point's column and every column between them (only
+    /// negative values panicked before #990).
     #[test]
     fn plot_draws_a_band_at_every_point(
         values in layers_strategy(),
@@ -416,7 +488,13 @@ proptest! {
         w in 5u16..60,
         h in 3u16..16,
         legend in any::<bool>(),
+        negative in any::<bool>(),
     ) {
+        let sign = if negative { -1.0 } else { 1.0 };
+        let values: Vec<Vec<f64>> = values
+            .iter()
+            .map(|layer| layer.iter().map(|v| v * sign).collect())
+            .collect();
         let chart = chart_of(&values, baseline, order).show_legend(legend).show_labels(false);
         let buffer = render(&chart, w, h);
         let points = values.iter().map(Vec::len).max().unwrap();

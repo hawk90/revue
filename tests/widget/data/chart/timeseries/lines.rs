@@ -299,3 +299,37 @@ fn values_that_are_not_finite_draw_no_point() {
         assert_eq!(render_rows(&with(value), 40, 12), want, "{value}");
     }
 }
+
+/// Every point goes over every line: a later series' line does not cover
+/// an earlier series' point (#1674)
+#[test]
+fn points_are_drawn_over_every_line() {
+    let chart = TimeSeries::new()
+        .series(
+            TimeSeriesData::new("a")
+                .points(vec![(0, 0.0), (50, 5.0), (100, 10.0)])
+                .color(Color::RED),
+        )
+        .series(
+            TimeSeriesData::new("b")
+                .points(vec![(0, 5.0), (100, 5.0)])
+                .color(Color::BLUE),
+        )
+        .show_grid(false)
+        .show_legend(false);
+    let buffer = render(&chart, 40, 12);
+    let points = |color: Color| -> Vec<(u16, u16)> {
+        (0..12)
+            .flat_map(|y| (0..40).map(move |x| (x, y)))
+            .filter(|&(x, y)| {
+                let cell = buffer.get(x, y).unwrap();
+                cell.symbol == '●' && cell.fg == Some(color)
+            })
+            .collect()
+    };
+    // The red middle point lies on the blue line
+    assert_eq!(points(Color::RED), [(38, 0), (22, 4), (6, 8)]);
+    assert_eq!(points(Color::BLUE), [(6, 4), (38, 4)]);
+    let blue_line = buffer.get(21, 4).unwrap();
+    assert_eq!((blue_line.symbol, blue_line.fg), ('─', Some(Color::BLUE)));
+}

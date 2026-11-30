@@ -8,8 +8,9 @@ use crate::render::Cell;
 use crate::widget::traits::RenderContext;
 
 impl TimeSeries {
-    /// Render data series: every series' fill first, then each series'
-    /// lines and points, so no fill covers a line (#1674)
+    /// Render data series in three passes: every series' fill, then every
+    /// line, then every point, so no fill covers a line and no line a
+    /// point (#1674)
     pub(super) fn render_series(&self, ctx: &mut RenderContext, plot: &Plot) {
         // Each series' points in the time range with a finite value, on
         // the cells of the shared scale
@@ -36,6 +37,8 @@ impl TimeSeries {
             }
         }
 
+        // Then every line, and every point last, so no line covers
+        // another series' point (as Chart draws its marks)
         for (series, points) in &screen {
             for w in points.windows(2) {
                 let ((x1, y1), (x2, y2)) = (w[0], w[1]);
@@ -48,6 +51,8 @@ impl TimeSeries {
                     }
                 }
             }
+        }
+        for (series, points) in &screen {
             for &point in points {
                 self.put_glyph(ctx, point, '●', series.color);
             }

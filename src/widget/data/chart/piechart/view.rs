@@ -3,9 +3,7 @@
 use super::PieChart;
 use crate::layout::Rect;
 use crate::style::Color;
-use crate::widget::data::chart::chart_render::{
-    fill_background, render_legend, render_title, LegendItem,
-};
+use crate::widget::data::chart::chart_render::{render_legend_in, render_title, LegendItem};
 use crate::widget::traits::{RenderContext, View};
 
 impl View for PieChart {
@@ -18,16 +16,21 @@ impl View for PieChart {
             return;
         }
 
+        // The title, labels and legend names are ordinary text; the slice
+        // colors carry the data
+        let chrome = ctx.css_color(Color::WHITE);
+
         // Use relative area (0,0 origin) for shared functions that use ctx.set()
         let rel_area = Rect::new(0, 0, area.width, area.height);
 
-        // Fill background if set
+        // The background is the whole box's, so the glyphs drawn on it
+        // keep it (#990)
         if let Some(bg) = self.bg_color {
-            fill_background(ctx, rel_area, bg);
+            ctx.fill_box_background(bg);
         }
 
         // Draw title using shared function
-        let title_offset = render_title(ctx, rel_area, self.title.as_deref(), Color::WHITE);
+        let title_offset = render_title(ctx, rel_area, self.title.as_deref(), chrome);
 
         // Calculate pie center and radius (relative coordinates)
         let chart_area_height = area.height.saturating_sub(title_offset);
@@ -41,7 +44,7 @@ impl View for PieChart {
         self.render_pie(ctx, center_x, center_y, radius);
 
         // Render labels
-        self.render_labels(ctx, center_x, center_y, radius);
+        self.render_labels(ctx, (center_x, center_y), radius, chrome);
 
         // Render legend using shared function
         let legend_items: Vec<LegendItem<'_>> = self
@@ -53,6 +56,6 @@ impl View for PieChart {
                 color: self.slice_color(i),
             })
             .collect();
-        render_legend(ctx, rel_area, &self.legend, &legend_items);
+        render_legend_in(ctx, rel_area, &self.legend, &legend_items, chrome);
     }
 }

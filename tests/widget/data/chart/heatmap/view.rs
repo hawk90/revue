@@ -167,3 +167,19 @@ fn a_map_taller_than_the_area_fills_it() {
     let many = HeatMap::from_flat(&[], 65_535, 1);
     assert_eq!(many.measure(10, 5).map(|(_, h)| h), Some(5));
 }
+
+/// The measured width covers only the lines that fit the height: a legend
+/// the height cuts off does not widen it (#1685)
+#[test]
+fn a_cut_off_legend_is_not_measured() {
+    use revue::widget::View;
+    let hm = HeatMap::from_flat(&[0.0, 1.0, 1.0, 0.0], 2, 2)
+        .cell_height(30_000)
+        .show_legend(true);
+    assert_eq!(hm.measure(40, 5), Some((4, 5)));
+    // With room for it, the legend's 32 columns count
+    let short = HeatMap::from_flat(&[0.0, 1.0, 1.0, 0.0], 2, 2).show_legend(true);
+    assert_eq!(short.measure(40, 3), Some((32, 3)));
+    assert_eq!(short.measure(40, 2), Some((4, 2)));
+    assert_eq!(short.measure(40, 0).map(|(w, _)| w), Some(0));
+}

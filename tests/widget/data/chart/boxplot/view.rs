@@ -2,7 +2,7 @@
 
 use super::super::{assert_same_when_offset, assert_zero_areas_draw_nothing, render, rows};
 use revue::style::Color;
-use revue::widget::data::chart::{boxplot, BoxPlot};
+use revue::widget::data::chart::{boxplot, BoxPlot, ChartGrid, Legend};
 
 #[test]
 fn test_boxplot_new_renders_nothing() {
@@ -93,4 +93,125 @@ fn test_boxplot_draws_the_same_when_offset() {
         .notched(true);
     assert_same_when_offset(bp.clone(), 40, 20);
     assert_same_when_offset(bp.horizontal(), 40, 20);
+}
+
+fn two_groups() -> BoxPlot {
+    boxplot()
+        .group("a", &[1.0, 2.0, 3.0])
+        .group("b", &[2.0, 4.0, 6.0])
+}
+
+/// No grid by default; a grid given with `.grid(..)` is drawn under the
+/// boxes: on the value labels' rows (columns, horizontal) and the groups'
+/// centers (#1682)
+#[test]
+fn test_boxplot_draws_the_grid_it_is_given() {
+    let plain = rows(&render(&two_groups(), 30, 10));
+    assert_eq!(
+        plain,
+        [
+            "6.2                 ────────  ",
+            "4.9                 ┌──────┐  ",
+            "                    ├──────┤  ",
+            "3.5                 │      │  ",
+            "        ┌──────┐    └──────┘  ",
+            "2.1     ├──────┤    ────────  ",
+            "        └──────┘              ",
+            "0.75                          ",
+            "                              ",
+            "           a           b      ",
+        ]
+    );
+    let buffer = render(&two_groups().grid(ChartGrid::both()), 30, 10);
+    assert_eq!(
+        rows(&buffer),
+        [
+            "6.2  ├─────────────────────── ",
+            "4.9  ├──────────────┌──────┐─ ",
+            "           │        ├──────┤  ",
+            "3.5  ├──────────────│      │─ ",
+            "        ┌──────┐    └──────┘  ",
+            "2.1  ├──├──────┤───────────── ",
+            "        └──────┘       │      ",
+            "0.75 ├─────────────────────── ",
+            "                              ",
+            "           a           b      ",
+        ]
+    );
+    let grid = ChartGrid::both().effective_color();
+    for (x, y) in [(5, 0), (29 - 1, 0), (11, 2), (23, 6), (5, 7)] {
+        assert_eq!(buffer.get(x, y).unwrap().fg, Some(grid), "({x}, {y})");
+    }
+    // Only the lines asked for
+    let y_only = rows(&render(
+        &two_groups().grid(ChartGrid::new().y(true)),
+        30,
+        10,
+    ));
+    assert_eq!(y_only[2], plain[2]);
+    assert_eq!(y_only[0], "6.2  ├─────────────────────── ");
+    let x_only = rows(&render(
+        &two_groups().grid(ChartGrid::new().x(true)),
+        30,
+        10,
+    ));
+    assert_eq!(x_only[0], "6.2        │        ────────  ");
+    assert_eq!(x_only[7], "0.75       ┴           ┴      ");
+
+    let horizontal = rows(&render(
+        &two_groups().horizontal().grid(ChartGrid::both()),
+        30,
+        10,
+    ));
+    assert_eq!(
+        horizontal,
+        [
+            "  │     │      │     │      │ ",
+            "  ││ ┌─┬──┐ │  │     │      │ ",
+            "a ├│─│ │  │─│──────────────── ",
+            "  ││ └─┴──┘ │  │     │      │ ",
+            "  │     │      │     │      │ ",
+            "  │    ││   ┌────┬────┐   │ │ ",
+            "b ├────│────│    │    │───│── ",
+            "  │    ││   └────┴────┘   │ │ ",
+            "  ┴     ┴      ┴     ┴      ┴ ",
+            "  0.75 2.1    3.5   4.9   6.2 ",
+        ]
+    );
+}
+
+/// The legend lists each group in its color, over the plot; a value label
+/// it would cover in part is left out (#1682, #1629)
+#[test]
+fn test_boxplot_draws_its_legend() {
+    let buffer = render(&two_groups().legend(Legend::top_left()), 30, 10);
+    assert_eq!(
+        rows(&buffer)[..5],
+        [
+            "6.2                 ────────  ",
+            " ┌───┐              ┌──────┐  ",
+            " │■ a│              ├──────┤  ",
+            " │■ b│              │      │  ",
+            " └───┘  ┌──────┐    └──────┘  ",
+        ]
+    );
+    // The swatches in the group colors: the boxes' colors
+    let box_color = |x: u16, y: u16| buffer.get(x, y).unwrap().fg;
+    assert_eq!(buffer.get(2, 2).unwrap().fg, box_color(8, 4));
+    assert_eq!(buffer.get(2, 3).unwrap().fg, box_color(20, 1));
+    assert_ne!(box_color(8, 4), box_color(20, 1));
+    // A group's own color too
+    let colored = boxplot()
+        .add_group(
+            revue::widget::data::chart::BoxGroup::new("c", &[1.0, 2.0]).color(Color::MAGENTA),
+        )
+        .legend(Legend::top_left());
+    let buffer = render(&colored, 30, 10);
+    assert_eq!(
+        (
+            buffer.get(2, 2).unwrap().symbol,
+            buffer.get(2, 2).unwrap().fg
+        ),
+        ('■', Some(Color::MAGENTA))
+    );
 }

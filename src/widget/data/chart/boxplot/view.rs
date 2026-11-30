@@ -6,7 +6,9 @@ use crate::style::Color;
 use crate::utils::unicode::display_width_u16;
 use crate::widget::data::chart::chart_common::plot::{PlotLayout, PlotParts};
 use crate::widget::data::chart::chart_common::ChartOrientation;
-use crate::widget::data::chart::chart_render::{render_title, y_axis_label_columns};
+use crate::widget::data::chart::chart_render::{
+    legend_box, render_legend_in, render_title, y_axis_label_columns, LegendItem,
+};
 use crate::widget::traits::{RenderContext, View};
 
 impl View for BoxPlot {
@@ -85,8 +87,24 @@ impl View for BoxPlot {
             self.notched,
         );
 
+        // The legend box is drawn over the frame: a value label it would
+        // cover in part is left out (#1629)
+        let legend_items: Vec<LegendItem<'_>> = self
+            .groups
+            .iter()
+            .enumerate()
+            .map(|(i, g)| LegendItem {
+                label: &g.label,
+                color: render_state.group_color(i, &self.colors),
+            })
+            .collect();
+        let cover = legend_box(rel_area, &self.legend, &legend_items);
+
+        // The grid under the boxes (#1682)
+        render_state.render_grid(ctx, &self.grid, &self.value_axis, horizontal);
         if horizontal {
             render_state.render_boxes_horizontal(ctx, &self.colors);
+            // The legend's positions leave the value label row clear
             render_state.render_axes_horizontal(
                 ctx,
                 rel_area,
@@ -95,7 +113,14 @@ impl View for BoxPlot {
             );
         } else {
             render_state.render_boxes(ctx, &self.colors);
-            render_state.render_axes(ctx, rel_area, &self.value_axis, &self.category_axis);
+            render_state.render_axes(
+                ctx,
+                rel_area,
+                (&self.value_axis, &self.category_axis),
+                cover,
+            );
         }
+
+        render_legend_in(ctx, rel_area, &self.legend, &legend_items, chrome);
     }
 }

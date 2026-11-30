@@ -3,6 +3,7 @@
 use super::super::{count_char, render, render_rows};
 use super::{dot_rows, sym};
 use proptest::prelude::*;
+use revue::render::{Buffer, Modifier};
 use revue::style::Color;
 use revue::widget::data::chart::{waveline, WaveStyle};
 
@@ -72,6 +73,77 @@ fn bar_eighths(rows: &[String]) -> usize {
         .sum()
 }
 
+/// How many eighths of column 0 a bar below the baseline fills: a reversed
+/// tip glyph fills the eighths its glyph leaves
+fn hanging_eighths(buffer: &Buffer) -> usize {
+    let blocks = " ▁▂▃▄▅▆▇█";
+    (0..buffer.height())
+        .map(|y| {
+            let cell = buffer.get(0, y).unwrap();
+            let level = blocks.chars().position(|c| c == cell.symbol).unwrap();
+            if cell.modifier.contains(Modifier::REVERSE) {
+                8 - level
+            } else {
+                level
+            }
+        })
+        .sum()
+}
+
+/// A tip below the baseline hangs from the top of its row: the lower block
+/// of the eighths it leaves, with fg and bg swapped, so the bar's color
+/// fills the row's top
+#[test]
+fn hanging_tips() {
+    let bg = Color::rgb(10, 20, 30);
+    let wave = |v: f64| {
+        waveline(vec![v])
+            .style(WaveStyle::Bars)
+            .baseline(1.0)
+            .bg(bg)
+    };
+    // -0.6 in 2x5: rows 0 and 1 full, row 2 covered 0.4 (3 eighths)
+    let buffer = render(&wave(-0.6), 2, 5);
+    for x in 0..2 {
+        for y in 0..2 {
+            let cell = buffer.get(x, y).unwrap();
+            assert_eq!(cell.symbol, '█', "({x}, {y})");
+            assert!(!cell.modifier.contains(Modifier::REVERSE), "({x}, {y})");
+        }
+        let tip = buffer.get(x, 2).unwrap();
+        assert_eq!(tip.symbol, '▅', "{x}");
+        assert!(tip.modifier.contains(Modifier::REVERSE), "{x}");
+        assert_eq!(tip.bg, Some(bg), "{x}");
+        assert_eq!(tip.fg, buffer.get(x, 0).unwrap().fg, "{x}");
+        for y in 3..5 {
+            assert_eq!(buffer.get(x, y).unwrap().symbol, ' ', "({x}, {y})");
+        }
+    }
+    // A tip that fills its row is a plain full block: -0.74 covers 0.96
+    // of row 2
+    let buffer = render(&wave(-0.74), 2, 5);
+    let tip = buffer.get(0, 2).unwrap();
+    assert_eq!(
+        (tip.symbol, tip.modifier.contains(Modifier::REVERSE)),
+        ('█', false)
+    );
+    // Just below the baseline: the top eighth of the baseline row
+    let buffer = render(&wave(-0.01), 2, 5);
+    let tip = buffer.get(0, 0).unwrap();
+    assert_eq!(
+        (tip.symbol, tip.modifier.contains(Modifier::REVERSE)),
+        ('▇', true)
+    );
+    // Above the baseline nothing is reversed
+    let wave = waveline(vec![0.6]).style(WaveStyle::Bars).baseline(0.0);
+    let buffer = render(&wave, 2, 5);
+    assert!((0..5).all(|y| !buffer
+        .get(0, y)
+        .unwrap()
+        .modifier
+        .contains(Modifier::REVERSE)));
+}
+
 /// The tip glyph is the part of the tip row the value reaches, so a bar
 /// grows with its value, at every height and baseline (#1675)
 #[test]
@@ -90,8 +162,9 @@ fn bar_tip_grows_with_the_value() {
     assert_eq!(bars(0.7, 0.0, 5), ["  ", "▆▆", "██", "██", "██"]);
     // Zero does not leave the baseline row: the smallest glyph
     assert_eq!(bars(0.0, 0.0, 5), ["  ", "  ", "  ", "  ", "▁▁"]);
-    // Below a baseline on the top row, -0.6 reaches 0.4 into row 2
-    assert_eq!(bars(-0.6, 1.0, 5), ["██", "██", "▃▃", "  ", "  "]);
+    // Below a baseline on the top row, -0.6 reaches 0.4 into row 2: its
+    // top 3 eighths, drawn reversed (hanging_tips)
+    assert_eq!(bars(-0.6, 1.0, 5), ["██", "██", "▅▅", "  ", "  "]);
     for h in [3u16, 5, 8, 13] {
         let mut last = 0;
         for i in 0..=200 {
@@ -106,9 +179,9 @@ fn bar_tip_grows_with_the_value() {
         let mut last = 0;
         for i in 0..=200 {
             let v = -f64::from(i) / 200.0;
-            let rows = bars(v, 1.0, h);
-            let level = bar_eighths(&rows);
-            assert!(level >= last, "h={h} v={v}: {rows:?}");
+            let wave = waveline(vec![v]).style(WaveStyle::Bars).baseline(1.0);
+            let level = hanging_eighths(&render(&wave, 2, h));
+            assert!(level >= last, "h={h} v={v}: {level}");
             last = level;
         }
     }
