@@ -555,6 +555,7 @@ fn test_datagrid_edit_cell_scrolls_to_the_cursor() {
     );
 }
 
+#[allow(deprecated)]
 #[test]
 fn test_datagrid_edit_cell_draws_a_written_buffer() {
     let mut grid = DataGrid::new()
@@ -569,6 +570,26 @@ fn test_datagrid_edit_cell_draws_a_written_buffer() {
         buffer.get(1, 1).unwrap().bg,
         Some(revue::style::Color::WHITE)
     );
+}
+
+#[test]
+fn test_datagrid_edit_cell_draws_the_setters_text_and_cursor() {
+    let mut grid = DataGrid::new()
+        .column(GridColumn::new("n", "Name").editable(true).width(8))
+        .row(GridRow::new().cell("n", "Alice"));
+    grid.start_edit();
+    grid.set_edit_buffer("한글b");
+    grid.set_edit_cursor(1);
+    let buffer = render_to(&grid, 20, 4);
+    assert_eq!(buffer.get(0, 1).unwrap().symbol, '한');
+    assert_eq!(buffer.get(2, 1).unwrap().symbol, '글');
+    assert_eq!(buffer.get(4, 1).unwrap().symbol, 'b');
+    assert_eq!(buffer.get(8, 1).unwrap().symbol, '│');
+    // The cursor is on the second character, both columns of the wide one
+    for x in 0..8u16 {
+        let cursor = buffer.get(x, 1).unwrap().bg == Some(revue::style::Color::WHITE);
+        assert_eq!(cursor, x == 2 || x == 3, "x {x}");
+    }
 }
 
 /// row_height(2): the editing background covers both lines of the edited

@@ -85,7 +85,7 @@ impl DataGrid {
         if column >= self.columns.len() || !self.columns[column].sortable {
             return false;
         }
-        if self.edit_state.active {
+        if self.is_editing() {
             self.cancel_edit();
         }
         true
