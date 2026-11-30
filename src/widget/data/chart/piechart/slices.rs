@@ -6,7 +6,8 @@ use crate::style::Color;
 use crate::widget::traits::RenderContext;
 
 impl PieChart {
-    /// Get total of all slice values (a NaN value counts as 0)
+    /// Get total of all slice values (a value that is not finite and above 0
+    /// counts as 0)
     pub(super) fn total(&self) -> f64 {
         self.slices.iter().map(|s| share_value(s.value)).sum()
     }
@@ -128,12 +129,13 @@ impl PieChart {
     }
 }
 
-/// The value a slice takes its share of the pie by: NaN has no size, so it
-/// takes none, like a slice of 0
+/// The value a slice takes its share of the pie by: only a finite value
+/// above 0 has a size, so a NaN, infinite, negative or zero slice takes
+/// none and does not count toward the total (#994)
 pub(super) fn share_value(value: f64) -> f64 {
-    if value.is_nan() {
-        0.0
-    } else {
+    if value.is_finite() && value > 0.0 {
         value
+    } else {
+        0.0
     }
 }

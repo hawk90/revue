@@ -10,36 +10,22 @@ use crate::widget::traits::RenderContext;
 impl TimeSeries {
     /// Every marker inside the time range
     pub(super) fn draw_markers(&self, ctx: &mut RenderContext, plot: &Plot) {
-        let Plot {
-            x: plot_x,
-            y: plot_y,
-            width: plot_width,
-            height: plot_height,
-            time_min,
-            time_max,
-            time_range,
-            ..
-        } = *plot;
         let area = ctx.area;
+        let rect = plot.rect;
 
         for marker in &self.markers {
-            if marker.timestamp >= time_min && marker.timestamp <= time_max && time_range > 0 {
-                let x_pos = ((marker.timestamp - time_min) as f64 / time_range as f64
-                    * (plot_width - 1) as f64) as u16;
-                let x = plot_x + x_pos;
+            // A single instant has no width to place a marker on
+            if plot.contains(marker.timestamp) && plot.time_range() > 0 {
+                let x = plot.column(marker.timestamp);
 
                 match marker.style {
                     MarkerStyle::Line => {
-                        for y in plot_y..plot_y + plot_height {
-                            let mut cell = Cell::new('│');
-                            cell.fg = Some(marker.color);
-                            ctx.set(x, y, cell);
+                        for y in rect.y..rect.y + rect.height {
+                            self.put_glyph(ctx, (x, y), '│', marker.color);
                         }
                     }
                     MarkerStyle::Point | MarkerStyle::Region => {
-                        let mut cell = Cell::new('▼');
-                        cell.fg = Some(marker.color);
-                        ctx.set(x, plot_y, cell);
+                        self.put_glyph(ctx, (x, rect.y), '▼', marker.color);
                     }
                 }
 
@@ -55,7 +41,7 @@ impl TimeSeries {
                         let mut cell = Cell::new(ch);
                         cell.fg = Some(marker.color);
                         cell.bg = self.bg_color;
-                        ctx.set(lx, plot_y + plot_height + 1, cell);
+                        ctx.set(lx, rect.y + rect.height + 1, cell);
                         dx = dx.saturating_add(char_width(ch) as u16);
                     }
                 }

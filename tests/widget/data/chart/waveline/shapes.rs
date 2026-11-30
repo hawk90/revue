@@ -63,6 +63,57 @@ fn test_style_bars() {
     assert_eq!(&column[3..], &['█', '█']);
 }
 
+/// How many eighths of a column a Bars chart fills: a full block is 8, a
+/// tip glyph its eighths, a blank 0
+fn bar_eighths(rows: &[String]) -> usize {
+    let blocks = " ▁▂▃▄▅▆▇█";
+    rows.iter()
+        .map(|r| blocks.chars().position(|c| r.starts_with(c)).unwrap())
+        .sum()
+}
+
+/// The tip glyph is the part of the tip row the value reaches, so a bar
+/// grows with its value, at every height and baseline (#1675)
+#[test]
+fn bar_tip_grows_with_the_value() {
+    let bars = |v: f64, baseline: f64, h: u16| {
+        render_rows(
+            &waveline(vec![v]).style(WaveStyle::Bars).baseline(baseline),
+            2,
+            h,
+        )
+    };
+    // 0.6 reaches 0.4 into row 1 (rows from the top at 4 * (1 - v)): ▃;
+    // 0.75 fills row 1
+    assert_eq!(bars(0.6, 0.0, 5), ["  ", "▃▃", "██", "██", "██"]);
+    assert_eq!(bars(0.75, 0.0, 5), ["  ", "██", "██", "██", "██"]);
+    assert_eq!(bars(0.7, 0.0, 5), ["  ", "▆▆", "██", "██", "██"]);
+    // Zero does not leave the baseline row: the smallest glyph
+    assert_eq!(bars(0.0, 0.0, 5), ["  ", "  ", "  ", "  ", "▁▁"]);
+    // Below a baseline on the top row, -0.6 reaches 0.4 into row 2
+    assert_eq!(bars(-0.6, 1.0, 5), ["██", "██", "▃▃", "  ", "  "]);
+    for h in [3u16, 5, 8, 13] {
+        let mut last = 0;
+        for i in 0..=200 {
+            let v = f64::from(i) / 200.0;
+            let rows = bars(v, 0.0, h);
+            let level = bar_eighths(&rows);
+            assert!(level >= last, "h={h} v={v}: {rows:?}");
+            last = level;
+        }
+        // Below the baseline: the bar hangs from the top row, deeper for a
+        // value further below it
+        let mut last = 0;
+        for i in 0..=200 {
+            let v = -f64::from(i) / 200.0;
+            let rows = bars(v, 1.0, h);
+            let level = bar_eighths(&rows);
+            assert!(level >= last, "h={h} v={v}: {rows:?}");
+            last = level;
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(256))]
 

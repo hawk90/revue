@@ -41,30 +41,56 @@ fn test_pie_start_angle_ignores_non_finite() {
     }
 }
 
-/// A NaN slice takes no part of the pie and does not count toward the
-/// total, like a slice of 0 (#994)
+/// A NaN, infinite or negative slice takes no part of the pie and does not
+/// count toward the total, like a slice of 0, wherever it is (#994)
 #[test]
-fn test_pie_nan_slice_takes_no_part() {
+fn test_pie_slice_that_is_not_positive_takes_no_part() {
     let plain = PieChart::new()
         .no_legend()
-        .slice_colored("b", 1.0, Color::BLUE);
+        .slice_colored("b", 10.0, Color::BLUE)
+        .slice_colored("c", 5.0, Color::GREEN);
     let plain = render(&plain, 40, 20);
-    let nan_first = PieChart::new()
-        .no_legend()
-        .slice_colored("a", f64::NAN, Color::RED)
-        .slice_colored("b", 1.0, Color::BLUE);
-    let nan_last = PieChart::new()
-        .no_legend()
-        .slice_colored("b", 1.0, Color::BLUE)
-        .slice_colored("a", f64::NAN, Color::RED);
-    for chart in [nan_first, nan_last] {
-        let buffer = render(&chart, 40, 20);
-        assert!(cells(&buffer, Color::RED).is_empty());
-        assert_eq!(cells(&buffer, Color::BLUE), cells(&plain, Color::BLUE));
+    for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -4.0, 0.0] {
+        let first = PieChart::new()
+            .no_legend()
+            .slice_colored("a", value, Color::RED)
+            .slice_colored("b", 10.0, Color::BLUE)
+            .slice_colored("c", 5.0, Color::GREEN);
+        let middle = PieChart::new()
+            .no_legend()
+            .slice_colored("b", 10.0, Color::BLUE)
+            .slice_colored("a", value, Color::RED)
+            .slice_colored("c", 5.0, Color::GREEN);
+        let last = PieChart::new()
+            .no_legend()
+            .slice_colored("b", 10.0, Color::BLUE)
+            .slice_colored("c", 5.0, Color::GREEN)
+            .slice_colored("a", value, Color::RED);
+        for chart in [first, middle, last] {
+            let buffer = render(&chart, 40, 20);
+            assert!(cells(&buffer, Color::RED).is_empty(), "{value}");
+            assert_eq!(
+                cells(&buffer, Color::BLUE),
+                cells(&plain, Color::BLUE),
+                "{value}"
+            );
+            assert_eq!(
+                cells(&buffer, Color::GREEN),
+                cells(&plain, Color::GREEN),
+                "{value}"
+            );
+        }
+        // Only that slice, or it and its opposite: nothing to draw
+        let only = PieChart::new().no_legend().slice("a", value);
+        assert!(filled(&render(&only, 40, 20)).is_empty(), "{value}");
+        let opposite = PieChart::new()
+            .no_legend()
+            .slice("a", value)
+            .slice("b", -value);
+        if !(-value > 0.0 && value.is_finite()) {
+            assert!(filled(&render(&opposite, 40, 20)).is_empty(), "{value}");
+        }
     }
-    // Only NaN: nothing to draw
-    let only = PieChart::new().no_legend().slice("a", f64::NAN);
-    assert!(filled(&render(&only, 40, 20)).is_empty());
 }
 
 #[test]

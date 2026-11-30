@@ -54,8 +54,8 @@ fn test_time_series_render_step_line() {
     let rows = render_rows(&chart, 40, 12);
     assert_eq!(rows[0].trim(), "┐ Data");
     // Flat at the first value, then straight up at the second timestamp
-    assert!(rows[9].contains("●────"), "{rows:#?}");
-    let riser: String = rows[3..10]
+    assert!(rows[8].contains("●────"), "{rows:#?}");
+    let riser: String = rows[2..9]
         .iter()
         .map(|r| r.chars().nth(38).unwrap())
         .collect();
@@ -79,7 +79,8 @@ fn test_time_series_render_filled() {
 }
 
 /// A plot row by row: the glyph of each cell, or `#` for a blank cell with
-/// the fill shade and `?` for any other background
+/// the fill shade and `?` for any other background; a glyph keeps the fill
+/// shade under it (#1673)
 fn fill_rows(buffer: &revue::render::Buffer, shade: Color) -> Vec<String> {
     (0..buffer.height())
         .map(|y| {
@@ -89,6 +90,7 @@ fn fill_rows(buffer: &revue::render::Buffer, shade: Color) -> Vec<String> {
                     match (c.symbol, c.bg) {
                         (_, None) => c.symbol,
                         (' ', Some(bg)) if bg == shade => '#',
+                        (_, Some(bg)) if bg == shade => c.symbol,
                         _ => '?',
                     }
                 })
@@ -115,17 +117,17 @@ fn test_time_series_filled_keeps_its_line() {
     assert_eq!(
         fill_rows(&buffer, shade)[..6],
         [
-            "                                    ",
-            "                               ───● ",
-            "                        ───────#### ",
-            "                ────────########### ",
-            "         ───────################### ",
+            "76.2                           ───● ",
+            "69.4                    ───────#### ",
+            "62.5            ────────########### ",
+            "55.6     ───────################### ",
             "     ●───########################## ",
+            "48.8 ############################## ",
         ]
     );
     // The line keeps the series color
-    assert_eq!(buffer.get(31, 1).unwrap().fg, Some(Color::CYAN));
-    assert_eq!(buffer.get(34, 1).unwrap().fg, Some(Color::CYAN));
+    assert_eq!(buffer.get(31, 0).unwrap().fg, Some(Color::CYAN));
+    assert_eq!(buffer.get(34, 0).unwrap().fg, Some(Color::CYAN));
 }
 
 /// A step's fill follows the step: flat under the first value, rising at
@@ -137,16 +139,16 @@ fn test_time_series_filled_step_follows_the_step() {
     assert_eq!(
         fill_rows(&buffer, Color::rgb(0, 76, 76))[..10],
         [
-            "                                        ",
-            "                     ●────────────────│ ",
+            "94.0                 ●────────────────│ ",
             "                     │################│ ",
+            "72.0                 │################│ ",
             "                     │################│ ",
-            "                     │################│ ",
-            "     ●───────────────│################│ ",
+            "50.0 ●───────────────│################│ ",
             "     #################################│ ",
-            "     #################################│ ",
+            "28.0 #################################│ ",
             "     #################################│ ",
             "     #################################● ",
+            " 6.0 ################################## ",
         ]
     );
 }
@@ -184,7 +186,12 @@ fn test_time_series_fill_stays_under_the_line() {
                 if !matches!(style, TimeLineStyle::Solid | TimeLineStyle::Step) {
                     continue;
                 }
-                for x in 0..w {
+                // The plot starts past the value label on the top row and
+                // the gap column after it
+                let sym = |x: u16| filled.get(x, 0).unwrap().symbol;
+                let label_start = (0..w).find(|&x| sym(x) != ' ').unwrap();
+                let plot_x = (label_start..w).find(|&x| sym(x) == ' ').unwrap() + 1;
+                for x in plot_x..w {
                     let column: Vec<_> = (0..h - 2).map(|y| filled.get(x, y).unwrap()).collect();
                     let top = column
                         .iter()
@@ -232,5 +239,63 @@ proptest! {
                 }
             }
         }
+    }
+}
+
+/// Every fill goes under every line: a later filled series does not cover
+/// an earlier series' line (#1674)
+#[test]
+fn fills_are_drawn_under_every_line() {
+    let chart = TimeSeries::new()
+        .series(
+            TimeSeriesData::new("a")
+                .points(vec![(0, 1.0), (100, 1.0)])
+                .color(Color::RED),
+        )
+        .series(
+            TimeSeriesData::new("b")
+                .points(vec![(0, 10.0), (100, 10.0)])
+                .color(Color::BLUE)
+                .filled(),
+        )
+        .show_grid(false)
+        .show_legend(false);
+    let buffer = render(&chart, 40, 12);
+    let shade = Some(Color::rgb(0, 0, 76));
+    // The red line on row 8, columns 5..=38, over the fill
+    for x in 5..39 {
+        let cell = buffer.get(x, 8).unwrap();
+        let want = if x == 5 || x == 38 { '●' } else { '─' };
+        assert_eq!((cell.symbol, cell.fg), (want, Some(Color::RED)), "x={x}");
+        assert_eq!(cell.bg, shade, "x={x}");
+    }
+    // The blue line on the top row, the fill under it down to the plot's
+    // last row, past the red line
+    for x in 5..39 {
+        assert_eq!(buffer.get(x, 0).unwrap().fg, Some(Color::BLUE), "x={x}");
+        for y in (1..8).chain([9]) {
+            let cell = buffer.get(x, y).unwrap();
+            assert_eq!((cell.symbol, cell.bg), (' ', shade), "({x}, {y})");
+        }
+    }
+}
+
+/// A NaN or infinite value draws no point and the line joins the points
+/// around it
+#[test]
+fn values_that_are_not_finite_draw_no_point() {
+    let with = |value: f64| {
+        TimeSeries::new()
+            .series(TimeSeriesData::new("s").points(vec![(0, 0.0), (50, value), (100, 10.0)]))
+            .show_grid(false)
+            .show_legend(false)
+    };
+    let without = TimeSeries::new()
+        .series(TimeSeriesData::new("s").points(vec![(0, 0.0), (100, 10.0)]))
+        .show_grid(false)
+        .show_legend(false);
+    let want = render_rows(&without, 40, 12);
+    for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert_eq!(render_rows(&with(value), 40, 12), want, "{value}");
     }
 }

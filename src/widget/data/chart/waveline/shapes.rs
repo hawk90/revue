@@ -135,7 +135,23 @@ impl Waveline {
             let val =
                 (self.get_interpolated_value(data, x, width) * self.amplitude).clamp(-1.0, 1.0);
             let y_ratio = self.height_ratio(val);
-            let target_y = ((1.0 - y_ratio) * (chart_height - 1) as f64) as u16;
+            // The value's position in rows from the top, and the row it
+            // ends on: the tip row
+            let position = (1.0 - y_ratio) * (chart_height - 1) as f64;
+            let target_y = position as u16;
+            // The tip glyph: the eighths of the tip row the bar covers, at
+            // least one, from the bottom of the row up to the value for a
+            // bar above the baseline and from the top down to it below, so
+            // a larger value never draws a shorter bar (#1675). A bar that
+            // does not leave the baseline row is the smallest glyph.
+            let fract = position.fract();
+            let tip = |covered: f64| {
+                if target_y == baseline_row {
+                    bar_chars[0]
+                } else {
+                    bar_chars[((covered * 8.0).round() as usize).clamp(1, 8) - 1]
+                }
+            };
 
             let screen_x = x as u16;
 
@@ -144,8 +160,7 @@ impl Waveline {
                     if dy < chart_height {
                         let screen_y = chart_y + dy;
                         let ch = if dy == target_y {
-                            let frac = (y_ratio * 8.0).fract();
-                            bar_chars[(frac * 8.0) as usize % 8]
+                            tip(1.0 - fract)
                         } else {
                             '█'
                         };
@@ -159,12 +174,7 @@ impl Waveline {
                 for dy in baseline_row..=target_y {
                     if dy < chart_height {
                         let screen_y = chart_y + dy;
-                        let ch = if dy == target_y {
-                            let frac = 1.0 - (y_ratio * 8.0).fract();
-                            bar_chars[(frac * 8.0) as usize % 8]
-                        } else {
-                            '█'
-                        };
+                        let ch = if dy == target_y { tip(fract) } else { '█' };
                         let mut cell = Cell::new(ch);
                         cell.bg = self.bg_color;
                         cell.fg = Some(self.get_color(y_ratio));

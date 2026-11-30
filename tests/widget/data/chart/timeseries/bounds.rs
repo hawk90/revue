@@ -85,11 +85,71 @@ fn value_bounds_keep_only_points_in_the_mocked_range() {
                 .point(NOW - 60, 10.0)
                 .point(NOW, 20.0),
         );
-    assert_eq!(chart.get_value_bounds(), (9.0, 21.0), "61 s ago is out");
+    assert_eq!(chart.get_value_bounds(), (9.5, 20.5), "61 s ago is out");
     time.advance_secs(1);
+    // One value: widened by half a unit each way, then padded by 5%
     assert_eq!(
         chart.get_value_bounds(),
-        (19.0, 21.0),
+        (19.45, 20.55),
         "a second later, 60 s ago is out too"
     );
+}
+
+/// A fixed bound past the data: the other end gives way to it instead of
+/// running the axis backwards, and only the free end is padded (#990)
+#[test]
+fn a_fixed_bound_past_the_data_keeps_the_axis_forward() {
+    let data = || super::two_points(); // 50 and 75
+    assert_eq!(
+        TimeSeries::new()
+            .series(data())
+            .y_min(80.0)
+            .get_value_bounds(),
+        (80.0, 81.05)
+    );
+    assert_eq!(
+        TimeSeries::new()
+            .series(data())
+            .y_max(40.0)
+            .get_value_bounds(),
+        (38.95, 40.0)
+    );
+    // Both fixed the wrong way round: swapped
+    assert_eq!(
+        TimeSeries::new()
+            .series(data())
+            .y_range(10.0, 0.0)
+            .get_value_bounds(),
+        (0.0, 10.0)
+    );
+    // Both fixed and equal: widened by half a unit each way
+    assert_eq!(
+        TimeSeries::new()
+            .series(data())
+            .y_range(5.0, 5.0)
+            .get_value_bounds(),
+        (4.5, 5.5)
+    );
+    // Free ends: padded by 5% of the range
+    assert_eq!(
+        TimeSeries::new().series(data()).get_value_bounds(),
+        (48.75, 76.25)
+    );
+}
+
+/// NaN and infinite values take no part in the range
+#[test]
+fn values_that_are_not_finite_are_left_out_of_the_range() {
+    let chart = TimeSeries::new().series(
+        TimeSeriesData::new("s")
+            .point(0, f64::NAN)
+            .point(1, 50.0)
+            .point(2, f64::INFINITY)
+            .point(3, 75.0)
+            .point(4, f64::NEG_INFINITY),
+    );
+    assert_eq!(chart.get_value_bounds(), (48.75, 76.25));
+    // Only such values: the default 0..100
+    let chart = TimeSeries::new().series(TimeSeriesData::new("s").point(0, f64::NAN));
+    assert_eq!(chart.get_value_bounds(), (-5.0, 105.0));
 }

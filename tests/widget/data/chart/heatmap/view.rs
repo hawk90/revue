@@ -150,3 +150,20 @@ fn test_heatmap_draws_the_same_when_offset() {
     assert_same_when_offset(hm.clone(), 40, 8);
     assert_same_when_offset(hm.show_values(true), 40, 8);
 }
+
+/// A map taller than the area fills it and stops there; its measure is the
+/// area's height (#1676: only those lines are built)
+#[test]
+fn a_map_taller_than_the_area_fills_it() {
+    use revue::widget::View;
+    let hm = HeatMap::from_flat(&[0.0, 1.0, 1.0, 0.0], 2, 2)
+        .cell_height(30_000)
+        .show_legend(true);
+    let rows = render_rows(&hm, 10, 5);
+    for row in &rows {
+        assert_eq!(row, "████      ", "{rows:?}");
+    }
+    assert_eq!(hm.measure(10, 5).map(|(_, h)| h), Some(5));
+    let many = HeatMap::from_flat(&[], 65_535, 1);
+    assert_eq!(many.measure(10, 5).map(|(_, h)| h), Some(5));
+}
