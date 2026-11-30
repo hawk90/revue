@@ -21,7 +21,9 @@ impl Histogram {
             let value = self.bin_value(bin, cumulative_sum);
 
             // The bar's columns, on the cells of the bin labels (#1627)
-            let (bar_x_start, bar_width) = self.bin_cells(bin, range, span);
+            let Some((bar_x_start, bar_width)) = self.bin_cells(bin, range, span) else {
+                continue;
+            };
 
             let bar_height = self.bar_cells(value, chart_area.height);
 
@@ -71,7 +73,9 @@ impl Histogram {
             let value = self.bin_value(bin, cumulative_sum);
 
             // The bar's rows, on the cells of the bin labels (#1627)
-            let (bar_y_start, bar_thickness) = self.bin_cells(bin, range, span);
+            let Some((bar_y_start, bar_thickness)) = self.bin_cells(bin, range, span) else {
+                continue;
+            };
 
             let bar_length = self.bar_cells(value, chart_area.width);
 

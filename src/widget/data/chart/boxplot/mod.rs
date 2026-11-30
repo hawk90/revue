@@ -63,7 +63,9 @@ impl BoxPlot {
         Self {
             groups: Vec::new(),
             orientation: ChartOrientation::Vertical,
-            value_axis: Axis::default(),
+            // Four tick intervals, the five value labels a box plot has
+            // always drawn; an axis given with `value_axis` brings its own
+            value_axis: Axis::default().ticks(4),
             category_axis: Axis::default(),
             legend: Legend::none(),
             grid: ChartGrid::new().y(true),

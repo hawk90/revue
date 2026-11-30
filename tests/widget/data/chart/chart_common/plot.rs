@@ -209,3 +209,74 @@ fn a_histogram_caps_huge_tick_counts_at_the_cells() {
     );
     let _ = Histogram::new(&[]);
 }
+
+/// One padding rule for every chart on the frame: 5% of the data's own
+/// range, on the ends that are not fixed (#990). A range under 1 is
+/// padded by 5% of itself, and a fixed end is not padded.
+#[test]
+fn padding_is_five_percent_of_the_range_on_free_ends() {
+    let chart = |axis: Axis, points: &[(f64, f64)]| {
+        bare()
+            .x_axis(Axis::new().ticks(1))
+            .y_axis(axis.ticks(1))
+            .series(ScatterSeries::new("s").points(points))
+    };
+    // 0.2..0.4: padded by 0.01 each way
+    let rows = render_rows(&chart(Axis::new(), &[(0.0, 0.2), (1.0, 0.4)]), 30, 12);
+    let labels: Vec<(usize, String)> = y_labels(&rows[..10], 4);
+    let want: Vec<(usize, String)> = [(0, "0.41"), (9, "0.19")]
+        .iter()
+        .map(|&(y, l)| (y, l.to_string()))
+        .collect();
+    assert_eq!(labels, want, "{rows:#?}");
+    // The points on the rows 0.2 and 0.4 have on that scale: 0.4 is
+    // 0.41 of 0.22 below the top, row 0 of 0..9, and 0.2 on row 8
+    let marked: Vec<usize> = (0..10).filter(|&y| rows[y].contains('●')).collect();
+    assert_eq!(marked, [0, 8], "{rows:#?}");
+    // min fixed at 0 over 0..10: only the top is padded, by 0.5
+    let rows = render_rows(
+        &chart(Axis::new().min(0.0), &[(0.0, 0.0), (1.0, 10.0)]),
+        30,
+        12,
+    );
+    let labels: Vec<String> = y_labels(&rows[..10], 4).into_iter().map(|l| l.1).collect();
+    assert_eq!(labels, ["10.5", "0.00"], "{rows:#?}");
+    assert!(
+        rows[9].contains('●'),
+        "the point at the fixed end: {rows:#?}"
+    );
+}
+
+/// Values at -f64::MAX and f64::MAX span more than an f64 holds: the range
+/// is measured in halves, so the points spread over the plot and every
+/// label is a finite number (#1672)
+#[test]
+fn data_past_f64_max_keeps_finite_bounds() {
+    use revue::widget::data::chart::{chart, Series};
+    let pts = [(0.0, -f64::MAX), (1.0, 0.0), (2.0, f64::MAX)];
+    let line = chart()
+        .no_legend()
+        .series(Series::new("s").data(pts.to_vec()).scatter());
+    let scatter = bare().series(ScatterSeries::new("s").points(&pts));
+    for (name, rows, plot_rows) in [
+        ("Chart", render_rows(&line, 40, 12), 0..10),
+        ("ScatterChart", render_rows(&scatter, 40, 12), 0..10),
+    ] {
+        let text = rows.concat();
+        assert!(
+            !text.contains("NaN") && !text.contains("inf"),
+            "{name}: {rows:#?}"
+        );
+        // One point on each of three rows, one per X third
+        let marked: Vec<usize> = plot_rows
+            .filter(|&y| rows[y].chars().any(|c| c == '●' || c == '•'))
+            .collect();
+        assert_eq!(marked.len(), 3, "{name}: {rows:#?}");
+        assert!(marked[0] <= 1 && marked[2] >= 8, "{name}: {rows:#?}");
+    }
+    // One value at f64::MAX: a zero range there is still widened
+    let one = bare().series(ScatterSeries::new("s").points(&[(f64::MAX, f64::MAX)]));
+    let rows = render_rows(&one, 40, 12);
+    assert!(!rows.concat().contains("NaN"), "{rows:#?}");
+    assert_eq!(rows.iter().filter(|r| r.contains('●')).count(), 1);
+}

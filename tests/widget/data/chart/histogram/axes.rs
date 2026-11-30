@@ -163,3 +163,36 @@ fn test_histogram_x_labels_are_cut_to_their_slot() {
     let rows = render_rows(&wide, 20, 10);
     assert_eq!(rows[9], " 0…  2.… 5…  7.… 10…");
 }
+
+/// An explicit count axis format is used for the count labels, and the
+/// ticks are taken at the values it shows (#990)
+#[test]
+fn test_histogram_explicit_count_format_is_honored() {
+    use revue::widget::data::chart::{Axis, AxisFormat};
+    let fixed = three_bins().y_axis(Axis::new().ticks(3).format(AxisFormat::Fixed(1)));
+    let rows = render_rows(&fixed, 40, 20);
+    // 3.0, 2.0, 1.0 and 0.0 on the top rows of bars of those counts
+    let heads: Vec<(usize, String)> = rows[..19]
+        .iter()
+        .enumerate()
+        .map(|(y, r)| (y, r.chars().take(4).collect::<String>()))
+        .filter(|(_, h)| h.trim() != "")
+        .collect();
+    let want: Vec<(usize, String)> = [(0, "3.0 "), (6, "2.0 "), (12, "1.0 "), (17, "0.0 ")]
+        .iter()
+        .map(|&(y, l)| (y, l.to_string()))
+        .collect();
+    assert_eq!(heads, want, "{rows:#?}");
+    // Auto keeps the whole counts
+    let auto = render_rows(&three_bins().y_axis(Axis::new().ticks(3)), 40, 20);
+    assert!(auto[0].starts_with("3 "), "{auto:#?}");
+    // A custom format is used as it is, for a density axis too
+    let custom = three_bins().density(true).y_axis(
+        Axis::new()
+            .ticks(1)
+            .format(AxisFormat::Custom("<{}>".into())),
+    );
+    let rows = render_rows(&custom, 40, 20);
+    assert!(rows[0].starts_with("<0.05> "), "{rows:#?}");
+    assert!(rows[17].starts_with("<0> "), "{rows:#?}");
+}

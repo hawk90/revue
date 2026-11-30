@@ -105,6 +105,36 @@ fn test_format_number_short() {
 }
 
 #[test]
+fn short_number_carries_into_the_next_unit() {
+    // #1670: the unit is chosen after rounding
+    assert_eq!(format_number_short(999), "999");
+    assert_eq!(format_number_short(1000), "1K");
+    assert_eq!(format_number_short(999_000), "999K");
+    assert_eq!(format_number_short(999_499), "999.5K");
+    assert_eq!(format_number_short(999_500), "999.5K");
+    assert_eq!(format_number_short(999_949), "999.9K");
+    assert_eq!(format_number_short(999_950), "1.0M");
+    assert_eq!(format_number_short(999_999), "1.0M");
+    assert_eq!(format_number_short(1_000_000), "1M");
+    assert_eq!(format_number_short(1_999_950), "2.0M");
+    assert_eq!(format_number_short(999_950_000), "1.0B");
+    assert_eq!(format_number_short(999_999_999), "1.0B");
+    assert_eq!(format_number_short(1_000_000_000), "1B");
+    // B is the last unit
+    assert_eq!(format_number_short(999_999_999_999), "1000.0B");
+    assert_eq!(format_number_short(u64::MAX), "18446744073.7B");
+}
+
+#[test]
+fn short_number_rounds_half_away_from_zero() {
+    // f64 formatting rounded 1.25 to even ("1.2K")
+    assert_eq!(format_number_short(1250), "1.3K");
+    assert_eq!(format_number_short(1249), "1.2K");
+    assert_eq!(format_number_short(1_050_000), "1.1M");
+    assert_eq!(format_number_short(1_000_040), "1.0M");
+}
+
+#[test]
 fn test_format_percent() {
     assert_eq!(format_percent(0.0), "0%");
     assert_eq!(format_percent(0.5), "50%");

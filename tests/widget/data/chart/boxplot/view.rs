@@ -37,12 +37,26 @@ fn test_boxplot_title() {
     );
 }
 
+/// The background is the box's, so every glyph drawn on it keeps it,
+/// labels, title and boxes included, in both orientations (#990)
 #[test]
-fn test_boxplot_bg() {
-    let bp = BoxPlot::new().group("A", &[1.0, 2.0, 3.0]).bg(Color::BLUE);
-    let buffer = render(&bp, 40, 20);
-    assert_eq!(buffer.get(0, 0).unwrap().bg, Some(Color::BLUE));
-    assert_eq!(buffer.get(39, 19).unwrap().bg, Some(Color::BLUE));
+fn test_boxplot_bg_reaches_every_cell() {
+    let bp = BoxPlot::new()
+        .title("T")
+        .group("A", &[1.0, 2.0, 3.0, 9.0])
+        .bg(Color::BLUE);
+    for plot in [bp.clone(), bp.horizontal()] {
+        let buffer = render(&revue::widget::vstack().child(plot), 40, 14);
+        for y in 0..14 {
+            for x in 0..40 {
+                assert_eq!(
+                    buffer.get(x, y).unwrap().bg,
+                    Some(Color::BLUE),
+                    "({x}, {y})"
+                );
+            }
+        }
+    }
 }
 
 #[test]

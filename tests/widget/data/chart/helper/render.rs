@@ -174,3 +174,27 @@ fn test_chart_title_wider_than_u16_fills_the_first_row() {
     }
     assert!(rows[..2].iter().all(|r| r.trim().is_empty()), "{rows:#?}");
 }
+
+/// A title wider than the frame is cut inside the border instead of
+/// covering it (#990)
+#[test]
+fn test_chart_long_title_keeps_the_border() {
+    let chart = line_chart(&[1.0, 2.0])
+        .no_legend()
+        .border(Color::WHITE)
+        .title("A title much wider than the chart area itself");
+    let buffer = render(&chart, 30, 8);
+    let rows = rows(&buffer);
+    assert_eq!(rows[1], "│A title much wider than the │");
+    assert!(buffer.get(1, 1).unwrap().modifier.contains(Modifier::BOLD));
+    // A title that fits stays centered on the whole width
+    let rows = render_rows(
+        &line_chart(&[1.0])
+            .no_legend()
+            .border(Color::WHITE)
+            .title("T"),
+        30,
+        8,
+    );
+    assert_eq!(rows[1], format!("│{}T{}│", " ".repeat(13), " ".repeat(14)));
+}

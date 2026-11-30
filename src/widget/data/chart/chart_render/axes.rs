@@ -1,6 +1,6 @@
 //! Chart axes: grid lines, tick labels and axis titles
 
-use super::labels::{put_label, put_x_labels, x_label_slot};
+use super::labels::{put_label, put_x_labels, under_cover, x_label_slot};
 use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
@@ -30,12 +30,38 @@ pub fn render_grid(
     if chart_area.width == 0 || chart_area.height == 0 {
         return;
     }
+    let cells = |ticks: usize, cells: u16| -> Vec<u16> {
+        label_ticks(ticks, cells - 1, 1)
+            .into_iter()
+            .map(|(_, offset)| offset)
+            .collect()
+    };
+    let columns = cells(x_ticks, chart_area.width);
+    let rows = cells(y_ticks, chart_area.height);
+    render_grid_lines(ctx, chart_area, grid, &columns, &rows);
+}
+
+/// Draw `grid`'s lines across `chart_area`: a vertical line on each of
+/// `columns` and a horizontal one on each of `rows` (offsets from the
+/// area's left column and top row) that `grid` turns on; offsets past the
+/// area are skipped. For a chart whose ticks are not evenly spaced, so
+/// the lines sit on its labels.
+pub(crate) fn render_grid_lines(
+    ctx: &mut RenderContext,
+    chart_area: Rect,
+    grid: &ChartGrid,
+    columns: &[u16],
+    rows: &[u16],
+) {
+    if chart_area.width == 0 || chart_area.height == 0 {
+        return;
+    }
     let grid_color = grid.effective_color();
     let bottom = chart_area.y + chart_area.height - 1;
 
     if grid.x {
         // Vertical grid lines
-        for (_, offset) in label_ticks(x_ticks, chart_area.width - 1, 1) {
+        for &offset in columns.iter().filter(|&&c| c < chart_area.width) {
             let x = chart_area.x + offset;
             for y in chart_area.y..=bottom {
                 let ch = if y == bottom { '┴' } else { '│' };
@@ -48,7 +74,7 @@ pub fn render_grid(
 
     if grid.y {
         // Horizontal grid lines
-        for (_, offset) in label_ticks(y_ticks, chart_area.height - 1, 1) {
+        for &offset in rows.iter().filter(|&&r| r < chart_area.height) {
             let y = chart_area.y + offset;
             for x in chart_area.x..chart_area.x + chart_area.width {
                 let ch = if x == chart_area.x { '├' } else { '─' };
@@ -79,19 +105,24 @@ pub(crate) fn y_axis_label_columns(rows: u16, axis: &Axis, range: AxisRange) -> 
 /// the axis's ticks, `max` on the top row and `min` on the bottom one, on
 /// the row the grid and [`AxisRange::cell_from_max`] give it, at most one
 /// per row (#1615, #1622), left-aligned in the `columns` columns from
-/// column `x`; a wider label is cut with `…`
+/// column `x`; a wider label is cut with `…`. A label that would share a
+/// cell with `cover` (the legend box) is left out (#1629).
 pub(crate) fn render_chart_y_labels(
     ctx: &mut RenderContext,
     plot: Rect,
     (x, columns): (u16, u16),
-    axis: &Axis,
-    range: AxisRange,
+    (axis, range): (&Axis, AxisRange),
+    cover: Option<Rect>,
 ) {
     let style = Cell {
         fg: Some(axis.color),
         ..Cell::default()
     };
     for tick in range.ticks(axis, plot.height.saturating_sub(1), 1, true) {
+        let width = display_width_u16(&tick.label).min(columns);
+        if under_cover(cover, (x, plot.y + tick.cell), width) {
+            continue;
+        }
         put_label(
             ctx,
             &tick.label,
@@ -109,6 +140,10 @@ pub(crate) fn render_chart_y_labels(
 /// than rows, a row shows one label and both ends are kept.
 ///
 /// The `area` parameter uses **relative** coordinates.
+#[deprecated(
+    since = "3.18.0",
+    note = "its rows (`area.y + 1` to the last row) match no chart's plot rows, so its labels do not line up with the marks (#1634)"
+)]
 pub fn render_y_axis_labels(
     ctx: &mut RenderContext,
     area: Rect,
@@ -126,7 +161,7 @@ pub fn render_y_axis_labels(
         min: y_min,
         max: y_max,
     };
-    render_chart_y_labels(ctx, rows, (area.x, label_width), axis, range);
+    render_chart_y_labels(ctx, rows, (area.x, label_width), (axis, range), None);
 }
 
 /// Draw the X labels of `axis` over `range` under `plot` on row `y`:
@@ -134,14 +169,14 @@ pub fn render_y_axis_labels(
 /// [`AxisRange::cell`] give it, `min` on the first column and `max` on
 /// the last, at most one label per two columns, each centered on its
 /// tick and cut with `…` to the columns between labeled ticks less one,
-/// inside the columns `bounds` (#1606, #1615, #1622, #1623)
+/// inside the columns `bounds` (#1606, #1615, #1622, #1623); a label that
+/// would share a cell with `cover` (the legend box) is left out (#1629)
 pub(crate) fn render_chart_x_labels(
     ctx: &mut RenderContext,
     plot: Rect,
-    y: u16,
-    bounds: (u16, u16),
-    axis: &Axis,
-    range: AxisRange,
+    row: (u16, (u16, u16)),
+    (axis, range): (&Axis, AxisRange),
+    cover: Option<Rect>,
 ) {
     let span = plot.width.saturating_sub(1);
     let ticks = range.ticks(axis, span, 2, false);
@@ -149,24 +184,25 @@ pub(crate) fn render_chart_x_labels(
         fg: Some(axis.color),
         ..Cell::default()
     };
-    render_x_tick_labels(ctx, plot.x, &ticks, (y, bounds), span, style);
+    render_x_tick_labels(ctx, (plot.x, span), &ticks, row, style, cover);
 }
 
 /// Draw `ticks` (along `span + 1` columns from column `x`) as X labels on
 /// row `y`, inside the columns `bounds`, each centered on its tick and cut
-/// with `…` to the columns between labeled ticks less one
+/// with `…` to the columns between labeled ticks less one; a label that
+/// would share a cell with `cover` is left out
 pub(crate) fn render_x_tick_labels(
     ctx: &mut RenderContext,
-    x: u16,
+    (x, span): (u16, u16),
     ticks: &[Tick],
-    (y, bounds): (u16, (u16, u16)),
-    span: u16,
+    row: (u16, (u16, u16)),
     style: Cell,
+    cover: Option<Rect>,
 ) {
     let cells: Vec<(usize, u16)> = ticks.iter().map(|tick| (0, tick.cell)).collect();
     let slot = x_label_slot(&cells, span);
     let labels = ticks.iter().map(|tick| (x + tick.cell, tick.label.clone()));
-    put_x_labels(ctx, labels, y, bounds, slot, style);
+    put_x_labels(ctx, labels, row, slot, style, cover);
 }
 
 /// Render X axis labels on the last row of `area`, for the chart area
@@ -203,7 +239,13 @@ pub fn render_x_axis_labels(
         min: x_min,
         max: x_max,
     };
-    render_chart_x_labels(ctx, chart_area, label_y, (area.x, right), axis, range);
+    render_chart_x_labels(
+        ctx,
+        chart_area,
+        (label_y, (area.x, right)),
+        (axis, range),
+        None,
+    );
 }
 
 /// Render axis title
