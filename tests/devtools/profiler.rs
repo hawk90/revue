@@ -123,3 +123,87 @@ fn counts_view_widens_the_count_column_for_the_largest_count() {
     assert_eq!(symbols(&buffer, 0, 20, 26), "    … ");
     assert_eq!(symbols(&buffer, 1, 20, 26), "    1 ");
 }
+
+/// The Ranked view of `profiler` in an area `width` wide at `AREA`'s offset,
+/// and the symbols of each row from the area's left edge to its right edge
+fn ranked_rows(profiler: &mut Profiler, width: u16, rows: u16) -> (Buffer, Vec<String>) {
+    profiler.set_view(ProfilerView::Ranked);
+    let area = Rect { width, ..AREA };
+    let mut buffer = Buffer::new(AREA.x + width + 5, 12);
+    profiler.render_content(&mut buffer, area, &DevToolsConfig::default());
+    let rows = (0..rows)
+        .map(|row| {
+            (0..width)
+                .map(|x| buffer.get(AREA.x + x, AREA.y + 2 + row).unwrap().symbol)
+                .collect()
+        })
+        .collect();
+    (buffer, rows)
+}
+
+/// In an area too narrow for every field the Ranked view drops whole fields,
+/// renders first, then avg, then total, before the 2 indicator columns;
+/// no number loses a digit (#1713)
+#[test]
+fn ranked_view_drops_whole_fields_in_a_narrow_area() {
+    let mut profiler = Profiler::new();
+    for _ in 0..3 {
+        profiler.record_render(RenderEvent::new("a", Duration::from_millis(1)));
+    }
+    let name = format!("{:<20}", "a");
+    let total = "   3.00ms total";
+    let avg = "    1.00ms avg";
+    let renders = "     3 renders";
+    // (area width, the fields shown): the line is 63 columns with every
+    // field, then 49, 35 and 20; the last 2 columns are the indicator's
+    for (width, fields) in [
+        (65, [total, avg, renders].concat()),
+        (64, [total, avg].concat()),
+        (51, [total, avg].concat()),
+        (50, total.to_string()),
+        (37, total.to_string()),
+        (36, String::new()),
+        (22, String::new()),
+    ] {
+        let (buffer, rows) = ranked_rows(&mut profiler, width, 1);
+        let line = format!("{name}{fields}");
+        let expected = format!("{line:<w$}", w = usize::from(width));
+        assert_eq!(rows[0], expected, "width {width}");
+        // The indicator: a colored plain cell, 2 columns from the edge
+        let indicator = buffer.get(AREA.x + width - 2, AREA.y + 2).unwrap();
+        assert_eq!(indicator.symbol, ' ', "width {width}");
+        assert!(indicator.bg.is_some(), "width {width}");
+        // Nothing past the area
+        let past = buffer.get(AREA.x + width, AREA.y + 2).unwrap();
+        assert_eq!(past.symbol, ' ', "width {width}");
+    }
+}
+
+/// Each number column is as wide as its widest value, so a 5-digit count
+/// or a 7-character time keeps every row's columns in place (#1713)
+#[test]
+fn ranked_view_sizes_the_columns_from_the_widest_values() {
+    let mut profiler = Profiler::new();
+    for _ in 0..12_345 {
+        profiler.record_render(RenderEvent::new("many", Duration::from_micros(100)));
+    }
+    profiler.record_render(RenderEvent::new("slow", Duration::from_millis(2_000)));
+    let (_, rows) = ranked_rows(&mut profiler, 72, 2);
+    let name = |n: &str| format!("{n:<20}");
+    assert_eq!(
+        rows[0],
+        format!(
+            "{}{:<52}",
+            name("slow"),
+            " 2000.00ms total  2000.00ms avg      1 renders"
+        )
+    );
+    assert_eq!(
+        rows[1],
+        format!(
+            "{}{:<52}",
+            name("many"),
+            " 1234.50ms total     0.10ms avg  12345 renders"
+        )
+    );
+}
