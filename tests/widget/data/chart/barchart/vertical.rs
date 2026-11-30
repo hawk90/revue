@@ -23,7 +23,7 @@ fn test_barchart_render_vertical() {
         "███ ███",
         "███ ███",
         "███ ███",
-        "A   B",
+        " A   B", // names centered on their bars (#1699)
     ];
     for (y, want) in expected.iter().enumerate() {
         assert_eq!(rows[y].trim_end(), *want, "row {y}: {rows:#?}");
@@ -61,7 +61,8 @@ fn test_barchart_vertical_negative_values_use_magnitude() {
     assert_eq!(rows[4].trim_end(), "A B");
 }
 
-/// A name is cut with `…` to its bar's columns (#1692)
+/// A name spreads over the free cells of the label row and is cut with
+/// `…` only at the area's edge (#1692, #1699)
 #[test]
 fn test_barchart_vertical_long_labels_truncated() {
     let chart = BarChart::new()
@@ -70,7 +71,7 @@ fn test_barchart_vertical_long_labels_truncated() {
         .bar_width(5)
         .max(100.0);
     let rows = render_rows(&chart, 10, 10);
-    assert_eq!(rows[9], "Very…     ");
+    assert_eq!(rows[9], "VeryLongL…");
 }
 
 /// A value spreads over the free cells of its row, centered on its bar
@@ -116,7 +117,7 @@ fn test_barchart_vertical_bars_that_exactly_fit_have_no_marker() {
     let rows = render_rows(&abc(), 11, 3);
     assert_eq!(rows[0], "███ ███ ███");
     assert_eq!(rows[1], "███ ███ ███");
-    assert_eq!(rows[2], "A   B   C  ");
+    assert_eq!(rows[2], " A   B   C ");
 }
 
 #[test]
@@ -126,9 +127,9 @@ fn test_barchart_vertical_bars_beyond_width_are_marked() {
     let rows = rows(&buffer);
     assert_eq!(rows[0], "███ ███   ");
     assert_eq!(rows[1], "███ ███   ");
-    assert_eq!(rows[2], "A   B   … ");
+    assert_eq!(rows[2], " A   B  … ");
     // Styled like the labels: no color of its own
-    assert_eq!(buffer.get(8, 2).unwrap().fg, buffer.get(4, 2).unwrap().fg);
+    assert_eq!(buffer.get(8, 2).unwrap().fg, buffer.get(5, 2).unwrap().fg);
 }
 
 #[test]
@@ -138,7 +139,7 @@ fn test_barchart_vertical_marker_replaces_a_bar_at_the_edge() {
     let rows = render_rows(&abc(), 7, 3);
     assert_eq!(rows[0], "███    ");
     assert_eq!(rows[1], "███    ");
-    assert_eq!(rows[2], "A   …  ");
+    assert_eq!(rows[2], " A  …  ");
 }
 
 #[test]
@@ -281,4 +282,126 @@ fn test_barchart_vertical_values_spread_over_free_cells() {
     let rows = render_rows(&chart, 5, 6);
     assert_eq!(rows[0], " 1000", "{rows:#?}");
     assert_eq!(rows[3], "1 1 █", "{rows:#?}");
+}
+
+/// One-column bars with names of `names`, gap `gap`, no values
+fn named(names: &[&str], gap: u16) -> BarChart {
+    BarChart::new()
+        .data(names.iter().map(|n| (*n, 1.0)))
+        .vertical()
+        .gap(gap)
+        .show_values(false)
+}
+
+/// The issue's chart (#1699): one-column bars one column apart leave no
+/// free cell between Mon and Tue or Tue and Wed, so those two are `…`;
+/// Wed takes the free cells after its bar
+#[test]
+fn test_barchart_vertical_names_issue_repro() {
+    let chart = BarChart::new()
+        .bar("Mon", 1.0)
+        .bar("Tue", 2.0)
+        .bar("Wed", 3.0)
+        .vertical();
+    let rows = render_rows(&chart, 20, 8);
+    let expected = [
+        "    3               ",
+        "    █               ",
+        "  2 █               ",
+        "  █ █               ",
+        "1 █ █               ",
+        "█ █ █               ",
+        "█ █ █               ",
+        "… … Wed             ",
+    ];
+    assert_eq!(rows, expected, "{rows:#?}");
+}
+
+/// A name spreads over the columns a neighbor's shorter name leaves free,
+/// halfway toward that name with one free column between (#1699)
+#[test]
+fn test_barchart_vertical_names_spread_over_free_cells() {
+    // gap 3: bars at 0, 4, 8, each owning its column and two gap columns.
+    // Mon is centered on its bar (3..6); A keeps 0..2, column 2 stays free
+    let rows = render_rows(&named(&["A", "Mon", "B"], 3), 12, 2);
+    assert_eq!(rows[1], "A  Mon  B   ");
+    // A long name next to short ones: Tuesday gets column 3 of A's
+    // free columns and its own 4..7, and is cut there; B ends its room
+    let rows = render_rows(&named(&["A", "Tuesday", "B"], 3), 12, 2);
+    assert_eq!(rows[1], "A  Tue… B   ");
+    // An empty name leaves its columns free
+    let rows = render_rows(&named(&["", "Tuesday", ""], 3), 12, 2);
+    assert_eq!(rows[1], " Tuesday    ");
+}
+
+/// Long names next to long names keep only their own columns and are cut
+/// with `…`; the last one takes the free cells up to the area's last
+/// column (#1699)
+#[test]
+fn test_barchart_vertical_long_names_blocked_by_long_neighbors() {
+    let rows = render_rows(&named(&["Monday", "Tuesday", "Friday"], 3), 12, 2);
+    assert_eq!(rows[1], "Mo… Tu… Fri…");
+    // A name that fits is moved left from its centered place to end at
+    // the area's last column
+    let chart = BarChart::new()
+        .bar("A", 1.0)
+        .bar("Bcde", 1.0)
+        .vertical()
+        .bar_width(3)
+        .show_values(false);
+    let rows = render_rows(&chart, 7, 2);
+    assert_eq!(rows, ["███ ███", " A Bcde"], "{rows:#?}");
+}
+
+/// A name stops one column before the `…` of left-out bars (#1699)
+#[test]
+fn test_barchart_vertical_names_stop_before_the_marker() {
+    // gap 3, 3 bars need 9 columns; 8 given: bars at 0 and 4, `…` at 8
+    // is past the area, so B gives its slot: `…` at 4, Monday ends at 2
+    let rows = render_rows(&named(&["Monday", "Tuesday", "C"], 3), 8, 2);
+    assert_eq!(rows[1], "Mo… …   ");
+    // 9 columns: A and B drawn, `…` at 8; Tuesday ends at column 7
+    let rows = render_rows(&named(&["A", "Tuesday", "C", "D"], 3), 9, 2);
+    assert_eq!(rows[1], "A  Tue… …");
+}
+
+/// Wide (Hangul) names are cut on cell boundaries: never half a glyph
+/// at a room's edge (#1699)
+#[test]
+fn test_barchart_vertical_hangul_names_spread() {
+    let symbols = |chart: &BarChart, width: u16| -> Vec<char> {
+        let buffer = render(chart, width, 2);
+        (0..width)
+            .map(|x| buffer.get(x, 1).unwrap().symbol)
+            .collect()
+    };
+    // gap 3: 한글 (4 wide) centered on its bar at 4 takes 3..7 next to
+    // one-column names
+    assert_eq!(
+        symbols(&named(&["a", "한글", "b"], 3), 12),
+        ['a', ' ', ' ', '한', '\0', '글', '\0', ' ', 'b', ' ', ' ', ' ']
+    );
+    // A 3-column room holds `한…`, a 2-column room only `…`
+    assert_eq!(
+        symbols(&named(&["a", "한글한", "b"], 3), 12),
+        ['a', ' ', ' ', '한', '\0', '…', ' ', ' ', 'b', ' ', ' ', ' ']
+    );
+    assert_eq!(
+        symbols(&named(&["한", "한글", "한"], 2), 9),
+        ['한', '\0', ' ', '…', ' ', ' ', '한', '\0', ' ']
+    );
+    // At the area's last column: 한글 in a 3-column room is `한…`
+    assert_eq!(
+        symbols(&named(&["a", "한글"], 1), 5),
+        ['a', ' ', '한', '\0', '…']
+    );
+}
+
+/// Spread names draw the same at an offset, and nothing in zero areas
+#[test]
+fn test_barchart_vertical_names_offset_and_zero_areas() {
+    use super::super::{assert_same_when_offset, assert_zero_areas_draw_nothing};
+    let chart = named(&["A", "Tuesday", "B", "한글한"], 3);
+    assert_zero_areas_draw_nothing(&chart);
+    assert_same_when_offset(chart, 14, 3);
 }
