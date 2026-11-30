@@ -63,6 +63,20 @@ fn test_from_flat_data_shorter_than_a_row() {
     assert!(blank(&render(&HeatMap::from_flat(&[], 2, 2), 4, 2)));
 }
 
+/// A row count past any area's height does not overflow the allocation:
+/// at most u16::MAX rows are kept (#1373)
+#[test]
+fn test_from_flat_huge_row_count() {
+    assert!(blank(&render(
+        &HeatMap::from_flat(&[], usize::MAX, 1),
+        4,
+        2
+    )));
+    let hm = HeatMap::from_flat(&[1.0, 2.0], usize::MAX, 1);
+    let rows = render_rows(&hm, 4, 3);
+    assert_eq!(rows, vec!["██  ", "██  ", "    "]);
+}
+
 #[test]
 fn test_heatmap_empty_data() {
     let hm = HeatMap::new(vec![]);
@@ -134,4 +148,24 @@ fn test_contribution_map() {
             Some(ColorScale::Green.color_at(1.0 / 9.0))
         );
     }
+}
+
+/// A year with no contributions is drawn in the empty color, not the middle
+/// of the scale, and the largest count is the top color even when every day
+/// has it (#993)
+#[test]
+fn test_contribution_map_bounds_are_the_scaled_counts() {
+    let empty = ColorScale::Green.color_at(0.0);
+    for counts in [&[0u32, 0, 0][..], &[]] {
+        let buffer = render(&contribution_map(counts), 104, 7);
+        for y in 0..7 {
+            for x in 0..104 {
+                assert_eq!(fg(&buffer, x, y), Some(empty), "{counts:?} at ({x}, {y})");
+            }
+        }
+    }
+    let full = contribution_map(&[3; 364]);
+    let buffer = render(&full, 104, 7);
+    assert_eq!(fg(&buffer, 0, 0), Some(ColorScale::Green.color_at(1.0)));
+    assert_eq!(fg(&buffer, 103, 6), Some(ColorScale::Green.color_at(1.0)));
 }

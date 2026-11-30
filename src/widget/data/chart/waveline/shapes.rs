@@ -18,7 +18,7 @@ impl Waveline {
         for x in 0..width {
             let val =
                 (self.get_interpolated_value(data, x, width) * self.amplitude).clamp(-1.0, 1.0);
-            let y_ratio = self.baseline + val * (1.0 - self.baseline);
+            let y_ratio = self.height_ratio(val);
             let y = chart_y + ((1.0 - y_ratio) * (chart_height - 1) as f64) as u16;
 
             if y >= chart_y && y < chart_y + chart_height {
@@ -46,7 +46,7 @@ impl Waveline {
         for x in 0..width {
             let val =
                 (self.get_interpolated_value(data, x, width) * self.amplitude).clamp(-1.0, 1.0);
-            let y_ratio = self.baseline + val * (1.0 - self.baseline);
+            let y_ratio = self.height_ratio(val);
             let y = ((1.0 - y_ratio) * (chart_height - 1) as f64) as u16;
 
             let screen_x = x as u16;
@@ -134,7 +134,7 @@ impl Waveline {
         for x in 0..width {
             let val =
                 (self.get_interpolated_value(data, x, width) * self.amplitude).clamp(-1.0, 1.0);
-            let y_ratio = self.baseline + val * (1.0 - self.baseline);
+            let y_ratio = self.height_ratio(val);
             let target_y = ((1.0 - y_ratio) * (chart_height - 1) as f64) as u16;
 
             let screen_x = x as u16;
@@ -188,7 +188,7 @@ impl Waveline {
         for x in 0..width {
             let val =
                 (self.get_interpolated_value(data, x, width) * self.amplitude).clamp(-1.0, 1.0);
-            let y_ratio = self.baseline + val * (1.0 - self.baseline);
+            let y_ratio = self.height_ratio(val);
             let y = chart_y + ((1.0 - y_ratio) * (chart_height - 1) as f64) as u16;
 
             if y >= chart_y && y < chart_y + chart_height {

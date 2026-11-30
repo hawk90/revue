@@ -17,8 +17,13 @@ impl HeatMap {
 
     /// Get color for value
     pub fn color_for(&self, value: f64) -> Color {
-        let normalized = self.normalize(value);
+        self.color_at_position(self.normalize(value))
+    }
 
+    /// The color at `normalized` (0.0 = low, 1.0 = high) on this map's scale,
+    /// blending the custom colors for `ColorScale::Custom`; the cells and
+    /// the legend both go through it
+    pub(super) fn color_at_position(&self, normalized: f64) -> Color {
         if let (ColorScale::Custom, Some((low, high))) = (self.color_scale, &self.custom_colors) {
             // Linear interpolation
             Color::rgb(

@@ -188,8 +188,10 @@ impl Streamline {
         }
     }
 
-    /// One layer's band at each data point's column: `█` from its bottom
-    /// row to its top row
+    /// One layer's band in every column from the first point to the last:
+    /// `█` from its bottom row to its top row, at each point's values in its
+    /// own column and at values interpolated linearly between two points in
+    /// the columns between them
     fn draw_bands(
         &self,
         ctx: &mut RenderContext,
@@ -197,26 +199,50 @@ impl Streamline {
         layer_stack: &[(f64, f64)],
         display_color: Color,
     ) {
-        for x_idx in 0..plot.num_points {
-            let (y0, y1) = layer_stack[x_idx];
+        let Some(&first) = layer_stack.first() else {
+            return;
+        };
+        self.draw_band_column(ctx, plot, plot.col(0), first, display_color);
 
-            let screen_x = plot.col(x_idx);
+        for (i, pair) in layer_stack.windows(2).enumerate() {
+            let ((a0, a1), (b0, b1)) = (pair[0], pair[1]);
+            let (from, to) = (plot.col(i), plot.col(i + 1));
+            let span = f64::from(to - from).max(1.0);
+            for x in from + 1..=to {
+                let t = f64::from(x - from) / span;
+                let band = (a0 + (b0 - a0) * t, a1 + (b1 - a1) * t);
+                self.draw_band_column(ctx, plot, x, band, display_color);
+            }
+            if to == from {
+                // Points sharing a column: each one's extent still shows
+                self.draw_band_column(ctx, plot, to, (b0, b1), display_color);
+            }
+        }
+    }
 
-            let screen_y0 = plot.row(y0);
-            let screen_y1 = plot.row(y1);
+    /// One column of a band: `█` from the row of `y0` to the row of `y1`
+    fn draw_band_column(
+        &self,
+        ctx: &mut RenderContext,
+        plot: &Plot,
+        x: u16,
+        (y0, y1): (f64, f64),
+        display_color: Color,
+    ) {
+        let screen_y0 = plot.row(y0);
+        let screen_y1 = plot.row(y1);
+        let (top_y, bottom_y) = if screen_y0 <= screen_y1 {
+            (screen_y0, screen_y1)
+        } else {
+            (screen_y1, screen_y0)
+        };
 
-            let (top_y, bottom_y) = if screen_y0 <= screen_y1 {
-                (screen_y0, screen_y1)
-            } else {
-                (screen_y1, screen_y0)
-            };
-
-            for y in top_y..=bottom_y {
-                if plot.contains_row(y) {
-                    let mut cell = Cell::new('█');
-                    cell.fg = Some(display_color);
-                    ctx.set(screen_x, y, cell);
-                }
+        for y in top_y..=bottom_y {
+            if plot.contains_row(y) {
+                let mut cell = Cell::new('█');
+                cell.fg = Some(display_color);
+                cell.bg = self.bg_color;
+                ctx.set(x, y, cell);
             }
         }
     }

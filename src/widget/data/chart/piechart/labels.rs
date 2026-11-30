@@ -1,5 +1,6 @@
 //! Pie chart labels around the pie
 
+use super::slices::share_value;
 use super::{PieChart, PieLabelStyle};
 use crate::render::Cell;
 use crate::style::Color;
@@ -41,11 +42,15 @@ impl PieChart {
                 PieLabelStyle::None => String::new(),
                 PieLabelStyle::Value => format!("{:.1}", slice.value),
                 PieLabelStyle::Percent => {
-                    format!("{:.0}%", (slice.value / total) * 100.0)
+                    format!("{:.0}%", (share_value(slice.value) / total) * 100.0)
                 }
                 PieLabelStyle::Label => slice.label.clone(),
                 PieLabelStyle::LabelPercent => {
-                    format!("{} ({:.0}%)", slice.label, (slice.value / total) * 100.0)
+                    format!(
+                        "{} ({:.0}%)",
+                        slice.label,
+                        (share_value(slice.value) / total) * 100.0
+                    )
                 }
             };
 
