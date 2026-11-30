@@ -90,7 +90,8 @@ See [Custom Implementations](#custom-implementations) below.
 | **toml** | 1.0 | TOML parsing | Config files (`config` feature) |
 | **dirs** | 6.0 | Standard directories | Config paths (`config` feature) |
 | **arboard** | 3.4 | Clipboard | Copy/paste (`clipboard` feature) |
-| **notify** | 8.2 | File watching | Hot reload (`hot-reload` feature) |
+| **notify** | 9.0 | File watching | Hot reload (`hot-reload` feature) |
+| **notify** (as `notify8`) | 8.2 | Error type only | The 3.x `HotReload` signatures return its `notify::Error` (`hot-reload` feature) |
 | **sysinfo** | 0.39 | System/process info | Process monitor (`sysinfo` feature) |
 | **reqwest** | 0.13 | HTTP client | HTTP client widget (`http` feature) |
 | **similar** | 3.2 | Text diffing, changed words (`inline`, `unicode` features) | Diff viewer (`diff` feature) |
