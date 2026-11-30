@@ -1,12 +1,14 @@
 //! Chart (line/area/step/scatter) widget tests
 //!
 //! Layout used below: a 40x20 chart without border or title has its plot
-//! area at y=0..18 and X labels on row 18. The Y label column is as wide as
-//! the widest Y label (#1606), with one gap column after it. `plain` fixes
-//! two Y decimals so the mark tests do not depend on the default label
-//! format: the plot starts at x=6 for the `diagonal` and empty charts
-//! (labels such as "-0.50" and "-0.05", 5 columns) and at x=5 for `flat`
-//! ("4.50", 4).
+//! area at y=0..18, a free row and X labels on row 19 (an X title row only
+//! when the X axis has a title), and a free column right of the plot (39):
+//! the shared frame's default parts (#990). X labels are formatted by the
+//! number-fit rule (#1659). The Y label column is as wide as the widest Y
+//! label (#1606), with one gap column after it. `plain` fixes two Y
+//! decimals so the mark tests do not depend on the default label format:
+//! the plot starts at x=6 for the `diagonal` and empty charts (labels such
+//! as "-0.50" and "-0.05", 5 columns) and at x=5 for `flat` ("4.50", 4).
 
 mod axes;
 mod constructors;

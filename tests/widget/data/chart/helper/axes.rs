@@ -13,7 +13,7 @@ fn test_chart_negative_values_labels() {
     assert!(rows[17].starts_with("-3.15 "), "{:?}", rows[17]);
     assert!(rows[0].starts_with(" 0.15 "), "{:?}", rows[0]);
     // X labels are centered on their tick: "-5" starts one column left of the plot
-    assert!(rows[18][5..].starts_with("-5"), "{:?}", rows[18]);
+    assert!(rows[19][5..].starts_with("-5"), "{:?}", rows[19]);
 }
 
 /// The default format shows each axis's numbers in full when they fit,
@@ -26,7 +26,7 @@ fn test_chart_large_values_are_shown_in_full() {
     for (y, label) in [(0, "4100 "), (4, "3660 "), (14, "2340 "), (17, "1900 ")] {
         assert!(rows[y].starts_with(label), "{:?}", rows[y]);
     }
-    assert_eq!(rows[18], "   1000  1400   1800   2200   2600  3000");
+    assert_eq!(rows[19], "   1000  1400   1800  2200   2600   3000");
 }
 
 #[test]
@@ -60,10 +60,10 @@ fn test_chart_axis_formats() {
     // "v0.2" is the widest Y label: the plot starts at 5
     assert!(rows[17].starts_with("  v0 "), "{:?}", rows[17]);
     assert!(rows[0].starts_with("  v1 "), "{:?}", rows[0]);
-    assert!(rows[18][4..].starts_with("0%"), "{:?}", rows[18]);
-    // "100%" would be centered on the last column; it is moved in so it
-    // is shown whole, as on the shared frame (#990)
-    assert_eq!(rows[18], "    0%    20%    40%    60%    80%  100%");
+    assert!(rows[19][4..].starts_with("0%"), "{:?}", rows[19]);
+    // "100%" is centered on the plot's last column, which leaves it the
+    // frame's free column on the right to end in (#990)
+    assert_eq!(rows[19], "    0%    20%    40%   60%    80%   100%");
 
     let fixed = plain()
         .series(Series::new("D").data(vec![(0.0, 0.0), (1.0, 1.0)]))
@@ -110,10 +110,12 @@ fn test_chart_axis_titles() {
         .series(Series::new("Test").data(vec![(1.0, 2.0)]));
     let buffer = render(&chart, 40, 20);
     let rows = rows(&buffer);
-    // X title centered under the plot on row 19
+    // X title centered under the plot on row 19, the X labels on row 18
+    // and a free row between them and the plot (rows 0..17)
     assert_eq!(rows[19].trim(), "X Axis");
+    assert!(rows[17].trim().is_empty(), "{:?}", rows[17]);
     // Y title written vertically in column 0, centered on the plot height
-    let column: String = (6..12).map(|y| sym(&buffer, 0, y)).collect();
+    let column: String = (5..11).map(|y| sym(&buffer, 0, y)).collect();
     assert_eq!(column, "Y Axis");
 }
 
@@ -144,19 +146,24 @@ fn test_chart_y_labels_and_x_title_wider_than_u16() {
         .x_axis(Axis::new().grid(false).title("t".repeat(65_536)));
     let rows = rows(&render_at(&chart, Rect::new(3, 2, 30, 12)));
     // The area is columns 3..33, rows 2..14; ticks on plot rows 0, 2, 4,
-    // 6, 8 and 9, each label, wider than the label column, a third of the
+    // 5, 7 and 8, each label, wider than the label column, a third of the
     // area (#1606), a lone `…` at its right end: a custom label is opaque
-    // (#1659); the plot blank after it
-    for y in [2, 4, 6, 8, 10, 11] {
+    // (#1659); the plot blank after it; then a free row, the X labels and
+    // the X title
+    assert!(rows[11].trim().is_empty(), "{rows:#?}");
+    for y in [2, 4, 6, 7, 9, 10] {
         assert_eq!(
             rows[y],
             format!("{}…{}", " ".repeat(12), " ".repeat(22)),
             "row {y}"
         );
     }
-    // The X title over the plot's columns (area column 11 on), cut with
-    // `…` (#1681)
-    assert_eq!(rows[13], format!("{}{}…  ", " ".repeat(14), "t".repeat(18)));
+    // The X title over the plot's columns (area column 11 on, the
+    // frame's free column after them), cut with `…` (#1681)
+    assert_eq!(
+        rows[13],
+        format!("{}{}…   ", " ".repeat(14), "t".repeat(17))
+    );
     assert!(rows[14].trim().is_empty() && rows[1].trim().is_empty());
 }
 
@@ -179,13 +186,16 @@ fn test_chart_x_labels_and_y_title_wider_than_u16() {
     let rows = rows(&buffer);
     let column: String = (0..16).map(|y| sym(&buffer, 3, y)).collect();
     assert_eq!(column, format!("  {}  ", "v".repeat(12)));
-    // The X label row (area row 10): the title in column 0, then the
-    // labels, wider than any slot, thinned to both ends and each a lone
-    // `…`: a custom label is opaque and never cut (#1659)
+    // The X label row (area row 11, under a free row): the title in
+    // column 0, then the labels, wider than any slot, thinned to both ends
+    // (the last on the plot's last column, the frame's free column after
+    // it) and each a lone `…`: a custom label is opaque and never cut
+    // (#1659)
+    assert_eq!(rows[12].trim(), "v", "{:?}", rows[12]);
     assert_eq!(
-        rows[12], "   v     …                      …  ",
+        rows[13], "   v     …                     …   ",
         "{:?}",
-        rows[12]
+        rows[13]
     );
 }
 
@@ -193,7 +203,8 @@ fn test_chart_x_labels_and_y_title_wider_than_u16() {
 // area, and the X labels are cut to their slots
 
 /// A 30x12 chart whose two Y labels are `format` of 0 and 1 (in red), with
-/// X labels "0" and "1" on row 10: "0" marks the plot's first column
+/// X labels "0" and "1" on row 11, under a free row: "0" marks the plot's
+/// first column
 fn y_labels(format: &str) -> revue::render::Buffer {
     use revue::style::Color;
     let chart = plain()
@@ -220,18 +231,19 @@ fn test_chart_y_label_column_is_as_wide_as_the_widest_label() {
     let b = y_labels("{}");
     assert_eq!(cells(&b, 9, 0, 3), "0  ");
     assert_eq!(cells(&b, 0, 0, 3), "1  ");
-    assert_eq!(cells(&b, 10, 0, 4), "  0 ");
+    assert_eq!(cells(&b, 11, 0, 4), "  0 ");
     // Nine columns, one under the cap of 30 / 3
     let b = y_labels("{}xxxxxxxx");
     assert_eq!(cells(&b, 9, 0, 11), "0xxxxxxxx  ");
     assert_eq!(cells(&b, 0, 0, 11), "1xxxxxxxx  ");
-    assert_eq!(cells(&b, 10, 9, 12), " 0 ");
+    assert_eq!(cells(&b, 11, 9, 12), " 0 ");
     // Ten columns, exactly the cap: not cut
     let b = y_labels("{}xxxxxxxxx");
     assert_eq!(cells(&b, 9, 0, 12), "0xxxxxxxxx  ");
-    assert_eq!(cells(&b, 10, 10, 13), " 0 ");
-    // The X labels stay at the plot's ends
-    assert_eq!(sym(&b, 29, 10), '1');
+    assert_eq!(cells(&b, 11, 10, 13), " 0 ");
+    // The X labels stay at the plot's ends, the last column left free
+    assert_eq!(sym(&b, 28, 11), '1');
+    assert_eq!(sym(&b, 29, 11), ' ');
 }
 
 /// A custom label is opaque: one wider than the column is a lone `…`,
@@ -244,7 +256,7 @@ fn test_chart_y_labels_past_the_cap_are_a_lone_ellipsis() {
     let b = y_labels("{}xxxxxxxxxx");
     assert_eq!(cells(&b, 9, 0, 12), "         …  ");
     assert_eq!(cells(&b, 0, 0, 12), "         …  ");
-    assert_eq!(cells(&b, 10, 10, 13), " 0 ");
+    assert_eq!(cells(&b, 11, 10, 13), " 0 ");
     for y in [0, 9] {
         assert_eq!(b.get(9, y).unwrap().fg, Some(Color::RED), "row {y}");
         assert!(cells(&b, y, 10, 30).trim().is_empty(), "row {y}");
@@ -252,15 +264,16 @@ fn test_chart_y_labels_past_the_cap_are_a_lone_ellipsis() {
     // Wide glyphs: "0가나다라마" is 11 columns
     let b = y_labels("{}가나다라마");
     assert_eq!(cells(&b, 9, 0, 12), "         …  ");
-    assert_eq!(cells(&b, 10, 10, 13), " 0 ");
+    assert_eq!(cells(&b, 11, 10, 13), " 0 ");
 }
 
 #[test]
 fn test_chart_long_x_labels_are_never_cut() {
-    // Ticks 0, 5 and 10 on plot columns 6, 22 and 39 (the empty chart's
-    // Y labels are 5 columns). The labels (27 and 28 columns) do not fit
-    // between the ticks: thinned to both ends, which still do not both
-    // fit, so the one that does not is a lone `…` (#1659, #1631)
+    // Ticks 0, 5 and 10 on plot columns 6, 22 and 38 (the empty chart's
+    // Y labels are 5 columns, column 39 is the frame's free column). The
+    // labels (27 and 28 columns) do not fit between the ticks: thinned to
+    // both ends, which still do not both fit, so the one that does not is
+    // a lone `…` (#1659, #1631)
     let chart = plain().x_axis(
         Axis::new()
             .bounds(0.0, 10.0)
@@ -270,15 +283,15 @@ fn test_chart_long_x_labels_are_never_cut() {
     );
     let rows = render_rows(&chart, 40, 20);
     assert_eq!(
-        rows[18], "0abcdefghijklmnopqrstuvwxyz            …",
+        rows[19], "0abcdefghijklmnopqrstuvwxyz           … ",
         "{:?}",
-        rows[18]
+        rows[19]
     );
 }
 
 /// The label column is a third of the area at most, so a 10x5 chart (one
-/// of 3 columns and the gap) has room for its 6-column plot; a 10x4 one
-/// still has no room for 3 plot rows
+/// of 3 columns and the gap) has room for its 7-column plot, a free row
+/// and a free column; a 10x4 one has no room for 3 plot rows
 #[test]
 fn test_chart_a_narrow_label_column_leaves_room_for_the_plot() {
     let chart = plain()
@@ -287,7 +300,8 @@ fn test_chart_a_narrow_label_column_leaves_room_for_the_plot() {
     let rows = render_rows(&chart, 10, 5);
     assert_eq!(rows[0], "1         ");
     assert_eq!(rows[2], "0         ");
-    assert_eq!(rows[3], "  0      1");
+    assert_eq!(rows[3], "          ");
+    assert_eq!(rows[4], "  0     1 ");
     assert!(render_rows(&chart, 10, 4)
         .iter()
         .all(|r| r.trim().is_empty()));
@@ -301,7 +315,8 @@ fn test_chart_y_labels_on_the_same_row_draw_one() {
     use revue::style::Color;
     // Ten ticks over 0..10 on a 4-row plot: rows 0..3 from the bottom take
     // the first tick that lands on them, 0, 4 and 7, and the top row the
-    // last, 10; right-aligned in the 2-column label column
+    // last, 10; right-aligned in the 2-column label column; then a free
+    // row and the X labels, the last column left free
     let chart = plain()
         .x_axis(Axis::new().bounds(0.0, 1.0).ticks(1).grid(false))
         .y_axis(
@@ -318,7 +333,8 @@ fn test_chart_y_labels_on_the_same_row_draw_one() {
     assert_eq!(rows[1], format!(" 7 {blank}"));
     assert_eq!(rows[2], format!(" 4 {blank}"));
     assert_eq!(rows[3], format!(" 0 {blank}"));
-    assert_eq!(rows[4], format!("   0{}1", " ".repeat(25)));
+    assert_eq!(rows[4], " ".repeat(30));
+    assert_eq!(rows[5], format!("   0{}1 ", " ".repeat(24)));
     for (x, y) in [(0, 0), (1, 0), (1, 1), (1, 2), (1, 3)] {
         assert_eq!(buffer.get(x, y).unwrap().fg, Some(Color::RED), "({x}, {y})");
     }
@@ -350,11 +366,12 @@ fn crowded(ticks: usize, grid: bool) -> Vec<String> {
 
 #[test]
 fn test_chart_x_labels_closer_than_two_columns_draw_every_other() {
-    // 100 ticks on the 28 plot columns from column 2 (ticks 27 columns
-    // apart at the ends): one label every two columns, 2..26, and the last
-    // tick at 29 in place of the one at 28, one column from it
+    // 100 ticks on the 27 plot columns from column 2 (ticks 26 columns
+    // apart at the ends): one label every two columns, 2..28, the last
+    // column left free; the X labels under a free row
     let rows = crowded(100, false);
-    assert_eq!(rows[6], format!("  {} x", "x ".repeat(13)));
+    assert_eq!(rows[7], format!("  {}", "x ".repeat(14)));
+    assert_eq!(rows[6], " ".repeat(30));
     // One "y" per plot row
     for (y, row) in rows[..6].iter().enumerate() {
         assert_eq!(*row, format!("y{}", " ".repeat(29)), "row {y}");
@@ -368,15 +385,21 @@ fn test_chart_huge_tick_counts_are_capped_at_the_cells() {
     let rows = crowded(usize::MAX, false);
     assert_eq!(rows, crowded(100, false));
     let rows = crowded(usize::MAX, true);
-    assert_eq!(rows[6], format!("  {} x", "x ".repeat(13)));
+    assert_eq!(rows[7], format!("  {}", "x ".repeat(14)));
     for (y, row) in rows[..6].iter().enumerate() {
         assert!(row.starts_with("y "), "row {y}: {row:?}");
     }
-    // The inner rows are grid lines, crossed by the inner columns'
+    // The inner rows are grid lines across the plot (columns 2..29),
+    // crossed by the inner columns', the frame's free column after them
     assert!(
-        rows[1].chars().skip(2).all(|c| c == '┄' || c == '┊'),
+        rows[1]
+            .chars()
+            .skip(2)
+            .take(27)
+            .all(|c| c == '┄' || c == '┊'),
         "{rows:?}"
     );
+    assert_eq!(rows[1].chars().nth(29), Some(' '), "{rows:?}");
 }
 
 /// Chart's X labels stay inside the frame, whole: the last one is moved in
@@ -385,7 +408,7 @@ fn test_chart_huge_tick_counts_are_capped_at_the_cells() {
 fn test_chart_last_x_label_is_whole() {
     let s = Series::new("D").data(vec![(0.0, 0.0), (12345.0, 1.0)]);
     let rows = render_rows(&plain().series(s), 40, 20);
-    assert_eq!(rows[18], "      0   2469   4938  7407   9876 12345");
+    assert_eq!(rows[19], "      0   2469  4938   7407  9876  12345");
 }
 
 /// A custom template gets each tick to 15 significant digits, so a
@@ -402,5 +425,5 @@ fn test_chart_custom_axis_format_has_no_float_noise() {
             .format(AxisFormat::Custom("{}s".into())),
     );
     let rows = render_rows(&chart, 40, 20);
-    assert_eq!(rows[18], "     0s        0.1s       0.2s      0.3s");
+    assert_eq!(rows[19], "     0s       0.1s       0.2s       0.3s");
 }
