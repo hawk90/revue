@@ -348,3 +348,18 @@ fn test_scatter_legend_leaves_out_the_labels_it_covers() {
     assert_eq!(head, " └──────────┘ ", "{rows:#?}");
     assert!(rows[23].trim_end().ends_with("2.05"), "{rows:#?}");
 }
+
+/// A title wider than the area is cut with `…` (#1681), on a cell
+/// boundary for wide glyphs
+#[test]
+fn a_long_chart_title_ends_with_an_ellipsis() {
+    let points = || ScatterSeries::new("s").points(&[(0.0, 0.0), (1.0, 1.0)]);
+    let chart = scatter_chart()
+        .title("a very long title that does not fit")
+        .series(points());
+    assert_eq!(render_rows(&chart, 20, 10)[0], "a very long title t…");
+    // (`rows` shows the right half of a wide glyph as '\0')
+    let chart = scatter_chart().title("가".repeat(20)).series(points());
+    let row = &rows(&render(&chart, 20, 10))[0];
+    assert_eq!(*row, format!("{}… ", "가\0".repeat(9)));
+}

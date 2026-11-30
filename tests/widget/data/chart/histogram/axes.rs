@@ -199,3 +199,15 @@ fn test_histogram_explicit_count_format_is_honored() {
     assert!(rows[0].starts_with("<0.05> "), "{rows:#?}");
     assert!(rows[17].starts_with("   <0> "), "{rows:#?}");
 }
+
+/// A horizontal histogram's count axis keeps both ends: on a collision an
+/// inner label is left out, never the maximum (#1661)
+#[test]
+fn test_histogram_horizontal_counts_keep_the_maximum() {
+    use revue::widget::data::chart::histogram;
+    let data: Vec<f64> = (0..30000).map(|i| ((i * 37) % 101) as f64).collect();
+    let rows = render_rows(&histogram(&data).horizontal(), 20, 12);
+    assert_eq!(rows[11], "    0   1040   2080 ");
+    let rows = render_rows(&histogram(&data).horizontal(), 24, 12);
+    assert_eq!(rows[11], "    0     1040     2080 ");
+}

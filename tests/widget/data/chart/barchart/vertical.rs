@@ -186,3 +186,30 @@ fn test_barchart_vertical_wide_labels_next_to_the_marker() {
     assert_eq!(label, ['한', '\0', '글', '\0', '…']);
     assert_eq!(rows(&buffer)[0], "████ ");
 }
+
+/// The values are one column of numbers formatted together in the bar's
+/// columns and the gap after it but one: a value that does not fit is
+/// shortened, never cut to its leading digits (#1660)
+#[test]
+fn test_barchart_vertical_values_are_shortened_together() {
+    // bar_width(1), gap 3: A at 0, B at 4, a value slot of 3 columns
+    let chart = BarChart::new()
+        .bar("A", 12345.0)
+        .bar("B", -12.0)
+        .vertical()
+        .gap(3);
+    let rows = render_rows(&chart, 10, 6);
+    assert_eq!(rows[0], "12k       ");
+    assert_eq!(rows[3], "█   0k    ");
+    // A slot of 5 holds both in full
+    let rows = render_rows(&chart.gap(5), 12, 6);
+    assert_eq!(rows[0], "12345       ");
+    assert_eq!(rows[3], "█     -12   ");
+    // The last bar's room at the area's edge bounds the column
+    let chart = BarChart::new()
+        .bar("A", 150.0)
+        .bar("B", 150.0)
+        .vertical()
+        .gap(3);
+    assert_eq!(render_rows(&chart, 5, 6)[0], "…   …");
+}

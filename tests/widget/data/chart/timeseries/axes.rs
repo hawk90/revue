@@ -232,3 +232,42 @@ fn value_labels_sit_on_their_rows_with_or_without_the_grid() {
         assert_eq!(line, want, "row {y}: {row:?}");
     }
 }
+
+/// The last time label is moved in to end at the area's edge, whole, and
+/// the time labels are thinned, both ends kept, before any is cut (#1677)
+#[test]
+fn last_time_label_is_whole() {
+    use revue::widget::data::chart::timeseries::TimeSeriesData;
+    let ts = TimeSeries::new().series(TimeSeriesData::new("a").points(vec![
+        (0, 0.0),
+        (100, 10.0),
+        (200, 5.0),
+    ]));
+    let rows = render_rows(&ts, 40, 12);
+    assert_eq!(rows[11], "    00:00                          00:03");
+    // Too narrow for both ends whole: each a lone `…`, never cut
+    let rows = render_rows(&ts, 12, 12);
+    assert_eq!(rows[11], "     …    … ");
+}
+
+/// An explicit `Hours` format puts its ticks on whole hours, so each label
+/// `HH:00` is the time of its column; without a whole hour in the range
+/// the labels keep their minutes (decided for #990)
+#[test]
+fn hours_ticks_are_on_whole_hours() {
+    use revue::widget::data::chart::timeseries::TimeSeriesData;
+    let ts = |from: u64, to: u64| {
+        TimeSeries::new()
+            .time_format(TimeFormat::Hours)
+            .series(TimeSeriesData::new("a").points(vec![(from, 0.0), (to, 10.0)]))
+    };
+    // 00:16..05:33: whole hours 1 to 5, the ends on 01:00 and 05:00
+    let rows = render_rows(&ts(1000, 20000), 40, 12);
+    assert_eq!(rows[11], "        01:00                   05:00   ");
+    // 01:00 is on the column of 3600 s: (3600 - 1000) / 19000 of the 33
+    // plot columns from column 6
+    assert_eq!(rows[11].find("01:00"), Some(6 + 4 - 2));
+    // 00:16..00:33: no whole hour
+    let rows = render_rows(&ts(1000, 2000), 40, 12);
+    assert_eq!(rows[11], "    00:16                          00:33");
+}

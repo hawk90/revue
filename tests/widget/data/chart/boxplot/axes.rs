@@ -308,3 +308,14 @@ fn test_boxplot_value_labels_past_a_third_are_a_lone_ellipsis() {
     assert_eq!(buffer.get(9, 0).unwrap().fg, Some(Color::RED));
     assert_eq!(rows[11], format!("{}A{}", " ".repeat(20), " ".repeat(9)));
 }
+
+/// A horizontal plot's value axis keeps both ends: on a collision an inner
+/// label is left out, never the maximum (#1661)
+#[test]
+fn test_boxplot_horizontal_value_axis_keeps_the_maximum() {
+    let bp = BoxPlot::new()
+        .group("a", &[10000.0, 20000.0, 30000.0])
+        .horizontal();
+    let rows = rows(&render(&bp, 28, 8));
+    assert_eq!(rows[7], "  9000      20000     31000 ");
+}

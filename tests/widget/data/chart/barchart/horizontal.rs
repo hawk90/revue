@@ -257,3 +257,20 @@ fn test_barchart_horizontal_label_wider_than_u16() {
         assert!(rows[y].trim().is_empty(), "row {y}: {:?}", rows[y]);
     }
 }
+
+/// The value column is a space and the widest value, so no value is cut
+/// at the area's edge; past a third of the area the values are shortened
+/// together (#1660)
+#[test]
+fn test_barchart_horizontal_values_are_never_cut() {
+    let chart = BarChart::new().bar("A", 123_456.0).bar("B", -7.0).gap(0);
+    // " 123456": 7 columns, bar area 30 - (1 + 2 + 7) = 20
+    let rows = render_rows(&chart, 30, 2);
+    assert_eq!(rows[0], format!("A {} 123456 ", bar(20)));
+    assert_eq!(rows[1], format!("B  -7{}", " ".repeat(25)));
+    // 15 columns: the values get a third, 5 with the space: thousands
+    // for the whole column, -7 rounding to 0 (#1659)
+    let rows = render_rows(&chart, 15, 2);
+    assert_eq!(rows[0], format!("A {} 123k ", bar(7)));
+    assert_eq!(rows[1], format!("B  0k{}", " ".repeat(10)));
+}

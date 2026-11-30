@@ -770,6 +770,16 @@ mod tests {
     }
 
     #[test]
+    fn set_without_lossy_keeps_every_digit() {
+        // An axis tries the lossless notations before thinning its labels
+        assert_eq!(format_set_with(&[150_000.0], 4, None, false), ["150k"]);
+        assert_eq!(format_set_with(&[1234.5678], 5, None, false), ["…"]);
+        assert_eq!(format_set_with(&[1234.5678], 5, None, true), ["1235"]);
+        // A precision is never lossy
+        assert_eq!(format_set_with(&[1.25], 3, Some(2), true), ["…"]);
+    }
+
+    #[test]
     fn set_falls_back_to_the_notation_that_fits_most() {
         assert_eq!(set(&[1.0, 123_456_789.0], 3), ["1", "…"]);
         assert_eq!(

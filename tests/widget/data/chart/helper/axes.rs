@@ -378,3 +378,28 @@ fn test_chart_huge_tick_counts_are_capped_at_the_cells() {
         "{rows:?}"
     );
 }
+
+/// Chart's X labels stay inside the frame, whole: the last one is moved in
+/// from the edge instead of being clipped by it (#1631)
+#[test]
+fn test_chart_last_x_label_is_whole() {
+    let s = Series::new("D").data(vec![(0.0, 0.0), (12345.0, 1.0)]);
+    let rows = render_rows(&plain().series(s), 40, 20);
+    assert_eq!(rows[18], "      0   2469   4938  7407   9876 12345");
+}
+
+/// A custom template gets each tick to 15 significant digits, so a
+/// computed tick reads `0.3`, not `0.30000000000000004` (#1664)
+#[test]
+fn test_chart_custom_axis_format_has_no_float_noise() {
+    let s = Series::new("D").data(vec![(0.1, 0.0), (0.7, 1.0)]);
+    let chart = plain().series(s).x_axis(
+        Axis::new()
+            .bounds(0.1, 0.7)
+            .ticks(3)
+            .grid(false)
+            .format(AxisFormat::Custom("{}s".into())),
+    );
+    let rows = render_rows(&chart, 40, 20);
+    assert_eq!(rows[18], "    0.1s       0.3s       0.5s      0.7s");
+}
