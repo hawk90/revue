@@ -27,3 +27,14 @@ fn test_pie_labels_none_draws_no_text() {
     let rows = render_rows(&halves(), 80, 20);
     assert!(rows.iter().all(|r| r.chars().all(|c| c == ' ' || c == '█')));
 }
+
+/// A NaN slice's share is 0%, and the other slices' shares leave it out (#994)
+#[test]
+fn test_pie_nan_slice_share_is_zero() {
+    let chart = halves().slice("N", f64::NAN).labels(PieLabelStyle::Percent);
+    let rows = render_rows(&chart, 80, 20);
+    let text = rows.concat();
+    assert!(!text.contains("NaN"), "{rows:#?}");
+    assert_eq!(text.matches("50%").count(), 2, "{rows:#?}");
+    assert_eq!(text.matches("0%").count(), 3, "{rows:#?}"); // 50%, 50%, 0%
+}

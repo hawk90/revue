@@ -27,6 +27,46 @@ fn test_pie_start_angle() {
     assert!(b.iter().all(|&(_, y)| y <= 10), "{b:?}");
 }
 
+/// A NaN or infinite start angle is ignored: the angle stays as it was (#994)
+#[test]
+fn test_pie_start_angle_ignores_non_finite() {
+    let default = render(&halves(), 40, 20);
+    let from_right = render(&halves().start_angle(0.0), 40, 20);
+    for angle in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let buffer = render(&halves().start_angle(angle), 40, 20);
+        assert_eq!(cells(&buffer, Color::RED), cells(&default, Color::RED));
+        assert_eq!(cells(&buffer, Color::BLUE), cells(&default, Color::BLUE));
+        let kept = render(&halves().start_angle(0.0).start_angle(angle), 40, 20);
+        assert_eq!(cells(&kept, Color::RED), cells(&from_right, Color::RED));
+    }
+}
+
+/// A NaN slice takes no part of the pie and does not count toward the
+/// total, like a slice of 0 (#994)
+#[test]
+fn test_pie_nan_slice_takes_no_part() {
+    let plain = PieChart::new()
+        .no_legend()
+        .slice_colored("b", 1.0, Color::BLUE);
+    let plain = render(&plain, 40, 20);
+    let nan_first = PieChart::new()
+        .no_legend()
+        .slice_colored("a", f64::NAN, Color::RED)
+        .slice_colored("b", 1.0, Color::BLUE);
+    let nan_last = PieChart::new()
+        .no_legend()
+        .slice_colored("b", 1.0, Color::BLUE)
+        .slice_colored("a", f64::NAN, Color::RED);
+    for chart in [nan_first, nan_last] {
+        let buffer = render(&chart, 40, 20);
+        assert!(cells(&buffer, Color::RED).is_empty());
+        assert_eq!(cells(&buffer, Color::BLUE), cells(&plain, Color::BLUE));
+    }
+    // Only NaN: nothing to draw
+    let only = PieChart::new().no_legend().slice("a", f64::NAN);
+    assert!(filled(&render(&only, 40, 20)).is_empty());
+}
+
 #[test]
 fn test_pie_slice_areas_follow_values() {
     let chart = PieChart::new()
