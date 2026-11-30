@@ -1,6 +1,7 @@
 //! Glyph size, the glyph rows, `measure` and `render`
 
 use super::{patterns, DigitStyle, Digits};
+use crate::utils::number_fit::fit_first;
 use crate::widget::{RenderContext, View};
 
 impl Digits {
@@ -57,6 +58,26 @@ impl Digits {
     }
 }
 
+impl Digits {
+    /// `text` in the digits' colors; `css` lets a rule color it when the
+    /// builder set no color, as it colors the glyph rows
+    fn plain(&self, ctx: &RenderContext, text: String, css: bool) -> crate::widget::Text {
+        let mut text = crate::widget::Text::new(text);
+        let fg = if css {
+            self.fg.or_else(|| ctx.css_color_if_set())
+        } else {
+            self.fg
+        };
+        if let Some(fg) = fg {
+            text = text.fg(fg);
+        }
+        if let Some(bg) = self.bg {
+            text = text.bg(bg);
+        }
+        text
+    }
+}
+
 impl View for Digits {
     crate::impl_view_meta!("Digits");
 
@@ -86,6 +107,24 @@ impl View for Digits {
 
         let lines = self.render_lines();
         let mut stack = vstack();
+        let width = usize::from(ctx.area.width);
+        let has_label = self.prefix.is_some() || self.suffix.is_some();
+
+        // Glyphs wider than the area would show only the leading digits:
+        // the value is drawn as plain text instead, with its prefix and
+        // suffix when they fit, or a lone `…` (#1669)
+        let glyph_width = lines
+            .iter()
+            .map(|line| crate::utils::unicode::display_width(line.trim_end()))
+            .max()
+            .unwrap_or(0);
+        if glyph_width > width {
+            let forms = has_label.then(|| self.label()).into_iter();
+            let text = fit_first(forms.chain([self.format_value()]), width);
+            stack = stack.child_sized(self.plain(ctx, text, true), 1);
+            stack.render(ctx);
+            return;
+        }
 
         for line in lines {
             let mut text = Text::new(line);
@@ -101,16 +140,11 @@ impl View for Digits {
             stack = stack.child_sized(text, 1);
         }
 
-        // Add prefix/suffix as regular text below
-        if self.prefix.is_some() || self.suffix.is_some() {
-            let mut text = Text::new(self.label());
-            if let Some(fg) = self.fg {
-                text = text.fg(fg);
-            }
-            if let Some(bg) = self.bg {
-                text = text.bg(bg);
-            }
-            stack = stack.child_sized(text, 1);
+        // Add prefix/suffix as regular text below; a lone `…` when the
+        // label, which holds the number, does not fit (#1669)
+        if has_label {
+            let label = fit_first([self.label()], width);
+            stack = stack.child_sized(self.plain(ctx, label, false), 1);
         }
 
         stack.render(ctx);

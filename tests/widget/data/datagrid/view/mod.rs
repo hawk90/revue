@@ -368,8 +368,8 @@ fn test_datagrid_minimum_area_is_10_by_3() {
     assert_eq!(row_text(&buffer, 1, 10), "v       │ ");
 }
 
-/// A value longer than its column is cut to the width less one; right and
-/// center alignment keep one blank before the separator
+/// A value longer than its column is cut to the width less one, with `…`
+/// (#1671); right and center alignment keep one blank before the separator
 #[test]
 fn test_datagrid_values_are_cut_and_aligned_in_their_column() {
     let grid = DataGrid::new()
@@ -383,7 +383,7 @@ fn test_datagrid_values_are_cut_and_aligned_in_their_column() {
                 .cell("c", "ab"),
         );
     let buffer = render_to(&grid, 30, 3);
-    assert_eq!(row_text(&buffer, 1, 25), "abcde │     ab │   ab   │");
+    assert_eq!(row_text(&buffer, 1, 25), "abcd… │     ab │   ab   │");
 }
 
 /// row_height(2): each row starts two lines below the previous one
@@ -621,8 +621,8 @@ fn test_datagrid_row_height_edit_background_covers_every_line() {
     assert_eq!(line, "r1  │x   │");
 }
 
-/// Values 65536 columns wide are cut to the width less one before they are
-/// aligned, in an area at an offset (#1607)
+/// Values 65536 columns wide are cut to the width less one, with `…`, before
+/// they are aligned, in an area at an offset (#1607, #1671)
 #[test]
 fn test_datagrid_values_wider_than_u16_are_cut_in_their_column() {
     let wide = "g".repeat(65_536);
@@ -639,5 +639,39 @@ fn test_datagrid_values_wider_than_u16_are_cut_in_their_column() {
     let mut buffer = Buffer::new(32, 4);
     grid.render(&mut RenderContext::new(&mut buffer, Rect::new(2, 1, 30, 3)));
     let row: String = (0..27).map(|x| buffer.get(x, 2).unwrap().symbol).collect();
-    assert_eq!(row, "  ggggg │ggggggg │ggggggg │");
+    assert_eq!(row, "  gggg… │gggggg… │gggggg… │");
+}
+
+/// A number wider than its column is a lone `…` in every alignment, never
+/// its leading digits; one that fits is drawn whole, signs and separators
+/// included; text is cut with `…` (#1671)
+#[test]
+fn test_datagrid_numbers_are_never_cut_to_their_leading_digits() {
+    let grid = |value: &str| {
+        DataGrid::new()
+            .column(GridColumn::new("l", "L").width(5))
+            .column(GridColumn::new("r", "R").width(5).right())
+            .column(GridColumn::new("c", "C").width(5).center())
+            .row(
+                GridRow::new()
+                    .cell("l", value)
+                    .cell("r", value)
+                    .cell("c", value),
+            )
+    };
+    // (value, the row): 4 columns each before the separator
+    for (value, shown) in [
+        ("1234", "1234 │1234 │1234 │"),
+        ("1234567", "…    │   … │  …  │"),
+        ("-12345", "…    │   … │  …  │"),
+        ("1,234", "…    │   … │  …  │"),
+        ("1.5e10", "…    │   … │  …  │"),
+        ("99.5%", "…    │   … │  …  │"),
+        ("-123", "-123 │-123 │-123 │"),
+        ("abcdefg", "abc… │abc… │abc… │"),
+        ("v1234567", "v12… │v12… │v12… │"),
+    ] {
+        let buffer = render_to(&grid(value), 30, 3);
+        assert_eq!(row_text(&buffer, 1, 18), shown, "{value}");
+    }
 }

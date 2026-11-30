@@ -157,7 +157,11 @@ impl View for Progress {
 
         // Draw percentage if enabled
         if self.show_percentage {
-            let pct = format!("{:3.0}%", self.progress * 100.0);
+            // 100% only when done and 0% only before the start (#1665)
+            let pct = format!(
+                "{:>4}",
+                crate::utils::format::format_percent(f64::from(self.progress))
+            );
             let start_x = bar_width + 1;
             let max_width = area.width.saturating_sub(start_x);
             let pct_fg = self

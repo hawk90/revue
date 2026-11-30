@@ -3,6 +3,7 @@
 use super::{Pagination, PaginationStyle};
 use crate::render::{Cell, Modifier};
 use crate::style::Color;
+use crate::utils::number_fit::fit_exact;
 use crate::widget::theme::SUBTLE_GRAY;
 use crate::widget::traits::{RenderContext, View};
 
@@ -265,13 +266,31 @@ impl Pagination {
     }
 
     /// Simple: `← Page 3 of 10 →`
+    ///
+    /// The page numbers are never cut (#1669): in a narrower area the words
+    /// go first (`← 3 of 10 →`, `← 3/10 →`), then the arrows (`3/10`),
+    /// then it is a lone `…`.
     fn render_simple(&self, ctx: &mut RenderContext, inactive_color: Color, focus_mark: Modifier) {
+        let (current, total) = (self.current, self.total);
+        let width = usize::from(ctx.area.width);
+        let with_arrows = [
+            format!("Page {current} of {total}"),
+            format!("{current} of {total}"),
+            format!("{current}/{total}"),
+        ]
+        .into_iter()
+        .find(|text| text.len() + 4 <= width);
+        let Some(text) = with_arrows else {
+            let text = fit_exact(format!("{current}/{total}"), width);
+            put_str(ctx, 0, &text, inactive_color, focus_mark);
+            return;
+        };
+
         let mut x: u16 = 0;
         let prev_color = self.nav_color(self.is_first(), inactive_color);
         put(ctx, x, '←', prev_color, Modifier::empty());
         x = x.saturating_add(2);
 
-        let text = format!("Page {} of {}", self.current, self.total);
         x = put_str(ctx, x, &text, inactive_color, focus_mark);
         x = x.saturating_add(1);
 
@@ -279,9 +298,12 @@ impl Pagination {
         put(ctx, x, '→', next_color, Modifier::empty());
     }
 
-    /// Compact: `3/10`
+    /// Compact: `3/10`, or a lone `…` when it does not fit (#1669)
     fn render_compact(&self, ctx: &mut RenderContext, focus_mark: Modifier) {
-        let text = format!("{}/{}", self.current, self.total);
+        let text = fit_exact(
+            format!("{}/{}", self.current, self.total),
+            usize::from(ctx.area.width),
+        );
         put_str(
             ctx,
             0,

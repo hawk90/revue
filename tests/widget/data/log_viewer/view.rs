@@ -136,8 +136,8 @@ fn test_log_viewer_zero_size_areas_with_entries() {
 // =========================================================================
 
 /// Every column on: line number right-aligned in 5, a space, the bookmark
-/// in 2, the timestamp in 12, the level in 5, the source in 12, then the
-/// message.
+/// in 2, the timestamp as wide as the widest and a space (#1667), the level
+/// in 5, the source in 12, then the message.
 #[test]
 fn test_log_viewer_column_layout() {
     let mut viewer = LogViewer::new().tail_mode(false);
@@ -146,10 +146,72 @@ fn test_log_viewer_column_layout() {
     let buffer = render(&viewer, 80, 1);
     assert_eq!(cells(&buffer, 0, 0, 5), "    1");
     assert_eq!(cells(&buffer, 6, 0, 1), "★");
-    assert_eq!(cells(&buffer, 8, 0, 11), "2024-01-15 ", "cut to 11 cells");
-    assert_eq!(cells(&buffer, 20, 0, 1), "✗");
-    assert_eq!(cells(&buffer, 25, 0, 2), "db");
-    assert_eq!(cells(&buffer, 37, 0, 17), "failed to connect");
+    assert_eq!(cells(&buffer, 8, 0, 20), "2024-01-15 10:30:00 ");
+    assert_eq!(cells(&buffer, 28, 0, 1), "✗");
+    assert_eq!(cells(&buffer, 33, 0, 2), "db");
+    assert_eq!(cells(&buffer, 45, 0, 17), "failed to connect");
+}
+
+/// A viewer with timestamps only, one entry per timestamp
+fn stamped(stamps: &[&str]) -> LogViewer {
+    let mut viewer = bare().show_timestamps(true);
+    for ts in stamps {
+        viewer.push_entry(LogEntry::new("m", 1).timestamp(*ts));
+    }
+    viewer
+}
+
+/// The timestamp column is as wide as the widest timestamp and a space, and
+/// at least 12; the message starts after it on every row (#1667)
+#[test]
+fn test_log_viewer_timestamp_column_is_sized_from_the_entries() {
+    let viewer = stamped(&["2024-01-15T10:30:00", "10:31:00"]);
+    let buffer = render(&viewer, 40, 2);
+    assert_eq!(row_text(&buffer, 0), "  2024-01-15T10:30:00 m");
+    assert_eq!(row_text(&buffer, 1), "  10:31:00            m");
+    // Short timestamps keep the 12 columns
+    let buffer = render(&stamped(&["10:31:00"]), 40, 1);
+    assert_eq!(row_text(&buffer, 0), "  10:31:00    m");
+    // An entry without a timestamp leaves the column blank
+    let mut viewer = stamped(&["2024-01-15T10:30:00"]);
+    viewer.push_entry(LogEntry::new("n", 2));
+    let buffer = render(&viewer, 40, 2);
+    assert_eq!(row_text(&buffer, 1), "                      n");
+}
+
+/// In an area too narrow for the column the time keeps its fields: the
+/// seconds go, then the date, then it is a lone `…`; text that is no time
+/// is cut with `…` (#1667)
+#[test]
+fn test_log_viewer_narrow_timestamp_drops_whole_fields() {
+    let viewer = stamped(&["2024-01-15T10:30:00"]);
+    // (area width, the timestamp cells): 2 for the bookmark, the rest for
+    // the column and its space
+    for (width, shown) in [
+        (22, "2024-01-15T10:30:00 "),
+        (21, "2024-01-15T10:30   "),
+        (19, "2024-01-15T10:30 "),
+        (18, "10:30           "),
+        (8, "10:30 "),
+        (7, "…    "),
+        (4, "… "),
+        (3, " "),
+        (2, ""),
+    ] {
+        let buffer = render(&viewer, width, 1);
+        let len = width - 2;
+        assert_eq!(cells(&buffer, 2, 0, len), shown, "width {width}");
+    }
+    // A time without a date: the seconds go, then a lone `…`
+    let viewer = stamped(&["10:30:00.123"]);
+    let buffer = render(&viewer, 12, 1);
+    assert_eq!(cells(&buffer, 2, 0, 10), "10:30:00  ");
+    let buffer = render(&viewer, 8, 1);
+    assert_eq!(cells(&buffer, 2, 0, 6), "10:30 ");
+    // Text that holds no time is cut like text
+    let viewer = stamped(&["yesterday evening"]);
+    let buffer = render(&viewer, 10, 1);
+    assert_eq!(cells(&buffer, 2, 0, 8), "yester… ");
 }
 
 /// Each prefix column, when turned off, gives its width to the message.
@@ -269,7 +331,9 @@ fn test_log_viewer_narrow_area_keeps_the_prefix_in_place() {
     viewer.load("2024-01-15 10:30:00 INFO [app] started");
     let buffer = render(&viewer, 12, 1);
     assert_eq!(cells(&buffer, 0, 0, 5), "    1");
-    assert_eq!(cells(&buffer, 8, 0, 4), "2024");
+    // The timestamp column shrinks to the 4 columns left: no part of the
+    // time fits its 3, so it is a lone `…` (#1667)
+    assert_eq!(cells(&buffer, 8, 0, 4), "…   ");
 }
 
 #[test]

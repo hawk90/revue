@@ -466,3 +466,20 @@ mod float_inputs {
         ctx.draw_progress_bar(&config);
     }
 }
+
+#[test]
+fn labeled_bar_reads_done_and_empty_only_at_the_ends() {
+    // (progress, label): 100% only when done, 0% only before the start (#1665)
+    for (progress, label) in [
+        (0.996, " 99%"),
+        (1.0, "100%"),
+        (0.004, "  1%"),
+        (0.0, "  0%"),
+    ] {
+        let mut buffer = Buffer::new(30, 5);
+        let mut ctx = RenderContext::new(&mut buffer, Rect::new(0, 0, 30, 5));
+        ctx.draw_progress_bar_labeled(5, 2, 10, progress, Color::GREEN);
+        let shown: String = (5..10).map(|x| buffer.get(x, 2).unwrap().symbol).collect();
+        assert_eq!(shown, format!("{label}["), "{progress}");
+    }
+}

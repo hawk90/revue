@@ -90,3 +90,36 @@ fn ranked_view_starts_the_stats_at_the_same_column_for_wide_names() {
         assert_eq!(symbols(&buffer, row, 20, 35), expected, "row {row}");
     }
 }
+
+/// The counts column is as wide as the largest count, at least 6, and the
+/// bar starts one plain column after it, so a 7-digit count keeps its last
+/// digit and its gap (#1668)
+#[test]
+fn counts_view_widens_the_count_column_for_the_largest_count() {
+    let mut profiler = Profiler::new();
+    for _ in 0..1_234_567 {
+        profiler.record_render(RenderEvent::new("big", Duration::ZERO));
+    }
+    profiler.record_render(RenderEvent::new("small", Duration::ZERO));
+    profiler.set_view(ProfilerView::Counts);
+    let accent = DevToolsConfig::default().accent_color;
+    let mut buffer = Buffer::new(70, 12);
+    profiler.render_content(&mut buffer, AREA, &DevToolsConfig::default());
+    // " {:>7}" after the 20-column name: columns 20..=27
+    assert_eq!(symbols(&buffer, 0, 20, 28), " 1234567");
+    assert_eq!(symbols(&buffer, 1, 20, 28), "       1");
+    for row in 0..2 {
+        let gap = buffer.get(AREA.x + 28, AREA.y + 2 + row).unwrap();
+        assert_eq!((gap.symbol, gap.bg), (' ', None), "row {row}");
+        let bar = buffer.get(AREA.x + 29, AREA.y + 2 + row).unwrap();
+        assert_eq!((bar.symbol, bar.bg), (' ', Some(accent)), "row {row}");
+    }
+
+    // An area too narrow for the column: the count is a lone `…`, never
+    // its leading digits
+    let narrow = Rect { width: 25, ..AREA };
+    let mut buffer = Buffer::new(70, 12);
+    profiler.render_content(&mut buffer, narrow, &DevToolsConfig::default());
+    assert_eq!(symbols(&buffer, 0, 20, 26), "    … ");
+    assert_eq!(symbols(&buffer, 1, 20, 26), "    1 ");
+}

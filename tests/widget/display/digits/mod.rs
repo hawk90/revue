@@ -1217,12 +1217,16 @@ fn test_digits_render_all_styles_differ() {
 #[test]
 fn test_digits_render_small_buffer() {
     let d = Digits::new("42");
-    let buffer = render(&d, 5, 3);
-    // Clipped to the area: first three rows, first five columns
+    let buffer = render(&d, 7, 3);
+    // Clipped to the area: first three rows
     for (i, line) in d.render_lines().iter().take(3).enumerate() {
-        let expected: String = line.chars().take(5).collect();
+        let expected: String = line.chars().take(7).collect();
         assert_eq!(row(&buffer, i as u16), expected);
     }
+    // Narrower than the glyphs: the number as text, not its leading glyphs
+    // (#1669)
+    let buffer = render(&d, 5, 3);
+    assert_eq!(row(&buffer, 0), "42   ");
 }
 
 #[test]
