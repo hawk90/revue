@@ -8,7 +8,7 @@ use crate::style::Color;
 use crate::widget::data::chart::chart_common::plot::AxisRange;
 use crate::widget::data::chart::chart_render::{
     fit_column, format_axis, put_label, put_text_centered, render_value_x_labels, widest_label,
-    y_axis_ticks,
+    x_axis_points, y_axis_ticks,
 };
 use crate::widget::traits::RenderContext;
 
@@ -104,14 +104,16 @@ impl Chart {
             (style, None),
         );
 
-        // Grid lines between the ends, at most one per two columns (#1615)
+        // Grid lines between the ends on every tick of the step, at most
+        // one per column, as ScatterChart draws them: the labels of any
+        // gap are on multiples of that step, so each sits on a line (#1707)
         if self.x_axis.grid {
-            let ticks = x_range.ticks_with(self.x_axis.ticks, (span, 2), false, |_| String::new());
-            for tick in ticks.iter().filter(|t| t.cell > 0 && t.cell < span) {
+            let columns = x_axis_points(x_range, self.x_axis.ticks, (0, span), 1);
+            for (column, _) in columns.into_iter().filter(|&(c, _)| c > 0 && c < span) {
                 for y in inner_y..inner_y + inner_h {
                     let mut cell = Cell::new('┊');
                     cell.fg = Some(Color::rgb(50, 50, 50));
-                    ctx.set(inner_x + tick.cell, y, cell);
+                    ctx.set(inner_x + column, y, cell);
                 }
             }
         }

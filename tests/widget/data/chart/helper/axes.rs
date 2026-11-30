@@ -401,7 +401,7 @@ fn test_chart_x_labels_closer_than_two_columns_draw_every_other() {
 #[test]
 fn test_chart_huge_tick_counts_are_capped_at_the_cells() {
     // usize::MAX ticks: the same labels as for 100, drawn without one
-    // loop per tick, with the grid lines on the labeled ticks
+    // loop per tick, with a grid line on every tick of the step
     let rows = crowded(usize::MAX, false);
     assert_eq!(rows, crowded(100, false));
     let rows = crowded(usize::MAX, true);
@@ -410,10 +410,11 @@ fn test_chart_huge_tick_counts_are_capped_at_the_cells() {
         assert!(rows[y].starts_with("y "), "row {y}: {:?}", rows[y]);
     }
     // The inner labeled rows are grid lines across the plot (columns
-    // 2..29), crossed by the inner columns', the frame's free column
-    // after them
-    assert_eq!(rows[2], "y ┄┄┊┄┄┊┄┊┄┄┊┄┄┊┄┊┄┄┊┄┊┄┄┊┄┄┄ ", "{rows:?}");
-    assert_eq!(rows[1], "    ┊  ┊ ┊  ┊  ┊ ┊  ┊ ┊  ┊    ", "{rows:?}");
+    // 2..29), crossed by the columns of every tick of the step, 0.05: at
+    // most one per column, each label on one (#1707), the frame's free
+    // column after them
+    assert_eq!(rows[2], "y ┄┊┊┊┄┊┊┊┄┊┊┊┄┊┊┊┊┄┊┊┊┄┊┊┊┄┄ ", "{rows:?}");
+    assert_eq!(rows[1], "   ┊┊┊ ┊┊┊ ┊┊┊ ┊┊┊┊ ┊┊┊ ┊┊┊   ", "{rows:?}");
 }
 
 /// Chart's X labels stay inside the frame, whole: the last one is moved in
@@ -498,6 +499,45 @@ fn test_chart_marks_and_y_labels_share_rows_at_every_height() {
                 matches!(cell, '╱' | '─' | '│'),
                 "h={h} ({x}, {y}): {line_rows:#?}"
             );
+        }
+    }
+}
+
+/// Every X label sits on a grid line: the grid is drawn on every tick of
+/// the step, at most one per column, as ScatterChart's, and the labels of
+/// any gap are on multiples of that step (#1707). 0..130 on 22 columns
+/// steps by 10; the labels step by 50, which a grid by 20 missed
+#[test]
+fn test_chart_x_labels_sit_on_grid_lines() {
+    let chart = || {
+        let s = Series::new("D").data(vec![(0.0, 0.0), (130.0, 0.0)]);
+        plain().series(s).x_axis(Axis::new().ticks(10).grid(true))
+    };
+    for (width, grid, labels, ticks) in [
+        (
+            30,
+            "       ┊ ┊ ┊┊ ┊ ┊┊ ┊ ┊┊ ┊ ┊   ",
+            "      0      50      100      ",
+            [14, 22],
+        ),
+        (
+            33,
+            "       ┊ ┊ ┊ ┊ ┊ ┊ ┊ ┊ ┊ ┊ ┊ ┊   ",
+            "      0       50        100      ",
+            [15, 25],
+        ),
+    ] {
+        let rows = render_rows(&chart(), width, 12);
+        assert_eq!(rows[11], labels, "{width}: {rows:#?}");
+        for y in [0, 3, 5, 8, 9] {
+            assert_eq!(rows[y], grid, "{width}, row {y}: {rows:#?}");
+        }
+        // The inner labels' ticks (each label centered on its own) are
+        // grid columns on every plot row but the series' line (row 4)
+        for x in ticks {
+            for (y, row) in rows.iter().enumerate().take(10).filter(|&(y, _)| y != 4) {
+                assert_eq!(row.chars().nth(x), Some('┊'), "{width}: ({x}, {y})");
+            }
         }
     }
 }
