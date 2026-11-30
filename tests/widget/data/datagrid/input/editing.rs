@@ -319,6 +319,11 @@ fn edit_setters_replace_the_text_and_move_the_cursor() {
     grid.handle_key(&Key::Backspace);
     assert_eq!(grid.edit_buffer(), Some("한x글a"));
 
+    // From the start of the text too, the cursor goes to the end
+    grid.set_edit_cursor(0);
+    grid.set_edit_buffer("xyz");
+    assert_eq!(grid.edit_cursor(), Some(3));
+
     // Empty text: the cursor at 0
     grid.set_edit_buffer("");
     assert_eq!(grid.edit_buffer(), Some(""));
