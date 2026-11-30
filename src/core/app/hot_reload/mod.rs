@@ -1,8 +1,10 @@
 //! Hot reload support for CSS stylesheets
 
+mod error;
 mod path;
 
 use crate::constants::DEBOUNCE_FILE_SYSTEM;
+use error::to_notify8;
 use notify::{Event, EventKind, RecursiveMode, Watcher};
 use path::validate_path;
 use std::collections::HashMap;
@@ -43,11 +45,13 @@ impl Default for HotReloadConfig {
 /// Hot reload watcher
 ///
 /// Dropping it does not wait for the file-system watcher to stop: that is
-/// left to a thread of its own. On macOS, notify's watcher stops by asking
-/// `fseventsd` for the current event id and purging up to it, and waits for
+/// left to a thread of its own. On macOS, notify 8's watcher stopped by asking
+/// `fseventsd` for the current event id and purging up to it, and waited for
 /// that; with `fseventsd` slow it took many seconds, and the thread that
 /// dropped the `HotReload` (the UI thread, in an app) waited with it
-/// (#1265). notify 9 drops the purge.
+/// (#1265). notify 9, which watches now, drops the purge (#1323) but still
+/// joins its run-loop thread, which stops and releases the stream in
+/// `fseventsd`, so the drop stays off the calling thread.
 pub struct HotReload {
     /// Always `Some` until dropped
     watcher: Option<notify::RecommendedWatcher>,
@@ -78,12 +82,12 @@ impl HotReload {
     ///
     /// # Errors
     ///
-    /// Returns `notify::Error` if the file system watcher cannot be created.
+    /// Returns `notify::Error` (of notify 8) if the file system watcher cannot be created.
     /// This can happen if:
     /// - The operating system doesn't support file watching
     /// - The watcher limit has been reached
     /// - Insufficient permissions
-    pub fn new() -> Result<Self, notify::Error> {
+    pub fn new() -> Result<Self, notify8::Error> {
         Self::with_config(HotReloadConfig::default())
     }
 
@@ -91,41 +95,40 @@ impl HotReload {
     ///
     /// # Errors
     ///
-    /// Returns `notify::Error` if the file system watcher cannot be created
+    /// Returns `notify::Error` (of notify 8) if the file system watcher cannot be created
     /// with the specified configuration.
-    pub fn with_config(config: HotReloadConfig) -> Result<Self, notify::Error> {
+    pub fn with_config(config: HotReloadConfig) -> Result<Self, notify8::Error> {
         let (tx, rx) = channel();
         let sender = tx.clone();
 
         let watcher =
-            notify::recommended_watcher(
-                move |result: Result<Event, notify::Error>| match result {
-                    Ok(event) => {
-                        let reload_event = match event.kind {
-                            EventKind::Modify(_) => event
-                                .paths
-                                .first()
-                                .map(|p| HotReloadEvent::StylesheetChanged(p.clone())),
-                            EventKind::Create(_) => event
-                                .paths
-                                .first()
-                                .map(|p| HotReloadEvent::FileCreated(p.clone())),
-                            EventKind::Remove(_) => event
-                                .paths
-                                .first()
-                                .map(|p| HotReloadEvent::FileDeleted(p.clone())),
-                            _ => None,
-                        };
+            notify::recommended_watcher(move |result: Result<Event, notify::Error>| match result {
+                Ok(event) => {
+                    let reload_event = match event.kind {
+                        EventKind::Modify(_) => event
+                            .paths
+                            .first()
+                            .map(|p| HotReloadEvent::StylesheetChanged(p.clone())),
+                        EventKind::Create(_) => event
+                            .paths
+                            .first()
+                            .map(|p| HotReloadEvent::FileCreated(p.clone())),
+                        EventKind::Remove(_) => event
+                            .paths
+                            .first()
+                            .map(|p| HotReloadEvent::FileDeleted(p.clone())),
+                        _ => None,
+                    };
 
-                        if let Some(e) = reload_event {
-                            let _ = sender.send(e);
-                        }
+                    if let Some(e) = reload_event {
+                        let _ = sender.send(e);
                     }
-                    Err(e) => {
-                        let _ = sender.send(HotReloadEvent::Error(e.to_string()));
-                    }
-                },
-            )?;
+                }
+                Err(e) => {
+                    let _ = sender.send(HotReloadEvent::Error(e.to_string()));
+                }
+            })
+            .map_err(to_notify8)?;
 
         Ok(Self {
             watcher: Some(watcher),
@@ -157,7 +160,7 @@ impl HotReload {
     ///
     /// # Errors
     ///
-    /// Returns `notify::Error` if:
+    /// Returns `notify::Error` (of notify 8) if:
     /// - The path doesn't exist
     /// - Insufficient permissions to watch the path
     /// - The watcher limit has been reached
@@ -165,12 +168,12 @@ impl HotReload {
     /// Returns `PathValidationError` if:
     /// - The path contains null bytes
     /// - The path attempts to escape the current directory (e.g., `../../../etc/passwd`)
-    pub fn watch(&mut self, path: impl AsRef<Path>) -> Result<(), notify::Error> {
+    pub fn watch(&mut self, path: impl AsRef<Path>) -> Result<(), notify8::Error> {
         let path = path.as_ref().to_path_buf();
 
         // Validate path to prevent traversal attacks
         validate_path(&path).map_err(|e| {
-            notify::Error::new(notify::ErrorKind::Io(std::io::Error::new(
+            notify8::Error::new(notify8::ErrorKind::Io(std::io::Error::new(
                 std::io::ErrorKind::PermissionDenied,
                 format!("Path validation failed: {}", e),
             )))
@@ -182,7 +185,7 @@ impl HotReload {
             RecursiveMode::NonRecursive
         };
 
-        self.watcher_mut().watch(&path, mode)?;
+        self.watcher_mut().watch(&path, mode).map_err(to_notify8)?;
         self.watched_paths.push(path);
         Ok(())
     }
@@ -191,10 +194,10 @@ impl HotReload {
     ///
     /// # Errors
     ///
-    /// Returns `notify::Error` if the path was not being watched.
-    pub fn unwatch(&mut self, path: impl AsRef<Path>) -> Result<(), notify::Error> {
+    /// Returns `notify::Error` (of notify 8) if the path was not being watched.
+    pub fn unwatch(&mut self, path: impl AsRef<Path>) -> Result<(), notify8::Error> {
         let path = path.as_ref();
-        self.watcher_mut().unwatch(path)?;
+        self.watcher_mut().unwatch(path).map_err(to_notify8)?;
         self.watched_paths.retain(|p| p != path);
         Ok(())
     }
@@ -315,10 +318,10 @@ impl HotReloadBuilder {
     ///
     /// # Errors
     ///
-    /// Returns `notify::Error` if:
+    /// Returns `notify::Error` (of notify 8) if:
     /// - The watcher cannot be created
     /// - Any of the configured paths cannot be watched
-    pub fn build(self) -> Result<HotReload, notify::Error> {
+    pub fn build(self) -> Result<HotReload, notify8::Error> {
         let mut hr = HotReload::with_config(self.config)?;
         for path in self.paths {
             hr.watch(&path)?;
