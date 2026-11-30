@@ -392,14 +392,15 @@ fn test_chart_last_x_label_is_whole() {
 /// computed tick reads `0.3`, not `0.30000000000000004` (#1664)
 #[test]
 fn test_chart_custom_axis_format_has_no_float_noise() {
-    let s = Series::new("D").data(vec![(0.1, 0.0), (0.7, 1.0)]);
+    // 0.3 * 1 / 3 is 0.09999999999999999 in f64
+    let s = Series::new("D").data(vec![(0.0, 0.0), (0.3, 1.0)]);
     let chart = plain().series(s).x_axis(
         Axis::new()
-            .bounds(0.1, 0.7)
+            .bounds(0.0, 0.3)
             .ticks(3)
             .grid(false)
             .format(AxisFormat::Custom("{}s".into())),
     );
     let rows = render_rows(&chart, 40, 20);
-    assert_eq!(rows[18], "    0.1s       0.3s       0.5s      0.7s");
+    assert_eq!(rows[18], "     0s        0.1s       0.2s      0.3s");
 }
