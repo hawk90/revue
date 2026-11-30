@@ -4,10 +4,12 @@ use super::render::BoxPlotRender;
 use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
-use crate::utils::unicode::{display_width_u16, truncate_with_ellipsis};
-use crate::utils::{char_width, display_width};
+use crate::utils::char_width;
+use crate::utils::unicode::truncate_with_ellipsis;
 use crate::widget::data::chart::chart_common::Axis;
-use crate::widget::data::chart::chart_render::{render_chart_y_labels, render_value_x_labels};
+use crate::widget::data::chart::chart_render::{
+    render_chart_y_labels, render_value_x_labels, spread_names,
+};
 use crate::widget::traits::RenderContext;
 
 impl<'a> BoxPlotRender<'a> {
@@ -112,9 +114,11 @@ impl<'a> BoxPlotRender<'a> {
             cover,
         );
 
-        // Category axis labels (bottom), centered under each group's band
-        // of the chart columns and cut with `…` to it. When groups are left out, `…` takes the
-        // column after the last band and labels stop before it.
+        // Category axis labels (bottom): each name centered under its
+        // group's band of the chart columns, spread over the free cells of
+        // the row and cut with `…` only when it still does not fit (#1699).
+        // When groups are left out, `…` takes the column after the last
+        // band and names stop before it.
         let chart = self.chart_area;
         let (shown, group_width, marker) = self.group_bands(chart.width);
         let y = area.y + area.height - 1;
@@ -128,29 +132,33 @@ impl<'a> BoxPlotRender<'a> {
             ctx.set(x, y, cell);
         };
 
-        for (i, group) in self.groups.iter().enumerate().take(shown) {
-            let band_x = chart.x + (i as u16 * group_width);
-            // A name, cut with `…` to its band (#1692), and to the room
-            // left before the area's edge or the marker
-            let slot = group_width.min(right_edge.saturating_sub(band_x));
-            let label = truncate_with_ellipsis(&group.label, usize::from(slot));
-            let x = band_x + group_width / 2;
-            let half = u16::try_from(display_width(&label) / 2).unwrap_or(u16::MAX);
-            let label_start = x.saturating_sub(half).max(band_x);
-            let label_start =
-                label_start.min((band_x + slot).saturating_sub(display_width_u16(&label)));
-
+        let band_x = |i: usize| {
+            chart
+                .x
+                .saturating_add((i as u16).saturating_mul(group_width))
+        };
+        let names: Vec<&str> = self
+            .groups
+            .iter()
+            .take(shown)
+            .map(|g| g.label.as_str())
+            .collect();
+        let owns: Vec<(u16, u16)> = (0..shown)
+            .map(|i| {
+                let end = band_x(i).saturating_add(group_width).min(right_edge);
+                (band_x(i).min(end), end)
+            })
+            .collect();
+        let center =
+            |i: usize, w: u16| i32::from(band_x(i)) + i32::from(group_width / 2) - i32::from(w / 2);
+        for (x, label) in spread_names(&names, &owns, center, (chart.x, right_edge))
+            .into_iter()
+            .flatten()
+        {
             let mut dx: u16 = 0;
             for ch in label.chars() {
-                let label_x = label_start.saturating_add(dx);
-                let w = char_width(ch) as u16;
-                if label_x >= right_edge {
-                    break;
-                }
-                if label_x >= chart.x && label_x.saturating_add(w) <= right_edge {
-                    put(label_x, ch);
-                }
-                dx = dx.saturating_add(w);
+                put(x.saturating_add(dx), ch);
+                dx = dx.saturating_add(char_width(ch) as u16);
             }
         }
         if marker.is_some() {

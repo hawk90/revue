@@ -10,6 +10,7 @@ mod fit;
 mod frame;
 mod labels;
 mod legend;
+mod spread;
 
 #[allow(deprecated)] // kept re-exported until 4.0 so users see the warning (#1634)
 pub use axes::render_y_axis_labels;
@@ -26,3 +27,4 @@ pub(crate) use labels::{
 };
 pub use legend::{calculate_legend_position, render_horizontal_legend, render_legend, LegendItem};
 pub(crate) use legend::{legend_box, render_legend_in};
+pub(crate) use spread::{place_in_room, spread_names, spread_room, RowSpan};
