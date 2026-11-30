@@ -1,6 +1,7 @@
 //! Heat map widget rendering: title, column header, data lines and legend, one line each
 
 use super::HeatMap;
+use crate::utils::number_fit::format_set;
 use crate::utils::{display_width, truncate_to_width};
 use crate::widget::theme::{DISABLED_FG, LIGHT_GRAY, PLACEHOLDER_FG};
 use crate::widget::RenderContext;
@@ -85,7 +86,10 @@ impl HeatMap {
         }
 
         legend = legend.child_sized(Text::new(" High").fg(PLACEHOLDER_FG), 5);
-        let range = format!("  ({:.1} - {:.1})", self.min_val, self.max_val);
+        // The range's ends formatted together, as the values they are
+        // (#1690, #1659)
+        let ends = format_set(&[self.min_val, self.max_val], usize::MAX, None);
+        let range = format!("  ({} - {})", ends[0], ends[1]);
         let range_width = width_of(&range);
         legend = legend.child_sized(Text::new(range).fg(DISABLED_FG), range_width);
         legend

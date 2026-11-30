@@ -61,10 +61,10 @@ fn test_show_legend() {
 
     let hm = HeatMap::new(vec![vec![0.0, 1.0]]).show_legend(true);
     // The legend pieces sit side by side at their own widths, so it fits
-    // in exactly 4 + 10 + 5 + 13 columns
-    let buffer = render(&hm, 32, 2);
+    // in exactly 4 + 10 + 5 + 9 columns
+    let buffer = render(&hm, 28, 2);
     let legend = &rows(&buffer)[1];
-    assert_eq!(legend, "Low ██████████ High  (0.0 - 1.0)");
+    assert_eq!(legend, "Low ██████████ High  (0 - 1)");
     // Ten color swatches from the low to the high end of the scale
     assert_eq!(fg(&buffer, 4, 1), Some(ColorScale::BlueRed.color_at(0.0)));
     assert_eq!(fg(&buffer, 13, 1), Some(ColorScale::BlueRed.color_at(1.0)));
@@ -168,6 +168,21 @@ fn a_map_taller_than_the_area_fills_it() {
     assert_eq!(many.measure(10, 5).map(|(_, h)| h), Some(5));
 }
 
+/// The legend's range ends are formatted together, as the values they
+/// are, not to one decimal each (#1690)
+#[test]
+fn test_legend_range_is_formatted_together() {
+    let range = |values: Vec<f64>| {
+        let hm = HeatMap::new(vec![values]).show_legend(true);
+        let rows = render_rows(&hm, 40, 2);
+        rows[1][rows[1].find('(').unwrap()..].trim_end().to_string()
+    };
+    assert_eq!(range(vec![0.04, 0.06]), "(0.04 - 0.06)");
+    assert_eq!(range(vec![0.5, 1_234_567.0]), "(0.5 - 1234567.0)");
+    assert_eq!(range(vec![-0.0, 3.0]), "(0 - 3)");
+    assert_eq!(range(vec![-2.5, -1.0]), "(-2.5 - -1.0)");
+}
+
 /// The measured width covers only the lines that fit the height: a legend
 /// the height cuts off does not widen it (#1685)
 #[test]
@@ -177,9 +192,9 @@ fn a_cut_off_legend_is_not_measured() {
         .cell_height(30_000)
         .show_legend(true);
     assert_eq!(hm.measure(40, 5), Some((4, 5)));
-    // With room for it, the legend's 32 columns count
+    // With room for it, the legend's 28 columns count
     let short = HeatMap::from_flat(&[0.0, 1.0, 1.0, 0.0], 2, 2).show_legend(true);
-    assert_eq!(short.measure(40, 3), Some((32, 3)));
+    assert_eq!(short.measure(40, 3), Some((28, 3)));
     assert_eq!(short.measure(40, 2), Some((4, 2)));
     assert_eq!(short.measure(40, 0).map(|(w, _)| w), Some(0));
 }
