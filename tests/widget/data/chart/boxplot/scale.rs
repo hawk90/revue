@@ -37,7 +37,7 @@ fn test_boxplot_without_finite_values_labels_a_default_range() {
         (3, "0.6"),
         (5, "0.4"),
         (6, "0.2"),
-        (8, "0.0"),
+        (8, "0"),
     ]
     .iter()
     .map(|&(y, l)| (y, l.to_string()))

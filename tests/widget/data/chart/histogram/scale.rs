@@ -39,7 +39,7 @@ fn test_histogram_tiny_density_keeps_its_labels() {
         .collect();
     assert_eq!(
         heads,
-        ["0.0010 ", "       ", "0.0008 ", "       ", "0.0005 ", "       ", "0.0003 ", "0.0000 "]
+        ["0.0010 ", "       ", "0.0008 ", "       ", "0.0005 ", "       ", "0.0003 ", "     0 "]
     );
     // Counts and densities of 0.01 or more keep their decimals
     let buffer = render(&three_bins().density(true), 40, 20);

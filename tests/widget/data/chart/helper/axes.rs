@@ -424,7 +424,7 @@ fn test_chart_last_x_label_is_whole() {
     let rows = render_rows(&plain().series(s), 40, 20);
     // The nice ticks 0..12000 by 2000, exact in `k` notation (#1659,
     // #1691); the last tick, 12000, is not the end of the axis
-    assert_eq!(rows[19], "    0k   2k   4k    6k   8k   10k   12k ");
+    assert_eq!(rows[19], "     0   2k   4k    6k   8k   10k   12k ");
     // A last tick on the plot's last column (38) is moved in to end on
     // the frame's free column
     let s = Series::new("D").data(vec![(0.0, 0.0), (100.0, 1.0)]);

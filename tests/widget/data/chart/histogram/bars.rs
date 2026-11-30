@@ -126,7 +126,7 @@ fn test_histogram_small_range_bars_fill_the_plot() {
         bottom,
         format!("0 │{}││{}│ ", "█".repeat(11), "█".repeat(12))
     );
-    assert_eq!(rows(&buffer)[9], " 0.0   0.1    0.2   0.3    0.4");
+    assert_eq!(rows(&buffer)[9], "  0    0.1    0.2   0.3    0.4");
 
     // Horizontal: rows 0..7, 0.2 on row 3
     let buffer = render(&hist.horizontal(), 30, 10);
@@ -137,7 +137,7 @@ fn test_histogram_small_range_bars_fill_the_plot() {
         .collect();
     assert_eq!(
         heads,
-        ["0.0 ", "0.1 ", "    ", "0.2 ", "    ", "0.3 ", "    ", "0.4 "]
+        ["  0 ", "0.1 ", "    ", "0.2 ", "    ", "0.3 ", "    ", "0.4 "]
     );
     for y in 0..8u16 {
         let border = sym(&buffer, 4, y);

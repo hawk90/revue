@@ -163,7 +163,7 @@ fn test_time_series_value_label_column_fits_the_widest_label() {
             format!("0.4 {grid} "),
             format!("0.2 {grid} "),
             blank.clone(),
-            format!("0.0 {} ", "─".repeat(15)),
+            format!("  0 {} ", "─".repeat(15)),
             blank,
         ]
     );
@@ -176,7 +176,7 @@ fn test_time_series_value_label_column_fits_the_widest_label() {
     let grid = "┄".repeat(8);
     assert_eq!(rows[0], format!(" 100k {grid} "));
     assert_eq!(rows[2], format!("  50k {grid} "));
-    assert_eq!(rows[3], format!("   0k {grid} "));
+    assert_eq!(rows[3], format!("    0 {grid} "));
     assert_eq!(rows[4], format!(" -50k {grid} "));
     assert_eq!(rows[6], format!("-100k {grid} "));
     assert_eq!(rows[7], " ".repeat(15));
