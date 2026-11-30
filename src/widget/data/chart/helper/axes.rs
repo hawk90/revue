@@ -126,15 +126,16 @@ impl Chart {
             inner_y,
             inner_w,
             inner_h,
-            y_label_x,
             x_label_y,
+            y_title_x,
             inside,
             ..
         } = *plot;
         let right = inside.x.saturating_add(inside.width);
         let bottom = inside.y.saturating_add(inside.height);
-        if let Some(ref title) = self.y_axis.title {
-            // Draw vertically on the left (one char per row, so char count governs height)
+        if let (Some(title), Some(x)) = (self.y_axis.title.as_deref(), y_title_x) {
+            // Draw vertically in its own column left of the labels (#1708),
+            // one char per row, so char count governs height
             let char_count = u16::try_from(title.chars().count()).unwrap_or(u16::MAX);
             let y_start = inner_y + (inner_h.saturating_sub(char_count)) / 2;
             // A title longer than the rows down to the frame's bottom is
@@ -148,7 +149,7 @@ impl Chart {
             for (y, ch) in (y_start..bottom).zip(shown) {
                 let mut cell = Cell::new(ch);
                 cell.fg = Some(self.y_axis.color);
-                ctx.set(y_label_x, y, cell);
+                ctx.set(x, y, cell);
             }
         }
 

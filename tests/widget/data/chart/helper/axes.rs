@@ -201,13 +201,13 @@ fn test_chart_x_labels_and_y_title_wider_than_u16() {
     let column: String = (0..16).map(|y| sym(&buffer, 3, y)).collect();
     assert_eq!(column, format!("  {}…  ", "v".repeat(11)));
     // The X label row (area row 11, under a free row): the title in
-    // column 0, then the labels, wider than any slot, thinned to both ends
+    // column 0, then, past the Y label column (#1708), the labels, wider than any slot, thinned to both ends
     // (the last on the plot's last column, the frame's free column after
     // it) and each a lone `…`: a custom label is opaque and never cut
     // (#1659)
     assert_eq!(rows[12].trim(), "v", "{:?}", rows[12]);
     assert_eq!(
-        rows[13], "   …   …                       …   ",
+        rows[13], "   …    …                      …   ",
         "{:?}",
         rows[13]
     );
@@ -540,4 +540,53 @@ fn test_chart_x_labels_sit_on_grid_lines() {
             }
         }
     }
+}
+
+/// The vertical Y title has its own column left of the Y labels: no label
+/// is overwritten, and the labels, plot and X labels move one column
+/// right (#1708). Every cell pinned, at an offset too, and the title in
+/// the Y axis color
+#[test]
+fn test_chart_y_title_has_its_own_column() {
+    use revue::style::Color;
+    let chart = || {
+        plain()
+            .y_axis(
+                Axis::new()
+                    .title("Value")
+                    .grid(false)
+                    .format(AxisFormat::Fixed(2))
+                    .color(Color::RED),
+            )
+            .series(Series::new("Test").data(vec![(0.0, 0.0), (10.0, 10.0)]))
+    };
+    let buffer = render(&chart(), 30, 12);
+    assert_eq!(
+        rows(&buffer),
+        [
+            " 10.00                     ╱╱ ",
+            "                         ╱╱   ",
+            "V 8.00                ╱╱╱     ",
+            "a 6.00             ╱╱╱        ",
+            "l                ╱╱           ",
+            "u 4.00        ╱╱╱             ",
+            "e 2.00     ╱╱╱                ",
+            "         ╱╱                   ",
+            "  0.00 ╱╱                     ",
+            "                              ",
+            "                              ",
+            "       0   2   4   6   8   10 ",
+        ]
+    );
+    for y in 2..7 {
+        assert_eq!(buffer.get(0, y).unwrap().fg, Some(Color::RED), "row {y}");
+    }
+    // Without the title the labels start in column 0
+    let plain_rows = render_rows(
+        &plain().series(Series::new("Test").data(vec![(0.0, 0.0), (10.0, 10.0)])),
+        30,
+        12,
+    );
+    assert_eq!(plain_rows[0], "10.00                      ╱╱ ");
+    super::super::assert_same_when_offset(chart(), 30, 12);
 }

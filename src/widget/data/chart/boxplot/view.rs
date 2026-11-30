@@ -45,6 +45,7 @@ impl View for BoxPlot {
             let parts = PlotParts {
                 title: self.title.is_some(),
                 x_title: false,
+                y_title: false,
                 gap_row: false,
                 right_gap: true,
             };
