@@ -23,9 +23,9 @@ fn test_scatter_series_colors() {
         )
         .series(ScatterSeries::new("B").points(&[(10.0, 10.0)]))
         .colors(ColorScheme::new(vec![Color::GREEN, Color::BLUE]));
-    // The plot starts at column 5, after the 4-column Y labels ("-0.5")
+    // The plot starts at column 3, after the 2-column Y labels ("10")
     let buffer = render(&chart, 40, 20);
-    assert_eq!(buffer.get(6, 16).unwrap().fg, Some(Color::RED));
+    assert_eq!(buffer.get(4, 16).unwrap().fg, Some(Color::RED));
     assert_eq!(buffer.get(36, 0).unwrap().fg, Some(Color::BLUE));
 }
 

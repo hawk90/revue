@@ -119,7 +119,8 @@ fn test_scatter_any_tick_count_draws() {
 }
 
 /// A 30x12 chart with horizontal grid lines and Y labels of `format` (in
-/// red) on the bounds -0.25..1.25 (fixed ends are not padded, #990)
+/// red) on the bounds -0.25..1.25 (fixed ends are not padded, #990): the
+/// nice ticks 0 and 1 (#1691), on rows 1 and 7
 fn y_labeled(format: &str) -> revue::render::Buffer {
     use revue::style::Color;
     use revue::widget::data::chart::AxisFormat;
@@ -140,15 +141,21 @@ fn y_labeled(format: &str) -> revue::render::Buffer {
 /// the area, and the plot starts after it and a gap column (#1614)
 #[test]
 fn test_scatter_y_label_column_fits_the_widest_label() {
-    // "-0.25" and "1.25": 5 columns, right-aligned (#1659), the plot (its
-    // grid lines) at 6, each label on its grid line's row: the top and
-    // bottom of the plot (#1622)
+    // "1" and "0": 1 column (#1659), the plot (its grid lines) at 2, each
+    // label on its grid line's row (#1622)
     let rows = rows(&y_labeled("{}"));
-    assert_eq!(rows[0], format!(" 1.25 ├{} ", "─".repeat(22)));
-    for (y, row) in rows.iter().enumerate().take(9).skip(1) {
-        assert_eq!(*row, " ".repeat(30), "row {y}");
+    for (y, row) in rows.iter().enumerate().take(10) {
+        let want = match y {
+            1 => format!("1 ├{} ", "─".repeat(26)),
+            7 => format!("0 ├{} ", "─".repeat(26)),
+            _ => " ".repeat(30),
+        };
+        assert_eq!(*row, want, "row {y}");
     }
-    assert_eq!(rows[9], format!("-0.25 ├{} ", "─".repeat(22)));
+    // Labels as wide as -0.25: the column takes their width
+    let rows = super::super::rows(&y_labeled("-{}.25"));
+    assert_eq!(rows[1], format!("-1.25 ├{} ", "─".repeat(22)));
+    assert_eq!(rows[7], format!("-0.25 ├{} ", "─".repeat(22)));
 }
 
 /// A custom label is opaque: one wider than the column is a lone `…`,
@@ -156,22 +163,23 @@ fn test_scatter_y_label_column_fits_the_widest_label() {
 #[test]
 fn test_scatter_y_labels_past_a_third_are_a_lone_ellipsis() {
     use revue::style::Color;
-    // "1.25xxxxxxxxxx" is 14 columns, past the 10 of the column: the plot
+    // "1xxxxxxxxxx" is 11 columns, past the 10 of the column: the plot
     // at 11
     let buffer = y_labeled("{}xxxxxxxxxx");
     let lines = rows(&buffer);
-    assert_eq!(lines[0], format!("         … ├{} ", "─".repeat(17)));
-    assert_eq!(lines[9], format!("         … ├{} ", "─".repeat(17)));
-    assert_eq!(buffer.get(9, 0).unwrap().fg, Some(Color::RED));
-    assert_eq!(buffer.get(9, 9).unwrap().fg, Some(Color::RED));
-    // Wide glyphs: "1.25가나다라" is 12 columns
-    let lines = rows(&y_labeled("{}가나다라"));
-    assert_eq!(lines[0], format!("         … ├{} ", "─".repeat(17)));
+    assert_eq!(lines[1], format!("         … ├{} ", "─".repeat(17)));
+    assert_eq!(lines[7], format!("         … ├{} ", "─".repeat(17)));
+    assert_eq!(buffer.get(9, 1).unwrap().fg, Some(Color::RED));
+    assert_eq!(buffer.get(9, 7).unwrap().fg, Some(Color::RED));
+    // Wide glyphs: "1가나다라다" is 11 columns
+    let lines = rows(&y_labeled("{}가나다라다"));
+    assert_eq!(lines[1], format!("         … ├{} ", "─".repeat(17)));
 }
 
-/// A huge tick count draws one grid line and Y label per row and an X
-/// label every other column, instead of looping once per tick (#1615,
-/// #1616)
+/// A huge tick count draws at most one grid line and Y label per row and
+/// one grid line per column, on the nice step the cells have room for, the
+/// X labels at least two columns apart, instead of looping once per tick
+/// (#1615, #1616, #1691)
 #[test]
 fn test_scatter_huge_tick_counts_are_capped_at_the_cells() {
     use revue::widget::data::chart::AxisFormat;
@@ -188,14 +196,22 @@ fn test_scatter_huge_tick_counts_are_capped_at_the_cells() {
                 .format(AxisFormat::Custom("y".into())),
         );
     let rows = rows(&render(&chart, 30, 12));
-    // The plot is columns 2..29 of rows 0..10, a grid line and a Y label
-    // on every row of it; X labels every other column, the last on the
-    // plot's last column (#1622)
-    for (y, row) in rows[..10].iter().enumerate() {
-        assert_eq!(*row, format!("y ├{} ", "─".repeat(26)), "row {y}");
+    // The plot is columns 2..29 of rows 0..10 over -0.5..10.5: the step
+    // 2 on the rows (a grid line and a Y label each), 0.5 on the columns
+    // (a grid line each) and 1 for the X labels, on the grid lines
+    let line = format!("y ├{} ", "─".repeat(26));
+    let between = "  ││││││ │││││ ││││││ │││││ │ ";
+    for (y, row) in rows[..9].iter().enumerate() {
+        let want = if [1, 4, 7].contains(&y) {
+            between
+        } else {
+            &line[..]
+        };
+        assert_eq!(*row, want, "row {y}");
     }
+    assert_eq!(rows[9], "  ┴┴┴┴┴┴ ┴┴┴┴┴ ┴┴┴┴┴┴ ┴┴┴┴┴ ┴ ");
     assert_eq!(rows[10], " ".repeat(30));
-    assert_eq!(rows[11], format!("  {}", "x ".repeat(14)));
+    assert_eq!(rows[11], "   x x x  x x  x x x  x x x   ");
 }
 
 /// The two points (0, 0) and (10, 10) on the padded bounds -0.5..10.5,
@@ -217,30 +233,41 @@ fn two_points() -> ScatterChart {
 
 /// Y labels sit on the rows of the horizontal grid lines and X labels are
 /// centered on the vertical ones, the points on the same scale: the
-/// chart area is columns 6..39 and rows 0..18 of 40x20, y_max on its top
-/// row and y_min on its bottom one, x_max on its last column, all drawn,
-/// at an offset too (#1622)
+/// chart area is columns 3..39 and rows 0..18 of 40x20, the ticks on the
+/// nice values inside -0.5..10.5, all drawn, at an offset too (#1622,
+/// #1691)
 #[test]
 fn test_scatter_labels_grid_and_points_share_the_chart_cells() {
     use super::super::render_at;
     use revue::layout::Rect;
     use revue::style::Color;
-    let plain = format!("     {} ", "│     │      │     │      │      │");
-    let line = |label: &str| format!("{label:>4} ├{} ", "─".repeat(33));
-    let mut expected: Vec<String> = (0..20).map(|_| plain.clone()).collect();
-    expected[0] = format!("10.5 ├{}★── ", "─".repeat(30));
-    for (y, label) in [
-        (3, "8.3"),
-        (6, "6.1"),
-        (10, "3.9"),
-        (13, "1.7"),
-        (17, "-0.5"),
-    ] {
-        expected[y] = line(label);
-    }
-    expected[16] = format!("     │★{}", &plain[9..]);
-    expected[18] = " ".repeat(40);
-    expected[19] = "   -0.5   1.7    3.9   6.1    8.3   10.5".to_string();
+    // The ticks on the nice values 0..10 by 2 (#1691), each label and
+    // grid line on the row or column of its value's points
+    let expected: Vec<String> = [
+        "10 ├────────────────────────────────★── ",
+        "    │     │      │     │      │     │   ",
+        "    │     │      │     │      │     │   ",
+        " 8 ├─────────────────────────────────── ",
+        "    │     │      │     │      │     │   ",
+        "    │     │      │     │      │     │   ",
+        " 6 ├─────────────────────────────────── ",
+        "    │     │      │     │      │     │   ",
+        "    │     │      │     │      │     │   ",
+        "    │     │      │     │      │     │   ",
+        " 4 ├─────────────────────────────────── ",
+        "    │     │      │     │      │     │   ",
+        "    │     │      │     │      │     │   ",
+        " 2 ├─────────────────────────────────── ",
+        "    │     │      │     │      │     │   ",
+        "    │     │      │     │      │     │   ",
+        " 0 ├★────────────────────────────────── ",
+        "    ┴     ┴      ┴     ┴      ┴     ┴   ",
+        "                                        ",
+        "    0     2      4     6      8    10   ",
+    ]
+    .iter()
+    .map(|r| r.to_string())
+    .collect();
     assert_eq!(rows(&render(&two_points(), 40, 20)), expected);
 
     let buffer = render_at(&two_points(), Rect::new(3, 2, 40, 20));
@@ -259,7 +286,7 @@ fn test_scatter_labels_grid_and_points_share_the_chart_cells() {
             assert_eq!(cell.symbol, want, "({x}, {y})");
             let label_fg = if y == 21 && cell.symbol != ' ' {
                 Some(Color::GREEN)
-            } else if x < 8 && cell.symbol != ' ' && inside {
+            } else if x < 5 && cell.symbol != ' ' && inside {
                 Some(Color::RED)
             } else {
                 None
@@ -299,26 +326,25 @@ fn x_labeled(format: &str, ticks: usize, width: u16) -> (String, String) {
 /// kept, and never cut (#1659)
 #[test]
 fn test_scatter_x_labels_are_thinned_to_fit() {
-    // Ticks on columns 5, 9, 14 and 18: 3 columns, too few for "-0.50"
+    // The nice ticks 0, 5 and 10 (#1691) on columns 3, 10 and 17: the
+    // labels fit between them
     let (grid, labels) = x_labeled("fixed2", 3, 20);
-    assert_eq!(grid, "-0.5 ┴   ┴   ┴    ┴ ");
-    assert_eq!(labels, "   -0.50       10.50");
-    // Ticks 6 or 7 columns apart: "10.50" moves in to end on the last
-    // column
+    assert_eq!(grid, "   ┴      ┴      ┴  ");
+    assert_eq!(labels, " 0.00   5.00   10.00");
+    // Ticks 6 or 7 columns apart, 0 to 10 by 2
     let (grid, labels) = x_labeled("fixed2", 5, 40);
-    assert_eq!(grid, "-0.5 ┴     ┴      ┴     ┴      ┴      ┴ ");
-    assert_eq!(labels, "   -0.50 1.70   3.90  6.10   8.30  10.50");
+    assert_eq!(grid, "    ┴     ┴      ┴     ┴      ┴     ┴   ");
+    assert_eq!(labels, "  0.00  2.00   4.00  6.00   8.00  10.00 ");
 }
 
-/// Labels moved in never overwrite each other: too wide for the columns
-/// between their ticks, they are thinned to both ends, whole; wide glyphs
-/// stay whole (`rows` shows the right half of a wide glyph as '\0')
+/// Labels moved in never overwrite each other; wide glyphs stay whole
+/// (`rows` shows the right half of a wide glyph as '\0')
 #[test]
 fn test_scatter_x_labels_moved_in_never_overwrite() {
-    // Ticks on columns 5, 11, 17 and 24; "가10.5" is 6 columns
+    // Ticks 0, 5 and 10 on columns 3, 13 and 23; "가10" is 4 columns
     let (grid, labels) = x_labeled("가{}", 3, 26);
-    assert_eq!(grid, "-0.5 ┴     ┴     ┴      ┴ ");
-    assert_eq!(labels, "  가\0-0.5            가\x0010.5");
+    assert_eq!(grid, "   ┴         ┴         ┴  ");
+    assert_eq!(labels, "  가\x000       가\x005      가\x0010 ");
 }
 
 /// A legend box drawn over the axis labels leaves out each label it would
@@ -336,7 +362,7 @@ fn test_scatter_legend_leaves_out_the_labels_it_covers() {
         assert_eq!(rows[y].chars().next(), Some(' '), "row {y}: {rows:#?}");
     }
     // The labels above the box are kept
-    assert!(rows[0].starts_with("2.0"), "{rows:#?}");
+    assert!(rows[1].starts_with("2.0"), "{rows:#?}");
     // With an X title the label row is covered on the box's columns only
     let titled = ScatterChart::new()
         .grid(ChartGrid::new())
@@ -344,9 +370,13 @@ fn test_scatter_legend_leaves_out_the_labels_it_covers() {
         .series(ScatterSeries::new("Series A").points(&[(1.0, 1.0), (2.0, 2.0)]))
         .legend(Legend::bottom_left());
     let rows = render_rows(&titled, 50, 25);
-    let head: String = rows[23].chars().take(14).collect();
-    assert_eq!(head, " └──────────┘ ", "{rows:#?}");
-    assert!(rows[23].trim_end().ends_with("2.05"), "{rows:#?}");
+    let head: String = rows[23].chars().take(13).collect();
+    assert_eq!(head, " └──────────┘", "{rows:#?}");
+    // 1.0 is under the box and left out; 1.2 is past it, whole
+    assert_eq!(
+        rows[23], " └──────────┘1.2     1.4     1.6     1.8     2.0  ",
+        "{rows:#?}"
+    );
 }
 
 /// A title wider than the area is cut with `…` (#1681), on a cell

@@ -117,12 +117,12 @@ fn test_time_series_filled_keeps_its_line() {
     assert_eq!(
         fill_rows(&buffer, shade)[..6],
         [
-            "76.250                         ───● ",
-            "69.375                  ───────#### ",
-            "62.500            ──────########### ",
-            "55.625     ───────################# ",
-            "       ●───######################## ",
-            "48.750 ############################ ",
+            "                               ───● ",
+            "70                     ────────#### ",
+            "60             ────────############ ",
+            "       ────────#################### ",
+            "50 ●───############################ ",
+            "   ################################ ",
         ]
     );
     // The line keeps the series color
@@ -139,16 +139,16 @@ fn test_time_series_filled_step_follows_the_step() {
     assert_eq!(
         fill_rows(&buffer, Color::rgb(0, 76, 76))[..10],
         [
-            "94                  ●─────────────────│ ",
+            "                    ●─────────────────│ ",
+            "80                  │#################│ ",
             "                    │#################│ ",
-            "72                  │#################│ ",
-            "                    │#################│ ",
-            "50 ●────────────────│#################│ ",
+            "60                  │#################│ ",
+            "   ●────────────────│#################│ ",
+            "40 ###################################│ ",
             "   ###################################│ ",
-            "28 ###################################│ ",
-            "   ###################################│ ",
+            "20 ###################################│ ",
             "   ###################################● ",
-            " 6 #################################### ",
+            "   #################################### ",
         ]
     );
 }
@@ -186,9 +186,17 @@ fn test_time_series_fill_stays_under_the_line() {
                 if !matches!(style, TimeLineStyle::Solid | TimeLineStyle::Step) {
                     continue;
                 }
-                // The plot starts past the value label on the top row and
-                // the gap column after it
-                let sym = |x: u16| filled.get(x, 0).unwrap().symbol;
+                // The plot starts past a value label (on the first row
+                // that has one) and the gap column after it
+                let label_row = (0..h - 2)
+                    .find(|&y| {
+                        let first = (0..w)
+                            .map(|x| filled.get(x, y).unwrap().symbol)
+                            .find(|&c| c != ' ');
+                        first.is_some_and(|c| c.is_ascii_digit() || c == '-')
+                    })
+                    .unwrap();
+                let sym = |x: u16| filled.get(x, label_row).unwrap().symbol;
                 let label_start = (0..w).find(|&x| sym(x) != ' ').unwrap();
                 let plot_x = (label_start..w).find(|&x| sym(x) == ' ').unwrap() + 1;
                 for x in plot_x..w {
@@ -224,10 +232,16 @@ proptest! {
     ) {
         let chart = TimeSeries::new().series(TimeSeriesData::new("s").points(points));
         let buffer = render(&chart, w, h);
-        // The top grid row (row 1, under the legend) starts with the
-        // right-aligned value label, which holds no spaces, then the gap
-        // column; the plot starts after it
-        let sym = |x: u16| buffer.get(x, 1).unwrap().symbol;
+        // A labeled row (under the legend) starts with the right-aligned
+        // value label, which holds no spaces, then the gap column; the
+        // plot starts after it
+        let label_row = (1..h - 2)
+            .find(|&y| {
+                let first = (0..w).map(|x| buffer.get(x, y).unwrap().symbol).find(|&c| c != ' ');
+                first.is_some_and(|c| c.is_ascii_digit() || c == '-' || c == '…')
+            })
+            .unwrap();
+        let sym = |x: u16| buffer.get(x, label_row).unwrap().symbol;
         let label_start = (0..w).find(|&x| sym(x) != ' ').unwrap();
         let label_end = (label_start..w).find(|&x| sym(x) == ' ').unwrap();
         prop_assert!(label_end <= w / 3);
@@ -262,17 +276,17 @@ fn fills_are_drawn_under_every_line() {
         .show_legend(false);
     let buffer = render(&chart, 40, 12);
     let shade = Some(Color::rgb(0, 0, 76));
-    // The red line on row 8, columns 7..=38 (after the value labels,
-    // "10.450" the widest), over the fill
-    for x in 7..39 {
+    // The red line on row 8, columns 3..=38 (after the value labels of
+    // the nice ticks, "10" the widest), over the fill
+    for x in 3..39 {
         let cell = buffer.get(x, 8).unwrap();
-        let want = if x == 7 || x == 38 { '●' } else { '─' };
+        let want = if x == 3 || x == 38 { '●' } else { '─' };
         assert_eq!((cell.symbol, cell.fg), (want, Some(Color::RED)), "x={x}");
         assert_eq!(cell.bg, shade, "x={x}");
     }
     // The blue line on the top row, the fill under it down to the plot's
     // last row, past the red line
-    for x in 7..39 {
+    for x in 3..39 {
         assert_eq!(buffer.get(x, 0).unwrap().fg, Some(Color::BLUE), "x={x}");
         for y in (1..8).chain([9]) {
             let cell = buffer.get(x, y).unwrap();
@@ -329,8 +343,8 @@ fn points_are_drawn_over_every_line() {
             .collect()
     };
     // The red middle point lies on the blue line
-    assert_eq!(points(Color::RED), [(38, 0), (22, 4), (6, 8)]);
-    assert_eq!(points(Color::BLUE), [(6, 4), (38, 4)]);
+    assert_eq!(points(Color::RED), [(38, 0), (20, 4), (3, 8)]);
+    assert_eq!(points(Color::BLUE), [(3, 4), (38, 4)]);
     let blue_line = buffer.get(21, 4).unwrap();
     assert_eq!((blue_line.symbol, blue_line.fg), ('─', Some(Color::BLUE)));
 }

@@ -10,11 +10,11 @@ use crate::utils::number_fit::{fit_first, fit_time};
 use crate::widget::data::chart::chart_common::plot::{label_ticks, AxisRange};
 use crate::widget::data::chart::chart_common::AxisFormat;
 use crate::widget::data::chart::chart_render::{
-    draw_x_labels, fit_column, fit_x_labels, format_axis, put_label, widest_label,
+    draw_x_labels, fit_column, fit_x_labels, format_axis, put_label, widest_label, y_axis_ticks,
 };
 use crate::widget::traits::RenderContext;
 
-/// The value axis has four intervals, fewer on a shorter plot
+/// The value axis has about four intervals, fewer on a shorter plot
 const VALUE_TICKS: usize = 4;
 
 /// Seconds in an hour
@@ -28,13 +28,11 @@ fn value_labels(values: &[f64], width: usize, lossy: bool) -> Vec<String> {
 
 impl TimeSeries {
     /// The value ticks on a plot of `rows` rows, from the top row down:
-    /// each tick's row in the plot (tick `i` of four on the row the marks
-    /// of its value are on, at most one per row) and its value
+    /// each tick's row in the plot (on the nice values of about four
+    /// intervals, #1691, each on the row the marks of its value are on, at
+    /// most one per row) and its value
     pub(super) fn value_ticks(&self, rows: u16, value: AxisRange) -> Vec<(u16, f64)> {
-        label_ticks(VALUE_TICKS, rows.saturating_sub(1), 1)
-            .into_iter()
-            .map(|(i, cell)| (cell, value.tick_value(VALUE_TICKS - i, VALUE_TICKS)))
-            .collect()
+        y_axis_ticks(rows, VALUE_TICKS, value)
     }
 
     /// The width of the widest value label on a plot of `rows` rows, shown

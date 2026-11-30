@@ -5,8 +5,8 @@ use crate::layout::Rect;
 use crate::style::Color;
 use crate::widget::data::chart::chart_common::plot::PlotLayout;
 use crate::widget::data::chart::chart_render::{
-    legend_box, render_axis_title, render_chart_x_labels, render_chart_y_labels, render_grid,
-    render_legend_in, render_title, y_axis_label_columns, LegendItem,
+    legend_box, render_axis_title, render_chart_x_labels, render_chart_y_labels, render_grid_lines,
+    render_legend_in, render_title, x_axis_points, y_axis_label_columns, y_axis_ticks, LegendItem,
 };
 use crate::widget::traits::{RenderContext, View};
 
@@ -60,13 +60,17 @@ impl View for ScatterChart {
         }
 
         // Render components using shared functions
-        render_grid(
-            ctx,
-            chart_area,
-            &self.grid,
-            self.x_axis.ticks,
-            self.y_axis.ticks,
-        );
+        // The grid on the nice ticks the labels are on (#1691)
+        let columns: Vec<u16> =
+            x_axis_points(x_range, self.x_axis.ticks, (0, chart_area.width - 1), 1)
+                .into_iter()
+                .map(|(cell, _)| cell)
+                .collect();
+        let rows: Vec<u16> = y_axis_ticks(chart_area.height, self.y_axis.ticks, y_range)
+            .into_iter()
+            .map(|(cell, _)| cell)
+            .collect();
+        render_grid_lines(ctx, chart_area, &self.grid, &columns, &rows);
         self.render_points(ctx, chart_area, (x_range, y_range));
 
         // The legend box is drawn over the frame: a label it would cover

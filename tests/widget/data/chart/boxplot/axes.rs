@@ -9,20 +9,21 @@ use revue::widget::data::chart::BoxPlot;
 fn test_boxplot_value_axis_labels() {
     let bp = BoxPlot::new().group_stats("Data", even_stats());
     let rows = rows(&render(&bp, 40, 20));
-    // Five labels from the padded max (105) down to the padded min (-5),
-    // on the plot's rows 0..17 as the boxes (#990), formatted together
-    // with one decimal and right-aligned (#1659)
+    // The nice ticks 0..100 by 20 inside the padded -5..105 (#1691), on
+    // the plot's rows 0..17 as the boxes (#990): 100 on the whiskers' top
+    // and 0 on their bottom; formatted together and right-aligned (#1659)
     for (y, label) in [
-        (0, "105.0 "),
-        (4, " 77.5 "),
-        (8, " 50.0 "),
-        (12, " 22.5 "),
-        (17, " -5.0 "),
+        (0, "100 "),
+        (3, " 80 "),
+        (6, " 60 "),
+        (10, " 40 "),
+        (13, " 20 "),
+        (16, "  0 "),
     ] {
         assert!(rows[y].starts_with(label), "row {y}: {:?}", rows[y]);
     }
-    let labeled = rows.iter().filter(|r| !r[..5].trim().is_empty()).count();
-    assert_eq!(labeled, 5, "{rows:#?}");
+    let labeled = rows.iter().filter(|r| !r[..3].trim().is_empty()).count();
+    assert_eq!(labeled, 6, "{rows:#?}");
 }
 
 #[test]
@@ -31,14 +32,14 @@ fn test_boxplot_category_labels() {
         .group_stats("A", even_stats())
         .group_stats("B", even_stats());
     let rows = rows(&render(&bp, 40, 20));
-    // Labels sit under their boxes: the groups split the 33 chart columns
-    // (x = 6..39) into bands of 16, centered on 14 and 30
+    // Labels sit under their boxes: the groups split the 35 chart columns
+    // (x = 4..39) into bands of 17, centered on 12 and 29
     let last: Vec<char> = rows[19].chars().collect();
-    assert_eq!(last[14], 'A');
-    assert_eq!(last[30], 'B');
+    assert_eq!(last[12], 'A');
+    assert_eq!(last[29], 'B');
     // The whiskers run down the same columns
-    let whisker: Vec<char> = rows[3].chars().collect();
-    assert_eq!((whisker[14], whisker[30]), ('│', '│'));
+    let whisker: Vec<char> = rows[2].chars().collect();
+    assert_eq!((whisker[12], whisker[29]), ('│', '│'));
     assert_eq!(whisker.iter().filter(|&&c| c != ' ').count(), 2);
 }
 
@@ -76,7 +77,11 @@ fn test_boxplot_horizontal_value_label_wider_than_u16() {
         .value_axis(axis)
         .horizontal();
     let buffer = render(&bp, 40, 20);
-    assert_eq!(cols(&buffer, 19, 0, 40), format!("  …{}… ", " ".repeat(35)));
+    // The nice ticks 0 and 100 (#1691), each a lone `…` on its column
+    assert_eq!(
+        cols(&buffer, 19, 0, 40),
+        format!("   …{}…   ", " ".repeat(32))
+    );
 }
 
 /// A horizontal plot's label column is as wide as the longest label up to
@@ -119,27 +124,28 @@ fn cols(buffer: &Buffer, y: u16, from: usize, to: usize) -> String {
     row_chars(buffer, y)[from..to].iter().collect()
 }
 
-// 40x20 vertical: chart columns 6..39 (33), median row 8, label row 19.
+// 40x20 vertical: chart columns 4..39 (35, after the 3-column labels of
+// the nice ticks 0..100), median row 8, label row 19.
 // Each group needs a column; with one each, a box is a single `├` on the
 // median row.
 
 #[test]
 fn test_boxplot_groups_that_exactly_fit_have_no_marker() {
-    let buffer = render(&many(33, ascii), 40, 20);
-    assert_eq!(cols(&buffer, 8, 6, 40), format!("{} ", "├".repeat(33)));
-    let labels: String = (0..33).map(ascii).collect();
-    assert_eq!(cols(&buffer, 19, 6, 40), format!("{labels} "));
+    let buffer = render(&many(35, ascii), 40, 20);
+    assert_eq!(cols(&buffer, 8, 4, 40), format!("{} ", "├".repeat(35)));
+    let labels: String = (0..35).map(ascii).collect();
+    assert_eq!(cols(&buffer, 19, 4, 40), format!("{labels} "));
 }
 
 #[test]
 fn test_boxplot_groups_beyond_width_are_marked() {
-    // 34 groups in 33 columns: 32 are drawn and `…` takes the last column
-    let buffer = render(&many(34, ascii), 40, 20);
-    assert_eq!(cols(&buffer, 8, 6, 40), format!("{}  ", "├".repeat(32)));
-    let labels: String = (0..32).map(ascii).collect();
-    assert_eq!(cols(&buffer, 19, 6, 40), format!("{labels}… "));
+    // 36 groups in 35 columns: 34 are drawn and `…` takes the last column
+    let buffer = render(&many(36, ascii), 40, 20);
+    assert_eq!(cols(&buffer, 8, 4, 40), format!("{}  ", "├".repeat(34)));
+    let labels: String = (0..34).map(ascii).collect();
+    assert_eq!(cols(&buffer, 19, 4, 40), format!("{labels}… "));
     // The `…` is styled like the labels
-    let (label, marker) = (buffer.get(6, 19).unwrap(), buffer.get(38, 19).unwrap());
+    let (label, marker) = (buffer.get(4, 19).unwrap(), buffer.get(38, 19).unwrap());
     assert_eq!(marker.fg, label.fg);
     assert!(marker.fg.is_some());
     // Nothing else is drawn in the reserved column
@@ -157,26 +163,26 @@ fn test_boxplot_far_too_many_groups() {
 
 #[test]
 fn test_boxplot_more_than_65535_groups() {
-    // Group 65536 would wrap onto column 6
+    // Group 65536 would wrap onto column 4
     let buffer = render(&many(70_000, ascii), 40, 20);
-    assert_eq!(cols(&buffer, 8, 6, 40), format!("{}  ", "├".repeat(32)));
-    let labels: String = (0..32).map(ascii).collect();
-    assert_eq!(cols(&buffer, 19, 6, 40), format!("{labels}… "));
+    assert_eq!(cols(&buffer, 8, 4, 40), format!("{}  ", "├".repeat(34)));
+    let labels: String = (0..34).map(ascii).collect();
+    assert_eq!(cols(&buffer, 19, 4, 40), format!("{labels}… "));
 }
 
 #[test]
 fn test_boxplot_wide_label_next_to_the_marker() {
-    // 32 of 34 groups drawn, one column each (6..37), `…` at 38. "한" is
+    // 34 of 36 groups drawn, one column each (4..37), `…` at 38. "한" is
     // 2 wide: each name is cut to its one-column band, a lone `…` (#1692),
     // so none reaches the marker's column
-    let buffer = render(&many(34, |_| "한".into()), 40, 20);
+    let buffer = render(&many(36, |_| "한".into()), 40, 20);
     let at = |x| buffer.get(x, 19).unwrap().symbol;
     assert_eq!([at(36), at(37), at(38), at(39)], ['…', '…', '…', ' ']);
 
-    // "a한" on group 31 (column 37) is cut to its band too; the
+    // "a한" on group 33 (column 37) is cut to its band too; the
     // one-column names beside it are whole
     let buffer = render(
-        &many(34, |i| if i == 31 { "a한".into() } else { "x".into() }),
+        &many(36, |i| if i == 33 { "a한".into() } else { "x".into() }),
         40,
         20,
     );
@@ -275,19 +281,20 @@ fn value_labeled(format: &str) -> Buffer {
 /// of the area, with a gap column before the chart (#1614)
 #[test]
 fn test_boxplot_value_label_column_fits_the_widest_label() {
-    // "105" .. "-5": 4 columns ("77.5"), right-aligned, the chart at
-    // 5..28, "A" centered on 17
+    // The nice ticks "100" .. "0" (#1691): 3 columns, right-aligned, the
+    // chart at 4..28, "A" centered on 16
     let rows = rows(&value_labeled("{}"));
     for (y, label) in [
-        (0, " 105"),
-        (2, "77.5"),
-        (4, "  50"),
-        (6, "22.5"),
-        (9, "  -5"),
+        (0, "100"),
+        (2, " 80"),
+        (3, " 60"),
+        (5, " 40"),
+        (6, " 20"),
+        (8, "  0"),
     ] {
-        assert_eq!(&rows[y][..5], format!("{label} "), "row {y}");
+        assert_eq!(&rows[y][..4], format!("{label} "), "row {y}");
     }
-    assert_eq!(rows[11], format!("{}A{}", " ".repeat(17), " ".repeat(12)));
+    assert_eq!(rows[11], format!("{}A{}", " ".repeat(16), " ".repeat(13)));
 }
 
 /// A custom label is opaque: one wider than the column is a lone `…`,
@@ -295,26 +302,26 @@ fn test_boxplot_value_label_column_fits_the_widest_label() {
 #[test]
 fn test_boxplot_value_labels_past_a_third_are_a_lone_ellipsis() {
     use revue::style::Color;
-    // "77.5abcdefghij" is 14 columns, past the 10 of the column: the
+    // "100abcdefghij" is 13 columns, past the 10 of the column: the
     // chart at 11..29, "A" centered on 20
     let buffer = value_labeled("{}abcdefghij");
     let rows = rows(&buffer);
-    for y in [0, 2, 4, 6, 9] {
+    for y in [0, 2, 3, 5, 6, 8] {
         assert_eq!(cols(&buffer, y, 0, 11), "         … ", "row {y}");
     }
     assert_eq!(buffer.get(9, 0).unwrap().fg, Some(Color::RED));
     assert_eq!(rows[11], format!("{}A{}", " ".repeat(20), " ".repeat(9)));
 }
 
-/// A horizontal plot's value axis keeps both ends: on a collision an inner
-/// label is left out, never the maximum (#1661)
+/// A horizontal plot's value axis labels the nice ticks inside the padded
+/// 9000..31000, exact in `k` notation (#1659, #1691)
 #[test]
 fn test_boxplot_horizontal_value_axis_keeps_the_maximum() {
     let bp = BoxPlot::new()
         .group("a", &[10000.0, 20000.0, 30000.0])
         .horizontal();
     let rows = rows(&render(&bp, 28, 8));
-    assert_eq!(rows[7], "  9000      20000     31000 ");
+    assert_eq!(rows[7], "  10k  15k   20k  25k  30k  ");
 }
 
 /// Group names on one-column bands spread over the free cells of the label

@@ -93,29 +93,28 @@ pub(crate) fn render_grid_lines(
 // ============================================================================
 
 /// The ticks of `axis` labeled on a plot of `rows` rows, from the top
-/// row down: each tick's row and value, `max` on the top row and `min` on
-/// the bottom one, at most one per row and both ends kept (#1615, #1622)
+/// row down: each tick's row and value, on the nice values of the range
+/// ([`AxisRange::tick_points`], #1691) and the rows
+/// [`AxisRange::cell_from_max`] gives them, at most one per row (#1615,
+/// #1622)
 pub(crate) fn y_axis_ticks(rows: u16, ticks: usize, range: AxisRange) -> Vec<(u16, f64)> {
-    let ticks = ticks.max(1);
-    label_ticks(ticks, rows.saturating_sub(1), 1)
-        .into_iter()
-        .map(|(i, cell)| (cell, range.tick_value(ticks - i, ticks)))
-        .collect()
+    range.tick_points(ticks, (rows.saturating_sub(1), 1), true)
 }
 
-/// The ticks of an axis with `ticks` intervals over `range` labeled along
-/// `span + 1` columns from column `x`, at least `gap` columns apart and
-/// both ends kept: each tick's column and value
+/// The ticks of an axis with about `ticks` intervals over `range` labeled
+/// along `span + 1` columns from column `x`, on the nice values of the
+/// range ([`AxisRange::tick_points`], #1691), at least `gap` columns
+/// apart: each tick's column and value
 pub(crate) fn x_axis_points(
     range: AxisRange,
     ticks: usize,
     (x, span): (u16, u16),
     gap: u16,
 ) -> Vec<(u16, f64)> {
-    let ticks = ticks.max(1);
-    label_ticks(ticks, span, gap)
+    range
+        .tick_points(ticks, (span, gap), false)
         .into_iter()
-        .map(|(i, cell)| (x.saturating_add(cell), range.tick_value(i, ticks)))
+        .map(|(cell, value)| (x.saturating_add(cell), value))
         .collect()
 }
 

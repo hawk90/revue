@@ -6,10 +6,10 @@ use revue::widget::data::chart::{Axis, Marker, ScatterSeries};
 
 #[test]
 fn test_scatter_points_are_placed_on_the_padded_scale() {
-    // 40x20: chart area x=5 (after the Y labels, "-0.5" the widest, and a
-    // gap column), y=0, 34x18. Bounds pad the data by 5%: -0.5..10.5, so 0
-    // is 1.5 of the 33 columns past the first and 16.2 of the 17 rows
-    // down from the top (#1622)
+    // 40x20: chart area x=3 (after the Y labels, "10" the widest of the
+    // nice ticks 0..10, and a gap column), y=0, 36x18. Bounds pad the
+    // data by 5%: -0.5..10.5, so 0 is 1.6 of the 35 columns past the
+    // first and 16.2 of the 17 rows down from the top (#1622)
     let chart = bare().series(
         ScatterSeries::new("S")
             .points(&[(0.0, 0.0), (10.0, 10.0)])
@@ -17,7 +17,7 @@ fn test_scatter_points_are_placed_on_the_padded_scale() {
     );
     let buffer = render(&chart, 40, 20);
     assert_eq!(count_char(&buffer, '★'), 2);
-    assert_eq!(buffer.get(6, 16).unwrap().symbol, '★');
+    assert_eq!(buffer.get(4, 16).unwrap().symbol, '★');
     assert_eq!(buffer.get(36, 0).unwrap().symbol, '★');
 }
 

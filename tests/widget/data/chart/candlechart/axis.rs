@@ -11,12 +11,15 @@ fn test_chart_new_default() {
     let data = sample_data();
     let chart = CandleChart::new(data);
 
-    // 15 chart rows; the axis labels the top, middle and bottom row with
-    // the price range padded by 5% (98..118 → 97..119)
+    // 15 chart rows over the price range padded by 5% (98..118 → 97..119);
+    // the axis labels the nice prices of about two intervals, 100 and 110
+    // (#1691), each on its row
     let rows = render_rows(&chart, 80, 20);
-    assert_eq!(first_word(&rows[0]), "119.00");
-    assert_eq!(first_word(&rows[7]), "108.00");
-    assert_eq!(first_word(&rows[14]), "97.00");
+    let labeled: Vec<(usize, &str)> = (0..15)
+        .filter(|&y| rows[y].starts_with(|c: char| c.is_ascii_digit()))
+        .map(|y| (y, first_word(&rows[y])))
+        .collect();
+    assert_eq!(labeled, [(5, "110.00"), (12, "100.00")], "{rows:#?}");
     assert!(rows[15..].iter().all(|r| r.trim().is_empty()), "{rows:#?}");
 
     // One column per candle
@@ -43,7 +46,7 @@ fn test_chart_show_axis_builder() {
 fn test_chart_precision_builder() {
     let chart = CandleChart::new(sample_data()).precision(4);
     let rows = render_rows(&chart, 80, 20);
-    assert_eq!(first_word(&rows[0]), "119.0000");
+    assert_eq!(first_word(&rows[5]), "110.0000");
 }
 
 #[test]
@@ -59,8 +62,8 @@ fn test_high_precision_prices() {
         "{:?}",
         rows[0]
     );
-    let decimals = first_word(&rows[1]).split('.').nth(1).unwrap_or("");
-    assert_eq!(decimals.len(), 8, "{:?}", rows[1]);
+    // The nice price 110 on row 4, with the chart's 8 decimals
+    assert_eq!(first_word(&rows[4]), "110.00000000", "{rows:#?}");
 }
 
 /// The two candles of #990, padded range 97.5..108.5
@@ -85,22 +88,22 @@ fn candle_columns_line_up_on_every_row() {
     assert_eq!(
         rows,
         [
-            "108.50  │",
+            "        │",
             "        █",
+            "105.00 │█",
             "       │█",
-            "       │█",
-            "103.00 ██",
+            "       ██",
             "       █",
-            "       █",
+            "100.00 █",
             "       │",
-            " 97.50",
+            "",
         ]
     );
     // Labels in the axis color, candles in theirs, the gap column blank
     for y in 0..9 {
         assert_eq!(buffer.get(6, y).unwrap().symbol, ' ', "row {y}");
     }
-    assert_eq!(buffer.get(0, 0).unwrap().fg, Some(DISABLED_FG));
+    assert_eq!(buffer.get(0, 2).unwrap().fg, Some(DISABLED_FG));
     assert_eq!(buffer.get(7, 4).unwrap().fg, Some(Color::GREEN));
     assert_eq!(buffer.get(8, 0).unwrap().fg, Some(LIGHT_GRAY));
 }
@@ -118,7 +121,7 @@ fn a_wide_price_widens_the_label_column_on_every_row() {
         (CandleChart::new(data).height(5).precision(4), 12),
     ] {
         let rows = render_rows(&chart, 60, 5);
-        let label_end = rows[0].find(' ').unwrap();
+        let label_end = rows[1].find(' ').unwrap();
         assert_eq!(label_end + 1, column, "{rows:#?}");
         for row in &rows {
             let glyphs: Vec<usize> = row
@@ -141,13 +144,17 @@ fn a_wide_price_widens_the_label_column_on_every_row() {
 fn labels_in_a_narrow_area_are_whole_numbers() {
     let chart = CandleChart::new(two_candles()).height(5);
     let rows = render_rows(&chart, 15, 5);
-    // A third of 15 columns holds 5 columns of label: `108.50` and
-    // `103.00` keep their two decimals, so they do not fit and show as `…`
-    let labels: Vec<String> = [0, 2, 4]
-        .iter()
-        .map(|&row| rows[row].chars().take(6).collect())
+    // A third of 15 columns holds 5 columns of label: `105.00` and
+    // `100.00` (the nice prices, #1691) keep their two decimals, so they
+    // do not fit and show as `…`
+    let labels: Vec<String> = (0..5)
+        .map(|row| rows[row].chars().take(6).collect())
         .collect();
-    assert_eq!(labels, ["    … ", "    … ", "97.50 "], "{rows:#?}");
+    assert_eq!(
+        labels,
+        ["      ", "    … ", "      ", "    … ", "      "],
+        "{rows:#?}"
+    );
     // The candles start right of the column and its gap
     let starts = |x: usize| {
         rows.iter()
@@ -160,10 +167,11 @@ fn labels_in_a_narrow_area_are_whole_numbers() {
     assert!(starts(6) > 0 && starts(7) > 0, "{rows:#?}");
 }
 
-/// A one-row chart divided by `height - 1` and labeled its row `NaN`
+/// A one-row chart divided by `height - 1` and labeled its row `NaN`;
+/// its one label is the highest nice price
 #[test]
 fn a_one_row_chart_labels_its_highest_price() {
     let rows = render_rows(&CandleChart::new(two_candles()).height(1), 30, 2);
-    assert_eq!(rows[0].trim_end(), "108.50 ██");
+    assert_eq!(rows[0].trim_end(), "105.00 ██");
     assert!(rows[1].trim().is_empty());
 }

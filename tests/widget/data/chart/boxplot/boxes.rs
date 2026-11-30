@@ -8,14 +8,15 @@ use revue::widget::data::chart::{Axis, AxisFormat, BoxGroup, BoxPlot, ColorSchem
 
 #[test]
 fn test_boxplot_box_layout() {
-    // 40x20, no title: chart area x=6, y=0, 33x18. Bounds are the whisker
-    // range padded by 5% (-5..105), mapped onto 18 rows, the maximum on
-    // the top row as its value label (#990).
+    // 40x20, no title: chart area x=4 (after the 3-column labels of the
+    // nice ticks 0..100), y=0, 35x18. Bounds are the whisker range padded
+    // by 5% (-5..105), mapped onto 18 rows, each value on its label's row
+    // (#990).
     let bp = BoxPlot::new().group_stats("Data", even_stats());
     let buffer = render(&bp, 40, 20);
 
-    // Box is 60% of the 33-wide group (19), centered on column 22
-    let (left, right, center) = (13usize, 32usize, 22usize);
+    // Box is 60% of the 35-wide group (21), centered on column 21
+    let (left, right, center) = (11usize, 32usize, 21usize);
 
     let cap_high = row_chars(&buffer, 0);
     let q3 = row_chars(&buffer, 4);
@@ -47,7 +48,7 @@ fn test_boxplot_box_layout() {
 
     // Nothing is drawn below the lower whisker (the upper one is on the
     // top row)
-    assert!(row_chars(&buffer, 17)[6..].iter().all(|&c| c == ' '));
+    assert!(row_chars(&buffer, 17)[4..].iter().all(|&c| c == ' '));
 }
 
 #[test]
@@ -105,9 +106,9 @@ fn test_boxplot_box_width() {
         r - l
     };
     let base = || BoxPlot::new().group_stats("A", even_stats());
-    // Default 0.6 of 33 columns = 19, 0.8 of 33 = 26
-    assert_eq!(width_of(base()), 19);
-    assert_eq!(width_of(base().box_width(0.8)), 26);
+    // Default 0.6 of 35 columns = 21, 0.8 of 35 = 28
+    assert_eq!(width_of(base()), 21);
+    assert_eq!(width_of(base().box_width(0.8)), 28);
 }
 
 #[test]
@@ -181,11 +182,11 @@ fn test_boxplot_horizontal_layout() {
     // No vertical-orientation median caps
     assert_eq!(count_char(&buffer, '├'), 0);
 
-    // Value labels run from the padded min to the padded max along the
-    // bottom, each centered on its column of the boxes (#990)
+    // Value labels on the nice ticks inside the padded -5..105 along the
+    // bottom (#1691), each centered on its column of the boxes (#990)
     assert_eq!(
         rows(&buffer)[19],
-        "     -5.0  22.5    50.0    77.5   105.0 "
+        "      0    20    40    60    80    100  "
     );
 }
 
@@ -360,9 +361,10 @@ fn test_boxplot_65536_groups_draw_the_value_axis() {
     }
     let one = BoxPlot::new().group("g65535", &data);
 
-    // Vertical: the value labels in the 6 columns at the left
+    // Vertical: the value labels in the 4 columns at the left
     let (a, b) = (rows(&render(&many, 30, 12)), rows(&render(&one, 30, 12)));
-    let left = |r: &[String]| -> Vec<String> { r.iter().map(|l| l[..6].to_string()).collect() };
+    let left =
+        |r: &[String]| -> Vec<String> { r.iter().map(|l| l.chars().take(4).collect()).collect() };
     assert_eq!(left(&a), left(&b));
 
     // Horizontal: the value labels on the bottom row

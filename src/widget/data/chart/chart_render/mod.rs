@@ -16,7 +16,7 @@ mod spread;
 pub use axes::render_y_axis_labels;
 pub(crate) use axes::{
     put_text_centered, render_chart_x_labels, render_chart_y_labels, render_grid_lines,
-    render_value_x_labels, x_axis_points, y_axis_label_columns,
+    render_value_x_labels, x_axis_points, y_axis_label_columns, y_axis_ticks,
 };
 pub use axes::{render_axis_title, render_grid, render_x_axis_labels};
 pub(crate) use fit::fit_items;

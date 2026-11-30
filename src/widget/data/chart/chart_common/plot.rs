@@ -178,22 +178,296 @@ impl AxisRange {
     pub(crate) fn ticks_with(
         &self,
         ticks: usize,
-        (span, gap): (u16, u16),
+        span_gap: (u16, u16),
         from_max: bool,
         format: impl Fn(f64) -> String,
     ) -> Vec<Tick> {
-        let ticks = ticks.max(1);
-        label_ticks(ticks, span, gap)
+        self.tick_points(ticks, span_gap, from_max)
             .into_iter()
-            .map(|(i, cell)| {
-                let i = if from_max { ticks - i } else { i };
-                Tick {
-                    cell,
-                    label: format(self.tick_value(i, ticks)),
-                }
+            .map(|(cell, value)| Tick {
+                cell,
+                label: format(value),
             })
             .collect()
     }
+
+    /// The ticks to label along `span + 1` cells for about `ticks`
+    /// intervals, each with its cell and value, from cell 0 on (#1691).
+    ///
+    /// The ticks are on the multiples of a nice step, 1, 2 or 5 × 10^k
+    /// (as d3's `ticks` and matplotlib's `MaxNLocator`), the one nearest
+    /// to `ticks` intervals over the range, so their values are short and
+    /// exact; an end of the range is a tick only when it is a multiple.
+    /// That step shrinks while fewer than two ticks are in the range,
+    /// grows until the ticks are at least a cell apart (the grid lines'
+    /// step), then through that step's multiples until they are at least
+    /// `gap` cells apart (so the labels of any gap are on the grid
+    /// lines), never past the last step with a tick in the range. Then at most one per `gap`
+    /// cells is kept, the first and the last always ([`thin_ticks`]); when
+    /// `span` is under `gap` there is room for one, the first. With
+    /// `from_max`, cell 0 is `max`, as for rows counted down from the top.
+    ///
+    /// A range too wide for a step to be an f64 gets the evenly spaced
+    /// ticks of [`label_ticks`], both ends labeled.
+    pub(crate) fn tick_points(
+        &self,
+        ticks: usize,
+        (span, gap): (u16, u16),
+        from_max: bool,
+    ) -> Vec<(u16, f64)> {
+        let gap = gap.max(1);
+        match self.nice_points(ticks, (span, gap), from_max) {
+            Some(points) => thin_ticks(&points, gap),
+            None => {
+                let ticks = ticks.max(1);
+                label_ticks(ticks, span, gap)
+                    .into_iter()
+                    .map(|(i, cell)| {
+                        let i = if from_max { ticks - i } else { i };
+                        (cell, self.tick_value(i, ticks))
+                    })
+                    .collect()
+            }
+        }
+    }
+
+    /// The width of the range, as its base-10 logarithm so a range wider
+    /// than an f64 holds is measured too (#1672)
+    fn log_width(&self) -> f64 {
+        let range = self.max - self.min;
+        if range.is_finite() {
+            range.log10()
+        } else {
+            (self.max / 2.0 - self.min / 2.0).log10() + 2f64.log10()
+        }
+    }
+
+    /// Every nice tick of [`tick_points`](Self::tick_points) along `span +
+    /// 1` cells, ordered by cell, before thinning; `None` when there is
+    /// no nice multiple in the range or the step is not a finite f64
+    fn nice_points(
+        &self,
+        ticks: usize,
+        (span, gap): (u16, u16),
+        from_max: bool,
+    ) -> Option<Vec<(u16, f64)>> {
+        let log_width = self.log_width();
+        if !log_width.is_finite() {
+            return None;
+        }
+        // The base step: about `ticks` intervals, two ticks or more
+        let mut base = Step::about(log_width, ticks);
+        for _ in 0..8 {
+            if base.count(self) >= 2.0 {
+                break;
+            }
+            base = base.smaller();
+        }
+        // Grown to be a cell apart and no more ticks than cells: the step
+        // a grid line per tick is drawn on. Then, through multiples of that
+        // step, to be `gap` cells apart (`width * gap / span` or more), so
+        // the labels a wider gap keeps are on those grid lines; never so
+        // far that no tick is left
+        let mut step = base;
+        if span >= gap {
+            let per_cell = log_width - f64::from(span).log10();
+            let grow = |step: &mut Step, least: f64, next: &dyn Fn(Step) -> Step| {
+                while step.log10() < least - 1e-9 || step.count(self) > f64::from(span) + 1.0 {
+                    let larger = next(*step);
+                    if larger.count(self) < 1.0 {
+                        break;
+                    }
+                    *step = larger;
+                }
+            };
+            grow(&mut step, per_cell, &Step::larger);
+            let grid = step;
+            let least = per_cell + f64::from(gap).log10();
+            grow(&mut step, least, &|s: Step| s.next_multiple_of(grid));
+        }
+        let (lo, hi) = step.multiples(self)?;
+        let point = |k: f64| {
+            let value = step.multiple(k).clamp(self.min, self.max);
+            let cell = if from_max {
+                self.cell_from_max(value, span)
+            } else {
+                self.cell(value, span)
+            };
+            (cell, value)
+        };
+        if span < gap {
+            // Room for one: the first from cell 0
+            return Some(vec![point(if from_max { hi } else { lo })]);
+        }
+        let mut points: Vec<(u16, f64)> = (0..(hi - lo + 1.0) as u64)
+            .map(|i| point(lo + i as f64))
+            .collect();
+        if from_max {
+            points.reverse();
+        }
+        Some(points)
+    }
+}
+
+/// A tick step: `mantissa` (1, 2 or 5) × 10^`exp`
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Step {
+    mantissa: u8,
+    exp: i32,
+}
+
+impl Step {
+    /// `mantissa` × 10^`exp`, 10 × 10^k taken as 1 × 10^(k+1)
+    fn new(mantissa: u8, exp: f64) -> Self {
+        let exp = exp.clamp(-400.0, 400.0) as i32;
+        if mantissa >= 10 {
+            Self {
+                mantissa: 1,
+                exp: exp + 1,
+            }
+        } else {
+            Self { mantissa, exp }
+        }
+    }
+
+    /// The step about `intervals` intervals over a range 10^`log_width`
+    /// wide take, as d3's `tickIncrement`: the width over the intervals
+    /// rounded to the nearest 1, 2, 5 or 10 × 10^k (nearest by ratio)
+    fn about(log_width: f64, intervals: usize) -> Self {
+        let log = log_width - (intervals.max(1) as f64).log10();
+        let exp = log.floor();
+        let error = 10f64.powf(log - exp);
+        let mantissa = if error >= 50f64.sqrt() {
+            10
+        } else if error >= 10f64.sqrt() {
+            5
+        } else if error >= 2f64.sqrt() {
+            2
+        } else {
+            1
+        };
+        Self::new(mantissa, exp)
+    }
+
+    /// The next larger step that is a whole multiple of `base`: 1 → 2 →
+    /// 5 → 10, but 2 → 10 (5 is not a multiple of 2)
+    fn next_multiple_of(self, base: Self) -> Self {
+        let mut next = self.larger();
+        if next.exp == base.exp && !next.mantissa.is_multiple_of(base.mantissa) {
+            next = next.larger();
+        }
+        next
+    }
+
+    /// The next larger step: 1 → 2 → 5 → 10
+    fn larger(self) -> Self {
+        match self.mantissa {
+            1 => Self {
+                mantissa: 2,
+                ..self
+            },
+            2 => Self {
+                mantissa: 5,
+                ..self
+            },
+            _ => Self::new(10, f64::from(self.exp)),
+        }
+    }
+
+    /// The next smaller step: 10 → 5 → 2 → 1
+    fn smaller(self) -> Self {
+        match self.mantissa {
+            5 => Self {
+                mantissa: 2,
+                ..self
+            },
+            2 => Self {
+                mantissa: 1,
+                ..self
+            },
+            _ => Self::new(5, f64::from(self.exp) - 1.0),
+        }
+    }
+
+    /// The base-10 logarithm of the step
+    fn log10(self) -> f64 {
+        f64::from(self.mantissa).log10() + f64::from(self.exp)
+    }
+
+    /// The step as an f64 (0 or infinite past an f64's exponents)
+    fn value(self) -> f64 {
+        self.multiple(1.0)
+    }
+
+    /// Multiple `k` of the step. A negative power of ten divides, so a
+    /// tick of 0.1 steps is the f64 nearest its decimal (`3 / 10`, not
+    /// `3 * 0.1`), as d3 does.
+    fn multiple(self, k: f64) -> f64 {
+        let m = k * f64::from(self.mantissa);
+        if self.exp >= 0 {
+            m * 10f64.powi(self.exp)
+        } else {
+            m / 10f64.powi(-self.exp)
+        }
+    }
+
+    /// The first and last `k` whose multiple lies in `range`, `None` when
+    /// none does or the step is not a finite f64
+    fn multiples(self, range: &AxisRange) -> Option<(f64, f64)> {
+        let size = self.value();
+        if !(size.is_finite() && size > 0.0) {
+            return None;
+        }
+        let (mut lo, mut hi) = ((range.min / size).ceil(), (range.max / size).floor());
+        if !(lo.is_finite() && hi.is_finite()) {
+            return None;
+        }
+        // The division can land one off the multiple at an end
+        if self.multiple(lo - 1.0) >= range.min {
+            lo -= 1.0;
+        } else if self.multiple(lo) < range.min {
+            lo += 1.0;
+        }
+        if self.multiple(hi + 1.0) <= range.max {
+            hi += 1.0;
+        } else if self.multiple(hi) > range.max {
+            hi -= 1.0;
+        }
+        (lo <= hi).then_some((lo, hi))
+    }
+
+    /// How many multiples lie in `range`
+    fn count(self, range: &AxisRange) -> f64 {
+        self.multiples(range).map_or(0.0, |(lo, hi)| hi - lo + 1.0)
+    }
+}
+
+/// `points` (cells in order, each with its value) thinned to at most one
+/// per `gap` cells: a point is kept `gap` cells or more past the one kept
+/// before it, and the last always is, in place of kept ones closer than
+/// `gap` to it, so both ends stay (#1615, #1661)
+pub(crate) fn thin_ticks(points: &[(u16, f64)], gap: u16) -> Vec<(u16, f64)> {
+    let (Some(&first), Some(&last)) = (points.first(), points.last()) else {
+        return Vec::new();
+    };
+    let mut kept = vec![first];
+    if points.len() == 1 {
+        return kept;
+    }
+    let after = |kept: &[(u16, f64)]| kept[kept.len() - 1].0.saturating_add(gap);
+    for &point in &points[1..points.len() - 1] {
+        if point.0 >= after(&kept) {
+            kept.push(point);
+        }
+    }
+    while kept.len() > 1 && last.0 < after(&kept) {
+        kept.pop();
+    }
+    // With the first closer than `gap` to the last, the first alone
+    if last.0 >= after(&kept) {
+        kept.push(last);
+    }
+    kept
 }
 
 /// A labeled tick: its cell along the axis and its label

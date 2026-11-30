@@ -102,44 +102,44 @@ fn two_groups() -> BoxPlot {
 }
 
 /// No grid by default; a grid given with `.grid(..)` is drawn under the
-/// boxes: on the value labels' rows (columns, horizontal) and the groups'
-/// centers (#1682)
+/// boxes: on the value labels' rows (columns, horizontal), the nice ticks
+/// 1..6 (#1691), and the groups' centers (#1682)
 #[test]
 fn test_boxplot_draws_the_grid_it_is_given() {
     let plain = rows(&render(&two_groups(), 30, 10));
     assert_eq!(
         plain,
         [
-            "6.250              ───────    ",
-            "4.875              ┌─────┐    ",
-            "                   ├─────┤    ",
-            "3.500              │     │    ",
-            "        ┌─────┐    └─────┘    ",
-            "2.125   ├─────┤    ───────    ",
-            "        └─────┘               ",
-            "0.750                         ",
+            "6                 ────────    ",
+            "5                 ┌──────┐    ",
+            "4                 ├──────┤    ",
+            "                  │      │    ",
+            "3    ┌──────┐     └──────┘    ",
+            "2    ├──────┤     ────────    ",
+            "1    └──────┘                 ",
             "                              ",
-            "           a          b       ",
+            "                              ",
+            "        a            b        ",
         ]
     );
     let buffer = render(&two_groups().grid(ChartGrid::both()), 30, 10);
     assert_eq!(
         rows(&buffer),
         [
-            "6.250 ├────────────────────── ",
-            "4.875 ├────────────┌─────┐─── ",
-            "           │       ├─────┤    ",
-            "3.500 ├────────────│     │─── ",
-            "        ┌─────┐    └─────┘    ",
-            "2.125 ├─├─────┤────────────── ",
-            "        └─────┘       │       ",
-            "0.750 ├────────────────────── ",
+            "6 ├────────────────────────── ",
+            "5 ├───────────────┌──────┐─── ",
+            "4 ├───────────────├──────┤─── ",
+            "        │         │      │    ",
+            "3 ├──┌──────┐─────└──────┘─── ",
+            "2 ├──├──────┤──────────────── ",
+            "1 ├──└──────┘──────────────── ",
+            "        ┴            ┴        ",
             "                              ",
-            "           a          b       ",
+            "        a            b        ",
         ]
     );
     let grid = ChartGrid::both().effective_color();
-    for (x, y) in [(6, 0), (29 - 1, 0), (11, 2), (22, 6), (6, 7)] {
+    for (x, y) in [(2, 0), (29 - 1, 0), (8, 3), (21, 7), (2, 6)] {
         assert_eq!(buffer.get(x, y).unwrap().fg, Some(grid), "({x}, {y})");
     }
     // Only the lines asked for
@@ -148,15 +148,15 @@ fn test_boxplot_draws_the_grid_it_is_given() {
         30,
         10,
     ));
-    assert_eq!(y_only[2], plain[2]);
-    assert_eq!(y_only[0], "6.250 ├────────────────────── ");
+    assert_eq!(y_only[3], plain[3]);
+    assert_eq!(y_only[0], "6 ├────────────────────────── ");
     let x_only = rows(&render(
         &two_groups().grid(ChartGrid::new().x(true)),
         30,
         10,
     ));
-    assert_eq!(x_only[0], "6.250      │       ───────    ");
-    assert_eq!(x_only[7], "0.750      ┴          ┴       ");
+    assert_eq!(x_only[0], "6       │         ────────    ");
+    assert_eq!(x_only[7], "        ┴            ┴        ");
 
     let horizontal = rows(&render(
         &two_groups().horizontal().grid(ChartGrid::both()),
@@ -166,16 +166,16 @@ fn test_boxplot_draws_the_grid_it_is_given() {
     assert_eq!(
         horizontal,
         [
-            "  │     │      │     │      │ ",
-            "  ││ ┌─┬──┐ │  │     │      │ ",
+            "   │   │    │    │    │   │   ",
+            "   │ ┌─┬──┐ │    │    │   │   ",
             "a ├│─│ │  │─│──────────────── ",
-            "  ││ └─┴──┘ │  │     │      │ ",
-            "  │     │      │     │      │ ",
-            "  │    ││   ┌────┬────┐   │ │ ",
+            "   │ └─┴──┘ │    │    │   │   ",
+            "   │   │    │    │    │   │   ",
+            "   │   │    ┌────┬────┐   │   ",
             "b ├────│────│    │    │───│── ",
-            "  │    ││   └────┴────┘   │ │ ",
-            "  ┴     ┴      ┴     ┴      ┴ ",
-            "  0.75       3.50        6.25 ",
+            "   │   │    └────┴────┘   │   ",
+            "   ┴   ┴    ┴    ┴    ┴   ┴   ",
+            "   1   2    3    4    5   6   ",
         ]
     );
 }
@@ -188,11 +188,11 @@ fn test_boxplot_draws_its_legend() {
     assert_eq!(
         rows(&buffer)[..5],
         [
-            "6.250              ───────    ",
-            " ┌───┐             ┌─────┐    ",
-            " │■ a│             ├─────┤    ",
-            " │■ b│             │     │    ",
-            " └───┘  ┌─────┐    └─────┘    ",
+            "6                 ────────    ",
+            "5┌───┐            ┌──────┐    ",
+            "4│■ a│            ├──────┤    ",
+            " │■ b│            │      │    ",
+            "3└───┘──────┐     └──────┘    ",
         ]
     );
     // The swatches in the group colors: the boxes' colors

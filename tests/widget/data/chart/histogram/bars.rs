@@ -58,12 +58,13 @@ fn test_histogram_horizontal_bars() {
     // The 18 rows cover 0..30 on the cells of the bin labels, 0 on row 0
     // and 30 on row 17, so the bins' edges 10 and 20 are on rows 5 and 11
     // (#1627): the bins take rows 0..5, 5..11 and 11..18, and bars of 3, 1
-    // and 2 grow right over the 34 columns from column 5 to lengths 34, 11
-    // and 22, each ending in a half block
+    // and 2 grow right over the 36 columns from column 3 (after the
+    // 2-column labels of the nice ticks 0..30) to lengths 36, 12 and 24,
+    // each ending in a half block
     let buffer = render(&three_bins().horizontal(), 40, 20);
     let rows = rows(&buffer);
-    let bar = |y: usize| -> String { rows[y].chars().skip(5).collect::<String>() };
-    for (ys, len) in [(0..5, 34), (5..11, 11), (11..18, 22)] {
+    let bar = |y: usize| -> String { rows[y].chars().skip(3).collect::<String>() };
+    for (ys, len) in [(0..5, 36), (5..11, 12), (11..18, 24)] {
         for y in ys {
             let expected = format!("{}▌", "█".repeat(len - 1));
             assert_eq!(bar(y).trim_end(), expected, "row {y}");
@@ -217,12 +218,13 @@ fn test_histogram_grid_is_drawn_on_the_labels() {
     assert_eq!(cells(6, &[1, 2, 14, 25, 26, 39]), " █──▀ ");
     assert_eq!(cells(12, &[2, 14, 26]), "█▀█");
     assert_eq!(cells(3, &[14, 26]), "  ");
-    // X lines on the bin value ticks 0, 7.5, 15, 22.5 and 30 (columns 2,
-    // 11, 20, 29 and 38), down to the bars
+    // X lines on the bin value ticks 0, 10, 20 and 30 (#1691, columns 2,
+    // 14, 26 and 38), down to the bars
     let buffer = render(&three_bins().grid(ChartGrid::x_only()), 40, 20);
     let column = |x: u16| -> String { (0..18).map(|y| sym(&buffer, x, y)).collect() };
-    assert_eq!(column(20), format!("{}▀{}", "│".repeat(12), "█".repeat(5)));
-    assert_eq!(column(29), format!("{}▀{}", "│".repeat(6), "█".repeat(11)));
-    assert_eq!(column(21), format!("{}▀{}", " ".repeat(12), "█".repeat(5)));
+    assert_eq!(column(14), format!("{}▀{}", "│".repeat(12), "█".repeat(5)));
+    assert_eq!(column(26), format!("{}▀{}", "│".repeat(6), "█".repeat(11)));
+    assert_eq!(column(15), format!("{}▀{}", " ".repeat(12), "█".repeat(5)));
+    assert_eq!(column(38), format!("{}▀{}", "│".repeat(6), "█".repeat(11)));
     assert_eq!(count_char(&buffer, '─'), 0);
 }

@@ -129,9 +129,9 @@ fn relative_time_labels_draw_from_the_mocked_time() {
         .series(TimeSeriesData::new("cpu").point(super::NOW - 60, 5.0));
     let rows = render_rows(&chart, 40, 12);
     // Two minutes ago on the left, now on the right
-    assert_eq!(rows[11], "     2m                              0s ");
-    // A minute ago is the middle of the plot
-    assert_eq!(rows[5], "5.000 ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄●┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄ ");
+    assert_eq!(rows[11], "   2m                                0s ");
+    // A minute ago is the middle of the plot, on the row of its label
+    assert_eq!(rows[5], "5.0 ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄●┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄ ");
 }
 
 /// The value labels' column is as wide as the widest label, at most a
@@ -146,39 +146,40 @@ fn test_time_series_value_label_column_fits_the_widest_label() {
             .y_range(min, max)
             .bg(Color::BLUE)
     };
-    // "1.00", "0.75", ...: 4 columns, the plot at 5..19 on rows 0..7, a
-    // tick on the row of its value: 7 rows for four intervals put them on
-    // rows 0, 1, 3, 5 and 7, the last on the plot's bottom row (#990)
+    // The nice ticks "1.0", "0.8", ... (#1691): 3 columns, the plot at
+    // 4..19 on rows 0..7, a tick on the row of its value (#990), 0.0 on
+    // the plot's bottom row
     let buffer = render(&chart(0.0, 1.0), 20, 10);
     let rows = super::super::rows(&buffer);
-    let grid = "┄".repeat(14);
+    let grid = "┄".repeat(15);
     let blank = " ".repeat(20);
     assert_eq!(
         rows[..9],
         [
-            format!("1.00 {grid} "),
-            format!("0.75 {grid} "),
+            format!("1.0 {grid} "),
+            format!("0.8 {grid} "),
+            format!("0.6 {grid} "),
             blank.clone(),
-            format!("0.50 {grid} "),
+            format!("0.4 {grid} "),
+            format!("0.2 {grid} "),
             blank.clone(),
-            format!("0.25 {grid} "),
-            blank.clone(),
-            format!("0.00 {} ", "─".repeat(14)),
+            format!("0.0 {} ", "─".repeat(15)),
             blank,
         ]
     );
     // The labels keep the background
-    for x in 0..4 {
+    for x in 0..3 {
         assert_eq!(buffer.get(x, 1).unwrap().bg, Some(Color::BLUE), "x={x}");
     }
-    // "-123456" is 7 columns, past a third of 15: all in thousands, 5
+    // "-100000" is 7 columns, past a third of 15: all in thousands, 5
     let rows = super::super::rows(&render(&chart(-123_456.0, 123_456.0), 15, 10));
     let grid = "┄".repeat(8);
-    assert_eq!(rows[0], format!(" 123k {grid} "));
-    assert_eq!(rows[1], format!("  62k {grid} "));
+    assert_eq!(rows[0], format!(" 100k {grid} "));
+    assert_eq!(rows[2], format!("  50k {grid} "));
     assert_eq!(rows[3], format!("   0k {grid} "));
-    assert_eq!(rows[5], format!(" -62k {grid} "));
-    assert_eq!(rows[7], format!("-123k {} ", "─".repeat(8)));
+    assert_eq!(rows[4], format!(" -50k {grid} "));
+    assert_eq!(rows[6], format!("-100k {grid} "));
+    assert_eq!(rows[7], " ".repeat(15));
 }
 
 /// Under a day, Auto shows the tick's minutes: ticks are evenly spaced, so
@@ -207,27 +208,25 @@ fn value_labels_sit_on_their_rows_with_or_without_the_grid() {
             .show_grid(grid)
     };
     let rows = render_rows(&chart(false), 40, 12);
-    // 10 plot rows: ticks on rows 0, 2, 4, 6 and 9
-    let labels: Vec<String> = rows.iter().map(|r| r[..5].to_string()).collect();
+    // 10 plot rows: the nice ticks 50..75 by 5 (#1691) on rows 9, 7, 5,
+    // 3, 1 and 0
+    let labels: Vec<String> = rows.iter().map(|r| r[..2].to_string()).collect();
     assert_eq!(
         labels[..11],
-        [
-            "75.00", "     ", "68.75", "     ", "62.50", "     ", "56.25", "     ", "     ",
-            "50.00", "     "
-        ]
+        ["75", "70", "  ", "65", "  ", "60", "  ", "55", "  ", "50", "  "]
     );
     // The lowest point is on the lowest label's row, the highest on the top one's
-    assert_eq!(rows[9].chars().nth(6), Some('●'), "{rows:#?}");
+    assert_eq!(rows[9].chars().nth(3), Some('●'), "{rows:#?}");
     assert_eq!(rows[0].chars().nth(38), Some('●'), "{rows:#?}");
     // With the grid: the same labels, the grid lines on their rows
     let grid = render_rows(&chart(true), 40, 12);
     for (y, row) in grid.iter().enumerate().take(11) {
-        assert_eq!(row[..5], rows[y][..5], "row {y}");
-        let line = row.chars().nth(20).unwrap();
+        assert_eq!(row[..2], rows[y][..2], "row {y}");
+        let line = row.chars().nth(22).unwrap();
         let want = match y {
-            0 | 2 | 4 | 6 => '┄',
+            0 | 1 | 3 | 5 | 7 => '┄',
             9 => '─',
-            _ => rows[y].chars().nth(20).unwrap(),
+            _ => rows[y].chars().nth(22).unwrap(),
         };
         assert_eq!(line, want, "row {y}: {row:?}");
     }
@@ -244,10 +243,10 @@ fn last_time_label_is_whole() {
         (200, 5.0),
     ]));
     let rows = render_rows(&ts, 40, 12);
-    assert_eq!(rows[11], "    00:00                          00:03");
+    assert_eq!(rows[11], " 00:00            00:01            00:03");
     // Too narrow for both ends whole: each a lone `…`, never cut
-    let rows = render_rows(&ts, 12, 12);
-    assert_eq!(rows[11], "     …    … ");
+    let rows = render_rows(&ts, 10, 12);
+    assert_eq!(rows[11], "   …    … ");
 }
 
 /// An explicit `Hours` format puts its ticks on whole hours, so each label
@@ -263,11 +262,11 @@ fn hours_ticks_are_on_whole_hours() {
     };
     // 00:16..05:33: whole hours 1 to 5, the ends on 01:00 and 05:00
     let rows = render_rows(&ts(1000, 20000), 40, 12);
-    assert_eq!(rows[11], "        01:00                   05:00   ");
-    // 01:00 is on the column of 3600 s: (3600 - 1000) / 19000 of the 33
-    // plot columns from column 6
-    assert_eq!(rows[11].find("01:00"), Some(6 + 4 - 2));
+    assert_eq!(rows[11], "     01:00         03:00        05:00   ");
+    // 01:00 is on the column of 3600 s: (3600 - 1000) / 19000 of the 34
+    // plot columns from column 3
+    assert_eq!(rows[11].find("01:00"), Some(3 + 4 - 2));
     // 00:16..00:33: no whole hour
     let rows = render_rows(&ts(1000, 2000), 40, 12);
-    assert_eq!(rows[11], "    00:16                          00:33");
+    assert_eq!(rows[11], " 00:16            00:25            00:33");
 }

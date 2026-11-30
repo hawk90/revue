@@ -30,12 +30,14 @@ fn test_boxplot_without_finite_values_labels_a_default_range() {
         .enumerate()
         .filter_map(|(y, r)| r.split_whitespace().next().map(|w| (y, w.to_string())))
         .collect();
+    // The nice ticks inside the padded -0.05..1.05 (#1691)
     let want: Vec<(usize, String)> = [
-        (0, "1.050"),
-        (2, "0.775"),
-        (4, "0.500"),
-        (6, "0.225"),
-        (9, "-0.050"),
+        (0, "1.0"),
+        (2, "0.8"),
+        (3, "0.6"),
+        (5, "0.4"),
+        (6, "0.2"),
+        (8, "0.0"),
     ]
     .iter()
     .map(|&(y, l)| (y, l.to_string()))
@@ -64,8 +66,8 @@ fn rows_of(bp: BoxPlot) -> Vec<String> {
     rows(&render(&bp, 40, 20))
 }
 
-/// The value axis's `ticks` is read: two intervals label three values,
-/// on the rows of the boxes (#990)
+/// The value axis's `ticks` is read: about two intervals label the nice
+/// values 0, 50 and 100 (#1691), on the rows of the boxes (#990)
 #[test]
 fn test_boxplot_reads_value_axis_ticks() {
     let bp = BoxPlot::new()
@@ -80,7 +82,7 @@ fn test_boxplot_reads_value_axis_ticks() {
             (!head.trim().is_empty()).then(|| (y, head.trim().to_string()))
         })
         .collect();
-    let want: Vec<(usize, String)> = [(0, "105"), (8, "50"), (17, "-5")]
+    let want: Vec<(usize, String)> = [(0, "100"), (8, "50"), (16, "0")]
         .iter()
         .map(|&(y, l)| (y, l.to_string()))
         .collect();

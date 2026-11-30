@@ -16,11 +16,7 @@ fn test_time_series_new() {
     // labels of the default range 0..100, padded by 5%
     let chart = TimeSeries::new();
     let rows = render_rows(&chart, 60, 20);
-    assert_eq!(
-        rows[0].split_whitespace().next(),
-        Some("105.0"),
-        "{rows:#?}"
-    );
+    assert_eq!(rows[0].split_whitespace().next(), Some("100"), "{rows:#?}");
     assert!(rows[0].contains('┄'));
     assert!(!rows.iter().any(|r| r.contains('●')));
 }
