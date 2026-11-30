@@ -3,42 +3,43 @@
 use super::group::BoxGroup;
 use super::render::BoxPlotRender;
 use super::BoxPlot;
+use crate::widget::data::chart::chart_common::plot::{AxisRange, Padding};
 
 impl BoxPlot {
-    /// Compute value bounds
-    pub(super) fn compute_bounds(&self) -> (f64, f64) {
-        let mut min = f64::INFINITY;
-        let mut max = f64::NEG_INFINITY;
-
-        for group in &self.groups {
-            if let Some(stats) = group.get_stats(self.whisker_style) {
-                min = min.min(stats.whisker_low);
-                max = max.max(stats.whisker_high);
-                for &outlier in &stats.outliers {
-                    min = min.min(outlier);
-                    max = max.max(outlier);
-                }
-            }
-        }
-
-        // Apply axis overrides
-        let min = self.value_axis.min.unwrap_or(min);
-        let max = self.value_axis.max.unwrap_or(max);
-
-        // Add padding
-        let range = (max - min).max(1.0);
-        let padding = range * 0.1;
-
-        (min - padding, max + padding)
+    /// The value range: the whiskers and outliers of every group, finite
+    /// values only (0..1 without any, so an empty plot labels no `NaN`),
+    /// fixed bounds kept, a zero range widened and the free ends padded,
+    /// as every chart on the frame (#990)
+    pub(super) fn compute_bounds(&self) -> AxisRange {
+        let values: Vec<f64> = self
+            .groups
+            .iter()
+            .filter_map(|group| group.get_stats(self.whisker_style))
+            .flat_map(|stats| {
+                let mut values = vec![stats.whisker_low, stats.whisker_high];
+                values.extend(stats.outliers);
+                values
+            })
+            .collect();
+        AxisRange::new(values, &self.value_axis, Padding::FreeEnds)
     }
 }
 
 impl<'a> BoxPlotRender<'a> {
-    /// Map value to screen coordinate
+    /// The cell of `value` along `length` cells from the minimum, on the
+    /// shared scale (#990): a value past an end goes on that end
     pub fn value_to_screen(&self, value: f64, length: u16) -> u16 {
-        let (min, max) = self.bounds;
-        let range = (max - min).max(1.0);
-        ((value - min) / range * (length as f64 - 1.0)) as u16
+        self.bounds.cell(value, length.saturating_sub(1))
+    }
+
+    /// The row of `value` in a vertical plot, the maximum on the top row:
+    /// the row its value label has (#990)
+    pub fn value_row(&self, value: f64) -> u16 {
+        let area = self.chart_area;
+        area.y
+            + self
+                .bounds
+                .cell_from_max(value, area.height.saturating_sub(1))
     }
 
     /// The notch of a group: the approximate 95% confidence interval of the

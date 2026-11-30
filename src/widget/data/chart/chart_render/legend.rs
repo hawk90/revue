@@ -63,6 +63,35 @@ pub fn calculate_legend_position(
     }
 }
 
+/// The box [`render_legend`] draws for `items` in `area`, from its top-left
+/// cell at its full size (it can reach past `area`, which clips it);
+/// `None` when no legend is drawn
+pub(crate) fn legend_box(area: Rect, legend: &Legend, items: &[LegendItem<'_>]) -> Option<Rect> {
+    if !legend.is_visible() || items.is_empty() {
+        return None;
+    }
+
+    // Sized in usize and clamped to u16: a count cast to u16 and then
+    // added to overflows near 65535 (#1552). Labels in terminal columns,
+    // not bytes (#1564)
+    let clamp = |n: usize| u16::try_from(n).unwrap_or(u16::MAX);
+    let width = clamp(
+        items
+            .iter()
+            .map(|item| display_width(item.label).saturating_add(4))
+            .max()
+            .unwrap_or(10),
+    );
+    let height = clamp(items.len().saturating_add(2));
+    let (x, y) = calculate_legend_position(legend.position, area, width, height)?;
+    Some(Rect {
+        x,
+        y,
+        width,
+        height,
+    })
+}
+
 /// Render a boxed legend with items
 pub fn render_legend(
     ctx: &mut RenderContext,
@@ -82,28 +111,15 @@ pub(crate) fn render_legend_in(
     items: &[LegendItem<'_>],
     label_color: Color,
 ) {
-    if !legend.is_visible() || items.is_empty() {
-        return;
-    }
-
-    // Sized in usize and clamped to u16: a count cast to u16 and then
-    // added to overflows near 65535 (#1552). Labels in terminal columns,
-    // not bytes (#1564)
-    let clamp = |n: usize| u16::try_from(n).unwrap_or(u16::MAX);
-    let legend_width = clamp(
-        items
-            .iter()
-            .map(|item| display_width(item.label).saturating_add(4))
-            .max()
-            .unwrap_or(10),
-    );
-    let legend_height = clamp(items.len().saturating_add(2));
-
-    let Some((legend_x, legend_y)) =
-        calculate_legend_position(legend.position, area, legend_width, legend_height)
-    else {
+    let Some(boxed) = legend_box(area, legend, items) else {
         return;
     };
+    let Rect {
+        x: legend_x,
+        y: legend_y,
+        width: legend_width,
+        height: legend_height,
+    } = boxed;
     let right = area.x.saturating_add(area.width);
     let bottom = area.y.saturating_add(area.height);
 

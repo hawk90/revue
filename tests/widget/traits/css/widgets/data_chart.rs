@@ -8,7 +8,7 @@
 use revue::prelude::*;
 use revue::style::Color;
 use revue::testing::PipelineHarness;
-use revue::widget::data::chart::{histogram, scatter_chart, ScatterSeries};
+use revue::widget::data::chart::{boxplot, histogram, scatter_chart, ScatterSeries};
 use revue::widget::{DataGrid, GridColumn, TimeSeries, TimeSeriesData, Waveline};
 
 /// A color none of these widgets paints on its own.
@@ -195,4 +195,21 @@ fn color_reaches_a_scatter_charts_title_and_legend() {
 fn color_reaches_a_histograms_title() {
     let h = draw("#w { color: #112233; }", &HistogramView);
     assert!(text_fg(&h, "spread").iter().all(|&fg| fg == Some(INK)));
+}
+
+wrap!(
+    BoxPlotView,
+    boxplot()
+        .title("quartiles")
+        .group("g", &[1.0, 2.0, 3.0, 4.0])
+        .element_id("w")
+);
+
+/// The title is the box plot's chrome and takes `color`; the groups keep
+/// their palette (#990)
+#[test]
+fn color_reaches_a_box_plots_title() {
+    let h = draw("#w { color: #112233; }", &BoxPlotView);
+    assert!(text_fg(&h, "quartiles").iter().all(|&fg| fg == Some(INK)));
+    assert!(text_fg(&h, "┌").iter().all(|&fg| fg != Some(INK)));
 }

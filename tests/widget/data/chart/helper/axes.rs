@@ -54,8 +54,9 @@ fn test_chart_axis_formats() {
     assert!(rows[17].starts_with("  v0 "), "{:?}", rows[17]);
     assert!(rows[0].starts_with("  v1 "), "{:?}", rows[0]);
     assert!(rows[18][4..].starts_with("0%"), "{:?}", rows[18]);
-    // "100%" is centered on the last column, so its '%' falls off the edge
-    assert!(rows[18].trim_end().ends_with("100"), "{:?}", rows[18]);
+    // "100%" would be centered on the last column; it is moved in so it
+    // is shown whole, as on the shared frame (#990)
+    assert_eq!(rows[18], "    0%    20%    40%    60%    80%  100%");
 
     let fixed = plain()
         .series(Series::new("D").data(vec![(0.0, 0.0), (1.0, 1.0)]))
@@ -169,10 +170,10 @@ fn test_chart_x_labels_and_y_title_wider_than_u16() {
     // The X label row (area row 10): the title in column 0, then each
     // label cut with `…` to its slot, the 23 plot columns over 5 ticks
     // less one, 3 columns centered on ticks 6, 10, 15, 19, 24 and 29 (the
-    // last one cut at the area's edge), so none overwrites the next
-    // (#1606)
+    // last one moved in from the area's edge and cut to the columns
+    // after the one before it), so none overwrites the next (#1606, #990)
     assert_eq!(
-        rows[12], "   v    qq… qq…  qq… qq…  qq…  qq  ",
+        rows[12], "   v    qq… qq…  qq… qq…  qq… qq…  ",
         "{:?}",
         rows[12]
     );
@@ -259,7 +260,8 @@ fn test_chart_long_x_labels_are_cut_to_their_slots() {
     // Ticks 0, 5 and 10 on plot columns 6, 22 and 39 (the empty chart's
     // Y labels are 5 columns): slots of 33 / 2 - 1 = 15 columns. Each label
     // is cut to 15 with `…`; the first one, centered on 6, starts at the
-    // area's edge, and the last is cut at the area's right edge
+    // area's edge, each starts one column after the one before it, and
+    // the last is cut with `…` at the area's right edge (#990)
     let chart = plain().x_axis(
         Axis::new()
             .bounds(0.0, 10.0)
@@ -269,7 +271,7 @@ fn test_chart_long_x_labels_are_cut_to_their_slots() {
     );
     let rows = render_rows(&chart, 40, 20);
     assert_eq!(
-        rows[18], "0abcdefghijklm…5abcdefghijklm…  10abcdef",
+        rows[18], "0abcdefghijklm… 5abcdefghijklm… 10abcde…",
         "{:?}",
         rows[18]
     );

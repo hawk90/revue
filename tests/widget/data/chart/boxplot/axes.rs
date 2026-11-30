@@ -9,12 +9,19 @@ use revue::widget::data::chart::BoxPlot;
 fn test_boxplot_value_axis_labels() {
     let bp = BoxPlot::new().group_stats("Data", even_stats());
     let rows = rows(&render(&bp, 40, 20));
-    // Five labels from the padded max (110) down to the padded min (-10)
-    assert!(rows[1].starts_with("110.0"));
-    assert!(rows[5].starts_with("80.0"));
-    assert!(rows[9].starts_with("50.0"));
-    assert!(rows[13].starts_with("20.0"));
-    assert!(rows[18].starts_with("-10.0"));
+    // Five labels from the padded max (105) down to the padded min (-5),
+    // on the plot's rows 0..17 as the boxes (#990)
+    for (y, label) in [
+        (0, "105.0 "),
+        (4, "77.5 "),
+        (8, "50.0 "),
+        (12, "22.5 "),
+        (17, "-5.0 "),
+    ] {
+        assert!(rows[y].starts_with(label), "row {y}: {:?}", rows[y]);
+    }
+    let labeled = rows.iter().filter(|r| !r.starts_with(' ')).count();
+    assert_eq!(labeled, 5, "{rows:#?}");
 }
 
 #[test]
@@ -112,14 +119,14 @@ fn cols(buffer: &Buffer, y: u16, from: usize, to: usize) -> String {
     row_chars(buffer, y)[from..to].iter().collect()
 }
 
-// 40x20 vertical: chart columns 6..39 (33), median row 9, label row 19.
+// 40x20 vertical: chart columns 6..39 (33), median row 8, label row 19.
 // Each group needs a column; with one each, a box is a single `├` on the
 // median row.
 
 #[test]
 fn test_boxplot_groups_that_exactly_fit_have_no_marker() {
     let buffer = render(&many(33, ascii), 40, 20);
-    assert_eq!(cols(&buffer, 9, 6, 40), format!("{} ", "├".repeat(33)));
+    assert_eq!(cols(&buffer, 8, 6, 40), format!("{} ", "├".repeat(33)));
     let labels: String = (0..33).map(ascii).collect();
     assert_eq!(cols(&buffer, 19, 6, 40), format!("{labels} "));
 }
@@ -128,7 +135,7 @@ fn test_boxplot_groups_that_exactly_fit_have_no_marker() {
 fn test_boxplot_groups_beyond_width_are_marked() {
     // 34 groups in 33 columns: 32 are drawn and `…` takes the last column
     let buffer = render(&many(34, ascii), 40, 20);
-    assert_eq!(cols(&buffer, 9, 6, 40), format!("{}  ", "├".repeat(32)));
+    assert_eq!(cols(&buffer, 8, 6, 40), format!("{}  ", "├".repeat(32)));
     let labels: String = (0..32).map(ascii).collect();
     assert_eq!(cols(&buffer, 19, 6, 40), format!("{labels}… "));
     // The `…` is styled like the labels
@@ -145,7 +152,7 @@ fn test_boxplot_far_too_many_groups() {
     // labels overlap; the last one stops before the `…`.
     // "grp18" is centered on column 24: its "18" would reach past it.
     let buffer = render(&many(1000, |i| format!("grp{i}")), 27, 20);
-    assert_eq!(cols(&buffer, 9, 6, 27), format!("{}  ", "├".repeat(19)));
+    assert_eq!(cols(&buffer, 8, 6, 27), format!("{}  ", "├".repeat(19)));
     assert_eq!(cols(&buffer, 19, 22, 27), "grp… ");
 }
 
@@ -153,7 +160,7 @@ fn test_boxplot_far_too_many_groups() {
 fn test_boxplot_more_than_65535_groups() {
     // Group 65536 would wrap onto column 6
     let buffer = render(&many(70_000, ascii), 40, 20);
-    assert_eq!(cols(&buffer, 9, 6, 40), format!("{}  ", "├".repeat(32)));
+    assert_eq!(cols(&buffer, 8, 6, 40), format!("{}  ", "├".repeat(32)));
     let labels: String = (0..32).map(ascii).collect();
     assert_eq!(cols(&buffer, 19, 6, 40), format!("{labels}… "));
 }
@@ -254,6 +261,7 @@ fn value_labeled(format: &str) -> Buffer {
     use revue::style::Color;
     use revue::widget::data::chart::{Axis, AxisFormat};
     let axis = Axis::new()
+        .ticks(4)
         .color(Color::RED)
         .format(AxisFormat::Custom(format.into()));
     render(
@@ -269,26 +277,33 @@ fn value_labeled(format: &str) -> Buffer {
 /// of the area, with a gap column before the chart (#1614)
 #[test]
 fn test_boxplot_value_label_column_fits_the_widest_label() {
-    // "110" .. "-10": 3 columns, the chart at 4..29, "A" centered on 16
+    // "105" .. "-5": 4 columns ("77.5"), the chart at 5..28, "A" centered
+    // on 17
     let rows = rows(&value_labeled("{}"));
-    for (y, label) in [(1, "110"), (3, "80 "), (5, "50 "), (7, "20 "), (10, "-10")] {
-        assert_eq!(&rows[y][..4], format!("{label} "), "row {y}");
+    for (y, label) in [
+        (0, "105 "),
+        (2, "77.5"),
+        (4, "50  "),
+        (6, "22.5"),
+        (9, "-5  "),
+    ] {
+        assert_eq!(&rows[y][..5], format!("{label} "), "row {y}");
     }
-    assert_eq!(rows[11], format!("{}A{}", " ".repeat(16), " ".repeat(13)));
+    assert_eq!(rows[11], format!("{}A{}", " ".repeat(17), " ".repeat(12)));
 }
 
 #[test]
 fn test_boxplot_value_labels_past_a_third_are_cut_with_an_ellipsis() {
     use revue::style::Color;
-    // "110abcdefghij" is 13 columns: cut to the 10 of the column, the
+    // "77.5abcdefghij" is 14 columns: cut to the 10 of the column, the
     // chart at 11..29, "A" centered on 20
     let buffer = value_labeled("{}abcdefghij");
     let rows = rows(&buffer);
-    assert_eq!(cols(&buffer, 1, 0, 11), "110abcdef… ");
-    assert_eq!(cols(&buffer, 10, 0, 11), "-10abcdef… ");
-    assert_eq!(cols(&buffer, 5, 0, 11), "50abcdefg… ");
+    assert_eq!(cols(&buffer, 0, 0, 11), "105abcdef… ");
+    assert_eq!(cols(&buffer, 2, 0, 11), "77.5abcde… ");
+    assert_eq!(cols(&buffer, 9, 0, 11), "-5abcdefg… ");
     for x in 0..10 {
-        assert_eq!(buffer.get(x, 1).unwrap().fg, Some(Color::RED), "x={x}");
+        assert_eq!(buffer.get(x, 0).unwrap().fg, Some(Color::RED), "x={x}");
     }
     assert_eq!(rows[11], format!("{}A{}", " ".repeat(20), " ".repeat(9)));
 }

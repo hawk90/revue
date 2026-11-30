@@ -73,7 +73,8 @@ impl Histogram {
             x_axis: Axis::default().ticks(4),
             y_axis: Axis::default().ticks(4),
             legend: Legend::none(),
-            grid: ChartGrid::new().y(true),
+            // No grid unless `grid` asks for one, which is drawn
+            grid: ChartGrid::new(),
             fill_color: None,
             bar_border: None,
             cumulative: false,

@@ -5,21 +5,14 @@ use super::ScatterChart;
 use crate::layout::Rect;
 use crate::widget::data::chart::chart_common::plot::{AxisRange, Padding};
 
-/// ScatterChart pads both ends of each axis by 5% of its range, or of 1
-/// when the range is smaller, fixed ends included
-const SCATTER_PADDING: Padding = Padding {
-    fraction: 0.05,
-    min_range: 1.0,
-    fixed_ends: true,
-};
-
 impl ScatterChart {
     /// The X and Y ranges of the points: finite values only, 0..1 with no
-    /// points, a zero range widened, then padded (#1628)
+    /// points, a zero range widened, then both axes padded on their free
+    /// ends (#1628, #990)
     pub(super) fn compute_bounds(&self) -> (AxisRange, AxisRange) {
         let points = || self.series.iter().flat_map(|s| s.data.iter());
-        let x = AxisRange::new(points().map(|p| p.0), &self.x_axis, SCATTER_PADDING);
-        let y = AxisRange::new(points().map(|p| p.1), &self.y_axis, SCATTER_PADDING);
+        let x = AxisRange::new(points().map(|p| p.0), &self.x_axis, Padding::FreeEnds);
+        let y = AxisRange::new(points().map(|p| p.1), &self.y_axis, Padding::FreeEnds);
         (x, y)
     }
 

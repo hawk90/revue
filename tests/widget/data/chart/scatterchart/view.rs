@@ -119,7 +119,7 @@ fn test_scatter_any_tick_count_draws() {
 }
 
 /// A 30x12 chart with horizontal grid lines and Y labels of `format` (in
-/// red) on the bounds 0..1, padded to -0.05..1.05
+/// red) on the bounds -0.25..1.25 (fixed ends are not padded, #990)
 fn y_labeled(format: &str) -> revue::render::Buffer {
     use revue::style::Color;
     use revue::widget::data::chart::AxisFormat;
@@ -128,7 +128,7 @@ fn y_labeled(format: &str) -> revue::render::Buffer {
         .x_axis(Axis::new().ticks(1))
         .y_axis(
             Axis::new()
-                .bounds(0.0, 1.0)
+                .bounds(-0.25, 1.25)
                 .ticks(1)
                 .color(Color::RED)
                 .format(AxisFormat::Custom(format.into())),
@@ -140,33 +140,33 @@ fn y_labeled(format: &str) -> revue::render::Buffer {
 /// the area, and the plot starts after it and a gap column (#1614)
 #[test]
 fn test_scatter_y_label_column_fits_the_widest_label() {
-    // "-0.05" and "1.05": 5 columns, the plot (its grid lines) at 6, each
+    // "-0.25" and "1.25": 5 columns, the plot (its grid lines) at 6, each
     // label on its grid line's row: the top and bottom of the plot (#1622)
     let rows = rows(&y_labeled("{}"));
-    assert_eq!(rows[0], format!("1.05  ├{} ", "─".repeat(22)));
+    assert_eq!(rows[0], format!("1.25  ├{} ", "─".repeat(22)));
     for (y, row) in rows.iter().enumerate().take(9).skip(1) {
         assert_eq!(*row, " ".repeat(30), "row {y}");
     }
-    assert_eq!(rows[9], format!("-0.05 ├{} ", "─".repeat(22)));
+    assert_eq!(rows[9], format!("-0.25 ├{} ", "─".repeat(22)));
 }
 
 #[test]
 fn test_scatter_y_labels_past_a_third_are_cut_with_an_ellipsis() {
     use revue::style::Color;
-    // "1.05xxxxxxxxxx" is 14 columns: cut to the 10 of the column, the
+    // "1.25xxxxxxxxxx" is 14 columns: cut to the 10 of the column, the
     // plot at 11
     let buffer = y_labeled("{}xxxxxxxxxx");
     let lines = rows(&buffer);
-    assert_eq!(lines[0], format!("1.05xxxxx… ├{} ", "─".repeat(17)));
-    assert_eq!(lines[9], format!("-0.05xxxx… ├{} ", "─".repeat(17)));
+    assert_eq!(lines[0], format!("1.25xxxxx… ├{} ", "─".repeat(17)));
+    assert_eq!(lines[9], format!("-0.25xxxx… ├{} ", "─".repeat(17)));
     for x in 0..10 {
         assert_eq!(buffer.get(x, 0).unwrap().fg, Some(Color::RED), "x={x}");
         assert_eq!(buffer.get(x, 9).unwrap().fg, Some(Color::RED), "x={x}");
     }
-    // Wide glyphs stay whole: "1.05가나다라" is 12 columns, cut to 9
+    // Wide glyphs stay whole: "1.25가나다라" is 12 columns, cut to 9
     // (`rows` shows the right half of a wide glyph as '\0')
     let lines = rows(&y_labeled("{}가나다라"));
-    assert_eq!(lines[0], format!("1.05가\0나\0…  ├{} ", "─".repeat(17)));
+    assert_eq!(lines[0], format!("1.25가\0나\0…  ├{} ", "─".repeat(17)));
 }
 
 /// A huge tick count draws one grid line and Y label per row and an X
@@ -319,4 +319,32 @@ fn test_scatter_x_labels_moved_in_never_overwrite() {
     let (grid, labels) = x_labeled("가{}", 3, 26);
     assert_eq!(grid, "-0.50 ┴     ┴     ┴     ┴ ");
     assert_eq!(labels, "    가\0-0… 가\x003.… 가\x006.… 가\x001…");
+}
+
+/// A legend box drawn over the axis labels leaves out each label it would
+/// cover in part, so no number is left half shown beside it (#1629)
+#[test]
+fn test_scatter_legend_leaves_out_the_labels_it_covers() {
+    let chart = ScatterChart::new()
+        .grid(ChartGrid::new())
+        .series(ScatterSeries::new("Series A").points(&[(1.0, 1.0), (2.0, 2.0)]))
+        .legend(Legend::bottom_left());
+    let rows = render_rows(&chart, 50, 25);
+    // Rows 21..23 hold the box from column 1: column 0 is empty, not the
+    // first glyph of "0.95"
+    for y in 21..24 {
+        assert_eq!(rows[y].chars().next(), Some(' '), "row {y}: {rows:#?}");
+    }
+    // The labels above the box are kept
+    assert!(rows[0].starts_with("2.0"), "{rows:#?}");
+    // With an X title the label row is covered on the box's columns only
+    let titled = ScatterChart::new()
+        .grid(ChartGrid::new())
+        .x_axis(revue::widget::data::chart::Axis::new().title("x"))
+        .series(ScatterSeries::new("Series A").points(&[(1.0, 1.0), (2.0, 2.0)]))
+        .legend(Legend::bottom_left());
+    let rows = render_rows(&titled, 50, 25);
+    let head: String = rows[23].chars().take(14).collect();
+    assert_eq!(head, " └──────────┘ ", "{rows:#?}");
+    assert!(rows[23].trim_end().ends_with("2.0"), "{rows:#?}");
 }

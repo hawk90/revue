@@ -12,25 +12,20 @@ use crate::layout::Rect;
 // Bounds
 // ============================================================================
 
-/// How a chart pads the ends of an axis past its data
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct Padding {
-    /// The part of the range added past each padded end
-    pub fraction: f64,
-    /// The range the padding is a part of is at least this
-    pub min_range: f64,
-    /// Whether an end fixed by [`Axis::min`] / [`Axis::max`] is padded too
-    pub fixed_ends: bool,
+/// Whether a chart pads the ends of an axis past its data. One rule for
+/// every chart on the frame: 5% of the range (after a zero range is
+/// widened) past each end that is not fixed by [`Axis::min`] /
+/// [`Axis::max`]; each chart chooses which of its axes are padded (#990)
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Padding {
+    /// No padding: the axis ends on the data, or on its fixed bounds
+    None,
+    /// 5% of the range past each end that is not fixed
+    FreeEnds,
 }
 
-impl Padding {
-    /// No padding: the axis ends on the data, or on its fixed bounds
-    pub(crate) const NONE: Padding = Padding {
-        fraction: 0.0,
-        min_range: 0.0,
-        fixed_ends: false,
-    };
-}
+/// The part of the range [`Padding::FreeEnds`] adds past each free end
+const PAD_FRACTION: f64 = 0.05;
 
 /// The value range of one axis, `min < max`, both finite
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -39,6 +34,17 @@ pub(crate) struct AxisRange {
     pub min: f64,
     /// The value on the last cell
     pub max: f64,
+}
+
+/// `value + by`, kept finite: past `f64::MAX` it stays at the end
+fn add_finite(value: f64, by: f64) -> f64 {
+    (value + by).clamp(-f64::MAX, f64::MAX)
+}
+
+/// The unit a zero range at `value` is widened by: 1, or for a value so
+/// large that adding 1 changes nothing, a few of its last digits
+fn widen_unit(value: f64) -> f64 {
+    1f64.max(value.abs() * f64::EPSILON * 4.0)
 }
 
 impl AxisRange {
@@ -51,7 +57,8 @@ impl AxisRange {
     ///   round are swapped;
     /// - a zero range is widened by half a unit each way, or by one unit
     ///   on the end that is not fixed;
-    /// - then `padding` is added.
+    /// - then `padding` is added;
+    /// - both ends stay finite, however far apart the values are (#1672).
     pub(crate) fn new(
         values: impl IntoIterator<Item = f64>,
         axis: &Axis,
@@ -78,23 +85,45 @@ impl AxisRange {
         // A fixed bound past the data leaves `max <= min`: the end that is
         // not fixed gives way to it, as for a zero range
         if max <= min {
+            let unit = widen_unit(min);
             match (fixed_min.is_some(), fixed_max.is_some()) {
-                (true, false) => max = min + 1.0,
-                (false, true) => min = max - 1.0,
+                (true, false) => max = add_finite(min, unit),
+                (false, true) => min = add_finite(max, -unit),
                 _ => {
-                    min -= 0.5;
-                    max += 0.5;
+                    let (lo, hi) = (add_finite(min, -unit / 2.0), add_finite(max, unit / 2.0));
+                    (min, max) = (lo, hi);
                 }
             }
+            // At `f64::MAX` the end that would pass it stays: the other
+            // end moves instead
+            if max <= min {
+                min = add_finite(max, -unit);
+            }
         }
-        let pad = (max - min).max(padding.min_range) * padding.fraction;
-        if padding.fixed_ends || fixed_min.is_none() {
-            min -= pad;
-        }
-        if padding.fixed_ends || fixed_max.is_none() {
-            max += pad;
+        if padding == Padding::FreeEnds {
+            // Data near `f64::MAX` at both ends spans more than an f64
+            // holds: half of each end does not overflow (#1672)
+            let range = max - min;
+            let pad = if range.is_finite() {
+                range * PAD_FRACTION
+            } else {
+                (max / 2.0 - min / 2.0) * (2.0 * PAD_FRACTION)
+            };
+            if fixed_min.is_none() {
+                min = add_finite(min, -pad);
+            }
+            if fixed_max.is_none() {
+                max = add_finite(max, pad);
+            }
         }
         Self { min, max }
+    }
+
+    /// Where `value` lies along the range, 0 at `min` and 1 at `max`, and
+    /// past those for a value outside it; NaN only for a NaN value. A
+    /// range wider than an f64 holds is measured in halves (#1672).
+    pub(crate) fn fraction(&self, value: f64) -> f64 {
+        range_fraction(value, self.min, self.max).unwrap_or(0.0)
     }
 
     // ========================================================================
@@ -121,8 +150,15 @@ impl AxisRange {
     }
 
     /// The value of tick `i` of `ticks` (at least one), `min` at tick 0
+    /// and `max` at tick `ticks`, finite however wide the range (#1672)
     pub(crate) fn tick_value(&self, i: usize, ticks: usize) -> f64 {
-        self.min + (self.max - self.min) * i as f64 / ticks.max(1) as f64
+        let t = i as f64 / ticks.max(1) as f64;
+        let range = self.max - self.min;
+        if range.is_finite() {
+            self.min + range * t
+        } else {
+            self.min * (1.0 - t) + self.max * t
+        }
     }
 
     // ========================================================================
@@ -134,15 +170,26 @@ impl AxisRange {
     /// cell and its [`Axis::format_value`] label. With `from_max`, cell 0
     /// is `max`, as for rows counted down from the top.
     pub(crate) fn ticks(&self, axis: &Axis, span: u16, gap: u16, from_max: bool) -> Vec<Tick> {
-        let ticks = axis.ticks.max(1);
+        self.ticks_with(axis.ticks, (span, gap), from_max, |v| axis.format_value(v))
+    }
+
+    /// [`ticks`](Self::ticks) with `ticks` intervals and each label made
+    /// by `format`, for a chart that formats its labels its own way
+    pub(crate) fn ticks_with(
+        &self,
+        ticks: usize,
+        (span, gap): (u16, u16),
+        from_max: bool,
+        format: impl Fn(f64) -> String,
+    ) -> Vec<Tick> {
+        let ticks = ticks.max(1);
         label_ticks(ticks, span, gap)
             .into_iter()
             .map(|(i, cell)| {
                 let i = if from_max { ticks - i } else { i };
-                let value = self.tick_value(i, ticks);
                 Tick {
                     cell,
-                    label: axis.format_value(value),
+                    label: format(self.tick_value(i, ticks)),
                 }
             })
             .collect()
@@ -165,17 +212,29 @@ pub(crate) struct Tick {
 /// the cell [`label_ticks`] gives it; a value past an end goes on that
 /// end, and an empty or non-finite range puts every value on cell 0.
 pub(crate) fn axis_cell(value: f64, min: f64, max: f64, span: u16) -> u16 {
-    let range = max - min;
-    if !(range > 0.0 && range.is_finite()) {
+    let Some(ratio) = range_fraction(value, min, max) else {
         return 0;
-    }
-    let ratio = ((value - min) / range).clamp(0.0, 1.0);
-    if ratio.is_nan() {
-        return 0;
-    }
+    };
+    let ratio = ratio.clamp(0.0, 1.0);
     // A tick value can come back a hair under its cell after rounding
     let cell = (ratio * f64::from(span) + 1e-9).floor();
     (cell as u16).min(span)
+}
+
+/// Where `value` lies from `min` (0) to `max` (1), `None` for an empty or
+/// non-finite range or a NaN value. A range past `f64::MAX` between two
+/// finite ends is measured in halves, which do not overflow (#1672).
+fn range_fraction(value: f64, min: f64, max: f64) -> Option<f64> {
+    if !(min.is_finite() && max.is_finite() && max > min) {
+        return None;
+    }
+    let range = max - min;
+    let fraction = if range.is_finite() {
+        (value - min) / range
+    } else {
+        (value / 2.0 - min / 2.0) / (max / 2.0 - min / 2.0)
+    };
+    (!fraction.is_nan()).then_some(fraction)
 }
 
 /// The ticks `0..=ticks` to label along an axis whose ends are `span` cells
@@ -225,9 +284,10 @@ fn tick_cell(i: usize, span: u16, ticks: usize) -> u16 {
 // ============================================================================
 
 /// Where the parts of an axis chart go in its area: a title row on top,
-/// a Y label column on the left with a gap column after it, one free
-/// column on the right, and under the plot a free row, the X label row
-/// and the X title row
+/// a Y label column on the left with a gap column after it, and under the
+/// plot the X label row and the X title row. By default
+/// ([`PlotLayout::new`]) one free column is left on the right and one free
+/// row between the plot and the X labels ([`PlotParts`])
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct PlotLayout {
     /// The plot: the cells the marks, grid lines and ticks are on
@@ -243,33 +303,67 @@ pub(crate) struct PlotLayout {
     pub x_title_row: Option<u16>,
 }
 
+/// The parts of the frame a chart has, for [`PlotLayout::with_parts`]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct PlotParts {
+    /// A title row on top
+    pub title: bool,
+    /// An X axis title row at the bottom
+    pub x_title: bool,
+    /// A free row between the plot and the X labels
+    pub gap_row: bool,
+    /// A free column right of the plot
+    pub right_gap: bool,
+}
+
 impl PlotLayout {
-    /// The layout of `area`. `y_label_columns(rows)` is the width of the
-    /// widest Y label of a plot `rows` rows tall; the column is that wide,
-    /// at most a third of the area ([`y_label_column`]).
+    /// The layout of `area`, with the free row under the plot and the
+    /// free column right of it. `y_label_columns(rows)` is the width of
+    /// the widest Y label of a plot `rows` rows tall; the column is that
+    /// wide, at most a third of the area ([`y_label_column`]).
     pub(crate) fn new(
         area: Rect,
         title: bool,
         x_title: bool,
         y_label_columns: impl FnOnce(u16) -> u16,
     ) -> Self {
-        let title_rows = u16::from(title);
-        let x_title_rows = u16::from(x_title);
-        // The free row and the X label row under the plot
-        let height = area.height.saturating_sub(title_rows + 2 + x_title_rows);
+        let parts = PlotParts {
+            title,
+            x_title,
+            gap_row: true,
+            right_gap: true,
+        };
+        Self::with_parts(area, parts, y_label_columns)
+    }
+
+    /// The layout of `area` with the parts `parts` names, as
+    /// [`new`](Self::new)
+    pub(crate) fn with_parts(
+        area: Rect,
+        parts: PlotParts,
+        y_label_columns: impl FnOnce(u16) -> u16,
+    ) -> Self {
+        let title_rows = u16::from(parts.title);
+        let x_title_rows = u16::from(parts.x_title);
+        // The free row (when there is one) and the X label row under the
+        // plot
+        let below = u16::from(parts.gap_row) + 1 + x_title_rows;
+        let height = area.height.saturating_sub(title_rows + below);
         let column = y_label_column(y_label_columns(height), area.width);
         let bottom = area.y + area.height.saturating_sub(1);
         Self {
             plot: Rect {
                 x: area.x + column,
                 y: area.y + title_rows,
-                width: area.width.saturating_sub(column + 1),
+                width: area
+                    .width
+                    .saturating_sub(column + u16::from(parts.right_gap)),
                 height,
             },
-            title_row: title.then_some(area.y),
+            title_row: parts.title.then_some(area.y),
             y_labels: (area.x, column.saturating_sub(1)),
             x_label_row: bottom.saturating_sub(x_title_rows),
-            x_title_row: x_title.then_some(bottom),
+            x_title_row: parts.x_title.then_some(bottom),
         }
     }
 }

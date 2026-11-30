@@ -5,8 +5,8 @@ use crate::layout::Rect;
 use crate::style::Color;
 use crate::widget::data::chart::chart_common::plot::PlotLayout;
 use crate::widget::data::chart::chart_render::{
-    render_axis_title, render_chart_x_labels, render_chart_y_labels, render_grid, render_legend_in,
-    render_title, y_axis_label_columns, LegendItem,
+    legend_box, render_axis_title, render_chart_x_labels, render_chart_y_labels, render_grid,
+    render_legend_in, render_title, y_axis_label_columns, LegendItem,
 };
 use crate::widget::traits::{RenderContext, View};
 
@@ -69,16 +69,34 @@ impl View for ScatterChart {
         );
         self.render_points(ctx, chart_area, (x_range, y_range));
 
+        // The legend box is drawn over the frame: a label it would cover
+        // in part is left out (#1629)
+        let legend_items: Vec<LegendItem<'_>> = self
+            .series
+            .iter()
+            .enumerate()
+            .map(|(i, s)| LegendItem {
+                label: &s.name,
+                color: self.series_color(i),
+            })
+            .collect();
+        let cover = legend_box(rel_area, &self.legend, &legend_items);
+
         // Render axes: the labels on the rows and columns of the grid and
         // the points (#1622)
-        render_chart_y_labels(ctx, chart_area, layout.y_labels, &self.y_axis, y_range);
+        render_chart_y_labels(
+            ctx,
+            chart_area,
+            layout.y_labels,
+            (&self.y_axis, y_range),
+            cover,
+        );
         render_chart_x_labels(
             ctx,
             chart_area,
-            layout.x_label_row,
-            (0, area.width),
-            &self.x_axis,
-            x_range,
+            (layout.x_label_row, (0, area.width)),
+            (&self.x_axis, x_range),
+            cover,
         );
         if let Some(row) = layout.x_title_row {
             render_axis_title(
@@ -95,15 +113,6 @@ impl View for ScatterChart {
         }
 
         // Render legend using shared function
-        let legend_items: Vec<LegendItem<'_>> = self
-            .series
-            .iter()
-            .enumerate()
-            .map(|(i, s)| LegendItem {
-                label: &s.name,
-                color: self.series_color(i),
-            })
-            .collect();
         render_legend_in(ctx, rel_area, &self.legend, &legend_items, chrome);
     }
 }

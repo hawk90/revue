@@ -68,11 +68,10 @@ const NOT_YET_READING_CSS: &[&str] = &[
     "Image",
     // intentional: a palette or a scale, which one `color` cannot express. A
     // pie's slices and a heat map's gradient carry the data; flattening them
-    // to one color leaves a chart that shows nothing. (ScatterChart's series
-    // keep their palette too, but its title and legend labels read `color`.)
-    // `CandleChart` is the same in miniature - bullish green against bearish
-    // red is the reading.
-    "BoxPlot",
+    // to one color leaves a chart that shows nothing. (ScatterChart's and
+    // BoxPlot's series keep their palette too, but their titles read
+    // `color`.) `CandleChart` is the same in miniature - bullish green
+    // against bearish red is the reading.
     "CandleChart",
     "HeatMap",
     "PieChart",

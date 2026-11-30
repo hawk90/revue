@@ -149,3 +149,80 @@ fn test_histogram_small_range_bars_fill_the_plot() {
         );
     }
 }
+
+/// `x_axis` min and max set the range shown, the bins unchanged (as
+/// matplotlib's `set_xlim`): a bin outside it is not drawn, one partly
+/// outside it only over its cells inside, and the labels span the range
+/// (#990)
+#[test]
+fn test_histogram_x_axis_bounds_set_the_range_shown() {
+    use revue::widget::data::chart::Axis;
+    // 10..30 of the bins 0..10, 10..20, 20..30: the first bin is out, the
+    // other two split the 37 columns
+    let hist = three_bins().x_axis(Axis::new().bounds(10.0, 30.0).ticks(2));
+    let buffer = render(&hist, 40, 20);
+    let rows = rows(&buffer);
+    assert_eq!(
+        rows[19], "10.0              20.0              30.0",
+        "{rows:#?}"
+    );
+    // Bin 2 (count 1, a third of the rows) from column 2, bin 3 (count 2,
+    // two thirds) from column 20 (20 on the plot's middle column) to the
+    // last
+    assert_eq!(bar_top(&buffer, 2), Some(12));
+    assert_eq!(bar_top(&buffer, 19), Some(12));
+    assert_eq!(bar_top(&buffer, 20), Some(6));
+    assert_eq!(bar_top(&buffer, 38), Some(6));
+    assert_eq!(sym(&buffer, 39, 17), ' ');
+    // 5..25: bins 1 and 3 partly inside, bin 2 whole
+    let hist = three_bins().x_axis(Axis::new().bounds(5.0, 25.0).ticks(2));
+    let buffer = render(&hist, 40, 20);
+    // 5..10 (count 3) on columns 2..10, 10..20 (count 1) on 11..28, 20..25
+    // (count 2) on 29..38
+    assert_eq!(bar_top(&buffer, 2), Some(0));
+    assert_eq!(bar_top(&buffer, 10), Some(0));
+    assert_eq!(bar_top(&buffer, 11), Some(12));
+    assert_eq!(bar_top(&buffer, 28), Some(12));
+    assert_eq!(bar_top(&buffer, 29), Some(6));
+    assert_eq!(bar_top(&buffer, 38), Some(6));
+    // A range past every bin draws no bar
+    let none = three_bins().x_axis(Axis::new().bounds(40.0, 50.0));
+    assert_eq!(count_char(&render(&none, 40, 20), '█'), 0);
+    // Horizontal: the same range down the rows
+    let hist = three_bins()
+        .horizontal()
+        .x_axis(Axis::new().bounds(10.0, 30.0).ticks(2));
+    let rows = render_rows(&hist, 40, 20);
+    assert!(rows[0].starts_with("10.0 "), "{rows:#?}");
+    assert!(rows[17].starts_with("30.0 "), "{rows:#?}");
+    assert!(
+        rows.iter().all(|r| r.matches('▌').count() <= 1),
+        "{rows:#?}"
+    );
+}
+
+/// The histogram draws no grid by default and draws the one `grid` asks
+/// for, its lines on the cells of the labels, under the bars (#990)
+#[test]
+fn test_histogram_grid_is_drawn_on_the_labels() {
+    use revue::widget::data::chart::ChartGrid;
+    let plain = render(&three_bins(), 40, 20);
+    assert_eq!(count_char(&plain, '─') + count_char(&plain, '├'), 0);
+    // The count labels' rows 0, 6, 12 and 17 get a line across the plot
+    // (columns 2..38), under the bars: bin 1 (3) is rows 0..17 of columns
+    // 2..13, bin 2 (1) rows 12..17 of 14..25 and bin 3 (2) rows 6..17
+    let buffer = render(&three_bins().grid(ChartGrid::y_only()), 40, 20);
+    let cells = |y: u16, xs: &[u16]| -> String { xs.iter().map(|&x| sym(&buffer, x, y)).collect() };
+    assert_eq!(cells(0, &[1, 2, 14, 26, 38, 39]), " ▀─── ");
+    assert_eq!(cells(6, &[1, 2, 14, 25, 26, 39]), " █──▀ ");
+    assert_eq!(cells(12, &[2, 14, 26]), "█▀█");
+    assert_eq!(cells(3, &[14, 26]), "  ");
+    // X lines on the bin value ticks 0, 7.5, 15, 22.5 and 30 (columns 2,
+    // 11, 20, 29 and 38), down to the bars
+    let buffer = render(&three_bins().grid(ChartGrid::x_only()), 40, 20);
+    let column = |x: u16| -> String { (0..18).map(|y| sym(&buffer, x, y)).collect() };
+    assert_eq!(column(20), format!("{}▀{}", "│".repeat(12), "█".repeat(5)));
+    assert_eq!(column(29), format!("{}▀{}", "│".repeat(6), "█".repeat(11)));
+    assert_eq!(column(21), format!("{}▀{}", " ".repeat(12), "█".repeat(5)));
+    assert_eq!(count_char(&buffer, '─'), 0);
+}

@@ -9,22 +9,23 @@ use revue::widget::data::chart::{BoxGroup, BoxPlot, ColorScheme, WhiskerStyle};
 #[test]
 fn test_boxplot_box_layout() {
     // 40x20, no title: chart area x=6, y=0, 33x18. Bounds are the whisker
-    // range padded by 10% (-10..110), mapped onto 18 rows.
+    // range padded by 5% (-5..105), mapped onto 18 rows, the maximum on
+    // the top row as its value label (#990).
     let bp = BoxPlot::new().group_stats("Data", even_stats());
     let buffer = render(&bp, 40, 20);
 
     // Box is 60% of the 33-wide group (19), centered on column 22
     let (left, right, center) = (13usize, 32usize, 22usize);
 
-    let cap_high = row_chars(&buffer, 2);
-    let q3 = row_chars(&buffer, 5);
-    let median = row_chars(&buffer, 9);
-    let q1 = row_chars(&buffer, 13);
+    let cap_high = row_chars(&buffer, 0);
+    let q3 = row_chars(&buffer, 4);
+    let median = row_chars(&buffer, 8);
+    let q1 = row_chars(&buffer, 12);
     let cap_low = row_chars(&buffer, 16);
 
     assert!(cap_high[left..=right].iter().all(|&c| c == '─'));
     assert!(cap_low[left..=right].iter().all(|&c| c == '─'));
-    for y in [3, 4, 14, 15] {
+    for y in [1, 2, 3, 13, 14, 15] {
         assert_eq!(row_chars(&buffer, y)[center], '│', "whisker row {y}");
     }
 
@@ -37,15 +38,15 @@ fn test_boxplot_box_layout() {
     assert!(median[left + 1..right].iter().all(|&c| c == '─'));
 
     // Box sides; the inside is cleared over the whisker
-    for y in [6, 7, 8, 10, 11, 12] {
+    for y in [5, 6, 7, 9, 10, 11] {
         let row = row_chars(&buffer, y);
         assert_eq!(row[left], '│', "row {y}");
         assert_eq!(row[right], '│', "row {y}");
         assert_eq!(row[center], ' ', "row {y}");
     }
 
-    // Nothing is drawn above the upper whisker or below the lower one
-    assert!(row_chars(&buffer, 1)[6..].iter().all(|&c| c == ' '));
+    // Nothing is drawn below the lower whisker (the upper one is on the
+    // top row)
     assert!(row_chars(&buffer, 17)[6..].iter().all(|&c| c == ' '));
 }
 
@@ -137,17 +138,17 @@ fn test_boxplot_default_palette_colors() {
 fn test_boxplot_horizontal_layout() {
     // 40x20, no title: the label column is as wide as "Data" plus a gap, so
     // the chart area is x=5, y=0, 34x19 with value labels on row 19. Bounds
-    // -10..110 map onto 34 columns; the box is 60% of 19 rows (11), centered
+    // -5..105 map onto 34 columns; the box is 60% of 19 rows (11), centered
     // on row 9.
     let bp = BoxPlot::new()
         .group_stats("Data", even_stats())
         .horizontal();
     let buffer = render(&bp, 40, 20);
     let (top, bottom, center) = (4u16, 15u16, 9u16);
-    let (cap_low, q1, median, q3, cap_high) = (7usize, 14usize, 21usize, 28usize, 35usize);
+    let (cap_low, q1, median, q3, cap_high) = (6usize, 14usize, 21usize, 29usize, 36usize);
 
     // Group label on the left of its center row
-    assert!(rows(&buffer)[center as usize].starts_with("Data   │"));
+    assert!(rows(&buffer)[center as usize].starts_with("Data  │"));
 
     // Whisker caps are vertical, the whisker itself horizontal
     for y in top..=bottom {
@@ -180,11 +181,12 @@ fn test_boxplot_horizontal_layout() {
     // No vertical-orientation median caps
     assert_eq!(count_char(&buffer, '├'), 0);
 
-    // Value labels run from the padded min to the padded max along the bottom
-    let last = &rows(&buffer)[19];
-    assert!(last.trim_start().starts_with("-10.0"), "{last:?}");
-    assert!(last.trim_end().ends_with("110.0"), "{last:?}");
-    assert!(last.contains("50.0"), "{last:?}");
+    // Value labels run from the padded min to the padded max along the
+    // bottom, each centered on its column of the boxes (#990)
+    assert_eq!(
+        rows(&buffer)[19],
+        "     -5.0  22.5    50.0    77.5   105.0 "
+    );
 }
 
 #[test]
@@ -219,32 +221,32 @@ fn test_boxplot_notched_differs_from_plain() {
 #[test]
 fn test_boxplot_notch_layout() {
     // 0..30: n = 30, Q1 = 7.25, median = 14.5, Q3 = 21.75, so the notch is
-    // 14.5 ± 1.57 * 14.5 / sqrt(30) = 10.34..18.66. On the padded -2.9..31.9
-    // scale over 18 rows that is rows 7..11 inside the box (rows 5..13),
-    // with the median on row 9. The value labels ("31.9" down to "-2.9")
-    // are 4 columns wide, so the chart starts at column 5 and the box spans
-    // columns 12..32.
+    // 14.5 ± 1.57 * 14.5 / sqrt(30) = 10.34..18.66. On the padded
+    // -1.45..30.45 scale over 18 rows that is rows 6..10 inside the box
+    // (rows 4..12), with the median on row 8. The value labels ("30.4"
+    // down to "-1.5") are 4 columns wide, so the chart starts at column 5
+    // and the box spans columns 12..32.
     let data: Vec<f64> = (0..30).map(|x| x as f64).collect();
     let buffer = render(&BoxPlot::new().group("Data", &data).notched(true), 40, 20);
     let (left, right) = (12usize, 32usize);
 
-    let start = row_chars(&buffer, 7);
+    let start = row_chars(&buffer, 6);
     assert_eq!((start[left], start[right]), ('╲', '╱'));
-    let end = row_chars(&buffer, 11);
+    let end = row_chars(&buffer, 10);
     assert_eq!((end[left], end[right]), ('╱', '╲'));
-    for y in [8, 10] {
+    for y in [7, 9] {
         let row = row_chars(&buffer, y);
         assert_eq!((row[left], row[right]), (' ', ' '), "row {y}");
         assert_eq!((row[left + 1], row[right - 1]), ('│', '│'), "row {y}");
     }
     // The median line is pinched in with the sides
-    let median = row_chars(&buffer, 9);
+    let median = row_chars(&buffer, 8);
     assert_eq!(median[left], ' ');
     assert_eq!(median[left + 1], '├');
     assert_eq!(median[right - 1], '┤');
     assert_eq!(median[right], ' ');
     // Outside the notch the box keeps its full width
-    for y in [6, 12] {
+    for y in [5, 11] {
         let row = row_chars(&buffer, y);
         assert_eq!((row[left], row[right]), ('│', '│'), "row {y}");
     }

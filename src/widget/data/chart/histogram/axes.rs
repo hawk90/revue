@@ -6,7 +6,10 @@ use crate::render::Cell;
 use crate::style::Color;
 use crate::utils::char_width;
 use crate::widget::data::chart::chart_common::plot::label_ticks;
-use crate::widget::data::chart::chart_render::{put_label, render_x_tick_labels};
+use crate::widget::data::chart::chart_common::AxisFormat;
+use crate::widget::data::chart::chart_render::{
+    put_label, render_grid_lines, render_x_tick_labels,
+};
 use crate::widget::traits::RenderContext;
 
 impl Histogram {
@@ -26,15 +29,39 @@ impl Histogram {
         (1.0 - max.log10().floor()).clamp(2.0, 17.0) as usize
     }
 
-    /// The count axis label of `value`
-    fn count_label(&self, value: f64) -> String {
-        format!("{:.1$}", value, self.count_decimals())
+    /// The decimals the count axis's labels show: an explicit Y axis
+    /// format's, or [`count_decimals`](Self::count_decimals) for
+    /// [`AxisFormat::Auto`]; `None` for a custom format, whose labels are
+    /// opaque
+    fn shown_decimals(&self) -> Option<usize> {
+        match self.y_axis.format {
+            AxisFormat::Auto => Some(self.count_decimals()),
+            AxisFormat::Integer => Some(0),
+            AxisFormat::Fixed(n) => Some(n),
+            // Whole percents of the value
+            AxisFormat::Percent => Some(2),
+            AxisFormat::Custom(_) => None,
+        }
     }
 
-    /// `value` as its count axis label shows it: a whole count, or the
-    /// decimals of [`count_decimals`](Self::count_decimals)
+    /// The count axis label of `value`: in the Y axis's format when one is
+    /// set, else a whole count or the decimals of
+    /// [`count_decimals`](Self::count_decimals)
+    fn count_label(&self, value: f64) -> String {
+        match self.y_axis.format {
+            AxisFormat::Auto => format!("{:.1$}", value, self.count_decimals()),
+            _ => self.y_axis.format_value(value),
+        }
+    }
+
+    /// `value` as its count axis label shows it, rounded to the decimals
+    /// of [`shown_decimals`](Self::shown_decimals)
     fn shown_count(&self, value: f64) -> f64 {
-        let scale = 10f64.powi(self.count_decimals() as i32);
+        let Some(decimals) = self.shown_decimals() else {
+            return value;
+        };
+        // f64 has about 17 significant digits
+        let scale = 10f64.powi(decimals.min(17) as i32);
         (value * scale).round() / scale
     }
 
@@ -81,6 +108,68 @@ impl Histogram {
                 .map(|(_, label)| label)
                 .collect()
         }
+    }
+
+    /// The count labels of a vertical histogram with their rows: each on
+    /// the top row of a bar of its count and 0 on the bottom row; a label
+    /// on the row of the one above it is skipped, except 0, which takes
+    /// that row (#1624)
+    fn count_label_rows(&self, chart_area: Rect) -> Vec<(u16, String)> {
+        let rows = chart_area.height;
+        let mut labels: Vec<(u16, String)> = Vec::new();
+        let ticks = self.count_ticks(rows);
+        let last = ticks.len().saturating_sub(1);
+        for (n, (value, label)) in ticks.into_iter().enumerate() {
+            let y = chart_area.y + rows - self.bar_cells(value, rows).max(1);
+            if labels.last().is_some_and(|&(above, _)| above == y) {
+                if n < last {
+                    continue;
+                }
+                labels.pop();
+            }
+            labels.push((y, label));
+        }
+        labels
+    }
+
+    /// Draw the grid `grid` turns on, under the bars: its lines on the
+    /// cells of the labels, the count labels' rows (or columns, for a
+    /// horizontal histogram) and the bin value ticks
+    pub(super) fn render_grid(&self, ctx: &mut RenderContext, chart_area: Rect, horizontal: bool) {
+        let Some(range) = self.bin_range() else {
+            return;
+        };
+        let (along, across) = if horizontal {
+            (chart_area.height, chart_area.width)
+        } else {
+            (chart_area.width, chart_area.height)
+        };
+        let gap = if horizontal { 1 } else { 2 };
+        let bins: Vec<u16> = range
+            .ticks(&self.x_axis, along.saturating_sub(1), gap, false)
+            .iter()
+            .map(|tick| tick.cell)
+            .collect();
+        let counts: Vec<u16> = if horizontal {
+            let mut columns: Vec<u16> = self
+                .count_ticks(across)
+                .iter()
+                .map(|&(value, _)| self.bar_cells(value, across).max(1) - 1)
+                .collect();
+            columns.dedup();
+            columns
+        } else {
+            self.count_label_rows(chart_area)
+                .iter()
+                .map(|&(y, _)| y - chart_area.y)
+                .collect()
+        };
+        let (columns, rows) = if horizontal {
+            (counts, bins)
+        } else {
+            (bins, counts)
+        };
+        render_grid_lines(ctx, chart_area, &self.grid, &columns, &rows);
     }
 
     /// Render axis labels for a horizontal histogram: bin values down the
@@ -164,20 +253,7 @@ impl Histogram {
             fg: Some(self.y_axis.color),
             ..Cell::default()
         };
-        let rows = chart_area.height;
-        let mut labels: Vec<(u16, String)> = Vec::new();
-        let ticks = self.count_ticks(rows);
-        let last = ticks.len().saturating_sub(1);
-        for (n, (value, label)) in ticks.into_iter().enumerate() {
-            let y = chart_area.y + rows - self.bar_cells(value, rows).max(1);
-            if labels.last().is_some_and(|&(above, _)| above == y) {
-                if n < last {
-                    continue;
-                }
-                labels.pop();
-            }
-            labels.push((y, label));
-        }
+        let labels = self.count_label_rows(chart_area);
         for (y, label) in labels {
             put_label(ctx, &label, (area.x, y), columns, false, style);
         }
@@ -195,11 +271,11 @@ impl Histogram {
         let right = area.x.saturating_add(area.width);
         render_x_tick_labels(
             ctx,
-            chart_area.x,
+            (chart_area.x, span),
             &ticks,
             (area.y + area.height - 1, (area.x, right)),
-            span,
             style,
+            None,
         );
     }
 }
