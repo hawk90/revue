@@ -118,37 +118,30 @@ impl TimeSeries {
                 x = x.saturating_add(1);
             }
             x = x.saturating_add(1);
-            for ch in series.name.chars() {
-                if x >= area.width {
-                    break;
-                }
-                let mut cell = Cell::new(ch);
-                cell.fg = Some(chrome);
+            // A name, cut with `…` at the area's edge (#1692)
+            let room = usize::from(area.width.saturating_sub(x));
+            let name = truncate_with_ellipsis(&series.name, room);
+            let used = ctx.put_str_with(x, current_y, &name, area.width, |ch| {
+                let mut cell = Cell::new(ch).fg(chrome);
                 cell.bg = self.bg_color;
-                ctx.set(x, current_y, cell);
-                x = x.saturating_add(char_width(ch) as u16);
-            }
-            x = x.saturating_add(3);
+                cell
+            });
+            x = x.saturating_add(used).saturating_add(3);
         }
     }
 
-    /// The y-axis label (the unit) on row `y`, cut at the area's edge
+    /// The y-axis label (the unit) on row `y`, cut with `…` at the area's
+    /// edge (#1692)
     fn draw_y_label(&self, ctx: &mut RenderContext, label: &str, y: u16, chrome: Color) {
         let area = ctx.area;
         let current_y = y;
 
-        let mut x: u16 = 0;
-        for ch in label.chars() {
-            let cw = char_width(ch) as u16;
-            if x + cw > area.width {
-                break;
-            }
-            let mut cell = Cell::new(ch);
-            cell.fg = Some(chrome);
+        let label = truncate_with_ellipsis(label, usize::from(area.width));
+        ctx.put_str_with(0, current_y, &label, area.width, |ch| {
+            let mut cell = Cell::new(ch).fg(chrome);
             cell.bg = self.bg_color;
-            ctx.set(x, current_y, cell);
-            x += cw;
-        }
+            cell
+        });
     }
 }
 

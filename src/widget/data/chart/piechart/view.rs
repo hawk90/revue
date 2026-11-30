@@ -1,9 +1,12 @@
 //! Pie chart `View`: background, title, pie size, then the slices, labels and legend
 
+use super::labels::PieFrame;
 use super::PieChart;
 use crate::layout::Rect;
 use crate::style::Color;
-use crate::widget::data::chart::chart_render::{render_legend_in, render_title, LegendItem};
+use crate::widget::data::chart::chart_render::{
+    legend_box, render_legend_in, render_title, LegendItem,
+};
 use crate::widget::traits::{RenderContext, View};
 
 impl View for PieChart {
@@ -39,14 +42,16 @@ impl View for PieChart {
             .max(1);
         let center_x = area.width / 2;
         let center_y = title_offset + chart_area_height / 2;
+        let mut frame = PieFrame {
+            center: (center_x, center_y),
+            radius,
+            top: title_offset,
+        };
 
-        // Render pie
-        self.render_pie(ctx, center_x, center_y, radius);
+        // The labels, and the pie sized so they fit around it (#1689)
+        let texts = self.label_texts(area.width);
+        frame.radius = self.radius_for_labels(&texts, frame, rel_area);
 
-        // Render labels
-        self.render_labels(ctx, (center_x, center_y), radius, chrome);
-
-        // Render legend using shared function
         let legend_items: Vec<LegendItem<'_>> = self
             .slices
             .iter()
@@ -56,6 +61,15 @@ impl View for PieChart {
                 color: self.slice_color(i),
             })
             .collect();
+
+        // Render pie
+        self.render_pie(ctx, center_x, center_y, frame.radius);
+
+        // Render labels, clear of the legend drawn over them
+        let legend_box = legend_box(rel_area, &self.legend, &legend_items);
+        self.render_labels(ctx, &texts, frame, legend_box, chrome);
+
+        // Render legend using shared function
         render_legend_in(ctx, rel_area, &self.legend, &legend_items, chrome);
     }
 }

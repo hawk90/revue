@@ -80,9 +80,11 @@ impl BarChart {
                 // Draw label (only on first row)
                 if row == 0 {
                     let label_dw = crate::utils::display_width(&bar.label);
-                    let label: String = if label_dw > label_width as usize {
-                        crate::utils::truncate_to_width(&bar.label, label_width as usize)
-                            .to_string()
+                    // The label column, as much of it as is in the area
+                    let slot = usize::from(label_width.min(area.width));
+                    let label: String = if label_dw > slot {
+                        // A name, cut with `…` (#1692)
+                        crate::utils::unicode::truncate_with_ellipsis(&bar.label, slot)
                     } else {
                         crate::utils::unicode::right_align_to_width(
                             &bar.label,

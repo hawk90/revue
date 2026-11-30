@@ -299,6 +299,32 @@ pub(crate) fn format_set_with(
     precision: Option<usize>,
     lossy: bool,
 ) -> Vec<String> {
+    format_set_in(values, |_| width, precision, lossy)
+}
+
+/// [`format_set`] with a slot of its own for each value: value `i` is
+/// fitted into `width_of(i)` columns. The values still share one notation;
+/// it is the first that fits every value its own slot.
+pub(crate) fn format_set_slots(
+    values: &[f64],
+    widths: &[usize],
+    precision: Option<usize>,
+) -> Vec<String> {
+    format_set_in(
+        values,
+        |i| widths.get(i).copied().unwrap_or(0),
+        precision,
+        true,
+    )
+}
+
+/// The ladder of [`format_set_with`], value `i` in `width_of(i)` columns
+fn format_set_in(
+    values: &[f64],
+    width_of: impl Fn(usize) -> usize,
+    precision: Option<usize>,
+    lossy: bool,
+) -> Vec<String> {
     let lossy_allowed = lossy && precision.is_none();
     let decs: Vec<Option<Dec>> = values.iter().map(|&v| Dec::from_f64(v)).collect();
     // The leading place of the largest value, after rounding off the noise
@@ -394,7 +420,13 @@ pub(crate) fn format_set_with(
             })
             .collect()
     };
-    let fitting = |labels: &[String]| labels.iter().filter(|l| display_width(l) <= width).count();
+    let fitting = |labels: &[String]| {
+        labels
+            .iter()
+            .enumerate()
+            .filter(|(i, l)| display_width(l) <= width_of(*i))
+            .count()
+    };
 
     let mut best: Option<(usize, Vec<String>)> = None;
     for (i, n) in notations.into_iter().enumerate() {
@@ -416,7 +448,8 @@ pub(crate) fn format_set_with(
     best.map(|(_, labels)| labels)
         .unwrap_or_default()
         .into_iter()
-        .map(|l| fit_or_ellipsis(l, width))
+        .enumerate()
+        .map(|(i, l)| fit_or_ellipsis(l, width_of(i)))
         .collect()
 }
 
@@ -595,6 +628,29 @@ mod tests {
             largest_remainder(&[0.0, -1.0, f64::NAN], 100),
             vec![0, 0, 0]
         );
+    }
+
+    // --- a set with a slot for each value ---
+
+    #[test]
+    fn format_set_slots_fits_each_value_its_own_slot() {
+        // Each fits its own slot in full, though not the other's
+        assert_eq!(
+            format_set_slots(&[12345.0, -12.0], &[5, 3], None),
+            ["12345", "-12"]
+        );
+        // One notation for all: the one the narrowest slot takes
+        assert_eq!(
+            format_set_slots(&[12345.0, -12.0], &[3, 9], None),
+            ["12k", "0k"]
+        );
+        // A value with no room is nothing at 0 and a lone `…` at 1
+        assert_eq!(
+            format_set_slots(&[150.0, 150.0, 150.0], &[3, 1, 0], None),
+            ["150", "…", ""]
+        );
+        // A missing slot is no room
+        assert_eq!(format_set_slots(&[1.0, 2.0], &[1], None), ["1", ""]);
     }
 
     // --- one value: the ladder ---
