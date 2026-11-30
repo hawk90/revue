@@ -6,26 +6,46 @@ use super::view::Plot;
 use super::TimeSeries;
 use crate::render::Cell;
 use crate::style::Color;
-use crate::utils::{char_width, display_width};
+use crate::utils::number_fit::{fit_first, fit_time};
 use crate::widget::data::chart::chart_common::plot::{label_ticks, AxisRange};
-use crate::widget::data::chart::chart_render::put_label;
+use crate::widget::data::chart::chart_common::AxisFormat;
+use crate::widget::data::chart::chart_render::{
+    draw_x_labels, fit_column, fit_x_labels, format_axis, put_label, widest_label,
+};
 use crate::widget::traits::RenderContext;
 
 /// The value axis has four intervals, fewer on a shorter plot
 const VALUE_TICKS: usize = 4;
 
+/// Seconds in an hour
+const HOUR: u64 = 3600;
+
+/// The value axis's labels of `values`, formatted together in `width`
+/// columns (#1659)
+fn value_labels(values: &[f64], width: usize, lossy: bool) -> Vec<String> {
+    format_axis(&AxisFormat::Auto, values, width, lossy)
+}
+
 impl TimeSeries {
     /// The value ticks on a plot of `rows` rows, from the top row down:
     /// each tick's row in the plot (tick `i` of four on the row the marks
-    /// of its value are on, at most one per row) and its label
-    pub(super) fn value_ticks(&self, rows: u16, value: AxisRange) -> Vec<(u16, String)> {
+    /// of its value are on, at most one per row) and its value
+    pub(super) fn value_ticks(&self, rows: u16, value: AxisRange) -> Vec<(u16, f64)> {
         label_ticks(VALUE_TICKS, rows.saturating_sub(1), 1)
             .into_iter()
-            .map(|(i, cell)| {
-                let val = value.tick_value(VALUE_TICKS - i, VALUE_TICKS);
-                (cell, value_label(val))
-            })
+            .map(|(i, cell)| (cell, value.tick_value(VALUE_TICKS - i, VALUE_TICKS)))
             .collect()
+    }
+
+    /// The width of the widest value label on a plot of `rows` rows, shown
+    /// in full: the label column is widened to it, up to its cap (#1659)
+    pub(super) fn value_label_columns(&self, rows: u16, value: AxisRange) -> u16 {
+        let values: Vec<f64> = self
+            .value_ticks(rows, value)
+            .into_iter()
+            .map(|(_, v)| v)
+            .collect();
+        widest_label(value_labels, &values)
     }
 
     /// A grid line on each value tick's row, the bottom one solid
@@ -41,7 +61,8 @@ impl TimeSeries {
     }
 
     /// Each value tick's label left of the plot, right-aligned in the
-    /// `columns` columns from column `x`; a wider label is cut with `…`
+    /// `columns` columns from column `x`, formatted together and never cut
+    /// (#1659)
     pub(super) fn draw_value_labels(
         &self,
         ctx: &mut RenderContext,
@@ -54,13 +75,76 @@ impl TimeSeries {
             bg: self.bg_color,
             ..Cell::default()
         };
-        for (cell, label) in self.value_ticks(plot.rect.height, plot.value) {
+        let ticks = self.value_ticks(plot.rect.height, plot.value);
+        let values: Vec<f64> = ticks.iter().map(|&(_, v)| v).collect();
+        let labels = fit_column(value_labels, &values, columns);
+        for ((cell, _), label) in ticks.into_iter().zip(labels) {
             put_label(ctx, &label, (x, plot.rect.y + cell), columns, true, style);
         }
     }
 
+    /// The format the time labels use over a time axis spanning `range`
+    /// seconds: the one set, or for `Auto` the one `range` picks (see
+    /// [`format_time`](Self::format_time))
+    fn label_format(&self, range: u64) -> Format {
+        match self.time_format {
+            Format::Auto => {
+                if range < 60 {
+                    Format::Seconds
+                } else if range < 86400 {
+                    // HH:MM: the ticks fall anywhere in the hour (#1663)
+                    Format::Minutes
+                } else if range < 86400 * 30 {
+                    Format::Days
+                } else {
+                    Format::Months
+                }
+            }
+            f => f,
+        }
+    }
+
+    /// The times to label along the plot, at least `gap` columns apart
+    /// with both ends: about one per 12 columns, each with its column. With
+    /// [`Format::Hours`] each is moved to the nearest whole hour in the
+    /// range, so its label `HH:00` is its time; without a whole hour in
+    /// the range they stay where they are and read `HH:MM`.
+    fn time_points(&self, plot: &Plot, gap: u16) -> Vec<(u16, f64)> {
+        let span = plot.rect.width.saturating_sub(1);
+        let intervals = usize::from((plot.rect.width / 12).max(2)) - 1;
+        let range = plot.time_range();
+        let hours = (plot.time_min.div_ceil(HOUR), plot.time_max / HOUR);
+        let snap = self.time_format == Format::Hours && hours.0 <= hours.1;
+        let mut points: Vec<(u16, f64)> = label_ticks(intervals, span, gap)
+            .into_iter()
+            .map(|(i, _)| {
+                let ratio = i as f64 / intervals as f64;
+                let mut ts = plot.time_min + (ratio * range as f64) as u64;
+                if snap {
+                    let nearest = ts.saturating_add(HOUR / 2) / HOUR;
+                    ts = nearest.clamp(hours.0, hours.1) * HOUR;
+                }
+                (plot.column(ts), ts as f64)
+            })
+            .collect();
+        points.dedup_by(|a, b| a.1 == b.1);
+        points
+    }
+
+    /// The label of time `timestamp` on an axis spanning `range` seconds
+    /// in `width` columns: never rounded, its seconds then its date
+    /// dropped, then a lone `…` (#1659, #1677)
+    fn time_label(&self, timestamp: u64, range: u64, width: usize) -> String {
+        match self.label_format(range) {
+            Format::Seconds => fit_time(timestamp, width, false, true),
+            Format::Minutes | Format::Hours => fit_time(timestamp, width, false, false),
+            _ => fit_first([self.format_time(timestamp, range)], width),
+        }
+    }
+
     /// Time labels on row `y`, about one per 12 columns, each centered on
-    /// the column of its time
+    /// the column of its time and moved inside the area, thinned with both
+    /// ends kept when they do not fit, never cut (#1659, #1677)
     pub(super) fn draw_time_labels(
         &self,
         ctx: &mut RenderContext,
@@ -68,29 +152,23 @@ impl TimeSeries {
         y: u16,
         chrome: Color,
     ) {
-        let area = ctx.area;
-        let time_range = plot.time_range();
-        let num_labels = (plot.rect.width / 12).max(2) as usize;
-        for i in 0..num_labels {
-            let ratio = i as f64 / (num_labels - 1) as f64;
-            let ts = plot.time_min + (ratio * time_range as f64) as u64;
-            let label = self.format_time(ts, time_range);
-            let x = plot.column(ts);
-            let half = u16::try_from(display_width(&label) / 2).unwrap_or(u16::MAX);
-            let label_x = x.saturating_sub(half);
-            let mut dx: u16 = 0;
-            for ch in label.chars() {
-                let lx = label_x.saturating_add(dx);
-                if lx >= area.width {
-                    break;
-                }
-                let mut cell = Cell::new(ch);
-                cell.fg = Some(chrome);
-                cell.bg = self.bg_color;
-                ctx.set(lx, y, cell);
-                dx = dx.saturating_add(char_width(ch) as u16);
-            }
-        }
+        let range = plot.time_range();
+        let labels = fit_x_labels(
+            |gap| self.time_points(plot, gap),
+            |values, width, _| {
+                values
+                    .iter()
+                    .map(|&v| self.time_label(v as u64, range, width))
+                    .collect()
+            },
+            (0, ctx.area.width),
+        );
+        let style = Cell {
+            fg: Some(chrome),
+            bg: self.bg_color,
+            ..Cell::default()
+        };
+        draw_x_labels(ctx, &labels, y, style, None);
     }
 
     /// Format a timestamp (Unix seconds) for display
@@ -103,23 +181,7 @@ impl TimeSeries {
     /// time axis in seconds: under a minute `HH:MM:SS`, under a day
     /// `HH:MM`, under 30 days `MM/DD`, else `YYYY/MM`.
     pub fn format_time(&self, timestamp: u64, range: u64) -> String {
-        let format = match self.time_format {
-            Format::Auto => {
-                if range < 60 {
-                    Format::Seconds
-                } else if range < 3600 {
-                    Format::Minutes
-                } else if range < 86400 {
-                    // HH:MM: the ticks fall anywhere in the hour (#1663)
-                    Format::Minutes
-                } else if range < 86400 * 30 {
-                    Format::Days
-                } else {
-                    Format::Months
-                }
-            }
-            f => f,
-        };
+        let format = self.label_format(range);
 
         let secs = timestamp % 60;
         let mins = (timestamp / 60) % 60;
@@ -158,16 +220,5 @@ impl TimeSeries {
                 }
             }
         }
-    }
-}
-
-/// A value label: `k` past a thousand, one decimal past one, else two
-fn value_label(val: f64) -> String {
-    if val.abs() >= 1000.0 {
-        format!("{:.1}k", val / 1000.0)
-    } else if val.abs() >= 1.0 {
-        format!("{:.1}", val)
-    } else {
-        format!("{:.2}", val)
     }
 }

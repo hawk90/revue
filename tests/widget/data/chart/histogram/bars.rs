@@ -125,21 +125,21 @@ fn test_histogram_small_range_bars_fill_the_plot() {
         bottom,
         format!("0 │{}││{}│ ", "█".repeat(11), "█".repeat(12))
     );
-    assert_eq!(rows(&buffer)[9], "0.00  0.10   0.20  0.30   0.40");
+    assert_eq!(rows(&buffer)[9], " 0.0   0.1    0.2   0.3    0.4");
 
     // Horizontal: rows 0..7, 0.2 on row 3
     let buffer = render(&hist.horizontal(), 30, 10);
     let lines = rows(&buffer);
     let heads: Vec<String> = lines[..8]
         .iter()
-        .map(|r| r.chars().take(5).collect())
+        .map(|r| r.chars().take(4).collect())
         .collect();
     assert_eq!(
         heads,
-        ["0.00 ", "0.10 ", "     ", "0.20 ", "     ", "0.30 ", "     ", "0.40 "]
+        ["0.0 ", "0.1 ", "    ", "0.2 ", "    ", "0.3 ", "    ", "0.4 "]
     );
     for y in 0..8u16 {
-        let border = sym(&buffer, 5, y);
+        let border = sym(&buffer, 4, y);
         let first_or_last = [0, 2, 3, 7].contains(&y);
         assert_eq!(
             border == '─',
@@ -163,7 +163,7 @@ fn test_histogram_x_axis_bounds_set_the_range_shown() {
     let buffer = render(&hist, 40, 20);
     let rows = rows(&buffer);
     assert_eq!(
-        rows[19], "10.0              20.0              30.0",
+        rows[19], " 10                20                30 ",
         "{rows:#?}"
     );
     // Bin 2 (count 1, a third of the rows) from column 2, bin 3 (count 2,
@@ -193,8 +193,8 @@ fn test_histogram_x_axis_bounds_set_the_range_shown() {
         .horizontal()
         .x_axis(Axis::new().bounds(10.0, 30.0).ticks(2));
     let rows = render_rows(&hist, 40, 20);
-    assert!(rows[0].starts_with("10.0 "), "{rows:#?}");
-    assert!(rows[17].starts_with("30.0 "), "{rows:#?}");
+    assert!(rows[0].starts_with("10 "), "{rows:#?}");
+    assert!(rows[17].starts_with("30 "), "{rows:#?}");
     assert!(
         rows.iter().all(|r| r.matches('▌').count() <= 1),
         "{rows:#?}"

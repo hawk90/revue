@@ -33,7 +33,7 @@ fn every_chart_reads_axis_ticks_the_same_way() {
         .no_legend()
         .x_axis(Axis::new().ticks(0));
     let rows = render_rows(&scatter, 40, 12);
-    assert_eq!(rows[11], "    -0.50                           10.5");
+    assert_eq!(rows[11], "   -0.5                             10.5");
 
     // Histogram reads the Y axis's ticks: `ticks(2)` labels the maximum,
     // half of it and 0, on the top rows of bars of those counts
@@ -60,10 +60,10 @@ fn an_empty_scatter_chart_labels_a_default_range() {
     let chart = ScatterChart::new().no_legend().x_axis(Axis::new().ticks(1));
     let rows = render_rows(&chart, 30, 12);
     assert!(!rows.concat().contains("NaN"), "{rows:#?}");
-    assert_eq!(rows[11], "    -0.05                  1.1");
+    assert_eq!(rows[11], "    -0.05                 1.05");
     let labels = y_labels(&rows[..10], 5);
     let want: Vec<(usize, String)> = [
-        (0, "1.1"),
+        (0, "1.05"),
         (1, "0.83"),
         (3, "0.61"),
         (5, "0.39"),
@@ -83,15 +83,17 @@ fn an_empty_scatter_chart_labels_a_default_range() {
 }
 
 /// One point is a zero range, widened by half a unit each way before the
-/// padding: the labels differ and the point is in the middle (#990)
+/// padding: the labels differ and the point is in the middle (#990). The
+/// labels are shown in full; the X labels, too wide for every other
+/// column, are thinned with both ends kept before any is rounded (#1659)
 #[test]
 fn a_zero_range_is_widened() {
     let chart = bare().series(ScatterSeries::new("s").points(&[(5.0, 5.0)]));
     let rows = render_rows(&chart, 30, 12);
-    assert_eq!(rows[11], "   4.5 4.7  4.9  5.1  5.3  5.5");
-    let labels: Vec<String> = y_labels(&rows[..10], 3).into_iter().map(|l| l.1).collect();
-    assert_eq!(labels, ["5.5", "5.3", "5.1", "4.9", "4.7", "4.5"]);
-    // The plot is columns 4..28 and rows 0..9: 5 on the middle of each
+    assert_eq!(rows[11], "   4.45     4.89     5.33 5.55");
+    let labels: Vec<String> = y_labels(&rows[..10], 4).into_iter().map(|l| l.1).collect();
+    assert_eq!(labels, ["5.55", "5.33", "5.11", "4.89", "4.67", "4.45"]);
+    // The plot is columns 5..28 and rows 0..9: 5 on the middle of each
     assert_eq!(rows[4].chars().position(|c| c == '●'), Some(16));
     assert_eq!(rows.iter().filter(|r| r.contains('●')).count(), 1);
 }
@@ -108,8 +110,8 @@ fn a_fixed_bound_past_the_data_wins() {
     };
     // min 80 over 50..75: 80..81, padded
     let rows = render_rows(&chart(Axis::new().min(80.0)), 30, 12);
-    let labels: Vec<(usize, String)> = y_labels(&rows[..10], 4);
-    let want: Vec<(usize, String)> = [(0, "81.0"), (4, "80.5"), (9, "80.0")]
+    let labels: Vec<(usize, String)> = y_labels(&rows[..10], 6);
+    let want: Vec<(usize, String)> = [(0, "81.050"), (4, "80.525"), (9, "80.000")]
         .iter()
         .map(|&(y, l)| (y, l.to_string()))
         .collect();
@@ -117,8 +119,8 @@ fn a_fixed_bound_past_the_data_wins() {
     assert_eq!(rows[9].matches('●').count(), 2, "{rows:#?}");
     // max 40 over 50..75: 39..40, the points on the top row
     let rows = render_rows(&chart(Axis::new().max(40.0)), 30, 12);
-    let labels: Vec<String> = y_labels(&rows[..10], 4).into_iter().map(|l| l.1).collect();
-    assert_eq!(labels, ["40.0", "39.5", "39.0"], "{rows:#?}");
+    let labels: Vec<String> = y_labels(&rows[..10], 6).into_iter().map(|l| l.1).collect();
+    assert_eq!(labels, ["40.000", "39.475", "38.950"], "{rows:#?}");
     assert_eq!(rows[0].matches('●').count(), 2, "{rows:#?}");
     // Two fixed bounds the wrong way round are swapped
     let swapped = render_rows(&chart(Axis::new().bounds(100.0, 0.0)), 30, 12);
@@ -147,7 +149,7 @@ fn the_x_title_has_its_own_row() {
         12,
     );
     assert_eq!(rows[9], " ".repeat(40));
-    assert_eq!(rows[10], "    -0.50  1.7   3.9    6.1   8.3   10.5");
+    assert_eq!(rows[10], "   -0.5   1.7    3.9   6.1    8.3   10.5");
     assert_eq!(
         rows[11],
         format!("{}Time{}", " ".repeat(18), " ".repeat(18))
@@ -240,7 +242,7 @@ fn padding_is_five_percent_of_the_range_on_free_ends() {
         12,
     );
     let labels: Vec<String> = y_labels(&rows[..10], 4).into_iter().map(|l| l.1).collect();
-    assert_eq!(labels, ["10.5", "0.00"], "{rows:#?}");
+    assert_eq!(labels, ["10.5", "0.0"], "{rows:#?}");
     assert!(
         rows[9].contains('●'),
         "the point at the fixed end: {rows:#?}"

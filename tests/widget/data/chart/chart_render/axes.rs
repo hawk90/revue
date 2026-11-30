@@ -112,7 +112,11 @@ fn test_render_axis_title_wider_than_u16_fills_the_row() {
     for y in 0..6 {
         for x in 0..40 {
             let cell = buffer.get(x, y).unwrap();
-            if y == 3 && (7..27).contains(&x) {
+            // Cut with `…` to the 20 columns, on a cell boundary: nine
+            // glyphs and `…`, centered (#1681)
+            if y == 3 && x == 25 {
+                assert_eq!((cell.symbol, cell.fg), ('…', Some(Color::GREEN)));
+            } else if y == 3 && (7..25).contains(&x) {
                 if (x - 7) % 2 == 0 {
                     assert_eq!(
                         (cell.symbol, cell.fg),
@@ -168,7 +172,7 @@ fn y_labels(ticks: usize, format: AxisFormat, label_width: u16) -> Vec<String> {
 }
 
 /// Ten ticks on five rows: one label per row, the first tick of each row,
-/// from the top (10) to the bottom (0) (#1615)
+/// from the top (10) to the bottom (0) (#1615), right-aligned (#1659)
 #[test]
 fn test_render_y_axis_labels_draw_one_label_per_row() {
     let rows = y_labels(10, AxisFormat::Integer, 4);
@@ -176,11 +180,11 @@ fn test_render_y_axis_labels_draw_one_label_per_row() {
         rows,
         [
             "          ",
-            "10        ",
-            "7         ",
-            "5         ",
-            "2         ",
-            "0         "
+            "  10      ",
+            "   7      ",
+            "   5      ",
+            "   2      ",
+            "   0      "
         ]
     );
     // Five ticks on five rows: all of them
@@ -189,10 +193,10 @@ fn test_render_y_axis_labels_draw_one_label_per_row() {
         rows[1..],
         [
             "10.0      ",
-            "7.5       ",
-            "5.0       ",
-            "2.5       ",
-            "0.0       "
+            " 7.5      ",
+            " 5.0      ",
+            " 2.5      ",
+            " 0.0      "
         ]
     );
 }
@@ -204,22 +208,28 @@ fn test_render_y_axis_labels_cap_huge_tick_counts_at_the_rows() {
     let rows = y_labels(usize::MAX, AxisFormat::Custom("v".into()), 4);
     assert_eq!(rows[0], " ".repeat(10));
     for (y, row) in rows.iter().enumerate().skip(1) {
-        assert_eq!(*row, format!("v{}", " ".repeat(9)), "row {y}");
+        assert_eq!(*row, format!("   v{}", " ".repeat(6)), "row {y}");
     }
 }
 
-/// A label wider than its columns is cut with `…`, wide glyphs whole
+/// A number label wider than its columns is never cut: with the precision
+/// the user set it is a lone `…`, and so is an opaque custom label (#1659)
 #[test]
-fn test_render_y_axis_labels_cut_wide_labels_with_an_ellipsis() {
+fn test_render_y_axis_labels_too_wide_are_a_lone_ellipsis() {
     let rows = y_labels(1, AxisFormat::Fixed(1), 3);
-    assert_eq!(rows[1], "10…       ");
+    assert_eq!(rows[1], "  …       ");
     assert_eq!(rows[5], "0.0       ");
     let rows = y_labels(1, AxisFormat::Custom("가나{}".into()), 4);
-    // (`rows` shows the right half of a wide glyph as '\0')
-    assert_eq!(rows[1], "가\0…       ");
-    assert_eq!(rows[5], "가\0…       ");
+    assert_eq!(rows[1], "   …      ");
+    assert_eq!(rows[5], "   …      ");
     let rows = y_labels(1, AxisFormat::Custom("가나{}".into()), 5);
+    // (`rows` shows the right half of a wide glyph as '\0')
     assert_eq!(rows[5], concat!("가\0나\0", "0     "));
+    assert_eq!(rows[1], "    …     ");
+    // Without a precision a shorter notation comes first
+    let rows = y_labels(1, AxisFormat::Auto, 2);
+    assert_eq!(rows[1], "10        ");
+    assert_eq!(rows[5], " 0        ");
 }
 
 /// A huge tick count labels every other column, from the first one past
@@ -242,10 +252,11 @@ fn test_render_x_axis_labels_draw_one_label_per_two_columns() {
 }
 
 /// The X labels span the chart area `calculate_chart_area` leaves after
-/// the offset, x_max on its last column, each centered on its tick and cut
-/// with `…` to the columns between labeled ticks less one (#1622, #1623)
+/// the offset, x_max on its last column, each centered on its tick (#1622,
+/// #1623). Numbers are never cut: labels that do not fit the columns
+/// between their ticks are thinned, both ends kept (#1659)
 #[test]
-fn test_render_x_axis_labels_reach_the_last_column_cut_to_their_slot() {
+fn test_render_x_axis_labels_reach_the_last_column_thinned_to_fit() {
     let axis = Axis::new()
         .ticks(3)
         .format(AxisFormat::Fixed(2))
@@ -255,7 +266,7 @@ fn test_render_x_axis_labels_reach_the_last_column_cut_to_their_slot() {
     });
     // The chart is columns 4..18: ticks on 4, 8, 13 and 18
     let row = &rows(&buffer)[2];
-    assert_eq!(row, "   0.… 10…  20…  30…");
+    assert_eq!(row, "  0.00         30.00");
     for (x, ch) in (0u16..).zip(row.chars()) {
         let fg = buffer.get(x, 2).unwrap().fg;
         assert_eq!(fg, (ch != ' ').then_some(Color::RED), "x={x}");

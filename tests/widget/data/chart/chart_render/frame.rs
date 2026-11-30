@@ -94,7 +94,7 @@ fn test_calculate_chart_area_no_labels() {
 
 /// A title of 65536 columns is not measured as 0 (its width cut to u16) and
 /// centered at the middle: it starts at the title area's left edge and
-/// fills it, inside an area at an offset (#1596)
+/// fills it, its last cell `…`, inside an area at an offset (#1596, #1681)
 #[test]
 fn test_render_title_wider_than_u16_fills_the_area() {
     let title = "x".repeat(65_536);
@@ -110,10 +110,12 @@ fn test_render_title_wider_than_u16_fills_the_area() {
     for y in 0..4 {
         for x in 0..40 {
             let cell = buffer.get(x, y).unwrap();
+            // Cut with `…` to the 20 columns (#1681)
             if y == 1 && (7..27).contains(&x) {
+                let symbol = if x == 26 { '…' } else { 'x' };
                 assert_eq!(
                     (cell.symbol, cell.fg),
-                    ('x', Some(Color::YELLOW)),
+                    (symbol, Some(Color::YELLOW)),
                     "({x}, {y})"
                 );
             } else {

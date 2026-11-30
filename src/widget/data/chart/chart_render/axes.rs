@@ -1,13 +1,15 @@
 //! Chart axes: grid lines, tick labels and axis titles
 
-use super::labels::{put_label, put_x_labels, under_cover, x_label_slot};
+use super::labels::{
+    draw_x_labels, fit_column, fit_x_labels, format_axis, put_label, under_cover, widest_label,
+};
 use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
 use crate::utils::char_width;
-use crate::utils::unicode::display_width_u16;
-use crate::widget::data::chart::chart_common::plot::{label_ticks, AxisRange, Tick};
-use crate::widget::data::chart::chart_common::{Axis, ChartGrid};
+use crate::utils::unicode::{display_width_u16, truncate_with_ellipsis};
+use crate::widget::data::chart::chart_common::plot::{label_ticks, AxisRange};
+use crate::widget::data::chart::chart_common::{Axis, AxisFormat, ChartGrid};
 use crate::widget::traits::RenderContext;
 
 // ============================================================================
@@ -90,22 +92,51 @@ pub(crate) fn render_grid_lines(
 // Axis Rendering
 // ============================================================================
 
+/// The ticks of `axis` labeled on a plot of `rows` rows, from the top
+/// row down: each tick's row and value, `max` on the top row and `min` on
+/// the bottom one, at most one per row and both ends kept (#1615, #1622)
+pub(crate) fn y_axis_ticks(rows: u16, ticks: usize, range: AxisRange) -> Vec<(u16, f64)> {
+    let ticks = ticks.max(1);
+    label_ticks(ticks, rows.saturating_sub(1), 1)
+        .into_iter()
+        .map(|(i, cell)| (cell, range.tick_value(ticks - i, ticks)))
+        .collect()
+}
+
+/// The ticks of an axis with `ticks` intervals over `range` labeled along
+/// `span + 1` columns from column `x`, at least `gap` columns apart and
+/// both ends kept: each tick's column and value
+pub(crate) fn x_axis_points(
+    range: AxisRange,
+    ticks: usize,
+    (x, span): (u16, u16),
+    gap: u16,
+) -> Vec<(u16, f64)> {
+    let ticks = ticks.max(1);
+    label_ticks(ticks, span, gap)
+        .into_iter()
+        .map(|(i, cell)| (x.saturating_add(cell), range.tick_value(i, ticks)))
+        .collect()
+}
+
 /// The width of the widest Y label of `axis` over `range` on a plot of
-/// `rows` rows, in columns, for [`PlotLayout`](crate::widget::data::chart::chart_common::plot::PlotLayout)
+/// `rows` rows, shown in full, in columns, for
+/// [`PlotLayout`](crate::widget::data::chart::chart_common::plot::PlotLayout):
+/// the column is widened to it, up to its cap (#1659)
 pub(crate) fn y_axis_label_columns(rows: u16, axis: &Axis, range: AxisRange) -> u16 {
-    range
-        .ticks(axis, rows.saturating_sub(1), 1, true)
-        .iter()
-        .map(|tick| display_width_u16(&tick.label))
-        .max()
-        .unwrap_or(0)
+    let values: Vec<f64> = y_axis_ticks(rows, axis.ticks, range)
+        .into_iter()
+        .map(|(_, v)| v)
+        .collect();
+    widest_label(|v, w, l| format_axis(&axis.format, v, w, l), &values)
 }
 
 /// Draw the Y labels of `axis` over `range` beside `plot`: tick `i` of
 /// the axis's ticks, `max` on the top row and `min` on the bottom one, on
 /// the row the grid and [`AxisRange::cell_from_max`] give it, at most one
-/// per row (#1615, #1622), left-aligned in the `columns` columns from
-/// column `x`; a wider label is cut with `…`. A label that would share a
+/// per row (#1615, #1622), right-aligned in the `columns` columns from
+/// column `x`. The axis is formatted together and a label is never cut: a
+/// shorter notation, then a lone `…` (#1659). A label that would share a
 /// cell with `cover` (the legend box) is left out (#1629).
 pub(crate) fn render_chart_y_labels(
     ctx: &mut RenderContext,
@@ -118,19 +149,20 @@ pub(crate) fn render_chart_y_labels(
         fg: Some(axis.color),
         ..Cell::default()
     };
-    for tick in range.ticks(axis, plot.height.saturating_sub(1), 1, true) {
-        let width = display_width_u16(&tick.label).min(columns);
-        if under_cover(cover, (x, plot.y + tick.cell), width) {
+    let ticks = y_axis_ticks(plot.height, axis.ticks, range);
+    let values: Vec<f64> = ticks.iter().map(|&(_, v)| v).collect();
+    let labels = fit_column(
+        |v, w, l| format_axis(&axis.format, v, w, l),
+        &values,
+        columns,
+    );
+    for ((cell, _), label) in ticks.into_iter().zip(labels) {
+        let width = display_width_u16(&label).min(columns);
+        let start = x.saturating_add(columns - width);
+        if under_cover(cover, (start, plot.y + cell), width) {
             continue;
         }
-        put_label(
-            ctx,
-            &tick.label,
-            (x, plot.y + tick.cell),
-            columns,
-            false,
-            style,
-        );
+        put_label(ctx, &label, (x, plot.y + cell), columns, true, style);
     }
 }
 
@@ -167,10 +199,8 @@ pub fn render_y_axis_labels(
 /// Draw the X labels of `axis` over `range` under `plot` on row `y`:
 /// tick `i` of the axis's ticks on the column the grid and
 /// [`AxisRange::cell`] give it, `min` on the first column and `max` on
-/// the last, at most one label per two columns, each centered on its
-/// tick and cut with `…` to the columns between labeled ticks less one,
-/// inside the columns `bounds` (#1606, #1615, #1622, #1623); a label that
-/// would share a cell with `cover` (the legend box) is left out (#1629)
+/// the last, by [`render_value_x_labels`]; a label that would share a cell
+/// with `cover` (the legend box) is left out (#1629)
 pub(crate) fn render_chart_x_labels(
     ctx: &mut RenderContext,
     plot: Rect,
@@ -179,30 +209,39 @@ pub(crate) fn render_chart_x_labels(
     cover: Option<Rect>,
 ) {
     let span = plot.width.saturating_sub(1);
-    let ticks = range.ticks(axis, span, 2, false);
     let style = Cell {
         fg: Some(axis.color),
         ..Cell::default()
     };
-    render_x_tick_labels(ctx, (plot.x, span), &ticks, row, style, cover);
+    render_value_x_labels(
+        ctx,
+        (plot.x, span),
+        (range, axis.ticks, &axis.format),
+        row,
+        (style, cover),
+    );
 }
 
-/// Draw `ticks` (along `span + 1` columns from column `x`) as X labels on
-/// row `y`, inside the columns `bounds`, each centered on its tick and cut
-/// with `…` to the columns between labeled ticks less one; a label that
-/// would share a cell with `cover` is left out
-pub(crate) fn render_x_tick_labels(
+/// Draw the labels of an axis with `ticks` intervals over `range` along
+/// `span + 1` columns from column `x` on row `y`, inside the columns
+/// `bounds`, by the number-fit rule (#1659, [`fit_x_labels`]): formatted
+/// together, centered on their ticks and moved inside the bounds, thinned
+/// (both ends kept) before they are rounded, never cut (#1606, #1615,
+/// #1623, #1631, #1633). A label that would share a cell with `cover` is
+/// left out. Each cell is `style`.
+pub(crate) fn render_value_x_labels(
     ctx: &mut RenderContext,
     (x, span): (u16, u16),
-    ticks: &[Tick],
-    row: (u16, (u16, u16)),
-    style: Cell,
-    cover: Option<Rect>,
+    (range, ticks, format): (AxisRange, usize, &AxisFormat),
+    (y, bounds): (u16, (u16, u16)),
+    (style, cover): (Cell, Option<Rect>),
 ) {
-    let cells: Vec<(usize, u16)> = ticks.iter().map(|tick| (0, tick.cell)).collect();
-    let slot = x_label_slot(&cells, span);
-    let labels = ticks.iter().map(|tick| (x + tick.cell, tick.label.clone()));
-    put_x_labels(ctx, labels, row, slot, style, cover);
+    let labels = fit_x_labels(
+        |gap| x_axis_points(range, ticks, (x, span), gap),
+        |v, w, l| format_axis(format, v, w, l),
+        bounds,
+    );
+    draw_x_labels(ctx, &labels, y, style, cover);
 }
 
 /// Render X axis labels on the last row of `area`, for the chart area
@@ -263,20 +302,28 @@ pub fn render_axis_title(
     };
 
     if is_x_axis {
-        let title_x = area.x + (area.width.saturating_sub(display_width_u16(title))) / 2;
         let title_y = area.y + area.height - 1;
-        let right_edge = area.x.saturating_add(area.width);
-        let mut dx: u16 = 0;
-        for ch in title.chars() {
-            let x = title_x.saturating_add(dx);
-            if x >= right_edge {
-                break;
-            }
-            let mut cell = Cell::new(ch);
-            cell.fg = Some(color);
-            ctx.set(x, title_y, cell);
-            dx = dx.saturating_add(char_width(ch) as u16);
-        }
+        put_text_centered(ctx, title, (area.x, area.width), title_y, color);
     }
     // Y axis title rendering would go here (rotated text, not commonly needed)
+}
+
+/// Draw `text` centered in the `width` columns from column `x` on row `y`
+/// in `color`, cut with `…` when it is wider (#1681)
+pub(crate) fn put_text_centered(
+    ctx: &mut RenderContext,
+    text: &str,
+    (x, width): (u16, u16),
+    y: u16,
+    color: Color,
+) {
+    let text = truncate_with_ellipsis(text, usize::from(width));
+    let start = x + width.saturating_sub(display_width_u16(&text)) / 2;
+    let mut dx: u16 = 0;
+    for ch in text.chars() {
+        let mut cell = Cell::new(ch);
+        cell.fg = Some(color);
+        ctx.set(start.saturating_add(dx), y, cell);
+        dx = dx.saturating_add(char_width(ch) as u16);
+    }
 }

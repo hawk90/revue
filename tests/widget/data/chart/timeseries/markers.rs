@@ -19,9 +19,9 @@ fn test_time_series_marker() {
         .marker(TimeMarker::new(1000, "Event1"))
         .marker(TimeMarker::new(2000, "Event2"));
     let buffer = render(&chart, 60, 20);
-    // The plot spans columns 5..59 after the 4-column value labels ("77.5")
-    // and a gap column, rows 1..18
-    for x in [5, 58] {
+    // The plot spans columns 7..59 after the 6-column value labels
+    // ("76.250") and a gap column, rows 1..18
+    for x in [7, 58] {
         let marked = (1..18)
             .filter(|&y| buffer.get(x, y).unwrap().fg == Some(Color::YELLOW))
             .count();
@@ -36,10 +36,10 @@ fn test_time_series_render_with_markers() {
         .marker(TimeMarker::new(1500, "Event"))
         .marker(TimeMarker::new(1200, "P").style(MarkerStyle::Point));
     let rows = render_rows(&chart, 40, 12);
-    // A line marker halfway through the plot (columns 5..39, after the
-    // 4-column value labels and a gap column), a point marker on its top
-    // row, and both labels under the plot
-    let line_x = 5 + 16;
+    // A line marker halfway through the plot (columns 7..39, after the
+    // 6-column value labels and a gap column), a point marker on its top
+    // row, and both labels on their own row under the time labels
+    let line_x = 7 + 15;
     let column: String = rows[1..10]
         .iter()
         .map(|r| r.chars().nth(line_x).unwrap())
@@ -49,16 +49,25 @@ fn test_time_series_render_with_markers() {
         "{rows:#?}"
     );
     assert!(rows[1].contains('▼'), "{rows:#?}");
-    assert!(
-        rows[11].contains("Event") && rows[11].contains('P'),
-        "{rows:#?}"
+    assert_eq!(
+        rows[11],
+        format!(
+            "{}P{}Event{}",
+            " ".repeat(13),
+            " ".repeat(6),
+            " ".repeat(15)
+        )
+    );
+    assert_eq!(
+        rows[10],
+        format!("{}00:16{}00:33", " ".repeat(5), " ".repeat(25))
     );
 }
 
 /// A marker label of 65536 columns is centered on its marker by its real
 /// width, so it starts at the area's left edge instead of at the marker,
-/// and runs to the area's edge under the time labels drawn after it;
-/// inside an area at an offset (#1596)
+/// and is cut with `…` at the area's edge, on its own row under the time
+/// labels (#1681); inside an area at an offset (#1596)
 #[test]
 fn test_time_series_marker_label_wider_than_u16() {
     let chart = TimeSeries::new()
@@ -66,7 +75,8 @@ fn test_time_series_marker_label_wider_than_u16() {
         .marker(TimeMarker::new(1800, "m".repeat(65_536)).color(Color::GREEN));
     let buffer = render_at(&chart, Rect::new(3, 2, 30, 12));
     let rows = rows(&buffer);
-    assert_eq!(rows[13], "   mmmm00:00mmmmmmmmmmmmmmmmm01:0  ");
+    assert_eq!(rows[12], "       00:00                01:00  ");
+    assert_eq!(rows[13], "   mmmmmmmmmmmmmmmmmmmmmmmmmmmmm…  ");
     for x in 0..35 {
         let cell = buffer.get(x, 13).unwrap();
         if cell.symbol == 'm' {
@@ -74,6 +84,6 @@ fn test_time_series_marker_label_wider_than_u16() {
         }
     }
     // The marker line is in the middle column of the plot, which starts
-    // after the 5-column value labels ("110.0") and a gap column
+    // after the 5-column value labels ("105.0") and a gap column
     assert_eq!(buffer.get(20, 3).unwrap().symbol, '│');
 }

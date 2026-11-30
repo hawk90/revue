@@ -10,17 +10,18 @@ fn test_boxplot_value_axis_labels() {
     let bp = BoxPlot::new().group_stats("Data", even_stats());
     let rows = rows(&render(&bp, 40, 20));
     // Five labels from the padded max (105) down to the padded min (-5),
-    // on the plot's rows 0..17 as the boxes (#990)
+    // on the plot's rows 0..17 as the boxes (#990), formatted together
+    // with one decimal and right-aligned (#1659)
     for (y, label) in [
         (0, "105.0 "),
-        (4, "77.5 "),
-        (8, "50.0 "),
-        (12, "22.5 "),
-        (17, "-5.0 "),
+        (4, " 77.5 "),
+        (8, " 50.0 "),
+        (12, " 22.5 "),
+        (17, " -5.0 "),
     ] {
         assert!(rows[y].starts_with(label), "row {y}: {:?}", rows[y]);
     }
-    let labeled = rows.iter().filter(|r| !r.starts_with(' ')).count();
+    let labeled = rows.iter().filter(|r| !r[..5].trim().is_empty()).count();
     assert_eq!(labeled, 5, "{rows:#?}");
 }
 
@@ -65,8 +66,8 @@ fn test_boxplot_category_label_wider_than_u16() {
 }
 
 /// A horizontal plot's value label of 65536+ columns is measured without
-/// wrapping to a small width: like any label wider than the chart it is
-/// skipped, where it used to be drawn and overflow its column (#1587)
+/// wrapping to a small width (#1587): like any label wider than its slot
+/// it is a lone `…`, both ends kept (#1659)
 #[test]
 fn test_boxplot_horizontal_value_label_wider_than_u16() {
     use revue::widget::data::chart::{Axis, AxisFormat};
@@ -76,7 +77,7 @@ fn test_boxplot_horizontal_value_label_wider_than_u16() {
         .value_axis(axis)
         .horizontal();
     let buffer = render(&bp, 40, 20);
-    assert_eq!(cols(&buffer, 19, 0, 40), " ".repeat(40));
+    assert_eq!(cols(&buffer, 19, 0, 40), format!("  …{}… ", " ".repeat(35)));
 }
 
 /// A horizontal plot's label column is as wide as the longest label up to
@@ -89,14 +90,14 @@ fn test_boxplot_horizontal_label_column_for_a_label_wider_than_u16() {
             .group_stats("x".repeat(n), even_stats())
             .horizontal();
         let buffer = render(&bp, 30, 10);
-        // A 10-column label column, the label cut one column before the
-        // chart, which starts at 11
+        // A 10-column label column, the label cut with `…` one column
+        // before the chart, which starts at 11
         let row = (0..10u16)
             .find(|&y| row_chars(&buffer, y)[0] == 'x')
             .unwrap();
         assert_eq!(
             cols(&buffer, row, 0, 11),
-            format!("{} ", "x".repeat(10)),
+            format!("{}… ", "x".repeat(9)),
             "{n}"
         );
     }
@@ -277,33 +278,33 @@ fn value_labeled(format: &str) -> Buffer {
 /// of the area, with a gap column before the chart (#1614)
 #[test]
 fn test_boxplot_value_label_column_fits_the_widest_label() {
-    // "105" .. "-5": 4 columns ("77.5"), the chart at 5..28, "A" centered
-    // on 17
+    // "105" .. "-5": 4 columns ("77.5"), right-aligned, the chart at
+    // 5..28, "A" centered on 17
     let rows = rows(&value_labeled("{}"));
     for (y, label) in [
-        (0, "105 "),
+        (0, " 105"),
         (2, "77.5"),
-        (4, "50  "),
+        (4, "  50"),
         (6, "22.5"),
-        (9, "-5  "),
+        (9, "  -5"),
     ] {
         assert_eq!(&rows[y][..5], format!("{label} "), "row {y}");
     }
     assert_eq!(rows[11], format!("{}A{}", " ".repeat(17), " ".repeat(12)));
 }
 
+/// A custom label is opaque: one wider than the column is a lone `…`,
+/// never part of it (#1659)
 #[test]
-fn test_boxplot_value_labels_past_a_third_are_cut_with_an_ellipsis() {
+fn test_boxplot_value_labels_past_a_third_are_a_lone_ellipsis() {
     use revue::style::Color;
-    // "77.5abcdefghij" is 14 columns: cut to the 10 of the column, the
+    // "77.5abcdefghij" is 14 columns, past the 10 of the column: the
     // chart at 11..29, "A" centered on 20
     let buffer = value_labeled("{}abcdefghij");
     let rows = rows(&buffer);
-    assert_eq!(cols(&buffer, 0, 0, 11), "105abcdef… ");
-    assert_eq!(cols(&buffer, 2, 0, 11), "77.5abcde… ");
-    assert_eq!(cols(&buffer, 9, 0, 11), "-5abcdefg… ");
-    for x in 0..10 {
-        assert_eq!(buffer.get(x, 0).unwrap().fg, Some(Color::RED), "x={x}");
+    for y in [0, 2, 4, 6, 9] {
+        assert_eq!(cols(&buffer, y, 0, 11), "         … ", "row {y}");
     }
+    assert_eq!(buffer.get(9, 0).unwrap().fg, Some(Color::RED));
     assert_eq!(rows[11], format!("{}A{}", " ".repeat(20), " ".repeat(9)));
 }

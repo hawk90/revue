@@ -72,14 +72,15 @@ fn test_barchart_vertical_long_labels_truncated() {
     assert_eq!(rows[9].trim_end(), "VeryL");
 }
 
-/// A value wider than its bar is cut to the bar's width, like the label,
-/// so it does not run into the next bars' columns (#1586)
+/// A value takes its bar's columns and the gap after it but one, so it
+/// does not run into the next bars' columns (#1586); one that does not fit
+/// is a lone `…`, never its leading digits (#1659, #1660)
 #[test]
-fn test_barchart_vertical_values_cut_to_the_bar() {
+fn test_barchart_vertical_values_are_never_cut() {
     // bar_width(1), gap 1: A at 0, B at 2; 6 rows = value, 4 bars, label
     let chart = BarChart::new().bar("A", 150.0).bar("B", 5.0).vertical();
     let rows = render_rows(&chart, 10, 6);
-    assert_eq!(rows[0], "1         ");
+    assert_eq!(rows[0], "…         ");
     assert_eq!(rows[3], "█ 5       ");
     assert_eq!(rows[5], "A B       ");
 
@@ -94,7 +95,7 @@ fn test_barchart_vertical_values_cut_to_the_bar() {
     let rows = render_rows(&chart, 7, 6);
     assert_eq!(rows[0], "150 150");
     let rows = render_rows(&chart.clone().bar_width(2).gap(0), 4, 6);
-    assert_eq!(rows[0], "1515");
+    assert_eq!(rows[0], "… … ");
 }
 
 /// Three 3-wide bars with a 1-column gap, A at 0..3, B at 4..7, C at 8..11

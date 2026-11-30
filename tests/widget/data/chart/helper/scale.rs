@@ -10,10 +10,10 @@ use revue::widget::data::chart::{Axis, Marker, Series};
 fn test_chart_empty_uses_unit_bounds() {
     let buffer = render(&plain(), 40, 20);
     // X runs 0..1; Y runs 0..1 padded by 5%
-    // The Y labels are 5 columns ("-0.05"), so the plot starts at 6
-    assert_eq!(sym(&buffer, 6, 18), '0');
-    assert_eq!(sym(&buffer, 39, 18), '1');
+    // The Y labels are 5 columns ("-0.05"), so the plot starts at 6; the
+    // X labels are formatted together, "0.0" centered on it (#1659)
     let rows = rows(&buffer);
+    assert_eq!(rows[18], "     0.0   0.2    0.4   0.6    0.8   1.0");
     assert!(rows[17].starts_with("-0.05 "), "{:?}", rows[17]);
     assert!(rows[0].starts_with(" 1.05 "), "{:?}", rows[0]);
 }

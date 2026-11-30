@@ -7,7 +7,7 @@ use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
 use crate::utils::char_width;
-use crate::utils::unicode::display_width_u16;
+use crate::utils::unicode::{display_width_u16, truncate_with_ellipsis};
 use crate::widget::data::chart::chart_common::plot::{AxisRange, PlotLayout};
 use crate::widget::data::chart::chart_render::fill_background;
 use crate::widget::traits::{RenderContext, View};
@@ -75,22 +75,18 @@ impl TimeSeries {
         ctx.set(x, y, cell);
     }
 
-    /// The title, centered on row `y`
+    /// The title, centered on row `y`, cut with `…` when it is wider than
+    /// the area (#1681)
     fn draw_title(&self, ctx: &mut RenderContext, title: &str, y: u16, chrome: Color) {
         let area = ctx.area;
-        let current_y = y;
-
-        let title_x = (area.width.saturating_sub(display_width_u16(title))) / 2;
+        let title = truncate_with_ellipsis(title, usize::from(area.width));
+        let title_x = (area.width.saturating_sub(display_width_u16(&title))) / 2;
         let mut dx: u16 = 0;
         for ch in title.chars() {
-            let x = title_x.saturating_add(dx);
-            if x >= area.width {
-                break;
-            }
             let mut cell = Cell::new(ch);
             cell.fg = Some(chrome);
             cell.bg = self.bg_color;
-            ctx.set(x, current_y, cell);
+            ctx.set(title_x.saturating_add(dx), y, cell);
             dx = dx.saturating_add(char_width(ch) as u16);
         }
     }
@@ -203,18 +199,14 @@ impl View for TimeSeries {
         let value = self.value_axis();
         // The plot under the header rows: the value label column fits the
         // widest label, at most a third of the area (#1614), then the free
-        // row and the time label row under the plot
+        // row and the time label row under the plot, and a row of its own
+        // under those for the marker labels, when a marker has one
+        let marker_labels = self.markers.iter().any(|m| !m.label.is_empty());
         let layout = PlotLayout::new(
             Rect::new(0, current_y, area.width, height.saturating_sub(current_y)),
             false,
-            false,
-            |rows| {
-                self.value_ticks(rows, value)
-                    .iter()
-                    .map(|(_, label)| display_width_u16(label))
-                    .max()
-                    .unwrap_or(0)
-            },
+            marker_labels,
+            |rows| self.value_label_columns(rows, value),
         );
         let rect = layout.plot;
 
@@ -233,7 +225,7 @@ impl View for TimeSeries {
         if self.show_grid {
             self.draw_grid(ctx, &plot);
         }
-        self.draw_markers(ctx, &plot);
+        self.draw_markers(ctx, &plot, layout.x_title_row);
         self.render_series(ctx, &plot);
 
         // The value labels belong to the axis, with or without the grid
