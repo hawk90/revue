@@ -1,8 +1,9 @@
 //! Heat map widget rendering: title, column header, data lines and legend, one line each
 
 use super::HeatMap;
+use crate::utils::display_width;
 use crate::utils::number_fit::format_set;
-use crate::utils::{display_width, truncate_to_width};
+use crate::utils::unicode::truncate_with_ellipsis;
 use crate::widget::theme::{DISABLED_FG, LIGHT_GRAY, PLACEHOLDER_FG};
 use crate::widget::RenderContext;
 use crate::widget::View;
@@ -29,8 +30,9 @@ impl HeatMap {
         }
 
         for label in labels.iter().take(self.cols) {
-            let truncated = truncate_to_width(label, cell_width);
-            let pad = cell_width.saturating_sub(display_width(truncated));
+            // Cut with `…` to the cell width (#1692)
+            let truncated = truncate_with_ellipsis(label, cell_width);
+            let pad = cell_width.saturating_sub(display_width(&truncated));
             let centered = format!(
                 "{}{}{}",
                 " ".repeat(pad / 2),
@@ -59,8 +61,9 @@ impl HeatMap {
         // past the end of the labels, so the cells stay aligned)
         if let Some(labels) = &self.row_labels {
             let label = labels.get(row_idx).map(String::as_str).unwrap_or("");
-            let truncated = truncate_to_width(label, ROW_LABEL_WIDTH - 1);
-            let pad = (ROW_LABEL_WIDTH - 1).saturating_sub(display_width(truncated));
+            // Cut with `…` to the label column (#1692)
+            let truncated = truncate_with_ellipsis(label, ROW_LABEL_WIDTH - 1);
+            let pad = (ROW_LABEL_WIDTH - 1).saturating_sub(display_width(&truncated));
             let text = format!("{}{} ", " ".repeat(pad), truncated);
             row_view = row_view.child_sized(Text::new(text).fg(LIGHT_GRAY), ROW_LABEL_WIDTH as u16);
         }

@@ -43,15 +43,34 @@ fn test_col_label_truncation() {
         .cell_width(3)
         .col_labels(vec!["VeryLongLabel".into()]);
     let rows = render_rows(&hm, 30, 2);
-    assert_eq!(rows[0].trim(), "Ver");
+    // Cut with `…` to the cell width (#1692)
+    assert_eq!(rows[0], format!("Ve…{}", " ".repeat(27)));
+    // A label that fits is whole, a wide glyph cut on a cell boundary
+    for (label, want) in [("Abc", "Abc"), ("가나", "가…"), ("A가나", "A…")] {
+        let hm = HeatMap::new(vec![vec![0.5]])
+            .cell_width(3)
+            .col_labels(vec![label.into()]);
+        let row = render_rows(&hm, 30, 2)[0].replace('\0', "");
+        assert_eq!(row.trim_end(), want, "{label}");
+    }
 }
 
 #[test]
 fn test_row_label_truncation() {
     let hm = HeatMap::new(vec![vec![0.5]]).row_labels(vec!["VeryLongRowLabel".into()]);
     let rows = render_rows(&hm, 30, 1);
-    assert!(rows[0].starts_with("VeryLo "), "{rows:?}");
-    assert!(!rows[0].contains("VeryLon"));
+    // Cut with `…` to the 6 label columns, then the gap (#1692)
+    assert!(rows[0].starts_with("VeryL… █"), "{rows:?}");
+    // Six columns fit whole, right-aligned; a wide glyph is cut on a cell
+    for (label, want) in [
+        ("Sixcol", "Sixcol █"),
+        ("R1", "    R1 █"),
+        ("가나다라", " 가나… █"),
+    ] {
+        let hm = HeatMap::new(vec![vec![0.5]]).row_labels(vec![label.into()]);
+        let row = render_rows(&hm, 30, 1)[0].replace('\0', "");
+        assert!(row.starts_with(want), "{label}: {row:?}");
+    }
 }
 
 #[test]
