@@ -419,6 +419,12 @@ pub(crate) fn round_trimmed(value: f64, decimals: usize) -> String {
     rounded.label(0, shown)
 }
 
+/// `value` in full to [`SIGNIFICANT`] digits, without the binary noise past
+/// them (`0.1 + 0.2` → `0.3`) or trailing zeros; `-0` prints as `0`
+pub(crate) fn without_noise(value: f64) -> String {
+    fit_number(value, usize::MAX, None)
+}
+
 /// A percentage of `ratio` (1.0 = 100%) in `width` columns
 ///
 /// It reads `100%` only when `ratio` is exactly 1 and `0%` only when it is
@@ -746,6 +752,19 @@ mod tests {
         assert_eq!(fit_time(t + 52, 5, false, true), "13:45");
         // Past the calendar: no date part
         assert_eq!(fit_time(u64::MAX, 20, true, true), "07:00:15");
+    }
+
+    #[test]
+    fn without_noise_keeps_every_real_digit() {
+        assert_eq!(without_noise(0.1 + 0.2), "0.3");
+        assert_eq!(without_noise(1.0 - 0.9), "0.1");
+        assert_eq!(without_noise(1.05), "1.05");
+        assert_eq!(without_noise(-0.05), "-0.05");
+        assert_eq!(without_noise(1234.5678), "1234.5678");
+        assert_eq!(without_noise(2.0), "2");
+        assert_eq!(without_noise(-0.0), "0");
+        assert_eq!(without_noise(1e20), "100000000000000000000");
+        assert_eq!(without_noise(f64::NAN), "NaN");
     }
 
     #[test]
