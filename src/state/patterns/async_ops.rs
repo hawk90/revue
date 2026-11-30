@@ -150,15 +150,45 @@ impl<T: Send + 'static> AsyncTask<T> {
         self.rx.recv().ok()
     }
 
-    /// Cancel the task
+    /// Cancel the task and wait for it
     ///
     /// Drops the receiver and waits for the background thread to finish, so
-    /// this blocks until the task's closure returns.
+    /// this blocks until the task's closure returns. From an event handler,
+    /// where a long task would freeze the UI, use [`detach`](Self::detach).
     pub fn cancel(mut self) {
         drop(self.rx);
         if let Some(handle) = self.handle.take() {
             let _ = handle.join();
         }
+    }
+}
+
+impl<T> AsyncTask<T> {
+    /// Stop waiting for the task without blocking (#825)
+    ///
+    /// Drops the receiver and the thread handle and returns at once: the
+    /// result is thrown away, and the background thread ends by itself when
+    /// its closure returns. The closure is not interrupted; a task that
+    /// should stop early checks a cancel flag itself, as
+    /// [`WorkerChannel`](crate::worker::WorkerChannel) offers.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use revue::patterns::AsyncTask;
+    /// use std::sync::mpsc;
+    ///
+    /// let (release, wait) = mpsc::channel::<()>();
+    /// let task = AsyncTask::spawn(move || {
+    ///     let _ = wait.recv(); // a long task
+    ///     42
+    /// });
+    /// // Returns while the task is still running
+    /// task.detach();
+    /// release.send(()).unwrap();
+    /// ```
+    pub fn detach(self) {
+        drop(self);
     }
 }
 
