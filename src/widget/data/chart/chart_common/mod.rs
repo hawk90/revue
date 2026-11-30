@@ -9,6 +9,7 @@ mod grid;
 mod legend;
 mod marker;
 mod orientation;
+pub(crate) mod plot;
 mod tooltip;
 
 // Re-exports

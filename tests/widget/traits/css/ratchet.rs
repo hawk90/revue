@@ -67,15 +67,15 @@ const NOT_YET_READING_CSS: &[&str] = &[
     "GradientBox",
     "Image",
     // intentional: a palette or a scale, which one `color` cannot express. A
-    // pie's slices, a scatter's series and a heat map's gradient carry the
-    // data; flattening them to one color leaves a chart that shows nothing.
+    // pie's slices and a heat map's gradient carry the data; flattening them
+    // to one color leaves a chart that shows nothing. (ScatterChart's series
+    // keep their palette too, but its title and legend labels read `color`.)
     // `CandleChart` is the same in miniature - bullish green against bearish
     // red is the reading.
     "BoxPlot",
     "CandleChart",
     "HeatMap",
     "PieChart",
-    "ScatterChart",
     // intentional: per-line level colors (Info/Warning/Error) are the content,
     // and a line is not a node, so a rule on the log cannot restore them.
     "RichLog",

@@ -6,4 +6,5 @@ mod grid;
 mod legend;
 mod marker;
 mod orientation;
+mod plot;
 mod tooltip;

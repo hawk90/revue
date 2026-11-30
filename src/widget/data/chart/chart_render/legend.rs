@@ -70,6 +70,18 @@ pub fn render_legend(
     legend: &Legend,
     items: &[LegendItem<'_>],
 ) {
+    render_legend_in(ctx, area, legend, items, Color::WHITE);
+}
+
+/// [`render_legend`] with the labels in `label_color`, the chart's chrome
+/// color (`ctx.css_color`, as Chart's legend has it)
+pub(crate) fn render_legend_in(
+    ctx: &mut RenderContext,
+    area: Rect,
+    legend: &Legend,
+    items: &[LegendItem<'_>],
+    label_color: Color,
+) {
     if !legend.is_visible() || items.is_empty() {
         return;
     }
@@ -137,7 +149,7 @@ pub fn render_legend(
         // Label, in terminal columns: a wide glyph that would cross the
         // right border is not drawn (#1564)
         ctx.put_str_with(legend_x.saturating_add(3), y, item.label, label_end, |ch| {
-            Cell::new(ch).fg(Color::WHITE)
+            Cell::new(ch).fg(label_color)
         });
     }
 }

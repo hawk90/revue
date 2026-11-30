@@ -146,7 +146,9 @@ pub fn compute_bins(data: &[f64], config: &BinConfig) -> Vec<HistogramBin> {
 
     let min = valid_data.iter().cloned().fold(f64::INFINITY, f64::min);
     let max = valid_data.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
-    let range = (max - min).max(1.0);
+    // A zero range is widened to 1; a smaller one is kept, so the bins
+    // cover the data and not 1 past its minimum (#990)
+    let range = if max > min { max - min } else { 1.0 };
 
     // Determine bin edges
     let edges = match config {
