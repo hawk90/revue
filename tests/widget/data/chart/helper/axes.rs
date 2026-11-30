@@ -452,7 +452,7 @@ fn test_chart_custom_axis_format_has_no_float_noise() {
 /// One row convention (#990): a Y label and the marks of its value are on
 /// the same row, `max` on the top row, at every height. Points on 0..10
 /// one apart, each in its own column; every labeled value's point is on
-/// its label's row.
+/// its label's row, and so is a line through them.
 #[test]
 fn test_chart_marks_and_y_labels_share_rows_at_every_height() {
     use revue::widget::data::chart::Marker;
@@ -486,5 +486,18 @@ fn test_chart_marks_and_y_labels_share_rows_at_every_height() {
             labeled += 1;
         }
         assert!(labeled >= 2, "h={h}: {rows:#?}");
+        // A line through the same points has a cell on each point's row
+        // in its column, the row of its label
+        let line = plain().y_axis(Axis::new().grid(false)).series(
+            Series::new("s").data((0..=10).map(|v| (f64::from(v), f64::from(v))).collect()),
+        );
+        let line_rows = render_rows(&line, 60, h);
+        for &(x, y) in &stars {
+            let cell = line_rows[y].chars().nth(x).unwrap();
+            assert!(
+                matches!(cell, '╱' | '─' | '│'),
+                "h={h} ({x}, {y}): {line_rows:#?}"
+            );
+        }
     }
 }
