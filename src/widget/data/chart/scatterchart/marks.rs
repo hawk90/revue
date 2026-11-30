@@ -3,6 +3,7 @@
 use super::ScatterChart;
 use crate::layout::Rect;
 use crate::render::Cell;
+use crate::widget::data::chart::chart_common::plot::AxisRange;
 use crate::widget::traits::RenderContext;
 
 impl ScatterChart {
@@ -11,7 +12,7 @@ impl ScatterChart {
         &self,
         ctx: &mut RenderContext,
         chart_area: Rect,
-        bounds: (f64, f64, f64, f64),
+        bounds: (AxisRange, AxisRange),
     ) {
         for (series_idx, series) in self.series.iter().enumerate() {
             let color = self.series_color(series_idx);
@@ -22,7 +23,7 @@ impl ScatterChart {
                     continue;
                 }
 
-                let (screen_x, screen_y) = self.map_to_screen(x, y, bounds, chart_area);
+                let (screen_x, screen_y) = self.map_to_screen((x, y), bounds, chart_area);
 
                 // For bubble chart, draw larger markers based on size
                 if let Some(ref sizes) = series.sizes {
