@@ -44,9 +44,33 @@ fn test_chart_empty_series_draws_nothing() {
 }
 
 #[test]
-fn test_chart_type_scatter_draws_no_lines() {
+fn test_chart_type_scatter_draws_its_points_without_lines() {
+    // chart_type(Scatter) without a marker draws the Dot that scatter()
+    // picks, at each point and nowhere else (#991)
     let s = diagonal().chart_type(ChartType::Scatter);
-    assert_eq!(plot_line_cells(&render(&plain().series(s), 40, 20)), 0);
+    let buffer = render(&plain().series(s.clone()), 40, 20);
+    assert_eq!(plot_line_cells(&buffer), 0);
+    let dot = Marker::Dot.char();
+    assert_eq!(sym(&buffer, 6, 17), dot);
+    assert_eq!(sym(&buffer, 39, 1), dot);
+    assert_eq!(buffer.get(6, 17).unwrap().fg, Some(Color::WHITE));
+    assert_eq!(count_char(&buffer, dot), 2);
+    // The same plot as scatter()
+    assert_eq!(
+        render_rows(&plain().series(s), 40, 20),
+        render_rows(&plain().series(diagonal().scatter()), 40, 20)
+    );
+}
+
+#[test]
+fn test_chart_type_scatter_keeps_an_explicit_marker() {
+    let s = diagonal()
+        .marker(Marker::Star)
+        .chart_type(ChartType::Scatter);
+    let buffer = render(&plain().series(s), 40, 20);
+    assert_eq!(sym(&buffer, 6, 17), '★');
+    assert_eq!(sym(&buffer, 39, 1), '★');
+    assert_eq!(count_char(&buffer, Marker::Dot.char()), 0);
 }
 
 #[test]

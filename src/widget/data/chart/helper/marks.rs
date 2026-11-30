@@ -283,9 +283,15 @@ impl Chart {
                 }
             }
 
-            // Draw markers (only for points inside the plot)
-            if !matches!(series.marker, Marker::None) {
-                let marker_char = series.marker.char();
+            // Draw markers (only for points inside the plot). A Scatter
+            // series has no lines, so it always draws its points: without a
+            // marker it uses the one `Series::scatter` picks (#991).
+            let marker = match (series.chart_type, series.marker) {
+                (ChartType::Scatter, Marker::None) => Marker::Dot,
+                (_, marker) => marker,
+            };
+            if !matches!(marker, Marker::None) {
+                let marker_char = marker.char();
                 for &(x, y) in &points {
                     let p = Self::grid_offset(x, y, bounds, w, h);
                     if !grid_contains(p, w, h) {
