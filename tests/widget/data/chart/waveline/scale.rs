@@ -176,3 +176,53 @@ fn test_non_finite_sample_ends_the_curve() {
         );
     }
 }
+
+/// A NaN or infinite amplitude is ignored: the wave keeps the previous
+/// amplitude, so zero samples (where `0 * inf` would be NaN) stay on the
+/// baseline row instead of the top one, in every style, cell by cell, at
+/// an offset (#1719)
+#[test]
+fn test_non_finite_amplitude_is_ignored() {
+    use super::super::render_at;
+    use revue::layout::Rect;
+    use revue::widget::data::chart::WaveStyle;
+    let area = Rect::new(2, 1, 6, 5);
+    let data = vec![0.0, 0.0, 0.5, -1.0, 0.0, 0.0];
+    let same = |a: &revue::render::Buffer, b: &revue::render::Buffer, what: &str| {
+        for y in 0..a.height() {
+            for x in 0..a.width() {
+                assert_eq!(a.get(x, y), b.get(x, y), "{what} ({x}, {y})");
+            }
+        }
+    };
+    for style in [
+        WaveStyle::Line,
+        WaveStyle::Filled,
+        WaveStyle::Mirrored,
+        WaveStyle::Bars,
+        WaveStyle::Dots,
+        WaveStyle::Smooth,
+    ] {
+        let one = render_at(&waveline(data.clone()).style(style), area);
+        let half = render_at(&waveline(data.clone()).style(style).amplitude(0.5), area);
+        for amp in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let wave = waveline(data.clone()).style(style).amplitude(amp);
+            same(&render_at(&wave, area), &one, &format!("{style:?} {amp}"));
+            let kept = waveline(data.clone())
+                .style(style)
+                .amplitude(0.5)
+                .amplitude(amp);
+            same(
+                &render_at(&kept, area),
+                &half,
+                &format!("{style:?} 0.5 then {amp}"),
+            );
+        }
+    }
+    // The zero samples of the line on the baseline row (2), not the top
+    let line = render_at(&waveline(data).amplitude(f64::INFINITY), area);
+    for x in [2, 3, 6, 7] {
+        let column: String = (1..6).map(|y| line.get(x, y).unwrap().symbol).collect();
+        assert_eq!(column, "  ●  ", "column {x}");
+    }
+}
