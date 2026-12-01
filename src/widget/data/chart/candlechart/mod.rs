@@ -39,6 +39,7 @@ mod window;
 pub use candle::{Candle, ChartStyle};
 
 use crate::style::Color;
+use crate::widget::data::chart::chart_common::GridStyle;
 use crate::widget::theme::LIGHT_GRAY;
 use crate::widget::WidgetProps;
 use crate::{impl_props_builders, impl_styled_view};
@@ -68,6 +69,8 @@ pub struct CandleChart {
     show_axis: bool,
     /// Show grid
     show_grid: bool,
+    /// The grid lines' style
+    grid_style: GridStyle,
     /// Title
     title: Option<String>,
     /// Show crosshair at index
@@ -99,6 +102,7 @@ impl CandleChart {
             volume_height: 4,
             show_axis: true,
             show_grid: false,
+            grid_style: GridStyle::Solid,
             title: None,
             crosshair: None,
             precision: 2,
@@ -161,6 +165,14 @@ impl CandleChart {
     /// Show grid
     pub fn show_grid(mut self, show: bool) -> Self {
         self.show_grid = show;
+        self
+    }
+
+    /// Draw the grid lines in `style`: `─` solid (the default), `╌` dashed
+    /// or `·` dotted, as a `ChartGrid` draws them (#1720). Whether they are
+    /// drawn is still `show_grid`.
+    pub fn grid_style(mut self, style: GridStyle) -> Self {
+        self.grid_style = style;
         self
     }
 

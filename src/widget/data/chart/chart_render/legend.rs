@@ -170,12 +170,26 @@ pub(crate) fn render_legend_in(
     }
 }
 
-/// Render a simple horizontal legend (for pie charts)
+/// Render a simple horizontal legend (for pie charts), the labels in
+/// white; [`render_horizontal_legend_in`] takes their color
 pub fn render_horizontal_legend(
     ctx: &mut RenderContext,
     area: Rect,
     legend: &Legend,
     items: &[LegendItem<'_>],
+) {
+    render_horizontal_legend_in(ctx, area, legend, items, Color::WHITE);
+}
+
+/// [`render_horizontal_legend`] with the labels in `label_color`, such as
+/// the chart's chrome color (`ctx.css_color`), as the boxed legend of
+/// every chart draws them (#1720)
+pub fn render_horizontal_legend_in(
+    ctx: &mut RenderContext,
+    area: Rect,
+    legend: &Legend,
+    items: &[LegendItem<'_>],
+    label_color: Color,
 ) {
     if !legend.is_visible() || items.is_empty() {
         return;
@@ -212,7 +226,7 @@ pub fn render_horizontal_legend(
         // A space, the label in terminal columns, and the gap
         x = x.saturating_add(2);
         let used = ctx.put_str_with(x, legend_y, item.label, right, |ch| {
-            Cell::new(ch).fg(Color::WHITE)
+            Cell::new(ch).fg(label_color)
         });
         x = x.saturating_add(used).saturating_add(2);
     }

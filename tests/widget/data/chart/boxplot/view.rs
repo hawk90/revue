@@ -215,3 +215,55 @@ fn test_boxplot_draws_its_legend() {
         ('■', Some(Color::MAGENTA))
     );
 }
+
+/// The grid is drawn in its `GridStyle` (#1720): dashed lines keep their
+/// `├` and `┴` tick marks, under the boxes and the whisker caps of b (on
+/// rows 0 and 5), to the last row and column of the plot; every style matches the solid grid cell by cell, upright and
+/// on its side, at an offset and in a narrow area
+#[test]
+fn test_boxplot_grid_in_every_style() {
+    use super::super::{assert_grid_in_every_style, GRID_COLOR};
+    use revue::layout::Rect;
+    use revue::widget::data::chart::GridStyle;
+    let dashed = render(
+        &two_groups().grid(ChartGrid::both().style(GridStyle::Dashed)),
+        30,
+        10,
+    );
+    assert_eq!(
+        rows(&dashed),
+        [
+            "6 ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌────────╌╌╌ ",
+            "5 ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┌──────┐╌╌╌ ",
+            "4 ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌├──────┤╌╌╌ ",
+            "        ╎         │      │    ",
+            "3 ├╌╌┌──────┐╌╌╌╌╌└──────┘╌╌╌ ",
+            "2 ├╌╌├──────┤╌╌╌╌╌────────╌╌╌ ",
+            "1 ├╌╌└──────┘╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ ",
+            "        ┴            ┴        ",
+            "                              ",
+            "        a            b        ",
+        ]
+    );
+    let grid = ChartGrid::new().effective_color();
+    for (x, y) in [(2, 0), (3, 0), (28, 0), (28, 6), (8, 3), (8, 7), (21, 7)] {
+        assert_eq!(dashed.get(x, y).unwrap().fg, Some(grid), "({x}, {y})");
+    }
+    for horizontal in [false, true] {
+        let chart = |style| {
+            let plot = two_groups().grid(ChartGrid::both().color(GRID_COLOR).style(style));
+            if horizontal {
+                plot.horizontal()
+            } else {
+                plot
+            }
+        };
+        for area in [Rect::new(3, 2, 30, 10), Rect::new(0, 0, 14, 8)] {
+            let (across, upright) = assert_grid_in_every_style(chart, area);
+            assert!(
+                across > 0 && upright > 0,
+                "{horizontal} {area:?}: {across} {upright}"
+            );
+        }
+    }
+}

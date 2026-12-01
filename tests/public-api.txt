@@ -43284,6 +43284,7 @@ impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::bearish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::bullish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::crosshair(self, usize) -> Self
+pub fn revue::widget::data::chart::candlechart::CandleChart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::height(self, u16) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::new(alloc::vec::Vec<revue::widget::Candle>) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::precision(self, usize) -> Self
@@ -43682,6 +43683,7 @@ pub fn revue::widget::data::chart::chart_render::fill_background(&mut revue::wid
 pub fn revue::widget::data::chart::chart_render::render_axis_title(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, core::option::Option<&str>, revue::runtime::style::Color, bool)
 pub fn revue::widget::data::chart::chart_render::render_grid(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, &revue::widget::data::chart::ChartGrid, usize, usize)
 pub fn revue::widget::data::chart::chart_render::render_horizontal_legend(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, &revue::widget::data::chart::Legend, &[revue::widget::data::chart::chart_render::LegendItem<'_>])
+pub fn revue::widget::data::chart::chart_render::render_horizontal_legend_in(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, &revue::widget::data::chart::Legend, &[revue::widget::data::chart::chart_render::LegendItem<'_>], revue::runtime::style::Color)
 pub fn revue::widget::data::chart::chart_render::render_legend(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, &revue::widget::data::chart::Legend, &[revue::widget::data::chart::chart_render::LegendItem<'_>])
 pub fn revue::widget::data::chart::chart_render::render_title(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, core::option::Option<&str>, revue::runtime::style::Color) -> u16
 pub fn revue::widget::data::chart::chart_render::render_x_axis_labels(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, &revue::widget::data::chart::Axis, f64, f64, u16, u16)
@@ -43849,6 +43851,7 @@ impl revue::widget::data::chart::helper::Chart
 pub fn revue::widget::data::chart::helper::Chart::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::border(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::braille(self) -> Self
+pub fn revue::widget::data::chart::helper::Chart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::helper::Chart::legend(self, revue::widget::data::chart::LegendPosition) -> Self
 pub fn revue::widget::data::chart::helper::Chart::new() -> Self
 pub fn revue::widget::data::chart::helper::Chart::no_legend(self) -> Self
@@ -44395,6 +44398,7 @@ pub struct revue::widget::data::chart::timeseries::TimeSeries
 impl revue::widget::data::chart::timeseries::TimeSeries
 pub fn revue::widget::data::chart::timeseries::TimeSeries::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::grid_color(self, revue::runtime::style::Color) -> Self
+pub fn revue::widget::data::chart::timeseries::TimeSeries::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::height(self, u16) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::marker(self, revue::widget::TimeMarker) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::new() -> Self
@@ -45417,6 +45421,7 @@ impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::bearish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::bullish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::crosshair(self, usize) -> Self
+pub fn revue::widget::data::chart::candlechart::CandleChart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::height(self, u16) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::new(alloc::vec::Vec<revue::widget::Candle>) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::precision(self, usize) -> Self
@@ -45475,6 +45480,7 @@ impl revue::widget::data::chart::helper::Chart
 pub fn revue::widget::data::chart::helper::Chart::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::border(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::braille(self) -> Self
+pub fn revue::widget::data::chart::helper::Chart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::helper::Chart::legend(self, revue::widget::data::chart::LegendPosition) -> Self
 pub fn revue::widget::data::chart::helper::Chart::new() -> Self
 pub fn revue::widget::data::chart::helper::Chart::no_legend(self) -> Self
@@ -46002,6 +46008,7 @@ pub struct revue::widget::data::chart::TimeSeries
 impl revue::widget::data::chart::timeseries::TimeSeries
 pub fn revue::widget::data::chart::timeseries::TimeSeries::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::grid_color(self, revue::runtime::style::Color) -> Self
+pub fn revue::widget::data::chart::timeseries::TimeSeries::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::height(self, u16) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::marker(self, revue::widget::TimeMarker) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::new() -> Self
@@ -48851,6 +48858,7 @@ impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::bearish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::bullish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::crosshair(self, usize) -> Self
+pub fn revue::widget::data::chart::candlechart::CandleChart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::height(self, u16) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::new(alloc::vec::Vec<revue::widget::Candle>) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::precision(self, usize) -> Self
@@ -48909,6 +48917,7 @@ impl revue::widget::data::chart::helper::Chart
 pub fn revue::widget::data::chart::helper::Chart::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::border(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::braille(self) -> Self
+pub fn revue::widget::data::chart::helper::Chart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::helper::Chart::legend(self, revue::widget::data::chart::LegendPosition) -> Self
 pub fn revue::widget::data::chart::helper::Chart::new() -> Self
 pub fn revue::widget::data::chart::helper::Chart::no_legend(self) -> Self
@@ -70482,6 +70491,7 @@ impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::bearish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::bullish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::crosshair(self, usize) -> Self
+pub fn revue::widget::data::chart::candlechart::CandleChart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::height(self, u16) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::new(alloc::vec::Vec<revue::widget::Candle>) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::precision(self, usize) -> Self
@@ -70641,6 +70651,7 @@ impl revue::widget::data::chart::helper::Chart
 pub fn revue::widget::data::chart::helper::Chart::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::border(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::braille(self) -> Self
+pub fn revue::widget::data::chart::helper::Chart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::helper::Chart::legend(self, revue::widget::data::chart::LegendPosition) -> Self
 pub fn revue::widget::data::chart::helper::Chart::new() -> Self
 pub fn revue::widget::data::chart::helper::Chart::no_legend(self) -> Self
@@ -78804,6 +78815,7 @@ pub struct revue::widget::TimeSeries
 impl revue::widget::data::chart::timeseries::TimeSeries
 pub fn revue::widget::data::chart::timeseries::TimeSeries::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::grid_color(self, revue::runtime::style::Color) -> Self
+pub fn revue::widget::data::chart::timeseries::TimeSeries::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::height(self, u16) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::marker(self, revue::widget::TimeMarker) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::new() -> Self

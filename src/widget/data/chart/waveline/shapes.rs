@@ -16,8 +16,11 @@ impl Waveline {
         let width = ctx.area.width as usize;
 
         for x in 0..width {
-            let val =
-                (self.get_interpolated_value(data, x, width) * self.amplitude).clamp(-1.0, 1.0);
+            // A column whose value is not finite draws nothing (#1719)
+            let Some(val) = self.get_interpolated_value(data, x, width) else {
+                continue;
+            };
+            let val = (val * self.amplitude).clamp(-1.0, 1.0);
             let y_ratio = self.height_ratio(val);
             let y = chart_y + ((1.0 - y_ratio) * (chart_height - 1) as f64) as u16;
 
@@ -44,8 +47,11 @@ impl Waveline {
         let baseline_row = ((1.0 - self.baseline) * (chart_height - 1) as f64) as u16;
 
         for x in 0..width {
-            let val =
-                (self.get_interpolated_value(data, x, width) * self.amplitude).clamp(-1.0, 1.0);
+            // A column whose value is not finite draws nothing (#1719)
+            let Some(val) = self.get_interpolated_value(data, x, width) else {
+                continue;
+            };
+            let val = (val * self.amplitude).clamp(-1.0, 1.0);
             let y_ratio = self.height_ratio(val);
             let y = ((1.0 - y_ratio) * (chart_height - 1) as f64) as u16;
 
@@ -84,8 +90,11 @@ impl Waveline {
         let center_y = chart_height / 2;
 
         for x in 0..width {
-            let val = (self.get_interpolated_value(data, x, width).abs() * self.amplitude)
-                .clamp(0.0, 1.0);
+            // A column whose value is not finite draws nothing (#1719)
+            let Some(val) = self.get_interpolated_value(data, x, width) else {
+                continue;
+            };
+            let val = (val.abs() * self.amplitude).clamp(0.0, 1.0);
             let half_height = (val * center_y as f64) as u16;
 
             let screen_x = x as u16;
@@ -132,8 +141,11 @@ impl Waveline {
         let bar_chars = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
 
         for x in 0..width {
-            let val =
-                (self.get_interpolated_value(data, x, width) * self.amplitude).clamp(-1.0, 1.0);
+            // A column whose value is not finite draws nothing (#1719)
+            let Some(val) = self.get_interpolated_value(data, x, width) else {
+                continue;
+            };
+            let val = (val * self.amplitude).clamp(-1.0, 1.0);
             let y_ratio = self.height_ratio(val);
             // The value's position in rows from the top, and the row it
             // ends on: the tip row
@@ -209,8 +221,11 @@ impl Waveline {
         let width = ctx.area.width as usize;
 
         for x in 0..width {
-            let val =
-                (self.get_interpolated_value(data, x, width) * self.amplitude).clamp(-1.0, 1.0);
+            // A column whose value is not finite draws nothing (#1719)
+            let Some(val) = self.get_interpolated_value(data, x, width) else {
+                continue;
+            };
+            let val = (val * self.amplitude).clamp(-1.0, 1.0);
             let y_ratio = self.height_ratio(val);
             let y = chart_y + ((1.0 - y_ratio) * (chart_height - 1) as f64) as u16;
 

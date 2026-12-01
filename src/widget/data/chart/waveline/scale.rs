@@ -28,9 +28,20 @@ impl Waveline {
         }
     }
 
-    pub(super) fn get_interpolated_value(&self, data: &[f64], x: usize, width: usize) -> f64 {
+    /// The value at column `x` of `width`, by the interpolation method;
+    /// `None` when the column draws nothing: it sits on a sample that is
+    /// not finite or between two samples one of which is not, as Chart
+    /// skips non-finite points (#1719). Interpolation never reads through
+    /// such a sample: a curve treats a non-finite outer neighbor like the
+    /// edge of the data.
+    pub(super) fn get_interpolated_value(
+        &self,
+        data: &[f64],
+        x: usize,
+        width: usize,
+    ) -> Option<f64> {
         if data.is_empty() {
-            return 0.0;
+            return Some(0.0);
         }
         let ratio = x as f64 / (width - 1).max(1) as f64;
         let idx = ratio * (data.len() - 1) as f64;
@@ -38,17 +49,30 @@ impl Waveline {
         let idx_ceil = (idx_floor + 1).min(data.len() - 1);
         let t = idx - idx_floor as f64;
 
-        match self.interpolation {
-            Interpolation::Linear => data[idx_floor] * (1.0 - t) + data[idx_ceil] * t,
-            Interpolation::Step => data[idx_floor],
-            Interpolation::Bezier | Interpolation::CatmullRom => {
-                let p0_idx = idx_floor.saturating_sub(1);
-                let p3_idx = (idx_ceil + 1).min(data.len() - 1);
+        let p1 = data[idx_floor];
+        if !p1.is_finite() {
+            return None;
+        }
+        // On a sample (or with Step), that sample alone
+        if t == 0.0 || self.interpolation == Interpolation::Step {
+            return Some(p1);
+        }
+        let p2 = data[idx_ceil];
+        if !p2.is_finite() {
+            return None;
+        }
 
-                let p0 = data[p0_idx];
-                let p1 = data[idx_floor];
-                let p2 = data[idx_ceil];
-                let p3 = data[p3_idx];
+        let value = match self.interpolation {
+            Interpolation::Linear | Interpolation::Step => p1 * (1.0 - t) + p2 * t,
+            Interpolation::Bezier | Interpolation::CatmullRom => {
+                // An outer neighbor past the data or not finite is the
+                // segment's own end
+                let p0 = Some(data[idx_floor.saturating_sub(1)])
+                    .filter(|v| v.is_finite())
+                    .unwrap_or(p1);
+                let p3 = Some(data[(idx_ceil + 1).min(data.len() - 1)])
+                    .filter(|v| v.is_finite())
+                    .unwrap_or(p2);
 
                 let t2 = t * t;
                 let t3 = t2 * t;
@@ -58,6 +82,8 @@ impl Waveline {
                     + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2
                     + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3)
             }
-        }
+        };
+        // Huge finite samples can overflow the curve to NaN
+        (!value.is_nan()).then_some(value)
     }
 }

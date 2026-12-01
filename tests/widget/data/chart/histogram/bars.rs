@@ -256,3 +256,30 @@ fn test_histogram_x_labels_sit_on_grid_lines() {
         }
     }
 }
+
+/// The grid is drawn in its `GridStyle`, cell by cell, under the bars,
+/// upright and on its side, at an offset and in the narrowest area it
+/// draws in (#1720)
+#[test]
+fn test_histogram_grid_in_every_style() {
+    use super::super::{assert_grid_in_every_style, GRID_COLOR};
+    use revue::layout::Rect;
+    use revue::widget::data::chart::ChartGrid;
+    for horizontal in [false, true] {
+        let chart = |style| {
+            let hist = three_bins().grid(ChartGrid::both().color(GRID_COLOR).style(style));
+            if horizontal {
+                hist.horizontal()
+            } else {
+                hist
+            }
+        };
+        for area in [Rect::new(3, 2, 40, 20), Rect::new(0, 0, 15, 8)] {
+            let (across, upright) = assert_grid_in_every_style(chart, area);
+            assert!(
+                across > 0 && upright > 0,
+                "{horizontal} {area:?}: {across} {upright}"
+            );
+        }
+    }
+}
