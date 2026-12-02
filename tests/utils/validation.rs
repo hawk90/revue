@@ -1,4 +1,6 @@
 //! Integration tests for validation utilities
+// The deprecated validator set keeps working until 4.0 (#1268)
+#![allow(deprecated)]
 
 use revue::utils::validation::*;
 

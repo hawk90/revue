@@ -279,6 +279,11 @@ pub use crate::tasks::{
     EventBus, EventId, Subscription, TaskId, TaskResult, TaskRunner, Timer, TimerEntry, TimerId,
 };
 
+// Form validation: the form's error, and its validator set (deprecated, #1268)
+pub use crate::patterns::ValidationError;
+#[allow(deprecated)] // kept re-exported until 4.0 so users see the warning
+pub use crate::patterns::Validators;
+
 // Patterns - Common TUI patterns
 pub use crate::patterns::{
     build_color,
@@ -303,8 +308,6 @@ pub use crate::patterns::{
     SearchMode,
     // Search/filter
     SearchState,
-    ValidationError,
-    Validators,
     BG,
     BG_INSET,
     BG_SUBTLE,

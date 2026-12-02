@@ -43,56 +43,26 @@
 //!
 //! # Validation
 //!
-//! Form fields support built-in and custom validators:
+//! Validators live on the [`FormState`](crate::patterns::FormState) the form renders: the field
+//! builder has built-ins (`required`, `email`, `min_length`, …) and takes any
+//! [`Validator`](crate::validation::Validator) with `rule`:
 //!
-//! ## Built-in Validators
-//!
-//! ```rust,ignore
-//! use revue::widget::form_field;
-//!
-//! // Email validation
-//! form_field("Email")
-//!     .validator(Validators::email())
-//!
-//! // Required field
-//! form_field("Name")
-//!     .validator(Validators::required())
-//!
-//! // Length validation
-//! form_field("Password")
-//!     .validator(Validators::min_length(8))
-//!
-//! // Pattern matching
-//! form_field("Phone")
-//!     .validator(Validators::regex(r"^\d{3}-\d{3}-\d{4}$"))
-//!
-//! // Custom validator
-//! form_field("Age")
-//!     .validator(|value| {
-//!         if value.parse::<u32>().ok().filter(|&a| a >= 18).is_some() {
-//!             Ok(())
-//!         } else {
-//!             Err("Must be 18 or older".to_string())
-//!         }
-//!     })
 //! ```
+//! use revue::patterns::FormState;
+//! use revue::validation::Validator;
+//! use revue::widget::{ErrorDisplayStyle, Form};
 //!
-//! ## Error Display
+//! let state = FormState::new()
+//!     .field("email", |f| f.label("Email").required().email())
+//!     .field("password", |f| f.password().required().min_length(8))
+//!     .field("age", |f| f.rule(Validator::integer().and(Validator::min(18.0))))
+//!     .build();
 //!
-//! Form fields can display errors in different styles:
+//! // Show errors below each field
+//! let signup = Form::new(state.clone()).error_style(ErrorDisplayStyle::Inline);
 //!
-//! ```rust,ignore
-//! use revue::widget::form_field;
-//! use revue::widget::form::ErrorDisplayStyle;
-//!
-//! // Show errors inline below the field
-//! form_field("Email")
-//!     .validator(Validators::email())
-//!     .error_style(ErrorDisplayStyle::Inline)
-//!
-//! // Show errors as tooltips
-//! form_field("Password")
-//!     .error_style(ErrorDisplayStyle::Tooltip)
+//! state.set_value("age", "17");
+//! assert!(!signup.is_valid());
 //! ```
 //!
 //! # Masked Input
@@ -148,21 +118,22 @@
 //! Combine form fields with the [`FormState`](crate::patterns::FormState) pattern
 //! for complete form management:
 //!
-//! ```rust,ignore
-//! use revue::patterns::{FormState, Validators};
+//! ```
+//! use revue::patterns::FormState;
+//! use revue::validation::Validator;
 //!
-//! let mut form = FormState::new();
+//! let form = FormState::new()
+//!     .field("name", |f| f.required().rule(Validator::min_length(2)))
+//!     .field("email", |f| f.rule(Validator::email()))
+//!     .build();
 //!
-//! form.add_field("name")
-//!     .validator(Validators::required())
-//!     .validator(Validators::min_length(2));
-//!
-//! form.add_field("email")
-//!     .validator(Validators::email());
+//! form.set_value("name", "Kim");
+//! form.set_value("email", "kim@example.com");
 //!
 //! // Validate all fields
-//! if form.validate() {
-//!     let data = form.get_values();
+//! if form.submit() {
+//!     let data = form.values();
+//!     assert_eq!(data["name"], "Kim");
 //!     // Submit form...
 //! }
 //! ```
