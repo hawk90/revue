@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.18.0](https://github.com/hawk90/revue/compare/v3.17.0...v3.18.0) (2026-12-01)
+
+
+### Features
+
+* **candlechart:** shared plot frame for CandleChart, pan and zoom, Chart default frame parts ([#1698](https://github.com/hawk90/revue/issues/1698)) ([db1dcf7](https://github.com/hawk90/revue/commit/db1dcf720a393f580330ce151f918be9936e4b8e))
+* **chart:** grid lines in their grid style on every chart, a label color for the horizontal legend, no waveline column for a non-finite sample ([#1727](https://github.com/hawk90/revue/issues/1727)) ([88e62b1](https://github.com/hawk90/revue/commit/88e62b13d1c5cf625a8bad0f148fdd0ca6ca1513))
+* datagrid edit API and kept selection, late plugin styles, AppConfig::load_validated, AsyncTask::detach, revue color palette, selector attribute Display ([#1718](https://github.com/hawk90/revue/issues/1718)) ([54a3fbf](https://github.com/hawk90/revue/commit/54a3fbf834b8dcaa1aadf4f06a2c35ff86aff21b))
+
+
+### Bug Fixes
+
+* **chart:** move Chart and BoxPlot onto the shared plot frame ([#1686](https://github.com/hawk90/revue/issues/1686)) ([bedfe7b](https://github.com/hawk90/revue/commit/bedfe7b16fe6a6f0a3e9208b481b521f6bffb8b2))
+* **chart:** nice tick values, one row convention for Chart, candle grid and header, streamline x labels, heatmap labels and legend range, exploded pie labels ([#1710](https://github.com/hawk90/revue/issues/1710)) ([982025e](https://github.com/hawk90/revue/commit/982025ea29578213a06ead07a829e81d5fdc16bf))
+* **chart:** number labels by the number-fit rule ([#1697](https://github.com/hawk90/revue/issues/1697)) ([793b539](https://github.com/hawk90/revue/commit/793b5390a32b2b187ce1174e1ed8d4ba22d437dd))
+* **chart:** pie labels in the area, numbers formatted together, bar values in free cells, names cut with an ellipsis ([#1701](https://github.com/hawk90/revue/issues/1701)) ([5c11163](https://github.com/hawk90/revue/commit/5c11163bc6655a3398f3b31be7e77e8c80768a25))
+* **chart:** shared plot model for ScatterChart and Histogram ([#1658](https://github.com/hawk90/revue/issues/1658)) ([f6ed47f](https://github.com/hawk90/revue/commit/f6ed47fafc721a284698e6c4978175b3883b0ff2))
+* **chart:** spread vertical bar and box plot names over free label-row cells ([#1702](https://github.com/hawk90/revue/issues/1702)) ([0e84fd0](https://github.com/hawk90/revue/commit/0e84fd092162a351108b1b20faa4ec14d04e5713))
+* **chart:** zero without a unit, pie beside its legend, timeseries baseline, candle price ticks, x grid under every label, y title column ([#1726](https://github.com/hawk90/revue/issues/1726)) ([0151547](https://github.com/hawk90/revue/commit/0151547279b87436b125395aae1e683f4bf1a98f))
+* **deps:** update non-major dependencies ([#1654](https://github.com/hawk90/revue/issues/1654)) ([121a475](https://github.com/hawk90/revue/commit/121a4757945050094a15819e39b0d4302a6d92db))
+* draw Chart scatter points without a marker and keep a filled TimeSeries line over its fill ([#1656](https://github.com/hawk90/revue/issues/1656)) ([955b4bc](https://github.com/hawk90/revue/commit/955b4bcb2824c20903dea93e97f00d438d134367))
+* number-fit rule in percent labels, sizes, gutters, timestamps and cut numbers ([#1716](https://github.com/hawk90/revue/issues/1716)) ([30e0edf](https://github.com/hawk90/revue/commit/30e0edf826d04e7981bddf052efa0ebbe68fb365))
+* pie percent shares, heatmap value columns, boxplot grid and legend, :not() state caching, waveline hanging tips, timeseries draw passes, streamline and pie backgrounds ([#1688](https://github.com/hawk90/revue/issues/1688)) ([32f0b61](https://github.com/hawk90/revue/commit/32f0b61746b59426c233edca619d7e7eae88b73d))
+* shared number-fit functions, format_number_short unit carry, Custom axis format float noise ([#1679](https://github.com/hawk90/revue/issues/1679)) ([81d9f27](https://github.com/hawk90/revue/commit/81d9f27e537204f0e0a4e11a91113b46bdf2535a))
+* timeseries on the shared plot frame, pie non-positive slices, waveline bar tips, heatmap line building ([#1687](https://github.com/hawk90/revue/issues/1687)) ([329c093](https://github.com/hawk90/revue/commit/329c093786b9706fad68fd72f2a11295abccc5fb))
+* waveline baseline scale, streamline bands between points, pie NaN slices and start angle, heatmap legend and contribution bounds ([#1657](https://github.com/hawk90/revue/issues/1657)) ([016c501](https://github.com/hawk90/revue/commit/016c5018dc6d670f589719efcd5d77dcc027e3ae))
+
 ## [3.17.0](https://github.com/hawk90/revue/compare/v3.16.0...v3.17.0) (2026-11-28)
 
 
