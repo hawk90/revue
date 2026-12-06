@@ -17,15 +17,21 @@
 //!
 //! ## Quick Start
 //!
-//! ```rust,ignore
+//! ```rust,no_run
+//! // no_run: `App::run` takes over the terminal
 //! use revue::prelude::*;
 //!
 //! fn main() -> Result<()> {
 //!     let mut app = App::builder().build();
 //!     let counter = Counter::new();
 //!
-//!     app.run_with_handler(counter, |key, state| {
-//!         state.handle_key(&key.key)
+//!     app.run(counter, |event, state, app| match event {
+//!         Event::Key(key) if key.key == Key::Char('q') => {
+//!             app.quit();
+//!             false
+//!         }
+//!         Event::Key(key) => state.handle_key(&key.key),
+//!         _ => false,
 //!     })
 //! }
 //!
@@ -77,17 +83,24 @@
 //!
 //! ## Reactive State
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
 //! let count = signal(0);
-//! let doubled = computed(move || count.get() * 2);
+//! let doubled = {
+//!     let count = count.clone();
+//!     computed(move || count.get() * 2)
+//! };
 //!
-//! let _logger = effect(move || {
-//!     println!("Count changed to: {}", count.get());
-//! });
+//! let _logger = {
+//!     let count = count.clone();
+//!     effect(move || {
+//!         println!("Count changed to: {}", count.get());
+//!     })
+//! };
 //!
 //! count.set(5); // Triggers effect, doubled is now 10
+//! assert_eq!(doubled.get(), 10);
 //! ```
 //!
 //! ## Widget Gallery
@@ -145,19 +158,25 @@
 //!
 //! ## Testing with Pilot
 //!
-//! ```rust,ignore
+//! ```rust
+//! use revue::prelude::*;
 //! use revue::testing::{Pilot, TestApp};
 //!
-//! #[test]
-//! fn test_counter() {
-//!     let mut app = TestApp::new(Counter::new());
-//!     let mut pilot = Pilot::new(&mut app);
+//! # struct Counter { value: i32 }
+//! # impl View for Counter {
+//! #     fn render(&self, ctx: &mut RenderContext) {
+//! #         Text::new(format!("{}", self.value)).render(ctx);
+//! #     }
+//! # }
+//! // In a `#[test] fn test_counter()`:
+//! let mut app = TestApp::new(Counter { value: 0 }).on_key(|key, counter| {
+//!     counter.value += i32::from(key.key == Key::Up);
+//!     true
+//! });
+//! let mut pilot = Pilot::new(&mut app);
 //!
-//!     pilot
-//!         .press_key(Key::Up)
-//!         .press_key(Key::Up)
-//!         .assert_contains("2");
-//! }
+//! pilot.press_key(Key::Up).press_key(Key::Up);
+//! pilot.assert_contains("2");
 //! ```
 //!
 //! ## Themes
@@ -271,13 +290,16 @@ pub use revue_macros::Store;
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::{Error, Result};
 ///
-/// fn load_styles() -> Result<()> {
+/// fn load_styles(css: &str) -> Result<revue::style::StyleSheet> {
 ///     // Operations that might fail...
-///     Ok(())
+///     Ok(revue::style::parse_css(css)?)
 /// }
+///
+/// assert!(load_styles(".a { color: red; }").is_ok());
+/// assert!(matches!(load_styles(".a { color: red;"), Err(Error::Css(_))));
 /// ```
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -319,13 +341,15 @@ pub enum Error {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::Result;
 ///
-/// fn load_config() -> Result<String> {
-///     let content = std::fs::read_to_string("config.css")?;
+/// fn load_config(path: &str) -> Result<String> {
+///     let content = std::fs::read_to_string(path)?;
 ///     Ok(content)
 /// }
+///
+/// assert!(matches!(load_config("no/such/config.css"), Err(revue::Error::Io(_))));
 /// ```
 pub type Result<T> = std::result::Result<T, Error>;
 
@@ -341,12 +365,15 @@ pub type Result<T> = std::result::Result<T, Error>;
 ///
 /// **Always return `Result<T>`** for public APIs that can fail:
 ///
-/// ```rust,ignore
+/// ```rust
+/// use revue::style::StyleSheet;
 /// use revue::Result;
 ///
-/// pub fn parse_css(input: &str) -> Result<Stylesheet> {
+/// pub fn parse_theme(input: &str) -> Result<StyleSheet> {
 ///     // Parse and return Ok(stylesheet) or Err(Error)
+///     Ok(revue::style::parse_css(input)?)
 /// }
+/// # assert!(parse_theme("").is_ok());
 /// ```
 ///
 /// ## Internal Code
@@ -362,64 +389,70 @@ pub type Result<T> = std::result::Result<T, Error>;
 ///
 /// ## Error Type Hierarchy
 ///
-/// Revue uses `thiserror` for error definitions:
+/// Revue uses `thiserror` for error definitions.
+/// [`Error`](crate::Error) has one variant per source - `Css` ([`ParseError`](crate::style::ParseError)),
+/// `Io` ([`std::io::Error`]), `Layout` ([`LayoutError`](crate::layout::LayoutError)),
+/// `Render(String)` and `Other` (`anyhow::Error`) - and `From` for each
+/// wrapped error:
 ///
-/// ```rust,ignore
-/// #[derive(Debug, thiserror::Error)]
-/// pub enum Error {
-///     #[error("CSS error: {0}")]
-///     Css(#[from] style::ParseError),
+/// ```rust
+/// use revue::Error;
 ///
-///     #[error("I/O error: {0}")]
-///     Io(#[from] std::io::Error),
+/// let err: Error = std::io::Error::other("disk full").into();
+/// assert!(matches!(err, Error::Io(_)));
+/// assert_eq!(err.to_string(), "I/O error: disk full");
 ///
-///     #[error("Layout error: {0}")]
-///     Layout(#[from] layout::LayoutError),
-///
-///     #[error("Render error: {0}")]
-///     Render(String),
-///
-///     #[error("Unexpected error: {0}")]
-///     Other(#[from] anyhow::Error),
-/// }
+/// let err = Error::Render("buffer too small".into());
+/// assert_eq!(err.to_string(), "Render error: buffer too small");
 /// ```
 ///
 /// ## Error Context
 ///
 /// **Good: Use anyhow for context**
 ///
-/// ```rust,ignore
+/// ```rust
 /// use anyhow::Context;
 ///
+/// # fn load(path: &str) -> anyhow::Result<String> {
 /// let file = std::fs::read_to_string(path)
 ///     .context("Failed to read config")?;
+/// # Ok(file)
+/// # }
+/// # assert_eq!(load("no/such/config.toml").unwrap_err().to_string(), "Failed to read config");
 /// ```
 ///
 /// **Bad: Lose context**
 ///
-/// ```rust,ignore
+/// ```rust
+/// # fn load(path: &str) -> std::io::Result<String> {
 /// let file = std::fs::read_to_string(path)?;  // Error doesn't mention config
+/// # Ok(file)
+/// # }
+/// # assert!(!load("no/such/config.toml").unwrap_err().to_string().contains("config"));
 /// ```
 ///
 /// ## Converting Errors
 ///
 /// Use `?` operator for automatic conversion:
 ///
-/// ```rust,ignore
+/// ```rust
+/// use revue::style::{parse_css, StyleSheet};
 /// use revue::Result;
 ///
-/// fn load_stylesheet(path: &str) -> Result<Stylesheet> {
+/// fn load_stylesheet(path: &str) -> Result<StyleSheet> {
 ///     let content = std::fs::read_to_string(path)?;  // io::Error → Error::Io
-///     Ok(parse_css(&content)?)
+///     Ok(parse_css(&content)?)                       // ParseError → Error::Css
 /// }
+/// # assert!(matches!(load_stylesheet("no/such/app.css"), Err(revue::Error::Io(_))));
 /// ```
 ///
 /// Prelude module for convenient imports.
 ///
 /// Import everything you need with a single line:
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
+/// # let _ = Text::new("");
 /// ```
 ///
 /// # Included Items
