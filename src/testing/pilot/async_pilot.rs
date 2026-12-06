@@ -9,7 +9,7 @@ use super::core::Pilot;
 /// Provides a more ergonomic way to run async tests.
 ///
 /// The future that [`run`](Self::run)'s closure returns cannot borrow the
-/// pilot yet, so checks that `.await` call [`Pilot`](crate::testing::Pilot)'s `*_async` methods
+/// pilot yet, so checks that `.await` call [the pilot's `*_async` methods](crate::testing::Pilot)
 /// on a pilot of their own:
 ///
 /// # Example

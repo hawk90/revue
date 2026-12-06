@@ -390,7 +390,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// ## Error Type Hierarchy
 ///
 /// Revue uses `thiserror` for error definitions.
-/// [`Error`](crate::Error) has one variant per source - `Css` ([`ParseError`](crate::style::ParseError)),
+/// [`Error`] has one variant per source - `Css` ([`ParseError`](crate::style::ParseError)),
 /// `Io` ([`std::io::Error`]), `Layout` ([`LayoutError`](crate::layout::LayoutError)),
 /// `Render(String)` and `Other` (`anyhow::Error`) - and `From` for each
 /// wrapped error:
