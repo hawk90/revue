@@ -58,7 +58,6 @@ const NOT_YET_READING_CSS: &[&str] = &[
     // value, a log's timestamp against its source, a diff's additions against
     // its deletions, a syntax highlighter's keywords - the colors are how the
     // content is read, and one `color` cannot say all of them at once.
-    "CodeEditor",
     "DiffViewer",
     "LogViewer",
     "Markdown",
@@ -68,15 +67,11 @@ const NOT_YET_READING_CSS: &[&str] = &[
     "GradientBox",
     "Image",
     // intentional: a palette or a scale, which one `color` cannot express. A
-    // pie's slices, a scatter's series and a heat map's gradient carry the
-    // data; flattening them to one color leaves a chart that shows nothing.
-    // `CandleChart` is the same in miniature - bullish green against bearish
-    // red is the reading.
-    "BoxPlot",
-    "CandleChart",
+    // heat map's gradient carries the data; flattening it to one color
+    // leaves a chart that shows nothing. (ScatterChart's, BoxPlot's,
+    // PieChart's and CandleChart's series keep their palette too, but their
+    // titles and headers read `color`.)
     "HeatMap",
-    "PieChart",
-    "ScatterChart",
     // intentional: per-line level colors (Info/Warning/Error) are the content,
     // and a line is not a node, so a rule on the log cannot restore them.
     "RichLog",

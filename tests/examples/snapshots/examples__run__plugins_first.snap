@@ -1,0 +1,25 @@
+---
+source: tests/examples/run.rs
+expression: first
+---
+                             🔌 Plugin System Demo
+
+╔═Counter Plugin════════╗  ╔═Stats Plugin═══════════╗  ╔═Performance Plugin════╗
+║Tick Count             ║  ║Cross-Plugin Data       ║  ║Built-in Plugin        ║
+║                       ║  ║                        ║  ║                       ║
+║(updated every 10 ticks║  ║(reads from Counter)    ║  ║(FPS & frame time)     ║
+║                       ║  ║                        ║  ║                       ║
+║ Check logs for values ║  ║   Computes averages    ║  ║    Tracks metrics     ║
+╚═══════════════════════╝  ╚════════════════════════╝  ╚═══════════════════════╝
+
+╭─Active Plugins───────────────────────────────────────────────────────────────╮
+│1.  LoggerPlugin       (priority: 100)                                        │
+│2.  CounterPlugin      (priority: 50)                                         │
+│3.  ThemePlugin        (priority: 0)                                          │
+│4.  PerformancePlugin  (priority: 0)                                          │
+│5.  StatsPlugin        (priority: -10)                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+┌─Controls─────────────────────────────────────────────────────────────────────┐
+│[q] Quit    [h] Toggle Help                                                   │
+└──────────────────────────────────────────────────────────────────────────────┘

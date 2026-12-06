@@ -24,6 +24,9 @@ struct Layout {
     right_x: u16,
     /// End of the text columns
     text_end: u16,
+    /// The background: `bg_color` once moved off its default, else the
+    /// stylesheet's, else the default
+    bg: crate::style::Color,
 }
 
 impl View for CommandPalette {
@@ -119,13 +122,15 @@ impl CommandPalette {
             height,
             right_x: (x + width).saturating_sub(1),
             text_end: (x + width).saturating_sub(2),
+            bg: ctx.background_or(self.bg_color, crate::widget::theme::EDITOR_BG),
         })
     }
 
-    /// A border glyph in the border color.
-    fn border_cell(&self, ch: char) -> Cell {
+    /// A border glyph in the border color, on the palette's background.
+    fn border_cell(&self, layout: &Layout, ch: char) -> Cell {
         let mut cell = Cell::new(ch);
         cell.fg = Some(self.border_color);
+        cell.bg = Some(layout.bg);
         cell
     }
 }

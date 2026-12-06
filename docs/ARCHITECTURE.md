@@ -207,7 +207,7 @@ custom parser      dom selector    specificity  inheritance
 | Text | `text-align`, `font-weight`, `text-decoration` |
 | Visual | `opacity`, `visibility`, `overflow`, `z-index` |
 | Variables | `:root { --name: value; }`, `var(--name)`, `var(--name, fallback)` |
-| Selectors | `:nth-child(odd/even/An+B)`, `:focus`, `:hover`, `:disabled`, `:not()` |
+| Selectors | `:nth-child(odd/even/An+B)`, `:focus`, `:hover`, `:disabled`, `:not(<pseudo-class>)` |
 | Animation | `transition`, `@keyframes`, animation shorthand |
 
 ### 3. Reactive Layer (`src/state/reactive/`)

@@ -4,7 +4,7 @@
 
 use revue::prelude::*;
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("Testing new helper functions...\n");
 
     // Test input() helper function

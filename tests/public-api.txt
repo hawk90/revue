@@ -171,11 +171,26 @@ impl core::marker::Unpin for revue::a11y::testing::KeyboardNavigator
 impl core::marker::UnsafeUnpin for revue::a11y::testing::KeyboardNavigator
 impl core::panic::unwind_safe::RefUnwindSafe for revue::a11y::testing::KeyboardNavigator
 impl core::panic::unwind_safe::UnwindSafe for revue::a11y::testing::KeyboardNavigator
+pub struct revue::a11y::LoggedAnnouncement
+pub revue::a11y::LoggedAnnouncement::message: alloc::string::String
+pub revue::a11y::LoggedAnnouncement::priority: revue::utils::Priority
+pub revue::a11y::LoggedAnnouncement::timestamp: std::time::Instant
+impl core::clone::Clone for revue::a11y::LoggedAnnouncement
+pub fn revue::a11y::LoggedAnnouncement::clone(&self) -> Self
+impl core::fmt::Debug for revue::a11y::LoggedAnnouncement
+pub fn revue::a11y::LoggedAnnouncement::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for revue::a11y::LoggedAnnouncement
+impl core::marker::Send for revue::a11y::LoggedAnnouncement
+impl core::marker::Sync for revue::a11y::LoggedAnnouncement
+impl core::marker::Unpin for revue::a11y::LoggedAnnouncement
+impl core::marker::UnsafeUnpin for revue::a11y::LoggedAnnouncement
+impl core::panic::unwind_safe::RefUnwindSafe for revue::a11y::LoggedAnnouncement
+impl core::panic::unwind_safe::UnwindSafe for revue::a11y::LoggedAnnouncement
 pub struct revue::a11y::LoggingBackend
 impl revue::a11y::LoggingBackend
-pub fn revue::a11y::LoggingBackend::announcements(&self) -> alloc::vec::Vec<revue::a11y::backend::platform::LoggedAnnouncement>
+pub fn revue::a11y::LoggingBackend::announcements(&self) -> alloc::vec::Vec<revue::a11y::LoggedAnnouncement>
 pub fn revue::a11y::LoggingBackend::clear(&self)
-pub fn revue::a11y::LoggingBackend::last(&self) -> core::option::Option<revue::a11y::backend::platform::LoggedAnnouncement>
+pub fn revue::a11y::LoggingBackend::last(&self) -> core::option::Option<revue::a11y::LoggedAnnouncement>
 pub fn revue::a11y::LoggingBackend::new() -> Self
 impl core::default::Default for revue::a11y::LoggingBackend
 pub fn revue::a11y::LoggingBackend::default() -> Self
@@ -6914,6 +6929,8 @@ pub fn revue::state::patterns::async_ops::AsyncTask<T>::is_running(&self) -> boo
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::spawn<F>(F) -> Self where F: core::ops::function::FnOnce() -> T + core::marker::Send + 'static
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::try_recv(&mut self) -> core::option::Option<T>
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::wait(self) -> core::option::Option<T>
+impl<T> revue::state::patterns::async_ops::AsyncTask<T>
+pub fn revue::state::patterns::async_ops::AsyncTask<T>::detach(self)
 impl<T> core::marker::Freeze for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Freeze
 impl<T> core::marker::Send for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Send
 impl<T> !core::marker::Sync for revue::state::patterns::async_ops::AsyncTask<T>
@@ -6926,6 +6943,29 @@ pub fn revue::patterns::async_ops::spawn_task<T, F>(F) -> (std::sync::mpsc::Rece
 pub fn revue::patterns::async_ops::spawn_with_sender<T, F>(F) -> std::sync::mpsc::Receiver<T> where T: core::marker::Send + 'static, F: core::ops::function::FnOnce(std::sync::mpsc::Sender<T>) + core::marker::Send + 'static
 pub fn revue::patterns::async_ops::spinner_char(usize) -> &'static str
 pub mod revue::patterns::colors
+pub mod revue::patterns::colors::palette
+pub const revue::patterns::colors::palette::BG: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::BG_INSET: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::BG_SUBTLE: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::BLUE: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::BORDER: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::BORDER_MUTED: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::CYAN: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::ERROR: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::FG: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::FG_DIM: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::FG_SUBTLE: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::GREEN: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::INFO: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::ORANGE: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::PURPLE: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::RED: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::SUCCESS: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::WARNING: revue::runtime::style::Color
+pub const revue::patterns::colors::palette::YELLOW: revue::runtime::style::Color
+pub fn revue::patterns::colors::palette::build_color(bool, bool) -> revue::runtime::style::Color
+pub fn revue::patterns::colors::palette::priority_color(u8) -> revue::runtime::style::Color
+pub fn revue::patterns::colors::palette::status_color(bool) -> revue::runtime::style::Color
 pub const revue::patterns::colors::BG: crossterm::style::types::color::Color
 pub const revue::patterns::colors::BG_INSET: crossterm::style::types::color::Color
 pub const revue::patterns::colors::BG_SUBTLE: crossterm::style::types::color::Color
@@ -6978,6 +7018,8 @@ pub fn revue::patterns::config::AppConfig::load() -> core::result::Result<Self, 
 pub fn revue::patterns::config::AppConfig::load_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::patterns::config::AppConfig::load_or_default() -> Self where Self: core::default::Default
 pub fn revue::patterns::config::AppConfig::load_or_exit() -> Self
+pub fn revue::patterns::config::AppConfig::load_validated() -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
+pub fn revue::patterns::config::AppConfig::load_validated_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::patterns::config::AppConfig::validate(&self) -> core::result::Result<(), revue::state::patterns::config::ConfigError>
 pub fn revue::patterns::config::ensure_config_dir(&str) -> core::result::Result<std::path::PathBuf, revue::state::patterns::config::ConfigError>
 pub fn revue::patterns::config::write_default_config(&str, &str, &str) -> core::result::Result<std::path::PathBuf, revue::state::patterns::config::ConfigError>
@@ -7110,6 +7152,7 @@ pub fn revue::patterns::form::FormFieldBuilder::number(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::password(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::placeholder(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::required(self) -> Self
+pub fn revue::patterns::form::FormFieldBuilder::rule(self, revue::validation::Validator) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::text(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::textarea(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::validator(self, revue::patterns::form::ValidatorFn) -> Self
@@ -7176,6 +7219,8 @@ pub fn revue::prelude::ValidationError::clone(&self) -> Self
 impl core::cmp::PartialEq for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::eq(&self, &Self) -> bool
 impl core::fmt::Debug for revue::prelude::ValidationError
+pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for revue::prelude::ValidationError
 impl core::marker::Freeze for revue::prelude::ValidationError
@@ -7479,6 +7524,29 @@ impl core::panic::unwind_safe::RefUnwindSafe for revue::state::patterns::navigat
 impl core::panic::unwind_safe::UnwindSafe for revue::state::patterns::navigation::Route
 pub fn revue::patterns::navigation::build_breadcrumbs(&revue::state::patterns::navigation::NavigationState, &std::collections::hash::map::HashMap<&str, &str>) -> alloc::vec::Vec<revue::state::patterns::navigation::BreadcrumbItem>
 pub type revue::patterns::navigation::NavigationListener = alloc::boxed::Box<(dyn core::ops::function::Fn(&revue::state::patterns::navigation::Route, &revue::state::patterns::navigation::NavigationEvent) + core::marker::Send + core::marker::Sync)>
+pub mod revue::patterns::palette
+pub const revue::patterns::palette::BG: revue::runtime::style::Color
+pub const revue::patterns::palette::BG_INSET: revue::runtime::style::Color
+pub const revue::patterns::palette::BG_SUBTLE: revue::runtime::style::Color
+pub const revue::patterns::palette::BLUE: revue::runtime::style::Color
+pub const revue::patterns::palette::BORDER: revue::runtime::style::Color
+pub const revue::patterns::palette::BORDER_MUTED: revue::runtime::style::Color
+pub const revue::patterns::palette::CYAN: revue::runtime::style::Color
+pub const revue::patterns::palette::ERROR: revue::runtime::style::Color
+pub const revue::patterns::palette::FG: revue::runtime::style::Color
+pub const revue::patterns::palette::FG_DIM: revue::runtime::style::Color
+pub const revue::patterns::palette::FG_SUBTLE: revue::runtime::style::Color
+pub const revue::patterns::palette::GREEN: revue::runtime::style::Color
+pub const revue::patterns::palette::INFO: revue::runtime::style::Color
+pub const revue::patterns::palette::ORANGE: revue::runtime::style::Color
+pub const revue::patterns::palette::PURPLE: revue::runtime::style::Color
+pub const revue::patterns::palette::RED: revue::runtime::style::Color
+pub const revue::patterns::palette::SUCCESS: revue::runtime::style::Color
+pub const revue::patterns::palette::WARNING: revue::runtime::style::Color
+pub const revue::patterns::palette::YELLOW: revue::runtime::style::Color
+pub fn revue::patterns::palette::build_color(bool, bool) -> revue::runtime::style::Color
+pub fn revue::patterns::palette::priority_color(u8) -> revue::runtime::style::Color
+pub fn revue::patterns::palette::status_color(bool) -> revue::runtime::style::Color
 pub mod revue::patterns::search
 pub enum revue::patterns::search::SearchMode
 pub revue::patterns::search::SearchMode::Contains
@@ -7702,6 +7770,8 @@ pub fn revue::state::patterns::async_ops::AsyncTask<T>::is_running(&self) -> boo
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::spawn<F>(F) -> Self where F: core::ops::function::FnOnce() -> T + core::marker::Send + 'static
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::try_recv(&mut self) -> core::option::Option<T>
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::wait(self) -> core::option::Option<T>
+impl<T> revue::state::patterns::async_ops::AsyncTask<T>
+pub fn revue::state::patterns::async_ops::AsyncTask<T>::detach(self)
 impl<T> core::marker::Freeze for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Freeze
 impl<T> core::marker::Send for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Send
 impl<T> !core::marker::Sync for revue::state::patterns::async_ops::AsyncTask<T>
@@ -8062,6 +8132,8 @@ impl core::cmp::PartialEq for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::eq(&self, &Self) -> bool
 impl core::fmt::Debug for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::prelude::ValidationError
+pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for revue::prelude::ValidationError
 impl core::marker::Freeze for revue::prelude::ValidationError
 impl core::marker::Send for revue::prelude::ValidationError
@@ -8120,6 +8192,8 @@ pub fn revue::patterns::AppConfig::load() -> core::result::Result<Self, revue::s
 pub fn revue::patterns::AppConfig::load_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::patterns::AppConfig::load_or_default() -> Self where Self: core::default::Default
 pub fn revue::patterns::AppConfig::load_or_exit() -> Self
+pub fn revue::patterns::AppConfig::load_validated() -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
+pub fn revue::patterns::AppConfig::load_validated_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::patterns::AppConfig::validate(&self) -> core::result::Result<(), revue::state::patterns::config::ConfigError>
 pub trait revue::patterns::KeyHandler
 pub fn revue::patterns::KeyHandler::handle_confirm_key(&mut self, &crossterm::event::KeyCode) -> bool
@@ -13148,6 +13222,8 @@ pub fn revue::state::patterns::async_ops::AsyncTask<T>::is_running(&self) -> boo
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::spawn<F>(F) -> Self where F: core::ops::function::FnOnce() -> T + core::marker::Send + 'static
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::try_recv(&mut self) -> core::option::Option<T>
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::wait(self) -> core::option::Option<T>
+impl<T> revue::state::patterns::async_ops::AsyncTask<T>
+pub fn revue::state::patterns::async_ops::AsyncTask<T>::detach(self)
 impl<T> core::marker::Freeze for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Freeze
 impl<T> core::marker::Send for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Send
 impl<T> !core::marker::Sync for revue::state::patterns::async_ops::AsyncTask<T>
@@ -17927,6 +18003,8 @@ impl core::cmp::PartialEq for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::eq(&self, &Self) -> bool
 impl core::fmt::Debug for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::prelude::ValidationError
+pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for revue::prelude::ValidationError
 impl core::marker::Freeze for revue::prelude::ValidationError
 impl core::marker::Send for revue::prelude::ValidationError
@@ -18268,6 +18346,8 @@ pub fn revue::prelude::AppConfig::load() -> core::result::Result<Self, revue::st
 pub fn revue::prelude::AppConfig::load_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::prelude::AppConfig::load_or_default() -> Self where Self: core::default::Default
 pub fn revue::prelude::AppConfig::load_or_exit() -> Self
+pub fn revue::prelude::AppConfig::load_validated() -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
+pub fn revue::prelude::AppConfig::load_validated_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::prelude::AppConfig::validate(&self) -> core::result::Result<(), revue::state::patterns::config::ConfigError>
 pub trait revue::prelude::Interactive: revue::widget::View
 pub fn revue::prelude::Interactive::focusable(&self) -> bool
@@ -28365,6 +28445,8 @@ pub fn revue::state::patterns::async_ops::AsyncTask<T>::is_running(&self) -> boo
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::spawn<F>(F) -> Self where F: core::ops::function::FnOnce() -> T + core::marker::Send + 'static
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::try_recv(&mut self) -> core::option::Option<T>
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::wait(self) -> core::option::Option<T>
+impl<T> revue::state::patterns::async_ops::AsyncTask<T>
+pub fn revue::state::patterns::async_ops::AsyncTask<T>::detach(self)
 impl<T> core::marker::Freeze for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Freeze
 impl<T> core::marker::Send for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Send
 impl<T> !core::marker::Sync for revue::state::patterns::async_ops::AsyncTask<T>
@@ -28377,6 +28459,29 @@ pub fn revue::state::patterns::async_ops::spawn_task<T, F>(F) -> (std::sync::mps
 pub fn revue::state::patterns::async_ops::spawn_with_sender<T, F>(F) -> std::sync::mpsc::Receiver<T> where T: core::marker::Send + 'static, F: core::ops::function::FnOnce(std::sync::mpsc::Sender<T>) + core::marker::Send + 'static
 pub fn revue::state::patterns::async_ops::spinner_char(usize) -> &'static str
 pub mod revue::state::patterns::colors
+pub mod revue::state::patterns::colors::palette
+pub const revue::state::patterns::colors::palette::BG: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::BG_INSET: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::BG_SUBTLE: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::BLUE: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::BORDER: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::BORDER_MUTED: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::CYAN: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::ERROR: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::FG: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::FG_DIM: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::FG_SUBTLE: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::GREEN: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::INFO: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::ORANGE: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::PURPLE: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::RED: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::SUCCESS: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::WARNING: revue::runtime::style::Color
+pub const revue::state::patterns::colors::palette::YELLOW: revue::runtime::style::Color
+pub fn revue::state::patterns::colors::palette::build_color(bool, bool) -> revue::runtime::style::Color
+pub fn revue::state::patterns::colors::palette::priority_color(u8) -> revue::runtime::style::Color
+pub fn revue::state::patterns::colors::palette::status_color(bool) -> revue::runtime::style::Color
 pub const revue::state::patterns::colors::BG: crossterm::style::types::color::Color
 pub const revue::state::patterns::colors::BG_INSET: crossterm::style::types::color::Color
 pub const revue::state::patterns::colors::BG_SUBTLE: crossterm::style::types::color::Color
@@ -28429,6 +28534,8 @@ pub fn revue::state::patterns::config::AppConfig::load() -> core::result::Result
 pub fn revue::state::patterns::config::AppConfig::load_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::state::patterns::config::AppConfig::load_or_default() -> Self where Self: core::default::Default
 pub fn revue::state::patterns::config::AppConfig::load_or_exit() -> Self
+pub fn revue::state::patterns::config::AppConfig::load_validated() -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
+pub fn revue::state::patterns::config::AppConfig::load_validated_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::state::patterns::config::AppConfig::validate(&self) -> core::result::Result<(), revue::state::patterns::config::ConfigError>
 pub fn revue::state::patterns::config::ensure_config_dir(&str) -> core::result::Result<std::path::PathBuf, revue::state::patterns::config::ConfigError>
 pub fn revue::state::patterns::config::write_default_config(&str, &str, &str) -> core::result::Result<std::path::PathBuf, revue::state::patterns::config::ConfigError>
@@ -28561,6 +28668,7 @@ pub fn revue::patterns::form::FormFieldBuilder::number(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::password(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::placeholder(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::required(self) -> Self
+pub fn revue::patterns::form::FormFieldBuilder::rule(self, revue::validation::Validator) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::text(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::textarea(self) -> Self
 pub fn revue::patterns::form::FormFieldBuilder::validator(self, revue::patterns::form::ValidatorFn) -> Self
@@ -28627,6 +28735,8 @@ pub fn revue::prelude::ValidationError::clone(&self) -> Self
 impl core::cmp::PartialEq for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::eq(&self, &Self) -> bool
 impl core::fmt::Debug for revue::prelude::ValidationError
+pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for revue::prelude::ValidationError
 impl core::marker::Freeze for revue::prelude::ValidationError
@@ -28930,6 +29040,29 @@ impl core::panic::unwind_safe::RefUnwindSafe for revue::state::patterns::navigat
 impl core::panic::unwind_safe::UnwindSafe for revue::state::patterns::navigation::Route
 pub fn revue::state::patterns::navigation::build_breadcrumbs(&revue::state::patterns::navigation::NavigationState, &std::collections::hash::map::HashMap<&str, &str>) -> alloc::vec::Vec<revue::state::patterns::navigation::BreadcrumbItem>
 pub type revue::state::patterns::navigation::NavigationListener = alloc::boxed::Box<(dyn core::ops::function::Fn(&revue::state::patterns::navigation::Route, &revue::state::patterns::navigation::NavigationEvent) + core::marker::Send + core::marker::Sync)>
+pub mod revue::state::patterns::palette
+pub const revue::state::patterns::palette::BG: revue::runtime::style::Color
+pub const revue::state::patterns::palette::BG_INSET: revue::runtime::style::Color
+pub const revue::state::patterns::palette::BG_SUBTLE: revue::runtime::style::Color
+pub const revue::state::patterns::palette::BLUE: revue::runtime::style::Color
+pub const revue::state::patterns::palette::BORDER: revue::runtime::style::Color
+pub const revue::state::patterns::palette::BORDER_MUTED: revue::runtime::style::Color
+pub const revue::state::patterns::palette::CYAN: revue::runtime::style::Color
+pub const revue::state::patterns::palette::ERROR: revue::runtime::style::Color
+pub const revue::state::patterns::palette::FG: revue::runtime::style::Color
+pub const revue::state::patterns::palette::FG_DIM: revue::runtime::style::Color
+pub const revue::state::patterns::palette::FG_SUBTLE: revue::runtime::style::Color
+pub const revue::state::patterns::palette::GREEN: revue::runtime::style::Color
+pub const revue::state::patterns::palette::INFO: revue::runtime::style::Color
+pub const revue::state::patterns::palette::ORANGE: revue::runtime::style::Color
+pub const revue::state::patterns::palette::PURPLE: revue::runtime::style::Color
+pub const revue::state::patterns::palette::RED: revue::runtime::style::Color
+pub const revue::state::patterns::palette::SUCCESS: revue::runtime::style::Color
+pub const revue::state::patterns::palette::WARNING: revue::runtime::style::Color
+pub const revue::state::patterns::palette::YELLOW: revue::runtime::style::Color
+pub fn revue::state::patterns::palette::build_color(bool, bool) -> revue::runtime::style::Color
+pub fn revue::state::patterns::palette::priority_color(u8) -> revue::runtime::style::Color
+pub fn revue::state::patterns::palette::status_color(bool) -> revue::runtime::style::Color
 pub mod revue::state::patterns::search
 pub enum revue::state::patterns::search::SearchMode
 pub revue::state::patterns::search::SearchMode::Contains
@@ -29153,6 +29286,8 @@ pub fn revue::state::patterns::async_ops::AsyncTask<T>::is_running(&self) -> boo
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::spawn<F>(F) -> Self where F: core::ops::function::FnOnce() -> T + core::marker::Send + 'static
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::try_recv(&mut self) -> core::option::Option<T>
 pub fn revue::state::patterns::async_ops::AsyncTask<T>::wait(self) -> core::option::Option<T>
+impl<T> revue::state::patterns::async_ops::AsyncTask<T>
+pub fn revue::state::patterns::async_ops::AsyncTask<T>::detach(self)
 impl<T> core::marker::Freeze for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Freeze
 impl<T> core::marker::Send for revue::state::patterns::async_ops::AsyncTask<T> where std::sync::mpsc::Receiver<T>: core::marker::Send
 impl<T> !core::marker::Sync for revue::state::patterns::async_ops::AsyncTask<T>
@@ -29513,6 +29648,8 @@ impl core::cmp::PartialEq for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::eq(&self, &Self) -> bool
 impl core::fmt::Debug for revue::prelude::ValidationError
 pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::prelude::ValidationError
+pub fn revue::prelude::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for revue::prelude::ValidationError
 impl core::marker::Freeze for revue::prelude::ValidationError
 impl core::marker::Send for revue::prelude::ValidationError
@@ -29571,6 +29708,8 @@ pub fn revue::state::patterns::AppConfig::load() -> core::result::Result<Self, r
 pub fn revue::state::patterns::AppConfig::load_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::state::patterns::AppConfig::load_or_default() -> Self where Self: core::default::Default
 pub fn revue::state::patterns::AppConfig::load_or_exit() -> Self
+pub fn revue::state::patterns::AppConfig::load_validated() -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
+pub fn revue::state::patterns::AppConfig::load_validated_from(&std::path::Path) -> core::result::Result<Self, revue::state::patterns::config::ConfigError>
 pub fn revue::state::patterns::AppConfig::validate(&self) -> core::result::Result<(), revue::state::patterns::config::ConfigError>
 pub trait revue::state::patterns::KeyHandler
 pub fn revue::state::patterns::KeyHandler::handle_confirm_key(&mut self, &crossterm::event::KeyCode) -> bool
@@ -32993,6 +33132,7 @@ pub fn revue::testing::MockTime::install(&self) -> revue::utils::clock::MockCloc
 pub fn revue::testing::MockTime::new() -> Self
 pub fn revue::testing::MockTime::reset(&self)
 pub fn revue::testing::MockTime::set(&self, core::time::Duration)
+pub fn revue::testing::MockTime::set_wall_clock(&self, std::time::SystemTime, i32)
 impl core::clone::Clone for revue::testing::MockTime
 pub fn revue::testing::MockTime::clone(&self) -> Self
 impl core::default::Default for revue::testing::MockTime
@@ -33631,6 +33771,43 @@ impl core::marker::Unpin for revue::testing::EventSimulator
 impl core::marker::UnsafeUnpin for revue::testing::EventSimulator
 impl core::panic::unwind_safe::RefUnwindSafe for revue::testing::EventSimulator
 impl core::panic::unwind_safe::UnwindSafe for revue::testing::EventSimulator
+pub struct revue::testing::HeadlessCapture<R>
+pub revue::testing::HeadlessCapture::first_frame: core::option::Option<revue::prelude::Buffer>
+pub revue::testing::HeadlessCapture::last_frame: core::option::Option<revue::prelude::Buffer>
+pub revue::testing::HeadlessCapture::output: R
+pub revue::testing::HeadlessCapture::quit_by_app: bool
+pub revue::testing::HeadlessCapture::runs: usize
+impl<R> revue::testing::HeadlessCapture<R>
+pub fn revue::testing::HeadlessCapture<R>::first_text(&self) -> alloc::string::String
+pub fn revue::testing::HeadlessCapture<R>::last_text(&self) -> alloc::string::String
+impl<R: core::fmt::Debug> core::fmt::Debug for revue::testing::HeadlessCapture<R>
+pub fn revue::testing::HeadlessCapture<R>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<R> core::marker::Freeze for revue::testing::HeadlessCapture<R> where R: core::marker::Freeze
+impl<R> core::marker::Send for revue::testing::HeadlessCapture<R> where R: core::marker::Send
+impl<R> core::marker::Sync for revue::testing::HeadlessCapture<R> where R: core::marker::Sync
+impl<R> core::marker::Unpin for revue::testing::HeadlessCapture<R> where R: core::marker::Unpin
+impl<R> core::marker::UnsafeUnpin for revue::testing::HeadlessCapture<R> where R: core::marker::UnsafeUnpin
+impl<R> core::panic::unwind_safe::RefUnwindSafe for revue::testing::HeadlessCapture<R> where R: core::panic::unwind_safe::RefUnwindSafe
+impl<R> core::panic::unwind_safe::UnwindSafe for revue::testing::HeadlessCapture<R> where R: core::panic::unwind_safe::UnwindSafe
+pub struct revue::testing::HeadlessRun
+impl revue::testing::HeadlessRun
+pub fn revue::testing::HeadlessRun::capture<R>(self, impl core::ops::function::FnOnce() -> R) -> revue::testing::HeadlessCapture<R>
+pub fn revue::testing::HeadlessRun::clock(self, &revue::testing::MockTime, core::time::Duration) -> Self
+pub fn revue::testing::HeadlessRun::events(self, impl core::iter::traits::collect::IntoIterator<Item = revue::runtime::event::Event>) -> Self
+pub fn revue::testing::HeadlessRun::keys(self, impl core::iter::traits::collect::IntoIterator<Item = revue::prelude::Key>) -> Self
+pub fn revue::testing::HeadlessRun::new(u16, u16) -> Self
+pub fn revue::testing::HeadlessRun::ticks(self, usize) -> Self
+impl core::clone::Clone for revue::testing::HeadlessRun
+pub fn revue::testing::HeadlessRun::clone(&self) -> Self
+impl core::fmt::Debug for revue::testing::HeadlessRun
+pub fn revue::testing::HeadlessRun::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for revue::testing::HeadlessRun
+impl core::marker::Send for revue::testing::HeadlessRun
+impl core::marker::Sync for revue::testing::HeadlessRun
+impl core::marker::Unpin for revue::testing::HeadlessRun
+impl core::marker::UnsafeUnpin for revue::testing::HeadlessRun
+impl core::panic::unwind_safe::RefUnwindSafe for revue::testing::HeadlessRun
+impl core::panic::unwind_safe::UnwindSafe for revue::testing::HeadlessRun
 pub struct revue::testing::MockState<T>
 impl<T: core::clone::Clone> revue::testing::MockState<T>
 pub fn revue::testing::MockState<T>::update(&self, impl core::ops::function::FnOnce(&mut T))
@@ -33684,6 +33861,7 @@ pub fn revue::testing::MockTime::install(&self) -> revue::utils::clock::MockCloc
 pub fn revue::testing::MockTime::new() -> Self
 pub fn revue::testing::MockTime::reset(&self)
 pub fn revue::testing::MockTime::set(&self, core::time::Duration)
+pub fn revue::testing::MockTime::set_wall_clock(&self, std::time::SystemTime, i32)
 impl core::clone::Clone for revue::testing::MockTime
 pub fn revue::testing::MockTime::clone(&self) -> Self
 impl core::default::Default for revue::testing::MockTime
@@ -35632,6 +35810,7 @@ impl core::panic::unwind_safe::RefUnwindSafe for revue::utils::clock::MockClockG
 impl core::panic::unwind_safe::UnwindSafe for revue::utils::clock::MockClockGuard
 pub fn revue::utils::clock::now() -> std::time::Instant
 pub fn revue::utils::clock::since(std::time::Instant) -> core::time::Duration
+pub fn revue::utils::clock::wall_now() -> std::time::SystemTime
 pub mod revue::utils::color
 pub mod revue::utils::color::semantic
 pub const revue::utils::color::semantic::ERROR: revue::runtime::style::Color
@@ -40629,6 +40808,80 @@ pub type revue::utils::EasingFn = fn(f64) -> f64
 pub type revue::utils::LocaleId = alloc::string::String
 pub type revue::utils::ValidationResult = core::result::Result<(), revue::utils::validation::ValidationError>
 pub type revue::utils::Validator = alloc::boxed::Box<(dyn core::ops::function::Fn(&str) -> revue::utils::validation::ValidationResult + core::marker::Send + core::marker::Sync)>
+pub mod revue::validation
+#[non_exhaustive] pub struct revue::validation::ValidationError
+pub revue::validation::ValidationError::code: alloc::borrow::Cow<'static, str>
+pub revue::validation::ValidationError::message: alloc::string::String
+impl revue::validation::ValidationError
+pub fn revue::validation::ValidationError::custom(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::validation::ValidationError::new(impl core::convert::Into<alloc::borrow::Cow<'static, str>>, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::validation::ValidationError::with_message(self, impl core::convert::Into<alloc::string::String>) -> Self
+impl core::clone::Clone for revue::validation::ValidationError
+pub fn revue::validation::ValidationError::clone(&self) -> Self
+impl core::cmp::Eq for revue::validation::ValidationError
+impl core::cmp::PartialEq for revue::validation::ValidationError
+pub fn revue::validation::ValidationError::eq(&self, &Self) -> bool
+impl core::error::Error for revue::validation::ValidationError
+impl core::fmt::Debug for revue::validation::ValidationError
+pub fn revue::validation::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::validation::ValidationError
+pub fn revue::validation::ValidationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for revue::validation::ValidationError
+pub fn revue::validation::ValidationError::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::StructuralPartialEq for revue::validation::ValidationError
+impl core::marker::Freeze for revue::validation::ValidationError
+impl core::marker::Send for revue::validation::ValidationError
+impl core::marker::Sync for revue::validation::ValidationError
+impl core::marker::Unpin for revue::validation::ValidationError
+impl core::marker::UnsafeUnpin for revue::validation::ValidationError
+impl core::panic::unwind_safe::RefUnwindSafe for revue::validation::ValidationError
+impl core::panic::unwind_safe::UnwindSafe for revue::validation::ValidationError
+pub struct revue::validation::Validator
+impl revue::validation::Validator
+pub fn revue::validation::Validator::all_of(impl core::iter::traits::collect::IntoIterator<Item = revue::validation::Validator>) -> Self
+pub fn revue::validation::Validator::and(self, revue::validation::Validator) -> Self
+pub fn revue::validation::Validator::any_of(impl core::iter::traits::collect::IntoIterator<Item = revue::validation::Validator>) -> Self
+pub fn revue::validation::Validator::new<F>(F) -> Self where F: core::ops::function::Fn(&str) -> core::result::Result<(), revue::validation::ValidationError> + core::marker::Send + core::marker::Sync + 'static
+pub fn revue::validation::Validator::not(self, impl core::convert::Into<alloc::borrow::Cow<'static, str>>, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::validation::Validator::or(self, revue::validation::Validator) -> Self
+pub fn revue::validation::Validator::validate(&self, &str) -> core::result::Result<(), revue::validation::ValidationError>
+pub fn revue::validation::Validator::with_message(self, impl core::convert::Into<alloc::string::String>) -> Self
+impl revue::validation::Validator
+pub fn revue::validation::Validator::alphabetic() -> Self
+pub fn revue::validation::Validator::alphanumeric() -> Self
+pub fn revue::validation::Validator::contains(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::validation::Validator::custom<F>(F, impl core::convert::Into<alloc::string::String>) -> Self where F: core::ops::function::Fn(&str) -> bool + core::marker::Send + core::marker::Sync + 'static
+pub fn revue::validation::Validator::email() -> Self
+pub fn revue::validation::Validator::equal_to(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::validation::Validator::integer() -> Self
+pub fn revue::validation::Validator::length_range(usize, usize) -> Self
+pub fn revue::validation::Validator::lowercase() -> Self
+pub fn revue::validation::Validator::max(f64) -> Self
+pub fn revue::validation::Validator::max_length(usize) -> Self
+pub fn revue::validation::Validator::min(f64) -> Self
+pub fn revue::validation::Validator::min_length(usize) -> Self
+pub fn revue::validation::Validator::no_whitespace() -> Self
+pub fn revue::validation::Validator::not_one_of<S: core::convert::Into<alloc::string::String>>(impl core::iter::traits::collect::IntoIterator<Item = S>) -> Self
+pub fn revue::validation::Validator::numeric() -> Self
+pub fn revue::validation::Validator::one_of<S: core::convert::Into<alloc::string::String>>(impl core::iter::traits::collect::IntoIterator<Item = S>) -> Self
+pub fn revue::validation::Validator::pattern(&str) -> Self
+pub fn revue::validation::Validator::required() -> Self
+pub fn revue::validation::Validator::uppercase() -> Self
+pub fn revue::validation::Validator::url() -> Self
+pub fn revue::validation::Validator::value_range(f64, f64) -> Self
+impl core::clone::Clone for revue::validation::Validator
+pub fn revue::validation::Validator::clone(&self) -> Self
+impl core::convert::From<revue::validation::Validator> for revue::patterns::form::ValidatorFn
+pub fn revue::patterns::form::ValidatorFn::from(revue::validation::Validator) -> Self
+impl core::fmt::Debug for revue::validation::Validator
+pub fn revue::validation::Validator::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for revue::validation::Validator
+impl core::marker::Send for revue::validation::Validator
+impl core::marker::Sync for revue::validation::Validator
+impl core::marker::Unpin for revue::validation::Validator
+impl core::marker::UnsafeUnpin for revue::validation::Validator
+impl !core::panic::unwind_safe::RefUnwindSafe for revue::validation::Validator
+impl !core::panic::unwind_safe::UnwindSafe for revue::validation::Validator
 pub mod revue::widget
 pub mod revue::widget::accordion
 pub struct revue::widget::accordion::Accordion
@@ -43117,6 +43370,7 @@ impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::bearish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::bullish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::crosshair(self, usize) -> Self
+pub fn revue::widget::data::chart::candlechart::CandleChart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::height(self, u16) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::new(alloc::vec::Vec<revue::widget::Candle>) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::precision(self, usize) -> Self
@@ -43137,6 +43391,10 @@ pub fn revue::widget::data::chart::candlechart::CandleChart::keyed(self, impl co
 impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::current_price(&self) -> core::option::Option<f64>
 pub fn revue::widget::data::chart::candlechart::CandleChart::price_change(&self) -> core::option::Option<(f64, f64)>
+impl revue::widget::data::chart::candlechart::CandleChart
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_key(&mut self, &revue::prelude::Key) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_mouse(&mut self, &revue::runtime::event::MouseEvent) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::push(&mut self, revue::widget::Candle)
 impl core::clone::Clone for revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::clone(&self) -> Self
 impl core::fmt::Debug for revue::widget::data::chart::candlechart::CandleChart
@@ -43511,6 +43769,7 @@ pub fn revue::widget::data::chart::chart_render::fill_background(&mut revue::wid
 pub fn revue::widget::data::chart::chart_render::render_axis_title(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, core::option::Option<&str>, revue::runtime::style::Color, bool)
 pub fn revue::widget::data::chart::chart_render::render_grid(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, &revue::widget::data::chart::ChartGrid, usize, usize)
 pub fn revue::widget::data::chart::chart_render::render_horizontal_legend(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, &revue::widget::data::chart::Legend, &[revue::widget::data::chart::chart_render::LegendItem<'_>])
+pub fn revue::widget::data::chart::chart_render::render_horizontal_legend_in(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, &revue::widget::data::chart::Legend, &[revue::widget::data::chart::chart_render::LegendItem<'_>], revue::runtime::style::Color)
 pub fn revue::widget::data::chart::chart_render::render_legend(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, &revue::widget::data::chart::Legend, &[revue::widget::data::chart::chart_render::LegendItem<'_>])
 pub fn revue::widget::data::chart::chart_render::render_title(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, core::option::Option<&str>, revue::runtime::style::Color) -> u16
 pub fn revue::widget::data::chart::chart_render::render_x_axis_labels(&mut revue::widget::RenderContext<'_>, revue::runtime::layout::Rect, &revue::widget::data::chart::Axis, f64, f64, u16, u16)
@@ -43678,6 +43937,7 @@ impl revue::widget::data::chart::helper::Chart
 pub fn revue::widget::data::chart::helper::Chart::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::border(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::braille(self) -> Self
+pub fn revue::widget::data::chart::helper::Chart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::helper::Chart::legend(self, revue::widget::data::chart::LegendPosition) -> Self
 pub fn revue::widget::data::chart::helper::Chart::new() -> Self
 pub fn revue::widget::data::chart::helper::Chart::no_legend(self) -> Self
@@ -44224,6 +44484,7 @@ pub struct revue::widget::data::chart::timeseries::TimeSeries
 impl revue::widget::data::chart::timeseries::TimeSeries
 pub fn revue::widget::data::chart::timeseries::TimeSeries::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::grid_color(self, revue::runtime::style::Color) -> Self
+pub fn revue::widget::data::chart::timeseries::TimeSeries::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::height(self, u16) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::marker(self, revue::widget::TimeMarker) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::new() -> Self
@@ -45246,6 +45507,7 @@ impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::bearish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::bullish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::crosshair(self, usize) -> Self
+pub fn revue::widget::data::chart::candlechart::CandleChart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::height(self, u16) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::new(alloc::vec::Vec<revue::widget::Candle>) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::precision(self, usize) -> Self
@@ -45266,6 +45528,10 @@ pub fn revue::widget::data::chart::candlechart::CandleChart::keyed(self, impl co
 impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::current_price(&self) -> core::option::Option<f64>
 pub fn revue::widget::data::chart::candlechart::CandleChart::price_change(&self) -> core::option::Option<(f64, f64)>
+impl revue::widget::data::chart::candlechart::CandleChart
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_key(&mut self, &revue::prelude::Key) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_mouse(&mut self, &revue::runtime::event::MouseEvent) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::push(&mut self, revue::widget::Candle)
 impl core::clone::Clone for revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::clone(&self) -> Self
 impl core::fmt::Debug for revue::widget::data::chart::candlechart::CandleChart
@@ -45300,6 +45566,7 @@ impl revue::widget::data::chart::helper::Chart
 pub fn revue::widget::data::chart::helper::Chart::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::border(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::braille(self) -> Self
+pub fn revue::widget::data::chart::helper::Chart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::helper::Chart::legend(self, revue::widget::data::chart::LegendPosition) -> Self
 pub fn revue::widget::data::chart::helper::Chart::new() -> Self
 pub fn revue::widget::data::chart::helper::Chart::no_legend(self) -> Self
@@ -45827,6 +46094,7 @@ pub struct revue::widget::data::chart::TimeSeries
 impl revue::widget::data::chart::timeseries::TimeSeries
 pub fn revue::widget::data::chart::timeseries::TimeSeries::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::grid_color(self, revue::runtime::style::Color) -> Self
+pub fn revue::widget::data::chart::timeseries::TimeSeries::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::height(self, u16) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::marker(self, revue::widget::TimeMarker) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::new() -> Self
@@ -46325,7 +46593,11 @@ impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::cancel_edit(&mut self)
 pub fn revue::widget::DataGrid::commit_edit(&mut self) -> bool
 pub fn revue::widget::DataGrid::edit_buffer(&self) -> core::option::Option<&str>
+pub fn revue::widget::DataGrid::edit_cell(&self) -> core::option::Option<(usize, usize)>
+pub fn revue::widget::DataGrid::edit_cursor(&self) -> core::option::Option<usize>
 pub fn revue::widget::DataGrid::is_editing(&self) -> bool
+pub fn revue::widget::DataGrid::set_edit_buffer(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn revue::widget::DataGrid::set_edit_cursor(&mut self, usize)
 pub fn revue::widget::DataGrid::start_edit(&mut self) -> bool
 impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::class(self, impl core::convert::Into<alloc::string::String>) -> Self
@@ -48672,6 +48944,7 @@ impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::bearish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::bullish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::crosshair(self, usize) -> Self
+pub fn revue::widget::data::chart::candlechart::CandleChart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::height(self, u16) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::new(alloc::vec::Vec<revue::widget::Candle>) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::precision(self, usize) -> Self
@@ -48692,6 +48965,10 @@ pub fn revue::widget::data::chart::candlechart::CandleChart::keyed(self, impl co
 impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::current_price(&self) -> core::option::Option<f64>
 pub fn revue::widget::data::chart::candlechart::CandleChart::price_change(&self) -> core::option::Option<(f64, f64)>
+impl revue::widget::data::chart::candlechart::CandleChart
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_key(&mut self, &revue::prelude::Key) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_mouse(&mut self, &revue::runtime::event::MouseEvent) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::push(&mut self, revue::widget::Candle)
 impl core::clone::Clone for revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::clone(&self) -> Self
 impl core::fmt::Debug for revue::widget::data::chart::candlechart::CandleChart
@@ -48726,6 +49003,7 @@ impl revue::widget::data::chart::helper::Chart
 pub fn revue::widget::data::chart::helper::Chart::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::border(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::braille(self) -> Self
+pub fn revue::widget::data::chart::helper::Chart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::helper::Chart::legend(self, revue::widget::data::chart::LegendPosition) -> Self
 pub fn revue::widget::data::chart::helper::Chart::new() -> Self
 pub fn revue::widget::data::chart::helper::Chart::no_legend(self) -> Self
@@ -48941,7 +49219,11 @@ impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::cancel_edit(&mut self)
 pub fn revue::widget::DataGrid::commit_edit(&mut self) -> bool
 pub fn revue::widget::DataGrid::edit_buffer(&self) -> core::option::Option<&str>
+pub fn revue::widget::DataGrid::edit_cell(&self) -> core::option::Option<(usize, usize)>
+pub fn revue::widget::DataGrid::edit_cursor(&self) -> core::option::Option<usize>
 pub fn revue::widget::DataGrid::is_editing(&self) -> bool
+pub fn revue::widget::DataGrid::set_edit_buffer(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn revue::widget::DataGrid::set_edit_cursor(&mut self, usize)
 pub fn revue::widget::DataGrid::start_edit(&mut self) -> bool
 impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::class(self, impl core::convert::Into<alloc::string::String>) -> Self
@@ -50424,7 +50706,11 @@ impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::cancel_edit(&mut self)
 pub fn revue::widget::DataGrid::commit_edit(&mut self) -> bool
 pub fn revue::widget::DataGrid::edit_buffer(&self) -> core::option::Option<&str>
+pub fn revue::widget::DataGrid::edit_cell(&self) -> core::option::Option<(usize, usize)>
+pub fn revue::widget::DataGrid::edit_cursor(&self) -> core::option::Option<usize>
 pub fn revue::widget::DataGrid::is_editing(&self) -> bool
+pub fn revue::widget::DataGrid::set_edit_buffer(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn revue::widget::DataGrid::set_edit_cursor(&mut self, usize)
 pub fn revue::widget::DataGrid::start_edit(&mut self) -> bool
 impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::class(self, impl core::convert::Into<alloc::string::String>) -> Self
@@ -66602,6 +66888,26 @@ impl core::marker::Unpin for revue::widget::ImageError
 impl core::marker::UnsafeUnpin for revue::widget::ImageError
 impl core::panic::unwind_safe::RefUnwindSafe for revue::widget::ImageError
 impl core::panic::unwind_safe::UnwindSafe for revue::widget::ImageError
+pub enum revue::widget::ImageFormat
+pub revue::widget::ImageFormat::Png
+pub revue::widget::ImageFormat::Rgb
+pub revue::widget::ImageFormat::Rgba
+impl core::clone::Clone for revue::widget::ImageFormat
+pub fn revue::widget::ImageFormat::clone(&self) -> Self
+impl core::cmp::Eq for revue::widget::ImageFormat
+impl core::cmp::PartialEq for revue::widget::ImageFormat
+pub fn revue::widget::ImageFormat::eq(&self, &Self) -> bool
+impl core::fmt::Debug for revue::widget::ImageFormat
+pub fn revue::widget::ImageFormat::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for revue::widget::ImageFormat
+impl core::marker::StructuralPartialEq for revue::widget::ImageFormat
+impl core::marker::Freeze for revue::widget::ImageFormat
+impl core::marker::Send for revue::widget::ImageFormat
+impl core::marker::Sync for revue::widget::ImageFormat
+impl core::marker::Unpin for revue::widget::ImageFormat
+impl core::marker::UnsafeUnpin for revue::widget::ImageFormat
+impl core::panic::unwind_safe::RefUnwindSafe for revue::widget::ImageFormat
+impl core::panic::unwind_safe::UnwindSafe for revue::widget::ImageFormat
 pub enum revue::widget::IndentStyle
 pub revue::widget::IndentStyle::Spaces
 pub revue::widget::IndentStyle::Tabs
@@ -70271,6 +70577,7 @@ impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::bearish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::bullish_color(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::crosshair(self, usize) -> Self
+pub fn revue::widget::data::chart::candlechart::CandleChart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::height(self, u16) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::new(alloc::vec::Vec<revue::widget::Candle>) -> Self
 pub fn revue::widget::data::chart::candlechart::CandleChart::precision(self, usize) -> Self
@@ -70291,6 +70598,10 @@ pub fn revue::widget::data::chart::candlechart::CandleChart::keyed(self, impl co
 impl revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::current_price(&self) -> core::option::Option<f64>
 pub fn revue::widget::data::chart::candlechart::CandleChart::price_change(&self) -> core::option::Option<(f64, f64)>
+impl revue::widget::data::chart::candlechart::CandleChart
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_key(&mut self, &revue::prelude::Key) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::handle_mouse(&mut self, &revue::runtime::event::MouseEvent) -> bool
+pub fn revue::widget::data::chart::candlechart::CandleChart::push(&mut self, revue::widget::Candle)
 impl core::clone::Clone for revue::widget::data::chart::candlechart::CandleChart
 pub fn revue::widget::data::chart::candlechart::CandleChart::clone(&self) -> Self
 impl core::fmt::Debug for revue::widget::data::chart::candlechart::CandleChart
@@ -70426,6 +70737,7 @@ impl revue::widget::data::chart::helper::Chart
 pub fn revue::widget::data::chart::helper::Chart::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::border(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::helper::Chart::braille(self) -> Self
+pub fn revue::widget::data::chart::helper::Chart::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::helper::Chart::legend(self, revue::widget::data::chart::LegendPosition) -> Self
 pub fn revue::widget::data::chart::helper::Chart::new() -> Self
 pub fn revue::widget::data::chart::helper::Chart::no_legend(self) -> Self
@@ -71301,7 +71613,11 @@ impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::cancel_edit(&mut self)
 pub fn revue::widget::DataGrid::commit_edit(&mut self) -> bool
 pub fn revue::widget::DataGrid::edit_buffer(&self) -> core::option::Option<&str>
+pub fn revue::widget::DataGrid::edit_cell(&self) -> core::option::Option<(usize, usize)>
+pub fn revue::widget::DataGrid::edit_cursor(&self) -> core::option::Option<usize>
 pub fn revue::widget::DataGrid::is_editing(&self) -> bool
+pub fn revue::widget::DataGrid::set_edit_buffer(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn revue::widget::DataGrid::set_edit_cursor(&mut self, usize)
 pub fn revue::widget::DataGrid::start_edit(&mut self) -> bool
 impl revue::widget::DataGrid
 pub fn revue::widget::DataGrid::class(self, impl core::convert::Into<alloc::string::String>) -> Self
@@ -74700,6 +75016,7 @@ pub fn revue::widget::OptionList::clear_selection(&mut self)
 pub fn revue::widget::OptionList::get_highlighted(&self) -> core::option::Option<&revue::widget::OptionItem>
 pub fn revue::widget::OptionList::get_selected(&self) -> core::option::Option<&revue::widget::OptionItem>
 pub fn revue::widget::OptionList::get_selected_value(&self) -> core::option::Option<&str>
+pub fn revue::widget::OptionList::handle_key(&mut self, &revue::prelude::Key) -> bool
 pub fn revue::widget::OptionList::highlight_first(&mut self)
 pub fn revue::widget::OptionList::highlight_last(&mut self)
 pub fn revue::widget::OptionList::highlight_next(&mut self)
@@ -78584,6 +78901,7 @@ pub struct revue::widget::TimeSeries
 impl revue::widget::data::chart::timeseries::TimeSeries
 pub fn revue::widget::data::chart::timeseries::TimeSeries::bg(self, revue::runtime::style::Color) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::grid_color(self, revue::runtime::style::Color) -> Self
+pub fn revue::widget::data::chart::timeseries::TimeSeries::grid_style(self, revue::widget::data::chart::GridStyle) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::height(self, u16) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::marker(self, revue::widget::TimeMarker) -> Self
 pub fn revue::widget::data::chart::timeseries::TimeSeries::new() -> Self

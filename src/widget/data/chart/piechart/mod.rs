@@ -70,6 +70,10 @@ impl PieChart {
     }
 
     /// Add a slice
+    ///
+    /// A NaN, infinite or negative value takes no part of the pie and does
+    /// not count toward the total, like a value of 0; the slice stays in the
+    /// legend and its percent label reads `0%`.
     pub fn slice(mut self, label: impl Into<String>, value: f64) -> Self {
         self.slices.push(PieSlice::new(label, value));
         self
@@ -130,8 +134,12 @@ impl PieChart {
     }
 
     /// Set start angle in degrees (-90 = top, 0 = right)
+    ///
+    /// A NaN or infinite angle is ignored and the angle stays as it was.
     pub fn start_angle(mut self, angle: f64) -> Self {
-        self.start_angle = angle;
+        if angle.is_finite() {
+            self.start_angle = angle;
+        }
         self
     }
 

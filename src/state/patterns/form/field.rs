@@ -1,4 +1,6 @@
 //! Form field with builder and reactive validation
+// The form's own Validators stays until 4.0 (#1268)
+#![allow(deprecated)]
 
 use super::types::FieldType;
 use super::validators::{ValidationError, ValidatorFn, Validators};
@@ -135,6 +137,31 @@ impl FormFieldBuilder {
     /// Add a custom validator
     pub fn validator(mut self, validator: ValidatorFn) -> Self {
         self.validators.push(validator);
+        self
+    }
+
+    /// Add a [`Validator`](crate::validation::Validator) from [`revue::validation`](crate::validation)
+    ///
+    /// The field reports the validator's message when it fails.
+    ///
+    /// ```
+    /// use revue::patterns::form::FormState;
+    /// use revue::validation::Validator;
+    ///
+    /// let form = FormState::new()
+    ///     .field("username", |f| f
+    ///         .required()
+    ///         .rule(Validator::length_range(3, 16).and(Validator::alphanumeric())))
+    ///     .build();
+    ///
+    /// form.set_value("username", "ab");
+    /// assert_eq!(form.errors(), vec![(
+    ///     "username".to_string(),
+    ///     "Must be between 3 and 16 characters".to_string(),
+    /// )]);
+    /// ```
+    pub fn rule(mut self, validator: crate::validation::Validator) -> Self {
+        self.validators.push(validator.into());
         self
     }
 
@@ -297,6 +324,8 @@ impl FormField {
     }
 
     /// Get validation errors (computed automatically)
+    ///
+    /// Each error displays as its message (`error.to_string()`, `format!("{error}")`).
     pub fn errors(&self) -> Vec<ValidationError> {
         self.errors.get()
     }

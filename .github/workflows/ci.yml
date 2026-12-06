@@ -48,6 +48,7 @@ jobs:
               - 'examples/**'
               - 'scripts/public-api.sh'
               - 'scripts/public-api-removed.py'
+              - 'scripts/mutants.sh'
               - '.github/workflows/ci.yml'
             # A crate the root `cargo` jobs above never build: revue-cli (a
             # workspace member they skip; its lock is the root Cargo.lock).
@@ -144,7 +145,7 @@ jobs:
         with:
           cache: false
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - uses: taiki-e/install-action@0a0c50fe05aa033ec260d3cad6f57802a568e4d6 # cargo-nextest
+      - uses: taiki-e/install-action@3823b5ea9591600c17b76a66e90cd604c935272c # cargo-nextest
       # Report every failing test, not just the first: a platform-specific
       # break (Windows above all) usually fails several tests at once.
       - run: cargo nextest run --all-features --tests --no-fail-fast
@@ -193,7 +194,8 @@ jobs:
         run: |
           (cd revue-cli && cargo build --locked --quiet --target-dir target)
           cli="$PWD/revue-cli/target/debug/revue"
-          for t in $(ls revue-cli/templates); do
+          for d in revue-cli/templates/*/; do
+            t=$(basename "$d")
             echo "::group::revue new --template $t"
             dir="$RUNNER_TEMP/new-$t"
             "$cli" new "$dir" --template "$t" --no-git
@@ -221,7 +223,7 @@ jobs:
           components: llvm-tools-preview
           cache: false
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - uses: taiki-e/install-action@c2e5d2ce8920c881761c4cabb41434daa1f95687 # cargo-llvm-cov
+      - uses: taiki-e/install-action@e84908970a1382fc59610f774352e02d2a3bd167 # cargo-llvm-cov
       # Codecov's own format carries llvm-cov's region counts, so a line where
       # only some regions ran (one side of an `if`, a short-circuited `&&`)
       # shows as partial. lcov from a stable toolchain has line counts only.
@@ -293,9 +295,32 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888 # v1.52.2
+      - uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
         with:
           config: .typos.toml
+
+  # Workflow files (#1582): expressions, action inputs, and the shell in
+  # every `run:` through shellcheck (preinstalled on the runner). The binary
+  # is a pinned release, checked against its published SHA-256.
+  actionlint:
+    name: Actionlint
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      ACTIONLINT_VERSION: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install actionlint
+        run: |
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/$archive"
+          echo "$ACTIONLINT_SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" actionlint
+      - name: Lint workflows
+        run: '"$RUNNER_TEMP/actionlint" -color'
 
   # Instruction counts against the base branch (#1168). Criterion times only
   # compare within one session, so they cannot gate; Callgrind's counts are the
@@ -405,6 +430,109 @@ jobs:
             exit 1
           fi
 
+  # cargo-mutants on the lines the PR changes (#1159). It reports and does
+  # not gate: the mutants no test catches go to the job summary, and the job
+  # passes with them. It is NOT in the ci-gate needs below, so it is not
+  # required; it becomes required only after the survivor rate on real PRs
+  # has been measured. Whole-crate runs take hours, so they are not part of
+  # PR CI. scripts/mutants.sh runs the same steps locally.
+  mutants-plan:
+    name: Mutants (plan)
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      mutants: ${{ steps.plan.outputs.mutants }}
+      shards: ${{ steps.plan.outputs.shards }}
+      tests: ${{ steps.plan.outputs.tests }}
+    steps:
+      # The whole history, for the merge base with the base branch
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          cache: false
+      - uses: taiki-e/install-action@3823b5ea9591600c17b76a66e90cd604c935272c # cargo-nextest
+        with:
+          tool: cargo-mutants@27.1.0
+          fallback: none
+      - name: Mutants in the src/ diff
+        id: plan
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          scripts/mutants.sh plan "$BASE" "$RUNNER_TEMP/mutants" | tee -a "$GITHUB_OUTPUT"
+          if [ ! -s "$RUNNER_TEMP/mutants/pr.diff" ]; then
+            echo "No library code under src/ changed; no mutants to test." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  mutants:
+    name: Mutants (shard ${{ matrix.shard }})
+    needs: mutants-plan
+    if: needs.mutants-plan.outputs.shards != '[]'
+    runs-on: ubuntu-24.04
+    # The run below stops itself at 100 minutes, which leaves time to write
+    # the summary of what it tested
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.mutants-plan.outputs.shards) }}
+    env:
+      SHARDS: ${{ strategy.job-total }}
+      SHARD: ${{ matrix.shard }}
+      TESTS: ${{ needs.mutants-plan.outputs.tests }}
+      BASE: origin/${{ github.base_ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          cache: false
+      - uses: taiki-e/install-action@3823b5ea9591600c17b76a66e90cd604c935272c # cargo-nextest
+        with:
+          tool: cargo-mutants@27.1.0,cargo-nextest
+          fallback: none
+      - name: cargo mutants
+        id: run
+        run: |
+          dir="$RUNNER_TEMP/mutants"
+          scripts/mutants.sh plan "$BASE" "$dir" >/dev/null
+          # Each mutant is built in a copy of the tree, so a target cache would
+          # not be used. --cap-lints: the workflow's -Dwarnings would make a
+          # mutant that leaves an unused variable unviable instead of tested.
+          # The test timeout is set from the unmutated run, at least 60 s.
+          # TESTS is a list of cargo arguments, split on purpose.
+          status=0
+          # shellcheck disable=SC2086
+          timeout --signal=INT --kill-after=5m 100m \
+            cargo mutants --in-diff "$dir/pr.diff" --all-features \
+              --shard "$SHARD/$SHARDS" --test-tool nextest --cap-lints true \
+              --minimum-test-timeout 60 -o "$dir" \
+              -- $TESTS || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Summary
+        if: always() && steps.run.outputs.status != ''
+        env:
+          STATUS: ${{ steps.run.outputs.status }}
+        run: |
+          scripts/mutants.sh summary "$RUNNER_TEMP/mutants" "$SHARD" "$SHARDS" "$STATUS" >> "$GITHUB_STEP_SUMMARY"
+          # Missed mutants and timeouts are the report, not a failure; any
+          # other status means the run itself broke
+          case $STATUS in
+            0|2|3|124) ;;
+            *) echo "::error::cargo mutants exited with $STATUS"; exit 1 ;;
+          esac
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.run.outputs.status != ''
+        with:
+          name: mutants-${{ matrix.shard }}
+          path: ${{ runner.temp }}/mutants/mutants.out
+          retention-days: 14
+
   # Aggregate gate: single required status check for branch protection.
   # Code jobs are path-filtered (skipped on docs-only PRs); rulesets treat a
   # skipped required check as *not satisfied*, which would block docs-only PRs
@@ -413,7 +541,7 @@ jobs:
   ci-gate:
     name: CI Gate
     if: always()
-    needs: [changes, fmt, clippy, features, test, standalone, coverage, msrv, docs, typos, public-api, instructions]
+    needs: [changes, fmt, clippy, features, test, standalone, coverage, msrv, docs, typos, actionlint, public-api, instructions]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -429,11 +557,12 @@ jobs:
           MSRV: ${{ needs.msrv.result }}
           DOCS: ${{ needs.docs.result }}
           TYPOS: ${{ needs.typos.result }}
+          ACTIONLINT: ${{ needs.actionlint.result }}
           PUBLIC_API: ${{ needs.public-api.result }}
           INSTRUCTIONS: ${{ needs.instructions.result }}
         run: |
           fail=0
-          for pair in "changes:$CHANGES" "fmt:$FMT" "clippy:$CLIPPY" "features:$FEATURES" "test:$TEST" "standalone:$STANDALONE" "coverage:$COVERAGE" "msrv:$MSRV" "docs:$DOCS" "typos:$TYPOS" "public-api:$PUBLIC_API" "instructions:$INSTRUCTIONS"; do
+          for pair in "changes:$CHANGES" "fmt:$FMT" "clippy:$CLIPPY" "features:$FEATURES" "test:$TEST" "standalone:$STANDALONE" "coverage:$COVERAGE" "msrv:$MSRV" "docs:$DOCS" "typos:$TYPOS" "actionlint:$ACTIONLINT" "public-api:$PUBLIC_API" "instructions:$INSTRUCTIONS"; do
             job="${pair%%:*}"
             res="${pair#*:}"
             if [ "$res" = "success" ] || [ "$res" = "skipped" ]; then

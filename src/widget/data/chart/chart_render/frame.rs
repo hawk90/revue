@@ -1,16 +1,17 @@
 //! Chart frame: title, background and the plot area left inside them
 
+use super::axes::put_text_centered;
 use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
-use crate::utils::{char_width, display_width};
 use crate::widget::traits::RenderContext;
 
 // ============================================================================
 // Title Rendering
 // ============================================================================
 
-/// Render a centered title at the top of the area
+/// Render a centered title at the top of the area, cut with `…` when it
+/// is wider than the area (#1681)
 ///
 /// The `area` parameter uses **relative** coordinates (0,0 = widget top-left).
 /// Returns the number of rows used (0 if no title, 1 if title rendered)
@@ -18,18 +19,7 @@ pub fn render_title(ctx: &mut RenderContext, area: Rect, title: Option<&str>, co
     let Some(title) = title else {
         return 0;
     };
-
-    let title_x = area.x + (area.width.saturating_sub(display_width(title) as u16)) / 2;
-    let mut dx: u16 = 0;
-    for ch in title.chars() {
-        let x = title_x + dx;
-        if x < area.x + area.width {
-            let mut cell = Cell::new(ch);
-            cell.fg = Some(color);
-            ctx.set(x, area.y, cell);
-        }
-        dx += char_width(ch) as u16;
-    }
+    put_text_centered(ctx, title, (area.x, area.width), area.y, color);
     1
 }
 

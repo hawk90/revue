@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: first
+---
+╔═Animation Showcase═══════════════════════════════════════════════════════════╗
+║[Tween]   Keyframes    Spring    Stagger    Presets                           ║
+║                                                                              ║
+║                                                                              ║
+║Tween Animation                                                               ║
+║                                                                              ║
+║Easing: ease_out (↑/↓ to change)                                              ║
+║                                                                              ║
+║Value: 0.0                                                                    ║
+║                                                                              ║
+║Progress: 0%                                                                  ║
+║                                                                              ║
+║State: Running                                                                ║
+║                                                                              ║
+║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                      ║
+║                                                                              ║
+║Press SPACE to restart                                                        ║
+║                                                                              ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─Controls─────────────────────────────────────────────────────────────────────┐
+│[←/→] Switch demo  [↑/↓] Change option  [Space] Restart  [q] Quit             │
+└──────────────────────────────────────────────────────────────────────────────┘

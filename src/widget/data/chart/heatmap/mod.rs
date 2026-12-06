@@ -10,6 +10,8 @@ mod view;
 pub use types::{CellDisplay, ColorScale};
 
 use crate::style::Color;
+use crate::utils::number_fit::format_set;
+use crate::utils::unicode::display_width;
 use crate::widget::traits::WidgetProps;
 use crate::{impl_props_builders, impl_styled_view};
 
@@ -104,7 +106,11 @@ impl HeatMap {
     }
 
     /// Create from flat data with dimensions
+    ///
+    /// Rows past the data are empty. At most `u16::MAX` rows are kept, as no
+    /// area is taller.
     pub fn from_flat(data: &[f64], rows: usize, cols: usize) -> Self {
+        let rows = rows.min(usize::from(u16::MAX));
         let mut grid = Vec::with_capacity(rows);
         for r in 0..rows {
             // Rows past the data are empty
@@ -122,15 +128,20 @@ impl HeatMap {
         let days = 7;
         let mut data = vec![vec![0.0; weeks]; days];
 
-        let max_contrib = *contributions.iter().max().unwrap_or(&1) as f64;
+        let max_contrib = contributions.iter().max().copied().unwrap_or(0) as f64;
 
-        for (i, &count) in contributions.iter().take(weeks * days).enumerate() {
-            let week = i / days;
-            let day = i % days;
-            data[day][week] = count as f64 / max_contrib;
+        if max_contrib > 0.0 {
+            for (i, &count) in contributions.iter().take(weeks * days).enumerate() {
+                let week = i / days;
+                let day = i % days;
+                data[day][week] = count as f64 / max_contrib;
+            }
         }
 
+        // The counts are scaled to 0..1 above, so the bounds are 0..1 too:
+        // a year with no contributions is drawn in the empty color
         Self::new(data)
+            .bounds(0.0, 1.0)
             .color_scale(ColorScale::Green)
             .cell_width(2)
             .cell_height(1)
@@ -193,17 +204,42 @@ impl HeatMap {
 
     /// Show cell values
     ///
-    /// Shown values need cells at least 4 wide; the cells are drawn that
-    /// wide whatever order this and `cell_width` come in (#1011).
+    /// While values are shown, every column is drawn as wide as the widest
+    /// value plus a one-column gap (or `cell_width`, when that is wider),
+    /// whatever order this and `cell_width` come in (#1011, #993).
     pub fn show_values(mut self, show: bool) -> Self {
         self.show_values = show;
         self
     }
 
-    /// The width cells are drawn: at least 4 while values are shown
+    /// Whether the cells show their values rather than blocks
+    pub(super) fn shows_values(&self) -> bool {
+        self.show_values || self.cell_display == CellDisplay::Value
+    }
+
+    /// Every value of the grid as shown, row by row: formatted together,
+    /// so they share one notation and `value_decimals` decimals
+    pub(super) fn value_texts(&self) -> Vec<Vec<String>> {
+        let flat: Vec<f64> = self.data.iter().flatten().copied().collect();
+        let mut texts = format_set(&flat, usize::MAX, Some(self.value_decimals)).into_iter();
+        self.data
+            .iter()
+            .map(|row| texts.by_ref().take(row.len()).collect())
+            .collect()
+    }
+
+    /// The width columns are drawn with the value `texts` shown: the widest
+    /// value plus a one-column gap, or `cell_width` when that is wider
+    pub(super) fn value_column_width(&self, texts: &[Vec<String>]) -> usize {
+        let widest = texts.iter().flatten().map(|t| display_width(t)).max();
+        self.cell_width.max(widest.unwrap_or(0) + 1)
+    }
+
+    /// The width columns are drawn: `cell_width`, widened while values are
+    /// shown so the widest value keeps a gap to its neighbor
     pub(crate) fn drawn_cell_width(&self) -> usize {
-        if self.show_values {
-            self.cell_width.max(4)
+        if self.shows_values() {
+            self.value_column_width(&self.value_texts())
         } else {
             self.cell_width
         }

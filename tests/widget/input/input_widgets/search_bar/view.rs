@@ -145,3 +145,130 @@ fn the_cursor_keeps_the_placeholders_first_letter() {
     );
     assert_eq!(cursor_cells(&buffer), vec![4]);
 }
+
+/// Each cell's background on row 0 as a letter: `c` for `css`, `w` for the
+/// cursor's white, `.` for none, `?` for anything else
+fn bg_row(buffer: &revue::render::Buffer, css: Color) -> String {
+    bg_row_at(buffer, 0, css)
+}
+
+/// [`bg_row`] for row `y`
+fn bg_row_at(buffer: &revue::render::Buffer, y: u16, css: Color) -> String {
+    (0..buffer.width())
+        .map(|x| match buffer.get(x, y).unwrap().bg {
+            Some(c) if c == css => 'c',
+            Some(Color::WHITE) => 'w',
+            None => '.',
+            Some(_) => '?',
+        })
+        .collect()
+}
+
+#[test]
+fn test_search_bar_takes_the_stylesheet_background() {
+    // The field, the icon, the text, the cursor's glyph and the error mark
+    // take the stylesheet's background (#1636), and so do the borders on
+    // both edges (#1642)
+    use revue::layout::Rect;
+    use revue::style::{Style, VisualStyle};
+    use revue::widget::traits::RenderContext;
+    use revue::widget::View;
+    let style = Style {
+        visual: VisualStyle {
+            background: Color::GREEN,
+            ..VisualStyle::default()
+        },
+        ..Default::default()
+    };
+    let styled = |s: &SearchBar| {
+        let mut buffer = revue::render::Buffer::new(16, 1);
+        let mut ctx = RenderContext::with_style(&mut buffer, Rect::new(0, 0, 16, 1), &style);
+        s.render(&mut ctx);
+        buffer
+    };
+    let mut s = SearchBar::new().width(16);
+    s.set_query(super::INVALID);
+    s.focus();
+    // The cursor, on the last column of the visible text, is drawn in the
+    // text color; the error mark is two columns before the right border
+    let want = "ccccccccccccwccc";
+    let b = styled(&s);
+    assert_eq!(row(&b, 0), "│ 🔍:invalid ! │");
+    assert_eq!(bg_row(&b, Color::GREEN), want);
+    // A background set on the bar wins over the stylesheet, and with
+    // neither it keeps its own
+    let built = s.clone().colors(Color::YELLOW, Color::BLUE, Color::WHITE);
+    assert_eq!(bg_row(&styled(&built), Color::YELLOW), want);
+    assert_eq!(bg_row(&screen(&s, 16, 1), BG), want);
+}
+
+#[test]
+fn the_hint_row_takes_the_field_background() {
+    // Row 1 takes the background row 0 resolves (builder, else stylesheet,
+    // else its own) across the bar's width, under the hint and past its
+    // end (#1650); past the bar's width, the area is left alone
+    use revue::layout::Rect;
+    use revue::style::{Style, VisualStyle};
+    use revue::widget::traits::RenderContext;
+    use revue::widget::View;
+    let style = Style {
+        visual: VisualStyle {
+            background: Color::GREEN,
+            ..VisualStyle::default()
+        },
+        ..Default::default()
+    };
+    let styled = |s: &SearchBar, w: u16| {
+        let mut buffer = revue::render::Buffer::new(w, 2);
+        let mut ctx = RenderContext::with_style(&mut buffer, Rect::new(0, 0, w, 2), &style);
+        s.render(&mut ctx);
+        buffer
+    };
+    let fgs = |b: &revue::render::Buffer, n: u16| -> Vec<Option<Color>> {
+        (0..n).map(|x| b.get(x, 1).unwrap().fg).collect()
+    };
+
+    // The hint is longer than the bar: cut at the bar's last column
+    let mut empty = SearchBar::new().width(16);
+    empty.focus();
+    let b = styled(&empty, 20);
+    assert_eq!(row(&b, 1), "Try: field:value    ");
+    assert_eq!(bg_row_at(&b, 1, Color::GREEN), "cccccccccccccccc....");
+    assert_eq!(fgs(&b, 16), vec![Some(super::PLACEHOLDER); 16]);
+    assert_eq!(&bg_row(&b, Color::GREEN)[..16], "ccccwccccccccccc");
+
+    // The hint is shorter than the bar: the rest of the row takes it too
+    let mut invalid = SearchBar::new().width(24);
+    invalid.set_query(super::INVALID);
+    invalid.focus();
+    let b = styled(&invalid, 24);
+    assert_eq!(row(&b, 1), "Invalid query syntax    ");
+    assert_eq!(bg_row_at(&b, 1, Color::GREEN), "c".repeat(24));
+    assert_eq!(fgs(&b, 20), vec![Some(Color::RED); 20]);
+
+    // A background set on the bar wins over the stylesheet, and with
+    // neither it keeps its own
+    let built = invalid
+        .clone()
+        .colors(Color::YELLOW, Color::BLUE, Color::WHITE);
+    assert_eq!(
+        bg_row_at(&styled(&built, 24), 1, Color::YELLOW),
+        "c".repeat(24)
+    );
+    assert_eq!(bg_row_at(&screen(&invalid, 24, 2), 1, BG), "c".repeat(24));
+
+    // Without a hint, or with one row, row 1 is not drawn
+    let mut quiet = invalid.clone().show_hints(false);
+    quiet.focus();
+    assert_eq!(
+        bg_row_at(&styled(&quiet, 24), 1, Color::GREEN),
+        ".".repeat(24)
+    );
+    let mut one_row = revue::render::Buffer::new(24, 2);
+    invalid.render(&mut RenderContext::with_style(
+        &mut one_row,
+        Rect::new(0, 0, 24, 1),
+        &style,
+    ));
+    assert_eq!(bg_row_at(&one_row, 1, Color::GREEN), ".".repeat(24));
+}

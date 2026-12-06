@@ -6,6 +6,11 @@ Run any example with:
 cargo run --example <name>
 ```
 
+`tests/examples.rs` runs each example's `main` headless with
+`revue::testing::HeadlessRun` and snapshots its first and last frames
+(`cargo nextest run --all-features --test examples`). A new example gets a
+line there, and its `main` is `pub fn main` so the test can call it.
+
 ## Getting Started
 
 | Example | Description |

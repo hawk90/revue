@@ -3,7 +3,9 @@
 use super::{CellPos, CellState, RowRenderParams};
 use crate::render::Cell;
 use crate::style::Color;
-use crate::utils::{char_width, display_width, truncate_to_width};
+use crate::utils::char_width;
+use crate::utils::number_fit::fit_exact;
+use crate::utils::unicode::{display_width, display_width_u16, truncate_with_ellipsis};
 use crate::widget::data::datagrid::types::{Alignment, GridColumn, GridRow};
 use crate::widget::data::datagrid::DataGrid;
 use crate::widget::theme::DISABLED_FG;
@@ -58,7 +60,9 @@ impl DataGrid {
         }
     }
 
-    /// Draw one data row at `row_y`: its number, background and cells
+    /// Draw one data row at `row_y`: its number, background and cells. The
+    /// background and separators cover all `row_height` lines; the number
+    /// and the values go on the first.
     fn render_row(
         &self,
         ctx: &mut RenderContext,
@@ -69,6 +73,7 @@ impl DataGrid {
     ) {
         let is_selected = render_idx == self.selected_row;
         let row_bg = self.row_bg(render_idx);
+        let lines = self.options.row_height.max(1);
 
         // Draw row number
         if self.options.show_row_numbers {
@@ -89,7 +94,7 @@ impl DataGrid {
             content_start,
             row_y,
             params.content_end.saturating_sub(content_start),
-            1,
+            lines,
             row_bg,
         );
 
@@ -111,11 +116,13 @@ impl DataGrid {
             };
             self.render_cell(ctx, row, slot.col, &pos, &state);
 
-            // Draw separator
-            let mut sep = Cell::new('│');
-            sep.fg = Some(self.colors.border_color);
-            sep.bg = Some(row_bg);
-            ctx.set(slot.x + slot.width, row_y, sep);
+            // Draw the separator on every line of the row
+            for dy in 0..lines {
+                let mut sep = Cell::new('│');
+                sep.fg = Some(self.colors.border_color);
+                sep.bg = Some(row_bg);
+                ctx.set(slot.x + slot.width, row_y + dy, sep);
+            }
         }
     }
 
@@ -158,8 +165,14 @@ impl DataGrid {
             state.row_bg
         };
 
-        // Fill background
-        ctx.fill_bg(pos.x, pos.y, pos.width, 1, cell_bg);
+        // Fill the background on every line of the row
+        ctx.fill_bg(
+            pos.x,
+            pos.y,
+            pos.width,
+            self.options.row_height.max(1),
+            cell_bg,
+        );
 
         // Draw value or edit buffer
         if state.is_editing {
@@ -197,8 +210,9 @@ impl DataGrid {
         row_bg: Color,
         is_selected: bool,
     ) {
-        let truncated = truncate_to_width(value, (pos.width as usize).saturating_sub(1));
-        let dw = display_width(truncated) as u16;
+        let truncated = fit_cell(value, (pos.width as usize).saturating_sub(1));
+        let truncated = truncated.as_str();
+        let dw = display_width_u16(truncated);
         let start_x = match col.align {
             Alignment::Left => pos.x,
             Alignment::Center => pos.x + (pos.width.saturating_sub(dw)) / 2,
@@ -226,4 +240,33 @@ impl DataGrid {
             dx += cw;
         }
     }
+}
+
+/// A cell value in `width` columns (#1671)
+///
+/// Text that does not fit is cut with `…`. A number is the caller's
+/// formatted output, so it is never shortened or cut to its leading digits:
+/// it is a lone `…` when it does not fit (the number-fit rule, #1659).
+fn fit_cell(value: &str, width: usize) -> String {
+    if display_width(value) <= width {
+        value.to_string()
+    } else if is_number(value) {
+        fit_exact(value, width)
+    } else {
+        truncate_with_ellipsis(value, width)
+    }
+}
+
+/// Whether `value` reads as a number: a sign, digits with maybe thousands
+/// separators and a fraction or exponent, and maybe a `%` (`-1,234.5`,
+/// `1e6`, `42%`)
+fn is_number(value: &str) -> bool {
+    let trimmed = value.trim();
+    let bare: String = trimmed
+        .strip_suffix('%')
+        .unwrap_or(trimmed)
+        .chars()
+        .filter(|&c| c != ',' && c != '_')
+        .collect();
+    bare.bytes().any(|b| b.is_ascii_digit()) && bare.parse::<f64>().is_ok()
 }

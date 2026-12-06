@@ -4,60 +4,54 @@ use super::types::MarkerStyle;
 use super::view::Plot;
 use super::TimeSeries;
 use crate::render::Cell;
-use crate::utils::{char_width, display_width};
+use crate::widget::data::chart::chart_render::put_x_labels;
 use crate::widget::traits::RenderContext;
 
 impl TimeSeries {
-    /// Every marker inside the time range
-    pub(super) fn draw_markers(&self, ctx: &mut RenderContext, plot: &Plot) {
-        let Plot {
-            x: plot_x,
-            y: plot_y,
-            width: plot_width,
-            height: plot_height,
-            time_min,
-            time_max,
-            time_range,
-            ..
-        } = *plot;
+    /// Every marker inside the time range, and the labels of those with
+    /// one on `label_row`, the frame's row under the time labels: each
+    /// centered on its marker's column, kept inside the area and cut with
+    /// `…` where it would run into the label before it
+    pub(super) fn draw_markers(
+        &self,
+        ctx: &mut RenderContext,
+        plot: &Plot,
+        label_row: Option<u16>,
+    ) {
         let area = ctx.area;
+        let rect = plot.rect;
+        let mut labels: Vec<(u16, String, Cell)> = Vec::new();
 
         for marker in &self.markers {
-            if marker.timestamp >= time_min && marker.timestamp <= time_max && time_range > 0 {
-                let x_pos = ((marker.timestamp - time_min) as f64 / time_range as f64
-                    * (plot_width - 1) as f64) as u16;
-                let x = plot_x + x_pos;
+            // A single instant has no width to place a marker on
+            if plot.contains(marker.timestamp) && plot.time_range() > 0 {
+                let x = plot.column(marker.timestamp);
 
                 match marker.style {
                     MarkerStyle::Line => {
-                        for y in plot_y..plot_y + plot_height {
-                            let mut cell = Cell::new('│');
-                            cell.fg = Some(marker.color);
-                            ctx.set(x, y, cell);
+                        for y in rect.y..rect.y + rect.height {
+                            self.put_glyph(ctx, (x, y), '│', marker.color);
                         }
                     }
                     MarkerStyle::Point | MarkerStyle::Region => {
-                        let mut cell = Cell::new('▼');
-                        cell.fg = Some(marker.color);
-                        ctx.set(x, plot_y, cell);
+                        self.put_glyph(ctx, (x, rect.y), '▼', marker.color);
                     }
                 }
 
                 if !marker.label.is_empty() {
-                    let label_x = x.saturating_sub(display_width(&marker.label) as u16 / 2);
-                    let mut dx: u16 = 0;
-                    for ch in marker.label.chars() {
-                        let lx = label_x + dx;
-                        if lx < area.width {
-                            let mut cell = Cell::new(ch);
-                            cell.fg = Some(marker.color);
-                            cell.bg = self.bg_color;
-                            ctx.set(lx, plot_y + plot_height + 1, cell);
-                        }
-                        dx += char_width(ch) as u16;
-                    }
+                    let style = Cell {
+                        fg: Some(marker.color),
+                        bg: self.bg_color,
+                        ..Cell::default()
+                    };
+                    labels.push((x, marker.label.clone(), style));
                 }
             }
+        }
+
+        if let Some(row) = label_row {
+            labels.sort_by_key(|&(x, _, _)| x);
+            put_x_labels(ctx, labels, (row, (0, area.width)), area.width, None);
         }
     }
 }

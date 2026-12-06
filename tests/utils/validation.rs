@@ -1,6 +1,12 @@
 //! Integration tests for validation utilities
+// The deprecated validator set keeps working until 4.0 (#1268)
+#![allow(deprecated)]
 
 use revue::utils::validation::*;
+
+#[path = "../support/url_cases.rs"]
+mod url_cases;
+use url_cases::{INVALID_URLS, VALID_URLS};
 
 #[test]
 fn test_required() {
@@ -58,6 +64,24 @@ fn test_url() {
     assert!(v("ftp://invalid").is_err());
     assert!(v("example.com").is_err());
     assert!(v("").is_ok());
+}
+
+#[test]
+fn url_table() {
+    let v = url();
+    for url in VALID_URLS {
+        assert!(v(url).is_ok(), "{url:?} should pass");
+    }
+    for url in INVALID_URLS {
+        assert_eq!(v(url).unwrap_err().message, "Invalid URL format", "{url:?}");
+    }
+    for url in ["ftp://a.com", " http://a.com"] {
+        assert_eq!(
+            v(url).unwrap_err().message,
+            "URL must start with http:// or https://",
+            "{url:?}"
+        );
+    }
 }
 
 #[test]

@@ -1,0 +1,9 @@
+---
+source: tests/examples/run.rs
+expression: run.last_text()
+---
+Hello, Revue!
+
+A Vue-style TUI framework for Rust
+
+Press 'q' or Ctrl+C to quit

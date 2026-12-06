@@ -1,7 +1,7 @@
 //! Typography widget demos (BigText, Digits, Headings)
 
-use crate::example::Example;
-use crate::theme_colors;
+use super::super::super::example::Example;
+use super::super::super::theme_colors;
 use revue::prelude::*;
 use revue::widget::{bigtext, digits, h1, h2, h3, BigText, Digits};
 

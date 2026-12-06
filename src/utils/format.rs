@@ -298,47 +298,43 @@ pub fn format_relative_time_short(seconds_ago: u64) -> String {
 /// assert_eq!(format_size(1048576), "1.0 MB");
 /// ```
 pub fn format_size(bytes: u64) -> String {
-    const KB: u64 = 1024;
-    const MB: u64 = KB * 1024;
-    const GB: u64 = MB * 1024;
-    const TB: u64 = GB * 1024;
-    const PB: u64 = TB * 1024;
-
-    if bytes < KB {
-        format!("{} B", bytes)
-    } else if bytes < MB {
-        format!("{:.1} KB", bytes as f64 / KB as f64)
-    } else if bytes < GB {
-        format!("{:.1} MB", bytes as f64 / MB as f64)
-    } else if bytes < TB {
-        format!("{:.1} GB", bytes as f64 / GB as f64)
-    } else if bytes < PB {
-        format!("{:.1} TB", bytes as f64 / TB as f64)
-    } else {
-        format!("{:.1} PB", bytes as f64 / PB as f64)
+    const UNITS: [&str; 5] = ["KB", "MB", "GB", "TB", "PB"];
+    match scale_bytes(bytes, 1024, UNITS.len()) {
+        None => format!("{} B", bytes),
+        Some((val, unit)) => format!("{:.1} {}", val, UNITS[unit]),
     }
+}
+
+/// `bytes` in the largest unit (a power of `base`, up to `units` of them)
+/// it reaches, or None below the first unit
+///
+/// The unit is chosen after rounding to one decimal: 1_048_575 bytes is
+/// 1023.999 KB, which rounds to 1024.0 KB, so it is 1.0 MB (#1680).
+fn scale_bytes(bytes: u64, base: u64, units: usize) -> Option<(f64, usize)> {
+    if bytes < base {
+        return None;
+    }
+    let mut unit = 0;
+    let mut size = base;
+    while unit + 1 < units && bytes / size >= base {
+        unit += 1;
+        size *= base;
+    }
+    let mut val = bytes as f64 / size as f64;
+    let rounded: f64 = format!("{:.1}", val).parse().unwrap_or(val);
+    if unit + 1 < units && rounded >= base as f64 {
+        unit += 1;
+        val /= base as f64;
+    }
+    Some((val, unit))
 }
 
 /// Format bytes using SI units (1 KB = 1000 bytes)
 pub fn format_size_si(bytes: u64) -> String {
-    const KB: u64 = 1000;
-    const MB: u64 = KB * 1000;
-    const GB: u64 = MB * 1000;
-    const TB: u64 = GB * 1000;
-    const PB: u64 = TB * 1000;
-
-    if bytes < KB {
-        format!("{} B", bytes)
-    } else if bytes < MB {
-        format!("{:.1} kB", bytes as f64 / KB as f64)
-    } else if bytes < GB {
-        format!("{:.1} MB", bytes as f64 / MB as f64)
-    } else if bytes < TB {
-        format!("{:.1} GB", bytes as f64 / GB as f64)
-    } else if bytes < PB {
-        format!("{:.1} TB", bytes as f64 / TB as f64)
-    } else {
-        format!("{:.1} PB", bytes as f64 / PB as f64)
+    const UNITS: [&str; 5] = ["kB", "MB", "GB", "TB", "PB"];
+    match scale_bytes(bytes, 1000, UNITS.len()) {
+        None => format!("{} B", bytes),
+        Some((val, unit)) => format!("{:.1} {}", val, UNITS[unit]),
     }
 }
 
@@ -353,41 +349,11 @@ pub fn format_size_si(bytes: u64) -> String {
 /// assert_eq!(format_size_compact(1048576), "1M");
 /// ```
 pub fn format_size_compact(bytes: u64) -> String {
-    const KB: u64 = 1024;
-    const MB: u64 = KB * 1024;
-    const GB: u64 = MB * 1024;
-    const TB: u64 = GB * 1024;
-
-    if bytes < KB {
-        format!("{}", bytes)
-    } else if bytes < MB {
-        let val = bytes as f64 / KB as f64;
-        if val == val.trunc() {
-            format!("{}K", val as u64)
-        } else {
-            format!("{:.1}K", val)
-        }
-    } else if bytes < GB {
-        let val = bytes as f64 / MB as f64;
-        if val == val.trunc() {
-            format!("{}M", val as u64)
-        } else {
-            format!("{:.1}M", val)
-        }
-    } else if bytes < TB {
-        let val = bytes as f64 / GB as f64;
-        if val == val.trunc() {
-            format!("{}G", val as u64)
-        } else {
-            format!("{:.1}G", val)
-        }
-    } else {
-        let val = bytes as f64 / TB as f64;
-        if val == val.trunc() {
-            format!("{}T", val as u64)
-        } else {
-            format!("{:.1}T", val)
-        }
+    const UNITS: [&str; 4] = ["K", "M", "G", "T"];
+    match scale_bytes(bytes, 1024, UNITS.len()) {
+        None => format!("{}", bytes),
+        Some((val, unit)) if val == val.trunc() => format!("{}{}", val as u64, UNITS[unit]),
+        Some((val, unit)) => format!("{:.1}{}", val, UNITS[unit]),
     }
 }
 
@@ -440,6 +406,10 @@ pub fn format_number(n: u64) -> String {
 
 /// Format a number with K/M/B suffixes
 ///
+/// One decimal, unless the number is a whole number of its unit. The
+/// decimal is rounded half away from zero, and a value that rounds to 1000
+/// of a unit is written in the next one.
+///
 /// # Example
 ///
 /// ```
@@ -447,35 +417,38 @@ pub fn format_number(n: u64) -> String {
 ///
 /// assert_eq!(format_number_short(1500), "1.5K");
 /// assert_eq!(format_number_short(1500000), "1.5M");
+/// // Rounded half away from zero, then carried into the next unit
+/// assert_eq!(format_number_short(999_950), "1.0M");
 /// ```
 pub fn format_number_short(n: u64) -> String {
+    use super::number_fit::Dec;
+
+    const UNITS: [&str; 3] = ["K", "M", "B"];
     if n < 1000 {
-        n.to_string()
-    } else if n < 1_000_000 {
-        let val = n as f64 / 1000.0;
-        if val == val.trunc() {
-            format!("{}K", val as u64)
-        } else {
-            format!("{:.1}K", val)
+        return n.to_string();
+    }
+    let dec = Dec::from_u64(n);
+    let lead = dec.lead().unwrap_or(0);
+    // The unit is chosen after rounding: 999_950 rounds to 1000.0K, which
+    // is 1.0M (#1670)
+    let mut unit = (lead / 3).clamp(1, 3) as usize;
+    loop {
+        let scale = 3 * unit as i32;
+        let decimals = if dec.is_multiple_of(scale) { 0 } else { 1 };
+        let rounded = dec.round_to(scale - decimals as i32);
+        if unit < 3 && rounded.lead().is_some_and(|l| l >= scale + 3) {
+            unit += 1;
+            continue;
         }
-    } else if n < 1_000_000_000 {
-        let val = n as f64 / 1_000_000.0;
-        if val == val.trunc() {
-            format!("{}M", val as u64)
-        } else {
-            format!("{:.1}M", val)
-        }
-    } else {
-        let val = n as f64 / 1_000_000_000.0;
-        if val == val.trunc() {
-            format!("{}B", val as u64)
-        } else {
-            format!("{:.1}B", val)
-        }
+        return format!("{}{}", dec.mantissa(scale, decimals), UNITS[unit - 1]);
     }
 }
 
 /// Format a percentage
+///
+/// Rounded to a whole percent, but it reads `100%` only when `ratio` is
+/// exactly 1 and `0%` only when it is exactly 0: a ratio that rounds to
+/// either is shown one percent toward its real value (#1665).
 ///
 /// # Example
 ///
@@ -484,17 +457,40 @@ pub fn format_number_short(n: u64) -> String {
 ///
 /// assert_eq!(format_percent(0.5), "50%");
 /// assert_eq!(format_percent(0.333), "33%");
+/// // Not done yet, and started
+/// assert_eq!(format_percent(0.996), "99%");
+/// assert_eq!(format_percent(0.004), "1%");
 /// ```
 pub fn format_percent(ratio: f64) -> String {
-    // Clamp to i32 range to prevent overflow, then format
-    let percent = (ratio * 100.0).round();
-    let clamped = percent.clamp(i32::MIN as f64, i32::MAX as f64) as i32;
-    format!("{}%", clamped)
+    if !ratio.is_finite() {
+        // Clamp to i32 range to prevent overflow, then format
+        let percent = (ratio * 100.0).round();
+        let clamped = percent.clamp(i32::MIN as f64, i32::MAX as f64) as i32;
+        return format!("{}%", clamped);
+    }
+    super::number_fit::fit_percent(ratio, usize::MAX, Some(0))
 }
 
-/// Format a percentage with decimals
+/// Format a percentage with exactly `decimals` decimals
+///
+/// Like [`format_percent`], it reads 100% only at exactly 1 and 0% only at
+/// exactly 0: a value that rounds to either is shown one step (one unit of
+/// the last decimal) toward its real value.
+///
+/// # Example
+///
+/// ```
+/// use revue::utils::format::format_percent_precise;
+///
+/// assert_eq!(format_percent_precise(0.5, 2), "50.00%");
+/// assert_eq!(format_percent_precise(0.99999, 2), "99.99%");
+/// assert_eq!(format_percent_precise(0.00001, 2), "0.01%");
+/// ```
 pub fn format_percent_precise(ratio: f64, decimals: usize) -> String {
-    format!("{:.1$}%", ratio * 100.0, decimals)
+    if !ratio.is_finite() {
+        return format!("{:.1$}%", ratio * 100.0, decimals);
+    }
+    super::number_fit::fit_percent(ratio, usize::MAX, Some(decimals))
 }
 
 // ============================================================================

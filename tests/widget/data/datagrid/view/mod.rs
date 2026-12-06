@@ -6,6 +6,7 @@ use super::{render_to, row_text};
 use revue::event::Key;
 use revue::layout::Rect;
 use revue::render::Buffer;
+use revue::style::Color;
 use revue::widget::data::datagrid::{DataGrid, GridColors, GridColumn, GridRow};
 use revue::widget::traits::{RenderContext, View};
 
@@ -367,8 +368,8 @@ fn test_datagrid_minimum_area_is_10_by_3() {
     assert_eq!(row_text(&buffer, 1, 10), "v       │ ");
 }
 
-/// A value longer than its column is cut to the width less one; right and
-/// center alignment keep one blank before the separator
+/// A value longer than its column is cut to the width less one, with `…`
+/// (#1671); right and center alignment keep one blank before the separator
 #[test]
 fn test_datagrid_values_are_cut_and_aligned_in_their_column() {
     let grid = DataGrid::new()
@@ -382,7 +383,7 @@ fn test_datagrid_values_are_cut_and_aligned_in_their_column() {
                 .cell("c", "ab"),
         );
     let buffer = render_to(&grid, 30, 3);
-    assert_eq!(row_text(&buffer, 1, 25), "abcde │     ab │   ab   │");
+    assert_eq!(row_text(&buffer, 1, 25), "abcd… │     ab │   ab   │");
 }
 
 /// row_height(2): each row starts two lines below the previous one
@@ -400,6 +401,38 @@ fn test_datagrid_row_height_spaces_the_rows() {
     for (y, text) in [(1, "r0"), (3, "r1"), (5, "r2")] {
         assert_eq!(&row_text(&buffer, y, 12)[..2], text, "row {y}");
     }
+}
+
+/// row_height(2): the background and separators cover both lines of a
+/// row, the value sits on the first, and the scrollbar spans every line
+#[test]
+fn test_datagrid_row_height_paints_every_line_of_a_row() {
+    let grid = DataGrid::new()
+        .row_height(2)
+        .column(GridColumn::new("a", "A").width(4).min_width(0))
+        .rows(
+            (0..30)
+                .map(|i| GridRow::new().cell("a", format!("r{i}")))
+                .collect(),
+        );
+    let colors = GridColors::default();
+    let buffer = render_to(&grid, 14, 9);
+    for (y, text, bg) in [
+        (1, "r0  │", colors.selected_bg),
+        (2, "    │", colors.selected_bg),
+        (3, "r1  │", colors.alt_row_bg),
+        (4, "    │", colors.alt_row_bg),
+        (7, "r3  │", colors.alt_row_bg),
+        (8, "    │", colors.alt_row_bg),
+    ] {
+        assert_eq!(&row_text(&buffer, y, 14)[..text.len()], text, "line {y}");
+        // up to the " 1/30 " row indicator on the last line
+        for x in 0..7 {
+            assert_eq!(buffer.get(x, y).unwrap().bg, Some(bg), "({x}, {y})");
+        }
+    }
+    let bar: String = (1..9).map(|y| buffer.get(13, y).unwrap().symbol).collect();
+    assert_eq!(bar, "█░░░░░░░");
 }
 
 /// With 100 rows the row-number gutter holds three right-aligned digits
@@ -522,6 +555,7 @@ fn test_datagrid_edit_cell_scrolls_to_the_cursor() {
     );
 }
 
+#[allow(deprecated)]
 #[test]
 fn test_datagrid_edit_cell_draws_a_written_buffer() {
     let mut grid = DataGrid::new()
@@ -536,4 +570,129 @@ fn test_datagrid_edit_cell_draws_a_written_buffer() {
         buffer.get(1, 1).unwrap().bg,
         Some(revue::style::Color::WHITE)
     );
+}
+
+#[test]
+fn test_datagrid_edit_cell_draws_the_setters_text_and_cursor() {
+    let mut grid = DataGrid::new()
+        .column(GridColumn::new("n", "Name").editable(true).width(8))
+        .row(GridRow::new().cell("n", "Alice"));
+    grid.start_edit();
+    grid.set_edit_buffer("한글b");
+    grid.set_edit_cursor(1);
+    let buffer = render_to(&grid, 20, 4);
+    assert_eq!(buffer.get(0, 1).unwrap().symbol, '한');
+    assert_eq!(buffer.get(2, 1).unwrap().symbol, '글');
+    assert_eq!(buffer.get(4, 1).unwrap().symbol, 'b');
+    assert_eq!(buffer.get(8, 1).unwrap().symbol, '│');
+    // The cursor is on the second character, both columns of the wide one
+    for x in 0..8u16 {
+        let cursor = buffer.get(x, 1).unwrap().bg == Some(revue::style::Color::WHITE);
+        assert_eq!(cursor, x == 2 || x == 3, "x {x}");
+    }
+}
+
+/// row_height(2): the editing background covers both lines of the edited
+/// cell, and stops at its separator and at the next row
+#[test]
+fn test_datagrid_row_height_edit_background_covers_every_line() {
+    let mut grid = DataGrid::new()
+        .row_height(2)
+        .column(
+            GridColumn::new("a", "A")
+                .width(4)
+                .min_width(0)
+                .editable(true),
+        )
+        .column(GridColumn::new("b", "B").width(4).min_width(0))
+        .rows(
+            (0..2)
+                .map(|i| GridRow::new().cell("a", format!("r{i}")).cell("b", "x"))
+                .collect(),
+        );
+    assert!(grid.start_edit());
+    let colors = GridColors::default();
+    let edit_bg = Color::rgb(50, 50, 80);
+    let buffer = render_to(&grid, 14, 6);
+    // line 1: "r0", the cursor at x 2, then edit background; line 2: all
+    // four cells
+    assert_eq!(buffer.get(2, 1).unwrap().bg, Some(Color::WHITE));
+    for (x, y) in [(0, 1), (1, 1), (3, 1), (0, 2), (1, 2), (2, 2), (3, 2)] {
+        assert_eq!(buffer.get(x, y).unwrap().bg, Some(edit_bg), "({x}, {y})");
+    }
+    for y in [1, 2] {
+        for x in 4..9 {
+            assert_eq!(
+                buffer.get(x, y).unwrap().bg,
+                Some(colors.selected_bg),
+                "({x}, {y})"
+            );
+        }
+    }
+    for y in [3, 4] {
+        for x in 0..9 {
+            assert_eq!(
+                buffer.get(x, y).unwrap().bg,
+                Some(colors.alt_row_bg),
+                "({x}, {y})"
+            );
+        }
+    }
+    let line: String = row_text(&buffer, 3, 14).chars().take(10).collect();
+    assert_eq!(line, "r1  │x   │");
+}
+
+/// Values 65536 columns wide are cut to the width less one, with `…`, before
+/// they are aligned, in an area at an offset (#1607, #1671)
+#[test]
+fn test_datagrid_values_wider_than_u16_are_cut_in_their_column() {
+    let wide = "g".repeat(65_536);
+    let grid = DataGrid::new()
+        .column(GridColumn::new("a", "A").width(6))
+        .column(GridColumn::new("b", "B").width(8).right())
+        .column(GridColumn::new("c", "C").width(8).center())
+        .row(
+            GridRow::new()
+                .cell("a", wide.as_str())
+                .cell("b", wide.as_str())
+                .cell("c", wide.as_str()),
+        );
+    let mut buffer = Buffer::new(32, 4);
+    grid.render(&mut RenderContext::new(&mut buffer, Rect::new(2, 1, 30, 3)));
+    let row: String = (0..27).map(|x| buffer.get(x, 2).unwrap().symbol).collect();
+    assert_eq!(row, "  gggg… │gggggg… │gggggg… │");
+}
+
+/// A number wider than its column is a lone `…` in every alignment, never
+/// its leading digits; one that fits is drawn whole, signs and separators
+/// included; text is cut with `…` (#1671)
+#[test]
+fn test_datagrid_numbers_are_never_cut_to_their_leading_digits() {
+    let grid = |value: &str| {
+        DataGrid::new()
+            .column(GridColumn::new("l", "L").width(5))
+            .column(GridColumn::new("r", "R").width(5).right())
+            .column(GridColumn::new("c", "C").width(5).center())
+            .row(
+                GridRow::new()
+                    .cell("l", value)
+                    .cell("r", value)
+                    .cell("c", value),
+            )
+    };
+    // (value, the row): 4 columns each before the separator
+    for (value, shown) in [
+        ("1234", "1234 │1234 │1234 │"),
+        ("1234567", "…    │   … │  …  │"),
+        ("-12345", "…    │   … │  …  │"),
+        ("1,234", "…    │   … │  …  │"),
+        ("1.5e10", "…    │   … │  …  │"),
+        ("99.5%", "…    │   … │  …  │"),
+        ("-123", "-123 │-123 │-123 │"),
+        ("abcdefg", "abc… │abc… │abc… │"),
+        ("v1234567", "v12… │v12… │v12… │"),
+    ] {
+        let buffer = render_to(&grid(value), 30, 3);
+        assert_eq!(row_text(&buffer, 1, 18), shown, "{value}");
+    }
 }

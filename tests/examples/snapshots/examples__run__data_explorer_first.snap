@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: first
+---
+ Data Explorer  | 15 records | Filter: '<none>'
+╭─Statistics───────────────────────────────────────────────────────────────────╮
+│ Active: 10    Inactive: 2    Pending: 3    Avg Salary: $82867    Max: $115000│
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─Records──────────────────────────────────────────────────────────────────────╮
+│  ID ^ Name               Dept               Salary  Status                   │
+│──────────────────────────────────────────────────────────────────────────────│
+│>    1 Alice Johnson      Engineering    $    95000  Active                   │
+│     2 Bob Smith          Marketing      $    72000  Active                   │
+│     3 Carol Williams     Engineering    $    88000  Pending                  │
+│     4 David Brown        Sales          $    65000  Active                   │
+│     5 Eva Martinez       Engineering    $   105000  Active                   │
+│     6 Frank Garcia       HR             $    58000  Inactive                 │
+│     7 Grace Lee          Engineering    $    92000  Active                   │
+│     8 Henry Wilson       Sales          $    78000  Pending                  │
+│     9 Ivy Chen           Marketing      $    68000  Active                   │
+│    10 Jack Taylor        Engineering    $    98000  Active                   │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─Notifications────────────────────────────────────────────────────────────────╮
+│[i] Welcome to Data Explorer!                                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+j/k: Navigate | Enter: Detail | f: Filter | c: Clear | 1-4: Sort | e: Export | d

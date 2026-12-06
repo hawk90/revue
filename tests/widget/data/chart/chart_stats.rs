@@ -283,3 +283,17 @@ fn test_bin_config_clone() {
     let cloned = config.clone();
     assert!(matches!(cloned, BinConfig::Edges(ref e) if *e == vec![0.0, 1.0]));
 }
+
+/// Data spanning less than 1 is binned over its own range; only a zero
+/// range is widened to 1 (#990)
+#[test]
+fn test_compute_bins_small_range() {
+    let bins = compute_bins(&[0.1, 0.2, 0.5], &BinConfig::Count(4));
+    assert_eq!(bins.len(), 4);
+    assert_eq!(bins[0].start, 0.1);
+    assert!((bins[3].end - 0.5).abs() < 1e-12, "{}", bins[3].end);
+    let counts: Vec<usize> = bins.iter().map(|b| b.count).collect();
+    assert_eq!(counts, vec![1, 1, 0, 1]);
+    let bins = compute_bins(&[2.0, 2.0], &BinConfig::Count(2));
+    assert_eq!((bins[0].start, bins[1].end), (2.0, 3.0));
+}

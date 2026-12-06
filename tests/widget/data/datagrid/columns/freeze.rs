@@ -2,7 +2,7 @@
 
 use super::super::{render_to, row_text};
 use proptest::prelude::*;
-use revue::widget::data::datagrid::{DataGrid, GridColumn, GridRow};
+use revue::widget::data::datagrid::{DataGrid, FooterRow, GridColumn, GridRow};
 
 /// Six fixed-width columns "C0".."C5" so positions are deterministic.
 fn six_col_grid() -> DataGrid {
@@ -189,7 +189,9 @@ proptest! {
     ) {
         let mut grid = DataGrid::new().freeze_columns_left(left).freeze_columns_right(right);
         for (i, w) in widths.iter().enumerate() {
-            grid = grid.column(GridColumn::new(format!("c{i}"), format!("C{i}")).width(*w));
+            grid = grid.column(
+                GridColumn::new(format!("c{i}"), format!("C{i}")).width(*w).min_width(0),
+            );
         }
         let mut grid = grid.row(GridRow::new());
         for _ in 0..scroll {
@@ -212,5 +214,144 @@ proptest! {
         }
         let drawn: Vec<usize> = (0..6).filter_map(x_of).collect();
         prop_assert!(drawn.windows(2).all(|w| w[0] < w[1]), "{:?}", drawn);
+    }
+}
+
+/// Three 6-wide columns A, B, C with one row a1, b1, c1.
+fn abc_fixed() -> DataGrid {
+    DataGrid::new()
+        .column(GridColumn::new("a", "A").width(6))
+        .column(GridColumn::new("b", "B").width(6))
+        .column(GridColumn::new("c", "C").width(6))
+        .row(
+            GridRow::new()
+                .cell("a", "a1")
+                .cell("b", "b1")
+                .cell("c", "c1"),
+        )
+}
+
+/// With only right-frozen columns, the footer label goes in the leftmost
+/// column drawn, not in the right-frozen one.
+#[test]
+fn test_footer_label_in_the_first_column_with_right_frozen() {
+    let grid = abc_fixed()
+        .freeze_columns_right(1)
+        .footer(FooterRow::new("Total"));
+    let buffer = render_to(&grid, 24, 4);
+    // A 0..6, B 7..13, gap 14..17, C (right-frozen) 17..23
+    assert_eq!(row_text(&buffer, 3, 24), "Total │      │         │");
+}
+
+/// Same with a left-frozen and a right-frozen column: the label stays in the
+/// left-frozen one.
+#[test]
+fn test_footer_label_in_the_left_frozen_column() {
+    let grid = abc_fixed()
+        .freeze_columns_left(1)
+        .freeze_columns_right(1)
+        .footer(FooterRow::new("Total"));
+    let buffer = render_to(&grid, 24, 4);
+    assert_eq!(row_text(&buffer, 3, 24), "Total │      │         │");
+}
+
+/// A middle column that would end right where the right-frozen block starts
+/// is dropped: its separator would cover the block's first cell.
+#[test]
+fn test_middle_column_does_not_cover_the_right_frozen_block() {
+    let mut grid = DataGrid::new().freeze_columns_right(1);
+    for (i, w) in [5, 7, 3, 3, 3, 5].into_iter().enumerate() {
+        grid = grid.column(
+            GridColumn::new(format!("c{i}"), format!("C{i}"))
+                .width(w)
+                .min_width(0),
+        );
+    }
+    let grid = grid.row(GridRow::new().cell("c4", "x").cell("c5", "five"));
+    let buffer = render_to(&grid, 31, 3);
+    // C4 (x 22..25) would put its separator on x 25, C5's first cell
+    assert_eq!(row_text(&buffer, 0, 31), "C0   │C1     │C2 │C3 │   C5   │");
+    assert_eq!(row_text(&buffer, 1, 31), "     │       │   │   │   five │");
+}
+
+/// One cell narrower and C4 fits with its separator, flush against C5.
+#[test]
+fn test_middle_column_with_its_separator_fits_before_the_right_frozen_block() {
+    let mut grid = DataGrid::new().freeze_columns_right(1);
+    for (i, w) in [5, 7, 3, 3, 3, 5].into_iter().enumerate() {
+        grid = grid.column(
+            GridColumn::new(format!("c{i}"), format!("C{i}"))
+                .width(w)
+                .min_width(0),
+        );
+    }
+    let grid = grid.row(GridRow::new().cell("c4", "x").cell("c5", "five"));
+    let buffer = render_to(&grid, 32, 3);
+    assert_eq!(row_text(&buffer, 0, 32), "C0   │C1     │C2 │C3 │C4 │C5   │");
+    assert_eq!(row_text(&buffer, 1, 32), "     │       │   │   │x  │five │");
+}
+
+/// Without right-frozen columns, a last column whose cells end at the right
+/// edge is still drawn; only its separator falls outside.
+#[test]
+fn test_last_column_ending_at_the_edge_without_right_frozen() {
+    let grid = DataGrid::new()
+        .column(GridColumn::new("a", "A").width(5))
+        .column(GridColumn::new("b", "B").width(4).min_width(0))
+        .row(GridRow::new().cell("a", "a1").cell("b", "b1"));
+    let buffer = render_to(&grid, 10, 3);
+    assert_eq!(row_text(&buffer, 0, 10), "A    │B   ");
+    assert_eq!(row_text(&buffer, 1, 10), "a1   │b1  ");
+}
+
+/// 6-wide columns keyed by the letters of `keys`; an uppercase letter is a
+/// visible column, a lowercase one a hidden column.
+fn letter_grid(keys: &str) -> DataGrid {
+    let mut grid = DataGrid::new();
+    for k in keys.chars() {
+        let key = k.to_ascii_lowercase().to_string();
+        grid = grid.column(
+            GridColumn::new(key, k.to_ascii_uppercase().to_string())
+                .width(6)
+                .visible(k.is_ascii_uppercase()),
+        );
+    }
+    grid.row(GridRow::new())
+}
+
+/// scroll_col_right stops at the last scrollable visible column: hidden
+/// columns are not counted, so the view never scrolls past what it can draw
+#[test]
+fn test_scroll_col_right_counts_only_visible_columns() {
+    // A, C, E visible; A frozen: C and E scroll, so one step at most
+    let mut grid = letter_grid("AbCdE").freeze_columns_left(1);
+    for _ in 0..5 {
+        grid.scroll_col_right();
+    }
+    assert_eq!(grid.scroll_col, 1);
+    let buffer = render_to(&grid, 30, 3);
+    assert_eq!(row_text(&buffer, 0, 30), "A     │E     │                ");
+
+    // A, C, D, F visible; F frozen right: A, C, D scroll, two steps at most
+    let mut grid = letter_grid("AbCDeF").freeze_columns_right(1);
+    for _ in 0..6 {
+        grid.scroll_col_right();
+    }
+    assert_eq!(grid.scroll_col, 2);
+    let buffer = render_to(&grid, 30, 3);
+    assert_eq!(row_text(&buffer, 0, 30), "D     │                F     │");
+}
+
+/// Nothing scrolls when every visible column is frozen, or none is visible
+#[test]
+fn test_scroll_col_right_without_scrollable_columns() {
+    for mut grid in [
+        letter_grid("AbC").freeze_columns_left(2),
+        letter_grid("aBc").freeze_columns_right(3),
+        letter_grid("ab"),
+        letter_grid(""),
+    ] {
+        grid.scroll_col_right();
+        assert_eq!(grid.scroll_col, 0);
     }
 }

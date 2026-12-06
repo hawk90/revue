@@ -94,12 +94,16 @@ impl View for Demo {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let url = std::env::args()
         .nth(1)
         .unwrap_or_else(|| "https://example.com".to_string());
     let mut app = App::builder().build();
-    app.run(Demo::new(&url), |event, demo, _app| match event {
+    app.run(Demo::new(&url), |event, demo, app| match event {
+        Event::Key(key_event) if key_event.key == Key::Char('q') => {
+            app.quit();
+            false
+        }
         Event::Key(key_event) => demo.handle_key(&key_event.key),
         Event::Tick => demo.tick(),
         _ => false,

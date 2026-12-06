@@ -80,12 +80,16 @@ impl Markdown {
             .room()
             .map(|room| room.saturating_sub(if ctx.code_border { 2 } else { 0 }));
 
+        // The line-number gutter is as wide as the last line number, and at
+        // least 3 columns, on every line (#1666)
+        let gutter = crate::utils::number_fit::digits(code.lines().count() as u64).max(3);
+
         // (prefix, code) per row
         let mut rows: Vec<(String, Vec<StyledText>)> = Vec::new();
         for (line_num, line) in code.lines().enumerate() {
             let edge = if ctx.code_border { "│ " } else { "" };
             let (prefix, blank) = if ctx.code_line_numbers {
-                let number = format!("{:3}", line_num + 1);
+                let number = format!("{:>gutter$}", line_num + 1);
                 let blank = " ".repeat(display_width(&number));
                 (format!("{edge}{number} │ "), format!("{edge}{blank} │ "))
             } else {

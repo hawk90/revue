@@ -833,6 +833,71 @@ mod side_titles {
     }
 }
 
+/// A title wider than u16 is wider than any edge, not 0 wide (#1607)
+mod wide_titles {
+    use revue::layout::Rect;
+    use revue::render::Buffer;
+    use revue::style::Color;
+    use revue::utils::border::{draw_border_title, render_border, BorderTitle};
+    use revue::widget::traits::RenderContext;
+
+    /// A 65535-column text plus its padding does not overflow (a panic in
+    /// debug): the width saturates at u16::MAX
+    #[test]
+    fn width_saturates_at_u16_max() {
+        let title = BorderTitle::new("g".repeat(65_535));
+        assert_eq!(title.width(), u16::MAX);
+        assert_eq!(title.padding(0).width(), u16::MAX);
+    }
+
+    /// A 65536-column title does not fit the top edge, so it is not drawn:
+    /// the border of an area at an offset keeps every cell
+    #[test]
+    fn too_wide_title_leaves_the_border() {
+        let mut buffer = Buffer::new(10, 4);
+        let area = Rect::new(2, 1, 6, 3);
+        let mut ctx = RenderContext::new(&mut buffer, area);
+        render_border(&mut ctx, area, Color::BLUE);
+        draw_border_title(&mut ctx, area, &BorderTitle::new("g".repeat(65_536)));
+        let row = |y| -> String { (0..10).map(|x| buffer.get(x, y).unwrap().symbol).collect() };
+        assert_eq!(row(0), " ".repeat(10));
+        assert_eq!(row(1), "  ┌────┐  ");
+        for x in 2..8 {
+            assert_eq!(buffer.get(x, 1).unwrap().fg, Some(Color::BLUE), "{x}");
+        }
+    }
+
+    /// A side title of 65535 glyphs plus its padding does not overflow (a
+    /// panic in debug, #1617): taller than any edge, it is not drawn, and
+    /// the left and right borders of an area at an offset keep every cell
+    #[test]
+    fn too_tall_side_title_leaves_the_border() {
+        for title in [
+            BorderTitle::new("g".repeat(65_535)).left(),
+            BorderTitle::new("g".repeat(65_535)).right(),
+            BorderTitle::new("g".repeat(65_534)).left().padding(1),
+        ] {
+            let mut buffer = Buffer::new(10, 6);
+            let area = Rect::new(2, 1, 6, 4);
+            let mut ctx = RenderContext::new(&mut buffer, area);
+            render_border(&mut ctx, area, Color::BLUE);
+            draw_border_title(&mut ctx, area, &title);
+            let row = |y| -> String { (0..10).map(|x| buffer.get(x, y).unwrap().symbol).collect() };
+            assert_eq!(row(0), " ".repeat(10));
+            assert_eq!(row(1), "  ┌────┐  ");
+            assert_eq!(row(2), "  │    │  ");
+            assert_eq!(row(3), "  │    │  ");
+            assert_eq!(row(4), "  └────┘  ");
+            assert_eq!(row(5), " ".repeat(10));
+            for y in 2..4 {
+                for x in [2, 7] {
+                    assert_eq!(buffer.get(x, y).unwrap().fg, Some(Color::BLUE), "{x},{y}");
+                }
+            }
+        }
+    }
+}
+
 mod view;
 
 mod snapshots {

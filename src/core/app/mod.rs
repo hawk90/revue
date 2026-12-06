@@ -124,9 +124,11 @@ pub use router::{
     router, routes, HistoryEntry, NavigationEvent, QueryParams, Route, RouteBuilder, RouteParams,
     Router,
 };
+#[allow(deprecated)] // kept re-exported until 4.0 so users see the warning
+pub use screen::Transition;
 pub use screen::{
     screen_manager, simple_screen, Screen, ScreenConfig, ScreenEvent, ScreenId, ScreenManager,
-    ScreenMode, ScreenResult, SimpleScreen, Transition,
+    ScreenMode, ScreenResult, SimpleScreen,
 };
 pub use snapshot::{snapshot, Snapshot, SnapshotConfig, SnapshotResult};
 
@@ -900,5 +902,41 @@ mod tests {
         let event = Event::Key(KeyEvent::new(Key::Char('a')));
         let should_draw = app.handle_event(event, &mut view, &mut handler);
         assert!(!should_draw);
+    }
+
+    /// The styles of a plugin registered after build are applied once, and
+    /// a hot reload rebuilding the stylesheet from its sources keeps them
+    /// (#1395)
+    #[cfg(feature = "hot-reload")]
+    #[test]
+    fn late_plugin_styles_stay_through_a_hot_reload() {
+        struct Late;
+        impl crate::plugin::Plugin for Late {
+            fn name(&self) -> &str {
+                "late"
+            }
+            fn styles(&self) -> Option<&str> {
+                Some(".late { color: #ff0000; }")
+            }
+        }
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("app.css");
+        std::fs::write(&path, ".file { color: #00ff00; }").unwrap();
+        let mut app = App::builder().style(&path).size(10, 2).build();
+        let rules = |app: &mut App, selector: &str| app.dom.stylesheet_mut().rules(selector).len();
+        assert_eq!(rules(&mut app, ".late"), 0);
+
+        app.plugins_mut().register(Late);
+        assert!(app.apply_late_plugin_styles());
+        assert_eq!(rules(&mut app, ".late"), 1);
+        // Taken once
+        assert!(!app.apply_late_plugin_styles());
+        assert_eq!(rules(&mut app, ".late"), 1);
+
+        std::fs::write(&path, ".file { color: #0000ff; }").unwrap();
+        assert!(app.reload_styles());
+        assert_eq!(rules(&mut app, ".late"), 1);
+        assert_eq!(rules(&mut app, ".file"), 1);
     }
 }

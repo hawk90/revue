@@ -9,14 +9,10 @@ use crate::widget::traits::RenderContext;
 impl Histogram {
     /// Render histogram bars
     pub(super) fn render_bars(&self, ctx: &mut RenderContext, chart_area: Rect) {
-        if self.bins.is_empty() {
+        let Some(range) = self.bin_range() else {
             return;
-        }
-
-        let x_min = self.bins.first().map(|b| b.start).unwrap_or(0.0);
-        let x_max = self.bins.last().map(|b| b.end).unwrap_or(1.0);
-        let x_range = (x_max - x_min).max(1.0);
-        let y_max = self.max_value();
+        };
+        let span = chart_area.width.saturating_sub(1);
 
         let mut cumulative_sum = 0.0;
 
@@ -24,13 +20,12 @@ impl Histogram {
             cumulative_sum += bin.frequency;
             let value = self.bin_value(bin, cumulative_sum);
 
-            // Calculate bar position
-            let bar_x_start = ((bin.start - x_min) / x_range * chart_area.width as f64) as u16;
-            let bar_x_end = ((bin.end - x_min) / x_range * chart_area.width as f64) as u16;
-            let bar_width = (bar_x_end - bar_x_start).max(1);
+            // The bar's columns, on the cells of the bin labels (#1627)
+            let Some((bar_x_start, bar_width)) = self.bin_cells(bin, range, span) else {
+                continue;
+            };
 
-            let bar_height = ((value / y_max) * chart_area.height as f64) as u16;
-            let bar_height = bar_height.min(chart_area.height);
+            let bar_height = self.bar_cells(value, chart_area.height);
 
             // Draw bar
             for dx in 0..bar_width {
@@ -66,14 +61,10 @@ impl Histogram {
     /// Render histogram bars horizontally: bins top to bottom, bars growing
     /// to the right
     pub(super) fn render_bars_horizontal(&self, ctx: &mut RenderContext, chart_area: Rect) {
-        if self.bins.is_empty() {
+        let Some(range) = self.bin_range() else {
             return;
-        }
-
-        let x_min = self.bins.first().map(|b| b.start).unwrap_or(0.0);
-        let x_max = self.bins.last().map(|b| b.end).unwrap_or(1.0);
-        let x_range = (x_max - x_min).max(1.0);
-        let y_max = self.max_value();
+        };
+        let span = chart_area.height.saturating_sub(1);
 
         let mut cumulative_sum = 0.0;
 
@@ -81,13 +72,12 @@ impl Histogram {
             cumulative_sum += bin.frequency;
             let value = self.bin_value(bin, cumulative_sum);
 
-            // Calculate bar position
-            let bar_y_start = ((bin.start - x_min) / x_range * chart_area.height as f64) as u16;
-            let bar_y_end = ((bin.end - x_min) / x_range * chart_area.height as f64) as u16;
-            let bar_thickness = bar_y_end.saturating_sub(bar_y_start).max(1);
+            // The bar's rows, on the cells of the bin labels (#1627)
+            let Some((bar_y_start, bar_thickness)) = self.bin_cells(bin, range, span) else {
+                continue;
+            };
 
-            let bar_length = ((value / y_max) * chart_area.width as f64) as u16;
-            let bar_length = bar_length.min(chart_area.width);
+            let bar_length = self.bar_cells(value, chart_area.width);
 
             // Draw bar
             for dy in 0..bar_thickness {

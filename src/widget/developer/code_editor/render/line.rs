@@ -37,7 +37,7 @@ impl CodeEditor {
 
         // Draw line numbers
         if self.show_line_numbers {
-            self.draw_line_number(ctx, y, line_idx, line_num_width, is_current_line);
+            self.draw_line_number(ctx, y, line_idx, columns, is_current_line);
         }
 
         // Get syntax highlights
@@ -108,9 +108,10 @@ impl CodeEditor {
         ctx: &mut RenderContext,
         y: u16,
         line_idx: usize,
-        line_num_width: u16,
+        columns: &TextColumns,
         is_current_line: bool,
     ) {
+        let line_num_width = columns.x;
         let num_str = format!(
             "{:>width$} ",
             line_idx + 1,
@@ -124,7 +125,7 @@ impl CodeEditor {
                 } else {
                     self.line_number_fg
                 });
-                cell.bg = self.bg;
+                cell.bg = Some(columns.bg);
                 ctx.set(i as u16, y, cell);
             }
         }
@@ -169,7 +170,7 @@ impl CodeEditor {
             cell.fg = Some(Color::BLACK);
         } else if is_selected {
             cell.bg = Some(self.selection_bg);
-            cell.fg = self.fg;
+            cell.fg = Some(columns.fg);
         } else if is_bracket_match {
             cell.bg = Some(self.bracket_match_bg);
             cell.fg = Some(Color::BLACK);
@@ -198,7 +199,7 @@ impl CodeEditor {
                 }
             }
             if !fg_set {
-                cell.fg = self.fg;
+                cell.fg = Some(columns.fg);
             }
             if marker.is_some() {
                 cell.fg = Some(self.line_number_fg);
@@ -206,7 +207,7 @@ impl CodeEditor {
             if self.config.highlight_current_line && is_current_line && self.focused {
                 cell.bg = Some(self.current_line_bg);
             } else {
-                cell.bg = self.bg;
+                cell.bg = Some(columns.bg);
             }
         }
         cell

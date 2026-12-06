@@ -2,13 +2,14 @@
 
 use super::geometry::{bresenham, clip_segment, grid_cell, grid_contains, DataSegment};
 use super::render::PlotLayout;
+use super::scale::Bounds;
 use super::Chart;
 use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
 use crate::widget::canvas::BrailleGrid;
 use crate::widget::data::chart::chart_common::Marker;
-use crate::widget::data::chart::types::{ChartType, LineStyle};
+use crate::widget::data::chart::types::{ChartType, LineStyle, Series};
 use crate::widget::traits::RenderContext;
 
 /// Line segment for drawing
@@ -74,7 +75,7 @@ impl Chart {
         &self,
         ctx: &mut RenderContext,
         segments: &[DataSegment],
-        bounds: (f64, f64, f64, f64),
+        bounds: Bounds,
         plot: &Rect,
         color: Color,
         style: LineStyle,
@@ -170,13 +171,10 @@ impl Chart {
         }
     }
 
-    /// Draw each series
-    pub(super) fn draw_series(
-        &self,
-        ctx: &mut RenderContext,
-        plot: &PlotLayout,
-        bounds: (f64, f64, f64, f64),
-    ) {
+    /// Draw every series: all area fills first, then all lines, then all
+    /// markers, so a later series' fill never covers an earlier series'
+    /// line or points (#1674)
+    pub(super) fn draw_series(&self, ctx: &mut RenderContext, plot: &PlotLayout, bounds: Bounds) {
         let PlotLayout {
             inner_y,
             inner_h,
@@ -184,93 +182,50 @@ impl Chart {
             ..
         } = *plot;
         let y_bottom = inner_y + inner_h - 1;
+        let chart_area = (
+            chart_bounds.x,
+            chart_bounds.y,
+            chart_bounds.width,
+            chart_bounds.height,
+        );
+        let (w, h) = (chart_bounds.width, chart_bounds.height);
 
-        for series in &self.series {
-            if series.data.is_empty() {
-                continue;
-            }
+        let shapes: Vec<SeriesShape<'_>> = self
+            .series
+            .iter()
+            .filter(|series| !series.data.is_empty())
+            .map(|series| SeriesShape::new(series, bounds, chart_bounds))
+            .collect();
 
-            let chart_area = (
-                chart_bounds.x,
-                chart_bounds.y,
-                chart_bounds.width,
-                chart_bounds.height,
-            );
-            // Non-finite points are left out of the bounds, so they are left
-            // out of the plot too (mapping them would overflow or pin them
-            // to the left edge).
-            let points: Vec<(f64, f64)> = series
-                .data
-                .iter()
-                .copied()
-                .filter(|(x, y)| x.is_finite() && y.is_finite())
-                .collect();
-
-            // The pieces of the series line, in data coordinates
-            let data_segments: Vec<DataSegment> = match series.chart_type {
-                ChartType::Line | ChartType::Area => {
-                    points.windows(2).map(|w| (w[0], w[1])).collect()
-                }
-                // Horizontal then vertical
-                ChartType::StepAfter => points
-                    .windows(2)
-                    .flat_map(|w| {
-                        let corner = (w[1].0, w[0].1);
-                        [(w[0], corner), (corner, w[1])]
-                    })
-                    .collect(),
-                // Vertical then horizontal
-                ChartType::StepBefore => points
-                    .windows(2)
-                    .flat_map(|w| {
-                        let corner = (w[0].0, w[1].1);
-                        [(w[0], corner), (corner, w[1])]
-                    })
-                    .collect(),
-                ChartType::Scatter => Vec::new(),
-            };
-
-            // Segments clipped to the plot, as screen cells. Points outside
-            // fixed axis bounds are cut off at the plot edge.
-            let (w, h) = (chart_bounds.width, chart_bounds.height);
-            let cell_segments: Vec<((u16, u16), (u16, u16))> = data_segments
-                .iter()
-                .filter_map(|&(a, b)| {
-                    let a = Self::grid_offset(a.0, a.1, bounds, w, h);
-                    let b = Self::grid_offset(b.0, b.1, bounds, w, h);
-                    clip_segment(a, b, w, h)
-                })
-                .map(|(a, b)| {
-                    let (ax, ay) = grid_cell(a, w, h);
-                    let (bx, by) = grid_cell(b, w, h);
-                    (
-                        (chart_bounds.x + ax, chart_bounds.y + ay),
-                        (chart_bounds.x + bx, chart_bounds.y + by),
-                    )
-                })
-                .collect();
-
-            // Draw area fill first (if applicable)
+        // Area fills, under every line and marker
+        for shape in &shapes {
+            let series = shape.series;
             if matches!(series.chart_type, ChartType::Area) {
                 if let Some(fill_color) = series.fill_color {
-                    for &(a, b) in &cell_segments {
+                    for &(a, b) in &shape.cell_segments {
                         self.draw_area_fill(ctx, &[a, b], fill_color, chart_area, y_bottom);
                     }
                 }
             }
+        }
 
-            // Draw lines
-            if !matches!(series.line_style, LineStyle::None) && self.braille_mode {
+        // Lines
+        for shape in &shapes {
+            let series = shape.series;
+            if matches!(series.line_style, LineStyle::None) {
+                continue;
+            }
+            if self.braille_mode {
                 self.draw_braille_lines(
                     ctx,
-                    &data_segments,
+                    &shape.data_segments,
                     bounds,
                     &chart_bounds,
                     series.color,
                     series.line_style,
                 );
-            } else if !matches!(series.line_style, LineStyle::None) {
-                for &((x0, y0), (x1, y1)) in &cell_segments {
+            } else {
+                for &((x0, y0), (x1, y1)) in &shape.cell_segments {
                     let seg = LineSegment {
                         x0,
                         y0,
@@ -282,21 +237,107 @@ impl Chart {
                     self.draw_line(ctx, &seg, &chart_bounds);
                 }
             }
+        }
 
-            // Draw markers (only for points inside the plot)
-            if !matches!(series.marker, Marker::None) {
-                let marker_char = series.marker.char();
-                for &(x, y) in &points {
-                    let p = Self::grid_offset(x, y, bounds, w, h);
-                    if !grid_contains(p, w, h) {
-                        continue;
-                    }
-                    let (col, row) = grid_cell(p, w, h);
-                    let mut cell = Cell::new(marker_char);
-                    cell.fg = Some(series.color);
-                    ctx.set(chart_bounds.x + col, chart_bounds.y + row, cell);
-                }
+        // Markers (only for points inside the plot). A Scatter series has
+        // no lines, so it always draws its points: without a marker it
+        // uses the one `Series::scatter` picks (#991).
+        for shape in &shapes {
+            let series = shape.series;
+            let marker = match (series.chart_type, series.marker) {
+                (ChartType::Scatter, Marker::None) => Marker::Dot,
+                (_, marker) => marker,
+            };
+            if matches!(marker, Marker::None) {
+                continue;
             }
+            let marker_char = marker.char();
+            let (x_range, y_range) = bounds;
+            for &(x, y) in &shape.points {
+                if !grid_contains(Self::grid_offset(x, y, bounds, w, h), w, h) {
+                    continue;
+                }
+                // The cells the grid and labels use, `max` on the top row
+                // as on every chart of the frame (#990)
+                let col = x_range.cell(x, w - 1);
+                let row = y_range.cell_from_max(y, h - 1);
+                let mut cell = Cell::new(marker_char);
+                cell.fg = Some(series.color);
+                ctx.set(chart_bounds.x + col, chart_bounds.y + row, cell);
+            }
+        }
+    }
+}
+
+/// A series' points and line pieces, worked out once for the fill, line
+/// and marker passes
+struct SeriesShape<'a> {
+    series: &'a Series,
+    /// The points with both coordinates finite
+    points: Vec<(f64, f64)>,
+    /// The pieces of the series line, in data coordinates
+    data_segments: Vec<DataSegment>,
+    /// Those pieces clipped to the plot, as screen cells
+    cell_segments: Vec<((u16, u16), (u16, u16))>,
+}
+
+impl<'a> SeriesShape<'a> {
+    fn new(series: &'a Series, bounds: Bounds, chart_bounds: Rect) -> Self {
+        // Non-finite points are left out of the bounds, so they are left
+        // out of the plot too (mapping them would overflow or pin them
+        // to the left edge).
+        let points: Vec<(f64, f64)> = series
+            .data
+            .iter()
+            .copied()
+            .filter(|(x, y)| x.is_finite() && y.is_finite())
+            .collect();
+
+        let data_segments: Vec<DataSegment> = match series.chart_type {
+            ChartType::Line | ChartType::Area => points.windows(2).map(|w| (w[0], w[1])).collect(),
+            // Horizontal then vertical
+            ChartType::StepAfter => points
+                .windows(2)
+                .flat_map(|w| {
+                    let corner = (w[1].0, w[0].1);
+                    [(w[0], corner), (corner, w[1])]
+                })
+                .collect(),
+            // Vertical then horizontal
+            ChartType::StepBefore => points
+                .windows(2)
+                .flat_map(|w| {
+                    let corner = (w[0].0, w[1].1);
+                    [(w[0], corner), (corner, w[1])]
+                })
+                .collect(),
+            ChartType::Scatter => Vec::new(),
+        };
+
+        // Points outside fixed axis bounds are cut off at the plot edge.
+        let (w, h) = (chart_bounds.width, chart_bounds.height);
+        let cell_segments = data_segments
+            .iter()
+            .filter_map(|&(a, b)| {
+                let a = Chart::grid_offset(a.0, a.1, bounds, w, h);
+                let b = Chart::grid_offset(b.0, b.1, bounds, w, h);
+                clip_segment(a, b, w, h)
+            })
+            .map(|(a, b)| {
+                let (ax, ay) = grid_cell(a, w, h);
+                let (bx, by) = grid_cell(b, w, h);
+                (
+                    (chart_bounds.x + ax, chart_bounds.y + ay),
+                    (chart_bounds.x + bx, chart_bounds.y + by),
+                )
+            })
+            .collect();
+
+        Self {
+            series,
+            points,
+            data_segments,
+            cell_segments,
         }
     }
 }

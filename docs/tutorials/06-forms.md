@@ -8,7 +8,8 @@ Revue provides a high-level `FormState` API that handles reactive validation aut
 
 ```rust
 use revue::prelude::*;
-use revue::patterns::form::{FormState, Validators};
+use revue::patterns::form::FormState;
+use revue::validation::Validator;
 
 let form = FormState::new()
     .field("name", |f| f
@@ -48,7 +49,7 @@ Each field is configured using a builder pattern:
     .required()                  // Required validator
     .min_length(3)               // Minimum length
     .max_length(20)              // Maximum length
-    .validator(Validators::alphanumeric()))  // Letters and numbers only
+    .rule(Validator::alphanumeric()))  // Letters and numbers only
 ```
 
 ### Field Types
@@ -72,11 +73,17 @@ Each field is configured using a builder pattern:
 .max(n)                                 // Maximum numeric value
 .integer()                              // Must be a valid integer
 .matches("password")                    // Must match another field
-.validator(Validators::numeric())       // Must contain only digits
-.validator(Validators::alphanumeric())  // Letters and numbers only
-.validator(Validators::no_whitespace()) // No spaces allowed
-.validator(Validators::custom(|v| ...)) // Custom validator function
+.rule(Validator::numeric())             // Must be a number
+.rule(Validator::alphanumeric())        // Letters and numbers only
+.rule(Validator::no_whitespace())       // No spaces allowed
+.rule(Validator::custom(|v| ..., "message")) // Custom check
 ```
+
+`rule()` takes any `revue::validation::Validator`:
+the built-ins (`url`, `one_of`, `length_range`, `pattern` with the `regex`
+feature, …) and their combinators `and`, `or`, `not`, `all_of`, `any_of`.
+Each failure has a machine-readable `code` (`"email"`, `"min_length"`, …)
+next to its message.
 
 ## Password Confirmation
 
@@ -244,14 +251,15 @@ impl View for MyForm {
 ## Custom Validators
 
 ```rust
-use revue::patterns::form::{Validators, ValidationError};
+use revue::patterns::form::FormState;
+use revue::validation::{ValidationError, Validator};
 
 let form = FormState::new()
     .field("username", |f| f
         .required()
-        .validator(Validators::custom(|value| {
+        .rule(Validator::new(|value| {
             if value.starts_with("admin") {
-                Err(ValidationError::new("Username cannot start with 'admin'"))
+                Err(ValidationError::new("reserved", "Username cannot start with 'admin'"))
             } else {
                 Ok(())
             }
@@ -259,11 +267,21 @@ let form = FormState::new()
     .build();
 ```
 
+Simple checks need no closure over `Result`: `Validator::custom(predicate, message)`,
+or combine built-ins:
+
+```rust
+let username = Validator::length_range(3, 20)
+    .and(Validator::alphanumeric())
+    .and(Validator::not_one_of(["admin", "root"]));
+```
+
 ## Complete Example
 
 ```rust
 use revue::prelude::*;
-use revue::patterns::form::{FormState, Validators};
+use revue::patterns::form::FormState;
+use revue::validation::Validator;
 
 struct RegistrationForm {
     form: FormState,
@@ -277,7 +295,7 @@ impl RegistrationForm {
                 .required()
                 .min_length(3)
                 .max_length(20)
-                .validator(Validators::alphanumeric()))
+                .rule(Validator::alphanumeric()))
             .field("email", |f| f
                 .email()
                 .label("Email")
@@ -487,17 +505,21 @@ impl DynamicForm {
 Validate fields based on other field values:
 
 ```rust
-use revue::patterns::form::{FormState, Validators, ValidationError};
+use revue::patterns::form::FormState;
+use revue::validation::{ValidationError, Validator};
 
 let form = FormState::new()
     .field("has_shipping", |f| f.label("Require shipping?"))
     .field("address", |f| f
         .label("Shipping Address")
-        .validator(Validators::custom(|value| {
+        .rule(Validator::new(|value| {
             // Only validate if has_shipping is "true"
             if let Ok(shipping) = std::env::var("has_shipping") {
                 if shipping == "true" && value.is_empty() {
-                    return Err(ValidationError::new("Address required when shipping is enabled"));
+                    return Err(ValidationError::new(
+                        "required",
+                        "Address required when shipping is enabled",
+                    ));
                 }
             }
             Ok(())
@@ -559,6 +581,7 @@ Group related fields together:
 ```rust
 use revue::prelude::*;
 use revue::patterns::form::FormState;
+use revue::validation::Validator;
 
 struct SectionedForm {
     personal: FormState,
@@ -576,7 +599,7 @@ impl SectionedForm {
                 .build(),
             contact: FormState::new()
                 .field("email", |f| f.email().label("Email").required())
-                .field("phone", |f| f.label("Phone").validator(Validators::numeric()))
+                .field("phone", |f| f.label("Phone").rule(Validator::integer()))
                 .build(),
             preferences: FormState::new()
                 .field("newsletter", |f| f.label("Subscribe to newsletter"))
@@ -681,7 +704,7 @@ impl MyForm {
 .field("password", |f| f.password().min_length(8))
 
 // Avoid - generic validation for specialized fields
-.field("email", |f| f.validator(Validators::contains("@", "Must contain @")))
+.field("email", |f| f.rule(Validator::contains("@")))
 ```
 
 ### 2. Provide clear labels and placeholders
@@ -690,7 +713,10 @@ impl MyForm {
 .field("phone", |f| f
     .label("Phone Number")
     .placeholder("(555) 123-4567")
-    .validator(Validators::numeric()))
+    .rule(Validator::custom(
+        |v| v.chars().all(|c| c.is_ascii_digit() || "()- ".contains(c)),
+        "Digits, spaces, parentheses and dashes only",
+    )))
 ```
 
 ### 3. Use matches() for confirmation fields

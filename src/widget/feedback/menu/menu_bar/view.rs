@@ -5,7 +5,8 @@ use super::super::types::Menu;
 use super::MenuBar;
 use crate::render::Cell;
 use crate::style::Color;
-use crate::utils::unicode::display_width;
+use crate::utils::unicode::display_width_u16;
+use crate::widget::theme::DARK_BG;
 use crate::widget::traits::{RenderContext, View};
 
 impl View for MenuBar {
@@ -33,6 +34,7 @@ impl View for MenuBar {
         // Unselected entries take the stylesheet; the selected one keeps its
         // highlight, which a rule cannot address separately.
         let fg = self.fg.unwrap_or_else(|| ctx.css_color(Color::WHITE));
+        let bg = self.bar_bg(ctx);
         let area = ctx.area;
         if area.height < 1 {
             return;
@@ -41,7 +43,7 @@ impl View for MenuBar {
         // Draw menu bar background
         for x in 0..area.width {
             let mut cell = Cell::new(' ');
-            cell.bg = Some(self.bg);
+            cell.bg = Some(bg);
             ctx.set(x, 0, cell);
         }
 
@@ -53,13 +55,13 @@ impl View for MenuBar {
             let (title_fg, title_bg) = if is_selected {
                 (self.selected_fg, self.selected_bg)
             } else {
-                (fg, self.bg)
+                (fg, bg)
             };
             ctx.put_str_with(x, 0, &title, area.width, |ch| {
                 Cell::new(ch).fg(title_fg).bg(title_bg)
             });
             // Advance by the title's columns, the offset the dropdown uses.
-            x = x.saturating_add(display_width(&title) as u16);
+            x = x.saturating_add(display_width_u16(&title));
         }
 
         // Draw dropdown if open
@@ -72,6 +74,12 @@ impl View for MenuBar {
 }
 
 impl MenuBar {
+    /// The bar's and the dropdown's background: the builder's, else the
+    /// stylesheet's, else `DARK_BG`
+    fn bar_bg(&self, ctx: &RenderContext) -> Color {
+        self.bg.unwrap_or_else(|| ctx.css_background(DARK_BG))
+    }
+
     fn render_dropdown(&self, ctx: &mut RenderContext, menu: &Menu, y: u16) {
         // Resolved once: the builder's color if it named one, else the
         // stylesheet's, else white.
@@ -98,7 +106,7 @@ impl MenuBar {
 
         let colors = ListColors {
             fg,
-            bg: self.bg,
+            bg: self.bar_bg(ctx),
             selected_fg: self.selected_fg,
             selected_bg: self.selected_bg,
             disabled_fg: self.disabled_fg,
@@ -123,7 +131,7 @@ impl MenuBar {
             if i == self.selected_menu {
                 break;
             }
-            menu_x = menu_x.saturating_add(display_width(&m.title) as u16 + 2);
+            menu_x = menu_x.saturating_add(display_width_u16(&m.title).saturating_add(2));
         }
         menu_x
     }

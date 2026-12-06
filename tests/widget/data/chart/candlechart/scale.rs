@@ -10,10 +10,14 @@ use revue::widget::{Candle, CandleChart, View};
 fn test_chart_price_range_builder() {
     let chart = CandleChart::new(sample_data()).price_range(90.0, 130.0);
     let rows = render_rows(&chart, 80, 20);
-    // The given range, padded by 5% of it
-    assert_eq!(first_word(&rows[0]), "132.00");
+    // The given range as it is: only free ends are padded (#990); its
+    // nice prices 90 to 130 by 10 labeled (#1691, #1709), 130 on the top
+    // row, 120 on 14 * 10 / 40 and 100 on 14 * 30 / 40
+    assert_eq!(first_word(&rows[0]), "130.00");
+    assert_eq!(first_word(&rows[3]), "120.00");
     assert_eq!(first_word(&rows[7]), "110.00");
-    assert_eq!(first_word(&rows[14]), "88.00");
+    assert_eq!(first_word(&rows[10]), "100.00");
+    assert_eq!(first_word(&rows[14]), "90.00");
 }
 
 #[test]
@@ -60,10 +64,17 @@ fn heikin_ashi_axis_covers_the_heikin_ashi_candles() {
     let mut buffer = Buffer::new(20, 12);
     let mut ctx = RenderContext::new(&mut buffer, Rect::new(0, 0, 20, 12));
     chart.render(&mut ctx);
-    let top: String = (0..9).map(|x| buffer.get(x, 0).unwrap().symbol).collect();
-    let top: f64 = top.trim().parse().unwrap();
+    // The highest label is past the raw candle's 110
+    let top = (0..10)
+        .map(|y| {
+            (0..20)
+                .map(|x| buffer.get(x, y).unwrap().symbol)
+                .collect::<String>()
+        })
+        .find_map(|row| first_word(&row).parse::<f64>().ok())
+        .unwrap();
     assert!(
-        top >= 195.0,
+        top >= 150.0,
         "axis tops out at {top}, below the candle's 195"
     );
 }

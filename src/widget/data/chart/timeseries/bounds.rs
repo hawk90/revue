@@ -2,14 +2,20 @@
 
 use super::types::TimeRange as Range;
 use super::TimeSeries;
+use crate::widget::data::chart::chart_common::plot::{AxisRange, Padding};
+use crate::widget::data::chart::chart_common::Axis;
+
+/// The value axis pads each end that is not fixed by 5% of the range, the
+/// rule every chart on the shared frame follows
+const VALUE_PADDING: Padding = Padding::FreeEnds;
 
 impl TimeSeries {
     /// Get time bounds for the current time range
+    ///
+    /// The `Last*` ranges end at
+    /// [`clock::wall_now`](crate::utils::clock::wall_now).
     pub fn get_time_bounds(&self) -> (u64, u64) {
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs();
+        let now = super::types::unix_now();
 
         match self.time_range {
             Range::All => {
@@ -22,7 +28,7 @@ impl TimeSeries {
                     }
                 }
                 if min_ts == u64::MAX {
-                    (now - 3600, now)
+                    (now.saturating_sub(3600), now)
                 } else {
                     (min_ts, max_ts)
                 }
@@ -36,35 +42,56 @@ impl TimeSeries {
     }
 
     /// Get value bounds for the current data
+    ///
+    /// The range of the finite values inside the time range, 0..100 when
+    /// there are none, on the shared plot model (#990): a `y_min` or
+    /// `y_max` is kept and the other end gives way to it when the data lies
+    /// past it, a zero range is widened, and each end that is not fixed is
+    /// padded by 5% of the range.
     pub fn get_value_bounds(&self) -> (f64, f64) {
-        let (time_min, time_max) = self.get_time_bounds();
+        let range = self.value_axis();
+        (range.min, range.max)
+    }
 
-        let mut min_val = f64::MAX;
-        let mut max_val = f64::MIN;
-
-        for series in &self.series {
-            for point in &series.points {
-                if point.timestamp >= time_min && point.timestamp <= time_max {
-                    min_val = min_val.min(point.value);
-                    max_val = max_val.max(point.value);
-                }
-            }
+    /// The value axis range, see [`get_value_bounds`](Self::get_value_bounds)
+    pub(super) fn value_axis(&self) -> AxisRange {
+        let (time_min, time_max) = self.time_window();
+        let values = || {
+            self.series
+                .iter()
+                .flat_map(|s| s.points.iter())
+                .filter(|p| p.timestamp >= time_min && p.timestamp <= time_max)
+                .map(|p| p.value)
+                .filter(|v| v.is_finite())
+        };
+        let axis = Axis {
+            min: self.y_min,
+            max: self.y_max,
+            ..Axis::default()
+        };
+        if values().next().is_some() {
+            AxisRange::new(values(), &axis, VALUE_PADDING)
+        } else {
+            AxisRange::new([0.0, 100.0], &axis, VALUE_PADDING)
         }
+    }
 
-        if min_val == f64::MAX {
-            min_val = 0.0;
-            max_val = 100.0;
-        }
+    /// The first and last timestamps shown, in order
+    fn time_window(&self) -> (u64, u64) {
+        let (a, b) = self.get_time_bounds();
+        (a.min(b), a.max(b))
+    }
 
-        let min = self.y_min.unwrap_or(min_val);
-        let max = self.y_max.unwrap_or(max_val);
-
-        let range = max - min;
-        let padding = if range == 0.0 { 1.0 } else { range * 0.1 };
-
-        (
-            self.y_min.unwrap_or(min - padding),
-            self.y_max.unwrap_or(max + padding),
-        )
+    /// The time axis range over [`get_time_bounds`](Self::get_time_bounds)
+    /// taken in order, a single instant widened by half a second each way
+    /// so it lands in the middle, and that window itself
+    pub(super) fn time_axis(&self) -> (AxisRange, (u64, u64)) {
+        let (min, max) = self.time_window();
+        let axis = Axis {
+            min: Some(min as f64),
+            max: Some(max as f64),
+            ..Axis::default()
+        };
+        (AxisRange::new([], &axis, Padding::None), (min, max))
     }
 }

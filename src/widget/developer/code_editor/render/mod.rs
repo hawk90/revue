@@ -4,6 +4,7 @@ mod dialogs;
 mod line;
 mod minimap;
 
+use crate::style::Color;
 use crate::widget::code_editor::CodeEditor;
 use crate::widget::traits::render_context::edit_line::{
     col_of, cursor_width, scroll_to_cursor, visible_from,
@@ -20,6 +21,10 @@ struct TextColumns {
     scroll_x: usize,
     cursor: Option<(usize, usize)>,
     selection: Option<((usize, usize), (usize, usize))>,
+    /// The editor's own background and text color, resolved once: the
+    /// builder value, else the stylesheet's, else the defaults
+    bg: Color,
+    fg: Color,
 }
 
 /// Whether `(line, col)` is inside `selection` (start inclusive, end not)
@@ -114,9 +119,11 @@ impl View for CodeEditor {
         let bracket_match = self.find_matching_bracket();
 
         // Draw background
-        if let Some(bg) = self.bg {
-            ctx.fill_box_background(bg);
-        }
+        let bg = self
+            .bg
+            .unwrap_or_else(|| ctx.css_background(super::EDITOR_BG));
+        let fg = self.fg.unwrap_or_else(|| ctx.css_color(super::EDITOR_FG));
+        ctx.fill_box_background(bg);
 
         let scroll_x = self.scroll_x_for_cursor(text_width);
         self.scroll_x.set(scroll_x);
@@ -130,6 +137,8 @@ impl View for CodeEditor {
         let start_line = scroll;
         let end_line = (start_line + visible_lines).min(self.edit.line_count());
         let columns = TextColumns {
+            bg,
+            fg,
             x: line_num_width,
             width: text_width,
             scroll_x,

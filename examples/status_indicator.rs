@@ -3,6 +3,7 @@
 //! Run with: cargo run --example status_indicator
 
 use revue::prelude::*;
+use revue::utils::clock;
 use revue::widget::{
     away_indicator, busy_indicator, offline, online, status_indicator, Status, StatusIndicator,
     StatusSize, StatusStyle, Text,
@@ -46,16 +47,16 @@ impl StatusIndicatorDemo {
             tab: ViewTab::States,
             pulsing: false,
             pulse_frame: 0,
-            last_pulse: Instant::now(),
+            last_pulse: clock::now(),
         }
     }
 
     /// Advance the pulse about every 100ms; redraw only when it moved
     fn tick(&mut self) -> bool {
-        if !self.pulsing || self.last_pulse.elapsed() < Duration::from_millis(100) {
+        if !self.pulsing || clock::since(self.last_pulse) < Duration::from_millis(100) {
             return false;
         }
-        self.last_pulse = Instant::now();
+        self.last_pulse = clock::now();
         self.pulse_frame = self.pulse_frame.wrapping_add(1);
         true
     }
@@ -245,6 +246,8 @@ impl StatusIndicatorDemo {
                         busy_indicator()
                             .indicator_style(StatusStyle::DotWithLabel)
                             .label("In Meeting"),
+                        // The default Dot style draws a custom label too
+                        away_indicator().label("Back at 2"),
                     ],
                 ),
                 1,
@@ -356,11 +359,15 @@ fn cols(s: &str) -> u16 {
     revue::utils::unicode::display_width(s) as u16
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let demo = StatusIndicatorDemo::new();
 
-    app.run(demo, |event, demo, _app| match event {
+    app.run(demo, |event, demo, app| match event {
+        Event::Key(key_event) if key_event.key == Key::Char('q') => {
+            app.quit();
+            false
+        }
         Event::Key(key_event) => demo.handle_key(&key_event.key),
         Event::Tick => demo.tick(),
         _ => false,

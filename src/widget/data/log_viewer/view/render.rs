@@ -3,7 +3,9 @@
 use super::LogViewer;
 use crate::render::{Cell, Modifier};
 use crate::style::Color;
-use crate::utils::{char_width, display_width, truncate_to_width};
+use crate::utils::char_width;
+use crate::utils::number_fit::fit_first;
+use crate::utils::unicode::{display_width, display_width_u16, truncate_with_ellipsis};
 use crate::widget::data::log_viewer::entry::LogEntry;
 use crate::widget::theme::{DARK_GRAY, DISABLED_FG};
 use crate::widget::traits::{RenderContext, View};
@@ -20,11 +22,60 @@ struct Columns {
 
 impl Columns {
     fn new(viewer: &LogViewer, width: u16) -> Self {
-        let line_number = if viewer.show_line_numbers { 6 } else { 0 };
+        // The numbers are right-aligned in at least five columns, wider when
+        // a number has more digits, and a space after them
+        let line_number = if viewer.show_line_numbers {
+            let widest = viewer
+                .entries
+                .iter()
+                .map(|entry| entry.line_number)
+                .max()
+                .unwrap_or(0);
+            let digits = widest.checked_ilog10().map_or(1, |log| log + 1);
+            (digits.max(5) + 1) as u16
+        } else {
+            0
+        };
         let bookmark = 2;
-        let timestamp = if viewer.show_timestamps { 12 } else { 0 };
-        let level = if viewer.show_levels { 5 } else { 0 };
-        let source = if viewer.show_source { 12 } else { 0 };
+        // As wide as the widest timestamp and a space, at least 12 columns,
+        // but never past the area (#1667)
+        let timestamp = if viewer.show_timestamps {
+            let widest = viewer
+                .entries
+                .iter()
+                .filter_map(|entry| entry.timestamp.as_deref())
+                .map(display_width)
+                .max()
+                .unwrap_or(0);
+            let room = width.saturating_sub(line_number + bookmark);
+            u16::try_from(widest + 1)
+                .unwrap_or(u16::MAX)
+                .max(12)
+                .min(room)
+        } else {
+            0
+        };
+        // The icon, the 3-letter label and a space, but never past the
+        // area: in less room the label is dropped whole and the icon keeps
+        // its space where it fits (#1730)
+        let level = if viewer.show_levels {
+            let room = width.saturating_sub(line_number + bookmark + timestamp);
+            if room >= 5 {
+                5
+            } else {
+                room.min(2)
+            }
+        } else {
+            0
+        };
+        // 12 columns with the space after it, but never past the area,
+        // like the timestamp (#1723)
+        let source = if viewer.show_source {
+            let room = width.saturating_sub(line_number + bookmark + timestamp + level);
+            12.min(room)
+        } else {
+            0
+        };
         let prefix = line_number + bookmark + timestamp + level + source;
         Self {
             line_number,
@@ -36,8 +87,12 @@ impl Columns {
         }
     }
 
+    fn bookmark_x(&self) -> u16 {
+        self.line_number
+    }
+
     fn timestamp_x(&self) -> u16 {
-        self.line_number + self.bookmark
+        self.bookmark_x() + self.bookmark
     }
 
     fn level_x(&self) -> u16 {
@@ -51,6 +106,52 @@ impl Columns {
     fn message_x(&self) -> u16 {
         self.source_x() + self.source
     }
+}
+
+/// A timestamp in `width` columns, by the time ladder of the number-fit rule
+/// (#1659), as `fit_time`: in full, then its seconds dropped, then its date
+/// dropped (`HH:MM`), then a lone `…`. A time is never cut; text
+/// that holds no `HH:MM` time is cut with `…` like other text.
+fn fit_timestamp(ts: &str, width: usize) -> String {
+    let full = ts.to_string();
+    if display_width(ts) <= width {
+        return full;
+    }
+    // The time: the first `HH:MM` at the start or after a date separator
+    let is_hm = |s: &str| {
+        let b = s.as_bytes();
+        b.len() >= 5
+            && b[..2].iter().all(u8::is_ascii_digit)
+            && b[2] == b':'
+            && b[3..5].iter().all(u8::is_ascii_digit)
+    };
+    let start = if is_hm(ts) {
+        Some(0)
+    } else {
+        ts.char_indices()
+            .find(|&(i, c)| matches!(c, 'T' | ' ') && is_hm(&ts[i + 1..]))
+            .map(|(i, _)| i + 1)
+    };
+    let Some(start) = start else {
+        return truncate_with_ellipsis(ts, width);
+    };
+    let time = &ts[start..];
+    let hm = &time[..5];
+    let b = time.as_bytes();
+    let hms = (b.len() >= 8 && b[5] == b':' && b[6..8].iter().all(u8::is_ascii_digit))
+        .then(|| &time[..8]);
+    let date = &ts[..start];
+    let mut forms = Vec::new();
+    if !date.is_empty() {
+        if let Some(hms) = hms {
+            forms.push(format!("{date}{hms}"));
+        }
+        forms.push(format!("{date}{hm}"));
+    } else if let Some(hms) = hms {
+        forms.push(hms.to_string());
+    }
+    forms.push(hm.to_string());
+    fit_first(forms, width)
 }
 
 /// One entry being drawn: its row, its index in `entries`, and its colors
@@ -128,7 +229,7 @@ impl LogViewer {
     fn render_empty(&self, ctx: &mut RenderContext) {
         let area = ctx.area;
         let msg = "No log entries";
-        let x = (area.width.saturating_sub(display_width(msg) as u16)) / 2;
+        let x = (area.width.saturating_sub(display_width_u16(msg))) / 2;
         let y = area.height / 2;
         let mut dx: u16 = 0;
         for ch in msg.chars() {
@@ -148,33 +249,39 @@ impl LogViewer {
             ctx.set(x, y, blank);
         }
 
-        let mut x = 0u16;
         if self.show_line_numbers {
-            let num_str = format!("{:>5}", entry.line_number);
-            for ch in num_str.chars() {
+            let digits = columns.line_number as usize - 1;
+            let num_str = format!("{:>digits$}", entry.line_number);
+            for (x, ch) in (0..).zip(num_str.chars()) {
                 ctx.set(x, y, cell(ch, self.line_number_fg, row_bg));
-                x += 1;
             }
-            x += 1; // Space after line number
         }
 
         let bookmark_char = if entry.bookmarked { '★' } else { ' ' };
+        let x = columns.bookmark_x();
         ctx.set(x, y, cell(bookmark_char, self.bookmark_fg, row_bg));
-        x += columns.bookmark;
+        let mut x = columns.timestamp_x();
 
         if self.show_timestamps {
             if let Some(ref ts) = entry.timestamp {
-                let ts_display = truncate_to_width(ts, columns.timestamp as usize - 1);
-                self.draw_chars(ctx, x, y, ts_display, self.timestamp_fg, row_bg);
+                let ts_display = fit_timestamp(ts, columns.timestamp.saturating_sub(1).into());
+                self.draw_chars(ctx, x, y, &ts_display, self.timestamp_fg, row_bg);
             }
             x = columns.level_x();
         }
 
         if self.show_levels {
             let level_color = entry.level.color();
-            ctx.set(x, y, cell(entry.level.icon(), level_color, row_bg));
+            if columns.level > 0 {
+                ctx.set(x, y, cell(entry.level.icon(), level_color, row_bg));
+            }
             x += 1;
-            for ch in entry.level.label().chars().take(3) {
+            let label = if columns.level >= 5 {
+                entry.level.label()
+            } else {
+                ""
+            };
+            for ch in label.chars().take(3) {
                 let mut label = cell(ch, level_color, row_bg);
                 label.modifier |= Modifier::BOLD;
                 ctx.set(x, y, label);
@@ -185,8 +292,9 @@ impl LogViewer {
 
         if self.show_source {
             if let Some(ref src) = entry.source {
-                let src_display = truncate_to_width(src, columns.source as usize - 1);
-                self.draw_chars(ctx, x, y, src_display, self.source_fg, row_bg);
+                let src_display =
+                    truncate_with_ellipsis(src, columns.source.saturating_sub(1).into());
+                self.draw_chars(ctx, x, y, &src_display, self.source_fg, row_bg);
             }
             x = columns.message_x();
         }
@@ -274,8 +382,8 @@ impl LogViewer {
     /// "◉ TAIL" at the top right
     fn draw_tail_indicator(&self, ctx: &mut RenderContext) {
         let indicator = "◉ TAIL";
-        let indicator_w = display_width(indicator) as u16;
-        let x = ctx.area.width.saturating_sub(indicator_w + 2);
+        let indicator_w = display_width_u16(indicator);
+        let x = ctx.area.width.saturating_sub(indicator_w.saturating_add(2));
         let mut dx: u16 = 0;
         for ch in indicator.chars() {
             let cw = char_width(ch) as u16;

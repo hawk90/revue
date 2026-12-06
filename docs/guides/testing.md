@@ -144,6 +144,61 @@ let found = pilot.find_text("hello");       // (x, y) position
 let has = pilot.screen_contains("world");   // Boolean check
 ```
 
+## Running `main` Headless
+
+`TestApp` tests a view. `HeadlessRun` tests a whole program as it is: the
+`main` that builds the app and calls `app.run(view, handler)`. Inside
+`capture`, `App::run` and `App::run_with_handler` on the calling thread do not
+open the terminal. The app draws into a buffer of the given size, receives the
+scripted events in order and nothing else (no input, no `Tick` unless
+scripted, no signals), and `run` returns `Ok(())` when the app quits or the
+script ends. Outside `capture`, `App::run` is unchanged.
+
+```rust
+use revue::event::Key;
+use revue::testing::{HeadlessRun, MockTime};
+
+#[test]
+fn main_runs_headless() {
+    let time = MockTime::new();
+    let _clock = time.install(); // the frames do not depend on when it runs
+
+    let run = HeadlessRun::new(80, 24)
+        .ticks(3)                              // three frames' Tick events
+        .keys([Key::Down, Key::Enter])         // key presses, in order
+        .capture(my_app::main);
+
+    assert!(run.output.is_ok());               // what main returned
+    assert_eq!(run.runs, 1);                   // how many times App::run ran
+    assert!(run.first_text().contains("Welcome"));
+    insta::assert_snapshot!(run.last_text());  // first_frame/last_frame hold the buffers
+}
+```
+
+`events` appends any `Event` (a resize, a mouse click). Every `App::run` in
+the closure gets the whole script; `first_frame` is the first run's first
+frame and `last_frame` is what was on screen when the last run ended.
+`quit_by_app` says whether the last run ended because the app quit (its quit
+key, `app.quit()` or Ctrl+C) rather than because the script ran out, so a test
+that ends its script with the quit key proves the key works.
+
+The script does not move the clock by itself: install a `MockTime`, and
+`set_wall_clock` for dates. `clock(&time, per_tick)` advances that mock by
+`per_tick` just before each scripted `Tick`, for an app that measures time
+with `revue::utils::clock`:
+
+```rust
+let time = MockTime::new();
+let _clock = time.install();
+let run = HeadlessRun::new(80, 24)
+    .clock(&time, Duration::from_secs(1))
+    .ticks(10)                                 // ten seconds pass
+    .capture(my_app::main);
+assert!(run.quit_by_app, "it stopped by itself after its five seconds");
+```
+
+`tests/examples.rs` runs every example this way.
+
 ## Snapshot Testing
 
 Compare widget output against saved snapshots:
@@ -365,6 +420,30 @@ stopwatch.start();
 time.advance_ms(1234);
 stopwatch.update();
 assert_eq!(stopwatch.elapsed_millis(), 1234);
+```
+
+The time of day is separate: without more, it stays the real one even while
+the mock is installed. `set_wall_clock` fixes it at an instant and a UTC offset
+(seconds east of UTC, so the date does not depend on the machine's time zone),
+and from then on advancing the mock moves it too. `Date::today`, `Time::now`,
+`DateTimePicker::new`, the range picker presets, time-series ranges and
+time-travel snapshots read it; a custom widget reads it through
+`revue::utils::clock::wall_now`.
+
+```rust
+use revue::testing::mock_time;
+use revue::widget::{Date, Time};
+use std::time::{Duration, UNIX_EPOCH};
+
+let time = mock_time();
+// 2024-12-31 23:30 UTC, one hour east of UTC: already 00:30 on New Year's Day
+time.set_wall_clock(UNIX_EPOCH + Duration::from_secs(1_735_687_800), 3600);
+let _clock = time.install();
+assert_eq!(Date::today(), Date::new(2025, 1, 1));
+assert_eq!(Time::now(), Time::new(0, 30, 0));
+
+time.advance_secs(24 * 3600);
+assert_eq!(Date::today(), Date::new(2025, 1, 2));
 ```
 
 ### MockState

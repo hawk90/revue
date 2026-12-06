@@ -78,6 +78,7 @@ fn test_datagrid_multi_select() {
     assert!(grid.options.multi_select);
 }
 
+#[allow(deprecated)]
 #[test]
 fn test_datagrid_new() {
     let grid = DataGrid::new();
@@ -87,7 +88,7 @@ fn test_datagrid_new() {
     assert_eq!(grid.selected_row, 0);
     assert_eq!(grid.selected_col, 0);
     assert_eq!(grid.scroll_row, 0);
-    assert!(!grid.edit_state.active);
+    assert!(!grid.is_editing());
     assert!(grid.footer_rows.is_empty());
     assert!(!grid.show_footer);
     assert!(!grid.tree_mode);
@@ -294,6 +295,7 @@ fn test_datagrid_sort_fields() {
     assert_eq!(grid.sort_direction, SortDirection::Descending);
 }
 
+#[allow(deprecated)]
 #[test]
 fn test_datagrid_edit_state_fields() {
     let grid = DataGrid::new();

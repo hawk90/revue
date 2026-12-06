@@ -30,7 +30,7 @@ impl CommandPalette {
             }
             let mut cell = Cell::new(ch);
             cell.fg = Some(Color::CYAN);
-            cell.bg = Some(self.bg_color);
+            cell.bg = Some(layout.bg);
             cell.modifier |= Modifier::BOLD;
             ctx.set(title_x + dx, current_y, cell);
             dx += cw;
@@ -47,7 +47,8 @@ impl CommandPalette {
         self.draw_left(ctx, layout, current_y);
 
         // Search icon
-        let search_icon = Cell::new('🔍');
+        let mut search_icon = Cell::new('🔍');
+        search_icon.bg = Some(layout.bg);
         ctx.set(x + 2, current_y, search_icon);
 
         // The query, or the placeholder while it is empty, with the cursor
@@ -72,12 +73,10 @@ impl CommandPalette {
             |kind, ch| {
                 let mut cell = Cell::new(ch);
                 (cell.fg, cell.bg) = match kind {
-                    FieldCell::Cursor => (Some(self.bg_color), Some(Color::WHITE)),
+                    FieldCell::Cursor => (Some(layout.bg), Some(Color::WHITE)),
                     // The empty-state grey keeps its own color
-                    FieldCell::Placeholder => (Some(DISABLED_FG), Some(self.bg_color)),
-                    FieldCell::Text | FieldCell::Selected => {
-                        (Some(text_color), Some(self.bg_color))
-                    }
+                    FieldCell::Placeholder => (Some(DISABLED_FG), Some(layout.bg)),
+                    FieldCell::Text | FieldCell::Selected => (Some(text_color), Some(layout.bg)),
                 };
                 cell
             },

@@ -196,3 +196,34 @@ fn test_match_pseudo_only_child() {
     let matches = resolver.match_node(&node, get_node);
     assert_eq!(matches.len(), 1);
 }
+
+/// `:not(:hover)` and the like follow the node's state: the cached match
+/// of the first call is not reused after the state changes (#1683)
+#[test]
+fn test_match_pseudo_not_follows_state() {
+    type SetState = fn(&mut DomNode, bool);
+    let cases: [(&str, SetState); 3] = [
+        (":hover", |n, on| n.state.hovered = on),
+        (":focus", |n, on| n.state.focused = on),
+        (":checked", |n, on| n.state.checked = on),
+    ];
+    for (inner, set) in cases {
+        let stylesheet = StyleSheet {
+            rules: vec![Rule {
+                selector: format!("Button:not({inner})"),
+                declarations: vec![],
+            }],
+            variables: std::collections::HashMap::new(),
+            keyframes: std::collections::HashMap::new(),
+        };
+        let mut resolver = StyleResolver::new(&stylesheet);
+        let mut node = DomNode::new(DomId::new(1), WidgetMeta::new("Button"));
+        let get_node = |_: DomId| -> Option<&DomNode> { None };
+
+        assert_eq!(resolver.match_node(&node, get_node).len(), 1, "{inner}");
+        set(&mut node, true);
+        assert_eq!(resolver.match_node(&node, get_node).len(), 0, "{inner}");
+        set(&mut node, false);
+        assert_eq!(resolver.match_node(&node, get_node).len(), 1, "{inner}");
+    }
+}

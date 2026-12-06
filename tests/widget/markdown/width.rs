@@ -172,6 +172,43 @@ fn a_wrapped_code_line_leaves_the_number_column_blank() {
     );
 }
 
+/// A code block of lines `x1` to `x{n}` with line numbers, drawn `w` wide
+fn numbered_block(n: usize, w: u16) -> Vec<String> {
+    let code: String = (1..=n).map(|i| format!("x{i}\n")).collect();
+    let md = Markdown::new(format!("```\n{code}```")).code_line_numbers(true);
+    rows(&draw(&md, w, n as u16 + 3))
+}
+
+#[test]
+fn the_line_number_gutter_is_as_wide_as_the_last_number() {
+    // 1000 lines: four columns on every line, the code in one column (#1666)
+    let rows = numbered_block(1000, 20);
+    assert_eq!(rows[0], "┌──────────────┐");
+    assert_eq!(rows[1], "│    1 │ x1    │");
+    assert_eq!(rows[999], "│  999 │ x999  │");
+    assert_eq!(rows[1000], "│ 1000 │ x1000 │");
+    assert_eq!(rows[1001], "└──────────────┘");
+    // 999 lines keep three columns, and fewer keep at least three
+    let rows = numbered_block(999, 20);
+    assert_eq!(rows[1], "│   1 │ x1   │");
+    assert_eq!(rows[999], "│ 999 │ x999 │");
+    let rows = numbered_block(1, 20);
+    assert_eq!(rows[1], "│   1 │ x1 │");
+}
+
+#[test]
+fn a_wrapped_line_of_a_wide_gutter_leaves_it_blank() {
+    // Line 1000 wraps in a 15-column area: its rest keeps the 4-column gutter
+    let code: String = (1..=1000).map(|i| format!("x{i}\n")).collect();
+    let md = Markdown::new(format!("```\n{code}```")).code_line_numbers(true);
+    let rows = rows(&draw(&md, 15, 2100));
+    let at = rows.iter().position(|r| r.starts_with("│ 1000 │")).unwrap();
+    assert_eq!(rows[at - 1], "│  999 │ x999 │");
+    assert_eq!(rows[at], "│ 1000 │ x100 │");
+    assert_eq!(rows[at + 1], "│      │ 0    │");
+    assert_eq!(rows[at + 2], "└─────────────┘");
+}
+
 #[test]
 fn a_code_block_without_a_border_wraps_to_the_area() {
     let md = Markdown::new("```\nabcdefgh\n```").code_border(false);

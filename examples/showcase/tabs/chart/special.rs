@@ -1,7 +1,7 @@
 //! Special chart widget demos
 
-use crate::example::Example;
-use crate::theme_colors;
+use super::super::super::example::Example;
+use super::super::super::theme_colors;
 use revue::prelude::*;
 use revue::widget::{waveline, BarChart, HeatMap, Progress, ScatterChart, ScatterSeries};
 

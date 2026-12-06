@@ -1,14 +1,27 @@
 //! Validation traits and common validators for widgets
 //!
 //! Provides reusable validation utilities for form input and other interactive widgets.
+//!
+//! Deprecated since 3.19.0: use [`revue::validation`](crate::validation), the one validator set
+//! for forms, widgets and app code (#1268). Everything here keeps working until 4.0.
+// The deprecated items use each other until 4.0 (#1268)
+#![allow(deprecated)]
 
 use std::fmt;
 
 /// Result type for validation operations
+#[deprecated(
+    since = "3.19.0",
+    note = "use Result<(), revue::validation::ValidationError> (#1268)"
+)]
 pub type ValidationResult<T = ()> = Result<T, ValidationError>;
 
 /// Validation error
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[deprecated(
+    since = "3.19.0",
+    note = "use revue::validation::ValidationError (#1268)"
+)]
 pub struct ValidationError {
     /// Error message
     pub message: String,
@@ -108,6 +121,10 @@ impl std::error::Error for ValidationError {}
 ///     }
 /// }
 /// ```
+#[deprecated(
+    since = "3.19.0",
+    note = "check values with revue::validation::Validator (#1268)"
+)]
 pub trait Validatable {
     /// The error type for validation failures
     type Error: std::error::Error + Send + Sync + 'static;
@@ -132,6 +149,10 @@ pub mod validators {
     use std::fmt::Display;
 
     /// Validate that a value is not empty
+    #[deprecated(
+        since = "3.19.0",
+        note = "use revue::validation::Validator::required (#1268)"
+    )]
     pub fn require<T: Display>(value: &T, field: impl Display) -> Result<(), ValidationError> {
         if value.to_string().is_empty() {
             Err(ValidationError::required(field))
@@ -141,6 +162,10 @@ pub mod validators {
     }
 
     /// Validate minimum length, in characters (not bytes)
+    #[deprecated(
+        since = "3.19.0",
+        note = "use revue::validation::Validator::min_length (#1268)"
+    )]
     pub fn min_length(value: &str, min: usize, field: impl Display) -> Result<(), ValidationError> {
         if value.chars().count() < min {
             Err(ValidationError::min_length(field, min))
@@ -150,6 +175,10 @@ pub mod validators {
     }
 
     /// Validate maximum length, in characters (not bytes)
+    #[deprecated(
+        since = "3.19.0",
+        note = "use revue::validation::Validator::max_length (#1268)"
+    )]
     pub fn max_length(value: &str, max: usize, field: impl Display) -> Result<(), ValidationError> {
         if value.chars().count() > max {
             Err(ValidationError::max_length(field, max))
@@ -159,6 +188,10 @@ pub mod validators {
     }
 
     /// Validate email format (basic check for @ symbol)
+    #[deprecated(
+        since = "3.19.0",
+        note = "use revue::validation::Validator::email (a stricter check) (#1268)"
+    )]
     pub fn email(value: &str) -> Result<(), ValidationError> {
         if !value.contains('@') || !value.contains('.') {
             Err(ValidationError::email(value))
@@ -168,6 +201,10 @@ pub mod validators {
     }
 
     /// Validate numeric range
+    #[deprecated(
+        since = "3.19.0",
+        note = "use revue::validation::Validator::value_range (#1268)"
+    )]
     pub fn range<T: Display + PartialOrd>(
         value: T,
         min: T,
@@ -185,6 +222,10 @@ pub mod validators {
     }
 
     /// Validate with a custom predicate
+    #[deprecated(
+        since = "3.19.0",
+        note = "use revue::validation::Validator::custom or Validator::new (#1268)"
+    )]
     pub fn custom<T>(
         value: &T,
         predicate: impl Fn(&T) -> bool,
@@ -198,6 +239,10 @@ pub mod validators {
     }
 
     /// Validate using a string pattern (simple contains check)
+    #[deprecated(
+        since = "3.19.0",
+        note = "use revue::validation::Validator::contains (or Validator::pattern for a regex) (#1268)"
+    )]
     pub fn pattern(value: &str, pattern: &str, field: impl Display) -> Result<(), ValidationError> {
         if value.contains(pattern) {
             Ok(())

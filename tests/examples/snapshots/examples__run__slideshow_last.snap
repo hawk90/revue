@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: run.last_text()
+---
+Terminal presentations with style!
+                                                                       PREVIEW
+## Slide Features
+• Markdown support
+• Syntax highlighting
+• Speaker notes (hidden)
+
+## Code Example
+┌────────────────────────────────┐
+│ fn main() {                    │
+│     println!("Hello, Revue!"); │
+│ }                              │
+└────────────────────────────────┘
+
+## Navigation
+┌───────────┬────────────────┐
+│ Key       │ Action         │
+├───────────┼────────────────┤
+│ → / Space │ Next slide     │
+│ ←         │ Previous slide │
+│ Home      │ First slide    │
+│ End       │ Last slide     │
+│ s         │ Toggle mode    │
+└───────────┴────────────────┘

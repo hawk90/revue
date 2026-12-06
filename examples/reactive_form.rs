@@ -226,8 +226,8 @@ impl View for ReactiveForm {
                 // Show errors only if touched or focused
                 if (is_touched || is_focused) && !value.is_empty() {
                     for error in errors {
-                        field_view = field_view
-                            .child_sized(Text::error(format!("  → {}", error.message)), 1);
+                        field_view =
+                            field_view.child_sized(Text::error(format!("  → {}", error)), 1);
                         rows += 1;
                     }
                 }
@@ -245,7 +245,8 @@ impl View for ReactiveForm {
             ("[Tab]", "Next field"),
             ("[Shift+Tab]", "Previous field"),
             ("[Enter]", "Submit form"),
-            ("[q]", "Quit"),
+            // Every other key is typed into the field
+            ("[Ctrl+C]", "Quit"),
         ] {
             controls = controls.child_sized(
                 hstack()
@@ -295,7 +296,7 @@ impl View for ReactiveForm {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("Reactive Form Example (FormState API)");
     println!("Demonstrates the high-level form API with automatic validation.\n");
 

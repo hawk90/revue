@@ -3,6 +3,8 @@
 use super::view::width_of;
 use super::{CellDisplay, ColorScale, HeatMap};
 use crate::style::Color;
+use crate::utils::number_fit::format_set;
+use crate::utils::unicode::display_width;
 use crate::widget::Text;
 
 impl HeatMap {
@@ -17,8 +19,13 @@ impl HeatMap {
 
     /// Get color for value
     pub fn color_for(&self, value: f64) -> Color {
-        let normalized = self.normalize(value);
+        self.color_at_position(self.normalize(value))
+    }
 
+    /// The color at `normalized` (0.0 = low, 1.0 = high) on this map's scale,
+    /// blending the custom colors for `ColorScale::Custom`; the cells and
+    /// the legend both go through it
+    pub(super) fn color_at_position(&self, normalized: f64) -> Color {
         if let (ColorScale::Custom, Some((low, high))) = (self.color_scale, &self.custom_colors) {
             // Linear interpolation
             Color::rgb(
@@ -32,36 +39,47 @@ impl HeatMap {
     }
 
     /// Render cell content
+    ///
+    /// A shown value is right-aligned in a column as wide as the map's
+    /// widest value plus a one-column gap.
     pub fn render_cell(&self, value: f64) -> String {
-        if self.show_values {
-            format!(
-                "{:>width$.prec$}",
-                value,
-                width = self.drawn_cell_width(),
-                prec = self.value_decimals
-            )
-        } else {
-            match self.cell_display {
-                CellDisplay::Block => "█".repeat(self.drawn_cell_width()),
-                CellDisplay::HalfBlock => "▀".repeat(self.drawn_cell_width()),
-                CellDisplay::Value => {
-                    format!(
-                        "{:>width$.prec$}",
-                        value,
-                        width = self.drawn_cell_width(),
-                        prec = self.value_decimals
-                    )
-                }
-                CellDisplay::Custom => "■".repeat(self.drawn_cell_width()),
-            }
+        let width = self.drawn_cell_width();
+        let text = self.shows_values().then(|| {
+            format_set(&[value], usize::MAX, Some(self.value_decimals))
+                .pop()
+                .unwrap_or_default()
+        });
+        self.cell_string(text.as_deref(), width)
+    }
+
+    /// The cell `width` columns wide: the value `text` right-aligned when
+    /// values are shown, else the display's blocks
+    pub(super) fn cell_string(&self, text: Option<&str>, width: usize) -> String {
+        if let Some(text) = text {
+            return pad_left(text, width);
+        }
+        match self.cell_display {
+            CellDisplay::HalfBlock => "▀".repeat(width),
+            CellDisplay::Custom => "■".repeat(width),
+            CellDisplay::Block | CellDisplay::Value => "█".repeat(width),
         }
     }
 
     /// The cell for `value` at (`row_idx`, `col_idx`) and its width: colored
     /// text, or the value on a colored background, bold when highlighted
-    pub(super) fn cell_text(&self, row_idx: usize, col_idx: usize, value: f64) -> (Text, u16) {
+    ///
+    /// `text` is the value as shown (None while blocks are drawn) and
+    /// `width` the column width.
+    pub(super) fn cell_text(
+        &self,
+        row_idx: usize,
+        col_idx: usize,
+        value: f64,
+        text: Option<&str>,
+        width: usize,
+    ) -> (Text, u16) {
         let color = self.color_for(value);
-        let cell_str = self.render_cell(value);
+        let cell_str = self.cell_string(text, width);
 
         let is_highlighted = self.highlighted == Some((row_idx, col_idx));
 
@@ -89,4 +107,10 @@ impl HeatMap {
 
         (cell_text, cell_width)
     }
+}
+
+/// `text` right-aligned in `width` columns
+fn pad_left(text: &str, width: usize) -> String {
+    let pad = width.saturating_sub(display_width(text));
+    format!("{}{text}", " ".repeat(pad))
 }

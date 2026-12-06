@@ -142,6 +142,9 @@ pub trait AppConfig: Sized + DeserializeOwned {
 
     /// Load config from default location
     ///
+    /// Does not call [`validate`](Self::validate): use
+    /// [`load_validated`](Self::load_validated) for that.
+    ///
     /// # Errors
     ///
     /// Returns error if:
@@ -154,7 +157,63 @@ pub trait AppConfig: Sized + DeserializeOwned {
         Self::load_from(&path)
     }
 
+    /// Load config from default location, then [`validate`](Self::validate)
+    /// it
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`load`](Self::load), and the error `validate` returns.
+    fn load_validated() -> Result<Self, ConfigError> {
+        let path = Self::config_path()?;
+        Self::load_validated_from(&path)
+    }
+
+    /// Load config from specific path, then [`validate`](Self::validate) it
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use revue::patterns::{AppConfig, ConfigError};
+    /// use serde::Deserialize;
+    ///
+    /// #[derive(Deserialize)]
+    /// struct MyAppConfig {
+    ///     api_token: String,
+    /// }
+    ///
+    /// impl AppConfig for MyAppConfig {
+    ///     fn config_dir() -> &'static str {
+    ///         "myapp"
+    ///     }
+    ///
+    ///     fn validate(&self) -> Result<(), ConfigError> {
+    ///         if self.api_token.is_empty() {
+    ///             return Err(ConfigError::ValidationError("api_token is empty".into()));
+    ///         }
+    ///         Ok(())
+    ///     }
+    /// }
+    ///
+    /// let path = std::env::temp_dir().join("revue-doc-load-validated.toml");
+    /// std::fs::write(&path, "api_token = \"\"").unwrap();
+    /// // `load_from` takes the empty token; `load_validated_from` does not
+    /// assert!(MyAppConfig::load_from(&path).is_ok());
+    /// assert!(matches!(
+    ///     MyAppConfig::load_validated_from(&path),
+    ///     Err(ConfigError::ValidationError(_))
+    /// ));
+    /// # std::fs::remove_file(&path).ok();
+    /// ```
+    fn load_validated_from(path: &Path) -> Result<Self, ConfigError> {
+        let config = Self::load_from(path)?;
+        config.validate()?;
+        Ok(config)
+    }
+
     /// Load config from specific path
+    ///
+    /// Does not call [`validate`](Self::validate): use
+    /// [`load_validated_from`](Self::load_validated_from) for that.
     fn load_from(path: &Path) -> Result<Self, ConfigError> {
         if !path.exists() {
             return Err(ConfigError::NotFound(path.to_path_buf()));
@@ -258,8 +317,11 @@ pub trait AppConfig: Sized + DeserializeOwned {
 
     /// Validate configuration
     ///
-    /// Override to add custom validation logic. [`load`](Self::load) does not
-    /// call it: call it on the loaded config.
+    /// Override to add custom validation logic.
+    /// [`load_validated`](Self::load_validated) and
+    /// [`load_validated_from`](Self::load_validated_from) call it;
+    /// [`load`](Self::load), [`load_from`](Self::load_from) and the other
+    /// loaders do not.
     ///
     /// # Example
     ///

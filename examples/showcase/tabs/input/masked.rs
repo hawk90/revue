@@ -1,7 +1,7 @@
 //! Masked input widget demos (MaskedInput, PinInput, CreditCardInput)
 
-use crate::example::Example;
-use crate::theme_colors;
+use super::super::super::example::Example;
+use super::super::super::theme_colors;
 use revue::prelude::*;
 use revue::widget::{credit_card_input, masked_input, password_input, pin_input, MaskStyle};
 

@@ -6,7 +6,8 @@ use super::types::{ComponentStats, Frame, ProfilerView, RenderEvent};
 use crate::layout::Rect;
 use crate::render::Buffer;
 use crate::style::Color;
-use crate::utils::{display_width, truncate_with_suffix};
+use crate::utils::unicode::{display_width, display_width_u16};
+use crate::utils::{pad_to_width, truncate_with_ellipsis};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
@@ -203,11 +204,18 @@ impl Profiler {
             return;
         }
 
-        // Header
-        let header = format!(
-            "Flamegraph - {} frames, avg {:.2}ms/frame",
-            self.frames.len(),
-            self.avg_frame_time().as_secs_f64() * 1000.0
+        // Header: the average goes first, then the frame count (#1722)
+        let frames = format!("Flamegraph - {} frames", self.frames.len());
+        let header = first_fit(
+            [
+                format!(
+                    "{frames}, avg {:.2}ms/frame",
+                    self.avg_frame_time().as_secs_f64() * 1000.0
+                ),
+                frames,
+            ],
+            "Flamegraph",
+            area.width,
         );
         self.render_text(buffer, area, area.x, area.y, &header, config.fg_color);
 
@@ -254,11 +262,12 @@ impl Profiler {
                     }
                 }
 
-                // Draw label
-                let label = format!(
-                    "{} ({:.2}ms)",
-                    event.component,
-                    event.duration.as_secs_f64() * 1000.0
+                // Draw label: the name cut with `…` before its time, or
+                // the name alone when no part of it fits before the time
+                let label = name_then(
+                    &event.component,
+                    &format!(" ({:.2}ms)", event.duration.as_secs_f64() * 1000.0),
+                    area.width,
                 );
                 self.render_text(buffer, area, area.x, y, &label, config.bg_color);
             }
@@ -272,7 +281,11 @@ impl Profiler {
         }
 
         // Header
-        let header = format!("Timeline - {} frames", self.frames.len());
+        let header = first_fit(
+            [format!("Timeline - {} frames", self.frames.len())],
+            "Timeline",
+            area.width,
+        );
         self.render_text(buffer, area, area.x, area.y, &header, config.fg_color);
 
         let content_y = area.y.saturating_add(2);
@@ -337,11 +350,21 @@ impl Profiler {
         // Show frame info at bottom
         if let Some(idx) = self.selected_frame {
             if let Some(frame) = self.frames.get(idx) {
-                let info = format!(
-                    "Frame {}: {:.2}ms, {} renders",
+                // The render count goes first, then the time, then the
+                // frame number is a lone `…` (#1722)
+                let time = format!(
+                    "Frame {}: {:.2}ms",
                     frame.number,
-                    frame.duration.as_secs_f64() * 1000.0,
-                    frame.event_count()
+                    frame.duration.as_secs_f64() * 1000.0
+                );
+                let info = first_fit(
+                    [
+                        format!("{time}, {} renders", frame.event_count()),
+                        time,
+                        format!("Frame {}", frame.number),
+                    ],
+                    "…",
+                    area.width,
                 );
                 self.render_text(
                     buffer,
@@ -370,6 +393,35 @@ impl Profiler {
 
         let stats = self.stats_by_time();
 
+        // Each number column is as wide as its widest value over every row
+        // (at least 6 for the times and 4 for the count), so no row shifts.
+        // The fields that do not fit before the reason indicator (the last
+        // 2 columns) are dropped whole, renders first, then avg, then total,
+        // so no number is ever cut (#1659, #1713).
+        let ms = |d: Duration| format!("{:.2}", d.as_secs_f64() * 1000.0);
+        let widest = |f: &dyn Fn(&ComponentStats) -> usize, min: usize| {
+            stats.iter().map(|s| f(s)).max().unwrap_or(0).max(min)
+        };
+        let total_width = widest(&|s| ms(s.total_time).len(), 6);
+        let avg_width = widest(&|s| ms(s.avg_time).len(), 6);
+        let count_width = widest(&|s| crate::utils::number_fit::digits(s.render_count), 4);
+        let room = usize::from(area.width).saturating_sub(2);
+        // The name column, 20 columns or the room left (#1722)
+        let name_width = room.min(20);
+        // The name, then each field with its separator, in priority order
+        let mut used = 20;
+        let shown = [
+            1 + total_width + "ms total".len(),
+            2 + avg_width + "ms avg".len(),
+            2 + count_width + " renders".len(),
+        ]
+        .into_iter()
+        .take_while(|field| {
+            used += field;
+            used <= room
+        })
+        .count();
+
         for (i, stat) in stats
             .iter()
             .skip(self.scroll_offset)
@@ -378,17 +430,18 @@ impl Profiler {
         {
             let y = content_y.saturating_add(i as u16);
 
-            // Component name
-            let name = truncate_with_suffix(&stat.name, 20, "...");
-
-            // Stats
-            let line = format!(
-                "{:<20} {:>6.2}ms total  {:>6.2}ms avg  {:>4} renders",
-                name,
-                stat.total_time.as_secs_f64() * 1000.0,
-                stat.avg_time.as_secs_f64() * 1000.0,
-                stat.render_count
-            );
+            // Component name, cut with `…` to its column
+            let mut line =
+                pad_to_width(&truncate_with_ellipsis(&stat.name, name_width), name_width);
+            if shown > 0 {
+                line += &format!(" {:>total_width$}ms total", ms(stat.total_time));
+            }
+            if shown > 1 {
+                line += &format!("  {:>avg_width$}ms avg", ms(stat.avg_time));
+            }
+            if shown > 2 {
+                line += &format!("  {:>count_width$} renders", stat.render_count);
+            }
 
             self.render_text(buffer, area, area.x, y, &line, config.fg_color);
 
@@ -416,6 +469,23 @@ impl Profiler {
 
         let stats = self.stats_by_count();
         let max_count = stats.first().map(|s| s.render_count).unwrap_or(1);
+        // The name column, 20 columns or the area's width (#1722)
+        let name_width = usize::from(area.width).min(20);
+        // The counts are right-aligned in a column as wide as the largest,
+        // at least 6, and the bars start one column after it (#1668). In a
+        // narrower area the padding to 6 gives way first, so a bar cell is
+        // left while the digits fit (#1731); a count that does not fit is a
+        // lone `…`.
+        let digits = crate::utils::number_fit::digits(max_count);
+        let count_width = digits.max(6);
+        let room = usize::from(area.width).saturating_sub(name_width + 1);
+        let count_room = if room >= digits + 2 {
+            count_width.min(room - 2)
+        } else {
+            room.min(digits)
+        };
+        // The bar starts right after the name and count columns (#1731)
+        let bar_offset = u16::try_from(name_width + 1 + count_room + 1).unwrap_or(u16::MAX);
 
         for (i, stat) in stats
             .iter()
@@ -425,8 +495,8 @@ impl Profiler {
         {
             let y = content_y.saturating_add(i as u16);
 
-            // Component name
-            let name = truncate_with_suffix(&stat.name, 20, "...");
+            // Component name, cut with `…` to its column
+            let name = pad_to_width(&truncate_with_ellipsis(&stat.name, name_width), name_width);
 
             // Bar width based on count
             let bar_width =
@@ -434,11 +504,12 @@ impl Profiler {
             let bar_width = bar_width.max(1);
 
             // Draw name and count
-            let count_str = format!("{:<20} {:>6}", name, stat.render_count);
+            let count = crate::utils::number_fit::fit_exact(stat.render_count, count_room);
+            let count_str = format!("{} {:>count_room$}", name, count);
             self.render_text(buffer, area, area.x, y, &count_str, config.fg_color);
 
             // Draw bar
-            let bar_start = area.x.saturating_add(28);
+            let bar_start = area.x.saturating_add(bar_offset);
             for x in bar_start..bar_start.saturating_add(bar_width) {
                 if x < area.x.saturating_add(area.width) {
                     if let Some(cell) = buffer.get_mut(x, y) {
@@ -453,7 +524,7 @@ impl Profiler {
     fn render_empty(&self, buffer: &mut Buffer, area: Rect, config: &DevToolsConfig, msg: &str) {
         let x = area
             .x
-            .saturating_add(area.width.saturating_sub(display_width(msg) as u16) / 2);
+            .saturating_add(area.width.saturating_sub(display_width_u16(msg)) / 2);
         let y = area.y.saturating_add(area.height / 2);
         self.render_text(buffer, area, x, y, msg, config.fg_color);
     }
@@ -471,6 +542,31 @@ impl Profiler {
         let max_x = area.x.saturating_add(area.width);
         draw_text_overlay_clipped(buffer, x, y, max_x, text, color, None);
     }
+}
+
+/// The first of `forms` that fits `width` columns, else `title` cut with
+/// `…`: a number in a form is never cut (#1659)
+fn first_fit<const N: usize>(forms: [String; N], title: &str, width: u16) -> String {
+    let width = usize::from(width);
+    forms
+        .into_iter()
+        .find(|form| display_width(form) <= width)
+        .unwrap_or_else(|| truncate_with_ellipsis(title, width))
+}
+
+/// `name` then `suffix` (a number field) in `width` columns: the name is
+/// cut with `…` before the suffix while at least one of its characters
+/// stays, else the suffix is dropped whole and the name alone is cut
+fn name_then(name: &str, suffix: &str, width: u16) -> String {
+    let width = usize::from(width);
+    let name_room = width.saturating_sub(display_width(suffix));
+    if display_width(suffix) <= width {
+        let cut = truncate_with_ellipsis(name, name_room);
+        if cut == name || (!cut.is_empty() && cut != "…") {
+            return cut + suffix;
+        }
+    }
+    truncate_with_ellipsis(name, width)
 }
 
 impl Default for Profiler {

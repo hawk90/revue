@@ -47,3 +47,31 @@ fn the_task_is_not_running_once_its_result_was_taken() {
     assert_eq!(task.try_recv(), Some(42));
     assert!(!task.is_running());
 }
+
+/// `detach` returns while the task's closure is still running, and the
+/// closure still runs to its end (#825)
+#[test]
+fn detach_does_not_wait_for_the_task() {
+    use std::sync::mpsc;
+    let (release, wait) = mpsc::channel::<()>();
+    let (finished, ended) = mpsc::channel::<()>();
+    let task = AsyncTask::spawn(move || {
+        // Blocks until the test releases it, which it does only after
+        // `detach` returned: a joining detach would never return
+        let _ = wait.recv();
+        let _ = finished.send(());
+        42
+    });
+
+    let (detached, returned) = mpsc::channel::<()>();
+    std::thread::spawn(move || {
+        task.detach();
+        let _ = detached.send(());
+    });
+    let ok = returned.recv_timeout(Duration::from_secs(10)).is_ok();
+    release.send(()).unwrap();
+    assert!(ok, "detach waited for the task");
+
+    // Sending its result to the dropped receiver does not stop the closure
+    assert!(ended.recv_timeout(Duration::from_secs(10)).is_ok());
+}

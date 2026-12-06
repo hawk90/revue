@@ -4,7 +4,12 @@ use super::render::BoxPlotRender;
 use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
-use crate::utils::{char_width, display_width, truncate_to_width};
+use crate::utils::char_width;
+use crate::utils::unicode::truncate_with_ellipsis;
+use crate::widget::data::chart::chart_common::Axis;
+use crate::widget::data::chart::chart_render::{
+    render_chart_y_labels, render_value_x_labels, spread_names,
+};
 use crate::widget::traits::RenderContext;
 
 impl<'a> BoxPlotRender<'a> {
@@ -25,24 +30,29 @@ impl<'a> BoxPlotRender<'a> {
         let mut put_str = |text: &str, x: u16, y: u16, min_x: u16, max_x: u16, fg: Color| {
             let mut dx: u16 = 0;
             for ch in text.chars() {
-                let cx = x + dx;
-                if cx >= min_x && cx < max_x && y < area.y + area.height {
+                let cx = x.saturating_add(dx);
+                if cx >= max_x {
+                    break;
+                }
+                if cx >= min_x && y < area.y + area.height {
                     let mut cell = Cell::new(ch);
                     cell.fg = Some(fg);
                     ctx.set(cx, y, cell);
                 }
-                dx += char_width(ch) as u16;
+                dx = dx.saturating_add(char_width(ch) as u16);
             }
         };
 
-        // Group labels, left-aligned in the label column on each group's center row
+        // Group labels, left-aligned in the label column on each group's
+        // center row; `…` on the first row past them when groups are left out
         let label_width = chart.x.saturating_sub(area.x + 1) as usize;
-        let group_height = chart.height / self.group_count as u16;
-        for (i, group) in self.groups.iter().enumerate() {
+        let (shown, group_height, marker) = self.group_bands(chart.height);
+        for (i, group) in self.groups.iter().enumerate().take(shown) {
             let y = chart.y + (i as u16 * group_height) + group_height / 2;
-            let label = truncate_to_width(&group.label, label_width);
+            // A name: cut with `…` (#1659)
+            let label = truncate_with_ellipsis(&group.label, label_width);
             put_str(
-                label,
+                &label,
                 area.x,
                 y,
                 area.x,
@@ -50,86 +60,109 @@ impl<'a> BoxPlotRender<'a> {
                 category_axis.color,
             );
         }
-
-        // Five value labels under the chart, from min (left) to max (right),
-        // centered on their tick and kept inside the chart columns. A label
-        // that would touch the previous one is skipped.
-        let (min, max) = self.bounds;
-        let y = chart.y + chart.height;
-        let right_edge = chart.x + chart.width;
-        let span = chart.width.saturating_sub(1);
-        let mut next_free = chart.x;
-        for i in 0..=4u16 {
-            let value = min + (max - min) * i as f64 / 4.0;
-            let label = value_axis.format_value(value);
-            let width = display_width(&label) as u16;
-            let tick = chart.x + i * span / 4;
-            let start = tick
-                .saturating_sub(width / 2)
-                .max(chart.x)
-                .min(right_edge.saturating_sub(width));
-            if start < next_free {
-                continue;
-            }
-            put_str(&label, start, y, chart.x, right_edge, value_axis.color);
-            next_free = start + width + 1;
+        if let Some(offset) = marker {
+            put_str(
+                "…",
+                area.x,
+                chart.y + offset,
+                area.x,
+                chart.x.saturating_sub(1),
+                category_axis.color,
+            );
         }
+
+        // The value axis's ticks under the chart, from min (left) to max
+        // (right), on the columns of the boxes (#990), inside the chart
+        // columns, by the number-fit rule: thinned with both ends kept
+        // (#1661), never cut (#1659)
+        let y = chart.y + chart.height;
+        let style = Cell {
+            fg: Some(value_axis.color),
+            ..Cell::default()
+        };
+        render_value_x_labels(
+            ctx,
+            (chart.x, chart.width.saturating_sub(1)),
+            (self.bounds, value_axis.ticks, &value_axis.format),
+            (y, (chart.x, chart.x + chart.width)),
+            (style, None),
+        );
     }
 
-    /// Render axis labels for a vertical plot
+    /// Render axis labels for a vertical plot; a value label that would
+    /// share a cell with `cover` (the legend box) is left out
     pub fn render_axes(
         &self,
         ctx: &mut RenderContext,
         area: Rect,
-        value_axis: &crate::widget::data::chart::chart_common::Axis,
-        category_axis: &crate::widget::data::chart::chart_common::Axis,
+        (value_axis, category_axis): (&Axis, &Axis),
+        cover: Option<Rect>,
     ) {
         if self.groups.is_empty() {
             return;
         }
 
-        let (min, max) = self.bounds;
+        // Value axis labels (left side), on the rows of the boxes (#990),
+        // left-aligned in the label column before the chart's gap column;
+        // a wider label is cut with `…`
+        let columns = self.chart_area.x.saturating_sub(area.x + 1);
+        render_chart_y_labels(
+            ctx,
+            self.chart_area,
+            (area.x, columns),
+            (value_axis, self.bounds),
+            cover,
+        );
 
-        // Value axis labels (left side)
-        let y_label_width = 6u16;
-        for i in 0..=4 {
-            let value = max - (max - min) * i as f64 / 4.0;
-            let label = value_axis.format_value(value);
-            let y = area.y + 1 + (i as u16 * (area.height - 3) / 4);
+        // Category axis labels (bottom): each name centered under its
+        // group's band of the chart columns, spread over the free cells of
+        // the row and cut with `…` only when it still does not fit (#1699).
+        // When groups are left out, `…` takes the column after the last
+        // band and names stop before it.
+        let chart = self.chart_area;
+        let (shown, group_width, marker) = self.group_bands(chart.width);
+        let y = area.y + area.height - 1;
+        let right_edge = match marker {
+            Some(offset) => chart.x + offset,
+            None => area.x + area.width,
+        };
+        let mut put = |x: u16, ch: char| {
+            let mut cell = Cell::new(ch);
+            cell.fg = Some(category_axis.color);
+            ctx.set(x, y, cell);
+        };
 
-            let label_truncated = truncate_to_width(&label, y_label_width as usize - 1);
+        let band_x = |i: usize| {
+            chart
+                .x
+                .saturating_add((i as u16).saturating_mul(group_width))
+        };
+        let names: Vec<&str> = self
+            .groups
+            .iter()
+            .take(shown)
+            .map(|g| g.label.as_str())
+            .collect();
+        let owns: Vec<(u16, u16)> = (0..shown)
+            .map(|i| {
+                let end = band_x(i).saturating_add(group_width).min(right_edge);
+                (band_x(i).min(end), end)
+            })
+            .collect();
+        let center =
+            |i: usize, w: u16| i32::from(band_x(i)) + i32::from(group_width / 2) - i32::from(w / 2);
+        for (x, label) in spread_names(&names, &owns, center, (chart.x, right_edge))
+            .into_iter()
+            .flatten()
+        {
             let mut dx: u16 = 0;
-            for ch in label_truncated.chars() {
-                let x = area.x + dx;
-                if x < area.x + y_label_width && y < area.y + area.height {
-                    let mut cell = Cell::new(ch);
-                    cell.fg = Some(value_axis.color);
-                    ctx.set(x, y, cell);
-                }
-                dx += char_width(ch) as u16;
+            for ch in label.chars() {
+                put(x.saturating_add(dx), ch);
+                dx = dx.saturating_add(char_width(ch) as u16);
             }
         }
-
-        // Category axis labels (bottom)
-        let n_groups = self.group_count;
-        let chart_width = area.width.saturating_sub(y_label_width);
-        let group_width = chart_width / n_groups as u16;
-
-        for (i, group) in self.groups.iter().enumerate() {
-            let x = area.x + y_label_width + (i as u16 * group_width) + group_width / 2;
-            let y = area.y + area.height - 1;
-            let label_start = x.saturating_sub(display_width(&group.label) as u16 / 2);
-
-            let mut dx: u16 = 0;
-            for ch in group.label.chars() {
-                let label_x = label_start + dx;
-                if label_x >= area.x + y_label_width && label_x < area.x + area.width {
-                    let mut cell = Cell::new(ch);
-                    cell.fg = Some(category_axis.color);
-                    ctx.set(label_x, y, cell);
-                }
-                dx += char_width(ch) as u16;
-            }
+        if marker.is_some() {
+            put(right_edge, '…');
         }
     }
 }

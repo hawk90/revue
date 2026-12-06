@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: first
+---
+                              🎯 Drag & Drop Demo
+                         Sortable lists and drop zones
+
+[Tasks]   Completed    Trash
+
+╔═📋 Tasks (5)════════════════════════╗  ╭─✅ Completed (0)────────────────────╮
+║▶ Review pull request                ║  │Drop completed tasks here            │
+║  Write documentation                ║  │                                     │
+║  Fix bug #123                       ║  ╰─────────────────────────────────────╯
+║  Add unit tests                     ║
+║  Refactor module                    ║  ╭─🗑  Trash (0)────────────────────────╮
+║                                     ║  │Drop items to delete                 │
+╚═════════════════════════════════════╝  ╰─────────────────────────────────────╯
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│             Use ↑↓ to select, Enter to drag, Tab to switch zones             │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─Controls─────────────────────────────────────────────────────────────────────┐
+│[1-3]    Switch panels                                                        │
+│[Tab]    Next panel                                                           │
+│[r]      Reset demo                                                           │
+│[q]      Quit                                                                 │
+└──────────────────────────────────────────────────────────────────────────────┘

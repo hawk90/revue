@@ -3,8 +3,9 @@
 use super::{Gauge, GaugeStyle, LabelPosition};
 use crate::render::{Cell, Modifier};
 use crate::style::Color;
+use crate::utils::char_width;
 use crate::utils::color::contrast_color;
-use crate::utils::{char_width, display_width};
+use crate::utils::unicode::{display_width_u16, truncate_with_ellipsis};
 use crate::widget::traits::{RenderContext, View};
 
 impl Gauge {
@@ -35,7 +36,8 @@ impl Gauge {
         if let Some(ref label) = self.label {
             label.clone()
         } else if self.show_percent {
-            format!("{:.0}%", self.value * 100.0)
+            // 100% only when full and 0% only when empty (#1665)
+            crate::utils::format::format_percent(self.value)
         } else {
             let display_value = self.min + self.value * (self.max - self.min);
             format!("{:.0}", display_value)
@@ -47,16 +49,59 @@ impl Gauge {
     fn body_size(&self, avail_w: u16, avail_h: u16) -> (u16, u16) {
         let (w, h) = match self.style {
             GaugeStyle::Bar => (self.width.min(avail_w), 1),
-            GaugeStyle::Battery => (self.width.min(avail_w).max(6), 1),
+            GaugeStyle::Battery => (self.battery_width(avail_w), 1),
             GaugeStyle::Segments => (self.segments.min(avail_w / 2).saturating_mul(2), 1),
             GaugeStyle::Dots => (self.segments.min(avail_w), 1),
             GaugeStyle::Vertical => (1, self.height.min(avail_h)),
-            GaugeStyle::Thermometer => (1, self.height.min(avail_h).max(3)),
-            GaugeStyle::Arc => (self.width.min(avail_w).max(8), avail_h.min(3)),
-            // `(` + five dots + `)`
-            GaugeStyle::Circle => (7, 1),
+            GaugeStyle::Thermometer => (1, self.thermometer_height(avail_h)),
+            GaugeStyle::Arc => (self.arc_width(avail_w), avail_h.min(3)),
+            GaugeStyle::Circle => (self.circle_dots(avail_w).map_or(0, |dots| dots + 2), 1),
         };
         (w.min(avail_w), h.min(avail_h))
+    }
+
+    /// The columns the arc takes in an area `avail_w` wide: at least 8,
+    /// but never wider than the area, so a narrower one shrinks the arc to
+    /// it as `Bar` shrinks to its area; 0 (nothing drawn) below 3, where no
+    /// cell is left between the corners to show the reading
+    fn arc_width(&self, avail_w: u16) -> u16 {
+        let width = self.width.max(8).min(avail_w);
+        if width < 3 {
+            0
+        } else {
+            width
+        }
+    }
+
+    /// The columns the battery takes in an area `avail_w` wide: at least 6,
+    /// but never wider than the area, as the arc; 0 (nothing drawn) below 4,
+    /// where `[`, one cell of charge, `]` and the cap no longer fit
+    fn battery_width(&self, avail_w: u16) -> u16 {
+        let width = self.width.max(6).min(avail_w);
+        if width < 4 {
+            0
+        } else {
+            width
+        }
+    }
+
+    /// The rows the thermometer takes in an area `avail_h` tall: at least 3,
+    /// but never taller than the area; 0 (nothing drawn) below 2, where only
+    /// the bulb would fit and no tube shows the reading
+    fn thermometer_height(&self, avail_h: u16) -> u16 {
+        let height = self.height.max(3).min(avail_h);
+        if height < 2 {
+            0
+        } else {
+            height
+        }
+    }
+
+    /// The dots of the circle in an area `avail_w` wide: five, or as many as
+    /// fit between `(` and `)`; `None` (nothing drawn) when not one does
+    fn circle_dots(&self, avail_w: u16) -> Option<u16> {
+        let dots = avail_w.saturating_sub(2).min(5);
+        (dots > 0).then_some(dots)
     }
 
     /// Render bar style
@@ -86,13 +131,16 @@ impl Gauge {
         // Draw label inside
         if matches!(self.label_position, LabelPosition::Inside) {
             let label = self.get_label();
-            let lw = display_width(&label) as u16;
+            let lw = display_width_u16(&label);
             let label_x = (width.saturating_sub(lw)) / 2;
             let mut dx: u16 = 0;
             for ch in label.chars() {
                 let cw = char_width(ch) as u16;
-                let x = label_x + dx;
-                if x + cw <= width {
+                let x = label_x.saturating_add(dx);
+                if x >= width {
+                    break;
+                }
+                if x.saturating_add(cw) <= width {
                     let is_filled = x < filled;
                     let bg = if is_filled {
                         self.fill_bg.unwrap_or(color)
@@ -105,15 +153,17 @@ impl Gauge {
                     cell.modifier |= Modifier::BOLD;
                     ctx.set(x, 0, cell);
                 }
-                dx += cw;
+                dx = dx.saturating_add(cw);
             }
         }
     }
 
     /// Render battery style
     fn render_battery(&self, ctx: &mut RenderContext) {
-        let area = ctx.area;
-        let width = self.width.min(area.width).max(6);
+        let width = self.battery_width(ctx.area.width);
+        if width == 0 {
+            return;
+        }
         let inner_width = width - 3; // Account for borders and cap
         let filled = (self.value * inner_width as f64).round() as u16;
         let color = self.current_color(ctx);
@@ -144,8 +194,10 @@ impl Gauge {
 
     /// Render thermometer style
     fn render_thermometer(&self, ctx: &mut RenderContext) {
-        let area = ctx.area;
-        let height = self.height.min(area.height).max(3);
+        let height = self.thermometer_height(ctx.area.height);
+        if height == 0 {
+            return;
+        }
         let filled = (self.value * (height - 1) as f64).round() as u16;
         let color = self.current_color(ctx);
 
@@ -177,7 +229,10 @@ impl Gauge {
         // Simple text-based arc: ╭───────╮
         //                        │ 75%   │
         //                        ╰───────╯
-        let width = self.width.min(area.width).max(8);
+        let width = self.arc_width(area.width);
+        if width == 0 {
+            return;
+        }
 
         // Top arc
         let mut tl = Cell::new('╭');
@@ -202,8 +257,10 @@ impl Gauge {
 
         // Middle with label
         if area.height > 1 {
-            let label = self.get_label();
-            let lw = display_width(&label) as u16;
+            // Cut to the `width - 2` cells between the borders, so the label
+            // never covers them; centered on the arc as before
+            let label = truncate_with_ellipsis(&self.get_label(), usize::from(width - 2));
+            let lw = display_width_u16(&label);
             let label_x = (width.saturating_sub(lw)) / 2;
 
             let mut left = Cell::new('│');
@@ -214,12 +271,15 @@ impl Gauge {
             if matches!(self.label_position, LabelPosition::Inside) {
                 let mut dx: u16 = 0;
                 for ch in label.chars() {
-                    let cw = char_width(ch) as u16;
+                    let x = label_x.saturating_add(dx);
+                    if x >= area.width {
+                        break;
+                    }
                     let mut cell = Cell::new(ch);
                     cell.fg = Some(contrast_color(self.empty_bg.unwrap_or(Color::rgb(0, 0, 0))));
                     cell.modifier |= Modifier::BOLD;
-                    ctx.set(label_x + dx, 1, cell);
-                    dx += cw;
+                    ctx.set(x, 1, cell);
+                    dx = dx.saturating_add(char_width(ch) as u16);
                 }
             }
 
@@ -257,8 +317,11 @@ impl Gauge {
 
         let label = self.get_label();
 
-        // Simple representation: (●●●○○) 60%
-        let segments = 5u16;
+        // Simple representation: (●●●○○) 60%, with fewer dots in an area
+        // too narrow for five
+        let Some(segments) = self.circle_dots(ctx.area.width) else {
+            return;
+        };
         let filled = (self.value * segments as f64).round() as u16;
 
         let outline = self.border_color.unwrap_or(Color::WHITE);
@@ -285,11 +348,14 @@ impl Gauge {
         let label_x = 3 + segments;
         let mut dx: u16 = 0;
         for ch in label.chars() {
-            let cw = char_width(ch) as u16;
+            let x = label_x.saturating_add(dx);
+            if x >= ctx.area.width {
+                break;
+            }
             let mut cell = Cell::new(ch);
             cell.fg = Some(contrast_color(self.empty_bg.unwrap_or(Color::rgb(0, 0, 0))));
-            ctx.set(label_x + dx, 0, cell);
-            dx += cw;
+            ctx.set(x, 0, cell);
+            dx = dx.saturating_add(char_width(ch) as u16);
         }
     }
 
@@ -367,17 +433,14 @@ impl View for Gauge {
             GaugeStyle::Thermometer => (1, self.height.max(3)),
             GaugeStyle::Arc | GaugeStyle::Circle => return None,
         };
-        let label_w = display_width(&self.get_label()).min(u16::MAX as usize - 1) as u16;
+        let label_w = display_width_u16(&self.get_label()).min(u16::MAX - 1);
         let (w, h) = match self.label_position {
             LabelPosition::Left | LabelPosition::Right => (w.saturating_add(label_w + 1), h),
             LabelPosition::Above | LabelPosition::Below => (w.max(label_w), h.saturating_add(1)),
             LabelPosition::None | LabelPosition::Inside => (w, h),
         };
         let (w, h) = match &self.title {
-            Some(title) => (
-                w.max(display_width(title).min(u16::MAX as usize) as u16),
-                h.saturating_add(1),
-            ),
+            Some(title) => (w.max(display_width_u16(title)), h.saturating_add(1)),
             None => (w, h),
         };
         Some((w.min(max_width), h.min(max_height)))
@@ -403,7 +466,7 @@ impl View for Gauge {
 
         // A label outside the gauge takes its own columns or row
         let label = self.get_label();
-        let label_w = display_width(&label).min(u16::MAX as usize - 1) as u16;
+        let label_w = display_width_u16(&label).min(u16::MAX - 1);
         let put_label = |ctx: &mut RenderContext, lx: u16, ly: u16| {
             if lx < area.width && ly < area.height {
                 ctx.put_str_with(lx, ly, &label, area.width, |ch| {

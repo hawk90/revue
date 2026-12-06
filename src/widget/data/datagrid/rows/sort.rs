@@ -85,7 +85,7 @@ impl DataGrid {
         if column >= self.columns.len() || !self.columns[column].sortable {
             return false;
         }
-        if self.edit_state.active {
+        if self.is_editing() {
             self.cancel_edit();
         }
         true
@@ -155,5 +155,7 @@ impl DataGrid {
                 self.selected_row = pos;
             }
         }
+        // The view follows the selection to its new place (#1714)
+        self.ensure_visible();
     }
 }

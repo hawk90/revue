@@ -1,0 +1,22 @@
+---
+source: tests/examples/run.rs
+expression: run.last_text()
+---
+Theme Switcher Demo
+
+────────────────────────────────────────────────────────────────────────────────
+
+Theme: Dracula      ▼
+
+────────────────────────────────────────────────────────────────────────────────
+
+Current: Dracula
+Variant: Dark
+
+────────────────────────────────────────────────────────────────────────────────
+
+ Primary   Success   Warning   Error
+
+────────────────────────────────────────────────────────────────────────────────
+
+[t] Cycle theme  [d] Toggle dark/light  [Enter] Open picker  [q] Quit

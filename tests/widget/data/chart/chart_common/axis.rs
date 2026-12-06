@@ -83,35 +83,23 @@ mod tests {
         assert!(matches!(axis.format, AxisFormat::Fixed(2)));
     }
 
+    /// Auto gives the label a chart draws for the value alone: in full,
+    /// without trailing zeros or float noise (#1694)
     #[test]
-    fn test_format_value_auto_large() {
+    fn test_format_value_auto() {
         let axis = Axis::new().format(AxisFormat::Auto);
-        assert_eq!(axis.format_value(1234.56), "1235");
-    }
-
-    #[test]
-    fn test_format_value_auto_medium() {
-        let axis = Axis::new().format(AxisFormat::Auto);
-        assert_eq!(axis.format_value(12.34), "12.3");
-    }
-
-    #[test]
-    fn test_format_value_auto_small() {
-        let axis = Axis::new().format(AxisFormat::Auto);
-        assert_eq!(axis.format_value(0.123), "0.12");
-    }
-
-    #[test]
-    fn test_format_value_auto_zero() {
-        let axis = Axis::new().format(AxisFormat::Auto);
-        assert_eq!(axis.format_value(0.0), "0.00");
-    }
-
-    #[test]
-    fn test_format_value_auto_negative() {
-        let axis = Axis::new().format(AxisFormat::Auto);
-        // -100.0 has abs >= 1.0, so formatted with 1 decimal place
-        assert_eq!(axis.format_value(-100.0), "-100.0");
+        assert_eq!(axis.format_value(1234.56), "1234.56");
+        assert_eq!(axis.format_value(12.34), "12.34");
+        assert_eq!(axis.format_value(1.05), "1.05");
+        assert_eq!(axis.format_value(0.5), "0.5");
+        assert_eq!(axis.format_value(0.123), "0.123");
+        assert_eq!(axis.format_value(0.1 + 0.2), "0.3");
+        assert_eq!(axis.format_value(150_000.0), "150000");
+        assert_eq!(axis.format_value(0.0), "0");
+        assert_eq!(axis.format_value(-0.0), "0");
+        assert_eq!(axis.format_value(-100.0), "-100");
+        assert_eq!(axis.format_value(f64::NAN), "NaN");
+        assert_eq!(axis.format_value(f64::NEG_INFINITY), "-inf");
     }
 
     #[test]
@@ -154,6 +142,23 @@ mod tests {
     fn test_format_value_custom_with_string() {
         let axis = Axis::new().format(AxisFormat::Custom("[{}]".to_string()));
         assert_eq!(axis.format_value(100.0), "[100]");
+    }
+
+    #[test]
+    fn custom_format_gets_the_value_without_float_noise() {
+        // #1664: computed ticks carry float noise that Display prints
+        let axis = Axis::new().format(AxisFormat::Custom("{} ms".into()));
+        assert_eq!(axis.format_value(0.1 + 0.2), "0.3 ms");
+        assert_eq!(axis.format_value(1.0 - 0.9), "0.1 ms");
+        assert_eq!(axis.format_value(0.1 * 3.0), "0.3 ms");
+        // Every real digit stays, trailing zeros go
+        assert_eq!(axis.format_value(0.125), "0.125 ms");
+        assert_eq!(axis.format_value(1.05), "1.05 ms");
+        assert_eq!(axis.format_value(1234.56), "1234.56 ms");
+        assert_eq!(axis.format_value(2.0), "2 ms");
+        assert_eq!(axis.format_value(-2.5), "-2.5 ms");
+        assert_eq!(axis.format_value(-0.0), "0 ms");
+        assert_eq!(axis.format_value(f64::NAN), "NaN ms");
     }
 
     #[test]

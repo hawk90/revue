@@ -236,8 +236,14 @@ fn test_datagrid_navigate_after_filter() {
     assert_eq!(grid.selected_row, 2);
 
     grid.set_filter("a"); // matches Alpha, Beta, Gamma (all have 'a')
-    assert_eq!(grid.selected_row, 0); // reset
-    assert!(grid.filtered_count() > 0);
+    assert_eq!(grid.selected_row, 2); // Gamma still matches and stays selected (#1604)
+    assert_eq!(grid.filtered_count(), 3);
+
+    grid.set_filter("be"); // Gamma is filtered out: the first row is selected
+    assert_eq!(grid.selected_row, 0);
+    assert_eq!(grid.filtered_count(), 1);
+    grid.select_next();
+    assert_eq!(grid.selected_row, 0);
 }
 
 // =============================================================================

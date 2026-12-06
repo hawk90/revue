@@ -153,6 +153,16 @@ impl<'a> SelectorParser<'a> {
             }
 
             if part.is_empty() {
+                // Nothing a selector can hold starts here: anything but the
+                // end or a list's comma makes the whole selector invalid, as
+                // in CSS, instead of matching as the part before it
+                // (`Text<'_>`, `Dock<'_>.a`; #1637)
+                if let Some(ch) = self.peek().filter(|&ch| ch != ',') {
+                    return Err(SelectorParseError {
+                        message: format!("Unexpected '{ch}' in selector"),
+                        position: self.pos,
+                    });
+                }
                 break;
             }
 
@@ -285,9 +295,14 @@ impl<'a> SelectorParser<'a> {
                         self.advance();
                         let inner = self.parse_pseudo_class()?;
                         self.skip_whitespace();
-                        if self.peek() == Some(')') {
-                            self.advance();
+                        // Unclosed, the selector is invalid (#1645)
+                        if self.peek() != Some(')') {
+                            return Err(SelectorParseError {
+                                message: "Expected ) to close :not(".to_string(),
+                                position: self.pos,
+                            });
                         }
+                        self.advance();
                         PseudoClass::Not(Box::new(inner))
                     } else {
                         return Err(SelectorParseError {

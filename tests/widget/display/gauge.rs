@@ -1084,3 +1084,350 @@ mod snapshots {
         pilot.snapshot("gauge_basic");
     }
 }
+
+/// An inside label of 65536 columns is not measured as 0 and centered at
+/// the middle: over the bar it starts at the bar's left edge and is cut at
+/// its end; beside a circle it runs to the area's edge; inside an area at
+/// an offset (#1596)
+#[test]
+fn test_gauge_inside_label_wider_than_u16() {
+    let render_row = |style: GaugeStyle| {
+        let g = Gauge::new()
+            .style(style)
+            .value(0.5)
+            .label("g".repeat(65_536))
+            .label_position(LabelPosition::Inside);
+        let mut buffer = Buffer::new(35, 5);
+        g.render(&mut RenderContext::new(&mut buffer, Rect::new(3, 2, 30, 1)));
+        let rows: Vec<String> = (0..5)
+            .map(|y| (0..35).map(|x| buffer.get(x, y).unwrap().symbol).collect())
+            .collect();
+        assert!(
+            rows.iter()
+                .enumerate()
+                .all(|(y, r)| y == 2 || r.trim().is_empty()),
+            "{rows:#?}"
+        );
+        (buffer, rows[2].clone())
+    };
+    let (buffer, row) = render_row(GaugeStyle::Bar);
+    assert_eq!(row, format!("   {}{}", "g".repeat(20), " ".repeat(12)));
+    for x in 3..23 {
+        assert!(
+            buffer
+                .get(x, 2)
+                .unwrap()
+                .modifier
+                .contains(revue::render::Modifier::BOLD),
+            "{x}"
+        );
+    }
+    let (_, row) = render_row(GaugeStyle::Circle);
+    assert_eq!(row, format!("   (●●●○○) {}  ", "g".repeat(22)));
+}
+
+/// The Arc's middle row in a 34x5 buffer, the gauge 12 wide in an area at
+/// (2, 1): the row's symbols and the columns whose cell is bold
+fn arc_middle_row(label: &str) -> (String, Vec<u16>) {
+    let g = Gauge::new()
+        .style(GaugeStyle::Arc)
+        .width(12)
+        .value(0.5)
+        .label(label)
+        .label_position(LabelPosition::Inside);
+    let mut buffer = Buffer::new(34, 5);
+    g.render(&mut RenderContext::new(&mut buffer, Rect::new(2, 1, 30, 3)));
+    let row = (0..34).map(|x| buffer.get(x, 2).unwrap().symbol).collect();
+    let bold = (0..34)
+        .filter(|&x| {
+            buffer
+                .get(x, 2)
+                .unwrap()
+                .modifier
+                .contains(revue::render::Modifier::BOLD)
+        })
+        .collect();
+    (row, bold)
+}
+
+/// An inside label as wide as the arc's 10 inner cells is drawn whole
+/// between the borders (#1605)
+#[test]
+fn test_gauge_arc_inside_label_that_fits() {
+    let (row, bold) = arc_middle_row("0123456789");
+    assert_eq!(row, format!("  │0123456789│{}", " ".repeat(20)));
+    assert_eq!(bold, (3..13).collect::<Vec<_>>());
+}
+
+/// A label one cell wider than the arc is cut with `…` to its inner width,
+/// leaving both borders (#1605)
+#[test]
+fn test_gauge_arc_inside_label_one_too_long() {
+    let (row, bold) = arc_middle_row("abcdefghijk");
+    assert_eq!(row, format!("  │abcdefghi…│{}", " ".repeat(20)));
+    assert_eq!(bold, (3..13).collect::<Vec<_>>());
+
+    let (row, _) = arc_middle_row(&"g".repeat(40));
+    assert_eq!(row, format!("  │ggggggggg…│{}", " ".repeat(20)));
+}
+
+/// A wide label is cut at a whole glyph: four Hangul (8 cells) and `…` fit
+/// in 10, centered one cell in from the left border (#1605)
+#[test]
+fn test_gauge_arc_inside_label_hangul() {
+    let (row, bold) = arc_middle_row("가나다라마바");
+    // A wide glyph's second cell holds '\0'
+    assert_eq!(row, format!("  │가\0나\0다\0라\0… │{}", " ".repeat(20)));
+    assert_eq!(bold, (3..12).collect::<Vec<_>>());
+}
+
+/// The Arc (value 0.5, label inside) drawn in a `width` x 3 area at (2, 1)
+/// of a buffer two columns wider and taller on each side: each row's symbols
+fn narrow_arc(width: u16) -> (Buffer, Vec<String>) {
+    let g = Gauge::new()
+        .style(GaugeStyle::Arc)
+        .value(0.5)
+        .label_position(LabelPosition::Inside);
+    let mut buffer = Buffer::new(width + 4, 5);
+    g.render(&mut RenderContext::new(
+        &mut buffer,
+        Rect::new(2, 1, width, 3),
+    ));
+    let rows = (0..5)
+        .map(|y| {
+            (0..width + 4)
+                .map(|x| buffer.get(x, y).unwrap().symbol)
+                .collect()
+        })
+        .collect();
+    (buffer, rows)
+}
+
+/// In an area narrower than its 8 columns the Arc shrinks to the area, as
+/// Bar does, instead of being cut at the area's edge without its right
+/// corners: both borders are in the area's last column, colored (#1618)
+#[test]
+fn test_gauge_arc_narrower_than_8_shrinks_to_the_area() {
+    let (buffer, rows) = narrow_arc(5);
+    assert_eq!(
+        rows,
+        [
+            "         ",
+            "  ╭━━─╮  ",
+            "  │50%│  ",
+            "  ╰───╯  ",
+            "         ",
+        ]
+    );
+    for y in 1..4 {
+        for x in [2, 6] {
+            assert_eq!(buffer.get(x, y).unwrap().fg, Some(Color::GREEN), "{x},{y}");
+        }
+    }
+    for x in [1, 7] {
+        for y in 0..5 {
+            assert_eq!(buffer.get(x, y).unwrap().fg, None, "{x},{y}");
+        }
+    }
+
+    // The smallest arc: one cell between the corners, the label cut to `…`
+    let (_, rows) = narrow_arc(3);
+    assert_eq!(
+        rows,
+        ["       ", "  ╭━╮  ", "  │…│  ", "  ╰─╯  ", "       "]
+    );
+
+    // At 8 it keeps its minimum width
+    let (_, rows) = narrow_arc(8);
+    assert_eq!(rows[1], "  ╭━━━───╮  ");
+}
+
+/// Below 3 columns no cell is left between the corners for the reading:
+/// nothing is drawn
+#[test]
+fn test_gauge_arc_narrower_than_3_draws_nothing() {
+    for width in [1, 2] {
+        let (buffer, _) = narrow_arc(width);
+        let blank = revue::render::Cell::default();
+        for y in 0..5 {
+            for x in 0..width + 4 {
+                assert_eq!(*buffer.get(x, y).unwrap(), blank, "{width}: {x},{y}");
+            }
+        }
+    }
+}
+
+/// `g` drawn in a `width` x `height` area at (2, 1) of a buffer two columns
+/// wider and a row taller on each side: the buffer and each row's symbols
+fn drawn_at_offset(g: &Gauge, width: u16, height: u16) -> (Buffer, Vec<String>) {
+    let mut buffer = Buffer::new(width + 4, height + 2);
+    g.render(&mut RenderContext::new(
+        &mut buffer,
+        Rect::new(2, 1, width, height),
+    ));
+    let rows = (0..height + 2)
+        .map(|y| {
+            (0..width + 4)
+                .map(|x| buffer.get(x, y).unwrap().symbol)
+                .collect()
+        })
+        .collect();
+    (buffer, rows)
+}
+
+/// Each row's foreground colors as letters: `w` white, `g` green, `e` the
+/// empty color, `.` none
+fn fg_rows(buffer: &Buffer) -> Vec<String> {
+    let empty = Color::rgb(60, 60, 60);
+    (0..buffer.height())
+        .map(|y| {
+            (0..buffer.width())
+                .map(|x| match buffer.get(x, y).unwrap().fg {
+                    None => '.',
+                    Some(Color::WHITE) => 'w',
+                    Some(Color::GREEN) => 'g',
+                    Some(c) if c == empty => 'e',
+                    Some(_) => '?',
+                })
+                .collect()
+        })
+        .collect()
+}
+
+fn assert_blank(buffer: &Buffer, what: &str) {
+    let blank = revue::render::Cell::default();
+    for y in 0..buffer.height() {
+        for x in 0..buffer.width() {
+            assert_eq!(*buffer.get(x, y).unwrap(), blank, "{what}: {x},{y}");
+        }
+    }
+}
+
+fn styled(style: GaugeStyle, value: f64) -> Gauge {
+    Gauge::new()
+        .style(style)
+        .value(value)
+        .fill_color(Color::GREEN)
+        .empty_color(Color::rgb(60, 60, 60))
+        .label_position(LabelPosition::None)
+}
+
+/// In an area narrower than its 6 columns the battery shrinks to the area,
+/// keeping `]` and its cap, instead of being cut at the edge (#1626)
+#[test]
+fn test_gauge_battery_shrinks_to_a_narrow_area() {
+    let g = styled(GaugeStyle::Battery, 0.5);
+    let (buffer, rows) = drawn_at_offset(&g, 5, 1);
+    assert_eq!(rows, ["         ", "  [█ ]▌  ", "         "]);
+    assert_eq!(fg_rows(&buffer), [".........", "..wgeww..", "........."]);
+
+    // The smallest: one cell of charge
+    let (buffer, rows) = drawn_at_offset(&g, 4, 1);
+    assert_eq!(rows, ["        ", "  [█]▌  ", "        "]);
+    assert_eq!(fg_rows(&buffer), ["........", "..wgww..", "........"]);
+
+    // At its minimum of 6 it keeps that width in a wider area
+    let (_, rows) = drawn_at_offset(&g.clone().width(3), 10, 1);
+    assert_eq!(rows[1], "  [██ ]▌      ");
+
+    // A label to the right leaves the battery the rest: it shrinks to that
+    let right = g.clone().label_position(LabelPosition::Right);
+    let (_, rows) = drawn_at_offset(&right, 8, 1);
+    assert_eq!(rows[1], "  [█]▌ 50%  ");
+}
+
+/// Below 4 columns no cell of charge fits between `[` and `]`: nothing
+#[test]
+fn test_gauge_battery_narrower_than_4_draws_nothing() {
+    for width in [1, 2, 3] {
+        let (buffer, _) = drawn_at_offset(&styled(GaugeStyle::Battery, 0.5), width, 1);
+        assert_blank(&buffer, &format!("battery in {width}"));
+    }
+}
+
+/// In an area shorter than its 3 rows the thermometer shrinks to the area,
+/// keeping its bulb on the last row, instead of losing it (#1626)
+#[test]
+fn test_gauge_thermometer_shrinks_to_a_short_area() {
+    let g = styled(GaugeStyle::Thermometer, 0.5);
+    let (buffer, rows) = drawn_at_offset(&g, 1, 2);
+    assert_eq!(rows, ["     ", "  █  ", "  ●  ", "     "]);
+    assert_eq!(fg_rows(&buffer), [".....", "..g..", "..g..", "....."]);
+
+    let (buffer, rows) = drawn_at_offset(&g.clone().height(2), 1, 3);
+    assert_eq!(rows, ["     ", "  │  ", "  █  ", "  ●  ", "     "]);
+    assert_eq!(
+        fg_rows(&buffer),
+        [".....", "..e..", "..g..", "..g..", "....."]
+    );
+
+    // A label below leaves the thermometer the rest: it shrinks to that
+    let below = g.clone().label_position(LabelPosition::Below);
+    let (_, rows) = drawn_at_offset(&below, 3, 3);
+    assert_eq!(
+        rows,
+        ["       ", "  █    ", "  ●    ", "  50%  ", "       "]
+    );
+}
+
+/// One row holds only the bulb and no tube to read: nothing
+#[test]
+fn test_gauge_thermometer_in_one_row_draws_nothing() {
+    let (buffer, _) = drawn_at_offset(&styled(GaugeStyle::Thermometer, 0.5), 3, 1);
+    assert_blank(&buffer, "thermometer in 1 row");
+}
+
+/// In an area narrower than its 7 columns the circle draws as many dots as
+/// fit between `(` and `)`, instead of being cut without `)` (#1626)
+#[test]
+fn test_gauge_circle_shrinks_to_a_narrow_area() {
+    let g = styled(GaugeStyle::Circle, 0.6);
+    let (_, rows) = drawn_at_offset(&g, 7, 1);
+    assert_eq!(rows[1], "  (●●●○○)  ");
+
+    let (buffer, rows) = drawn_at_offset(&g, 5, 1);
+    assert_eq!(rows, ["         ", "  (●●○)  ", "         "]);
+    assert_eq!(fg_rows(&buffer), [".........", "..wggew..", "........."]);
+
+    // The smallest: one dot
+    let (buffer, rows) = drawn_at_offset(&g, 3, 1);
+    assert_eq!(rows, ["       ", "  (●)  ", "       "]);
+    assert_eq!(fg_rows(&buffer), [".......", "..wgw..", "......."]);
+}
+
+/// Below 3 columns not one dot fits between `(` and `)`: nothing
+#[test]
+fn test_gauge_circle_narrower_than_3_draws_nothing() {
+    for width in [1, 2] {
+        let (buffer, _) = drawn_at_offset(&styled(GaugeStyle::Circle, 0.6), width, 1);
+        assert_blank(&buffer, &format!("circle in {width}"));
+    }
+}
+
+/// The symbols of row `y`, one per cell
+fn row_symbols(buffer: &Buffer, y: u16) -> String {
+    (0..buffer.width())
+        .map(|x| buffer.get(x, y).unwrap().symbol)
+        .collect()
+}
+
+#[test]
+fn percent_label_reads_done_and_empty_only_at_the_ends() {
+    // (value, label): 100% only when full, 0% only when empty (#1665)
+    for (value, label) in [(0.996, "99%"), (1.0, "100%"), (0.004, "1%"), (0.0, "0%")] {
+        let mut buffer = Buffer::new(20, 1);
+        let mut ctx = RenderContext::new(&mut buffer, Rect::new(0, 0, 20, 1));
+        Gauge::new()
+            .value(value)
+            .width(10)
+            .label_position(LabelPosition::Right)
+            .render(&mut ctx);
+        let row = row_symbols(&buffer, 0);
+        // The bar takes columns 0-9, the label starts at 11
+        assert_eq!(
+            &row[..].chars().skip(11).collect::<String>(),
+            &format!("{label:<9}"),
+            "{value}: {row:?}"
+        );
+    }
+}

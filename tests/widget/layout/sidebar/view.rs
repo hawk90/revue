@@ -75,6 +75,187 @@ fn test_sidebar_plain_rows_take_the_stylesheet_color() {
     assert_eq!(buffer.get(3, 1).unwrap().fg, Some(Color::YELLOW));
 }
 
+/// Every cell of the bar (12 columns of a 14-wide area) is in `bg`, and the
+/// two columns past it are untouched
+fn assert_bar_in(buffer: &Buffer, bg: Color) {
+    for y in 0..buffer.height() {
+        for x in 0..buffer.width() {
+            let want = (x < 12).then_some(bg);
+            assert_eq!(buffer.get(x, y).unwrap().bg, want, "({x}, {y})");
+        }
+    }
+}
+
+#[test]
+fn test_sidebar_background_comes_from_the_stylesheet_unless_set() {
+    // The header, a section title, a plain and a disabled row, a divider,
+    // empty rows, the footer and the border: nothing hovered or selected
+    // draws in a color of its own (row 0 of the list, the title, holds the
+    // hover). A stylesheet background reaches every one of them (#1636).
+    let style = Style {
+        visual: VisualStyle {
+            background: Color::GREEN,
+            ..VisualStyle::default()
+        },
+        ..Default::default()
+    };
+    let draw = |sb: &Sidebar, style: Option<&Style>| {
+        let mut buffer = Buffer::new(14, 10);
+        let area = Rect::new(0, 0, 14, 10);
+        let mut ctx = match style {
+            Some(style) => RenderContext::with_style(&mut buffer, area, style),
+            None => RenderContext::new(&mut buffer, area),
+        };
+        sb.render(&mut ctx);
+        buffer
+    };
+    let sb = Sidebar::new()
+        .expanded_width(12)
+        .header("App")
+        .section(SidebarSection::titled(
+            "Main",
+            vec![SidebarItem::new("a", "A")],
+        ))
+        .section(SidebarSection::new(vec![
+            SidebarItem::new("off", "Off").disabled(true)
+        ]))
+        .footer("v1");
+    let buffer = draw(&sb, Some(&style));
+    assert_eq!(
+        super::rows_of(&buffer),
+        [
+            "    App    │  ",
+            "───────────│  ",
+            " Main      │  ",
+            "   A       │  ",
+            " ──────────│  ",
+            "   Off     │  ",
+            "           │  ",
+            "           │  ",
+            "───────────│  ",
+            "     v1    │  ",
+        ]
+    );
+    assert_bar_in(&buffer, Color::GREEN);
+    // A background set on the sidebar wins over the stylesheet, and with
+    // neither the bar keeps its own
+    assert_bar_in(
+        &draw(&sb.clone().bg(Color::YELLOW), Some(&style)),
+        Color::YELLOW,
+    );
+    assert_bar_in(&draw(&sb, None), BAR_BG);
+}
+
+/// Each glyph's foreground as a letter (blank cells as ` `): `c` for
+/// `css`, `b` for `built`, `s` for the section color, `d` for the disabled
+/// one, `-` for the border color, `?` for anything else
+fn fg_rows(buffer: &Buffer, css: Color, built: Color) -> Vec<String> {
+    use revue::widget::theme::{DISABLED_FG, PLACEHOLDER_FG};
+    (0..buffer.height())
+        .map(|y| {
+            (0..buffer.width())
+                .map(|x| {
+                    let cell = buffer.get(x, y).unwrap();
+                    match cell.fg {
+                        _ if cell.symbol == ' ' => ' ',
+                        Some(c) if c == css => 'c',
+                        Some(c) if c == built => 'b',
+                        Some(PLACEHOLDER_FG) => 's',
+                        Some(DISABLED_FG) => 'd',
+                        Some(c) if c == Color::rgb(60, 60, 80) => '-',
+                        _ => '?',
+                    }
+                })
+                .collect()
+        })
+        .collect()
+}
+
+#[test]
+fn the_header_takes_the_stylesheet_color_and_the_footer_the_section_color() {
+    // #1644: the header takes the plain rows' color (the builder's `fg`,
+    // else the stylesheet's `color`); the footer keeps the section titles'
+    // color, which `color` does not replace
+    let style = Style {
+        visual: VisualStyle {
+            color: Color::GREEN,
+            ..VisualStyle::default()
+        },
+        ..Default::default()
+    };
+    let draw = |sb: &Sidebar, style: Option<&Style>| {
+        let mut buffer = Buffer::new(12, 9);
+        let area = Rect::new(0, 0, 12, 9);
+        let mut ctx = match style {
+            Some(style) => RenderContext::with_style(&mut buffer, area, style),
+            None => RenderContext::new(&mut buffer, area),
+        };
+        sb.render(&mut ctx);
+        buffer
+    };
+    // A wide header checks both halves of its glyphs
+    let sb = Sidebar::new()
+        .expanded_width(12)
+        .header("앱 App")
+        .section(SidebarSection::titled(
+            "Main",
+            vec![SidebarItem::new("a", "A"), SidebarItem::new("b", "B")],
+        ))
+        .items(vec![SidebarItem::new("off", "Off").disabled(true)])
+        .footer("v1");
+    let built = Color::YELLOW;
+    let with_css = draw(&sb, Some(&style));
+    assert_eq!(
+        super::rows_of(&with_css),
+        [
+            "   앱 App  │",
+            "───────────│",
+            " Main      │",
+            "   A       │",
+            "   B       │",
+            " ──────────│",
+            "   Off     │",
+            "───────────│",
+            "     v1    │",
+        ]
+        .map(|r| r.replace('앱', "앱\0"))
+    );
+    let want = |plain: char| -> Vec<String> {
+        [
+            "   PP PPP  -",
+            "-----------|",
+            " ssss      -",
+            "   P       -",
+            "   P       -",
+            " ----------|",
+            "   ddd     -",
+            "-----------|",
+            "     ss    -",
+        ]
+        .iter()
+        .map(|r| r.replace('P', &plain.to_string()).replace('|', "-"))
+        .collect()
+    };
+    // The header and the plain rows take the stylesheet's color
+    assert_eq!(fg_rows(&with_css, Color::GREEN, built), want('c'));
+    // The builder's `fg` wins over it, for the header too
+    assert_eq!(
+        fg_rows(
+            &draw(&sb.clone().fg(built), Some(&style)),
+            Color::GREEN,
+            built
+        ),
+        want('b')
+    );
+    // With neither, the header and plain rows have no color of their own
+    assert_eq!(fg_rows(&draw(&sb, None), Color::GREEN, built), want('?'));
+    // `section_color` sets the footer, with or without the stylesheet
+    let sectioned = sb.clone().section_color(built);
+    let footer = |b: &Buffer| fg_rows(b, Color::GREEN, built)[8].clone();
+    assert_eq!(footer(&draw(&sectioned, Some(&style))), "     bb    -");
+    assert_eq!(footer(&draw(&sectioned, None)), "     bb    -");
+}
+
 #[test]
 fn test_sidebar_long_label_stops_before_the_badge() {
     let sb = Sidebar::new().items(vec![

@@ -1,41 +1,43 @@
 //! Chart axes: tick labels, grid lines and axis titles
 
 use super::render::PlotLayout;
+use super::scale::Bounds;
 use super::Chart;
-use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
-use crate::utils::{char_width, display_width};
-use crate::widget::data::chart::chart_common::AxisFormat;
+use crate::widget::data::chart::chart_common::plot::AxisRange;
+use crate::widget::data::chart::chart_common::GridStyle;
+use crate::widget::data::chart::chart_render::{
+    fit_column, format_axis, put_label, put_text_centered, render_value_x_labels, widest_label,
+    x_axis_points, y_axis_ticks,
+};
 use crate::widget::traits::RenderContext;
 
 impl Chart {
-    /// Format axis label
-    fn format_label(&self, value: f64, format: &AxisFormat) -> String {
-        match format {
-            AxisFormat::Auto => {
-                if value.abs() >= 1000.0 || (value != 0.0 && value.abs() < 0.01) {
-                    format!("{:.1e}", value)
-                } else if value.fract() == 0.0 {
-                    format!("{:.0}", value)
-                } else {
-                    format!("{:.2}", value)
-                }
-            }
-            AxisFormat::Integer => format!("{:.0}", value),
-            AxisFormat::Fixed(decimals) => format!("{:.1$}", value, *decimals),
-            AxisFormat::Percent => format!("{:.0}%", value * 100.0),
-            AxisFormat::Custom(fmt) => fmt.replace("{}", &value.to_string()),
-        }
+    /// The Y ticks labeled on a plot of `rows` rows, from the top row
+    /// down: each tick's row and value, on the nice values of the range
+    /// (#1691) and the rows [`AxisRange::cell_from_max`] gives them, the
+    /// rows the marks are on (#990), at most one per row (#1615)
+    fn y_ticks(&self, y_range: AxisRange, rows: u16) -> Vec<(u16, f64)> {
+        y_axis_ticks(rows, self.y_axis.ticks, y_range)
     }
 
-    /// Draw Y axis labels
-    pub(super) fn draw_y_axis(
-        &self,
-        ctx: &mut RenderContext,
-        plot: &PlotLayout,
-        bounds: (f64, f64, f64, f64),
-    ) {
+    /// The width of the widest Y tick label drawn on a plot of `rows` rows,
+    /// shown in full, in columns: the label column is widened to it, up to
+    /// its cap (#1606, #1659)
+    pub(super) fn y_label_columns(&self, (_, y_range): Bounds, rows: u16) -> u16 {
+        let values: Vec<f64> = self
+            .y_ticks(y_range, rows)
+            .into_iter()
+            .map(|(_, v)| v)
+            .collect();
+        widest_label(|v, w, l| format_axis(&self.y_axis.format, v, w, l), &values)
+    }
+
+    /// Draw Y axis labels, right-aligned in the label column on the rows
+    /// of their values' marks, at most one per row (#1615); the axis is formatted together
+    /// and a label is never cut: a shorter notation, then a lone `…` (#1659)
+    pub(super) fn draw_y_axis(&self, ctx: &mut RenderContext, plot: &PlotLayout, bounds: Bounds) {
         let PlotLayout {
             y_label_width,
             inner_x,
@@ -45,77 +47,29 @@ impl Chart {
             y_label_x,
             ..
         } = *plot;
-        let (_, _, y_min, y_max) = bounds;
-        let ticks = self.y_axis.ticks.max(1);
-        for i in 0..=ticks {
-            let t = i as f64 / ticks as f64;
-            let value = y_min + t * (y_max - y_min);
-            let label = self.format_label(value, &self.y_axis.format);
-            let y = inner_y + inner_h - 1 - ((t * (inner_h as f64 - 1.0)) as u16);
+        let (_, y_range) = bounds;
+        let columns = y_label_width.saturating_sub(1);
+        let span = inner_h.saturating_sub(1);
+        let style = Cell {
+            fg: Some(self.y_axis.color),
+            ..Cell::default()
+        };
+        let ticks = self.y_ticks(y_range, inner_h);
+        let values: Vec<f64> = ticks.iter().map(|&(_, v)| v).collect();
+        let labels = fit_column(
+            |v, w, l| format_axis(&self.y_axis.format, v, w, l),
+            &values,
+            columns,
+        );
+        for ((cell, _), label) in ticks.into_iter().zip(labels) {
+            let y = inner_y + cell;
+            put_label(ctx, &label, (y_label_x, y), columns, true, style);
 
-            // Right-align label
-            let label_start =
-                y_label_x + y_label_width.saturating_sub(display_width(&label) as u16 + 1);
-            let mut dx: u16 = 0;
-            for ch in label.chars() {
-                let mut cell = Cell::new(ch);
-                cell.fg = Some(self.y_axis.color);
-                ctx.set(label_start + dx, y, cell);
-                dx += char_width(ch) as u16;
-            }
-
-            // Draw grid line
-            if self.y_axis.grid && i > 0 && i < ticks {
+            // Draw grid line between the ends
+            if self.y_axis.grid && cell > 0 && cell < span {
                 for x in inner_x..inner_x + inner_w {
-                    let mut cell = Cell::new('┄');
-                    cell.fg = Some(Color::rgb(50, 50, 50));
-                    ctx.set(x, y, cell);
-                }
-            }
-        }
-    }
-
-    /// Draw X axis labels
-    pub(super) fn draw_x_axis(
-        &self,
-        ctx: &mut RenderContext,
-        area: Rect,
-        plot: &PlotLayout,
-        bounds: (f64, f64, f64, f64),
-    ) {
-        let PlotLayout {
-            inner_x,
-            inner_y,
-            inner_w,
-            inner_h,
-            x_label_y,
-            ..
-        } = *plot;
-        let (x_min, x_max, _, _) = bounds;
-        let ticks = self.x_axis.ticks.max(1);
-        for i in 0..=ticks {
-            let t = i as f64 / ticks as f64;
-            let value = x_min + t * (x_max - x_min);
-            let label = self.format_label(value, &self.x_axis.format);
-            let x = inner_x + (t * (inner_w as f64 - 1.0)) as u16;
-
-            // Center label
-            let label_start = x.saturating_sub(display_width(&label) as u16 / 2);
-            let mut dx: u16 = 0;
-            for ch in label.chars() {
-                let px = label_start + dx;
-                if px < area.width {
+                    let ch = self.grid_style.map_or('┄', GridStyle::across);
                     let mut cell = Cell::new(ch);
-                    cell.fg = Some(self.x_axis.color);
-                    ctx.set(px, x_label_y, cell);
-                }
-                dx += char_width(ch) as u16;
-            }
-
-            // Draw grid line
-            if self.x_axis.grid && i > 0 && i < ticks {
-                for y in inner_y..inner_y + inner_h {
-                    let mut cell = Cell::new('┊');
                     cell.fg = Some(Color::rgb(50, 50, 50));
                     ctx.set(x, y, cell);
                 }
@@ -123,39 +77,91 @@ impl Chart {
         }
     }
 
-    /// Draw axis titles
-    pub(super) fn draw_axis_titles(&self, ctx: &mut RenderContext, area: Rect, plot: &PlotLayout) {
+    /// Draw X axis labels inside the frame (#990) by the number-fit rule
+    /// (#1659): formatted together, centered on their ticks and moved
+    /// inside the frame, thinned with both ends kept before they are
+    /// rounded, never cut (#1631)
+    pub(super) fn draw_x_axis(&self, ctx: &mut RenderContext, plot: &PlotLayout, bounds: Bounds) {
         let PlotLayout {
             inner_x,
             inner_y,
             inner_w,
             inner_h,
-            y_label_x,
             x_label_y,
+            inside,
             ..
         } = *plot;
-        if let Some(ref title) = self.y_axis.title {
-            // Draw vertically on the left (one char per row, so char count governs height)
-            let char_count = title.chars().count() as u16;
+        let (x_range, _) = bounds;
+        let span = inner_w.saturating_sub(1);
+        let style = Cell {
+            fg: Some(self.x_axis.color),
+            ..Cell::default()
+        };
+        let frame = (inside.x, inside.x.saturating_add(inside.width));
+        render_value_x_labels(
+            ctx,
+            (inner_x, span),
+            (x_range, self.x_axis.ticks, &self.x_axis.format),
+            (x_label_y, frame),
+            (style, None),
+        );
+
+        // Grid lines between the ends on every tick of the step, at most
+        // one per column, as ScatterChart draws them: the labels of any
+        // gap are on multiples of that step, so each sits on a line (#1707)
+        if self.x_axis.grid {
+            let columns = x_axis_points(x_range, self.x_axis.ticks, (0, span), 1);
+            for (column, _) in columns.into_iter().filter(|&(c, _)| c > 0 && c < span) {
+                for y in inner_y..inner_y + inner_h {
+                    let ch = self.grid_style.map_or('┊', GridStyle::upright);
+                    let mut cell = Cell::new(ch);
+                    cell.fg = Some(Color::rgb(50, 50, 50));
+                    ctx.set(inner_x + column, y, cell);
+                }
+            }
+        }
+    }
+
+    /// Draw axis titles, inside the frame (the border, when there is one)
+    pub(super) fn draw_axis_titles(&self, ctx: &mut RenderContext, plot: &PlotLayout) {
+        let PlotLayout {
+            inner_x,
+            inner_y,
+            inner_w,
+            inner_h,
+            x_label_y,
+            y_title_x,
+            inside,
+            ..
+        } = *plot;
+        let right = inside.x.saturating_add(inside.width);
+        let bottom = inside.y.saturating_add(inside.height);
+        if let (Some(title), Some(x)) = (self.y_axis.title.as_deref(), y_title_x) {
+            // Draw vertically in its own column left of the labels (#1708),
+            // one char per row, so char count governs height
+            let char_count = u16::try_from(title.chars().count()).unwrap_or(u16::MAX);
             let y_start = inner_y + (inner_h.saturating_sub(char_count)) / 2;
-            for (i, ch) in title.chars().enumerate() {
+            // A title longer than the rows down to the frame's bottom is
+            // cut with `…` on its last row (#1692)
+            let rows = usize::from(bottom.saturating_sub(y_start));
+            let cut = title.chars().count() > rows;
+            let shown = title
+                .chars()
+                .take(if cut { rows.saturating_sub(1) } else { rows })
+                .chain(cut.then_some('…').filter(|_| rows > 0));
+            for (y, ch) in (y_start..bottom).zip(shown) {
                 let mut cell = Cell::new(ch);
                 cell.fg = Some(self.y_axis.color);
-                ctx.set(y_label_x, y_start + i as u16, cell);
+                ctx.set(x, y, cell);
             }
         }
 
         if let Some(ref title) = self.x_axis.title {
-            let x_start = inner_x + (inner_w.saturating_sub(display_width(title) as u16)) / 2;
+            // Centered under the plot, cut with `…` at the frame (#1681)
             let y = x_label_y + 1;
-            if y < area.height {
-                let mut dx: u16 = 0;
-                for ch in title.chars() {
-                    let mut cell = Cell::new(ch);
-                    cell.fg = Some(self.x_axis.color);
-                    ctx.set(x_start + dx, y, cell);
-                    dx += char_width(ch) as u16;
-                }
+            if y < bottom {
+                let width = inner_w.min(right.saturating_sub(inner_x));
+                put_text_centered(ctx, title, (inner_x, width), y, self.x_axis.color);
             }
         }
     }

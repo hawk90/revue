@@ -3,7 +3,7 @@
 # Verified against the code on 2026-10-05 (code wins over docs). `source` § refers to the
 # pre-2026-10-05 docs/FEATURES.md layout (see git history / docs narrative).
 schema: 1
-updated: '2026-10-10'
+updated: '2026-11-30'
 sources:
   - 'docs/FEATURES.md (pre-2026-10-05 layout: §1–§11, Advanced Widgets, Feature Comparison)'
 statuses:
@@ -936,19 +936,21 @@ items:
     status: done
     acceptance:
       - four status helpers
-      - Dot/DotWithLabel/Badge styles, sizes, custom label
+      - Dot/DotWithLabel/LabelOnly/Badge styles, sizes, custom label (drawn after the dot with the default Dot style)
       - pulsing animation, driven by the app (tick() on a kept widget, or frame(n) on one rebuilt every render)
     evidence:
       - src/widget/display/status_indicator/mod.rs::status_indicator
       - src/widget/display/status_indicator/mod.rs::frame
       - tests/widget/display/status_indicator.rs
       - tests/widget/display/status_indicator.rs::a_stored_indicator_blinks_as_it_is_ticked
+      - tests/widget/display/status_indicator.rs::the_default_dot_draws_a_label_it_is_given
       - examples/status_indicator.rs
     source:
       - FEATURES.md §4 Widgets / Feedback Widgets / StatusIndicator
       - FEATURES.md §Advanced Widgets / Status Indicator
     notes: 'Merged duplicate section. Doc status_indicator().status(..) form: constructor takes the Status. The pulse
-      does not advance by itself: the app owns the clock and must redraw on Event::Tick (#689).'
+      does not advance by itself: the app owns the clock and must redraw on Event::Tick (#689). label() on the default
+      Dot style drew nothing until #1528; it now draws the dot and the label, as DotWithLabel does.'
   - id: WID-022
     title: EmptyState (no-results/error/first-use, variants)
     area: widget
@@ -1411,6 +1413,32 @@ items:
     source:
       - 'issue #954'
     notes: VirtualList and DataGrid still draw their own scrollbars (track '░'); moving them to scrollbar_thumb would change how they look.
+  - id: WID-049
+    title: DataGrid (sortable, filterable, editable data table)
+    area: widget
+    priority: P1
+    priority_inferred: true
+    status: partial
+    acceptance:
+      - rows sort by a column (natural or ASCII order) and filter by a query; the selection and scroll follow
+      - cells edit in place with the shared text-editing keys; non-editable columns refuse it
+      - the edited cell, its text and cursor are read and set through methods (edit_cell, edit_cursor, set_edit_buffer, set_edit_cursor)
+      - columns resize, reorder and freeze left or right; the rest scroll horizontally
+      - keyboard and mouse navigation, single or multi-row selection, CSV/TSV export in display order
+      - tree mode draws child rows under their parent, expanded and collapsed
+    evidence:
+      - src/widget/data/datagrid/mod.rs::datagrid
+      - tests/widget/data/datagrid/rows/sort.rs::test_natural_sorting
+      - tests/widget/data/datagrid/rows/filter.rs::test_filter_then_navigate_works
+      - tests/widget/data/datagrid/rows/filter.rs::filter_keeps_the_selected_row_while_it_matches
+      - tests/widget/data/datagrid/input/editing.rs::test_cell_edit_commit
+      - tests/widget/data/datagrid/input/editing.rs::edit_setters_replace_the_text_and_move_the_cursor
+      - tests/widget/data/datagrid/columns/freeze.rs::test_horizontal_scroll
+      - tests/widget/data/datagrid/export.rs::test_export_follows_the_display_order
+      - examples/data_explorer.rs
+    source:
+      - 'issue #1539'
+    notes: "Partial: tree mode does not draw child rows in 3.x; `tree_mode` and `tree_cache` are deprecated since 3.17.0, and tree mode comes in 4.0 with row keys (#1539)."
   - id: CHART-001
     title: Shared chart components (Axis, Legend, ColorScheme, ChartGrid)
     area: chart
@@ -1421,8 +1449,13 @@ items:
       - Axis title/min/max/ticks/grid
       - Legend position/orientation
       - ColorScheme default palette / monochrome
+      - ChartGrid lines drawn in their GridStyle (solid, dashed, dotted); Chart, CandleChart and TimeSeries take one with grid_style
     evidence:
       - src/widget/data/chart/chart_common
+      - tests/widget/data/chart/chart_render/axes.rs::test_render_grid_draws_each_style
+      - tests/widget/data/chart/helper/axes.rs::test_chart_grid_style_draws_each_style
+      - tests/widget/data/chart/candlechart/view.rs::test_candle_grid_style_draws_each_style
+      - tests/widget/data/chart/timeseries/view.rs::test_time_series_grid_style_draws_each_style
       - tests/widget/data/chart/chart_common/axis.rs
       - tests/widget/data/chart/chart_common/legend.rs
       - tests/widget/data/chart/chart_common/color_scheme.rs
@@ -1541,9 +1574,18 @@ items:
     status: done
     acceptance:
       - candle_chart(data) with title
+      - on the shared plot frame (#990) - price labels in one column as wide as the widest price, on the rows of their
+        prices
+      - pan and zoom the window of candles with Left/Right, PageUp/PageDown, Home/End, +/- and the mouse wheel; a window
+        showing the latest candle follows pushed candles (#1258)
     evidence:
       - src/widget/data/chart/candlechart/mod.rs::candle_chart
       - tests/widget/data/chart/candlechart
+      - tests/widget/data/chart/candlechart/axis.rs::candle_columns_line_up_on_every_row
+      - src/widget/data/chart/candlechart/window.rs::handle_key
+      - src/widget/data/chart/candlechart/window.rs::push
+      - tests/widget/data/chart/candlechart/window.rs::keys_pan_by_a_candle_and_by_a_window
+      - tests/widget/data/chart/candlechart/window.rs::a_window_at_the_latest_candle_follows_pushed_candles
     source:
       - FEATURES.md §Advanced Widgets / Advanced Charts
   - id: NAV-001
@@ -1560,7 +1602,7 @@ items:
       - src/core/app/router.rs::push
     source:
       - FEATURES.md §5 Navigation / Screen Routing
-    notes: Doc shows the plain signal pattern; a Router also exists (docs/guides/routing.md).
+    notes: Doc shows the plain signal pattern; a Router also exists (docs/guides/routing.md). The screen stacks (core::app::ScreenManager, widget::ScreenStack) store screen transitions but never draw them; those are deprecated in 3.17 (#845).
   - id: NAV-002
     title: 'Focus management: Tab ring in document order, click-to-focus'
     area: navigation
@@ -1778,10 +1820,18 @@ items:
       - TestApp::new(view)
       - send_key/send_click, render
       - contains/screen_text for assertions and insta snapshots
+      - HeadlessRun runs a program's own main unchanged; App::run inside it draws into a buffer, takes the scripted
+        events and returns the first and last frames, whether the app quit by itself, and with clock() a MockTime
+        that advances per scripted Tick
+      - every example runs headless in tests/examples.rs with first and last frame snapshots
     evidence:
       - src/testing/test_app.rs::send_key
       - src/testing/test_app.rs::screen_text
       - tests/e2e/screens.rs
+      - src/testing/headless.rs::capture
+      - tests/testing/headless.rs::the_script_reaches_the_handler_in_order_and_the_run_ends_with_it
+      - tests/testing/headless.rs::the_clock_moves_one_step_before_each_tick_and_not_on_keys
+      - tests/examples/run.rs::check
     source:
       - FEATURES.md §7 Developer Experience / Testing
   - id: THEME-001
@@ -2064,9 +2114,17 @@ items:
       - MockTime::install makes a counter the clock of one thread until its guard is dropped
       - time never moves backward on install; tests side by side and worker threads are not affected
       - a source file reading Instant::now is listed with the reason it needs real time
+      - MockTime::set_wall_clock fixes the time of day and a UTC offset; advancing moves it, and without it the time of
+        day stays real
+      - Date::today, Time::now, the range picker presets, time-series ranges and time-travel stamps read clock::wall_now
+      - a source file reading SystemTime::now or a jiff now is listed with the reason it needs real time
     evidence:
       - src/utils/clock.rs::now
+      - src/utils/clock.rs::wall_now
       - src/testing/mock/time.rs::install
+      - src/testing/mock/time.rs::set_wall_clock
+      - tests/utils/clock.rs::a_zone_east_of_utc_is_already_on_the_next_day
+      - tests/utils/clock.rs::the_time_of_day_is_real_without_a_wall_clock
       - tests/utils/clock.rs::a_tween_runs_on_the_mock
       - tests/utils/clock.rs::another_thread_keeps_real_time
       - tests/utils/clock.rs::only_the_listed_files_read_real_time
@@ -2086,3 +2144,30 @@ items:
       - tests/core/app/run_on.rs::it_takes_the_terminals_size_and_follows_a_resize
       - tests/core/app/run_on.rs::a_channel_ends_when_every_sender_is_gone
       - tests/core/app/run_on.rs::ticks_keep_coming_under_input_that_never_stops
+  - id: UTIL-011
+    title: One validator set for forms, widgets and app code
+    area: util
+    priority: P2
+    status: done
+    phase: 3.19.0
+    acceptance:
+      - revue::validation::Validator is a cloneable Send + Sync check on a &str with and, or, not, all_of, any_of
+      - built-ins required, lengths (in characters), email, url, numeric (finite), integer, min/max/value_range,
+        alphanumeric/alphabetic (Unicode), lowercase/uppercase, no_whitespace, contains, one_of/not_one_of, equal_to,
+        custom, and pattern with the regex crate (feature regex)
+      - each failure is a ValidationError with a machine-readable code and a message, no field name
+      - FormState takes a Validator with FormFieldBuilder::rule
+      - utils::validation, widget::validation and patterns::form::Validators are deprecated in its favor (removed
+        in 4.0, #801)
+    evidence:
+      - src/validation/validator.rs::Validator
+      - src/validation/builtins.rs::pattern
+      - src/state/patterns/form/field.rs::rule
+      - tests/validation.rs::all_of_reports_the_first_failure_and_passes_when_empty
+      - tests/validation.rs::email_matches_the_form_sets_strict_check
+      - src/state/patterns/form/tests/rule.rs::rule_reports_the_validators_message
+      - examples/form_validation.rs
+    source:
+      - issue #1268
+    notes: pattern() exists only with the regex feature; an invalid regex gives a validator that fails every value with
+      the code "pattern".

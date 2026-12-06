@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: first
+---
+ Card Widget Demo  | Tab/Shift+Tab or 1-3 to switch
+[1] Variants  [2] Borders  [3] Collapsible
+
+╭─Variants─────────────────────────────────────────────────────────────────────╮
+│Card Variants:                                                                │
+│                                                                              │
+│┌────────────────────────────────────┐  ┌────────────────────────────────────┐│
+││ Outlined                           │  │ Filled                             ││
+││ Default variant with border        │  │ With background color              ││
+│├────────────────────────────────────┤  ├────────────────────────────────────┤│
+││ Content goes here                  │  │ Content goes here                  ││
+│└────────────────────────────────────┘  └────────────────────────────────────┘│
+│                                                                              │
+│┌───────────────────────────────────┐    Flat                                 │
+││ Elevated                          │▌   No border, minimal style             │
+││ Elevated appearance               │▌  ──────────────────────────────────────│
+│├───────────────────────────────────┤▌   Content goes here                    │
+│└───────────────────────────────────┘▌                                        │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                        │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Press 'q' to quit | Tab: next | Shift+Tab: prev

@@ -15,6 +15,9 @@ struct Entry {
     initialized: bool,
     /// `on_mount` succeeded and `on_unmount` has not run since
     mounted: bool,
+    /// Registered after the app took the styles: its
+    /// [`styles`](Plugin::styles) still have to reach the stylesheet (#1395)
+    styles_pending: bool,
 }
 
 /// Registry for managing plugins
@@ -44,6 +47,9 @@ pub struct PluginRegistry {
     initialized: bool,
     /// [`mount`](Self::mount) has gone through every plugin
     mounted: bool,
+    /// The app took the styles when it was built: plugins registered since
+    /// have theirs applied on the app's next loop
+    styles_taken: bool,
 }
 
 /// How one plugin hook went.
@@ -61,6 +67,7 @@ impl PluginRegistry {
             context: PluginContext::new(),
             initialized: false,
             mounted: false,
+            styles_taken: false,
         }
     }
 
@@ -72,14 +79,20 @@ impl PluginRegistry {
     /// has finished catches up here: it gets the hooks it missed, so it ticks
     /// like the others. A hook that fails is logged to the context as usual and
     /// the next `init` or `mount` tries it again; until then the plugin does
-    /// not tick. Its [`styles`](Plugin::styles) are not applied, since
-    /// the stylesheet was built with the app.
+    /// not tick.
+    ///
+    /// Registered through [`App::plugins_mut`](crate::core::app::App::plugins_mut)
+    /// after the app was built, its [`styles`](Plugin::styles) are added to
+    /// the app's stylesheet on the app's next loop, before the next draw, and
+    /// stay through a hot reload (#1395). They come after the styles the
+    /// app was built with, so they win a tie with them.
     pub fn register<P: Plugin + 'static>(&mut self, plugin: P) {
         let mut entry = Entry {
             plugin: Box::new(plugin),
             disabled: false,
             initialized: false,
             mounted: false,
+            styles_pending: self.styles_taken,
         };
         crate::log_debug!(
             "Registered plugin '{}' with priority {}",
@@ -150,6 +163,30 @@ impl PluginRegistry {
             .filter_map(|e| e.plugin.styles())
             .collect::<Vec<_>>()
             .join("\n\n")
+    }
+
+    /// The styles of every plugin, for the stylesheet the app is built with.
+    /// Plugins registered from now on have theirs in
+    /// [`take_pending_styles`](Self::take_pending_styles).
+    pub(crate) fn take_styles(&mut self) -> String {
+        self.styles_taken = true;
+        for entry in &mut self.plugins {
+            entry.styles_pending = false;
+        }
+        self.collect_styles()
+    }
+
+    /// The styles of the plugins registered since
+    /// [`take_styles`](Self::take_styles) or the last call, in priority
+    /// order; `None` when none of them has styles
+    pub(crate) fn take_pending_styles(&mut self) -> Option<String> {
+        let mut styles = Vec::new();
+        for entry in &mut self.plugins {
+            if std::mem::take(&mut entry.styles_pending) {
+                styles.extend(entry.plugin.styles());
+            }
+        }
+        (!styles.is_empty()).then(|| styles.join("\n\n"))
     }
 
     // =========================================================================

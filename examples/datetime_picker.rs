@@ -251,9 +251,16 @@ fn cols(s: &str) -> u16 {
     revue::utils::unicode::display_width(s) as u16
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let demo = DateTimePickerDemo::new();
 
-    app.run_with_handler(demo, |key_event, demo| demo.handle_key(&key_event.key))
+    app.run(demo, |event, demo, app| match event {
+        Event::Key(key_event) if key_event.key == Key::Char('q') => {
+            app.quit();
+            false
+        }
+        Event::Key(key_event) => demo.handle_key(&key_event.key),
+        _ => false,
+    })
 }

@@ -1,7 +1,7 @@
 //! The wave in each style, one method per `WaveStyle`
 
 use super::Waveline;
-use crate::render::Cell;
+use crate::render::{Cell, Modifier};
 use crate::widget::traits::RenderContext;
 
 impl Waveline {
@@ -16,9 +16,12 @@ impl Waveline {
         let width = ctx.area.width as usize;
 
         for x in 0..width {
-            let val =
-                (self.get_interpolated_value(data, x, width) * self.amplitude).clamp(-1.0, 1.0);
-            let y_ratio = self.baseline + val * (1.0 - self.baseline);
+            // A column whose value is not finite draws nothing (#1719)
+            let Some(val) = self.get_interpolated_value(data, x, width) else {
+                continue;
+            };
+            let val = (val * self.amplitude).clamp(-1.0, 1.0);
+            let y_ratio = self.height_ratio(val);
             let y = chart_y + ((1.0 - y_ratio) * (chart_height - 1) as f64) as u16;
 
             if y >= chart_y && y < chart_y + chart_height {
@@ -44,9 +47,12 @@ impl Waveline {
         let baseline_row = ((1.0 - self.baseline) * (chart_height - 1) as f64) as u16;
 
         for x in 0..width {
-            let val =
-                (self.get_interpolated_value(data, x, width) * self.amplitude).clamp(-1.0, 1.0);
-            let y_ratio = self.baseline + val * (1.0 - self.baseline);
+            // A column whose value is not finite draws nothing (#1719)
+            let Some(val) = self.get_interpolated_value(data, x, width) else {
+                continue;
+            };
+            let val = (val * self.amplitude).clamp(-1.0, 1.0);
+            let y_ratio = self.height_ratio(val);
             let y = ((1.0 - y_ratio) * (chart_height - 1) as f64) as u16;
 
             let screen_x = x as u16;
@@ -84,8 +90,11 @@ impl Waveline {
         let center_y = chart_height / 2;
 
         for x in 0..width {
-            let val = (self.get_interpolated_value(data, x, width).abs() * self.amplitude)
-                .clamp(0.0, 1.0);
+            // A column whose value is not finite draws nothing (#1719)
+            let Some(val) = self.get_interpolated_value(data, x, width) else {
+                continue;
+            };
+            let val = (val.abs() * self.amplitude).clamp(0.0, 1.0);
             let half_height = (val * center_y as f64) as u16;
 
             let screen_x = x as u16;
@@ -132,10 +141,29 @@ impl Waveline {
         let bar_chars = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
 
         for x in 0..width {
-            let val =
-                (self.get_interpolated_value(data, x, width) * self.amplitude).clamp(-1.0, 1.0);
-            let y_ratio = self.baseline + val * (1.0 - self.baseline);
-            let target_y = ((1.0 - y_ratio) * (chart_height - 1) as f64) as u16;
+            // A column whose value is not finite draws nothing (#1719)
+            let Some(val) = self.get_interpolated_value(data, x, width) else {
+                continue;
+            };
+            let val = (val * self.amplitude).clamp(-1.0, 1.0);
+            let y_ratio = self.height_ratio(val);
+            // The value's position in rows from the top, and the row it
+            // ends on: the tip row
+            let position = (1.0 - y_ratio) * (chart_height - 1) as f64;
+            let target_y = position as u16;
+            // The tip glyph: the eighths of the tip row the bar covers, at
+            // least one, from the bottom of the row up to the value for a
+            // bar above the baseline, so a larger value never draws a
+            // shorter bar (#1675). A bar that does not leave the baseline
+            // row is the smallest glyph.
+            let fract = position.fract();
+            let tip = |covered: f64| {
+                if target_y == baseline_row {
+                    bar_chars[0]
+                } else {
+                    bar_chars[((covered * 8.0).round() as usize).clamp(1, 8) - 1]
+                }
+            };
 
             let screen_x = x as u16;
 
@@ -144,8 +172,7 @@ impl Waveline {
                     if dy < chart_height {
                         let screen_y = chart_y + dy;
                         let ch = if dy == target_y {
-                            let frac = (y_ratio * 8.0).fract();
-                            bar_chars[(frac * 8.0) as usize % 8]
+                            tip(1.0 - fract)
                         } else {
                             '█'
                         };
@@ -156,16 +183,24 @@ impl Waveline {
                     }
                 }
             } else {
+                // The tip hangs from the top of its row: the eighths it
+                // covers are drawn as the cell's background by the lower
+                // block of the eighths it leaves, with fg and bg swapped
+                let covered = if target_y == baseline_row {
+                    1
+                } else {
+                    ((fract * 8.0).round() as usize).clamp(1, 8)
+                };
                 for dy in baseline_row..=target_y {
                     if dy < chart_height {
                         let screen_y = chart_y + dy;
-                        let ch = if dy == target_y {
-                            let frac = 1.0 - (y_ratio * 8.0).fract();
-                            bar_chars[(frac * 8.0) as usize % 8]
+                        let mut cell = if dy == target_y && covered < 8 {
+                            let mut cell = Cell::new(bar_chars[8 - covered - 1]);
+                            cell.modifier |= Modifier::REVERSE;
+                            cell
                         } else {
-                            '█'
+                            Cell::new('█')
                         };
-                        let mut cell = Cell::new(ch);
                         cell.bg = self.bg_color;
                         cell.fg = Some(self.get_color(y_ratio));
                         ctx.set(screen_x, screen_y, cell);
@@ -186,9 +221,12 @@ impl Waveline {
         let width = ctx.area.width as usize;
 
         for x in 0..width {
-            let val =
-                (self.get_interpolated_value(data, x, width) * self.amplitude).clamp(-1.0, 1.0);
-            let y_ratio = self.baseline + val * (1.0 - self.baseline);
+            // A column whose value is not finite draws nothing (#1719)
+            let Some(val) = self.get_interpolated_value(data, x, width) else {
+                continue;
+            };
+            let val = (val * self.amplitude).clamp(-1.0, 1.0);
+            let y_ratio = self.height_ratio(val);
             let y = chart_y + ((1.0 - y_ratio) * (chart_height - 1) as f64) as u16;
 
             if y >= chart_y && y < chart_y + chart_height {

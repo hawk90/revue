@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: run.last_text()
+---
+╔═Animation Showcase═══════════════════════════════════════════════════════════╗
+║ Tween   [Keyframes]   Spring    Stagger    Presets                           ║
+║                                                                              ║
+║                                                                              ║
+║CSS @keyframes Animation                                                      ║
+║                                                                              ║
+║Keyframes: 0% → 30% → 70% → 100%                                              ║
+║                                                                              ║
+║X: 0.0, Opacity: 0.00                                                         ║
+║                                                                              ║
+║Progress: 0%                                                                  ║
+║                                                                              ║
+║●                                                                             ║
+║                                                                              ║
+║Press SPACE to restart                                                        ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─Controls─────────────────────────────────────────────────────────────────────┐
+│[←/→] Switch demo  [↑/↓] Change option  [Space] Restart  [q] Quit             │
+└──────────────────────────────────────────────────────────────────────────────┘

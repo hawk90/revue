@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: first
+---
+╔═⚙  Worker Handle Demo════════════════════════════════════════════════════════╗
+║Status:  Ready                                                                ║
+║Worker state:  None                                                           ║
+║Tasks completed:  0                                                           ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+
+┌─✨ Features Demonstrated─────────────────────────────────────────────────────┐
+│✓ WorkerHandle: Spawn blocking tasks                                          │
+│✓ State tracking: Pending → Running → Completed                               │
+│✓ Result retrieval with join()                                                │
+│✓ Cancellation support                                                        │
+│✓ Panic handling                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+╭─Controls─────────────────────────────────────────────────────────────────────╮
+│[1]  Start 1s task                                                            │
+│[2]  Start 3s task                                                            │
+│[3]  Start 5s task                                                            │
+│[c]  Cancel task                                                              │
+│[r]  Clear result                                                             │
+│[q]  Quit                                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯

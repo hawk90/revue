@@ -3,7 +3,11 @@
 use super::core::Streamline;
 use crate::render::Cell;
 use crate::style::Color;
+use crate::utils::unicode::display_width_u16;
 use crate::utils::{char_width, display_width};
+use crate::widget::data::chart::chart_common::plot::{thin_ticks, AxisRange, Padding};
+use crate::widget::data::chart::chart_common::Axis;
+use crate::widget::data::chart::chart_render::put_x_labels;
 use crate::widget::traits::{RenderContext, View};
 
 /// Where the plot sits and how stacked values map to its cells
@@ -16,10 +20,8 @@ struct Plot {
     width: u16,
     /// Number of data points across
     num_points: usize,
-    /// Lowest stacked value
-    min_y: f64,
-    /// Stacked value span over the plot's height
-    y_range: f64,
+    /// The stacked values' range, on the shared scale (#990)
+    range: AxisRange,
 }
 
 impl Plot {
@@ -27,29 +29,18 @@ impl Plot {
     fn new(stacks: &[Vec<(f64, f64)>], top: u16, height: u16, width: u16) -> Self {
         let num_points = stacks[0].len();
 
-        // Find global min/max for scaling
-        let mut min_y = f64::MAX;
-        let mut max_y = f64::MIN;
-        for layer_stack in stacks {
-            for &(y0, y1) in layer_stack {
-                min_y = min_y.min(y0);
-                max_y = max_y.max(y1);
-            }
-        }
-
-        if min_y == max_y {
-            max_y = min_y + 1.0;
-        }
-
-        let y_range = max_y - min_y;
+        // Both ends of every band: a negative value's band ends below its
+        // start, so the lowest end is not always a start (#990). Values
+        // that are not finite are left out of the range.
+        let ends = stacks.iter().flatten().flat_map(|&(y0, y1)| [y0, y1]);
+        let range = AxisRange::new(ends, &Axis::new(), Padding::None);
 
         Self {
             top,
             height,
             width,
             num_points,
-            min_y,
-            y_range,
+            range,
         }
     }
 
@@ -58,11 +49,10 @@ impl Plot {
         (x_idx as f64 / (self.num_points - 1).max(1) as f64 * (self.width - 1) as f64) as u16
     }
 
-    /// The row of stacked value `value`
+    /// The row of stacked value `value`, the maximum on the top row; a
+    /// value past an end goes on that end
     fn row(&self, value: f64) -> u16 {
-        self.top + self.height
-            - 1
-            - ((value - self.min_y) / self.y_range * (self.height - 1) as f64) as u16
+        self.top + self.range.cell_from_max(value, self.height - 1)
     }
 
     /// Whether `y` is one of the plot's rows
@@ -85,9 +75,10 @@ impl View for Streamline {
         // around it (title, legend names, axis labels) is ordinary text.
         let chrome = ctx.css_color(crate::style::Color::WHITE);
 
-        // Background
+        // The background is the whole box's, so the glyphs drawn on it
+        // keep it (#990)
         if let Some(bg) = self.bg_color {
-            fill_background(ctx, height.min(area.height), bg);
+            ctx.fill_box_background(bg);
         }
 
         let mut chart_y: u16 = 0;
@@ -95,7 +86,7 @@ impl View for Streamline {
 
         // Title
         if let Some(ref title) = self.title {
-            let title_x = (area.width.saturating_sub(display_width(title) as u16)) / 2;
+            let title_x = (area.width.saturating_sub(display_width_u16(title))) / 2;
             ctx.draw_text(title_x, chart_y, title, chrome);
             chart_y += 1;
             chart_height = chart_height.saturating_sub(1);
@@ -141,7 +132,7 @@ impl View for Streamline {
 
         // X-axis labels
         if !self.x_labels.is_empty() {
-            self.draw_x_labels(ctx, chart_y + plot_height, chrome);
+            self.draw_x_labels(ctx, &plot, chart_y + plot_height, chrome);
         }
     }
 
@@ -161,7 +152,8 @@ impl Streamline {
             ctx.set(x, y, cell);
             x += 2;
             draw_chars(ctx, x, y, &layer.name, chrome, self.bg_color);
-            x = x.saturating_add(display_width(&layer.name) as u16 + 2);
+            let name_width = display_width_u16(&layer.name);
+            x = x.saturating_add(name_width).saturating_add(2);
 
             if x > area.width.saturating_sub(10) {
                 break;
@@ -186,8 +178,10 @@ impl Streamline {
         }
     }
 
-    /// One layer's band at each data point's column: `█` from its bottom
-    /// row to its top row
+    /// One layer's band in every column from the first point to the last:
+    /// `█` from its bottom row to its top row, at each point's values in its
+    /// own column and at values interpolated linearly between two points in
+    /// the columns between them
     fn draw_bands(
         &self,
         ctx: &mut RenderContext,
@@ -195,41 +189,87 @@ impl Streamline {
         layer_stack: &[(f64, f64)],
         display_color: Color,
     ) {
-        for x_idx in 0..plot.num_points {
-            let (y0, y1) = layer_stack[x_idx];
+        let Some(&first) = layer_stack.first() else {
+            return;
+        };
+        self.draw_band_column(ctx, plot, plot.col(0), first, display_color);
 
-            let screen_x = plot.col(x_idx);
-
-            let screen_y0 = plot.row(y0);
-            let screen_y1 = plot.row(y1);
-
-            let (top_y, bottom_y) = if screen_y0 <= screen_y1 {
-                (screen_y0, screen_y1)
-            } else {
-                (screen_y1, screen_y0)
-            };
-
-            for y in top_y..=bottom_y {
-                if plot.contains_row(y) {
-                    let mut cell = Cell::new('█');
-                    cell.fg = Some(display_color);
-                    ctx.set(screen_x, y, cell);
-                }
+        for (i, pair) in layer_stack.windows(2).enumerate() {
+            let ((a0, a1), (b0, b1)) = (pair[0], pair[1]);
+            let (from, to) = (plot.col(i), plot.col(i + 1));
+            let span = f64::from(to - from).max(1.0);
+            for x in from + 1..=to {
+                let t = f64::from(x - from) / span;
+                let band = (a0 + (b0 - a0) * t, a1 + (b1 - a1) * t);
+                self.draw_band_column(ctx, plot, x, band, display_color);
+            }
+            if to == from {
+                // Points sharing a column: each one's extent still shows
+                self.draw_band_column(ctx, plot, to, (b0, b1), display_color);
             }
         }
     }
 
-    /// The x labels on row `y`, spread evenly over the width (at most one
-    /// per 8 columns)
-    fn draw_x_labels(&self, ctx: &mut RenderContext, y: u16, chrome: Color) {
-        let area = ctx.area;
-        let num_labels = self.x_labels.len().min(area.width as usize / 8);
+    /// One column of a band: `█` from the row of `y0` to the row of `y1`
+    fn draw_band_column(
+        &self,
+        ctx: &mut RenderContext,
+        plot: &Plot,
+        x: u16,
+        (y0, y1): (f64, f64),
+        display_color: Color,
+    ) {
+        let screen_y0 = plot.row(y0);
+        let screen_y1 = plot.row(y1);
+        let (top_y, bottom_y) = if screen_y0 <= screen_y1 {
+            (screen_y0, screen_y1)
+        } else {
+            (screen_y1, screen_y0)
+        };
 
-        for (i, label) in self.x_labels.iter().take(num_labels).enumerate() {
-            let x = (i as f64 / (num_labels - 1).max(1) as f64 * (area.width - 1) as f64) as u16;
-            let label_x = x.saturating_sub(display_width(label) as u16 / 2);
-            draw_chars(ctx, label_x, y, label, chrome, self.bg_color);
+        for y in top_y..=bottom_y {
+            if plot.contains_row(y) {
+                let mut cell = Cell::new('█');
+                cell.fg = Some(display_color);
+                cell.bg = self.bg_color;
+                ctx.set(x, y, cell);
+            }
         }
+    }
+
+    /// The x labels on row `y`, each centered on the column of its data
+    /// point (label `i` under point `i`; labels past the last point are
+    /// left out), as the frame's X tick labels (#990): thinned to at most
+    /// one per widest label plus two columns (half the area at most), the first
+    /// and last kept, and cut with `…` to the columns between two kept ones
+    fn draw_x_labels(&self, ctx: &mut RenderContext, plot: &Plot, y: u16, chrome: Color) {
+        let area = ctx.area;
+        let labels = &self.x_labels[..self.x_labels.len().min(plot.num_points)];
+        let widest = labels
+            .iter()
+            .map(|l| display_width_u16(l))
+            .max()
+            .unwrap_or(0);
+        let points: Vec<(u16, f64)> = (0..labels.len()).map(|i| (plot.col(i), i as f64)).collect();
+        // Room for the widest label centered on its point and a free
+        // column, but never so much that a label wider than half the area
+        // leaves only the first
+        let gap = widest.saturating_add(2).min(area.width / 2).max(1);
+        let kept = thin_ticks(&points, gap);
+        let slot = kept
+            .windows(2)
+            .map(|pair| pair[1].0.saturating_sub(pair[0].0).saturating_sub(1))
+            .min()
+            .unwrap_or(area.width);
+        let style = Cell {
+            fg: Some(chrome),
+            bg: self.bg_color,
+            ..Cell::default()
+        };
+        let items = kept
+            .into_iter()
+            .map(|(column, i)| (column, labels[i as usize].clone(), style));
+        put_x_labels(ctx, items, (y, (0, area.width)), slot, None);
     }
 }
 
@@ -258,21 +298,11 @@ fn draw_stream_label(
     let screen_x = plot.col(max_width_x);
     let screen_y = plot.row(mid_y);
 
-    let label_x = screen_x.saturating_sub(display_width(label) as u16 / 2);
+    let half = u16::try_from(display_width(label) / 2).unwrap_or(u16::MAX);
+    let label_x = screen_x.saturating_sub(half);
 
     if plot.contains_row(screen_y) {
         draw_chars(ctx, label_x, screen_y, label, chrome, Some(display_color));
-    }
-}
-
-/// Fill the first `rows` rows of the area with `bg`
-fn fill_background(ctx: &mut RenderContext, rows: u16, bg: Color) {
-    for y in 0..rows {
-        for x in 0..ctx.area.width {
-            let mut cell = Cell::new(' ');
-            cell.bg = Some(bg);
-            ctx.set(x, y, cell);
-        }
     }
 }
 
@@ -283,13 +313,13 @@ fn draw_chars(ctx: &mut RenderContext, x: u16, y: u16, text: &str, fg: Color, bg
     let mut dx: u16 = 0;
     for ch in text.chars() {
         let cw = char_width(ch) as u16;
-        if x + dx >= width {
+        if x.saturating_add(dx) >= width {
             break;
         }
         let mut c = Cell::new(ch);
         c.fg = Some(fg);
         c.bg = bg;
         ctx.set(x + dx, y, c);
-        dx += cw;
+        dx = dx.saturating_add(cw);
     }
 }

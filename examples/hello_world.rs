@@ -4,7 +4,7 @@
 
 use revue::prelude::*;
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     // A stack gives each child the size of its content: one row per line.
     let view = vstack()
         .gap(1)
@@ -12,7 +12,12 @@ fn main() -> Result<()> {
         .child(Text::muted("A Vue-style TUI framework for Rust"))
         .child(Text::info("Press 'q' or Ctrl+C to quit"));
 
-    App::builder()
-        .build()
-        .run(view, |_event, _view, _app| false)
+    App::builder().build().run(view, |event, _view, app| {
+        if let Event::Key(key_event) = event {
+            if key_event.key == Key::Char('q') {
+                app.quit();
+            }
+        }
+        false
+    })
 }

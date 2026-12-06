@@ -41,6 +41,9 @@ pub struct PieSlice {
 
 impl PieSlice {
     /// Create a new slice
+    ///
+    /// A NaN, infinite or negative value takes no part of the pie, like a
+    /// value of 0.
     pub fn new(label: impl Into<String>, value: f64) -> Self {
         Self {
             label: label.into(),

@@ -6,7 +6,7 @@ mod view;
 use super::types::Menu;
 use crate::style::Color;
 use crate::utils::ScrollState;
-use crate::widget::theme::{DARK_BG, LIGHT_GRAY};
+use crate::widget::theme::LIGHT_GRAY;
 use crate::widget::traits::{WidgetProps, DISABLED_FG};
 use crate::{impl_props_builders, impl_styled_view};
 
@@ -22,8 +22,8 @@ pub struct MenuBar {
     scroll: ScrollState,
     /// Is a menu currently open
     open: bool,
-    /// Colors
-    bg: Color,
+    /// Colors (`bg: None` takes the stylesheet's, else the theme's `DARK_BG`)
+    bg: Option<Color>,
     fg: Option<Color>,
     selected_bg: Color,
     selected_fg: Color,
@@ -48,7 +48,7 @@ impl MenuBar {
             selected_item: None,
             scroll: ScrollState::new(),
             open: false,
-            bg: DARK_BG,
+            bg: None,
             fg: None,
             selected_bg: Color::rgb(60, 100, 180),
             selected_fg: Color::WHITE,
@@ -66,7 +66,7 @@ impl MenuBar {
 
     /// Set background color
     pub fn bg(mut self, color: Color) -> Self {
-        self.bg = color;
+        self.bg = Some(color);
         self
     }
 

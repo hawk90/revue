@@ -5,6 +5,7 @@ use super::types::{CollapseMode, FlattenedItem, SidebarItem};
 use super::Sidebar;
 use crate::render::Cell;
 use crate::style::Color;
+use crate::utils::unicode::display_width_u16;
 use crate::utils::{char_width, display_width, truncate_to_width};
 use crate::widget::traits::RenderContext;
 
@@ -35,10 +36,11 @@ impl Sidebar {
         let ctx = &mut ctx.sub_ctx(bar_area);
 
         // Fill background
+        let bar_bg = self.bar_bg(ctx);
         for y in 0..area.height {
             for x in 0..content_width {
                 let mut cell = Cell::new(' ');
-                cell.bg = self.bg;
+                cell.bg = bar_bg;
                 ctx.set(x, y, cell);
             }
         }
@@ -48,7 +50,10 @@ impl Sidebar {
         // Render header if present
         if let Some(header) = &self.header {
             if !is_collapsed {
-                self.draw_centered(ctx, header, y, content_width, self.fg, true);
+                // The header takes the plain rows' color: the builder's,
+                // else the stylesheet's (#1644)
+                let fg = self.fg.or_else(|| ctx.css_color_if_set());
+                self.draw_centered(ctx, header, y, content_width, fg, true);
             }
             y += 1;
 
@@ -96,6 +101,8 @@ impl Sidebar {
             let footer_y = area.height - 2;
             self.draw_separator(ctx, 0..content_width, footer_y);
 
+            // The footer keeps the section titles' color, which the
+            // stylesheet's `color` does not replace (#1644)
             if !is_collapsed {
                 self.draw_centered(
                     ctx,
@@ -114,10 +121,20 @@ impl Sidebar {
             if border_x < area.width {
                 let mut cell = Cell::new('│');
                 cell.fg = self.border_fg;
-                cell.bg = self.bg;
+                cell.bg = bar_bg;
                 ctx.set(border_x, y, cell);
             }
         }
+    }
+
+    /// The bar's background: the builder's, else the stylesheet's, else
+    /// [`BAR_BG`](super::BAR_BG)
+    fn bar_bg(&self, ctx: &RenderContext) -> Option<Color> {
+        Some(
+            self.bg
+                .or_else(|| ctx.css_background_if_set())
+                .unwrap_or(super::BAR_BG),
+        )
     }
 
     /// The columns the bar takes in an area `area_width` wide.
@@ -171,7 +188,7 @@ impl Sidebar {
                 Cell::new(ch)
             };
             cell.fg = fg;
-            cell.bg = self.bg;
+            cell.bg = self.bar_bg(ctx);
             ctx.set(x_offset as u16 + dx, y, cell);
             dx += cw;
         }
@@ -182,7 +199,7 @@ impl Sidebar {
         for x in xs {
             let mut cell = Cell::new('─');
             cell.fg = self.border_fg;
-            cell.bg = self.bg;
+            cell.bg = self.bar_bg(ctx);
             ctx.set(x, y, cell);
         }
     }
@@ -204,7 +221,7 @@ impl Sidebar {
                     }
                     let mut cell = Cell::new(ch);
                     cell.fg = self.section_fg;
-                    cell.bg = self.bg;
+                    cell.bg = self.bar_bg(ctx);
                     ctx.set(1 + dx, y, cell);
                     dx += cw;
                 }
@@ -232,7 +249,7 @@ impl Sidebar {
 
         // Determine colors
         let (fg, bg) = if item.disabled {
-            (self.disabled_fg, self.bg)
+            (self.disabled_fg, self.bar_bg(ctx))
         } else if is_selected {
             (self.selected_fg, self.selected_bg)
         } else if is_hovered {
@@ -240,10 +257,7 @@ impl Sidebar {
         } else {
             // Unselected items take the stylesheet; the selected
             // and hovered ones keep their own.
-            (
-                self.fg.or_else(|| ctx.css_color_if_set()),
-                self.bg.or_else(|| ctx.css_background_if_set()),
-            )
+            (self.fg.or_else(|| ctx.css_color_if_set()), self.bar_bg(ctx))
         };
 
         // Fill row background
@@ -283,14 +297,14 @@ impl Sidebar {
             let badge_space = item
                 .badge
                 .as_ref()
-                .map(|b| display_width(b) + 2)
+                .map(|b| display_width_u16(b).saturating_add(2))
                 .unwrap_or(0);
-            let label_width = (max_label_width as usize).saturating_sub(badge_space);
+            let label_width = max_label_width.saturating_sub(badge_space) as usize;
             let display = truncate_to_width(&item.label, label_width);
 
             for ch in display.chars() {
                 let cw = char_width(ch) as u16;
-                if x + cw > content_width.saturating_sub(badge_space as u16) {
+                if x.saturating_add(cw) > content_width.saturating_sub(badge_space) {
                     break;
                 }
                 let mut cell = Cell::new(ch);
@@ -319,7 +333,7 @@ impl Sidebar {
         content_width: u16,
     ) {
         let badge_x = content_width
-            .saturating_sub(display_width(badge) as u16 + 2)
+            .saturating_sub(display_width_u16(badge).saturating_add(2))
             .max(from);
         let end = content_width.saturating_sub(2);
         let mut dx: u16 = 0;

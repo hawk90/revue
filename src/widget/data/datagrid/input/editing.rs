@@ -84,6 +84,8 @@ impl EditState {
     }
 }
 
+// `edit_state` is deprecated for users only: the grid keeps it (#1297)
+#[allow(deprecated)]
 impl DataGrid {
     /// Check if currently editing a cell
     pub fn is_editing(&self) -> bool {
@@ -165,6 +167,49 @@ impl DataGrid {
         } else {
             None
         }
+    }
+
+    /// The cell being edited: its row (an index into `rows`, not the
+    /// filtered position) and its column (an index into `columns`)
+    pub fn edit_cell(&self) -> Option<(usize, usize)> {
+        let edit = &self.edit_state;
+        edit.active.then_some((edit.row, edit.col))
+    }
+
+    /// The edit cursor, as a character index into the
+    /// [`edit_buffer`](Self::edit_buffer), or `None` when no cell is edited
+    pub fn edit_cursor(&self) -> Option<usize> {
+        let edit = &self.edit_state;
+        edit.active
+            .then(|| edit.cursor.min(edit.buffer.chars().count()))
+    }
+
+    /// Replace the text of the cell being edited and put the cursor at its
+    /// end, as `Input::set_value` does. A newline becomes a space. Does
+    /// nothing when no cell is edited; the cell's value changes only when
+    /// the edit is committed.
+    pub fn set_edit_buffer(&mut self, text: impl Into<String>) {
+        let edit = &mut self.edit_state;
+        if !edit.active {
+            return;
+        }
+        edit.buffer = text.into();
+        edit.cursor = edit.buffer.chars().count();
+        edit.read_back();
+    }
+
+    /// Move the edit cursor to the character index `cursor`, clamped to the
+    /// end of the [`edit_buffer`](Self::edit_buffer). Does nothing when no
+    /// cell is edited.
+    pub fn set_edit_cursor(&mut self, cursor: usize) {
+        let edit = &mut self.edit_state;
+        if !edit.active {
+            return;
+        }
+        // Take in a buffer written to the field first, then clamp to it
+        edit.read_back();
+        edit.cursor = cursor.min(edit.buffer.chars().count());
+        edit.read_back();
     }
 
     /// Handle key input in edit mode

@@ -2400,6 +2400,7 @@ entries:
       - "`showcase`(시계), `animations`, `theme_switcher` 예제는 같은 mode에서도 실행마다 출력이 달라 PTY 비교에서 뺐다 (docs/refactor/findings-default-flip.md)."
       - "2026-10-20: `MockTime`(src/testing/mock/time.rs)은 아무도 읽지 않는 독립 counter다. timeseries 축 라벨과 범위가 wall clock을 읽고, transition과 Stopwatch가 `Instant::now()`를 쓴다."
       - "2026-11-01: `MockTime::install`이 스레드 시계가 되어 UI 쪽 `utils::clock`을 움직인다 (#1171). 진짜 시간을 읽는 파일은 `tests/utils/clock.rs`의 목록으로 제한한다. wall clock(`SystemTime`)은 #1210에 남아 있다."
+      - "2026-11-28: `MockTime::set_wall_clock`이 wall clock(시각과 UTC offset)도 고정하고 advance와 함께 움직인다 (#1533, #1569). `Date::today`, `Time::now`, timeseries 범위, time travel stamp가 `clock::wall_now`를 읽고, `SystemTime::now`와 jiff `now`도 `tests/utils/clock.rs`의 목록으로 제한한다."
   - id: REV-HOT-001
     title: "File Watch Event Equals Reload"
     category: hot-reload
@@ -3391,14 +3392,21 @@ entries:
     review_tag: UX
     status: observed
     assumes: [cell-grid]
-    summary: "텍스트가 잘렸지만 ellipsis나 scroll 가능 여부가 표시되지 않는다."
+    decisions: ["#1659"]
+    summary: "텍스트가 잘렸지만 ellipsis나 scroll 가능 여부가 표시되지 않는다. 숫자는 일부만 보이면 다른 숫자로 읽힌다."
     detect:
-      - "숫자를 칸 폭에 맞춰 뒷자리부터 자른다. 잘린 숫자는 다른 숫자로 읽힌다 (155123 → `15512`)"
+      - "숫자를 칸 폭에 맞춰 뒷자리부터 자른다. 잘린 숫자는 다른 숫자로 읽힌다 (155123 → `15512`, `-12` → `-1`)"
+      - "숫자 라벨을 텍스트처럼 `…`로 자른다 (`123…`)"
+      - "한 축이나 열의 값을 하나씩 따로 포맷해 표기가 섞인다 (`500` 옆에 `1.0e3`)"
+      - "넓은 값이 옆 칸으로 넘치거나 그 줄의 나머지를 민다"
     fix:
-      - "잘렸다는 표시(ellipsis, scroll 표시)를 남긴다."
-      - "숫자는 자르지 말고 칸에 맞는 표기(`k`/`M` 접미사, 지수)를 고른다."
+      - "텍스트(이름, 범례)는 잘렸다는 표시(ellipsis, scroll 표시)를 남긴다."
+      - "숫자는 일부만 보이지 않는다. 측정값: 칸 넓히기(widget 상한까지) → 손실 없는 짧은 표기(`150k`) → 축이면 양 끝을 남기고 라벨 솎기 → 손실 있는 짧은 표기 → `…` 하나 (#1659)."
+      - "정확해야 하는 숫자(줄·페이지·행 번호, ID, PID, `n/m`)는 줄이지 않는다: 칸 넓히기 → 덜 중요한 chrome 빼기 → `…` 하나. 시간은 반올림하지 않고 초, 날짜 순으로 뺀다 (#1659)."
+      - "한 축이나 열은 같은 단위와 소수 자리로 함께 포맷한다. 숫자는 오른쪽 정렬하고 부호를 지킨다. 사용자가 정한 정밀도와 custom formatter의 출력은 줄이지 않는다. 칸 폭은 그리기 전에 데이터와 영역으로 정한다 (#1659)."
     observed:
       - "Histogram·BoxPlot 축 라벨이 5~6칸으로 잘려 다른 값을 보인다 (#990)."
+      - "2026-11-30 조사: 약 60곳에서 숫자를 제한된 칸에 넣는다. BarChart 세로 값이 앞자리만 남고(`barchart/vertical.rs`), `format_number_short(999_950)`이 `1000.0K`이고, CandleChart 가격 라벨 줄이 다른 줄보다 한 칸 짧다 (#1659)."
   - id: REV-UX-007
     title: "Mouse Hover as Persistent State"
     category: ux

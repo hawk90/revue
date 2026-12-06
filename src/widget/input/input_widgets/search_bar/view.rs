@@ -37,7 +37,8 @@ impl SearchBar {
     /// The background, the borders and the icon on row 0
     fn draw_frame(&self, ctx: &mut RenderContext, width: u16) {
         // Draw background
-        ctx.fill_row(0, width, None, Some(self.bg_color));
+        let bg = self.field_bg(ctx);
+        ctx.fill_row(0, width, None, Some(bg));
 
         // Draw border (left and right)
         let mut left_border = Cell::new('│');
@@ -46,6 +47,7 @@ impl SearchBar {
         } else {
             self.border_color
         });
+        left_border.bg = Some(bg);
         ctx.set(0, 0, left_border);
 
         let mut right_border = Cell::new('│');
@@ -54,12 +56,13 @@ impl SearchBar {
         } else {
             self.border_color
         });
+        right_border.bg = Some(bg);
         ctx.set(width - 1, 0, right_border);
 
         // Draw search icon (an emoji by default: two columns)
         ctx.put_edit_line(2, 0, &self.icon.to_string(), 0, 2, NO_TABS, |_, ch| {
             let mut cell = Cell::new(ch);
-            cell.bg = Some(self.bg_color);
+            cell.bg = Some(bg);
             cell
         });
     }
@@ -83,13 +86,14 @@ impl SearchBar {
         let scroll = field.scroll(self.scroll_x.get(), input_width);
         self.scroll_x.set(scroll);
         let selected = crate::widget::traits::render_context::edit_line::selection_colors();
+        let bg = self.field_bg(ctx);
         ctx.put_edit_field(input_x, 0, input_width, &field, scroll, |kind, ch| {
             let mut cell = Cell::new(ch);
             (cell.fg, cell.bg) = match kind {
-                FieldCell::Cursor => (Some(self.bg_color), Some(text_color)),
+                FieldCell::Cursor => (Some(bg), Some(text_color)),
                 FieldCell::Selected => (Some(selected.0), Some(selected.1)),
-                FieldCell::Placeholder => (Some(self.placeholder_color), Some(self.bg_color)),
-                FieldCell::Text => (Some(input_fg), Some(self.bg_color)),
+                FieldCell::Placeholder => (Some(self.placeholder_color), Some(bg)),
+                FieldCell::Text => (Some(input_fg), Some(bg)),
             };
             cell
         });
@@ -98,7 +102,7 @@ impl SearchBar {
         if self.parse_error.is_some() {
             let mut error_cell = Cell::new('!');
             error_cell.fg = Some(self.error_color);
-            error_cell.bg = Some(self.bg_color);
+            error_cell.bg = Some(bg);
             error_cell.modifier |= Modifier::BOLD;
             ctx.set(width - 3, 0, error_cell);
         }
@@ -118,24 +122,23 @@ impl SearchBar {
         }
     }
 
-    /// The hint on row 1, while focused
+    /// The hint on row 1, while focused, on the field's background across
+    /// the bar's width (#1650)
     fn draw_hints(&self, ctx: &mut RenderContext, width: u16, height: u16) {
-        // Draw hints (on second line if available)
-        if height > 1 {
-            if let Some(hint) = self.hint() {
-                for (i, ch) in hint.chars().enumerate() {
-                    if i as u16 >= width {
-                        break;
-                    }
-                    let mut cell = Cell::new(ch);
-                    cell.fg = Some(if self.parse_error.is_some() {
-                        self.error_color
-                    } else {
-                        self.placeholder_color
-                    });
-                    ctx.set(i as u16, 1, cell);
-                }
-            }
+        if height < 2 {
+            return;
         }
+        let Some(hint) = self.hint() else {
+            return;
+        };
+        let bg = self.field_bg(ctx);
+        let fg = if self.parse_error.is_some() {
+            self.error_color
+        } else {
+            self.placeholder_color
+        };
+        ctx.fill_row(1, width, None, Some(bg));
+        // In terminal columns, cut at the bar's width
+        ctx.put_str_with(0, 1, hint, width, |ch| Cell::new(ch).fg(fg).bg(bg));
     }
 }

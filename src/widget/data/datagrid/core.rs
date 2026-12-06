@@ -1,6 +1,7 @@
 //! DataGrid core structure and builders
 
 use crate::widget::data::datagrid::input::editing::EditState;
+#[allow(deprecated)]
 use crate::widget::data::datagrid::rows::tree::TreeNodeInfo;
 use crate::widget::data::datagrid::types::{
     FooterRow, GridColors, GridColumn, GridOptions, GridRow, SortDirection,
@@ -57,6 +58,17 @@ pub struct DataGrid {
     // Editing
     // ─────────────────────────────────────────────────────────────────────────
     /// Cell editing state
+    ///
+    /// Read and write it through [`is_editing`](Self::is_editing),
+    /// [`edit_cell`](Self::edit_cell), [`edit_buffer`](Self::edit_buffer),
+    /// [`edit_cursor`](Self::edit_cursor),
+    /// [`set_edit_buffer`](Self::set_edit_buffer) and
+    /// [`set_edit_cursor`](Self::set_edit_cursor); the field becomes private
+    /// in 4.0 (#1297).
+    #[deprecated(
+        since = "3.19.0",
+        note = "use is_editing, edit_cell, edit_buffer, edit_cursor, set_edit_buffer and set_edit_cursor; the field becomes private in 4.0 (#1297)"
+    )]
     pub edit_state: EditState,
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -87,7 +99,9 @@ pub struct DataGrid {
     pub drop_target_col: Option<usize>,
     /// Column display order (maps display index to actual column index).
     /// Empty means the order of `columns`; drag reorder permutes this and
-    /// leaves `columns` in place.
+    /// leaves `columns` in place. Out-of-range and repeated entries are
+    /// ignored, and columns it does not list follow the listed ones in
+    /// definition order.
     pub column_order: Vec<usize>,
     /// Whether columns can be reordered
     pub reorderable: bool,
@@ -107,9 +121,19 @@ pub struct DataGrid {
     // ─────────────────────────────────────────────────────────────────────────
     // Tree Grid State
     // ─────────────────────────────────────────────────────────────────────────
-    /// Enable tree grid mode (hierarchical display)
+    /// Tree grid mode flag (child rows are not drawn in 3.x; tree mode is
+    /// planned for 4.0 with row keys, #1539)
+    #[deprecated(
+        since = "3.17.0",
+        note = "DataGrid does not draw child rows in 3.x; tree mode comes in 4.0 with row keys (#1539)"
+    )]
     pub tree_mode: bool,
-    /// Flattened tree cache for display
+    /// Flattened tree cache (built but never drawn)
+    #[deprecated(
+        since = "3.17.0",
+        note = "DataGrid does not draw child rows in 3.x; tree mode comes in 4.0 with row keys (#1539)"
+    )]
+    #[allow(deprecated)]
     pub tree_cache: Vec<TreeNodeInfo>,
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -156,6 +180,7 @@ impl DataGrid {
 
 impl DataGrid {
     /// Create a new data grid
+    #[allow(deprecated)]
     pub fn new() -> Self {
         Self {
             columns: Vec::new(),
@@ -357,6 +382,7 @@ fn unclaimed_key(position: usize) -> String {
 
 /// Give the values waiting at `position` (in `rows` and their children) to
 /// the column `key` now there
+#[allow(deprecated)]
 fn claim_position(rows: &mut [GridRow], position: usize, key: &str) {
     let unclaimed = unclaimed_key(position);
     for row in rows {

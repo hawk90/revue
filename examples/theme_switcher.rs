@@ -17,14 +17,21 @@ const THEMES: [&str; 6] = [
     "solarized_dark",
 ];
 
-fn main() -> revue::Result<()> {
+pub fn main() -> revue::Result<()> {
     // Colors come from the active theme in `render`, so they follow every
     // switch; a stylesheet is parsed once and would not.
     let mut app = App::builder().build();
 
     let state = ThemeSwitcherState::new();
 
-    app.run_with_handler(state, |event, state| state.handle_key(&event.key))
+    app.run(state, |event, state, app| match event {
+        Event::Key(key_event) if key_event.key == Key::Char('q') => {
+            app.quit();
+            false
+        }
+        Event::Key(key_event) => state.handle_key(&key_event.key),
+        _ => false,
+    })
 }
 
 struct ThemeSwitcherState {
@@ -40,7 +47,6 @@ impl ThemeSwitcherState {
 
     fn handle_key(&mut self, key: &Key) -> bool {
         match key {
-            Key::Char('q') => false,
             Key::Char('t') | Key::Tab => {
                 cycle_theme();
                 true

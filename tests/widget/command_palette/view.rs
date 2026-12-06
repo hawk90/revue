@@ -383,3 +383,90 @@ fn the_query_takes_the_stylesheet_color_and_the_placeholder_keeps_its_grey() {
         .unwrap();
     assert_eq!(b.get(s, y).unwrap().fg, Some(DISABLED_FG));
 }
+
+/// A shortcut 65537 columns wide is not 1 wide: it leaves the label no
+/// room, so it is not drawn and the row is the label and blanks up to the
+/// right border, in an area at an offset (#1607)
+#[test]
+fn a_shortcut_wider_than_u16_is_not_drawn() {
+    let p = shown(vec![
+        Command::new("a", "A").shortcut("k".repeat(65_537)),
+        Command::new("b", "B"),
+    ]);
+    let mut buffer = Buffer::new(74, 12);
+    p.render(&mut RenderContext::new(
+        &mut buffer,
+        Rect::new(4, 0, 70, 12),
+    ));
+    let line: String = (X + 4..=RIGHT + 4)
+        .map(|x| cell(&buffer, x, 5).symbol)
+        .collect();
+    assert_eq!(line, format!("│   A{}│", " ".repeat(54)));
+    for y in 0..12 {
+        assert!(!row(&buffer, y).contains('k'), "{y}");
+    }
+}
+
+/// Each cell's background as a letter: `c` for `css`, `s` for the selected
+/// row's, `.` for none, `?` for anything else
+fn bg_map(buffer: &Buffer, css: Color, selected: Color) -> Vec<String> {
+    (0..buffer.height())
+        .map(|y| {
+            (0..buffer.width())
+                .map(|x| match buffer.get(x, y).unwrap().bg {
+                    Some(c) if c == css => 'c',
+                    Some(c) if c == selected => 's',
+                    None => '.',
+                    Some(_) => '?',
+                })
+                .collect()
+        })
+        .collect()
+}
+
+#[test]
+fn the_palette_takes_the_stylesheet_background_unless_set() {
+    use revue::style::{Style, VisualStyle};
+    let style = Style {
+        visual: VisualStyle {
+            background: Color::GREEN,
+            ..VisualStyle::default()
+        },
+        ..Default::default()
+    };
+    let styled = |p: &CommandPalette| {
+        let mut buffer = Buffer::new(24, 9);
+        let mut ctx = RenderContext::with_style(&mut buffer, Rect::new(0, 0, 24, 9), &style);
+        p.render(&mut ctx);
+        buffer
+    };
+    let mut p = CommandPalette::new()
+        .width(20)
+        .title("T")
+        .commands(vec![Command::new("a", "Alpha"), Command::new("b", "Beta")]);
+    p.show();
+    let selected = Color::rgb(50, 80, 120);
+    // The whole frame takes the stylesheet's background (#1636): the
+    // borders, the title, the search icon and line, the plain row and the
+    // count (#1642); the selected row keeps its own between its borders, and
+    // the cursor its white
+    let want = [
+        "........................",
+        "........................",
+        "cccccccccccccccccccccccc",
+        "cccccccccccccccccccccccc",
+        "cccc?ccccccccccccccccccc",
+        "cccccccccccccccccccccccc",
+        "cssssssssssssssssssssssc",
+        "cccccccccccccccccccccccc",
+        "cccccccccccccccccccccccc",
+    ];
+    let b = styled(&p);
+    assert_eq!(row(&b, 7), "│   Beta               │");
+    assert_eq!(bg_map(&b, Color::GREEN, selected), want);
+    // A background set on the palette wins over the stylesheet, and with
+    // neither it keeps its own
+    let built = p.clone().colors(Color::YELLOW, SUBTLE_GRAY, selected);
+    assert_eq!(bg_map(&styled(&built), Color::YELLOW, selected), want);
+    assert_eq!(bg_map(&render(&p, 24, 9), EDITOR_BG, selected), want);
+}

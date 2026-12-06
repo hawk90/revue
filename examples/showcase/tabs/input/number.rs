@@ -1,7 +1,7 @@
 //! Number input widget demos (NumberInput, IntegerInput, CurrencyInput, PercentageInput)
 
-use crate::example::Example;
-use crate::theme_colors;
+use super::super::super::example::Example;
+use super::super::super::theme_colors;
 use revue::prelude::*;
 use revue::widget::{
     currency_input, integer_input, number_input, percentage_input, percentage_slider,

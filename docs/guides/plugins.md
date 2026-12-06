@@ -273,7 +273,10 @@ impl Plugin for MyPlugin {
 }
 ```
 
-Styles are automatically merged with the app's stylesheet.
+Styles are automatically merged with the app's stylesheet. A plugin registered
+through `App::plugins_mut()` after the app was built has its styles merged on the
+app's next loop, before the next frame; they come after the styles the app was
+built with, so they win a tie, and a hot reload keeps them.
 
 ## Built-in Plugins
 

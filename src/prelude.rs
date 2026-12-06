@@ -279,6 +279,11 @@ pub use crate::tasks::{
     EventBus, EventId, Subscription, TaskId, TaskResult, TaskRunner, Timer, TimerEntry, TimerId,
 };
 
+// Form validation: the form's error, and its validator set (deprecated, #1268)
+pub use crate::patterns::ValidationError;
+#[allow(deprecated)] // kept re-exported until 4.0 so users see the warning
+pub use crate::patterns::Validators;
+
 // Patterns - Common TUI patterns
 pub use crate::patterns::{
     build_color,
@@ -303,8 +308,6 @@ pub use crate::patterns::{
     SearchMode,
     // Search/filter
     SearchState,
-    ValidationError,
-    Validators,
     BG,
     BG_INSET,
     BG_SUBTLE,
@@ -374,6 +377,7 @@ pub use crate::devtools::{
 };
 
 // Profiler
+#[allow(deprecated)] // FlameNode: kept re-exported until 4.0 so users see the warning
 pub use crate::utils::profiler::{
     profile, profiler_report, start_profile, FlameNode, ProfileGuard, Profiler, Stats, Timing,
 };
@@ -382,6 +386,8 @@ pub use crate::utils::profiler::{
 pub use crate::Result;
 
 // Constants
+#[allow(deprecated)] // kept re-exported until 4.0 so users see the warning
+pub use crate::constants::SCREEN_TRANSITION_DURATION;
 pub use crate::constants::{
     // Animation durations
     ANIMATION_DEFAULT_DURATION,
@@ -400,8 +406,6 @@ pub use crate::constants::{
     MESSAGE_LONG_DURATION,
     MESSAGE_QUICK_DURATION,
     POLL_IMMEDIATE,
-    // Screen transitions
-    SCREEN_TRANSITION_DURATION,
     // Stagger
     STAGGER_DELAY_DEFAULT,
     // Tick rates

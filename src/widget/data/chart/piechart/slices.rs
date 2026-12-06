@@ -6,9 +6,10 @@ use crate::style::Color;
 use crate::widget::traits::RenderContext;
 
 impl PieChart {
-    /// Get total of all slice values
+    /// Get total of all slice values (a value that is not finite and above 0
+    /// counts as 0)
     pub(super) fn total(&self) -> f64 {
-        self.slices.iter().map(|s| s.value).sum()
+        self.slices.iter().map(|s| share_value(s.value)).sum()
     }
 
     /// Get color for slice at index
@@ -25,8 +26,21 @@ impl PieChart {
         if total == 0.0 {
             0.0
         } else {
-            (value / total) * 360.0
+            (share_value(value) / total) * 360.0
         }
+    }
+
+    /// How far slice `index`, whose middle angle is `mid_angle` radians,
+    /// is moved out of a pie of `radius`: `(columns, rows)`, nothing for a
+    /// slice that is not exploded. Its labels move with it (#1689).
+    pub(super) fn explode_offset(&self, index: usize, mid_angle: f64, radius: u16) -> (f64, f64) {
+        if self.explode != Some(index) {
+            return (0.0, 0.0);
+        }
+        let offset = self.explode_distance * f64::from(radius);
+        // The pie is `radius` columns and half as many rows from its
+        // center, so the slice moves that fraction of each (#1706)
+        (offset * mid_angle.cos(), offset * mid_angle.sin() / 2.0)
     }
 
     /// Render the pie chart using simple ASCII/Unicode
@@ -55,16 +69,10 @@ impl PieChart {
             let color = self.slice_color(slice_idx);
 
             // Calculate explode offset if this slice is exploded
-            let (offset_x, offset_y) = if self.explode == Some(slice_idx) {
+            let (offset_x, offset_y) = {
                 let mid_angle = current_angle + slice_angle / 2.0;
-                let rad = mid_angle.to_radians();
-                let offset = self.explode_distance * radius as f64;
-                (
-                    (offset * rad.cos() * aspect_ratio) as i16,
-                    (offset * rad.sin()) as i16,
-                )
-            } else {
-                (0, 0)
+                let (x, y) = self.explode_offset(slice_idx, mid_angle.to_radians(), radius);
+                (x as i32, y as i32)
             };
 
             // Draw filled slice
@@ -100,12 +108,19 @@ impl PieChart {
                     };
 
                     if in_slice {
+                        // In i32, so a center past 32767 does not wrap; a
+                        // point left of or above the area is skipped
                         let screen_x =
-                            (center_x as i16 + offset_x + x as i16 - radius as i16) as u16;
+                            i32::from(center_x) + offset_x + i32::from(x) - i32::from(radius);
                         // `dy` already doubled the vertical distance, so each
                         // step of `y` is one terminal row.
                         let screen_y =
-                            (center_y as i16 + offset_y + (y as i16 - radius as i16)) as u16;
+                            i32::from(center_y) + offset_y + i32::from(y) - i32::from(radius);
+                        let (Ok(screen_x), Ok(screen_y)) =
+                            (u16::try_from(screen_x), u16::try_from(screen_y))
+                        else {
+                            continue;
+                        };
 
                         if screen_x < area.width && screen_y < area.height {
                             let mut cell = Cell::new('█');
@@ -118,5 +133,16 @@ impl PieChart {
 
             current_angle += slice_angle;
         }
+    }
+}
+
+/// The value a slice takes its share of the pie by: only a finite value
+/// above 0 has a size, so a NaN, infinite, negative or zero slice takes
+/// none and does not count toward the total (#994)
+pub(super) fn share_value(value: f64) -> f64 {
+    if value.is_finite() && value > 0.0 {
+        value
+    } else {
+        0.0
     }
 }

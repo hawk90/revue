@@ -1,7 +1,7 @@
 //! Progress widget demos
 
-use crate::example::Example;
-use crate::{theme_colors, themed_gauge, threshold_gauge};
+use super::super::super::example::Example;
+use super::super::super::{theme_colors, themed_gauge, threshold_gauge};
 use revue::prelude::*;
 use revue::widget::{battery, stopwatch, timer_widget, Spinner, Step, StepStatus, Stepper};
 

@@ -11,9 +11,10 @@
 //!
 //! Run with: cargo run --example form_validation
 
-use revue::patterns::form::{FormState, ValidationError, Validators};
+use revue::patterns::form::FormState;
 use revue::prelude::*;
 use revue::utils::unicode::display_width;
+use revue::validation::Validator;
 
 /// Total validation errors across all fields.
 ///
@@ -47,7 +48,7 @@ impl SignupForm {
                     .required()
                     .min_length(3)
                     .max_length(20)
-                    .validator(Validators::alphanumeric())
+                    .rule(Validator::alphanumeric())
             })
             // Email: required, valid email format
             .field("email", |f| {
@@ -84,13 +85,10 @@ impl SignupForm {
             .field("terms", |f| {
                 f.label("Accept Terms")
                     .placeholder("Type 'yes' to accept")
-                    .validator(Box::new(|v: &str| {
-                        if v.to_lowercase() == "yes" {
-                            Ok(())
-                        } else {
-                            Err(ValidationError::new("You must type 'yes' to accept terms"))
-                        }
-                    }))
+                    .rule(Validator::custom(
+                        |v| v.to_lowercase() == "yes",
+                        "You must type 'yes' to accept terms",
+                    ))
             })
             .build();
 
@@ -289,10 +287,8 @@ impl View for SignupForm {
                 // Show errors if touched and has errors
                 if is_touched && !errors.is_empty() {
                     for error in &errors {
-                        field_view = field_view.child_sized(
-                            Text::new(format!("  ↳ {}", error.message)).fg(Color::RED),
-                            1,
-                        );
+                        field_view = field_view
+                            .child_sized(Text::new(format!("  ↳ {}", error)).fg(Color::RED), 1);
                         rows += 1;
                     }
                 }
@@ -323,7 +319,8 @@ impl View for SignupForm {
             "[Shift+Tab] Prev",
             "[Enter] Submit",
             "[Esc] Reset",
-            "[q] Quit",
+            // Every other key is typed into the field
+            "[Ctrl+C] Quit",
         ] {
             controls = controls.child_sized(Text::muted(hint), display_width(hint) as u16);
         }
@@ -337,7 +334,7 @@ impl View for SignupForm {
     }
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("Form Validation Example");
     println!("Demonstrates various validation rules with the FormState API.\n");
 

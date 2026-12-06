@@ -63,10 +63,13 @@ impl BoxPlot {
         Self {
             groups: Vec::new(),
             orientation: ChartOrientation::Vertical,
-            value_axis: Axis::default(),
+            // Four tick intervals, the five value labels a box plot has
+            // always drawn; an axis given with `value_axis` brings its own
+            value_axis: Axis::default().ticks(4),
             category_axis: Axis::default(),
             legend: Legend::none(),
-            grid: ChartGrid::new().y(true),
+            // No grid unless `grid` asks for one, which is drawn (#1682)
+            grid: ChartGrid::new(),
             colors: ColorScheme::default_palette(),
             show_outliers: true,
             notched: false,
@@ -126,13 +129,15 @@ impl BoxPlot {
         self
     }
 
-    /// Set legend configuration
+    /// Set legend configuration: a box listing each group in its color
+    /// (none by default)
     pub fn legend(mut self, legend: Legend) -> Self {
         self.legend = legend;
         self
     }
 
-    /// Set grid configuration
+    /// Set grid configuration: lines on the value ticks and the group
+    /// centers, under the boxes (none by default)
     pub fn grid(mut self, grid: ChartGrid) -> Self {
         self.grid = grid;
         self

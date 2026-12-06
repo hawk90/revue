@@ -17,11 +17,10 @@ impl<'a> BoxPlotRender<'a> {
             return;
         }
 
-        let n_groups = self.group_count;
-        let group_width = self.chart_area.width / n_groups as u16;
+        let (shown, group_width, _) = self.group_bands(self.chart_area.width);
         let box_width = (group_width as f64 * self.box_width) as u16;
 
-        for (i, group) in self.groups.iter().enumerate() {
+        for (i, group) in self.groups.iter().enumerate().take(shown) {
             let Some(stats) = group.get_stats(self.whisker_style) else {
                 continue;
             };
@@ -32,21 +31,11 @@ impl<'a> BoxPlotRender<'a> {
             let box_right = box_left + box_width;
 
             // Calculate y positions (inverted because y increases downward)
-            let y_whisker_low = self.chart_area.y + self.chart_area.height
-                - 1
-                - self.value_to_screen(stats.whisker_low, self.chart_area.height);
-            let y_q1 = self.chart_area.y + self.chart_area.height
-                - 1
-                - self.value_to_screen(stats.q1, self.chart_area.height);
-            let y_median = self.chart_area.y + self.chart_area.height
-                - 1
-                - self.value_to_screen(stats.median, self.chart_area.height);
-            let y_q3 = self.chart_area.y + self.chart_area.height
-                - 1
-                - self.value_to_screen(stats.q3, self.chart_area.height);
-            let y_whisker_high = self.chart_area.y + self.chart_area.height
-                - 1
-                - self.value_to_screen(stats.whisker_high, self.chart_area.height);
+            let y_whisker_low = self.value_row(stats.whisker_low);
+            let y_q1 = self.value_row(stats.q1);
+            let y_median = self.value_row(stats.median);
+            let y_q3 = self.value_row(stats.q3);
+            let y_whisker_high = self.value_row(stats.whisker_high);
 
             // Draw whiskers (vertical line in center)
             for y in y_whisker_low.min(y_whisker_high)..=y_whisker_low.max(y_whisker_high) {
@@ -122,12 +111,7 @@ impl<'a> BoxPlotRender<'a> {
             // the box with the median between its ends.
             let (y_top, y_bottom) = (y_q3.min(y_q1), y_q3.max(y_q1));
             let notch_rows = self.notch_bounds(group, &stats).and_then(|(low, high)| {
-                let to_y = |v: f64| {
-                    let pos = self
-                        .value_to_screen(v, self.chart_area.height)
-                        .min(self.chart_area.height - 1);
-                    self.chart_area.y + self.chart_area.height - 1 - pos
-                };
+                let to_y = |v: f64| self.value_row(v);
                 let (y_high, y_low) = (
                     to_y(high).max(y_top + 1),
                     to_y(low).min(y_bottom.saturating_sub(1)),
@@ -191,9 +175,7 @@ impl<'a> BoxPlotRender<'a> {
             // Draw outliers
             if self.show_outliers {
                 for &outlier in &stats.outliers {
-                    let y = self.chart_area.y + self.chart_area.height
-                        - 1
-                        - self.value_to_screen(outlier, self.chart_area.height);
+                    let y = self.value_row(outlier);
                     if y >= self.chart_area.y
                         && y < self.chart_area.y + self.chart_area.height
                         && group_center >= self.chart_area.x
@@ -223,12 +205,11 @@ impl<'a> BoxPlotRender<'a> {
         let in_area = |x: u16, y: u16| {
             x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height
         };
-        let n_groups = self.group_count;
-        let group_height = area.height / n_groups as u16;
+        let (shown, group_height, _) = self.group_bands(area.height);
         let box_height = (group_height as f64 * self.box_width) as u16;
         let to_x = |value: f64| area.x + self.value_to_screen(value, area.width);
 
-        for (i, group) in self.groups.iter().enumerate() {
+        for (i, group) in self.groups.iter().enumerate().take(shown) {
             let Some(stats) = group.get_stats(self.whisker_style) else {
                 continue;
             };
@@ -296,8 +277,7 @@ impl<'a> BoxPlotRender<'a> {
             // median's confidence interval. Only drawn when it fits strictly
             // inside the box with the median between its ends.
             let notch_cols = self.notch_bounds(group, &stats).and_then(|(low, high)| {
-                let to_x =
-                    |v: f64| area.x + self.value_to_screen(v, area.width).min(area.width - 1);
+                let to_x = |v: f64| area.x + self.value_to_screen(v, area.width);
                 let (x_low, x_high) = (
                     to_x(low).max(left + 1),
                     to_x(high).min(right.saturating_sub(1)),

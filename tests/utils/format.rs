@@ -89,6 +89,82 @@ fn test_format_size_compact() {
     assert_eq!(format_size_compact(1048576), "1M");
 }
 
+/// Each function with its base, its units above bytes, the separator
+/// before a unit, and how it shows `base - 1` and `base` bytes
+type SizeFormat = (
+    fn(u64) -> String,
+    u64,
+    &'static [&'static str],
+    &'static str,
+    [&'static str; 2],
+);
+
+fn size_formats() -> [SizeFormat; 3] {
+    [
+        (
+            format_size,
+            1024,
+            &["KB", "MB", "GB", "TB", "PB"],
+            " ",
+            ["1023 B", "1.0 KB"],
+        ),
+        (
+            format_size_si,
+            1000,
+            &["kB", "MB", "GB", "TB", "PB"],
+            " ",
+            ["999 B", "1.0 kB"],
+        ),
+        (
+            format_size_compact,
+            1024,
+            &["K", "M", "G", "T"],
+            "",
+            ["1023", "1K"],
+        ),
+    ]
+}
+
+#[test]
+fn sizes_carry_into_the_next_unit_after_rounding() {
+    assert_eq!(format_size(1_048_575), "1.0 MB");
+    assert_eq!(format_size_si(999_999), "1.0 MB");
+    // Not a whole number of megabytes, so the decimal stays (as 1025 is
+    // "1.0K", and format_number_short(999_950) is "1.0M")
+    assert_eq!(format_size_compact(1_048_575), "1.0M");
+    for (format, base, units, sep, first) in size_formats() {
+        // Bytes to the first unit: whole bytes, nothing to round
+        assert_eq!([format(base - 1), format(base)], first);
+        for (i, pair) in units.windows(2).enumerate() {
+            let next = base.pow(i as u32 + 2);
+            let unit = base.pow(i as u32 + 1);
+            // Just below the boundary: rounds to the base, carried
+            assert_eq!(
+                format(next - 1),
+                format!("1.0{sep}{}", pair[1]),
+                "{}",
+                next - 1
+            );
+            // The largest value that still reads below the base
+            let below = unit * (base * 10 - 1) / 10 + unit / 40;
+            assert_eq!(
+                format(below),
+                format!("{}.9{sep}{}", base - 1, pair[0]),
+                "{below}"
+            );
+        }
+        // The last unit has no next one to carry into
+        let last = base.pow(units.len() as u32 + 1);
+        let top = units[units.len() - 1];
+        assert_eq!(
+            format(last - 1),
+            format!("{base}.0{sep}{top}"),
+            "{}",
+            last - 1
+        );
+    }
+}
+
 #[test]
 fn test_format_number() {
     assert_eq!(format_number(100), "100");
@@ -105,11 +181,76 @@ fn test_format_number_short() {
 }
 
 #[test]
+fn short_number_carries_into_the_next_unit() {
+    // #1670: the unit is chosen after rounding
+    assert_eq!(format_number_short(999), "999");
+    assert_eq!(format_number_short(1000), "1K");
+    assert_eq!(format_number_short(999_000), "999K");
+    assert_eq!(format_number_short(999_499), "999.5K");
+    assert_eq!(format_number_short(999_500), "999.5K");
+    assert_eq!(format_number_short(999_949), "999.9K");
+    assert_eq!(format_number_short(999_950), "1.0M");
+    assert_eq!(format_number_short(999_999), "1.0M");
+    assert_eq!(format_number_short(1_000_000), "1M");
+    assert_eq!(format_number_short(1_999_950), "2.0M");
+    assert_eq!(format_number_short(999_950_000), "1.0B");
+    assert_eq!(format_number_short(999_999_999), "1.0B");
+    assert_eq!(format_number_short(1_000_000_000), "1B");
+    // B is the last unit
+    assert_eq!(format_number_short(999_999_999_999), "1000.0B");
+    assert_eq!(format_number_short(u64::MAX), "18446744073.7B");
+}
+
+#[test]
+fn short_number_rounds_half_away_from_zero() {
+    // f64 formatting rounded 1.25 to even ("1.2K")
+    assert_eq!(format_number_short(1250), "1.3K");
+    assert_eq!(format_number_short(1249), "1.2K");
+    assert_eq!(format_number_short(1_050_000), "1.1M");
+    assert_eq!(format_number_short(1_000_040), "1.0M");
+}
+
+#[test]
 fn test_format_percent() {
     assert_eq!(format_percent(0.0), "0%");
     assert_eq!(format_percent(0.5), "50%");
     assert_eq!(format_percent(1.0), "100%");
     assert_eq!(format_percent(0.333), "33%");
+}
+
+#[test]
+fn percent_reads_done_and_empty_only_at_the_ends() {
+    assert_eq!(format_percent(0.996), "99%");
+    assert_eq!(format_percent(0.995), "99%");
+    assert_eq!(format_percent(0.994), "99%");
+    assert_eq!(format_percent(0.999_999), "99%");
+    assert_eq!(format_percent(0.004), "1%");
+    assert_eq!(format_percent(0.000_001), "1%");
+    assert_eq!(format_percent(0.005), "1%");
+    assert_eq!(format_percent(0.015), "2%");
+    // Past the ends: one step outside 100% and 0%
+    assert_eq!(format_percent(1.004), "101%");
+    assert_eq!(format_percent(-0.004), "-1%");
+    assert_eq!(format_percent(-0.0), "0%");
+}
+
+#[test]
+fn precise_percent_reads_done_and_empty_only_at_the_ends() {
+    assert_eq!(format_percent_precise(0.0, 2), "0.00%");
+    assert_eq!(format_percent_precise(1.0, 2), "100.00%");
+    assert_eq!(format_percent_precise(0.5, 2), "50.00%");
+    assert_eq!(format_percent_precise(0.12345, 2), "12.35%");
+    assert_eq!(format_percent_precise(0.99999, 2), "99.99%");
+    assert_eq!(format_percent_precise(0.99994, 2), "99.99%");
+    assert_eq!(format_percent_precise(0.00001, 2), "0.01%");
+    assert_eq!(format_percent_precise(0.000_000_1, 1), "0.1%");
+    assert_eq!(format_percent_precise(0.999_999, 0), "99%");
+    assert_eq!(format_percent_precise(0.25, 0), "25%");
+    // Past the ends: one step outside 100% and 0%
+    assert_eq!(format_percent_precise(1.00001, 2), "100.01%");
+    assert_eq!(format_percent_precise(-0.00001, 2), "-0.01%");
+    assert_eq!(format_percent_precise(-0.0, 1), "0.0%");
+    assert_eq!(format_percent_precise(f64::NAN, 1), "NaN%");
 }
 
 #[test]

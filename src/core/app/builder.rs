@@ -273,8 +273,9 @@ impl AppBuilder {
             }
         };
 
-        // Collect and merge plugin styles
-        let plugin_css = self.plugins.collect_styles();
+        // Collect and merge plugin styles (a plugin registered after this
+        // has its styles merged by the app's loop, #1395)
+        let plugin_css = self.plugins.take_styles();
         if !plugin_css.is_empty() {
             if let Ok(sheet) = parse_css(&plugin_css) {
                 #[cfg(feature = "hot-reload")]

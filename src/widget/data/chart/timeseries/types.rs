@@ -18,14 +18,23 @@ impl TimePoint {
     }
 
     /// Create from current time
+    ///
+    /// The time is [`clock::wall_now`](crate::utils::clock::wall_now), so a
+    /// [`MockTime`](crate::testing::MockTime) with a wall clock fixes it.
     pub fn now(value: f64) -> Self {
-        use std::time::{SystemTime, UNIX_EPOCH};
-        let timestamp = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs();
-        Self { timestamp, value }
+        Self {
+            timestamp: unix_now(),
+            value,
+        }
     }
+}
+
+/// The time of day in Unix seconds, 0 before 1970
+pub(super) fn unix_now() -> u64 {
+    crate::utils::clock::wall_now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs()
 }
 
 /// A series of time-based data points
@@ -108,19 +117,22 @@ pub enum TimeFormat {
     /// Auto-detect based on time range
     #[default]
     Auto,
-    /// Seconds (HH:MM:SS)
+    /// Seconds (HH:MM:SS, UTC)
     Seconds,
-    /// Minutes (HH:MM)
+    /// Minutes (HH:MM, UTC)
     Minutes,
-    /// Hours (HH:00)
+    /// Hours (HH:00, UTC)
     Hours,
-    /// Days (MM/DD)
+    /// Days (MM/DD, the UTC date)
     Days,
-    /// Months (YYYY/MM)
+    /// Months (YYYY/MM, UTC)
     Months,
     /// Unix timestamp
     Unix,
-    /// Relative (e.g., "5m ago")
+    /// Time before now in its largest whole unit, without "ago" to save
+    /// room on the axis: `"42s"`, `"5m"`, `"3h"`, `"2d"`. Now is the
+    /// wall clock ([`MockTime`](crate::testing::MockTime) with a wall
+    /// clock fixes it); a time after now reads `"0s"`.
     Relative,
 }
 

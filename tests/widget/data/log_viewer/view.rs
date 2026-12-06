@@ -136,8 +136,8 @@ fn test_log_viewer_zero_size_areas_with_entries() {
 // =========================================================================
 
 /// Every column on: line number right-aligned in 5, a space, the bookmark
-/// in 2, the timestamp in 12, the level in 5, the source in 12, then the
-/// message.
+/// in 2, the timestamp as wide as the widest and a space (#1667), the level
+/// in 5, the source in 12, then the message.
 #[test]
 fn test_log_viewer_column_layout() {
     let mut viewer = LogViewer::new().tail_mode(false);
@@ -146,10 +146,209 @@ fn test_log_viewer_column_layout() {
     let buffer = render(&viewer, 80, 1);
     assert_eq!(cells(&buffer, 0, 0, 5), "    1");
     assert_eq!(cells(&buffer, 6, 0, 1), "★");
-    assert_eq!(cells(&buffer, 8, 0, 11), "2024-01-15 ", "cut to 11 cells");
-    assert_eq!(cells(&buffer, 20, 0, 1), "✗");
-    assert_eq!(cells(&buffer, 25, 0, 2), "db");
-    assert_eq!(cells(&buffer, 37, 0, 17), "failed to connect");
+    assert_eq!(cells(&buffer, 8, 0, 20), "2024-01-15 10:30:00 ");
+    assert_eq!(cells(&buffer, 28, 0, 1), "✗");
+    assert_eq!(cells(&buffer, 33, 0, 2), "db");
+    assert_eq!(cells(&buffer, 45, 0, 17), "failed to connect");
+}
+
+/// A viewer with timestamps only, one entry per timestamp
+fn stamped(stamps: &[&str]) -> LogViewer {
+    let mut viewer = bare().show_timestamps(true);
+    for ts in stamps {
+        viewer.push_entry(LogEntry::new("m", 1).timestamp(*ts));
+    }
+    viewer
+}
+
+/// The timestamp column is as wide as the widest timestamp and a space, and
+/// at least 12; the message starts after it on every row (#1667)
+#[test]
+fn test_log_viewer_timestamp_column_is_sized_from_the_entries() {
+    let viewer = stamped(&["2024-01-15T10:30:00", "10:31:00"]);
+    let buffer = render(&viewer, 40, 2);
+    assert_eq!(row_text(&buffer, 0), "  2024-01-15T10:30:00 m");
+    assert_eq!(row_text(&buffer, 1), "  10:31:00            m");
+    // Short timestamps keep the 12 columns
+    let buffer = render(&stamped(&["10:31:00"]), 40, 1);
+    assert_eq!(row_text(&buffer, 0), "  10:31:00    m");
+    // An entry without a timestamp leaves the column blank
+    let mut viewer = stamped(&["2024-01-15T10:30:00"]);
+    viewer.push_entry(LogEntry::new("n", 2));
+    let buffer = render(&viewer, 40, 2);
+    assert_eq!(row_text(&buffer, 1), "                      n");
+}
+
+/// In an area too narrow for the column the time keeps its fields: the
+/// seconds go, then the date, then it is a lone `…`; text that is no time
+/// is cut with `…` (#1667)
+#[test]
+fn test_log_viewer_narrow_timestamp_drops_whole_fields() {
+    let viewer = stamped(&["2024-01-15T10:30:00"]);
+    // (area width, the timestamp cells): 2 for the bookmark, the rest for
+    // the column and its space
+    for (width, shown) in [
+        (22, "2024-01-15T10:30:00 "),
+        (21, "2024-01-15T10:30   "),
+        (19, "2024-01-15T10:30 "),
+        (18, "10:30           "),
+        (8, "10:30 "),
+        (7, "…    "),
+        (4, "… "),
+        (3, " "),
+        (2, ""),
+    ] {
+        let buffer = render(&viewer, width, 1);
+        let len = width - 2;
+        assert_eq!(cells(&buffer, 2, 0, len), shown, "width {width}");
+    }
+    // A time without a date: the seconds go, then a lone `…`
+    let viewer = stamped(&["10:30:00.123"]);
+    let buffer = render(&viewer, 12, 1);
+    assert_eq!(cells(&buffer, 2, 0, 10), "10:30:00  ");
+    let buffer = render(&viewer, 8, 1);
+    assert_eq!(cells(&buffer, 2, 0, 6), "10:30 ");
+    // Text that holds no time is cut like text
+    let viewer = stamped(&["yesterday evening"]);
+    let buffer = render(&viewer, 10, 1);
+    assert_eq!(cells(&buffer, 2, 0, 8), "yester… ");
+}
+
+/// A source longer than its 11 cells (12 with the space) is cut with `…`;
+/// a wide glyph that would cross the cut is dropped whole (#1712)
+#[test]
+fn test_log_viewer_long_source_is_cut_with_an_ellipsis() {
+    const SOURCE_FG: Color = Color::rgb(150, 120, 200);
+    // (source, the row, the cells the source covers)
+    for (source, row, covered) in [
+        ("abcdefghijk", "  abcdefghijk m", 11),
+        ("abcdefghijkl", "  abcdefghij… m", 11),
+        ("가나다라마바", "  가나다라마… m", 11),
+        ("a가나다라마바", "  a가나다라…  m", 10),
+    ] {
+        let mut viewer = bare().show_source(true);
+        viewer.push_entry(LogEntry::new("raw", 1).source(source).message("m"));
+        let buffer = render(&viewer, 20, 1);
+        assert_eq!(row_text(&buffer, 0), row, "{source}");
+        for x in 2..2 + covered {
+            let cell = buffer.get(x, 0).unwrap();
+            assert_eq!(cell.fg, Some(SOURCE_FG), "{source} x {x}");
+        }
+        // The cells after the source up to the message stay blank
+        for x in 2 + covered..14 {
+            assert_eq!(buffer.get(x, 0).unwrap().symbol, ' ', "{source} x {x}");
+        }
+        assert_eq!(buffer.get(14, 0).unwrap().symbol, 'm', "{source}");
+    }
+}
+
+/// In an area too narrow for the 12-column source, the column takes the
+/// room left after the line number (6) and the bookmark (2), keeps its
+/// space, and the source is cut with `…` within it; nothing is drawn past
+/// the area, here at an offset (#1723)
+#[test]
+fn test_log_viewer_narrow_source_column_takes_the_room_left() {
+    const SOURCE_FG: Color = Color::rgb(150, 120, 200);
+    // (source, area width, the source column's cells; `_` is the second
+    // cell of a wide glyph)
+    for (source, width, shown) in [
+        ("network", 21, "network     "),
+        ("network", 20, "network     "),
+        ("network", 16, "network "),
+        ("network", 15, "netwo… "),
+        ("network", 14, "netw… "),
+        ("network", 10, "… "),
+        ("network", 9, " "),
+        ("network", 8, ""),
+        ("가나다", 15, "가_나_다_ "),
+        ("가나다", 14, "가_나_… "),
+    ] {
+        let mut viewer = bare().show_line_numbers(true).show_source(true);
+        viewer.push_entry(LogEntry::new("raw", 1).source(source).message("m"));
+        let mut buffer = Buffer::new(width + 6, 1);
+        let mut ctx = RenderContext::new(&mut buffer, Rect::new(3, 0, width, 1));
+        viewer.render(&mut ctx);
+        let case = format!("{source} width {width}");
+        // The column starts after the offset, the line number and the
+        // bookmark
+        let len = shown.chars().count() as u16;
+        let symbol = |x: u16| match buffer.get(x, 0).unwrap().symbol {
+            '\0' => '_',
+            ch => ch,
+        };
+        let symbols: String = (11..11 + len).map(symbol).collect();
+        assert_eq!(symbols, shown, "{case}");
+        for (x, ch) in (11..).zip(shown.chars()) {
+            if ch != ' ' && ch != '_' {
+                let cell = buffer.get(x, 0).unwrap();
+                assert_eq!(cell.fg, Some(SOURCE_FG), "{case} x {x}");
+            }
+        }
+        // The message follows the column when room is left, and nothing
+        // is drawn past the area
+        let message_x = 11 + len;
+        for x in message_x..width + 6 {
+            let expected = if x == message_x && x < 3 + width {
+                'm'
+            } else {
+                ' '
+            };
+            assert_eq!(symbol(x), expected, "{case} x {x}");
+        }
+    }
+}
+
+/// In an area too narrow for the 5-column level, the column takes the room
+/// left after the line number (6) and the bookmark (2): the label is dropped
+/// whole, never cut, and the icon keeps its space where it fits; nothing is
+/// drawn past the area, here at an offset (#1730)
+#[test]
+fn test_log_viewer_narrow_level_column_drops_the_label_whole() {
+    use revue::render::Modifier;
+    // (level, area width, the level column's cells)
+    for (level, width, shown) in [
+        (LogLevel::Info, 14, "●INF "),
+        (LogLevel::Info, 13, "●INF "),
+        (LogLevel::Info, 12, "● "),
+        (LogLevel::Error, 12, "✗ "),
+        (LogLevel::Info, 10, "● "),
+        (LogLevel::Info, 9, "●"),
+        (LogLevel::Info, 8, ""),
+    ] {
+        let mut viewer = bare().show_line_numbers(true).show_levels(true);
+        viewer.push_entry(LogEntry::new("raw", 1).level(level).message("m"));
+        let mut buffer = Buffer::new(width + 6, 1);
+        let mut ctx = RenderContext::new(&mut buffer, Rect::new(3, 0, width, 1));
+        viewer.render(&mut ctx);
+        let case = format!("{level:?} width {width}");
+        // The column starts after the offset, the line number and the
+        // bookmark; the icon and the label in the level's color, the label
+        // bold
+        let len = shown.chars().count() as u16;
+        let symbols: String = (11..11 + len)
+            .map(|x| buffer.get(x, 0).unwrap().symbol)
+            .collect();
+        assert_eq!(symbols, shown, "{case}");
+        for (x, ch) in (11..).zip(shown.chars()) {
+            if ch != ' ' {
+                let cell = buffer.get(x, 0).unwrap();
+                assert_eq!(cell.fg, Some(level.color()), "{case} x {x}");
+                let bold = cell.modifier.contains(Modifier::BOLD);
+                assert_eq!(bold, x > 11, "{case} x {x}");
+            }
+        }
+        // The message follows the column when room is left, and nothing
+        // is drawn past the area
+        let message_x = 11 + len;
+        for x in message_x..width + 6 {
+            let expected = if x == message_x && x < 3 + width {
+                'm'
+            } else {
+                ' '
+            };
+            assert_eq!(buffer.get(x, 0).unwrap().symbol, expected, "{case} x {x}");
+        }
+    }
 }
 
 /// Each prefix column, when turned off, gives its width to the message.
@@ -174,6 +373,87 @@ fn test_log_viewer_message_starts_after_the_shown_columns() {
     }
 }
 
+/// The number column is five wide up to 99999 and widens for longer
+/// numbers, so the bookmark, level and message move right together (#976)
+#[test]
+fn test_log_viewer_long_line_numbers_keep_the_columns() {
+    let plain = || {
+        LogViewer::new()
+            .show_timestamps(false)
+            .show_source(false)
+            .tail_mode(false)
+    };
+    // (numbers, the column width): five digits fit, six and seven widen it
+    for (numbers, digits) in [
+        (&[1, 99_999][..], 5u16),
+        (&[1, 100_000][..], 6),
+        (&[1_234_567, 2][..], 7),
+    ] {
+        let mut viewer = plain();
+        for &n in numbers {
+            let mut entry = LogEntry::new("x", n).message("msg");
+            entry.bookmarked = true;
+            viewer.push_entry(entry);
+        }
+        let buffer = render(&viewer, 40, 2);
+        for (y, &n) in (0..).zip(numbers) {
+            let label = format!("{numbers:?} row {y}");
+            let d = usize::from(digits);
+            assert_eq!(cells(&buffer, 0, y, digits), format!("{n:>d$}"), "{label}");
+            assert_eq!(cells(&buffer, digits, y, 1), " ", "{label}");
+            assert_eq!(cells(&buffer, digits + 1, y, 1), "★", "{label}");
+            assert_eq!(cells(&buffer, digits + 3, y, 4), "●INF", "{label}");
+            assert_eq!(cells(&buffer, digits + 7, y, 1), " ", "{label}");
+            assert_eq!(cells(&buffer, digits + 8, y, 3), "msg", "{label}");
+            let drawn = row_text(&buffer, y).chars().count();
+            assert_eq!(drawn, d + 11, "nothing after the message: {label}");
+        }
+    }
+}
+
+/// `push` numbers its line after the last one loaded or pushed: trimming
+/// old entries and the blank lines `load` skipped do not make a number
+/// repeat (#976)
+#[test]
+fn test_log_viewer_line_numbers_never_repeat() {
+    let numbers = |viewer: &mut LogViewer| {
+        viewer.scroll_to_top();
+        let mut numbers = Vec::new();
+        for _ in 0..viewer.filtered_len() {
+            numbers.push(viewer.selected_entry().unwrap().line_number);
+            viewer.select_next();
+        }
+        numbers
+    };
+
+    // Trimmed down to the last three
+    let mut viewer = LogViewer::new().max_entries(3);
+    numbered(&mut viewer, 5);
+    assert_eq!(numbers(&mut viewer), [3, 4, 5]);
+    viewer.push("l6");
+    assert_eq!(numbers(&mut viewer), [4, 5, 6]);
+
+    // `load` starts again at 1 and counts its blank lines
+    viewer.load("a\n\nb");
+    viewer.push("c");
+    assert_eq!(numbers(&mut viewer), [1, 3, 4]);
+    viewer.load("\n\n");
+    viewer.push("d");
+    assert_eq!(numbers(&mut viewer), [3]);
+
+    // After a numbered entry, a push goes on from the highest number
+    let mut viewer = LogViewer::new();
+    viewer.push_entry(LogEntry::new("x", 10));
+    viewer.push_entry(LogEntry::new("y", 4));
+    viewer.push("z");
+    assert_eq!(numbers(&mut viewer), [10, 4, 11]);
+
+    // `clear` starts again at 1
+    viewer.clear();
+    viewer.push("first");
+    assert_eq!(numbers(&mut viewer), [1]);
+}
+
 #[test]
 fn test_log_viewer_message_is_cut_at_the_area_edge() {
     let mut viewer = bare();
@@ -188,7 +468,9 @@ fn test_log_viewer_narrow_area_keeps_the_prefix_in_place() {
     viewer.load("2024-01-15 10:30:00 INFO [app] started");
     let buffer = render(&viewer, 12, 1);
     assert_eq!(cells(&buffer, 0, 0, 5), "    1");
-    assert_eq!(cells(&buffer, 8, 0, 4), "2024");
+    // The timestamp column shrinks to the 4 columns left: no part of the
+    // time fits its 3, so it is a lone `…` (#1667)
+    assert_eq!(cells(&buffer, 8, 0, 4), "…   ");
 }
 
 #[test]
@@ -222,6 +504,52 @@ fn test_log_viewer_search_highlights_the_matched_characters() {
 
 /// The messages on each row of a `bare()` viewer drawn `width` wide: the
 /// six cells after the bookmark column, clear of the right-hand markers
+/// `load` keeps the last `max_entries` lines, as `push` does (#1554)
+#[test]
+fn test_log_viewer_load_keeps_the_last_max_entries() {
+    // (message, line number) of every entry, oldest first
+    let entries = |viewer: &mut LogViewer| {
+        viewer.scroll_to_top();
+        let mut entries = Vec::new();
+        for _ in 0..viewer.filtered_len() {
+            let entry = viewer.selected_entry().unwrap();
+            entries.push((entry.message.clone(), entry.line_number));
+            viewer.select_next();
+        }
+        entries
+    };
+    let owned = |list: &[(&str, usize)]| -> Vec<(String, usize)> {
+        list.iter().map(|&(m, n)| (m.to_string(), n)).collect()
+    };
+
+    // Past the limit: the oldest go
+    let mut viewer = LogViewer::new().max_entries(2);
+    viewer.load("a\nb\nc");
+    assert_eq!(viewer.len(), 2);
+    assert_eq!(entries(&mut viewer), owned(&[("b", 2), ("c", 3)]));
+
+    // At the limit, and with no limit (0), every line stays
+    let mut viewer = LogViewer::new().max_entries(3);
+    viewer.load("a\nb\nc");
+    assert_eq!(viewer.len(), 3);
+    let mut viewer = LogViewer::new().max_entries(0);
+    viewer.load("a\nb\nc");
+    assert_eq!(viewer.len(), 3);
+
+    // Blank lines are not entries: the limit counts the lines kept, and
+    // the numbers still count the blank ones
+    let mut viewer = LogViewer::new().max_entries(2);
+    viewer.load("a\n\nb\n\nc");
+    assert_eq!(entries(&mut viewer), owned(&[("b", 3), ("c", 5)]));
+    viewer.push("d");
+    assert_eq!(entries(&mut viewer), owned(&[("c", 5), ("d", 6)]));
+
+    // The kept entries are the ones drawn
+    let mut viewer = bare().max_entries(2);
+    viewer.load("l1\nl2\nl3");
+    assert_eq!(messages(&viewer, 30, 3), ["l2", "l3", ""]);
+}
+
 fn messages(viewer: &LogViewer, width: u16, height: u16) -> Vec<String> {
     let buffer = render(viewer, width, height);
     (0..height)

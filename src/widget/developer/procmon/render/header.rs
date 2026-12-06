@@ -1,7 +1,8 @@
 //! The two rows above the processes: the system stats bar and the column header
 
-use super::{put_chars, CMD_X, HEADER_ROW};
+use super::{put_chars, Columns, HEADER_ROW};
 use crate::render::{Cell, Modifier};
+use crate::widget::developer::procmon::refresh::memory_percent;
 use crate::widget::developer::procmon::{ProcessMonitor, ProcessSort};
 use crate::widget::theme::LIGHT_GRAY;
 use crate::widget::traits::RenderContext;
@@ -16,8 +17,9 @@ impl ProcessMonitor {
         cell
     }
 
-    /// Render the column header on [`HEADER_ROW`]
-    pub(super) fn render_header(&self, ctx: &mut RenderContext) {
+    /// Render the column header on [`HEADER_ROW`], each name where
+    /// `columns` puts its column
+    pub(super) fn render_header(&self, ctx: &mut RenderContext, columns: &Columns) {
         let area = ctx.area;
 
         // Header background
@@ -27,18 +29,17 @@ impl ProcessMonitor {
             ctx.set(x, HEADER_ROW, cell);
         }
 
-        // Column headers
+        // Column headers, each where its column starts
         let headers = [
-            ("PID", 7, ProcessSort::Pid),
-            ("NAME", 20, ProcessSort::Name),
-            ("CPU%", 7, ProcessSort::Cpu),
-            ("MEM%", 7, ProcessSort::Memory),
-            ("MEM", 8, ProcessSort::Memory),
-            ("STATUS", 10, ProcessSort::Status),
+            ("PID", 0, ProcessSort::Pid),
+            ("NAME", columns.name, ProcessSort::Name),
+            ("CPU%", columns.cpu, ProcessSort::Cpu),
+            ("MEM%", columns.mem_percent, ProcessSort::Memory),
+            ("MEM", columns.mem, ProcessSort::Memory),
+            ("STATUS", columns.status, ProcessSort::Status),
         ];
 
-        let mut x_offset = 0u16;
-        for (name, width, sort) in headers {
+        for (name, x, sort) in headers {
             let indicator = if self.sort == sort {
                 if self.sort_asc {
                     "▲"
@@ -50,14 +51,13 @@ impl ProcessMonitor {
             };
 
             let text = format!("{}{}", name, indicator);
-            put_chars(ctx, x_offset, HEADER_ROW, &text, area.width, |ch| {
+            put_chars(ctx, x, HEADER_ROW, &text, area.width, |ch| {
                 self.header_cell(ch)
             });
-            x_offset += width as u16;
         }
 
         if self.show_cmd {
-            ctx.put_str_with(CMD_X, HEADER_ROW, "COMMAND", area.width, |ch| {
+            ctx.put_str_with(columns.cmd, HEADER_ROW, "COMMAND", area.width, |ch| {
                 self.header_cell(ch)
             });
         }
@@ -74,7 +74,7 @@ impl ProcessMonitor {
             cpu,
             Self::format_bytes(used_mem),
             Self::format_bytes(total_mem),
-            (used_mem as f64 / total_mem as f64) * 100.0,
+            memory_percent(used_mem, total_mem),
             self.process_count()
         );
 

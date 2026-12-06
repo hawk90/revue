@@ -160,7 +160,9 @@ impl BorderTitle {
 
     /// Get the display width of the title (text + padding)
     pub fn width(&self) -> u16 {
-        crate::utils::unicode::display_width(&self.text) as u16 + self.pad_start + self.pad_end
+        crate::utils::unicode::display_width_u16(&self.text)
+            .saturating_add(self.pad_start)
+            .saturating_add(self.pad_end)
     }
 }
 
@@ -191,8 +193,8 @@ pub fn draw_border_title(ctx: &mut RenderContext, area: Rect, title: &BorderTitl
         return;
     }
 
-    let text_width = crate::utils::unicode::display_width(&title.text) as u16;
-    let total_width = text_width + title.pad_start + title.pad_end;
+    let text_width = crate::utils::unicode::display_width_u16(&title.text);
+    let total_width = title.width();
 
     match title.edge {
         BorderEdge::Top | BorderEdge::Bottom => {
@@ -250,8 +252,11 @@ pub fn draw_border_title(ctx: &mut RenderContext, area: Rect, title: &BorderTitl
                     .chars()
                     .filter(|&ch| crate::utils::unicode::char_width(ch) > 0)
             };
-            let text_len = glyphs().count() as u16;
-            let total_height = text_len + title.pad_start + title.pad_end;
+            // Clamped once: a title past 65535 glyphs never fits anyway
+            let text_len = u16::try_from(glyphs().count()).unwrap_or(u16::MAX);
+            let total_height = text_len
+                .saturating_add(title.pad_start)
+                .saturating_add(title.pad_end);
 
             if total_height > available {
                 return;

@@ -1,4 +1,5 @@
 use crate::style::Color;
+use crate::widget::data::chart::chart_render::format_axis;
 use crate::widget::theme::DISABLED_FG;
 
 /// Axis configuration for charts
@@ -105,22 +106,22 @@ impl Axis {
         self
     }
 
-    /// Format a value using the axis format
+    /// The label a chart draws for `value` on this axis when it is the
+    /// axis's only label and has all the room it needs
+    ///
+    /// Charts format an axis's labels together, by the number-fit rule
+    /// (#1659): one notation and one decimal count for the whole axis, fitted
+    /// to the label slot. For one value with unlimited room that gives:
+    /// `Auto` the value in full without trailing zeros or float noise
+    /// (`0.5`, `1234.56`, `0` for 0 and -0); `Integer` and `Fixed(n)`
+    /// exactly that many decimals; `Percent` a whole percent; a `Custom`
+    /// template the value to 15 significant digits, without trailing zeros,
+    /// so a computed tick reads `0.3`, not `0.30000000000000004` (#1664).
+    /// A label among others on a drawn axis can read differently, because
+    /// it shares their notation and slot (#1694).
     pub fn format_value(&self, value: f64) -> String {
-        match &self.format {
-            AxisFormat::Auto => {
-                if value.abs() >= 1000.0 {
-                    format!("{:.0}", value)
-                } else if value.abs() >= 1.0 {
-                    format!("{:.1}", value)
-                } else {
-                    format!("{:.2}", value)
-                }
-            }
-            AxisFormat::Integer => format!("{:.0}", value),
-            AxisFormat::Fixed(n) => format!("{:.1$}", value, *n),
-            AxisFormat::Percent => format!("{:.0}%", value * 100.0),
-            AxisFormat::Custom(fmt) => fmt.replace("{}", &value.to_string()),
-        }
+        format_axis(&self.format, &[value], usize::MAX, false)
+            .pop()
+            .unwrap_or_default()
     }
 }

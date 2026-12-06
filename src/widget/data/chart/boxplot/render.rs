@@ -4,13 +4,17 @@ use super::group::BoxGroup;
 use super::stats::WhiskerStyle;
 use crate::layout::Rect;
 use crate::style::Color;
+use crate::widget::data::chart::chart_common::plot::AxisRange;
+use crate::widget::data::chart::chart_common::{Axis, ChartGrid};
+use crate::widget::data::chart::chart_render::{fit_items, render_grid_lines};
+use crate::widget::traits::RenderContext;
 
 /// Box plot rendering state
 pub struct BoxPlotRender<'a> {
     /// Box groups
     pub groups: &'a [BoxGroup],
-    /// Value to screen coordinate mapping state
-    pub bounds: (f64, f64),
+    /// The value range
+    pub bounds: AxisRange,
     pub chart_area: Rect,
     pub box_width: f64,
     pub whisker_style: WhiskerStyle,
@@ -24,7 +28,7 @@ impl<'a> BoxPlotRender<'a> {
     /// Create new render state
     pub fn new(
         groups: &'a [BoxGroup],
-        bounds: (f64, f64),
+        bounds: AxisRange,
         chart_area: Rect,
         box_width: f64,
         whisker_style: WhiskerStyle,
@@ -43,6 +47,20 @@ impl<'a> BoxPlotRender<'a> {
         }
     }
 
+    /// The groups along `extent` cells of the category axis: how many are
+    /// drawn, the band each one gets, and, when groups are left out, the
+    /// offset of the cell that shows `…`. Every group needs a cell; when
+    /// they do not all get one, each drawn group gets one and the last cell
+    /// shows `…`.
+    pub fn group_bands(&self, extent: u16) -> (usize, u16, Option<u16>) {
+        let (shown, marker) = fit_items(self.group_count, 1, 1, extent);
+        let band = match (marker, shown) {
+            (None, 1..) => extent / shown as u16,
+            _ => 1,
+        };
+        (shown, band, marker)
+    }
+
     /// Get color for group at index
     pub fn group_color(
         &self,
@@ -53,5 +71,39 @@ impl<'a> BoxPlotRender<'a> {
             .get(index)
             .and_then(|g| g.color)
             .unwrap_or_else(|| colors.get(index))
+    }
+
+    /// Draw the grid `grid` turns on, under the boxes: its lines on the
+    /// value ticks' cells (the value labels' rows, or columns for a
+    /// horizontal plot) and on the groups' centers
+    pub fn render_grid(
+        &self,
+        ctx: &mut RenderContext,
+        grid: &ChartGrid,
+        value_axis: &Axis,
+        horizontal: bool,
+    ) {
+        let chart = self.chart_area;
+        let (value_extent, group_extent) = if horizontal {
+            (chart.width, chart.height)
+        } else {
+            (chart.height, chart.width)
+        };
+        let values: Vec<u16> = self
+            .bounds
+            .ticks(value_axis, value_extent.saturating_sub(1), 1, !horizontal)
+            .iter()
+            .map(|tick| tick.cell)
+            .collect();
+        let (shown, band, _) = self.group_bands(group_extent);
+        let groups: Vec<u16> = (0..shown)
+            .map(|i| (i as u16).saturating_mul(band).saturating_add(band / 2))
+            .collect();
+        let (columns, rows) = if horizontal {
+            (values, groups)
+        } else {
+            (groups, values)
+        };
+        render_grid_lines(ctx, chart, grid, &columns, &rows);
     }
 }

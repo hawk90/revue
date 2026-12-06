@@ -1,0 +1,28 @@
+---
+source: tests/examples/run.rs
+expression: run.last_text()
+---
+ New Widgets Demo  | Tab/Shift+Tab or 1-5 to switch
+[1] Digits  [2] Links  [3] MaskedInput  [4] SelectionList  [5] OptionList
+
+╭─Link Widget──────────────────────────────────────────────────────────────────╮
+│Link Styles:                                                                  │
+│                                                                              │
+│Underline: Claude Code on GitHub                                              │
+│Bracketed: [Rust Documentation]                                               │
+│Arrow:     Crates.io →                                                        │
+│Icon:      🔗 Rust Language                                                   │
+│Disabled:  Disabled Link                                                      │
+│                                                                              │
+│Links support OSC 8 hyperlinks in compatible terminals.                       │
+│Click or Ctrl+Click to open in browser.                                       │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Press 'q' to quit | Tab: next | Shift+Tab: prev

@@ -281,3 +281,15 @@ fn test_code_editor_multiline_content() {
     let editor = CodeEditor::new().content(code);
     assert_eq!(editor.line_count(), 3);
 }
+
+/// The background an editor draws with no stylesheet: its `bg`, else the
+/// default (#1636: `bg` is `None` unless set, and the stylesheet comes next)
+pub fn base_bg(editor: &revue::widget::CodeEditor) -> Option<Color> {
+    Some(editor.bg.unwrap_or(Color::rgb(30, 30, 46)))
+}
+
+/// The text color an editor draws with no stylesheet: its `fg`, else the
+/// default
+pub fn base_fg(editor: &revue::widget::CodeEditor) -> Option<Color> {
+    Some(editor.fg.unwrap_or(Color::rgb(205, 214, 244)))
+}

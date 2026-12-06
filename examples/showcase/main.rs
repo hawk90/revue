@@ -84,7 +84,6 @@ impl Showcase {
 
     fn handle_key(&mut self, key: &Key) -> bool {
         match key {
-            Key::Char('q') | Key::Escape => return false,
             Key::Char('t') => cycle_theme(),
             Key::Char('1') => {
                 self.main_tab = MainTab::Input;
@@ -268,11 +267,15 @@ impl View for Showcase {
 
 // ─── Main Entry ────────────────────────────────────────────────────────────────
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     let mut app = App::builder().build();
     let showcase = Showcase::new();
 
-    app.run(showcase, |event, showcase, _app| match event {
+    app.run(showcase, |event, showcase, app| match event {
+        Event::Key(key_event) if matches!(key_event.key, Key::Char('q') | Key::Escape) => {
+            app.quit();
+            false
+        }
         Event::Key(key_event) => {
             showcase.tick();
             showcase.handle_key(&key_event.key)

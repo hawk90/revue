@@ -8,59 +8,40 @@ use crate::render::Cell;
 use crate::widget::traits::RenderContext;
 
 impl TimeSeries {
-    /// Render data series
+    /// Render data series in three passes: every series' fill, then every
+    /// line, then every point, so no fill covers a line and no line a
+    /// point (#1674)
     pub(super) fn render_series(&self, ctx: &mut RenderContext, plot: &Plot) {
-        let Plot {
-            x: plot_x,
-            y: plot_y,
-            width: plot_width,
-            height: plot_height,
-            time_min,
-            time_max,
-            time_range,
-            val_min,
-            val_range,
-            ..
-        } = *plot;
+        // Each series' points in the time range with a finite value, on
+        // the cells of the shared scale
+        let screen: Vec<(&TimeSeriesData, Vec<(u16, u16)>)> = self
+            .series
+            .iter()
+            .map(|series| {
+                let points = series
+                    .points
+                    .iter()
+                    .filter(|p| plot.contains(p.timestamp) && p.value.is_finite())
+                    .map(|p| (plot.column(p.timestamp), plot.row(p.value)))
+                    .collect();
+                (series, points)
+            })
+            .collect();
 
-        for series in &self.series {
-            let filtered_points: Vec<_> = series
-                .points
-                .iter()
-                .filter(|p| p.timestamp >= time_min && p.timestamp <= time_max)
-                .collect();
-
-            if filtered_points.is_empty() {
-                continue;
+        // The fills under every line (#996, #1674)
+        for (series, points) in &screen {
+            if series.fill {
+                for w in points.windows(2) {
+                    self.fill_area(ctx, w[0], w[1], plot.bottom(), series);
+                }
             }
+        }
 
-            // Map points to screen coordinates
-            let screen_points: Vec<(u16, u16)> = filtered_points
-                .iter()
-                .map(|p| {
-                    let x_ratio = if time_range > 0 {
-                        (p.timestamp - time_min) as f64 / time_range as f64
-                    } else {
-                        0.5
-                    };
-                    let y_ratio = if val_range > 0.0 {
-                        // A value outside a fixed range goes on the edge of the plot.
-                        ((p.value - val_min) / val_range).clamp(0.0, 1.0)
-                    } else {
-                        0.5
-                    };
-
-                    let x = plot_x + (x_ratio * (plot_width - 1) as f64) as u16;
-                    let y = plot_y + plot_height - 1 - (y_ratio * (plot_height - 1) as f64) as u16;
-                    (x, y)
-                })
-                .collect();
-
-            // Draw lines between points
-            for i in 0..screen_points.len().saturating_sub(1) {
-                let (x1, y1) = screen_points[i];
-                let (x2, y2) = screen_points[i + 1];
-
+        // Then every line, and every point last, so no line covers
+        // another series' point (as Chart draws its marks)
+        for (series, points) in &screen {
+            for w in points.windows(2) {
+                let ((x1, y1), (x2, y2)) = (w[0], w[1]);
                 match series.line_style {
                     TimeLineStyle::Step => {
                         self.draw_step_line(ctx, x1, y1, x2, y2, series.color);
@@ -69,18 +50,11 @@ impl TimeSeries {
                         self.draw_line(ctx, x1, y1, x2, y2, series);
                     }
                 }
-
-                // Fill area if enabled
-                if series.fill {
-                    self.fill_area(ctx, x1, y1, x2, y2, plot_y, plot_height, series.color);
-                }
             }
-
-            // Draw points
-            for &(x, y) in &screen_points {
-                let mut cell = Cell::new('●');
-                cell.fg = Some(series.color);
-                ctx.set(x, y, cell);
+        }
+        for (series, points) in &screen {
+            for &point in points {
+                self.put_glyph(ctx, point, '●', series.color);
             }
         }
     }
@@ -96,15 +70,11 @@ impl TimeSeries {
         color: crate::style::Color,
     ) {
         for x in x1..=x2 {
-            let mut cell = Cell::new('─');
-            cell.fg = Some(color);
-            ctx.set(x, y1, cell);
+            self.put_glyph(ctx, (x, y1), '─', color);
         }
         let (start_y, end_y) = if y1 <= y2 { (y1, y2) } else { (y2, y1) };
         for y in start_y..=end_y {
-            let mut cell = Cell::new('│');
-            cell.fg = Some(color);
-            ctx.set(x2, y, cell);
+            self.put_glyph(ctx, (x2, y), '│', color);
         }
     }
 
@@ -158,9 +128,7 @@ impl TimeSeries {
             };
 
             if ch != ' ' {
-                let mut cell = Cell::new(ch);
-                cell.fg = Some(series.color);
-                ctx.set(x as u16, y as u16, cell);
+                self.put_glyph(ctx, (x as u16, y as u16), ch, series.color);
             }
 
             if x == x2 as i32 && y == y2 as i32 {
@@ -180,33 +148,36 @@ impl TimeSeries {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
-    /// Fill area under a line segment
+    /// Fill the area under the line from `(x1, y1)` to `(x2, y2)`, down to
+    /// the bottom row of the plot. Each column starts at or below the row
+    /// the line is drawn on there, so the line drawn after it sits on top:
+    /// a straight line's row rounded down the screen, and a step's flat
+    /// part, rising at `x2` (#996).
     fn fill_area(
         &self,
         ctx: &mut RenderContext,
-        x1: u16,
-        y1: u16,
-        x2: u16,
-        y2: u16,
-        plot_y: u16,
-        plot_height: u16,
-        color: crate::style::Color,
+        (x1, y1): (u16, u16),
+        (x2, y2): (u16, u16),
+        bottom_y: u16,
+        series: &TimeSeriesData,
     ) {
-        let bottom_y = plot_y + plot_height - 1;
+        let color = series.color;
+        let fill_color = crate::style::Color::rgb(
+            (color.r as u16 * 3 / 10) as u8,
+            (color.g as u16 * 3 / 10) as u8,
+            (color.b as u16 * 3 / 10) as u8,
+        );
         for x in x1..=x2 {
-            let y_at_x = if x2 != x1 {
-                let t = (x - x1) as f64 / (x2 - x1) as f64;
-                (y1 as f64 + t * (y2 as f64 - y1 as f64)) as u16
-            } else {
-                y1
+            let y_at_x = match series.line_style {
+                TimeLineStyle::Step if x == x2 => y1.min(y2),
+                TimeLineStyle::Step => y1,
+                _ if x2 != x1 => {
+                    let t = (x - x1) as f64 / (x2 - x1) as f64;
+                    (y1 as f64 + t * (y2 as f64 - y1 as f64)).ceil() as u16
+                }
+                _ => y1,
             };
             for y in y_at_x..=bottom_y {
-                let fill_color = crate::style::Color::rgb(
-                    (color.r as u16 * 3 / 10) as u8,
-                    (color.g as u16 * 3 / 10) as u8,
-                    (color.b as u16 * 3 / 10) as u8,
-                );
                 let mut cell = Cell::new(' ');
                 cell.bg = Some(fill_color);
                 ctx.set(x, y, cell);

@@ -6,141 +6,107 @@
 //!
 //! ## Form Widget
 //!
-//! A container for organizing input fields with a label and displaying validation errors.
+//! [`Form`] renders the fields of a [`FormState`](crate::patterns::FormState) with their labels
+//! and validation errors, and a submit button:
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```
+//! use revue::patterns::FormState;
+//! use revue::widget::form_widget;
 //!
-//! let form = form()
-//!     .label("User Information")
-//!     .child(input().placeholder("Name"))
-//!     .child(input().placeholder("Email"))
-//!     .child(button("Submit"));
+//! let state = FormState::new()
+//!     .field("name", |f| f.label("Name").placeholder("Kim"))
+//!     .field("email", |f| f.label("Email").email())
+//!     .build();
+//!
+//! let user = form_widget(state)
+//!     .title("User Information")
+//!     .submit_text("Save");
+//! assert_eq!(user.get_title(), Some("User Information"));
 //! ```
 //!
 //! ## Form Fields
 //!
-//! Individual input components with validation support:
+//! Individual input components:
 //!
-//! - [`form_field()`] - Labeled form field with error display
+//! - [`form_field()`] - A field of the form by name, with its label and error display
 //! - [`password_input()`] - Password field with masking
 //! - [`pin_input()`] - PIN/OTP code input
-//! - [`masked_input()`] - Custom masked input (e.g., phone, SSN)
-//! - [`credit_card_input()`] - Credit card number input with formatting
+//! - [`masked_input()`] - Input whose characters are masked ([`MaskStyle`])
+//! - [`credit_card_input()`] - Credit card number input that shows the last 4 digits
 //!
 //! ## Rich Text Editor
 //!
 //! Multi-line text editor with formatting support:
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```
+//! use revue::widget::{rich_text_editor, EditorViewMode};
 //!
 //! let editor = rich_text_editor()
-//!     .placeholder("Enter content...")
+//!     .content("# Notes\n\nWrite here.")
 //!     .toolbar(true)
-//!     .min_height(10);
+//!     .view_mode(EditorViewMode::Split);
 //! ```
 //!
 //! # Validation
 //!
-//! Form fields support built-in and custom validators:
+//! Validators live on the [`FormState`](crate::patterns::FormState) the form renders: the field
+//! builder has built-ins (`required`, `email`, `min_length`, …) and takes any
+//! [`Validator`](crate::validation::Validator) with `rule`:
 //!
-//! ## Built-in Validators
-//!
-//! ```rust,ignore
-//! use revue::widget::form_field;
-//!
-//! // Email validation
-//! form_field("Email")
-//!     .validator(Validators::email())
-//!
-//! // Required field
-//! form_field("Name")
-//!     .validator(Validators::required())
-//!
-//! // Length validation
-//! form_field("Password")
-//!     .validator(Validators::min_length(8))
-//!
-//! // Pattern matching
-//! form_field("Phone")
-//!     .validator(Validators::regex(r"^\d{3}-\d{3}-\d{4}$"))
-//!
-//! // Custom validator
-//! form_field("Age")
-//!     .validator(|value| {
-//!         if value.parse::<u32>().ok().filter(|&a| a >= 18).is_some() {
-//!             Ok(())
-//!         } else {
-//!             Err("Must be 18 or older".to_string())
-//!         }
-//!     })
 //! ```
+//! use revue::patterns::FormState;
+//! use revue::validation::Validator;
+//! use revue::widget::{ErrorDisplayStyle, Form};
 //!
-//! ## Error Display
+//! let state = FormState::new()
+//!     .field("email", |f| f.label("Email").required().email())
+//!     .field("password", |f| f.password().required().min_length(8))
+//!     .field("age", |f| f.rule(Validator::integer().and(Validator::min(18.0))))
+//!     .build();
 //!
-//! Form fields can display errors in different styles:
+//! // Show errors below each field
+//! let signup = Form::new(state.clone()).error_style(ErrorDisplayStyle::Inline);
 //!
-//! ```rust,ignore
-//! use revue::widget::form_field;
-//! use revue::widget::form::ErrorDisplayStyle;
-//!
-//! // Show errors inline below the field
-//! form_field("Email")
-//!     .validator(Validators::email())
-//!     .error_style(ErrorDisplayStyle::Inline)
-//!
-//! // Show errors as tooltips
-//! form_field("Password")
-//!     .error_style(ErrorDisplayStyle::Tooltip)
+//! state.set_value("age", "17");
+//! assert!(!signup.is_valid());
 //! ```
 //!
 //! # Masked Input
 //!
-//! Create inputs with automatic character masking for sensitive data:
+//! Inputs that mask what is typed, for passwords and other sensitive data:
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```
+//! use revue::widget::{credit_card_input, masked_input, password_input, pin_input, MaskStyle};
 //!
-//! // Password field (default masking)
-//! password_input()
-//!     .label("Password")
-//!     .mask('*')
+//! // Password field (every character shown as `●`)
+//! let password = password_input("Password").label("Password");
 //!
-//! // PIN input
-//! pin_input()
-//!     .length(6)
-//!     .mask('●')
+//! // 6-digit PIN shown as `*`
+//! let pin = pin_input(6);
+//! assert_eq!(pin.get_max_length(), 6);
 //!
-//! // Custom masked input (e.g., phone number)
-//! masked_input("(___) ___-____")
-//!     .mask_char('_')
-//!     .label("Phone Number")
+//! // Show the first 3 characters, mask the rest with `#`
+//! let account = masked_input()
+//!     .mask_style(MaskStyle::ShowFirst(3))
+//!     .mask_char('#')
+//!     .label("Account");
 //!
-//! // Credit card with automatic formatting
-//! credit_card_input()
-//!     .label("Card Number")
+//! // Credit card: the last 4 digits stay visible
+//! let card = credit_card_input().label("Card Number");
+//! assert_eq!(card.get_mask_style(), MaskStyle::ShowLast(4));
 //! ```
 //!
 //! # Input Types
 //!
-//! Form fields support various input types:
+//! [`form_field()`] takes an [`InputType`]:
 //!
-//! ```rust,ignore
-//! use revue::widget::form_field;
-//! use revue::widget::form::InputType;
+//! ```
+//! use revue::widget::{form_field, InputType};
 //!
-//! form_field("Email")
-//!     .input_type(InputType::Email)
-//!
-//! form_field("Password")
-//!     .input_type(InputType::Password)
-//!
-//! form_field("Number")
-//!     .input_type(InputType::Number)
-//!
-//! form_field("Phone")
-//!     .input_type(InputType::Tel)
+//! let email = form_field("email").input_type(InputType::Email);
+//! let password = form_field("password").input_type(InputType::Password);
+//! let age = form_field("age").input_type(InputType::Number);
+//! assert_eq!(email.get_input_type(), InputType::Email);
 //! ```
 //!
 //! # Form State Management
@@ -148,21 +114,22 @@
 //! Combine form fields with the [`FormState`](crate::patterns::FormState) pattern
 //! for complete form management:
 //!
-//! ```rust,ignore
-//! use revue::patterns::{FormState, Validators};
+//! ```
+//! use revue::patterns::FormState;
+//! use revue::validation::Validator;
 //!
-//! let mut form = FormState::new();
+//! let form = FormState::new()
+//!     .field("name", |f| f.required().rule(Validator::min_length(2)))
+//!     .field("email", |f| f.rule(Validator::email()))
+//!     .build();
 //!
-//! form.add_field("name")
-//!     .validator(Validators::required())
-//!     .validator(Validators::min_length(2));
-//!
-//! form.add_field("email")
-//!     .validator(Validators::email());
+//! form.set_value("name", "Kim");
+//! form.set_value("email", "kim@example.com");
 //!
 //! // Validate all fields
-//! if form.validate() {
-//!     let data = form.get_values();
+//! if form.submit() {
+//!     let data = form.values();
+//!     assert_eq!(data["name"], "Kim");
 //!     // Submit form...
 //! }
 //! ```

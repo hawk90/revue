@@ -389,14 +389,18 @@ fn process_items(sender: WorkerSender<String>) {
     sender.complete(format!("Successfully processed {} items", total_items));
 }
 
-fn main() -> Result<()> {
+pub fn main() -> Result<()> {
     println!("📊 Worker Progress Example");
     println!("Demonstrates WorkerChannel with progress updates.\n");
 
     let mut app = App::builder().build();
     let demo = ProgressDemo::new();
 
-    app.run(demo, |event, demo, _app| match event {
+    app.run(demo, |event, demo, app| match event {
+        Event::Key(key_event) if key_event.key == Key::Char('q') => {
+            app.quit();
+            false
+        }
         Event::Key(key_event) => demo.handle_key(&key_event.key),
         Event::Tick => demo.tick(),
         _ => false,
