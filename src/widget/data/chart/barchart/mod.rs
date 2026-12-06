@@ -17,7 +17,7 @@ use crate::{impl_props_builders, impl_styled_view};
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
 ///
 /// let chart = BarChart::new()
@@ -27,6 +27,10 @@ use crate::{impl_props_builders, impl_styled_view};
 ///     .max(250.0)
 ///     .bar_width(2)
 ///     .fg(Color::CYAN);
+/// # let mut buffer = revue::render::Buffer::new(30, 9);
+/// # chart.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 30, 9)));
+/// # let text: String = buffer.cells().iter().map(|c| c.symbol).collect();
+/// # assert!(text.contains("Revenue"));
 /// ```
 #[derive(Clone)]
 pub struct BarChart {

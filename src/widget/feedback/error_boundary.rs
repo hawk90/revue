@@ -5,17 +5,19 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{ErrorBoundary, error_boundary};
+//! ```rust
+//! use revue::prelude::*;
+//! use revue::widget::{error_boundary, ErrorBoundary};
 //!
-//! // Basic error boundary
+//! // Basic error boundary: a panic in the child shows a default message
 //! ErrorBoundary::new()
-//!     .child(potentially_failing_widget());
+//!     .child(Text::new("fine"));
 //!
 //! // With custom fallback
-//! error_boundary()
-//!     .child(potentially_failing_widget())
+//! let ui = error_boundary()
+//!     .child(Text::new("fine"))
 //!     .fallback(text("Something went wrong").fg(Color::RED));
+//! assert!(!ui.has_error());
 //! ```
 
 use std::cell::RefCell;
@@ -33,12 +35,25 @@ use crate::{impl_props_builders, impl_styled_view};
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
+/// use revue::widget::ErrorBoundary;
+///
+/// struct Broken;
+/// impl View for Broken {
+///     fn render(&self, _ctx: &mut RenderContext) {
+///         panic!("bad data");
+///     }
+/// }
 ///
 /// let safe_ui = ErrorBoundary::new()
-///     .child(potentially_failing_widget())
+///     .child(Broken)
 ///     .fallback(text("Something went wrong").fg(Color::RED));
+///
+/// let mut buffer = revue::render::Buffer::new(20, 1);
+/// safe_ui.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 20, 1)));
+/// assert!(safe_ui.has_error());
+/// assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('S'));
 /// ```
 pub struct ErrorBoundary {
     child: Option<Box<dyn View>>,

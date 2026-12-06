@@ -8,7 +8,7 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
 //! // Create a large H1 header
@@ -16,6 +16,10 @@
 //!
 //! // Or specify tier directly
 //! let subheader = BigText::new("Subtitle", 2);
+//!
+//! // Drawn with Figlet (no text sizing protocol), both take 6 rows
+//! assert_eq!(header.force_figlet(true).height(), 6);
+//! assert_eq!(subheader.force_figlet(true).height(), 6);
 //! ```
 
 use crate::render::{Cell, Modifier};

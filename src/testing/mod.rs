@@ -17,52 +17,86 @@
 //!
 //! # Quick Start
 //!
-//! ```rust,ignore
+//! ```rust
+//! use revue::prelude::*;
 //! use revue::testing::{Pilot, TestApp};
-//! use revue::event::Key;
 //!
-//! #[test]
-//! fn test_counter() {
-//!     let mut app = TestApp::new(Counter::new());
-//!     let mut pilot = Pilot::new(&mut app);
-//!
-//!     pilot
-//!         .press(Key::Up)
-//!         .press(Key::Up)
-//!         .assert_contains("Count: 2")
-//!         .snapshot("counter_at_2");
+//! struct Counter {
+//!     value: i32,
 //! }
+//!
+//! impl View for Counter {
+//!     fn render(&self, ctx: &mut RenderContext) {
+//!         Text::new(format!("Count: {}", self.value)).render(ctx);
+//!     }
+//! }
+//!
+//! // The key handler returns `true` when the view changed and needs a redraw
+//! let mut app = TestApp::new(Counter { value: 0 }).on_key(|key, counter| match key.key {
+//!     Key::Up => {
+//!         counter.value += 1;
+//!         true
+//!     }
+//!     _ => false,
+//! });
+//! let mut pilot = Pilot::new(&mut app);
+//!
+//! pilot.press_up().press_up();
+//! pilot.assert_contains("Count: 2");
 //! ```
 //!
 //! # Pilot API
 //!
 //! ## Key Simulation
 //!
-//! ```rust,ignore
+//! ```rust
+//! # use revue::prelude::*;
+//! # use revue::testing::{Pilot, TestApp};
+//! # let mut app = TestApp::new(Text::new(""));
+//! # let mut pilot = Pilot::new(&mut app);
 //! pilot
-//!     .press(Key::Enter)           // Press Enter
-//!     .press(Key::Char('a'))       // Type 'a'
+//!     .press_key(Key::Enter)       // Press Enter
+//!     .press_key(Key::Char('a'))   // Type 'a'
 //!     .type_text("hello")          // Type string
-//!     .press(Key::Escape);         // Press Escape
+//!     .press_escape();             // Press Escape
+//! // `type_text` records each key and then the whole text
+//! assert_eq!(pilot.history().len(), 1 + 1 + (5 + 1) + 1);
 //! ```
 //!
 //! ## Assertions
 //!
-//! ```rust,ignore
-//! pilot
-//!     .assert_contains("Welcome")          // Text exists
-//!     .assert_not_contains("Error")        // Text doesn't exist
-//!     .assert_focused(".input")            // Element is focused
-//!     .assert_visible(".modal");           // Element is visible
+//! Assertions panic on failure and return nothing, so they end a chain:
+//!
+//! ```rust
+//! # use revue::prelude::*;
+//! # use revue::testing::{Pilot, TestApp};
+//! let mut app = TestApp::new(Text::new("Welcome"));
+//! let pilot = Pilot::new(&mut app);
+//!
+//! pilot.assert_contains("Welcome");         // Text exists
+//! pilot.assert_not_contains("Error");       // Text doesn't exist
+//! pilot.assert_line_contains(0, "Welcome"); // Text on a row
+//! pilot.assert_cell(0, 0, 'W');             // One cell
 //! ```
 //!
 //! ## Snapshot Testing
 //!
-//! ```rust,ignore
-//! pilot
-//!     .snapshot("initial_state")           // Save/compare snapshot
-//!     .press(Key::Enter)
-//!     .snapshot("after_enter");
+//! [`Pilot::snapshot`] saves the screen under `tests/snapshots/` on the first
+//! run and compares against it afterwards; [`SnapshotManager`] does the same
+//! for any buffer, in a directory you choose:
+//!
+//! ```rust
+//! # use revue::prelude::*;
+//! use revue::testing::{SnapshotManager, TestApp};
+//!
+//! let dir = std::env::temp_dir().join(format!("revue-doc-snapshots-{}", std::process::id()));
+//! let snapshots = SnapshotManager::with_dir(&dir);
+//! let app = TestApp::new(Text::new("Ready"));
+//!
+//! snapshots.assert_buffer_snapshot("initial_state", app.buffer()); // first run: saved
+//! snapshots.assert_buffer_snapshot("initial_state", app.buffer()); // then: compared
+//! assert!(snapshots.snapshot_exists("initial_state"));
+//! # std::fs::remove_dir_all(&dir).ok();
 //! ```
 //!
 //! Snapshots are stored in `tests/snapshots/` and can be updated with:
@@ -72,11 +106,15 @@
 //!
 //! ## Waiting
 //!
-//! ```rust,ignore
+//! ```rust
+//! # use revue::prelude::*;
+//! # use revue::testing::{Pilot, TestApp};
+//! # let mut app = TestApp::new(Text::new("Loaded"));
+//! # let mut pilot = Pilot::new(&mut app);
 //! pilot
-//!     .wait_ms(100)                        // Wait 100ms
+//!     .wait_ms(10)                         // Wait 10ms
 //!     .wait_until(|screen| {               // Wait for condition
-//!         screen.contains("Loaded")
+//!         screen.get(0, 0).is_some_and(|cell| cell.symbol == 'L')
 //!     });
 //! ```
 //!
@@ -84,11 +122,13 @@
 //!
 //! [`TestApp`] wraps your view for testing:
 //!
-//! ```rust,ignore
+//! ```rust
+//! # use revue::prelude::*;
 //! use revue::testing::{TestApp, TestConfig};
 //!
 //! // Default 80x24 terminal
-//! let app = TestApp::new(MyView::new());
+//! let app = TestApp::new(Text::new("Hi"));
+//! assert_eq!((app.buffer().width(), app.buffer().height()), (80, 24));
 //!
 //! // Custom size
 //! let config = TestConfig {
@@ -96,7 +136,8 @@
 //!     height: 40,
 //!     ..Default::default()
 //! };
-//! let app = TestApp::with_config(MyView::new(), config);
+//! let app = TestApp::with_config(Text::new("Hi"), config);
+//! assert_eq!((app.buffer().width(), app.buffer().height()), (120, 40));
 //! ```
 //!
 //! # Running `main` headless
@@ -131,52 +172,71 @@
 //!
 //! Build reusable action sequences:
 //!
-//! ```rust,ignore
-//! use revue::testing::{ActionSequence, Action};
+//! ```rust
+//! use revue::event::Key;
+//! use revue::testing::{Action, ActionSequence, KeyAction};
 //!
 //! let login_sequence = ActionSequence::new()
-//!     .action(Action::Type("admin".into()))
-//!     .action(Action::Press(Key::Tab))
-//!     .action(Action::Type("password".into()))
-//!     .action(Action::Press(Key::Enter));
+//!     .type_text("admin") // one key press per character
+//!     .press(Key::Tab)
+//!     .type_text("password")
+//!     .press(Key::Enter);
+//! assert_eq!(login_sequence.len(), 5 + 1 + 8 + 1);
 //!
-//! pilot.run_sequence(&login_sequence);
+//! // Replay it on any driver, e.g. `Pilot::press_key`
+//! let keys: Vec<Key> = login_sequence
+//!     .iter()
+//!     .filter_map(|action| match action {
+//!         Action::Key(KeyAction::Press(key)) => Some(*key),
+//!         _ => None,
+//!     })
+//!     .collect();
+//! assert_eq!(keys[5], Key::Tab);
+//! assert_eq!(keys.last(), Some(&Key::Enter));
 //! ```
 //!
 //! # Async Testing
 //!
-//! For testing async operations:
+//! [`Pilot`] has `async` waits for tests that run on a runtime:
 //!
-//! ```rust,ignore
-//! use revue::testing::AsyncPilot;
+//! ```rust
+//! # #[cfg(feature = "async")]
+//! # {
+//! # use revue::prelude::*;
+//! use revue::testing::{Pilot, TestApp};
 //!
-//! #[tokio::test]
-//! async fn test_async_load() {
-//!     let app = TestApp::new(MyAsyncView::new());
+//! # tokio::runtime::Builder::new_current_thread().enable_time().build().unwrap().block_on(async {
+//! // In a `#[tokio::test] async fn`:
+//! let mut app = TestApp::new(Text::new("Data loaded"));
+//! let mut pilot = Pilot::new(&mut app);
 //!
-//!     AsyncPilot::run(app, |pilot| async move {
-//!         pilot.press(Key::Enter).await;
-//!         pilot.wait_until_async(|s| s.contains("Loaded")).await;
-//!         pilot.assert_contains("Data loaded");
-//!     }).await;
-//! }
+//! pilot.press_enter();
+//! pilot.wait_until_async(|screen| screen.get(0, 0).is_some_and(|c| c.symbol == 'D')).await;
+//! pilot.assert_contains("Data loaded");
+//! # });
+//! # }
 //! ```
 //!
 //! # Visual Regression Testing
 //!
 //! For pixel-perfect UI testing with color and style comparison:
 //!
-//! ```rust,ignore
-//! use revue::testing::{VisualTest, VisualTestConfig};
+//! ```rust
+//! # use revue::prelude::*;
+//! use revue::testing::{VisualTest, VisualTestConfig, VisualTestResult};
 //!
-//! #[test]
-//! fn test_button_styles() {
-//!     let test = VisualTest::new("button_normal")
-//!         .group("buttons");
+//! // Golden files go to `tests/golden/` unless the config names a directory
+//! let dir = std::env::temp_dir().join(format!("revue-doc-golden-{}", std::process::id()));
+//! let config = VisualTestConfig {
+//!     update_mode: false, // `REVUE_UPDATE_VISUALS=1` turns it on
+//!     ..VisualTestConfig::with_dir(&dir)
+//! };
+//! let test = VisualTest::with_config("button_normal", config).group("buttons");
 //!
-//!     let buffer = render_my_widget();
-//!     test.assert_matches(&buffer);
-//! }
+//! let app = revue::testing::TestApp::with_size(Text::new("[ OK ]").fg(Color::CYAN), 10, 1);
+//! assert_eq!(test.assert_matches(app.buffer()), VisualTestResult::Created); // first run
+//! assert_eq!(test.assert_matches(app.buffer()), VisualTestResult::Passed);
+//! # std::fs::remove_dir_all(&dir).ok();
 //! ```
 //!
 //! Update golden files:
@@ -188,19 +248,24 @@
 //!
 //! Detect CI environments and generate reports:
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::testing::{CiEnvironment, TestReport};
 //!
-//! let ci = CiEnvironment::detect();
 //! let mut report = TestReport::new();
 //!
 //! // Run tests...
 //! report.add_passed("button_test");
 //! report.add_failed("modal_test", "Size mismatch");
+//! assert_eq!((report.passed(), report.failed()), (1, 1));
+//! assert!(report.summary().contains("modal_test: Size mismatch"));
 //!
-//! // Generate CI-specific output
-//! report.write_summary(&ci);
-//! report.save_artifacts(&ci).ok();
+//! // Generate CI-specific output (GitHub Actions step summary, annotations)
+//! fn publish(report: &TestReport) {
+//!     let ci = CiEnvironment::detect();
+//!     report.write_summary(&ci);
+//!     report.save_artifacts(&ci).ok();
+//! }
+//! # let _ = publish;
 //! ```
 //!
 //! # Best Practices

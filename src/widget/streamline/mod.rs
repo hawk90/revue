@@ -14,13 +14,20 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{streamline, StreamLayer};
+//! ```rust
+//! use revue::widget::{streamline, StreamBaseline, StreamLayer};
 //!
 //! let chart = streamline()
 //!     .layer(StreamLayer::new("Sales").data(vec![10.0, 20.0, 15.0, 25.0]))
 //!     .layer(StreamLayer::new("Marketing").data(vec![5.0, 8.0, 12.0, 10.0]))
 //!     .baseline(StreamBaseline::Symmetric);
+//!
+//! // Symmetric: the stack is centered on zero at every point
+//! let stacks = chart.compute_stacks();
+//! for i in 0..4 {
+//!     let (bottom, top) = (stacks[0][i].0, stacks[1][i].1);
+//!     assert_eq!(bottom, -top);
+//! }
 //! ```
 
 mod core;

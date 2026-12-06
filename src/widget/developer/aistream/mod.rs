@@ -20,8 +20,8 @@ use std::time::Instant;
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::prelude::*;
+/// ```rust
+/// use revue::widget::{AiStream, StreamCursor, StreamStatus};
 ///
 /// let mut stream = AiStream::new()
 ///     .typing_speed(30)  // ms per character
@@ -30,6 +30,13 @@ use std::time::Instant;
 /// // Append streaming chunks
 /// stream.append("Hello, ");
 /// stream.append("I am an AI assistant.");
+/// assert_eq!(stream.status(), StreamStatus::Streaming);
+/// assert_eq!(stream.progress(), 0.0); // typed out as time passes
+///
+/// // Show the rest at once
+/// stream.complete();
+/// assert!(stream.is_complete());
+/// assert_eq!(stream.progress(), 1.0);
 /// ```
 #[derive(Clone)]
 pub struct AiStream {

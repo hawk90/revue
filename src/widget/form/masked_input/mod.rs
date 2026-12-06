@@ -7,8 +7,8 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{MaskedInput, MaskStyle, masked_input, password_input};
+//! ```rust
+//! use revue::widget::{masked_input, password_input, MaskStyle, MaskedInput};
 //!
 //! // Password input (dots)
 //! let password = MaskedInput::password()
@@ -22,7 +22,9 @@
 //! // Credit card input (show last 4)
 //! let card = MaskedInput::new()
 //!     .mask_style(MaskStyle::ShowLast(4))
-//!     .placeholder("Card number");
+//!     .placeholder("Card number")
+//!     .value("4111111111111111");
+//! assert_eq!(card.masked_display(), format!("{}1111", "●".repeat(12)));
 //!
 //! // Using helper
 //! let pwd = password_input("Password");

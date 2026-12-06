@@ -2,14 +2,22 @@
 //!
 //! Enables jQuery/CSS-like queries on the DOM tree:
 //!
-//! ```ignore
+//! ```rust
+//! use revue::dom::{DomTree, Query, WidgetMeta};
+//!
+//! # let mut dom = DomTree::new();
+//! # let root = dom.create_root(WidgetMeta::new("Form"));
+//! # dom.add_child(root, WidgetMeta::new("Button").id("submit").class("card"));
+//! # dom.add_child(root, WidgetMeta::new("Input").class("email"));
 //! // Single element
 //! let btn = dom.query_one("#submit");
 //! let input = dom.query_one("Input.email");
+//! assert!(btn.is_some() && input.is_some());
 //!
 //! // Multiple elements
 //! let buttons = dom.query_all("Button");
 //! let cards = dom.query_all(".card");
+//! assert_eq!((buttons.len(), cards.len()), (1, 1));
 //! ```
 
 use super::selector::{parse_selectors, Selector};

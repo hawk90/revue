@@ -10,15 +10,16 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{OptionList, Option, option_list};
+//! ```rust
+//! use revue::widget::{option_list, OptionList};
 //!
-//! // Simple option list
+//! // Simple option list: each option has its text and a hint (a shortcut)
 //! let list = OptionList::new()
 //!     .option("Open File", "Ctrl+O")
 //!     .option("Save File", "Ctrl+S")
 //!     .separator()
 //!     .option("Exit", "Ctrl+Q");
+//! assert_eq!(list.option_count(), 3); // the separator is not an option
 //!
 //! // With groups
 //! let menu = option_list()
@@ -28,6 +29,7 @@
 //!     .group("Edit")
 //!     .option("Undo", "")
 //!     .option("Redo", "");
+//! assert_eq!(menu.option_count(), 4);
 //! ```
 
 mod navigation;

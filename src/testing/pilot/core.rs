@@ -288,7 +288,12 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
     ///
     /// # Example
     ///
-    /// ```ignore
+    /// ```no_run
+    /// // no_run: writes `tests/snapshots/*.snap` in the current directory
+    /// # use revue::prelude::*;
+    /// # use revue::testing::{Pilot, TestApp};
+    /// # let mut app = TestApp::new(Text::new("0"));
+    /// # let mut pilot = Pilot::new(&mut app);
     /// pilot.press_up()
     ///     .snapshot("counter_at_1")
     ///     .press_up()

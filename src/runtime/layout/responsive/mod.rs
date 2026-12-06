@@ -6,8 +6,8 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::layout::{Breakpoints, Breakpoint, ResponsiveValue};
+//! ```rust
+//! use revue::layout::{Breakpoint, Breakpoints, ResponsiveValue};
 //!
 //! // Create custom breakpoints
 //! let bp = Breakpoints::new()

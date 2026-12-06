@@ -11,23 +11,41 @@
 //!
 //! # Quick Start
 //!
-//! ```rust,ignore
-//! use revue::devtools::{DevTools, Inspector};
+//! ```rust
+//! use revue::core::app::App;
+//! use revue::devtools::DevTools;
+//! use revue::event::Key;
 //!
-//! // Enable dev tools with F12
-//! let app = App::builder()
-//!     .with_devtools(true)
+//! // Enable dev tools for the app
+//! let mut app = App::builder()
+//!     .devtools(true)
 //!     .build();
+//! assert!(app.is_devtools_enabled());
+//!
+//! // The panel itself; an event handler can toggle it, e.g. on F12
+//! let mut devtools = DevTools::new();
+//! let key = Key::F(12);
+//! if key == Key::F(12) {
+//!     devtools.toggle();
+//! }
+//! assert!(devtools.is_visible());
+//! # app.disable_devtools();
 //! ```
 //!
 //! # Widget Inspector
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::devtools::Inspector;
 //!
-//! let inspector = Inspector::new()
+//! let mut inspector = Inspector::new()
 //!     .show_bounds(true)
 //!     .show_classes(true);
+//!
+//! // Mirror the widget tree into the inspector
+//! let root = inspector.add_root("VStack");
+//! let button = inspector.add_child(root, "Button");
+//! inspector.select(Some(button));
+//! assert_eq!(inspector.selected().map(|n| n.type_name.as_str()), Some("Button"));
 //! ```
 
 mod events;

@@ -174,25 +174,34 @@ fn is_tab_key(key: &KeyEvent) -> bool {
 ///
 /// Use [`AppBuilder`] for configuration:
 ///
-/// ```ignore
+/// ```rust
 /// use revue::prelude::*;
 ///
 /// let app = App::builder()
-///     .stylesheet(StyleSheet::default())
+///     .css(".title { color: cyan; }")
 ///     .mouse_capture(true)
-///     .build()
-///     .unwrap();
+///     .build();
+/// # let _ = app;
 /// ```
 ///
 /// # Running the App
 ///
 /// Use [`App::run()`] to start the event loop with a view and event handler:
 ///
-/// ```ignore
+/// ```rust
+/// # use revue::prelude::*;
+/// # use revue::testing::HeadlessRun;
+/// # let run = HeadlessRun::new(20, 1).keys([Key::Enter]).capture(|| {
+/// # let mut app = App::builder().build();
+/// # let my_view = Text::new("Hello");
 /// app.run(my_view, |event, view, app| {
 ///     // Handle events, return true to trigger redraw
 ///     true
 /// })?;
+/// # Ok::<(), revue::Error>(())
+/// # });
+/// # assert!(run.output.is_ok());
+/// # assert_eq!(run.last_text(), "Hello");
 /// ```
 ///
 /// # Requesting Updates

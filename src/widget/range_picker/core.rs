@@ -10,20 +10,23 @@ use crate::widget::traits::{WidgetProps, WidgetState};
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::widget::{range_picker, RangePicker, Date};
+/// ```rust
+/// use revue::widget::{analytics_range_picker, range_picker, Date, RangePicker};
 ///
 /// // Basic date range picker
 /// let picker = range_picker()
 ///     .start_date(Date::new(2025, 1, 1))
 ///     .end_date(Date::new(2025, 1, 31));
+/// assert_eq!(picker.get_range(), (Date::new(2025, 1, 1), Date::new(2025, 1, 31)));
+/// assert!(picker.is_in_range(&Date::new(2025, 1, 15)));
 ///
 /// // With presets
-/// let picker = range_picker()
+/// let picker = RangePicker::new()
 ///     .with_presets(true);
 ///
 /// // Analytics-style range picker
 /// let picker = analytics_range_picker();
+/// # let _ = picker;
 /// ```
 #[derive(Clone)]
 pub struct RangePicker {

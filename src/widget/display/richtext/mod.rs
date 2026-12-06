@@ -4,17 +4,20 @@
 //!
 //! # Examples
 //!
-//! ```ignore
-//! use revue::widget::{RichText, Span, Style};
+//! ```rust
+//! use revue::widget::{RichText, Style};
+//! use revue::style::Color;
 //!
 //! // Builder API
 //! let text = RichText::new()
 //!     .push("Hello ", Style::new().bold())
 //!     .push("World", Style::new().fg(Color::GREEN))
 //!     .push_link("Click here", "https://example.com");
+//! assert_eq!(text.width(), "Hello WorldClick here".len());
 //!
 //! // Markup API
 //! let text = RichText::markup("[bold]Hello[/] [green]World[/]");
+//! assert_eq!(text.width(), "Hello World".len());
 //! ```
 
 mod parse;

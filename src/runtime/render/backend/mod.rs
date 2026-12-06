@@ -9,11 +9,14 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::render::backend::{Backend, CrosstermBackend};
+//! ```rust
+//! use revue::render::{Backend, CrosstermBackend, Terminal};
 //!
-//! let backend = CrosstermBackend::new(std::io::stdout())?;
-//! let mut terminal = Terminal::with_backend(backend)?;
+//! let backend = CrosstermBackend::new(Vec::new()); // `std::io::stdout()` for the real one
+//! let mut terminal = Terminal::with_size(backend, 80, 24);
+//! terminal.hide_cursor()?;
+//! assert!(!terminal.writer().writer().is_empty());
+//! # Ok::<(), revue::Error>(())
 //! ```
 
 mod crossterm;

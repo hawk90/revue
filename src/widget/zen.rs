@@ -16,8 +16,9 @@ use crate::{impl_props_builders, impl_styled_view};
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::widget::{zen, text, Text};
+/// ```rust
+/// use revue::prelude::*;
+/// use revue::widget::{zen, Text};
 ///
 /// let content = Text::new("Focus on this content...");
 /// let mut zen_view = zen(content)
@@ -31,6 +32,13 @@ use crate::{impl_props_builders, impl_styled_view};
 /// if zen_view.is_enabled() {
 ///     // Renders fullscreen
 /// }
+/// assert!(zen_view.is_enabled());
+///
+/// // Enabled, the content sits inside the padding
+/// let mut buffer = Buffer::new(40, 10);
+/// zen_view.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 40, 10)));
+/// assert_eq!(buffer.get(4, 4).unwrap().symbol, 'F');
+/// assert_eq!(buffer.get(0, 0).unwrap().bg, Some(Color::rgb(20, 20, 30)));
 /// ```
 pub struct ZenMode {
     /// Child content view

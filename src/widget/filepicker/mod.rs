@@ -4,14 +4,17 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{FilePicker, FileFilter, file_picker};
+//! ```rust
+//! use revue::widget::{FileFilter, FilePicker};
+//! use std::path::Path;
 //!
-//! // Open file dialog
+//! // Open file dialog, listing the current directory
 //! let picker = FilePicker::new()
 //!     .title("Open File")
 //!     .filter(FileFilter::extensions(&["rs", "toml"]))
 //!     .show_hidden(false);
+//! assert_eq!(picker.current_dir(), std::env::current_dir().unwrap());
+//! assert!(FileFilter::extensions(&["rs", "toml"]).matches(Path::new("main.rs")));
 //!
 //! // Save file dialog
 //! let save = FilePicker::save()
@@ -19,6 +22,7 @@
 //!
 //! // Directory picker
 //! let dir = FilePicker::directory();
+//! # let _ = (save, dir);
 //! ```
 
 mod builders;

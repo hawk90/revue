@@ -22,31 +22,36 @@ use crate::{impl_styled_view, impl_widget_builders};
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::widget::{number_input, NumberInput};
 ///
 /// // Basic number input
 /// let input = number_input().value(42.0);
+/// assert_eq!(input.get_value(), 42.0);
 ///
 /// // With constraints
-/// let input = number_input()
+/// let mut input = number_input()
 ///     .value(50.0)
 ///     .min(0.0)
 ///     .max(100.0)
 ///     .step(5.0);
+/// input.increment();
+/// assert_eq!(input.get_value(), 55.0);
 ///
 /// // Currency input
 /// let price = number_input()
 ///     .value(19.99)
 ///     .prefix("$")
 ///     .precision(2);
+/// assert_eq!(price.display_string(), "$19.99");
 ///
 /// // Percentage input
-/// let percent = number_input()
+/// let percent = NumberInput::new()
 ///     .value(75.0)
 ///     .suffix("%")
 ///     .min(0.0)
 ///     .max(100.0);
+/// assert_eq!(percent.display_string(), "75%");
 /// ```
 #[derive(Debug, Clone)]
 pub struct NumberInput {

@@ -56,12 +56,19 @@ pub enum BadgeShape {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
 ///
-/// hstack()
+/// let row = hstack()
 ///     .child(text("Messages"))
-///     .child(badge("5").primary())
+///     .child(badge("5").primary());
+///
+/// let mut buffer = Buffer::new(11, 1);
+/// row.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 11, 1)));
+/// let line: String = (0..11).map(|x| buffer.get(x, 0).unwrap().symbol).collect();
+/// assert_eq!(line, "Messages 5 ");
+/// // The badge is padded on its colored background
+/// assert_eq!(buffer.get(8, 0).unwrap().bg, Some(BadgeVariant::Primary.colors().0));
 /// ```
 #[derive(Clone)]
 pub struct Badge {

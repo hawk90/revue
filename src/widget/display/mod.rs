@@ -45,61 +45,78 @@
 //!
 //! ## Text Display
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
-//! text("Hello, World!")
+//! let title = text("Hello, World!")
 //!     .bold()
-//!     .fg(Color::Cyan);
+//!     .fg(Color::CYAN);
 //!
-//! rich_text()
-//!     .content("This is **bold** and this is *italic*")
-//!     .fg(Color::White);
+//! // Inline styles use bracket markup
+//! let body = RichText::markup("This is [bold]bold[/] and this is [italic]italic[/]");
+//! assert_eq!(body.width(), "This is bold and this is italic".len());
+//! # let _ = title;
 //! ```
 //!
 //! ## Progress Bar
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
-//! progress()
-//!     .value(50)
-//!//!     .max(100)
-//!     .width(40)
-//!     .style(ProgressStyle::Determinate);
+//! let bar = progress(0.5) // 0.0 to 1.0
+//!     .style(ProgressStyle::Block);
+//! assert_eq!(bar.value(), 0.5);
+//!
+//! // It fills the width it is given
+//! let mut buffer = Buffer::new(20, 1);
+//! bar.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 20, 1)));
+//! let line: String = (0..20).map(|x| buffer.get(x, 0).unwrap().symbol).collect();
+//! assert_eq!(line, "██████████░░░░░░░░░░");
 //! ```
 //!
 //! ## Spinner
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
-//! spinner()
+//! let loading = spinner()
 //!     .style(SpinnerStyle::Dots)
-//!     .text("Loading...");
+//!     .label("Loading...");
+//!
+//! let mut buffer = Buffer::new(12, 1);
+//! loading.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 12, 1)));
+//! let line: String = (0..12).map(|x| buffer.get(x, 0).unwrap().symbol).collect();
+//! assert_eq!(line, "⠋ Loading...");
 //! ```
 //!
 //! ## Badge & Tag
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
-//! badge("New")
-//!     .variant(BadgeVariant::Filled);
+//! let new = badge("New")
+//!     .variant(BadgeVariant::Primary);
 //!
-//! tag("Rust")
-//!     .style(TagStyle::Primary);
+//! let rust = tag("Rust")
+//!     .style(TagStyle::Outlined);
+//!
+//! let mut buffer = Buffer::new(6, 1);
+//! rust.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 6, 1)));
+//! let line: String = (0..6).map(|x| buffer.get(x, 0).unwrap().symbol).collect();
+//! assert_eq!(line, "⟨Rust⟩");
+//! # let _ = new;
 //! ```
 //!
 //! ## Empty State
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
-//! empty_state()
-//!     .icon("📂")
-//!     .title("No files found")
+//! let files = empty_state("No files found")
+//!     .custom_icon('📂')
 //!     .description("Try adjusting your search");
+//! // Icon, blank row, title, description
+//! assert_eq!(files.height(), 4);
 //! ```
 
 pub mod avatar;

@@ -55,7 +55,7 @@ impl Fill {
 ///
 /// At minimum, you only need to implement `render`:
 ///
-/// ```ignore
+/// ```
 /// use revue::prelude::*;
 ///
 /// struct MyWidget {
@@ -67,6 +67,11 @@ impl Fill {
 ///         ctx.draw_text(0, 0, &self.text, Color::WHITE);
 ///     }
 /// }
+///
+/// let mut buffer = revue::render::Buffer::new(4, 1);
+/// let w = MyWidget { text: "Hi".into() };
+/// w.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 4, 1)));
+/// assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('i'));
 /// ```
 ///
 /// # CSS Selector Support
@@ -79,16 +84,20 @@ impl Fill {
 ///    ```
 ///
 /// 2. **ID selector** - A specific widget (unique identifier)
-///    ```ignore
-///    widget.id("my-special-widget");
+///    ```
+///    # use revue::prelude::*;
+///    let widget = Text::new("Save").element_id("my-special-widget");
+///    # assert_eq!(widget.id(), Some("my-special-widget"));
 ///    ```
 ///    ```css
 ///    #my-special-widget { color: blue; }
 ///    ```
 ///
 /// 3. **Class selector** - Widgets with a specific class
-///    ```ignore
-///    widget.class("primary").class("active");
+///    ```
+///    # use revue::prelude::*;
+///    let widget = Text::new("Save").class("primary").class("active");
+///    # assert_eq!(View::classes(&widget), ["primary", "active"]);
 ///    ```
 ///    ```css
 ///    .primary { color: green; }
@@ -100,23 +109,33 @@ impl Fill {
 /// Container widgets (like `Stack`, `Grid`) should override [`children()`][Self::children]
 /// to expose their children for DOM traversal:
 ///
-/// ```ignore
+/// ```
+/// # use revue::prelude::*;
+/// # struct MyContainer { children: Vec<Box<dyn View>> }
 /// impl View for MyContainer {
 ///     fn children(&self) -> &[Box<dyn View>] {
 ///         &self.children
 ///     }
 ///     // ...
+/// #   fn render(&self, _ctx: &mut RenderContext) {}
 /// }
+/// # let c = MyContainer { children: vec![Box::new(Text::new("a"))] };
+/// # assert_eq!(c.children().len(), 1);
 /// ```
 ///
 /// # View Trait Object
 ///
 /// `View` can be used as a trait object (`Box<dyn View>`) for dynamic polymorphism:
 ///
-/// ```ignore
+/// ```
+/// # use revue::prelude::*;
 /// fn render_any_widget(widget: Box<dyn View>, ctx: &mut RenderContext) {
 ///     widget.render(ctx);
 /// }
+/// # let mut buffer = revue::render::Buffer::new(2, 1);
+/// # let mut ctx = RenderContext::new(&mut buffer, Rect::new(0, 0, 2, 1));
+/// # render_any_widget(Box::new(Text::new("ok")), &mut ctx);
+/// # assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('o'));
 /// ```
 pub trait View {
     /// Render the view to the given context
@@ -129,11 +148,19 @@ pub trait View {
     ///
     /// # Example
     ///
-    /// ```ignore
+    /// ```
+    /// # use revue::prelude::*;
+    /// # struct W { label: String }
+    /// # impl View for W {
     /// fn render(&self, ctx: &mut RenderContext) {
-    ///     ctx.clear(ctx.area());
+    ///     let area = ctx.area;
+    ///     ctx.clear(0, 0, area.width, area.height);
     ///     ctx.draw_text(0, 0, &self.label, Color::WHITE);
     /// }
+    /// # }
+    /// # let mut buffer = revue::render::Buffer::new(3, 1);
+    /// # W { label: "abc".into() }.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 3, 1)));
+    /// # assert_eq!(buffer.get(2, 0).map(|c| c.symbol), Some('c'));
     /// ```
     fn render(&self, ctx: &mut RenderContext);
 
@@ -229,10 +256,16 @@ pub trait View {
     ///
     /// Override this if you want a custom type name for CSS matching:
     ///
-    /// ```ignore
+    /// ```
+    /// # use revue::prelude::*;
+    /// # struct PrimaryButton;
+    /// # impl View for PrimaryButton {
+    /// #   fn render(&self, _ctx: &mut RenderContext) {}
     /// fn widget_type(&self) -> &'static str {
     ///     "button"  // Always match as "button" regardless of Rust type
     /// }
+    /// # }
+    /// # assert_eq!(PrimaryButton.widget_type(), "button");
     /// ```
     fn widget_type(&self) -> &'static str {
         // The path is cut after the generics are, so a path inside them
@@ -246,7 +279,8 @@ pub trait View {
     ///
     /// Returns `None` by default. Override to provide a unique ID:
     ///
-    /// ```ignore
+    /// ```
+    /// # use revue::prelude::*;
     /// struct MyWidget {
     ///     id: Option<String>,
     /// }
@@ -255,7 +289,9 @@ pub trait View {
     ///     fn id(&self) -> Option<&str> {
     ///         self.id.as_deref()
     ///     }
+    /// #   fn render(&self, _ctx: &mut RenderContext) {}
     /// }
+    /// # assert_eq!(MyWidget { id: Some("main".into()) }.id(), Some("main"));
     /// ```
     fn id(&self) -> Option<&str> {
         None
@@ -265,7 +301,8 @@ pub trait View {
     ///
     /// Returns an empty slice by default. Override to provide classes:
     ///
-    /// ```ignore
+    /// ```
+    /// # use revue::prelude::*;
     /// struct MyWidget {
     ///     classes: Vec<String>,
     /// }
@@ -274,7 +311,9 @@ pub trait View {
     ///     fn classes(&self) -> &[String] {
     ///         &self.classes
     ///     }
+    /// #   fn render(&self, _ctx: &mut RenderContext) {}
     /// }
+    /// # assert_eq!(MyWidget { classes: vec!["primary".into()] }.classes(), ["primary"]);
     /// ```
     fn classes(&self) -> &[String] {
         &[]
@@ -290,7 +329,8 @@ pub trait View {
     ///
     /// # Example
     ///
-    /// ```ignore
+    /// ```
+    /// # use revue::prelude::*;
     /// struct MyContainer {
     ///     children: Vec<Box<dyn View>>,
     /// }
@@ -299,7 +339,10 @@ pub trait View {
     ///     fn children(&self) -> &[Box<dyn View>] {
     ///         &self.children
     ///     }
+    /// #   fn render(&self, _ctx: &mut RenderContext) {}
     /// }
+    /// # let c = MyContainer { children: vec![Box::new(Text::new("a")), Box::new(Text::new("b"))] };
+    /// # assert_eq!(c.children().len(), 2);
     /// ```
     fn children(&self) -> &[Box<dyn View>] {
         &[]
@@ -319,7 +362,8 @@ pub trait View {
     ///
     /// # Example
     ///
-    /// ```ignore
+    /// ```
+    /// # use revue::prelude::*;
     /// struct Panel {
     ///     shown: bool,
     ///     content: String,
@@ -334,6 +378,14 @@ pub trait View {
     ///         ctx.draw_text(0, 0, &self.content, Color::WHITE);
     ///     }
     /// }
+    ///
+    /// let ui = vstack()
+    ///     .child(Panel { shown: false, content: "hidden".into() })
+    ///     .child(Panel { shown: true, content: "shown".into() });
+    /// let mut buffer = revue::render::Buffer::new(6, 2);
+    /// ui.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 6, 2)));
+    /// assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some(' '));
+    /// assert_eq!(buffer.get(0, 1).map(|c| c.symbol), Some('s'));
     /// ```
     fn needs_render(&self) -> bool {
         true
@@ -352,12 +404,28 @@ pub trait View {
     ///
     /// # Example
     ///
-    /// ```ignore
+    /// ```
+    /// # use revue::prelude::*;
+    /// use revue::dom::WidgetKey;
+    ///
+    /// struct Todo {
+    ///     id: u64,
+    ///     title: String,
+    /// }
+    ///
+    /// struct TodoRow {
+    ///     todo: Todo,
+    /// }
+    ///
     /// impl View for TodoRow {
     ///     fn key(&self) -> Option<WidgetKey> {
     ///         Some(WidgetKey::from(self.todo.id))
     ///     }
+    /// #   fn render(&self, _ctx: &mut RenderContext) {}
     /// }
+    ///
+    /// let row = TodoRow { todo: Todo { id: 7, title: "Write docs".into() } };
+    /// assert_eq!(row.key(), Some(WidgetKey::from(7u64)));
     /// ```
     fn key(&self) -> Option<WidgetKey> {
         None

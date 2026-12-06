@@ -5,8 +5,9 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{Popover, PopoverPosition, popover};
+//! ```rust
+//! use revue::event::Key;
+//! use revue::widget::{popover, Popover, PopoverPosition, PopoverTrigger};
 //!
 //! // Basic popover
 //! Popover::new("Click me for details")
@@ -14,10 +15,13 @@
 //!     .position(PopoverPosition::Bottom);
 //!
 //! // Interactive popover with trigger
-//! popover("Menu content")
+//! let mut menu = popover("Menu content")
 //!     .trigger(PopoverTrigger::Click)
 //!     .close_on_escape(true)
 //!     .close_on_click_outside(true);
+//! menu.show();
+//! assert!(menu.handle_key(&Key::Escape));
+//! assert!(!menu.is_open());
 //! ```
 
 mod builders;

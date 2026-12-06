@@ -8,8 +8,8 @@ use super::{EasingFn, KeyframeAnimation};
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::style::animation::Stagger;
+/// ```rust
+/// use revue::style::Stagger;
 /// use std::time::Duration;
 ///
 /// let stagger = Stagger::new(5, Duration::from_millis(50));
@@ -17,6 +17,7 @@ use super::{EasingFn, KeyframeAnimation};
 /// for i in 0..5 {
 ///     let delay = stagger.delay_for(i);
 ///     // Create animation with this delay
+///     assert_eq!(delay, Duration::from_millis(50 * i as u64));
 /// }
 /// ```
 #[derive(Clone, Debug)]

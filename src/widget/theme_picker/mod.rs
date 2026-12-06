@@ -5,21 +5,26 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
+//! ```rust
+//! use revue::prelude::*;
 //! use revue::widget::theme_picker;
 //!
 //! // Basic theme picker
-//! theme_picker().render(ctx);
+//! let picker = theme_picker();
 //!
 //! // With specific themes only
-//! theme_picker()
-//!     .themes(["dark", "light", "dracula", "nord"])
-//!     .render(ctx);
+//! let picker = theme_picker()
+//!     .themes(["dark", "light", "dracula", "nord"]);
+//! assert_eq!(picker.selected_id(), Some("dark"));
 //!
 //! // Compact mode (shows only color swatches)
-//! theme_picker()
-//!     .compact(true)
-//!     .render(ctx);
+//! let compact = theme_picker()
+//!     .compact(true);
+//!
+//! // Draw it like any widget
+//! let mut buffer = Buffer::new(30, 1);
+//! compact.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 30, 1)));
+//! # let _ = picker;
 //! ```
 
 mod input;

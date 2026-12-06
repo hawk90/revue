@@ -117,19 +117,24 @@
 //!
 //! # Quick Start
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
 //! // Simple layout
 //! let ui = vstack()
 //!     .gap(1)
 //!     .child(Text::new("Hello, Revue!").bold())
-//!     .child(button("Click me").on_click(|| println!("Clicked!")));
+//!     .child(button("Click me"));
 //!
 //! // With borders
 //! let panel = Border::rounded()
 //!     .title("My Panel")
 //!     .child(ui);
+//!
+//! let mut buffer = revue::render::Buffer::new(20, 5);
+//! panel.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 20, 5)));
+//! assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('╭'));
+//! assert_eq!(buffer.get(1, 1).map(|c| c.symbol), Some('H'));
 //! ```
 //!
 //! # Constructor Pattern
@@ -140,7 +145,7 @@
 //!
 //! Widgets with fewer than 5 configuration options use function-style constructors:
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
 //! // Simple, single-purpose widgets
@@ -149,6 +154,7 @@
 //! let txt = text("Hello");
 //! let badge = badge("New");
 //! let divider = divider();
+//! # assert_eq!(txt.content(), "Hello");
 //! ```
 //!
 //! **Benefits**: Concise, chainable, IDE-friendly autocomplete.
@@ -157,16 +163,18 @@
 //!
 //! Widgets with 5+ configuration options use builder-style:
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
+//! use revue::widget::{DataGrid, GridColumn, GridRow};
 //!
 //! // Complex widgets with many options
-//! let grid = DataGrid::builder()
-//!     .columns(vec![/* ... */])
-//!     .data(&data)
-//!     .selectable(true)
-//!     .sortable(true)
-//!     .build();
+//! let grid = DataGrid::new()
+//!     .column(GridColumn::new("name", "Name").sortable(true))
+//!     .column(GridColumn::new("size", "Size").right())
+//!     .row(GridRow::new().cell("name", "a.txt").cell("size", "12"))
+//!     .zebra(true)
+//!     .multi_select(true);
+//! assert_eq!(grid.row_count(), 1);
 //! ```
 //!
 //! **Benefits**: Clear option names, handles complex configuration well.
@@ -178,7 +186,7 @@
 //! | Config Options | Pattern | Example |
 //! |----------------|---------|---------|
 //! | < 5 | Function-style | `button()`, `text()` |
-//! | >= 5 | Builder-style | `DataGrid::builder()` |
+//! | >= 5 | Builder-style | `DataGrid::new().column(..)` |
 //!
 //! ## Transition Period
 //!
@@ -189,7 +197,7 @@
 //!
 //! Implement the [`View`] trait to create custom widgets:
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
 //! struct MyWidget {
@@ -203,22 +211,28 @@
 //!             .render(ctx);
 //!     }
 //! }
+//!
+//! let mut buffer = revue::render::Buffer::new(4, 1);
+//! MyWidget { label: "Hi".into() }.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 4, 1)));
+//! assert_eq!(buffer.get(0, 0).map(|c| (c.symbol, c.fg)), Some(('H', Some(Color::CYAN))));
 //! ```
 //!
 //! # Styling
 //!
 //! Most widgets support styling via builder methods:
 //!
-//! ```rust,ignore
+//! ```rust
+//! # use revue::prelude::*;
 //! Text::new("Styled")
 //!     .fg(Color::CYAN)
 //!     .bg(Color::rgb(30, 30, 46))
 //!     .bold()
 //!     .italic();
 //!
-//! Progress::new(0.75)
+//! let bar = Progress::new(0.75)
 //!     .filled_color(Color::GREEN)
 //!     .show_percentage(true);
+//! # assert_eq!(bar.value(), 0.75);
 //!
 //! Border::rounded()
 //!     .title("Panel")

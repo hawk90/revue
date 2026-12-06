@@ -6,19 +6,22 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{Transition, TransitionGroup, transition, transition_group};
-//! use revue::style::animation::{Animation, ease_in_out, fade_in, slide_in_left};
+//! ```rust
+//! use revue::widget::{Animation, AnimationTransition, TransitionGroup, TransitionPhase};
 //!
-//! // Single element transition
-//! Transition::new(content)
+//! // Single element transition (exported as `AnimationTransition`;
+//! // `revue::widget::Transition` is the presentation slide transition)
+//! let mut content = AnimationTransition::new("Hello")
 //!     .enter(Animation::fade_in().duration(300))
 //!     .leave(Animation::fade_out().duration(200));
+//! content.hide();
+//! assert_eq!(content.phase(), TransitionPhase::Leaving);
 //!
 //! // A list. TransitionGroup draws its items; it does not animate them -
 //! // its enter/leave/move/stagger builders are deprecated.
 //! let items = vec!["Item 1", "Item 2", "Item 3"];
-//! TransitionGroup::new(items);
+//! let group = TransitionGroup::new(items);
+//! assert_eq!(group.len(), 3);
 //! ```
 
 mod core;

@@ -13,7 +13,7 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::event::custom::*;
 //!
 //! // Define a custom event
@@ -29,16 +29,18 @@
 //! // Create dispatcher and register handler
 //! let mut dispatcher = EventDispatcher::new();
 //!
-//! dispatcher.on::<ChatMessage>(|event, ctx| {
+//! dispatcher.on::<ChatMessage>(|event, _meta| {
 //!     println!("{}: {}", event.user, event.text);
 //!     EventResponse::Handled
 //! });
 //!
 //! // Dispatch event
-//! dispatcher.dispatch(ChatMessage {
+//! let result = dispatcher.dispatch(ChatMessage {
 //!     user: "Alice".to_string(),
 //!     text: "Hello!".to_string(),
 //! });
+//! assert_eq!(result.handler_count, 1);
+//! assert!(!result.cancelled);
 //! ```
 
 mod bus;

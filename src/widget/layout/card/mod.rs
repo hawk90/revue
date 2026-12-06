@@ -4,26 +4,29 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{Card, card};
+//! ```rust
+//! use revue::widget::{card, Card, Text};
 //!
 //! // Basic card with title
 //! Card::new()
 //!     .title("User Profile")
-//!     .body(user_info_widget);
+//!     .body(Text::new("Ada Lovelace"));
 //!
 //! // Card with header, body, and footer
 //! card()
 //!     .title("Settings")
 //!     .subtitle("Configure your preferences")
-//!     .body(settings_form)
-//!     .footer(action_buttons);
+//!     .body(Text::new("Theme: dark"))
+//!     .footer(Text::new("[Save] [Cancel]"));
 //!
 //! // Collapsible card
-//! Card::new()
+//! let mut details = Card::new()
 //!     .title("Details")
 //!     .collapsible(true)
-//!     .body(details_content);
+//!     .body(Text::new("More text"));
+//! assert!(details.is_expanded());
+//! details.collapse();
+//! assert!(!details.is_expanded());
 //! ```
 
 mod builders;

@@ -12,21 +12,25 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::event::drag::{DragContext, DragData};
+//! ```rust
+//! use revue::event::drag::{DragContext, DragData, DropTarget};
+//! use revue::layout::Rect;
 //!
 //! // Start a drag
 //! let mut ctx = DragContext::new();
+//! ctx.register_target(DropTarget::new(1, Rect::new(10, 6, 10, 4)).accepts_all());
 //! ctx.start_drag(DragData::text("Hello"), 10, 5);
 //!
 //! // Update position as mouse moves
 //! ctx.update_position(15, 8);
 //!
 //! // Check if over a drop target
+//! assert!(ctx.is_over_target());
 //! if ctx.is_over_target() {
 //!     // Complete the drop
-//!     if let Some(data) = ctx.end_drag() {
+//!     if let Some((data, target)) = ctx.end_drag() {
 //!         println!("Dropped: {:?}", data);
+//!         assert_eq!((data.as_text(), target), (Some("Hello"), Some(1)));
 //!     }
 //! }
 //! ```

@@ -15,8 +15,9 @@ use std::collections::HashMap;
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
+/// use revue::widget::{VimAction, VimMode, VimMotion, VimState};
 ///
 /// let mut vim = VimState::new();
 ///
@@ -24,8 +25,12 @@ use std::collections::HashMap;
 /// let action = vim.handle_key(&KeyEvent::new(Key::Char('j')));
 /// match action {
 ///     VimAction::Move(VimMotion::Down) => { /* move cursor down */ }
-///     _ => {}
+///     _ => unreachable!("`j` moves down in normal mode"),
 /// }
+///
+/// // `i` enters insert mode
+/// assert_eq!(vim.handle_key(&KeyEvent::new(Key::Char('i'))), VimAction::Insert);
+/// assert_eq!(vim.mode(), VimMode::Insert);
 /// ```
 pub struct VimState {
     /// Current mode

@@ -4,13 +4,15 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{Collapsible, collapsible};
+//! ```rust
+//! use revue::widget::{collapsible, Collapsible};
 //!
 //! // Basic usage
-//! let details = Collapsible::new("More Info")
+//! let mut details = Collapsible::new("More Info")
 //!     .content("Hidden content here\nMultiple lines supported")
 //!     .expanded(false);
+//! details.toggle();
+//! assert!(details.is_expanded());
 //!
 //! // With custom icons
 //! let custom = collapsible("Settings")

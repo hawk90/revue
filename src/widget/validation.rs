@@ -97,6 +97,8 @@ impl std::error::Error for ValidationError {}
 /// # Example
 ///
 /// ```rust,ignore
+/// // ignore: does not compile: the trait's `validate` returns
+/// // `ValidationResult<Self::Error>`, which puts the error type in the `Ok` slot
 /// use revue::widget::validation::{Validatable, ValidationError, ValidationResult};
 ///
 /// struct EmailInput {

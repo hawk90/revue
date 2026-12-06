@@ -7,15 +7,24 @@
 //!
 //! The GradientBox supports animated gradients that create a flowing effect:
 //!
-//! ```ignore
+//! ```rust
 //! use revue::prelude::*;
+//! use revue::widget::GradientBox;
+//! use std::time::Duration;
 //!
 //! let mut gradient_box = GradientBox::horizontal(Color::BLUE, Color::RED, 40, 10)
+//!     .fill_char(' ')  // show the gradient as the cell background
 //!     .animate(true)
 //!     .speed(1.0);  // Speed of animation (0.0 to 10.0)
 //!
 //! // In your update loop:
+//! let delta_time = Duration::from_millis(500);
 //! gradient_box.update_animation(delta_time);
+//!
+//! // The colors moved: the left edge is no longer pure blue
+//! let mut buffer = Buffer::new(40, 10);
+//! gradient_box.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 40, 10)));
+//! assert_ne!(buffer.get(0, 0).unwrap().bg, Some(Color::BLUE));
 //! ```
 
 use crate::render::Cell;
@@ -174,14 +183,31 @@ impl GradientBox {
     ///
     /// # Example
     ///
-    /// ```ignore
+    /// ```rust
     /// use revue::prelude::*;
+    /// use revue::widget::GradientBox;
     /// use std::time::Duration;
     ///
-    /// // In your app's update method:
-    /// fn update(&mut self, delta: Duration) {
-    ///     self.gradient_box.update_animation(delta);
+    /// struct MyApp {
+    ///     gradient_box: GradientBox,
     /// }
+    ///
+    /// impl MyApp {
+    ///     // In your app's update method:
+    ///     fn update(&mut self, delta: Duration) {
+    ///         self.gradient_box.update_animation(delta);
+    ///     }
+    /// }
+    ///
+    /// let mut app = MyApp {
+    ///     gradient_box: GradientBox::horizontal(Color::BLUE, Color::RED, 4, 1)
+    ///         .fill_char(' ')
+    ///         .animate(true),
+    /// };
+    /// app.update(Duration::from_secs(1));
+    /// let mut buffer = Buffer::new(4, 1);
+    /// app.gradient_box.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 4, 1)));
+    /// assert_ne!(buffer.get(0, 0).unwrap().bg, Some(Color::BLUE));
     /// ```
     pub fn update_animation(&mut self, delta: Duration) {
         if !self.animated || self.speed <= 0.0 {
@@ -211,22 +237,24 @@ impl Default for GradientBox {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
+/// use revue::utils::gradient::{Gradient, GradientDirection};
+/// use revue::widget::{gradient_box, GradientBox};
 ///
 /// // Basic gradient box
-/// let box = gradient_box(20, 10)
+/// let basic = gradient_box(20, 10)
 ///     .gradient(Gradient::linear(Color::BLUE, Color::RED))
 ///     .direction(GradientDirection::ToRight);
 ///
 /// // Horizontal gradient
-/// let box = GradientBox::horizontal(Color::BLUE, Color::RED, 20, 10);
+/// let horizontal = GradientBox::horizontal(Color::BLUE, Color::RED, 20, 10);
 ///
 /// // Vertical gradient
-/// let box = GradientBox::vertical(Color::BLACK, Color::WHITE, 20, 10);
+/// let vertical = GradientBox::vertical(Color::BLACK, Color::WHITE, 20, 10);
 ///
 /// // Diagonal gradient
-/// let box = GradientBox::diagonal(Color::GREEN, Color::YELLOW, 20, 10);
+/// let diagonal = GradientBox::diagonal(Color::GREEN, Color::YELLOW, 20, 10);
 ///
 /// // Animated gradient (colors flow over time)
 /// let mut animated_box = GradientBox::horizontal(Color::BLUE, Color::RED, 40, 10)
@@ -235,6 +263,14 @@ impl Default for GradientBox {
 ///
 /// // In your update loop:
 /// // animated_box.update_animation(delta_time);
+///
+/// // With a blank fill the gradient is the background: blue on the left,
+/// // red on the right
+/// let mut buffer = Buffer::new(20, 10);
+/// basic.fill_char(' ').render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 20, 10)));
+/// assert_eq!(buffer.get(0, 0).unwrap().bg, Some(Color::BLUE));
+/// assert_eq!(buffer.get(19, 0).unwrap().bg, Some(Color::RED));
+/// # let _ = (horizontal, vertical, diagonal, animated_box);
 /// ```
 pub fn gradient_box(width: u16, height: u16) -> GradientBox {
     GradientBox::new(width, height)

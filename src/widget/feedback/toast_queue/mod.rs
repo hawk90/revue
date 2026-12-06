@@ -4,21 +4,25 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{ToastQueue, ToastEntry, ToastLevel, QueuePosition};
+//! ```rust
+//! use revue::widget::{StackDirection, ToastEntry, ToastLevel, ToastPosition, ToastQueue};
 //!
 //! // Create a toast queue
 //! let mut queue = ToastQueue::new()
-//!     .position(QueuePosition::TopRight)
+//!     .position(ToastPosition::TopRight)
 //!     .max_visible(3)
 //!     .stack_direction(StackDirection::Down);
 //!
 //! // Add toasts
 //! queue.push("File saved", ToastLevel::Success);
-//! queue.push_with_id("error-1", "Connection failed", ToastLevel::Error);
+//! queue.push_entry(ToastEntry::new("Connection failed", ToastLevel::Error).with_id("error-1"));
 //!
 //! // In tick handler
 //! queue.tick();
+//! assert_eq!(queue.visible_count(), 2);
+//!
+//! queue.dismiss("error-1");
+//! assert_eq!(queue.visible_count(), 1);
 //! ```
 
 mod queue;

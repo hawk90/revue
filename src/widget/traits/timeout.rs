@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 /// A simple timeout tracker for auto-clearing messages or timed events.
 ///
 /// # Example
-/// ```rust,ignore
+/// ```rust
 /// use revue::widget::traits::Timeout;
 /// use std::time::Duration;
 ///
@@ -23,6 +23,9 @@ use std::time::{Duration, Instant};
 /// if let Some(msg) = msg_timeout.get() {
 ///     println!("{}", msg);
 /// }
+/// # assert_eq!(msg_timeout.get().map(String::as_str), Some("Operation complete"));
+/// # msg_timeout.clear();
+/// # assert!(msg_timeout.get().is_none());
 /// ```
 #[derive(Debug, Clone)]
 pub struct Timeout<T> {

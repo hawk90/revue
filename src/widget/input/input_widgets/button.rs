@@ -57,7 +57,7 @@ impl Button {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
+    /// ```rust
     /// use revue::prelude::*;
     ///
     /// let btn = Button::new("Save")
@@ -65,8 +65,15 @@ impl Button {
     ///     .variant(ButtonVariant::Primary);
     ///
     /// // Using Nerd Font icons
-    /// let btn = Button::new("Settings")
+    /// let gear = Button::new("Settings")
     ///     .icon('\u{f013}');  // Gear icon
+    ///
+    /// // The icon and a space come before the label
+    /// let mut buffer = Buffer::new(12, 1);
+    /// gear.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 12, 1)));
+    /// let line: String = (0..12).map(|x| buffer.get(x, 0).unwrap().symbol).collect();
+    /// assert_eq!(line, " \u{f013} Settings ");
+    /// # let _ = btn;
     /// ```
     pub fn icon(mut self, icon: char) -> Self {
         self.icon = Some(icon);
@@ -119,11 +126,20 @@ impl Button {
     /// The `area` parameter should be the button's rendered area.
     ///
     /// # Example
-    /// ```ignore
+    /// ```rust
+    /// use revue::prelude::*;
+    ///
+    /// let mut button = Button::new("OK");
+    /// let button_area = Rect::new(0, 0, 6, 1);
+    /// let press = MouseEvent::new(2, 0, MouseEventKind::Down(MouseButton::Left));
+    /// let mouse = MouseEvent::new(2, 0, MouseEventKind::Up(MouseButton::Left));
+    /// button.handle_mouse(&press, button_area); // pressed, not clicked yet
+    ///
     /// let (needs_render, clicked) = button.handle_mouse(&mouse, button_area);
     /// if clicked {
     ///     // Button was clicked
     /// }
+    /// assert!(needs_render && clicked);
     /// ```
     pub fn handle_mouse(&mut self, event: &MouseEvent, area: Rect) -> (bool, bool) {
         if self.state.disabled {

@@ -14,19 +14,22 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::testing::{VisualTest, VisualTestConfig};
+//! ```rust
+//! use revue::prelude::*;
+//! use revue::testing::{TestApp, VisualTest, VisualTestConfig, VisualTestResult};
 //!
-//! #[test]
-//! fn test_button_styles() {
-//!     let mut test = VisualTest::new("button_styles");
+//! // In a `#[test] fn test_button_styles()`:
+//! # let dir = std::env::temp_dir().join(format!("revue-doc-visual-{}", std::process::id()));
+//! # let config = VisualTestConfig { update_mode: false, ..VisualTestConfig::with_dir(&dir) };
+//! let test = VisualTest::with_config("button_styles", config); // or `VisualTest::new`
 //!
-//!     // Render your widget
-//!     let buffer = render_button();
+//! // Render your widget
+//! let app = TestApp::with_size(Button::new("OK"), 10, 1);
 //!
-//!     // Compare against golden file
-//!     test.assert_matches(&buffer);
-//! }
+//! // Compare against golden file (the first run creates it)
+//! assert_eq!(test.assert_matches(app.buffer()), VisualTestResult::Created);
+//! assert_eq!(test.assert_matches(app.buffer()), VisualTestResult::Passed);
+//! # std::fs::remove_dir_all(&dir).ok();
 //! ```
 //!
 //! # Updating Golden Files

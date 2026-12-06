@@ -14,7 +14,7 @@ use super::HttpRequest;
 ///
 /// Implementing a custom HTTP backend:
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::widget::{HttpBackend, HttpRequest, HttpResponse};
 ///
 /// struct MyHttpBackend;
@@ -22,7 +22,7 @@ use super::HttpRequest;
 /// impl HttpBackend for MyHttpBackend {
 ///     fn send(&self, request: &HttpRequest) -> Result<HttpResponse, String> {
 ///         // Example using ureq:
-///         // let response = ureq::request(&request.method.to_string(), &request.url)
+///         // let response = ureq::request(request.method.name(), &request.full_url())
 ///         //     .send()
 ///         //     .map_err(|e| e.to_string())?;
 ///         //
@@ -32,12 +32,19 @@ use super::HttpRequest;
 ///         //         .map(|name| (name, response.header(&name).unwrap().to_string()))
 ///         //         .collect(),
 ///         //     body: response.into_string().map_err(|e| e.to_string())?,
+///         //     ..Default::default()
 ///         // })
 ///
 ///         // For mock implementations in tests, see MockHttpBackend
-///         Err("Not implemented".to_string())
+///         Err(format!("Not implemented: {}", request.url()))
 ///     }
 /// }
+///
+/// let request = HttpRequest::new("https://example.com").unwrap();
+/// assert_eq!(
+///     MyHttpBackend.send(&request).unwrap_err(),
+///     "Not implemented: https://example.com"
+/// );
 /// ```
 pub trait HttpBackend: Send + Sync {
     /// Send an HTTP request and return the response

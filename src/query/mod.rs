@@ -24,8 +24,8 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::query::{Query, Queryable};
+//! ```rust
+//! use revue::query::{Query, QueryValue, Queryable};
 //!
 //! struct Article {
 //!     title: String,
@@ -48,9 +48,22 @@
 //!     }
 //! }
 //!
+//! let article = |title: &str, author: &str, published| Article {
+//!     title: title.into(),
+//!     author: author.into(),
+//!     published,
+//! };
+//! let articles = vec![
+//!     article("Rust TUIs", "John", true),
+//!     article("Draft notes", "John", false),
+//!     article("Async Rust", "Mary", true),
+//! ];
+//!
 //! let query = Query::parse("author:john published:true").unwrap();
-//! let articles = vec![/* ... */];
-//! let filtered: Vec<_> = articles.iter().filter(|a| query.matches(a)).collect();
+//! let filtered: Vec<_> = articles.iter().filter(|a| query.matches(*a)).collect();
+//! assert_eq!(filtered.len(), 1);
+//! assert_eq!(filtered[0].title, "Rust TUIs");
+//! assert_eq!(query.filter_items(&articles).len(), 1);
 //! ```
 
 mod parser;

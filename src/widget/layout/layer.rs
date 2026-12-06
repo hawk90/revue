@@ -28,13 +28,18 @@ struct LayerChild {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
 ///
 /// let layered = Layers::new()
-///     .child(background_grid())       // z=0, bottom
-///     .child_z(gantt_bars(), 1)        // z=1, middle
-///     .child_z(tooltip(), 10);         // z=10, top
+///     .child(Text::new("background"))          // z=0, bottom
+///     .child_z(Text::new("bars"), 1)           // z=1, middle
+///     .child_z(Text::new("tip"), 10);          // z=10, top
+/// assert_eq!(layered.len(), 3);
+/// # let mut buffer = revue::render::Buffer::new(10, 1);
+/// # layered.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 10, 1)));
+/// # let row: String = (0..10).map(|x| buffer.get(x, 0).unwrap().symbol).collect();
+/// # assert_eq!(row, "tipsground", "each layer draws over the ones below");
 /// ```
 pub struct Layers {
     children: Vec<LayerChild>,

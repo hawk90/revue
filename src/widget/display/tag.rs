@@ -22,13 +22,20 @@ pub enum TagStyle {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
 ///
-/// hstack()
+/// let row = hstack()
 ///     .child(tag("Rust").color(Color::BLUE))
 ///     .child(tag("TUI").outlined())
-///     .child(tag("Framework").closable())
+///     .child(tag("Framework").closable());
+///
+/// let mut buffer = Buffer::new(24, 1);
+/// row.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 24, 1)));
+/// let line: String = (0..24).map(|x| buffer.get(x, 0).unwrap().symbol).collect();
+/// assert_eq!(line, " Rust ⟨TUI⟩ Framework × ");
+/// // A filled tag is drawn on its color
+/// assert_eq!(buffer.get(1, 0).unwrap().bg, Some(Color::BLUE));
 /// ```
 #[derive(Clone)]
 pub struct Tag {

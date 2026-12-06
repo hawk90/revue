@@ -38,17 +38,20 @@
 //!
 //! # Quick Start
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
-//! use revue::dom::{DomNode, WidgetMeta};
+//! ```rust
+//! use revue::dom::{DomTree, Query, WidgetMeta};
 //!
-//! // Create a DOM node with metadata
-//! let node = DomNode::new(
-//!     DomId::new(),
+//! // Create DOM nodes with metadata
+//! let mut dom = DomTree::new();
+//! let root = dom.create_root(WidgetMeta::new("Form"));
+//! let submit = dom.add_child(
+//!     root,
 //!     WidgetMeta::new("Button")
 //!         .class("primary")
-//!         .id("submit")
+//!         .id("submit"),
 //! );
+//! assert_eq!(dom.get(submit).map(|node| node.widget_type()), Some("Button"));
+//! assert_eq!(dom.query_one("#submit").map(|node| node.id), Some(submit));
 //! ```
 //!
 //! # CSS Selector Support
@@ -75,32 +78,41 @@
 //!
 //! # DOM Queries
 //!
-//! ```rust,ignore
-//! use revue::dom::Query;
+//! ```rust
+//! use revue::dom::{DomTree, Query, WidgetMeta};
 //!
+//! # let mut dom = DomTree::new();
+//! # let form = dom.create_root(WidgetMeta::new("Form").class("primary"));
+//! # dom.add_child(form, WidgetMeta::new("Button").id("submit"));
+//! # dom.add_child(form, WidgetMeta::new("Button").id("cancel"));
 //! // Query nodes by CSS selector
-//! let results = Query::new(".primary Button");
-//! for node in results.find_all(&dom) {
-//!     println!("Found button: {:?}", node);
+//! let results = dom.query_all(".primary Button");
+//! for node in results.iter() {
+//!     println!("Found button: {:?}", node.element_id());
 //! }
+//! assert_eq!(results.len(), 2);
 //!
 //! // Query single node
-//! if let Some(node) = Query::new("#submit").find_first(&dom) {
+//! if let Some(node) = dom.query_one("#submit") {
 //!     println!("Found submit button");
+//!     assert_eq!(node.element_id(), Some("submit"));
 //! }
 //! ```
 //!
 //! # Widget Metadata
 //!
-//! ```rust,ignore
-//! use revue::dom::WidgetMeta;
+//! ```rust
+//! use revue::dom::{NodeState, WidgetMeta};
 //!
 //! let meta = WidgetMeta::new("Button")
 //!     .id("my-button")
 //!     .class("primary")
-//!     .class("large")
-//!     .state("hover", true)
-//!     .state("focus", false);
+//!     .class("large");
+//! assert!(meta.has_class("large"));
+//!
+//! // State such as `:hover` and `:focus` lives on the node, not the meta
+//! let state = NodeState::new().hovered(true).focused(false);
+//! assert!(state.hovered && !state.focused);
 //! ```
 //!
 //! # Style Resolution

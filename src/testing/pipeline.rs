@@ -22,11 +22,15 @@
 //!
 //! # Example
 //!
-//! ```ignore
+//! ```rust
+//! use revue::prelude::*;
 //! use revue::testing::PipelineHarness;
 //!
-//! let mut h = PipelineHarness::with_css("button { color: cyan; }", 40, 10);
-//! h.draw(&my_view);
+//! let view = vstack().child(Button::new("Save").element_id("save-btn"));
+//!
+//! // `dom_from_render` builds the DOM from what the widgets render
+//! let mut h = PipelineHarness::with_css("button { color: cyan; }", 40, 10).dom_from_render(true);
+//! h.draw(&view);
 //! assert!(h.screen_text().contains("Save"));
 //! assert!(h.node_state("save-btn").is_some());
 //! ```

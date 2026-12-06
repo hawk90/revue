@@ -613,9 +613,15 @@ impl<'a> RenderContext<'a> {
     ///
     /// Input `x`/`y` are relative to this area; the returned `Rect` contains
     /// absolute buffer coordinates suitable for constructing a child context:
-    /// ```ignore
+    /// ```
+    /// # use revue::prelude::*;
+    /// # let mut buffer = revue::render::Buffer::new(10, 6);
+    /// # let mut ctx = RenderContext::new(&mut buffer, Rect::new(2, 1, 6, 4));
+    /// # let (w, h) = (ctx.area.width, ctx.area.height);
     /// let inner = ctx.sub_area(1, 1, w - 2, h - 2);
     /// let mut child_ctx = ctx.sub_ctx(inner);
+    /// # assert_eq!(inner, Rect::new(3, 2, 4, 2));
+    /// # assert_eq!(child_ctx.area, inner);
     /// ```
     pub fn sub_area(&self, x: u16, y: u16, w: u16, h: u16) -> Rect {
         Rect::new(

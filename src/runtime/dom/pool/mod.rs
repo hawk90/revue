@@ -4,20 +4,24 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::dom::pool::{ObjectPool, BufferPool};
+//! ```rust
+//! use revue::dom::{BufferPool, ObjectPool};
 //!
 //! // Generic object pool
 //! let pool: ObjectPool<Vec<u8>> = ObjectPool::new(|| Vec::with_capacity(1024));
 //! let mut buffer = pool.acquire();
 //! buffer.extend_from_slice(b"Hello");
 //! pool.release(buffer);
+//! assert_eq!(pool.size(), 1); // kept for the next acquire
 //!
 //! // Buffer pool for render buffers
-//! let mut buffer_pool = BufferPool::new();
+//! let buffer_pool = BufferPool::new();
 //! let buf = buffer_pool.acquire(80, 24);
 //! // ... use buffer ...
 //! buffer_pool.release(buf);
+//! let again = buffer_pool.acquire(80, 24);
+//! assert_eq!((again.width(), again.height()), (80, 24));
+//! assert_eq!(buffer_pool.stats().hits, 1);
 //! ```
 
 mod buffer;

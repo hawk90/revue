@@ -12,10 +12,12 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{waveline, WaveStyle};
+//! ```rust
+//! use revue::style::Color;
+//! use revue::widget::{sine_wave, waveline, WaveStyle};
 //!
-//! let audio_data: Vec<f64> = get_audio_samples();
+//! // 64 samples, 2 cycles, amplitude 1
+//! let audio_data: Vec<f64> = sine_wave(64, 2.0, 1.0);
 //! let wave = waveline(audio_data)
 //!     .style(WaveStyle::Filled)
 //!     .color(Color::CYAN)

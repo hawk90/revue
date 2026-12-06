@@ -5,20 +5,28 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::style::{use_theme, set_theme, Theme, Themes};
+//! ```rust
+//! use revue::prelude::effect;
+//! use revue::style::{set_theme, use_theme, Themes};
+//! use std::sync::{Arc, Mutex};
 //!
 //! // Get the current theme as a reactive signal
 //! let theme = use_theme();
 //!
 //! // Theme changes trigger reactive updates
-//! let _on_theme = effect(move || {
-//!     let current = theme.get();
-//!     println!("Theme changed to: {}", current.name);
-//! });
+//! let seen = Arc::new(Mutex::new(Vec::new()));
+//! let _on_theme = {
+//!     let seen = seen.clone();
+//!     effect(move || {
+//!         let current = theme.get();
+//!         println!("Theme changed to: {}", current.name);
+//!         seen.lock().unwrap().push(current.name.clone());
+//!     })
+//! };
 //!
 //! // Change theme (triggers all effects)
 //! set_theme(Themes::nord());
+//! assert_eq!(seen.lock().unwrap().last(), Some(&Themes::nord().name));
 //! ```
 
 use super::theme::{Theme, ThemeManager};
@@ -68,8 +76,9 @@ fn get_theme_manager() -> Arc<Mutex<ThemeManager>> {
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::style::use_theme;
+/// ```rust
+/// use revue::prelude::effect;
+/// use revue::style::{set_theme, use_theme, Themes};
 ///
 /// let theme = use_theme();
 ///
@@ -80,8 +89,10 @@ fn get_theme_manager() -> Arc<Mutex<ThemeManager>> {
 /// // React to theme changes
 /// let _on_theme = effect(move || {
 ///     let t = theme.get();
-///     apply_colors(&t.colors);
+///     println!("Background is now {:?}", t.colors.background);
 /// });
+/// set_theme(Themes::nord());
+/// assert_eq!(use_theme().get().name, Themes::nord().name);
 /// ```
 pub fn use_theme() -> Signal<Theme> {
     get_theme_signal()
@@ -93,10 +104,11 @@ pub fn use_theme() -> Signal<Theme> {
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::style::{set_theme, Themes};
+/// ```rust
+/// use revue::style::{set_theme, use_theme, Themes};
 ///
 /// set_theme(Themes::dracula());
+/// assert_eq!(use_theme().get().name, Themes::dracula().name);
 /// ```
 pub fn set_theme(theme: Theme) {
     get_theme_signal().set(theme);
@@ -109,10 +121,12 @@ pub fn set_theme(theme: Theme) {
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::style::set_theme_by_id;
+/// ```rust
+/// use revue::style::{set_theme_by_id, use_theme, Themes};
 ///
-/// set_theme_by_id("nord");
+/// assert!(set_theme_by_id("nord"));
+/// assert_eq!(use_theme().get().name, Themes::nord().name);
+/// assert!(!set_theme_by_id("no-such-theme"));
 /// ```
 pub fn set_theme_by_id(id: &str) -> bool {
     let manager = get_theme_manager();
@@ -134,11 +148,14 @@ pub fn set_theme_by_id(id: &str) -> bool {
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::style::toggle_theme;
+/// ```rust
+/// use revue::style::{toggle_theme, use_theme};
 ///
+/// assert!(use_theme().get().is_dark()); // the default theme is dark
 /// toggle_theme(); // Dark -> Light
+/// assert!(use_theme().get().is_light());
 /// toggle_theme(); // Light -> Dark
+/// assert!(use_theme().get().is_dark());
 /// ```
 pub fn toggle_theme() {
     let signal = get_theme_signal();
@@ -160,10 +177,13 @@ pub fn toggle_theme() {
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::style::cycle_theme;
+/// ```rust
+/// use revue::style::{cycle_theme, theme_ids, use_theme, Themes};
 ///
+/// // Registered ids are sorted: "dark", "dracula", ...
+/// assert_eq!(&theme_ids()[..2], ["dark", "dracula"]);
 /// cycle_theme(); // Switches to next registered theme
+/// assert_eq!(use_theme().get().name, Themes::dracula().name);
 /// ```
 pub fn cycle_theme() {
     let manager = get_theme_manager();
@@ -181,12 +201,13 @@ pub fn cycle_theme() {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::style::theme_ids;
 ///
 /// for id in theme_ids() {
 ///     println!("Available: {}", id);
 /// }
+/// assert!(theme_ids().iter().any(|id| id == "nord"));
 /// ```
 pub fn theme_ids() -> Vec<String> {
     let manager = get_theme_manager();
@@ -202,15 +223,16 @@ pub fn theme_ids() -> Vec<String> {
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::style::{register_theme, Theme};
+/// ```rust
+/// use revue::style::{register_theme, set_theme_by_id, use_theme, Color, Theme};
 ///
 /// let custom = Theme::custom("my-theme")
 ///     .primary(Color::rgb(255, 100, 100))
 ///     .build();
 ///
 /// register_theme("my-theme", custom);
-/// set_theme_by_id("my-theme");
+/// assert!(set_theme_by_id("my-theme"));
+/// assert_eq!(use_theme().get().palette.primary, Color::rgb(255, 100, 100));
 /// ```
 pub fn register_theme(id: impl Into<String>, theme: Theme) {
     let manager = get_theme_manager();
@@ -236,7 +258,7 @@ pub fn get_theme(id: &str) -> Option<Theme> {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::style::{theme_to_css_variables, Themes};
 ///
 /// let css = theme_to_css_variables(&Themes::dracula());
@@ -246,6 +268,9 @@ pub fn get_theme(id: &str) -> Option<Theme> {
 /// //   --theme-surface: #44475a;
 /// //   ...
 /// // }
+/// assert!(css.starts_with(":root {"));
+/// assert!(css.contains("--theme-bg: #282a36;"));
+/// assert!(css.contains("--theme-surface: #44475a;"));
 /// ```
 pub fn theme_to_css_variables(theme: &Theme) -> String {
     use crate::style::Color;

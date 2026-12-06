@@ -5,8 +5,8 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{CandleChart, Candle, candle_chart};
+//! ```rust
+//! use revue::widget::{candle_chart, Candle, CandleChart};
 //!
 //! let data = vec![
 //!     Candle::new(100.0, 105.0, 98.0, 103.0),
@@ -17,6 +17,7 @@
 //! let chart = CandleChart::new(data)
 //!     .title("AAPL")
 //!     .show_volume(true);
+//! assert_eq!(chart.current_price(), Some(105.0));
 //! ```
 //!
 //! # Pan and zoom

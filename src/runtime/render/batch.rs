@@ -5,18 +5,27 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::render::{RenderBatch, BatchedRenderer, RenderOp};
+//! ```rust
+//! use revue::layout::Rect;
+//! use revue::render::{Buffer, RenderBatch, Terminal};
+//! use revue::style::Color;
 //!
 //! let mut batch = RenderBatch::new();
 //!
 //! // Queue multiple operations
 //! batch.set_cell(5, 10, 'X', Some(Color::RED), None);
 //! batch.set_cell(6, 10, 'Y', Some(Color::GREEN), None);
-//! batch.fill_region(0, 0, 80, 1, ' ', None, Some(Color::BLUE));
+//! batch.fill_rect(Rect::new(0, 0, 80, 1), ' ', None, Some(Color::BLUE));
 //!
 //! // Execute all at once
-//! batch.flush(&mut terminal)?;
+//! let mut buffer = Buffer::new(80, 24);
+//! batch.apply_to_buffer(&mut buffer);
+//! assert_eq!(buffer.get(5, 10).map(|c| c.symbol), Some('X'));
+//! assert_eq!(buffer.get(79, 0).and_then(|c| c.bg), Some(Color::BLUE));
+//!
+//! let mut terminal = Terminal::with_size(Vec::new(), 80, 24);
+//! terminal.render(&buffer)?;
+//! # Ok::<(), revue::Error>(())
 //! ```
 
 use super::cell::{Cell, Modifier};

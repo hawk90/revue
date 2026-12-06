@@ -31,13 +31,17 @@ impl ErrorCorrection {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
+/// use revue::widget::{QrCodeWidget, QrStyle};
 ///
-/// let qr = QrCode::new("https://example.com")
+/// let qr = QrCodeWidget::new("https://example.com")
 ///     .style(QrStyle::HalfBlock)
 ///     .fg(Color::WHITE)
 ///     .bg(Color::BLACK);
+/// // Half blocks put two rows of modules in each cell
+/// let (width, height) = qr.required_size().unwrap();
+/// assert_eq!(height, width.div_ceil(2));
 /// ```
 #[derive(Clone)]
 pub struct QrCodeWidget {

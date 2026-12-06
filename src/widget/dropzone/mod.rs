@@ -4,15 +4,21 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::DropZone;
+//! ```rust
+//! use revue::event::drag::DragData;
+//! use revue::widget::{Draggable, DropZone};
 //!
-//! DropZone::new("Drop files here")
+//! let mut zone = DropZone::new("Drop files here")
 //!     .accepts(&["file", "text"])
 //!     .on_drop(|data| {
-//!         println!("Dropped: {:?}", data);
+//!         println!("Dropped: {:?}", data.label);
 //!         true
-//!     })
+//!     });
+//!
+//! // The drag system calls `Draggable::on_drop` when an item lands on the
+//! // zone; the handler runs only for an accepted type
+//! assert!(Draggable::on_drop(&mut zone, DragData::file("notes.txt")));
+//! assert!(!Draggable::on_drop(&mut zone, DragData::new("color", 42)));
 //! ```
 
 mod builders;

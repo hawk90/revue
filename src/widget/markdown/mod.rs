@@ -54,9 +54,10 @@
 //!
 //! # Configuration
 //!
-//! ```rust,ignore
-//! use revue::widget::markdown::MarkdownConfig;
+//! ```rust
 //! use revue::style::Color;
+//! use revue::widget::markdown::{Markdown, MarkdownConfig};
+//! use revue::widget::PLACEHOLDER_FG;
 //!
 //! let config = MarkdownConfig {
 //!     link_fg: Color::CYAN,
@@ -68,6 +69,13 @@
 //!     code_line_numbers: true,
 //!     ..Default::default()
 //! };
+//!
+//! // A widget's settings are its `config`; the builders set them too
+//! let mut doc = Markdown::new("# Title");
+//! doc.config = config;
+//! let built = Markdown::new("# Title").show_toc(true).code_line_numbers(true);
+//! assert_eq!(doc.config.show_toc, built.config.show_toc);
+//! assert_eq!(doc.config.code_line_numbers, built.config.code_line_numbers);
 //! ```
 
 #![allow(missing_docs)]

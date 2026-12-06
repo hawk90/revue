@@ -13,16 +13,23 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::devtools::{Profiler, ProfilerConfig};
+//! ```rust
+//! use revue::devtools::{Profiler, RenderEvent};
+//! use std::time::Duration;
 //!
-//! let profiler = Profiler::new();
-//! profiler.start_recording();
+//! let mut profiler = Profiler::new();
+//! profiler.start_recording(); // opens the first frame
 //!
-//! // ... run your app ...
+//! // ... run your app; in each frame:
+//! profiler.record_render(RenderEvent::new("Button", Duration::from_micros(150)));
+//! profiler.end_frame();
+//! profiler.start_frame(); // the next one
+//! profiler.record_render(RenderEvent::new("Button", Duration::from_micros(90)));
 //!
 //! profiler.stop_recording();
-//! let report = profiler.generate_report();
+//! assert_eq!(profiler.frame_count(), 2);
+//! let slowest = profiler.stats_by_time();
+//! assert_eq!(slowest[0].name, "Button");
 //! ```
 
 mod core;

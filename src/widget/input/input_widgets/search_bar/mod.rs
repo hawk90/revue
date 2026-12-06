@@ -16,8 +16,31 @@ use crate::{impl_props_builders, impl_styled_view};
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
+/// use revue::query::{QueryValue, Queryable};
 /// use revue::widget::{search_bar, SearchBar};
+///
+/// struct Post {
+///     author: &'static str,
+///     title: &'static str,
+/// }
+///
+/// impl Queryable for Post {
+///     fn field_value(&self, field: &str) -> Option<QueryValue> {
+///         match field {
+///             "author" => Some(QueryValue::String(self.author.into())),
+///             _ => None,
+///         }
+///     }
+///     fn full_text(&self) -> String {
+///         self.title.into()
+///     }
+/// }
+///
+/// let items = [
+///     Post { author: "john", title: "Hello" },
+///     Post { author: "jane", title: "World" },
+/// ];
 ///
 /// let mut search = search_bar()
 ///     .placeholder("Search (e.g., author:john status:active)")
@@ -30,6 +53,8 @@ use crate::{impl_props_builders, impl_styled_view};
 /// // Get parsed query
 /// if let Some(query) = search.query() {
 ///     let filtered = query.filter_items(&items);
+///     assert_eq!(filtered.len(), 1);
+///     assert_eq!(filtered[0].title, "Hello");
 /// }
 /// ```
 #[derive(Clone)]

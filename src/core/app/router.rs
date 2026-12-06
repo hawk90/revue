@@ -5,8 +5,8 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::app::router::{Router, Route};
+//! ```rust
+//! use revue::core::app::router::Router;
 //!
 //! let mut router = Router::new()
 //!     .route("/", "home")
@@ -14,10 +14,14 @@
 //!     .route("/users/:id", "user_detail");
 //!
 //! router.push("/settings");
-//! assert_eq!(router.current_route(), Some("/settings"));
+//! assert_eq!(router.current_path(), "/settings");
+//! assert_eq!(router.current_route(), Some("settings")); // the route's name
 //!
 //! router.back();
-//! assert_eq!(router.current_route(), Some("/"));
+//! assert_eq!(router.current_path(), "/");
+//!
+//! router.push("/users/42");
+//! assert_eq!(router.param("id"), Some("42"));
 //! ```
 
 use std::collections::HashMap;

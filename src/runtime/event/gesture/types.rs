@@ -14,9 +14,14 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::event::gesture::*;
+//! use revue::event::{MouseButton, MouseEvent, MouseEventKind};
+//! use revue::testing::MockTime;
+//! use std::time::Duration;
 //!
+//! # let time = MockTime::new();
+//! # let _clock = time.install(); // the recognizer reads this clock
 //! let mut recognizer = GestureRecognizer::new();
 //!
 //! // Configure thresholds
@@ -32,8 +37,12 @@
 //!     println!("Long press at ({}, {})", gesture.x, gesture.y);
 //! });
 //!
-//! // Process mouse events
-//! recognizer.handle_mouse_event(&mouse_event);
+//! // Process mouse events: a quick press-move-release to the right
+//! let left = MouseButton::Left;
+//! recognizer.handle_mouse_event(&MouseEvent::new(2, 5, MouseEventKind::Down(left)));
+//! time.advance(Duration::from_millis(100));
+//! let gesture = recognizer.handle_mouse_event(&MouseEvent::new(20, 5, MouseEventKind::Up(left)));
+//! assert!(matches!(gesture, Some(Gesture::Swipe(s)) if s.direction == SwipeDirection::Right));
 //! ```
 
 use crate::event::MouseButton;
