@@ -23,10 +23,10 @@ use crate::{impl_props_builders, impl_styled_view};
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::prelude::*;
+/// ```rust
+/// use revue::widget::{Presentation, Slide};
 ///
-/// let pres = Presentation::new()
+/// let mut pres = Presentation::new()
 ///     .title("My Presentation")
 ///     .slide(Slide::new("Introduction")
 ///         .bullet("First point")
@@ -34,9 +34,14 @@ use crate::{impl_props_builders, impl_styled_view};
 ///     .slide(Slide::new("Code Example")
 ///         .code("fn main() {\n    println!(\"Hello!\");\n}"));
 ///
-/// // Navigate
-/// pres.next_slide();
-/// pres.prev();
+/// // Navigate: a presentation with a title starts on its title slide
+/// assert!(pres.next_slide());
+/// assert_eq!(pres.current_slide().unwrap().title, "Introduction");
+/// assert!(pres.next_slide());
+/// assert_eq!(pres.current_slide().unwrap().title, "Code Example");
+/// assert!(!pres.next_slide()); // already on the last slide
+/// assert!(pres.prev());
+/// assert_eq!(pres.current_index(), 0);
 /// ```
 #[derive(Clone)]
 pub struct Presentation {

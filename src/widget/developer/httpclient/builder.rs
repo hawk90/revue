@@ -9,14 +9,21 @@ use super::HttpRequest;
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::widget::RequestBuilder;
+/// ```rust
+/// use revue::widget::{HttpMethod, RequestBuilder};
 ///
+/// // `get` returns `None` for a URL that is not http:// or https://
 /// let request = RequestBuilder::get("https://api.example.com/users")
+///     .unwrap()
 ///     .header("Authorization", "Bearer token")
 ///     .param("page", "1")
 ///     .param("limit", "10")
 ///     .build();
+/// assert_eq!(request.method, HttpMethod::GET);
+/// assert_eq!(request.headers["Authorization"], "Bearer token");
+/// // Parameters come in key order
+/// assert_eq!(request.full_url(), "https://api.example.com/users?limit=10&page=1");
+/// assert!(RequestBuilder::get("ftp://example.com").is_none());
 /// ```
 pub struct RequestBuilder {
     request: HttpRequest,

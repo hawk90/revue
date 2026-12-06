@@ -33,13 +33,17 @@ use similar::{ChangeTag, TextDiff};
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::prelude::*;
+/// ```rust
+/// use revue::widget::{DiffMode, DiffViewer};
 ///
 /// let diff = DiffViewer::new()
-///     .left("Original text\nLine 2")
-///     .right("Modified text\nLine 2\nLine 3")
+///     .left("Original text\nLine 2\n")
+///     .right("Modified text\nLine 2\nLine 3\n")
 ///     .mode(DiffMode::Split);
+/// // Line 1 changed too much to pair, so it is removed and added; line 2
+/// // is equal; line 3 is added
+/// assert_eq!(diff.line_count(), 4);
+/// assert_eq!(diff.change_count(), 3);
 /// ```
 #[derive(Clone)]
 pub struct DiffViewer {

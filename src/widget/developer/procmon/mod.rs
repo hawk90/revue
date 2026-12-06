@@ -23,17 +23,19 @@ use crate::{impl_props_builders, impl_styled_view};
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::prelude::*;
-///
-/// let mut monitor = ProcessMonitor::new();
-/// monitor.refresh();  // Update process list
+/// ```rust
+/// use revue::widget::{ProcessMonitor, ProcessSort};
 ///
 /// // Sort by memory
-/// monitor.sort_by(ProcessSort::Memory);
+/// let mut monitor = ProcessMonitor::new().sort_by(ProcessSort::Memory);
+/// monitor.refresh();  // Update process list
 ///
-/// // Filter by name
+/// // Filter by name (or command line)
 /// monitor.filter("rust");
+/// if let Some(process) = monitor.selected_process() {
+///     let found = format!("{} {}", process.name, process.cmd).to_lowercase();
+///     assert!(found.contains("rust"));
+/// }
 /// ```
 pub struct ProcessMonitor {
     /// System info handle

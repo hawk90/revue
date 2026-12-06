@@ -58,48 +58,65 @@
 //!
 //! ## Code Editor
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
+//! use revue::widget::{code_editor, Language};
 //!
-//! code_editor()
-//!     .language("rust")
+//! let editor = code_editor()
+//!     .language(Language::Rust)
 //!     .content("fn main() { println!(\"Hello\"); }")
-//!     .line_numbers(true)
-//!     .width(60)
-//!     .height(20);
+//!     .line_numbers(true);
+//! assert_eq!(editor.line_count(), 1);
+//! assert_eq!(editor.get_content(), "fn main() { println!(\"Hello\"); }");
 //! ```
 //!
 //! ## HTTP Client
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! The widget does not send the request itself: the app takes it, runs it
+//! (with an [`HttpBackend`] in a task, for example) and hands back the result.
 //!
-//! http_client()
+//! ```rust
+//! use revue::prelude::*;
+//! use revue::widget::{http_client, HttpMethod, HttpResponse, RequestState};
+//!
+//! let mut client = http_client()
 //!     .url("https://api.example.com/data")
-//!     .method(HttpMethod::GET)
-//!     .on_response(|response| {
-//!         println!("Status: {}", response.status);
-//!     });
+//!     .method(HttpMethod::GET);
+//!
+//! client.send();
+//! let pending = client.take_request().unwrap();
+//! assert_eq!(pending.request.url(), "https://api.example.com/data");
+//!
+//! let response = HttpResponse { status: 200, ..Default::default() };
+//! client.complete(pending.id, Ok(response));
+//! assert_eq!(client.state(), RequestState::Success);
+//! assert_eq!(client.response().unwrap().status, 200);
 //! ```
 //!
 //! ## Process Monitor
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```rust
+//! # #[cfg(feature = "sysinfo")]
+//! # {
+//! use revue::widget::{htop, ProcessSort};
 //!
-//! htop()
-//!     .sort_by(ProcessSort::CPU)
-//!     .refresh_rate(Duration::from_millis(1000));
+//! let monitor = htop()
+//!     .sort_by(ProcessSort::Cpu)
+//!     .update_interval(1000); // ms between refreshes
+//! # let _ = monitor;
+//! # }
 //! ```
 //!
 //! ## Vim Mode
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
+//! use revue::widget::{vim_state, VimMode};
 //!
-//! vim_state()
-//!     .mode(VimMode::Normal)
-//!     .handle_key(Key::Char('i'));  // Enter insert mode
+//! let mut vim = vim_state();
+//! assert_eq!(vim.mode(), VimMode::Normal);
+//! vim.handle_key(&KeyEvent::new(Key::Char('i'))); // Enter insert mode
+//! assert_eq!(vim.mode(), VimMode::Insert);
 //! ```
 
 pub mod aistream;
