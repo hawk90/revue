@@ -4,15 +4,16 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{Alert, AlertLevel, alert};
+//! ```rust
+//! use revue::event::Key;
+//! use revue::widget::{alert, Alert, AlertLevel};
 //!
 //! // Basic alert
 //! Alert::new("Operation completed successfully")
 //!     .level(AlertLevel::Success);
 //!
 //! // With title and dismiss button
-//! alert("Connection failed")
+//! let mut failed = alert("Connection failed")
 //!     .title("Network Error")
 //!     .level(AlertLevel::Error)
 //!     .dismissible(true);
@@ -20,6 +21,9 @@
 //! // Info alert with custom styling
 //! Alert::info("Press Ctrl+S to save your work")
 //!     .title("Tip");
+//!
+//! failed.dismiss();
+//! assert!(failed.is_dismissed());
 //! ```
 
 mod render;

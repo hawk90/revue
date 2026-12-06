@@ -44,57 +44,74 @@
 //!
 //! ## Toast Notification
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
+//! use revue::widget::{ToastPosition, ToastQueue};
 //!
-//! toast()
-//!     .message("Operation completed successfully!")
+//! // One toast
+//! let note = toast("Operation completed successfully!")
 //!     .level(ToastLevel::Success)
-//!     .duration(Duration::from_secs(3));
+//!     .position(ToastPosition::TopRight);
+//!
+//! // Toasts that expire: a queue shows each for its duration
+//! let mut queue = ToastQueue::new().default_duration(std::time::Duration::from_secs(3));
+//! queue.success("Operation completed successfully!");
+//! queue.tick();
+//! assert_eq!(queue.visible_count(), 1);
 //! ```
 //!
 //! ## Modal Dialog
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
-//! modal()
+//! let mut dialog = modal()
 //!     .title("Confirm Action")
 //!     .content("Are you sure you want to proceed?")
-//!     .button("Yes", || println!("Confirmed"))
-//!     .button("No", || println!("Cancelled"));
+//!     .yes_no();
+//! dialog.show();
+//!
+//! // The app reads which button was chosen from the keys it passes on
+//! dialog.handle_key(&Key::Right);
+//! match dialog.handle_key(&Key::Enter) {
+//!     Some(0) => println!("Confirmed"),
+//!     Some(_) => println!("Cancelled"),
+//!     None => {}
+//! }
+//! # assert_eq!(dialog.selected_button(), 1);
 //! ```
 //!
 //! ## Alert
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```rust
+//! use revue::widget::{alert, AlertLevel};
 //!
-//! alert()
+//! let warning = alert("This action cannot be undone")
 //!     .level(AlertLevel::Warning)
-//!     .title("Warning")
-//!     .content("This action cannot be undone");
+//!     .title("Warning");
 //! ```
 //!
 //! ## Tooltip
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```rust
+//! use revue::widget::{tooltip, TooltipPosition};
 //!
-//! tooltip()
-//!     .content("Hover for more information")
+//! let tip = tooltip("Hover for more information")
 //!     .position(TooltipPosition::Top);
+//! assert_eq!(tip.get_position(), TooltipPosition::Top);
 //! ```
 //!
 //! ## Status Bar
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```rust
+//! use revue::widget::{status_section, statusbar};
 //!
-//! statusbar()
-//!     .section("Mode", "Normal")
-//!     .section("File", "main.rs")
-//!     .key_hint("^Q", "Quit");
+//! let bar = statusbar()
+//!     .left(status_section("Normal").bold())
+//!     .center(status_section("main.rs"))
+//!     .key("^Q", "Quit");
+//! assert_eq!(bar.get_left().len(), 1);
+//! assert_eq!(bar.get_key_hints().len(), 1);
 //! ```
 
 pub mod alert;

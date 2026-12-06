@@ -17,12 +17,14 @@ use crate::{impl_props_builders, impl_styled_view};
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
+/// use revue::widget::ToastPosition;
 ///
 /// let toast = Toast::new("File saved successfully!")
 ///     .level(ToastLevel::Success)
 ///     .position(ToastPosition::TopRight);
+/// assert_eq!(toast.get_level(), ToastLevel::Success);
 /// ```
 #[derive(Clone)]
 pub struct Toast {

@@ -141,7 +141,7 @@ impl Modal {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
+    /// ```rust
     /// use revue::prelude::*;
     ///
     /// let modal = Modal::new()
@@ -153,6 +153,8 @@ impl Modal {
     ///             .child(Input::new().placeholder("Email"))
     ///     )
     ///     .ok_cancel();
+    /// assert!(modal.get_body());
+    /// assert_eq!(modal.get_buttons().len(), 2);
     /// ```
     pub fn body(mut self, widget: impl View + 'static) -> Self {
         self.body = Some(Box::new(widget));
