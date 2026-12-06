@@ -4,19 +4,25 @@
 ///
 /// # Examples
 ///
-/// ```ignore
+/// ```
 /// use revue::prelude::*;
+/// use revue::vstack;
 ///
 /// let view = vstack![
 ///     Text::heading("Title"),
 ///     Text::new("Content"),
 /// ];
+/// assert_eq!(view.len(), 2);
 ///
 /// // With gap
 /// let view = vstack![gap: 2;
 ///     Text::new("Line 1"),
 ///     Text::new("Line 2"),
 /// ];
+/// # let mut buffer = revue::render::Buffer::new(6, 4);
+/// # view.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 6, 4)));
+/// # assert_eq!(buffer.get(5, 0).map(|c| c.symbol), Some('1'));
+/// # assert_eq!(buffer.get(5, 3).map(|c| c.symbol), Some('2'));
 /// ```
 #[macro_export]
 macro_rules! vstack {
@@ -37,19 +43,25 @@ macro_rules! vstack {
 ///
 /// # Examples
 ///
-/// ```ignore
+/// ```
 /// use revue::prelude::*;
+/// use revue::hstack;
 ///
 /// let view = hstack![
 ///     Text::new("Left"),
 ///     Text::new("Right"),
 /// ];
+/// assert_eq!(view.len(), 2);
 ///
 /// // With gap
 /// let view = hstack![gap: 1;
 ///     Text::new("A"),
 ///     Text::new("B"),
 /// ];
+/// # let mut buffer = revue::render::Buffer::new(3, 1);
+/// # view.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 3, 1)));
+/// # assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('A'));
+/// # assert_eq!(buffer.get(2, 0).map(|c| c.symbol), Some('B'));
 /// ```
 #[macro_export]
 macro_rules! hstack {
@@ -70,8 +82,9 @@ macro_rules! hstack {
 ///
 /// # Examples
 ///
-/// ```ignore
+/// ```
 /// use revue::prelude::*;
+/// use revue::bordered;
 ///
 /// let view = bordered![
 ///     Text::new("Content")
@@ -86,6 +99,10 @@ macro_rules! hstack {
 /// let view = bordered![rounded, "Card Title";
 ///     Text::new("Card content")
 /// ];
+/// # let mut buffer = revue::render::Buffer::new(20, 3);
+/// # view.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 20, 3)));
+/// # assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('╭'));
+/// # assert_eq!(buffer.get(1, 1).map(|c| c.symbol), Some('C'));
 /// ```
 #[macro_export]
 macro_rules! bordered {
@@ -109,12 +126,15 @@ macro_rules! bordered {
 ///
 /// # Examples
 ///
-/// ```ignore
+/// ```
 /// use revue::prelude::*;
+/// use revue::text;
 ///
 /// let t = text!("Hello");
-/// let t = text!("Error!", red);
-/// let t = text!("Success", green, bold);
+/// let t = text!("Error!", red); // red, green, yellow, cyan: lowercase shorthands
+/// let t = text!("Note", BLUE); // any other name is a `Color` constant
+/// let t = text!("Success", GREEN, bold); // with a modifier, always a `Color` constant
+/// # assert_eq!(t.content(), "Success");
 /// ```
 #[macro_export]
 macro_rules! text {
@@ -155,19 +175,25 @@ macro_rules! text {
 ///
 /// # Examples
 ///
-/// ```ignore
+/// ```
 /// use revue::prelude::*;
+/// use revue::{bordered, ui};
 ///
+/// // Each child is one token tree: wrap an expression in parentheses.
+/// // A nested stack is a child expression too.
 /// let ui = ui! {
 ///     vstack(gap: 1) {
-///         Text::heading("Dashboard")
-///         hstack {
-///             bordered!["Stats"; Text::new("100")]
-///             bordered!["Users"; Text::new("42")]
-///         }
-///         Text::muted("Press 'q' to quit")
+///         (Text::heading("Dashboard"))
+///         (ui! {
+///             hstack {
+///                 (bordered!["Stats"; Text::new("100")])
+///                 (bordered!["Users"; Text::new("42")])
+///             }
+///         })
+///         (Text::muted("Press 'q' to quit"))
 ///     }
 /// };
+/// assert_eq!(ui.len(), 3);
 /// ```
 #[macro_export]
 macro_rules! ui {
