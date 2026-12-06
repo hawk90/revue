@@ -298,6 +298,59 @@ fn test_log_viewer_narrow_source_column_takes_the_room_left() {
     }
 }
 
+/// In an area too narrow for the 5-column level, the column takes the room
+/// left after the line number (6) and the bookmark (2): the label is dropped
+/// whole, never cut, and the icon keeps its space where it fits; nothing is
+/// drawn past the area, here at an offset (#1730)
+#[test]
+fn test_log_viewer_narrow_level_column_drops_the_label_whole() {
+    use revue::render::Modifier;
+    // (level, area width, the level column's cells)
+    for (level, width, shown) in [
+        (LogLevel::Info, 14, "●INF "),
+        (LogLevel::Info, 13, "●INF "),
+        (LogLevel::Info, 12, "● "),
+        (LogLevel::Error, 12, "✗ "),
+        (LogLevel::Info, 10, "● "),
+        (LogLevel::Info, 9, "●"),
+        (LogLevel::Info, 8, ""),
+    ] {
+        let mut viewer = bare().show_line_numbers(true).show_levels(true);
+        viewer.push_entry(LogEntry::new("raw", 1).level(level).message("m"));
+        let mut buffer = Buffer::new(width + 6, 1);
+        let mut ctx = RenderContext::new(&mut buffer, Rect::new(3, 0, width, 1));
+        viewer.render(&mut ctx);
+        let case = format!("{level:?} width {width}");
+        // The column starts after the offset, the line number and the
+        // bookmark; the icon and the label in the level's color, the label
+        // bold
+        let len = shown.chars().count() as u16;
+        let symbols: String = (11..11 + len)
+            .map(|x| buffer.get(x, 0).unwrap().symbol)
+            .collect();
+        assert_eq!(symbols, shown, "{case}");
+        for (x, ch) in (11..).zip(shown.chars()) {
+            if ch != ' ' {
+                let cell = buffer.get(x, 0).unwrap();
+                assert_eq!(cell.fg, Some(level.color()), "{case} x {x}");
+                let bold = cell.modifier.contains(Modifier::BOLD);
+                assert_eq!(bold, x > 11, "{case} x {x}");
+            }
+        }
+        // The message follows the column when room is left, and nothing
+        // is drawn past the area
+        let message_x = 11 + len;
+        for x in message_x..width + 6 {
+            let expected = if x == message_x && x < 3 + width {
+                'm'
+            } else {
+                ' '
+            };
+            assert_eq!(buffer.get(x, 0).unwrap().symbol, expected, "{case} x {x}");
+        }
+    }
+}
+
 /// Each prefix column, when turned off, gives its width to the message.
 #[test]
 fn test_log_viewer_message_starts_after_the_shown_columns() {

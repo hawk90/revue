@@ -55,7 +55,19 @@ impl Columns {
         } else {
             0
         };
-        let level = if viewer.show_levels { 5 } else { 0 };
+        // The icon, the 3-letter label and a space, but never past the
+        // area: in less room the label is dropped whole and the icon keeps
+        // its space where it fits (#1730)
+        let level = if viewer.show_levels {
+            let room = width.saturating_sub(line_number + bookmark + timestamp);
+            if room >= 5 {
+                5
+            } else {
+                room.min(2)
+            }
+        } else {
+            0
+        };
         // 12 columns with the space after it, but never past the area,
         // like the timestamp (#1723)
         let source = if viewer.show_source {
@@ -260,9 +272,16 @@ impl LogViewer {
 
         if self.show_levels {
             let level_color = entry.level.color();
-            ctx.set(x, y, cell(entry.level.icon(), level_color, row_bg));
+            if columns.level > 0 {
+                ctx.set(x, y, cell(entry.level.icon(), level_color, row_bg));
+            }
             x += 1;
-            for ch in entry.level.label().chars().take(3) {
+            let label = if columns.level >= 5 {
+                entry.level.label()
+            } else {
+                ""
+            };
+            for ch in label.chars().take(3) {
                 let mut label = cell(ch, level_color, row_bg);
                 label.modifier |= Modifier::BOLD;
                 ctx.set(x, y, label);
