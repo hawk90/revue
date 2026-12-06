@@ -371,6 +371,33 @@ impl Profiler {
 
         let stats = self.stats_by_time();
 
+        // Each number column is as wide as its widest value over every row
+        // (at least 6 for the times and 4 for the count), so no row shifts.
+        // The fields that do not fit before the reason indicator (the last
+        // 2 columns) are dropped whole, renders first, then avg, then total,
+        // so no number is ever cut (#1659, #1713).
+        let ms = |d: Duration| format!("{:.2}", d.as_secs_f64() * 1000.0);
+        let widest = |f: &dyn Fn(&ComponentStats) -> usize, min: usize| {
+            stats.iter().map(|s| f(s)).max().unwrap_or(0).max(min)
+        };
+        let total_width = widest(&|s| ms(s.total_time).len(), 6);
+        let avg_width = widest(&|s| ms(s.avg_time).len(), 6);
+        let count_width = widest(&|s| crate::utils::number_fit::digits(s.render_count), 4);
+        let room = usize::from(area.width).saturating_sub(2);
+        // The name, then each field with its separator, in priority order
+        let mut used = 20;
+        let shown = [
+            1 + total_width + "ms total".len(),
+            2 + avg_width + "ms avg".len(),
+            2 + count_width + " renders".len(),
+        ]
+        .into_iter()
+        .take_while(|field| {
+            used += field;
+            used <= room
+        })
+        .count();
+
         for (i, stat) in stats
             .iter()
             .skip(self.scroll_offset)
@@ -380,16 +407,16 @@ impl Profiler {
             let y = content_y.saturating_add(i as u16);
 
             // Component name, 20 columns wide
-            let name = pad_to_width(&truncate_with_ellipsis(&stat.name, 20), 20);
-
-            // Stats
-            let line = format!(
-                "{} {:>6.2}ms total  {:>6.2}ms avg  {:>4} renders",
-                name,
-                stat.total_time.as_secs_f64() * 1000.0,
-                stat.avg_time.as_secs_f64() * 1000.0,
-                stat.render_count
-            );
+            let mut line = pad_to_width(&truncate_with_ellipsis(&stat.name, 20), 20);
+            if shown > 0 {
+                line += &format!(" {:>total_width$}ms total", ms(stat.total_time));
+            }
+            if shown > 1 {
+                line += &format!("  {:>avg_width$}ms avg", ms(stat.avg_time));
+            }
+            if shown > 2 {
+                line += &format!("  {:>count_width$} renders", stat.render_count);
+            }
 
             self.render_text(buffer, area, area.x, y, &line, config.fg_color);
 

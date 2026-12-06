@@ -3,9 +3,9 @@
 use super::LogViewer;
 use crate::render::{Cell, Modifier};
 use crate::style::Color;
+use crate::utils::char_width;
 use crate::utils::number_fit::fit_first;
 use crate::utils::unicode::{display_width, display_width_u16, truncate_with_ellipsis};
-use crate::utils::{char_width, truncate_to_width};
 use crate::widget::data::log_viewer::entry::LogEntry;
 use crate::widget::theme::{DARK_GRAY, DISABLED_FG};
 use crate::widget::traits::{RenderContext, View};
@@ -266,8 +266,8 @@ impl LogViewer {
 
         if self.show_source {
             if let Some(ref src) = entry.source {
-                let src_display = truncate_to_width(src, columns.source as usize - 1);
-                self.draw_chars(ctx, x, y, src_display, self.source_fg, row_bg);
+                let src_display = truncate_with_ellipsis(src, columns.source as usize - 1);
+                self.draw_chars(ctx, x, y, &src_display, self.source_fg, row_bg);
             }
             x = columns.message_x();
         }

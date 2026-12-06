@@ -155,5 +155,7 @@ impl DataGrid {
                 self.selected_row = pos;
             }
         }
+        // The view follows the selection to its new place (#1714)
+        self.ensure_visible();
     }
 }
