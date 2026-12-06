@@ -8,19 +8,22 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::style::theme::{ThemeManager, Theme, Themes};
+//! ```rust
+//! use revue::style::{Theme, ThemeManager, Themes};
 //!
 //! let mut manager = ThemeManager::new();
 //! // Default theme is "dark", toggle switches between "dark" and "light"
-//! manager.register("dracula", Themes::dracula());
+//! manager.register("my-dracula", Themes::dracula());
 //!
-//! manager.set_theme("dracula");
+//! assert!(manager.set_theme("my-dracula"));
 //! println!("Current: {}", manager.current().name);
+//! assert_eq!(manager.current().name, Themes::dracula().name);
 //!
 //! // toggle_dark_light() switches between dark_theme ("dark") and light_theme ("light")
 //! // Use set_dark_theme()/set_light_theme() to customize toggle targets
 //! manager.toggle_dark_light();
+//! assert_eq!(manager.current_id(), "light");
+//! assert_eq!(manager.current().name, Theme::light().name);
 //! ```
 
 mod builtin;

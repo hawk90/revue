@@ -458,20 +458,31 @@ pub fn parse_grid_placement(value: &str) -> GridPlacement {
 ///
 /// # Examples
 ///
-/// ```ignore
-/// use revue::style::parser::parse_spacing;
+/// The parser is internal; the same shorthand reaches a style through
+/// `padding` / `margin` in CSS:
+///
+/// ```rust
+/// use revue::style::{apply_declaration, Style};
+/// use std::collections::HashMap;
+///
+/// let padding = |value: &str| {
+///     let mut style = Style::default();
+///     apply_declaration(&mut style, "padding", value, &HashMap::new());
+///     let p = style.spacing.padding;
+///     (p.top, p.right, p.bottom, p.left)
+/// };
 ///
 /// // 1 value: all sides
-/// let spacing = parse_spacing("10px");  // top:10, right:10, bottom:10, left:10
+/// assert_eq!(padding("10px"), (10, 10, 10, 10));
 ///
 /// // 2 values: vertical | horizontal
-/// let spacing = parse_spacing("10px 20px");  // top:10, right:20, bottom:10, left:20
+/// assert_eq!(padding("10px 20px"), (10, 20, 10, 20));
 ///
 /// // 3 values: top | horizontal | bottom
-/// let spacing = parse_spacing("10px 20px 5px");  // top:10, right:20, bottom:5, left:20
+/// assert_eq!(padding("10px 20px 5px"), (10, 20, 5, 20));
 ///
 /// // 4 values: top | right | bottom | left
-/// let spacing = parse_spacing("10px 20px 15px 25px");  // top:10, right:20, bottom:15, left:25
+/// assert_eq!(padding("10px 20px 15px 25px"), (10, 20, 15, 25));
 /// ```
 pub fn parse_spacing(value: &str) -> Option<Spacing> {
     let values: Vec<&str> = value.split_whitespace().collect();

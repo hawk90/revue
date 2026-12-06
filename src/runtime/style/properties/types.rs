@@ -294,7 +294,7 @@ impl Spacing {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::style::CalcExpr;
 ///
 /// let expr = CalcExpr::Sub(
@@ -302,6 +302,7 @@ impl Spacing {
 ///     Box::new(CalcExpr::Fixed(20)),
 /// );
 /// assert_eq!(expr.resolve(80), 60); // 100% of 80 - 20 = 60
+/// assert_eq!(expr.resolve(10), 0); // never below zero
 /// ```
 #[derive(Debug, Clone, PartialEq)]
 pub enum CalcExpr {

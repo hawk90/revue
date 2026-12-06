@@ -9,10 +9,13 @@ use super::{AnimationGroup, KeyframeAnimation, Stagger};
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::style::animation::{Choreographer, KeyframeAnimation, AnimationGroup};
+/// ```rust
+/// use revue::style::{Choreographer, KeyframeAnimation};
+/// use revue::testing::MockTime;
 /// use std::time::Duration;
 ///
+/// # let time = MockTime::new();
+/// # let _clock = time.install(); // the animations read this clock
 /// let mut choreo = Choreographer::new();
 ///
 /// // Add a staggered entrance
@@ -27,6 +30,9 @@ use super::{AnimationGroup, KeyframeAnimation, Stagger};
 /// );
 ///
 /// choreo.start("list-items");
+/// time.advance(Duration::from_millis(200));
+/// assert_eq!(choreo.get_staggered("list-items", 0, "opacity"), 1.0); // done
+/// assert_eq!(choreo.get_staggered("list-items", 4, "opacity"), 0.0); // starts at 200ms
 /// ```
 pub struct Choreographer {
     groups: HashMap<String, AnimationGroup>,

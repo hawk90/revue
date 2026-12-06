@@ -5,18 +5,19 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::style::parse_css;
 //!
-//! let css = ".button { colr: red; }"; // typo in "color"
+//! let css = ".button { color: red; "; // the block is never closed
 //!
 //! match parse_css(css) {
 //!     Ok(_) => println!("Parsed successfully"),
 //!     Err(e) => {
-//!         // Rich error output with suggestions
+//!         // Rich error output with the line and a caret
 //!         eprintln!("{}", e.pretty_print(css));
 //!     }
 //! }
+//! # assert!(parse_css(css).is_err());
 //! ```
 
 mod suggest;

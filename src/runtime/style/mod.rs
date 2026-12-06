@@ -16,7 +16,7 @@
 //!
 //! # Quick Start
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::style::{parse_css, Color};
 //!
 //! let css = r#"
@@ -36,6 +36,10 @@
 //! "#;
 //!
 //! let stylesheet = parse_css(css)?;
+//! assert_eq!(stylesheet.rules.len(), 2); // `:root` holds the variables
+//! assert_eq!(stylesheet.variables.get("--primary").map(String::as_str), Some("#bd93f9"));
+//! # let _ = Color::RED;
+//! # Ok::<(), revue::style::ParseError>(())
 //! ```
 //!
 //! # CSS Variables
@@ -102,29 +106,35 @@
 //! | [`themes::gruvbox`] | Retro groove theme |
 //! | [`themes::catppuccin`] | Pastel dark theme |
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::style::themes::dracula;
+//! # use revue::style::Color;
 //!
 //! let bg = dracula::BG_PRIMARY;    // #282a36
 //! let accent = dracula::ACCENT;     // #bd93f9
+//! assert_eq!(bg, Color::hex(0x282a36));
+//! assert_eq!(accent, Color::hex(0xbd93f9));
 //! ```
 //!
 //! # Color
 //!
 //! The [`Color`] type supports:
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::style::Color;
 //!
 //! // Named colors
 //! let red = Color::RED;
 //! let cyan = Color::CYAN;
+//! assert_eq!((red.r, red.g, red.b), (255, 0, 0));
+//! assert_eq!(cyan, Color::rgb(0, 255, 255));
 //!
 //! // RGB
 //! let custom = Color::rgb(189, 147, 249);
 //!
 //! // Hex (in CSS)
 //! // #bd93f9
+//! assert_eq!(custom, Color::hex(0xbd93f9));
 //! ```
 
 mod animation;
@@ -201,15 +211,16 @@ pub fn parse_css(css: &str) -> Result<StyleSheet, ParseError> {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::style::parse_css;
 ///
-/// let css = ".button { colr: red; }";
+/// let css = ".button { color: red; ";
 /// match parse_css(css) {
-///     Ok(_) => {},
+///     Ok(_) => unreachable!("the block is not closed"),
 ///     Err(e) => {
 ///         // Get rich error output
 ///         println!("{}", e.pretty_print(css));
+///         assert!(e.pretty_print(css).contains(".button"));
 ///     }
 /// }
 /// ```

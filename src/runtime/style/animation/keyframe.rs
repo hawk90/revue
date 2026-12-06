@@ -70,10 +70,13 @@ pub enum AnimationFillMode {
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::style::animation::KeyframeAnimation;
+/// ```rust
+/// use revue::style::{easing, KeyframeAnimation};
+/// use revue::testing::MockTime;
 /// use std::time::Duration;
 ///
+/// # let time = MockTime::new();
+/// # let _clock = time.install(); // the animation reads this clock
 /// let mut anim = KeyframeAnimation::new("fade-slide")
 ///     .keyframe(0, |kf| kf.set("opacity", 0.0).set("x", -20.0))
 ///     .keyframe(50, |kf| kf.set("opacity", 1.0).set("x", 10.0))
@@ -85,6 +88,10 @@ pub enum AnimationFillMode {
 /// // In render loop:
 /// let opacity = anim.get("opacity");
 /// let x = anim.get("x");
+/// assert_eq!((opacity, x), (0.0, -20.0));
+///
+/// time.advance(Duration::from_millis(500));
+/// assert_eq!((anim.get("opacity"), anim.get("x")), (1.0, 0.0));
 /// ```
 #[derive(Clone)]
 pub struct KeyframeAnimation {

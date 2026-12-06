@@ -97,9 +97,12 @@ impl ColorType {
     /// * `amount` - Value to subtract from each RGB component (0-255)
     ///
     /// # Example
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::style::Color;
     /// let base = Color::rgb(100, 150, 200);
-    /// let darker = base.darken(30);  // rgb(70, 120, 170)
+    /// let darker = base.darken(30);
+    /// assert_eq!(darker, Color::rgb(70, 120, 170));
+    /// assert_eq!(Color::rgb(10, 0, 0).darken(30), Color::rgb(0, 0, 0)); // saturates at 0
     /// ```
     #[must_use]
     pub const fn darken(self, amount: u8) -> Self {
@@ -117,9 +120,12 @@ impl ColorType {
     /// * `amount` - Value to add to each RGB component (0-255)
     ///
     /// # Example
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::style::Color;
     /// let base = Color::rgb(100, 150, 200);
-    /// let lighter = base.lighten(30);  // rgb(130, 180, 230)
+    /// let lighter = base.lighten(30);
+    /// assert_eq!(lighter, Color::rgb(130, 180, 230));
+    /// assert_eq!(Color::rgb(250, 0, 0).lighten(30), Color::rgb(255, 30, 30)); // saturates at 255
     /// ```
     #[must_use]
     pub const fn lighten(self, amount: u8) -> Self {
@@ -134,9 +140,11 @@ impl ColorType {
     /// Darken by percentage (0.0 to 1.0)
     ///
     /// # Example
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::style::Color;
     /// let base = Color::rgb(100, 100, 100);
     /// let darker = base.darken_pct(0.2);  // 20% darker
+    /// assert_eq!(darker, Color::rgb(80, 80, 80));
     /// ```
     #[must_use]
     pub fn darken_pct(self, pct: f32) -> Self {
@@ -152,9 +160,11 @@ impl ColorType {
     /// Lighten by percentage (0.0 to 1.0)
     ///
     /// # Example
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::style::Color;
     /// let base = Color::rgb(100, 100, 100);
     /// let lighter = base.lighten_pct(0.2);  // 20% lighter
+    /// assert_eq!(lighter, Color::rgb(120, 120, 120));
     /// ```
     #[must_use]
     pub fn lighten_pct(self, pct: f32) -> Self {
@@ -170,9 +180,11 @@ impl ColorType {
     /// Get pressed state color (standard darkening)
     ///
     /// # Example
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::style::Color;
     /// let button_bg = Color::rgb(37, 99, 235);
     /// let pressed_bg = button_bg.pressed();  // Darker by 30
+    /// assert_eq!(pressed_bg, Color::rgb(7, 69, 205));
     /// ```
     #[must_use]
     pub const fn pressed(self) -> Self {
@@ -182,9 +194,11 @@ impl ColorType {
     /// Get hover state color (standard lightening)
     ///
     /// # Example
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::style::Color;
     /// let button_bg = Color::rgb(37, 99, 235);
     /// let hover_bg = button_bg.hover();  // Lighter by 40
+    /// assert_eq!(hover_bg, Color::rgb(77, 139, 255));
     /// ```
     #[must_use]
     pub const fn hover(self) -> Self {
@@ -194,9 +208,11 @@ impl ColorType {
     /// Get focus state color (same as hover)
     ///
     /// # Example
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::style::Color;
     /// let button_bg = Color::rgb(37, 99, 235);
     /// let focus_bg = button_bg.focus();  // Lighter by 40
+    /// assert_eq!(focus_bg, button_bg.hover());
     /// ```
     #[must_use]
     pub const fn focus(self) -> Self {
@@ -210,10 +226,12 @@ impl ColorType {
     /// * `ratio` - Blend ratio (0.0 = self, 1.0 = other)
     ///
     /// # Example
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::style::Color;
     /// let red = Color::RED;
     /// let blue = Color::BLUE;
     /// let purple = red.blend(blue, 0.5);  // 50% mix
+    /// assert_eq!(purple, Color::rgb(128, 0, 128));
     /// ```
     #[must_use]
     pub fn blend(self, other: ColorType, ratio: f32) -> Self {
@@ -233,9 +251,13 @@ impl ColorType {
     /// based on pressed/hovered/focused state.
     ///
     /// # Example
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::style::Color;
     /// let base = Color::rgb(37, 99, 235);
+    /// let (pressed, hovered, focused) = (false, true, false);
     /// let final_color = base.with_interaction(pressed, hovered, focused);
+    /// assert_eq!(final_color, base.hover());
+    /// assert_eq!(base.with_interaction(true, true, true), base.pressed()); // pressed wins
     /// ```
     #[must_use]
     pub const fn with_interaction(self, pressed: bool, hovered: bool, focused: bool) -> Self {
