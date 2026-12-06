@@ -207,3 +207,176 @@ fn ranked_view_sizes_the_columns_from_the_widest_values() {
         )
     );
 }
+
+/// The `view` of `profiler` in an area `width` wide and 10 high at
+/// `AREA`'s offset, in a buffer 5 columns wider; the symbols of each buffer
+/// row from the area's left edge to the buffer's right edge (`_` for the
+/// second cell of a wide glyph)
+fn view_rows(profiler: &mut Profiler, view: ProfilerView, width: u16) -> Vec<String> {
+    profiler.set_view(view);
+    let area = Rect { width, ..AREA };
+    let mut buffer = Buffer::new(AREA.x + width + 5, 12);
+    profiler.render_content(&mut buffer, area, &DevToolsConfig::default());
+    (AREA.y..AREA.y + AREA.height)
+        .map(|y| {
+            (AREA.x..AREA.x + width + 5)
+                .map(|x| match buffer.get(x, y).unwrap().symbol {
+                    '\0' => '_',
+                    ch => ch,
+                })
+                .collect()
+        })
+        .collect()
+}
+
+/// `text` padded to the area's width and the 5 columns past it
+fn padded(text: &str, width: u16) -> String {
+    let len = text.chars().count();
+    format!("{text}{}", " ".repeat(usize::from(width) + 5 - len))
+}
+
+/// One recorded frame with one event of 1ms per name
+fn recorded(names: &[&str]) -> Profiler {
+    let mut profiler = Profiler::new();
+    profiler.start_recording();
+    for name in names {
+        profiler.record_render(RenderEvent::new(*name, Duration::from_millis(1)));
+    }
+    profiler.stop_recording();
+    profiler
+}
+
+/// A flamegraph label cuts the name with `…` before its time; when no
+/// character of the name fits before the time the time is dropped whole
+/// and the name is cut alone. The header drops the average, then the frame
+/// count. No number loses a digit (#1722)
+#[test]
+fn flamegraph_drops_the_time_before_cutting_it_in_a_narrow_area() {
+    for (name, width, label) in [
+        ("render", 16, "render (1.00ms)"),
+        ("render", 15, "render (1.00ms)"),
+        ("render", 14, "rend… (1.00ms)"),
+        ("render", 11, "r… (1.00ms)"),
+        ("render", 10, "render"),
+        ("render", 5, "rend…"),
+        ("render", 1, "…"),
+        ("렌더링", 15, "렌_더_링_ (1.00ms)"),
+        ("렌더링", 14, "렌_더_… (1.00ms)"),
+        ("렌더링", 12, "렌_… (1.00ms)"),
+        ("렌더링", 11, "렌_더_링_"),
+        ("렌더링", 5, "렌_더_…"),
+    ] {
+        let mut profiler = recorded(&[name]);
+        let rows = view_rows(&mut profiler, ProfilerView::Flamegraph, width);
+        assert_eq!(rows[2], padded(label, width), "{name} width {width}");
+    }
+    // The header; the average is a wall-clock time, at least 39 columns
+    // with it
+    let mut profiler = recorded(&["a"]);
+    for (width, header) in [
+        (38, "Flamegraph - 1 frames"),
+        (21, "Flamegraph - 1 frames"),
+        (20, "Flamegraph"),
+        (10, "Flamegraph"),
+        (9, "Flamegra…"),
+        (1, "…"),
+    ] {
+        let rows = view_rows(&mut profiler, ProfilerView::Flamegraph, width);
+        assert_eq!(rows[0], padded(header, width), "width {width}");
+    }
+}
+
+/// The selected frame's line drops the render count, then the time, then
+/// is a lone `…`; the header drops the frame count. No number loses a
+/// digit (#1722)
+#[test]
+fn timeline_drops_whole_fields_in_a_narrow_area() {
+    let mut profiler = recorded(&["a"]);
+    profiler.select_frame(Some(0));
+    // The full line, with its wall-clock time
+    let rows = view_rows(&mut profiler, ProfilerView::Timeline, 60);
+    let full = rows[9].trim_end().to_string();
+    assert!(full.starts_with("Frame 1: "), "{full}");
+    assert!(full.ends_with("ms, 1 renders"), "{full}");
+    let time = &full[..full.len() - ", 1 renders".len()];
+    let (full_len, time_len) = (full.len() as u16, time.len() as u16);
+    for (width, line) in [
+        (full_len, full.as_str()),
+        (full_len - 1, time),
+        (time_len, time),
+        (time_len - 1, "Frame 1"),
+        (7, "Frame 1"),
+        (6, "…"),
+        (1, "…"),
+    ] {
+        let rows = view_rows(&mut profiler, ProfilerView::Timeline, width);
+        assert_eq!(rows[9], padded(line, width), "width {width}");
+    }
+    for (width, header) in [
+        (19, "Timeline - 1 frames"),
+        (18, "Timeline"),
+        (8, "Timeline"),
+        (7, "Timeli…"),
+    ] {
+        let rows = view_rows(&mut profiler, ProfilerView::Timeline, width);
+        assert_eq!(rows[0], padded(header, width), "width {width}");
+    }
+}
+
+/// In an area narrower than the 20-column name, the Ranked name takes the
+/// room before the 2 indicator columns and the Counts name the area's
+/// width, cut with `…` (#1722)
+#[test]
+fn ranked_and_counts_names_take_the_room_left_in_a_narrow_area() {
+    let mut profiler = Profiler::new();
+    // The ASCII name first by both total time and count
+    for name in [
+        "abcdefghijklmnopqrstuvwxyz",
+        "abcdefghijklmnopqrstuvwxyz",
+        "가나다라마바사아자차카",
+    ] {
+        profiler.record_render(RenderEvent::new(name, Duration::from_millis(1)));
+    }
+    // Ranked: (area width, the name rows)
+    for (width, names) in [
+        (
+            22,
+            ["abcdefghijklmnopqrs…", "가_나_다_라_마_바_사_아_자_… "],
+        ),
+        (21, ["abcdefghijklmnopqr…", "가_나_다_라_마_바_사_아_자_…"]),
+        (12, ["abcdefghi…", "가_나_다_라_… "]),
+        (3, ["…", "…"]),
+        (2, ["", ""]),
+    ] {
+        let rows = view_rows(&mut profiler, ProfilerView::Ranked, width);
+        for (row, name) in names.iter().enumerate() {
+            // The name, then the indicator's plain cell 2 columns from the
+            // edge, then blank cells
+            let line = &rows[2 + row];
+            assert_eq!(line, &padded(name, width), "row {row} width {width}");
+        }
+    }
+    // Counts: the name, the separator, then the count where it fits
+    for (width, names) in [
+        (
+            22,
+            ["abcdefghijklmnopqrs… 2", "가_나_다_라_마_바_사_아_자_…  1"],
+        ),
+        (
+            21,
+            ["abcdefghijklmnopqrs…", "가_나_다_라_마_바_사_아_자_… "],
+        ),
+        (
+            20,
+            ["abcdefghijklmnopqrs…", "가_나_다_라_마_바_사_아_자_… "],
+        ),
+        (10, ["abcdefghi…", "가_나_다_라_… "]),
+        (1, ["…", "…"]),
+    ] {
+        let rows = view_rows(&mut profiler, ProfilerView::Counts, width);
+        for (row, name) in names.iter().enumerate() {
+            let line = &rows[2 + row];
+            assert_eq!(line, &padded(name, width), "row {row} width {width}");
+        }
+    }
+}
