@@ -33,6 +33,7 @@ pub mod types;
 // Public re-exports
 pub use core::Gradient;
 pub use linear::LinearGradient;
+pub(crate) use linear::{angle_position, position};
 pub use radial::RadialGradient;
 pub use types::{ColorStop, GradientDirection, InterpolationMode, SpreadMode};
 
