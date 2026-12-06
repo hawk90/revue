@@ -73,7 +73,7 @@ textwrap = "0.16.4"
 # The local date and time for the date pickers (#1210). jiff reads the time
 # zone files itself instead of calling localtime_r (RUSTSEC-2020-0159); it
 # replaced chrono, which is unmaintained (RUSTSEC-2026-0543).
-jiff = "1.0.3"
+jiff = "1.1.0"
 
 # ═══════════════════════════════════════════
 # Markdown & Syntax (optional)
@@ -124,7 +124,7 @@ tracing = { version = "0.1.44", optional = true }
 # QR Code & HTTP & System (optional)
 # ═══════════════════════════════════════════
 qrcode = { version = "0.15.0", optional = true }
-sysinfo = { version = "0.40.4", optional = true }
+sysinfo = { version = "0.40.5", optional = true }
 reqwest = { version = "0.13.5", features = ["blocking"], optional = true }
 similar = { version = "3.2.1", optional = true, features = ["inline", "unicode"] }
 regex = { version = "1.13.2", optional = true }
@@ -156,12 +156,12 @@ pretty_assertions = "1.4.1"
 criterion = { version = "0.8.2", features = ["html_reports"] }
 # Instruction counts under Callgrind for the CI regression gate (#1168);
 # gungraun-runner in CI must be the same version
-gungraun = "0.20.0"
+gungraun = "0.20.1"
 proptest = "1.12.0"
 tempfile = "3.27.0"
 serial_test = "4.0"
 yaml-rust2 = { version = "0.13.2", default-features = false }
-trybuild = "1.0.125"
+trybuild = "1.0.126"
 # A terminal emulator: tests feed it the bytes revue writes and compare its
 # screen with the buffer (#1164)
 vt100 = "0.18.1"
@@ -170,7 +170,7 @@ vt100 = "0.18.1"
 # records into the console input buffer; the fault tests read thread CPU time
 # (tests/fault/cpu_time.rs).
 [target.'cfg(windows)'.dev-dependencies]
-windows-sys = { version = "0.61.2", features = [
+windows-sys = { version = "0.101.0", features = [
     "Win32_Foundation",
     "Win32_Security",
     "Win32_Storage_FileSystem",
