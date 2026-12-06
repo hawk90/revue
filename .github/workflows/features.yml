@@ -43,7 +43,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           shared-key: "features"
-      - uses: taiki-e/install-action@c6309adf3e5f90048baf1689eb4b53df55f87955 # cargo-hack
+      - uses: taiki-e/install-action@f4c805266d325d92a60dbb0f88e62deda20c93ef # cargo-hack
       # `--no-default-features --features X` for every X, plus the default
       # set, no features and all features. `--keep-going` reports every
       # failing feature, not just the first.
@@ -66,7 +66,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           shared-key: "features"
-      - uses: taiki-e/install-action@c6309adf3e5f90048baf1689eb4b53df55f87955 # cargo-hack
+      - uses: taiki-e/install-action@f4c805266d325d92a60dbb0f88e62deda20c93ef # cargo-hack
       # Presets (`full`, `std`, `gui`, `all-gui`, `default`) are unions of the
       # leaf features, so pairs of leaves cover them.
       - name: check (every pair of features)
