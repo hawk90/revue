@@ -1,4 +1,6 @@
 //! Widget validation tests (ValidationError and the validators)
+// The deprecated validator set keeps working until 4.0 (#1268)
+#![allow(deprecated)]
 
 use revue::widget::validation::validators;
 use revue::widget::validation::Validatable;

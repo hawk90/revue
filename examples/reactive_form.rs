@@ -226,8 +226,8 @@ impl View for ReactiveForm {
                 // Show errors only if touched or focused
                 if (is_touched || is_focused) && !value.is_empty() {
                     for error in errors {
-                        field_view = field_view
-                            .child_sized(Text::error(format!("  → {}", error.message)), 1);
+                        field_view =
+                            field_view.child_sized(Text::error(format!("  → {}", error)), 1);
                         rows += 1;
                     }
                 }

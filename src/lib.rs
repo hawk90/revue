@@ -253,6 +253,7 @@ pub mod query;
 pub mod testing;
 pub mod text;
 pub mod utils;
+pub mod validation;
 pub mod widget;
 
 // Heap cap for the unit-test binary

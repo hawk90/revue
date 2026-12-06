@@ -1,6 +1,14 @@
 //! Form validation types and common validators
+// Validators stays usable here until 4.0 (#1268)
+#![allow(deprecated)]
 
-/// Validation error
+/// Validation error of a form field
+///
+/// [`FormField::errors`](super::FormField::errors) returns these; each displays as its message.
+/// New checks come from [`revue::validation`](crate::validation) through
+/// [`FormFieldBuilder::rule`](super::FormFieldBuilder::rule). In 4.0 (#801) the form's errors
+/// become [`revue::validation::ValidationError`](crate::validation::ValidationError) with the
+/// field and the validator's code.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ValidationError {
     /// Error message
@@ -16,10 +24,34 @@ impl ValidationError {
     }
 }
 
+/// The message
+impl std::fmt::Display for ValidationError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
 /// Validator function type
+///
+/// A [`revue::validation::Validator`](crate::validation::Validator) converts into it with
+/// `.into()`; the error keeps the validator's message.
 pub type ValidatorFn = Box<dyn Fn(&str) -> Result<(), ValidationError> + Send + Sync>;
 
+impl From<crate::validation::Validator> for ValidatorFn {
+    fn from(validator: crate::validation::Validator) -> Self {
+        Box::new(move |value| {
+            validator
+                .validate(value)
+                .map_err(|err| ValidationError::new(err.message))
+        })
+    }
+}
+
 /// Common validators
+#[deprecated(
+    since = "3.19.0",
+    note = "use revue::validation::Validator and FormFieldBuilder::rule (#1268)"
+)]
 pub struct Validators;
 
 impl Validators {

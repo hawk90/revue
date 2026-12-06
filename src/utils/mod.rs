@@ -59,7 +59,7 @@
 //! | [`clipboard`] | Clipboard access | Copy/paste |
 //! | [`i18n`] | Internationalization | Multi-language |
 //! | [`accessibility`] | Screen reader support | A11y features |
-//! | [`validation`] | Form validation | Input checking |
+//! | [`validation`] | Form validation (deprecated: [`crate::validation`]) | Input checking |
 //! | [`keymap`] | Key bindings | Keyboard shortcuts |
 //! | [`browser`] | System browser | Open URLs |
 //!
@@ -262,7 +262,8 @@ pub use clipboard::{
     SystemClipboard,
 };
 
-// Validation
+// Validation (deprecated: revue::validation, #1268)
+#[allow(deprecated)] // kept re-exported until 4.0 so users see the warning
 pub use validation::{
     all_of, alphabetic, alphanumeric, any_of, custom, email, length_range, lowercase, matches,
     max_length, max_value, min_length, min_value, not_one_of, numeric, one_of, pattern, required,
@@ -512,6 +513,7 @@ mod tests {
         assert_eq!(i18n.t("test"), "Test");
 
         // Validation
+        #[allow(deprecated)]
         let validator = required();
         let result = validator("value");
         assert!(result.is_ok());
