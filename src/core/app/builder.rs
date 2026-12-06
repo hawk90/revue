@@ -75,12 +75,15 @@ impl AppBuilder {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::core::app::App;
     /// // Opt out: 2.x behavior, CSS reaches only the root widget.
     /// let app = App::builder()
     ///     .dom_from_render(false)
     ///     .css_layout(false)
     ///     .build();
+    /// assert!(!app.dom_from_render());
+    /// assert!(App::builder().build().dom_from_render()); // the default
     /// ```
     pub fn dom_from_render(mut self, enabled: bool) -> Self {
         self.dom_from_render = enabled;
@@ -110,11 +113,13 @@ impl AppBuilder {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::core::app::App;
     /// // CSS colors apply, but CSS never moves or resizes a widget.
     /// let app = App::builder()
     ///     .css_layout(false)
     ///     .build();
+    /// assert!(!app.css_layout());
     /// ```
     pub fn css_layout(mut self, enabled: bool) -> Self {
         self.css_layout = enabled;
@@ -140,10 +145,12 @@ impl AppBuilder {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::core::app::App;
     /// let app = App::builder()
     ///     .incremental_dom(true)
     ///     .build();
+    /// assert!(app.incremental_dom());
     /// ```
     pub fn incremental_dom(mut self, enabled: bool) -> Self {
         self.incremental_dom = enabled;
@@ -169,10 +176,12 @@ impl AppBuilder {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::core::app::App;
     /// let app = App::builder()
     ///     .tab_navigation(true)
     ///     .build();
+    /// # let _ = app;
     /// ```
     pub fn tab_navigation(mut self, enabled: bool) -> Self {
         self.tab_navigation = enabled;
@@ -195,12 +204,14 @@ impl AppBuilder {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
+    /// ```rust
+    /// # use revue::core::app::App;
     /// use revue::plugin::LoggerPlugin;
     ///
     /// let app = App::builder()
     ///     .plugin(LoggerPlugin::new())
     ///     .build();
+    /// assert!(app.plugins().has_plugin("logger"));
     /// ```
     pub fn plugin<P: Plugin + 'static>(mut self, plugin: P) -> Self {
         self.plugins.register(plugin);

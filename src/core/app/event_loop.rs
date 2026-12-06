@@ -53,17 +53,22 @@ impl App {
     ///
     /// # Example
     ///
-    /// ```ignore
+    /// ```rust
     /// use revue::prelude::*;
+    /// # use revue::testing::HeadlessRun;
     ///
-    /// let mut app = App::new();
-    /// app.run(MyView::new(), |event, view, app| {
+    /// # let run = HeadlessRun::new(20, 1).keys([Key::Char('q')]).capture(|| {
+    /// let mut app = App::builder().build();
+    /// app.run(Text::new("Press q"), |event, _view, app| {
     ///     match event {
-    ///         Event::Key(key) if key.key == 'q' => app.quit(),
+    ///         Event::Key(key) if key.key == Key::Char('q') => app.quit(),
     ///         _ => {}
     ///     }
     ///     false
-    /// });
+    /// })
+    /// # });
+    /// # assert!(run.output.is_ok());
+    /// # assert!(run.quit_by_app);
     /// ```
     pub fn run<V, H>(&mut self, mut view: V, mut handler: H) -> crate::Result<()>
     where
@@ -309,12 +314,36 @@ impl App {
     ///
     /// # Example
     ///
-    /// ```ignore
+    /// ```rust
     /// use revue::prelude::*;
+    /// # use revue::testing::HeadlessRun;
     ///
-    /// app.run_with_handler(my_view, |key_event, view| {
+    /// struct Counter(i32);
+    ///
+    /// impl Counter {
+    ///     fn handle_key(&mut self, key: &Key) -> bool {
+    ///         if *key == Key::Up {
+    ///             self.0 += 1;
+    ///             return true;
+    ///         }
+    ///         false
+    ///     }
+    /// }
+    ///
+    /// impl View for Counter {
+    ///     fn render(&self, ctx: &mut RenderContext) {
+    ///         Text::new(format!("{}", self.0)).render(ctx);
+    ///     }
+    /// }
+    ///
+    /// # let run = HeadlessRun::new(10, 1).keys([Key::Up, Key::Up]).capture(|| {
+    /// let mut app = App::builder().build();
+    /// app.run_with_handler(Counter(0), |key_event, view| {
     ///     view.handle_key(&key_event.key)
     /// })
+    /// # });
+    /// # assert!(run.output.is_ok());
+    /// # assert_eq!(run.last_text(), "2");
     /// ```
     pub fn run_with_handler<V, H>(&mut self, view: V, mut handler: H) -> crate::Result<()>
     where

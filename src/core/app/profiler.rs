@@ -4,8 +4,9 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::app::profiler::{Profiler, profiler};
+//! ```rust
+//! use revue::core::app::profiler::Profiler;
+//! use std::time::Duration;
 //!
 //! let mut profiler = Profiler::new();
 //!
@@ -14,14 +15,20 @@
 //! // ... render widgets ...
 //! profiler.end("render");
 //!
+//! // Or record a duration measured elsewhere
+//! profiler.record("render", Duration::from_millis(4));
+//!
 //! // Get statistics
 //! if let Some(stats) = profiler.stats("render") {
 //!     println!("Avg render: {:?}", stats.avg);
 //!     println!("Max render: {:?}", stats.max);
+//!     assert_eq!(stats.count, 2);
+//!     assert!(stats.max >= Duration::from_millis(4));
 //! }
 //!
 //! // Print report
 //! println!("{}", profiler.report());
+//! assert!(profiler.report().contains("render"));
 //! ```
 
 use std::collections::HashMap;
