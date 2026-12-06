@@ -12,7 +12,7 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
 //! let markdown = r#"
@@ -35,8 +35,11 @@
 //! "#;
 //!
 //! let mut pres = MarkdownPresentation::new(markdown);
+//! assert_eq!(pres.slide_count(), 3);
 //! pres.next_slide();
+//! assert_eq!(pres.current_index(), 1);
 //! pres.toggle_mode();
+//! assert_eq!(pres.current_mode(), ViewMode::Slides);
 //! ```
 
 use super::bigtext::BigText;

@@ -32,23 +32,32 @@ pub use helpers::{multi_select, multi_select_from};
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::widget::{multi_select, MultiSelect, MultiSelectOption};
+/// ```rust
+/// use revue::widget::{multi_select, multi_select_from, MultiSelect, MultiSelectOption};
 ///
 /// // Basic multi-select
 /// let select = multi_select()
 ///     .option("Apple")
 ///     .option("Banana")
 ///     .option("Cherry");
+/// assert_eq!(select.selection_count(), 0);
 ///
 /// // With pre-selected values
 /// let select = multi_select()
 ///     .options(vec!["Red", "Green", "Blue"])
 ///     .selected_indices(vec![0, 2]);  // Red and Blue selected
+/// assert_eq!(select.get_selected_labels(), ["Red", "Blue"]);
 ///
 /// // From a list of items
 /// let fruits = vec!["Apple", "Banana", "Cherry", "Date"];
 /// let select = multi_select_from(fruits);
+/// assert_eq!(select.len(), 4);
+///
+/// // An option with a value other than its label
+/// let select = MultiSelect::new()
+///     .option_detailed(MultiSelectOption::new("United States", "us"))
+///     .selected_indices(vec![0]);
+/// assert_eq!(select.get_selected_values(), ["us"]);
 /// ```
 ///
 /// # Keyboard Shortcuts

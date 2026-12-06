@@ -25,12 +25,16 @@ pub enum PaginationStyle {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
 ///
-/// pagination(10)
-///     .current(3)
-///     .on_change(|page| { /* ... */ })
+/// // Pages count from 1
+/// let mut pages = pagination(10)
+///     .current(3);
+///
+/// // It takes no callback: the app moves it and reads the page back
+/// assert!(pages.next_page());
+/// assert_eq!(pages.get_current(), 4);
 /// ```
 #[derive(Clone)]
 pub struct Pagination {

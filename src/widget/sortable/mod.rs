@@ -4,14 +4,26 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::widget::SortableList;
+//! use std::cell::RefCell;
+//! use std::rc::Rc;
+//!
+//! let moves = Rc::new(RefCell::new(Vec::new()));
+//! let log = Rc::clone(&moves);
 //!
 //! let items = vec!["First", "Second", "Third"];
-//! SortableList::new(items)
-//!     .on_reorder(|from, to| {
+//! let mut list = SortableList::new(items)
+//!     .on_reorder(move |from, to| {
 //!         println!("Moved item from {} to {}", from, to);
-//!     })
+//!         log.borrow_mut().push((from, to));
+//!     });
+//!
+//! // Move the first item down one place
+//! list.set_selected(Some(0));
+//! list.move_down();
+//! assert_eq!(*moves.borrow(), [(0, 1)]);
+//! assert_eq!(list.items()[1].label, "First");
 //! ```
 
 mod builder;

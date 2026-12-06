@@ -5,19 +5,23 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{Link, link};
+//! ```rust
+//! use revue::style::Color;
+//! use revue::widget::{link, Link};
 //!
-//! // Simple link
+//! // Simple link: the URL is the text
 //! let github = Link::new("https://github.com/anthropics/claude-code");
+//! assert_eq!(github.display_text(), "https://github.com/anthropics/claude-code");
 //!
 //! // Link with custom text
 //! let docs = Link::new("https://docs.rs/revue")
 //!     .text("Documentation")
 //!     .fg(Color::CYAN);
+//! assert_eq!(docs.display_text(), "Documentation");
 //!
 //! // Using helper function
 //! let home = link("https://example.com", "Home Page");
+//! assert_eq!(home.url(), "https://example.com");
 //! ```
 
 use crate::event::{Key, KeyEvent, MouseButton, MouseEvent, MouseEventKind};

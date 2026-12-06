@@ -7,7 +7,7 @@
 //!
 //! | Feature | Description |
 //!|---------|-------------|
-//! | **Fuzzy Search** | Substring matching on command IDs, labels, descriptions |
+//! | **Fuzzy Search** | Fuzzy matching on labels, descriptions, categories |
 //! | **Keyboard Navigation** | Arrow keys (Ctrl+J and Ctrl+K with `handle_key_event`), Enter, Escape |
 //! | **Categories** | Group related commands |
 //! | **Shortcuts** | Display keyboard shortcuts |
@@ -19,7 +19,7 @@
 //!
 //! ## Basic Command Palette
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
 //! let palette = command_palette()
@@ -31,76 +31,91 @@
 //!         .shortcut("Ctrl+O"))
 //!     .width(60)
 //!     .max_visible(10);
+//! // Hidden until shown; the first command is selected
+//! assert!(!palette.is_visible());
+//! assert_eq!(palette.selected_id(), Some("save"));
 //! ```
 //!
 //! ## Command Execution
 //!
-//! ```rust,ignore
-//! use revue::widget::CommandPalette;
+//! A command carries no action: [`CommandPalette::execute`] returns the
+//! selected command's ID and hides the palette, and the app runs the command.
+//!
+//! ```rust
+//! use revue::widget::{Command, CommandPalette};
 //!
 //! let mut palette = CommandPalette::new();
 //!
 //! // Add commands
-//! palette.add_command(Command::new("quit", "Quit").action(|| {
-//!     println!("Quitting...");
-//! }));
+//! palette.add_command(Command::new("open", "Open File"));
+//! palette.add_command(Command::new("quit", "Quit"));
 //!
 //! // Show palette
 //! palette.show();
 //!
-//! // Handle user input...
+//! // Handle user input: typing filters the list
+//! palette.input('q');
 //!
 //! // Check for execution
 //! if let Some(cmd_id) = palette.execute() {
-//!     println!("Executed: {}", cmd_id);
+//!     assert_eq!(cmd_id, "quit"); // the app runs its "quit" command here
 //! }
+//! assert!(!palette.is_visible());
 //! ```
 //!
 //! # Command Options
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::widget::Command;
 //!
-//! Command::new("format", "Format Code")
+//! let cmd = Command::new("format", "Format Code")
 //!     .description("Format the current document")
 //!     .shortcut("Shift+Alt+F")
 //!     .category("Formatting")
-//!     .icon("🎨")
+//!     .icon('🎨')
 //!     .pinned()     // Always show at top
-//!     .recent()     // Mark as recently used
-//!     .action(|| {
-//!         // Execute command
-//!     });
+//!     .recent();    // Mark as recently used
+//! assert_eq!(cmd.category.as_deref(), Some("Formatting"));
+//! assert!(cmd.pinned && cmd.recent);
 //! ```
 //!
 //! # Command Matching
 //!
 //! The command palette uses fuzzy matching to find commands:
 //!
-//! - **ID matching**: `sf` matches `save_file`
-//! - **Label matching**: `sav` matches `Save File`
+//! - **Label matching**: `sav` matches `Save File`, and so does `sf` (the
+//!   letters in order)
 //! - **Description matching**: `disk` matches commands with "disk" in description
+//! - **Category matching**: the category is searched last
 //! - **Scoring**: Exact matches > Prefix matches > Substring matches
 //!
-//! ```rust,ignore
+//! The command ID is not searched.
+//!
+//! ```rust
+//! use revue::widget::Command;
+//!
 //! let cmd = Command::new("save_file", "Save File").description("Save to disk");
 //!
 //! assert!(cmd.matches("save"));        // Label match
-//! assert!(cmd.matches("file"));       // Label match
+//! assert!(cmd.matches("file"));        // Label match
 //! assert!(cmd.matches("sf"));          // Fuzzy: S_ave F_ile
 //! assert!(cmd.matches("disk"));        // Description match
+//! assert!(!cmd.matches("save_"));      // The ID is not searched
 //! ```
 //!
 //! # Palette Styling
 //!
-//! ```rust,ignore
-//! command_palette()
+//! ```rust
+//! use revue::prelude::*;
+//!
+//! let palette = command_palette()
 //!     .width(80)
 //!     .max_visible(15)
 //!     .placeholder("Type a command...")
-//!     .prompt(">")
+//!     .title("Commands")
 //!     .show_icons(true)
 //!     .show_shortcuts(true);
+//! assert_eq!(palette.get_query(), "");
 //! ```
 
 mod builders;

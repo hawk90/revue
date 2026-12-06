@@ -4,24 +4,27 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{DateTimePicker, datetime_picker, Date, Time};
+//! ```rust
+//! use revue::widget::{datetime_picker, Date, DateTimeFormat, DateTimePicker, Time};
 //!
 //! // Date only picker
-
-#![allow(missing_docs)]
 //! let date_picker = DateTimePicker::date_only()
 //!     .selected_date(Date::new(2025, 1, 15));
+//! assert_eq!(date_picker.get_date(), Date::new(2025, 1, 15));
 //!
 //! // Time only picker
 //! let time_picker = DateTimePicker::time_only()
 //!     .selected_time(Time::new(14, 30, 0));
+//! assert_eq!(time_picker.get_time().format_hm(), "14:30");
 //!
 //! // Combined date and time
 //! let picker = datetime_picker()
 //!     .selected(Date::new(2025, 1, 15), Time::new(14, 30, 0))
 //!     .format(DateTimeFormat::DateTime24);
+//! assert_eq!(picker.get_datetime().time, Time::new(14, 30, 0));
 //! ```
+
+#![allow(missing_docs)]
 
 mod helpers;
 mod input;

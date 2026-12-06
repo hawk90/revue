@@ -48,7 +48,7 @@ where
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
 ///
 /// let chart = BrailleCanvas::new(|ctx| {
@@ -64,6 +64,14 @@ where
 ///     // Draw a circle
 ///     ctx.circle(40.0, 20.0, 15.0, Color::YELLOW);
 /// });
+///
+/// // Each cell holds 2x4 dots: 40x10 cells are an 80x40 dot grid
+/// let mut buffer = Buffer::new(40, 10);
+/// chart.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 40, 10)));
+/// // The wave starts at dots (0, 20) and (1, 20): the top row of cell (0, 5)
+/// let cell = buffer.get(0, 5).unwrap();
+/// assert_eq!(cell.symbol, '⠉');
+/// assert_eq!(cell.fg, Some(Color::CYAN));
 /// ```
 #[derive(Clone)]
 pub struct BrailleCanvas<F>

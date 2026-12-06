@@ -8,8 +8,8 @@ use std::collections::HashMap;
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use revue::prelude::*;
+/// ```rust
+/// use revue::widget::{Diagram, DiagramEdge, DiagramNode, NodeShape};
 ///
 /// let diagram = Diagram::new()
 ///     .title("User Flow")
@@ -18,6 +18,8 @@ use std::collections::HashMap;
 ///     .node(DiagramNode::new("C", "Decision").shape(NodeShape::Diamond))
 ///     .edge(DiagramEdge::new("A", "B"))
 ///     .edge(DiagramEdge::new("B", "C").label("check"));
+/// assert_eq!(diagram.get_nodes().len(), 3);
+/// assert_eq!(diagram.get_edges()[1].label.as_deref(), Some("check"));
 /// ```
 #[derive(Clone)]
 pub struct Diagram {

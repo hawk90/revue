@@ -8,14 +8,22 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //! use revue::widget::DebugOverlay;
 //!
 //! // Wrap your app with debug overlay
+//! let my_view = text("Hello");
 //! let debug = DebugOverlay::wrap(my_view)
 //!     .show_tree(true)
 //!     .show_metrics(true);
+//!
+//! // The view draws as usual; the panel sits over it at the top right
+//! let mut buffer = Buffer::new(60, 12);
+//! debug.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 60, 12)));
+//! let row = |y| -> String { (0..60).map(|x| buffer.get(x, y).unwrap().symbol).collect() };
+//! assert!(row(0).starts_with("Hello               ┌ Debug ─"));
+//! assert!(row(2).starts_with("                    │FPS: 0.0"));
 //! ```
 
 mod event_log;
