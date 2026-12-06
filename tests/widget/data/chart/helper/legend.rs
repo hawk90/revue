@@ -92,7 +92,7 @@ fn test_chart_legend_series_count_near_u16_max() {
     }
     // The X labels formatted together (#990, #1659), on the last row
     assert!(rows[8].trim().is_empty(), "{:?}", rows[8]);
-    assert_eq!(&rows[9][4..], "0.0   0.2    0.4   0.6    0.8    1.0");
+    assert_eq!(&rows[9][4..], " 0    0.2    0.4   0.6    0.8    1.0");
     for y in 2..8 {
         assert_eq!(
             buffer.get(9, y).unwrap().fg,

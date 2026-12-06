@@ -25,6 +25,9 @@ pub(crate) use labels::{
     draw_x_labels, fit_column, fit_x_labels, format_axis, put_label, put_x_labels, thin_points,
     widest_label,
 };
-pub use legend::{calculate_legend_position, render_horizontal_legend, render_legend, LegendItem};
+pub use legend::{
+    calculate_legend_position, render_horizontal_legend, render_horizontal_legend_in,
+    render_legend, LegendItem,
+};
 pub(crate) use legend::{legend_box, render_legend_in};
 pub(crate) use spread::{place_in_room, spread_names, spread_room, RowSpan};

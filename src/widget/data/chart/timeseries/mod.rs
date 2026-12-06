@@ -17,6 +17,7 @@ pub use types::{
 };
 
 use crate::style::Color;
+use crate::widget::data::chart::chart_common::GridStyle;
 use crate::widget::theme::SEPARATOR_COLOR;
 use crate::widget::traits::WidgetProps;
 use crate::{impl_props_builders, impl_styled_view};
@@ -38,6 +39,8 @@ pub struct TimeSeries {
     y_label: Option<String>,
     /// Show grid
     show_grid: bool,
+    /// The grid lines' style; unset, the dashed `┄`
+    grid_style: Option<GridStyle>,
     /// Show legend
     show_legend: bool,
     /// Y-axis min value
@@ -72,6 +75,7 @@ impl TimeSeries {
             time_range: Range::All,
             y_label: None,
             show_grid: true,
+            grid_style: None,
             show_legend: true,
             y_min: None,
             y_max: None,
@@ -153,6 +157,15 @@ impl TimeSeries {
     /// Set background color
     pub fn bg(mut self, color: Color) -> Self {
         self.bg_color = Some(color);
+        self
+    }
+
+    /// Draw the grid lines in `style`: `─` solid, `╌` dashed or `·`
+    /// dotted, as a `ChartGrid` draws them (#1720); the baseline on the
+    /// bottom row stays solid. Whether they are drawn is still
+    /// `show_grid`; unset, the lines are `┄`.
+    pub fn grid_style(mut self, style: GridStyle) -> Self {
+        self.grid_style = Some(style);
         self
     }
 

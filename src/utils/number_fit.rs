@@ -282,6 +282,8 @@ struct Notation {
 /// All values share one scale (`k`, `M`, … or an exponent) and one decimal
 /// count, so `500` never sits next to `1.0e3`. Trailing zeros are dropped
 /// only when every value can drop them (`0.5`, `1.25` → `0.50`, `1.25`).
+/// Zero prints `0`, without the unit or decimals (`0 2k 4k`, `0 0.5 1.0`),
+/// except that the full form keeps a `precision`'s decimals (`0.00`).
 /// The ladder is the one of [`fit_number`]; a lossy notation must keep each
 /// value's leading digit and keep distinct values distinct. When no
 /// notation fits every value, the one that fits the most is used and the
@@ -415,6 +417,12 @@ fn format_set_in(
             .iter()
             .zip(&decs)
             .map(|(&v, d)| match d {
+                // Zero has no unit, and no decimals unless the full form
+                // has the caller's precision: `0 2k 4k`, `0 0.5 1.0` (#1703)
+                Some(d) if d.is_zero() => {
+                    let decimals = if n.scale == 0 { precision } else { None };
+                    d.label(0, decimals.unwrap_or(0))
+                }
                 Some(d) => d.label(n.scale, n.decimals),
                 None => non_finite(v),
             })
@@ -766,7 +774,7 @@ mod tests {
     #[test]
     fn set_shares_decimals_and_drops_zeros_only_together() {
         assert_eq!(set(&[0.5, 1.25], 8), ["0.50", "1.25"]);
-        assert_eq!(set(&[0.0, 0.5, 1.0], 8), ["0.0", "0.5", "1.0"]);
+        assert_eq!(set(&[0.0, 0.5, 1.0], 8), ["0", "0.5", "1.0"]);
         assert_eq!(set(&[0.0, 1.0, 2.0], 8), ["0", "1", "2"]);
     }
 
@@ -778,25 +786,40 @@ mod tests {
         );
         assert_eq!(
             set(&[0.0, 250_000.0, 1_000_000.0], 5),
-            ["0.00M", "0.25M", "1.00M"]
+            ["0", "0.25M", "1.00M"]
         );
         assert_eq!(
             set(&[0.0, 250_000.0, 1_000_000.0], 4),
-            ["0.0M", "0.3M", "1.0M"]
+            ["0", "0.3M", "1.0M"]
         );
+    }
+
+    #[test]
+    fn set_zero_has_no_unit_or_decimals() {
+        let axis: Vec<f64> = (0..=6).map(|i| 2000.0 * i as f64).collect();
+        assert_eq!(set(&axis, 3), ["0", "2k", "4k", "6k", "8k", "10k", "12k"]);
+        assert_eq!(set(&[-2000.0, 0.0, 2000.0], 3), ["-2k", "0", "2k"]);
+        assert_eq!(set(&[0.0, 1500.0], 4), ["0", "1500"]);
+        assert_eq!(set(&[0.0, 1500.0], 3), ["0", "2k"]);
+        assert_eq!(set(&[0.0, 0.25], 4), ["0", "0.25"]);
+        assert_eq!(set(&[0.0], 1), ["0"]);
+        assert_eq!(set(&[-0.0, 1e6], 2), ["0", "1M"]);
+        // The full form keeps the caller's precision, a short one does not
+        assert_eq!(format_set(&[0.0, 1.5], 4, Some(2)), ["0.00", "1.50"]);
+        assert_eq!(format_set(&[0.0, 12000.0], 3, Some(2)), ["0", "12k"]);
     }
 
     #[test]
     fn set_ticks_lose_their_noise() {
         // min + step * i
         let ticks: Vec<f64> = (0..=3).map(|i| -0.3 + 0.1 * i as f64).collect();
-        assert_eq!(set(&ticks, 8), ["-0.3", "-0.2", "-0.1", "0.0"]);
+        assert_eq!(set(&ticks, 8), ["-0.3", "-0.2", "-0.1", "0"]);
     }
 
     #[test]
     fn set_mixed_signs() {
         assert_eq!(set(&[-1500.0, 0.0, 1500.0], 5), ["-1500", "0", "1500"]);
-        assert_eq!(set(&[-1500.0, 0.0, 1500.0], 4), ["-2k", "0k", "2k"]);
+        assert_eq!(set(&[-1500.0, 0.0, 1500.0], 4), ["-2k", "0", "2k"]);
         assert_eq!(set(&[-0.5, 0.25], 5), ["-0.50", "0.25"]);
         assert_eq!(set(&[-0.5, 0.25], 4), ["-0.5", "0.3"]);
     }

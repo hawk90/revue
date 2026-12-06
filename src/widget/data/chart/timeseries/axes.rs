@@ -8,7 +8,7 @@ use crate::render::Cell;
 use crate::style::Color;
 use crate::utils::number_fit::{fit_first, fit_time};
 use crate::widget::data::chart::chart_common::plot::{label_ticks, AxisRange};
-use crate::widget::data::chart::chart_common::AxisFormat;
+use crate::widget::data::chart::chart_common::{AxisFormat, GridStyle};
 use crate::widget::data::chart::chart_render::{
     draw_x_labels, fit_column, fit_x_labels, format_axis, put_label, widest_label, y_axis_ticks,
 };
@@ -46,12 +46,23 @@ impl TimeSeries {
         widest_label(value_labels, &values)
     }
 
-    /// A grid line on each value tick's row, the bottom one solid
+    /// A grid line on each value tick's row (`┄`, or the glyph of its
+    /// `grid_style`, #1720), and the solid baseline
+    /// on the plot's bottom row whether a tick lands there or not (#1705)
     pub(super) fn draw_grid(&self, ctx: &mut RenderContext, plot: &Plot) {
         let rect = plot.rect;
+        if rect.height == 0 {
+            return;
+        }
         let span = rect.height - 1;
-        for (cell, _) in self.value_ticks(rect.height, plot.value) {
-            let ch = if cell == span { '─' } else { '┄' };
+        let rows = self
+            .value_ticks(rect.height, plot.value)
+            .into_iter()
+            .map(|(cell, _)| cell)
+            .filter(|&cell| cell != span)
+            .map(|cell| (cell, self.grid_style.map_or('┄', GridStyle::across)))
+            .chain([(span, '─')]);
+        for (cell, ch) in rows {
             for x in rect.x..rect.x + rect.width {
                 self.put_glyph(ctx, (x, rect.y + cell), ch, self.grid_color);
             }

@@ -133,9 +133,12 @@ impl Waveline {
         self
     }
 
-    /// Set amplitude multiplier
+    /// Set amplitude multiplier; a NaN or infinite one is ignored (the
+    /// previous amplitude is kept), as Sparkline ignores such a bound
     pub fn amplitude(mut self, amp: f64) -> Self {
-        self.amplitude = amp;
+        if amp.is_finite() {
+            self.amplitude = amp;
+        }
         self
     }
 

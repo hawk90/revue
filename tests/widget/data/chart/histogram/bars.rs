@@ -126,7 +126,7 @@ fn test_histogram_small_range_bars_fill_the_plot() {
         bottom,
         format!("0 │{}││{}│ ", "█".repeat(11), "█".repeat(12))
     );
-    assert_eq!(rows(&buffer)[9], " 0.0   0.1    0.2   0.3    0.4");
+    assert_eq!(rows(&buffer)[9], "  0    0.1    0.2   0.3    0.4");
 
     // Horizontal: rows 0..7, 0.2 on row 3
     let buffer = render(&hist.horizontal(), 30, 10);
@@ -137,7 +137,7 @@ fn test_histogram_small_range_bars_fill_the_plot() {
         .collect();
     assert_eq!(
         heads,
-        ["0.0 ", "0.1 ", "    ", "0.2 ", "    ", "0.3 ", "    ", "0.4 "]
+        ["  0 ", "0.1 ", "    ", "0.2 ", "    ", "0.3 ", "    ", "0.4 "]
     );
     for y in 0..8u16 {
         let border = sym(&buffer, 4, y);
@@ -227,4 +227,59 @@ fn test_histogram_grid_is_drawn_on_the_labels() {
     assert_eq!(column(15), format!("{}▀{}", " ".repeat(12), "█".repeat(5)));
     assert_eq!(column(38), format!("{}▀{}", "│".repeat(6), "█".repeat(11)));
     assert_eq!(count_char(&buffer, '─'), 0);
+}
+
+/// Every bin value label sits on an X grid line: the grid is drawn on
+/// every tick of the step, as Chart's, so the labels of any gap are on
+/// lines (#1707). 0..130 on 23 columns steps by 10 and the labels by 50,
+/// which a grid by 20 missed
+#[test]
+fn test_histogram_x_labels_sit_on_grid_lines() {
+    use revue::widget::data::chart::{Axis, BinConfig, ChartGrid, Histogram};
+    let mut data = vec![0.0; 9];
+    data.push(130.0);
+    let hist = Histogram::new(&data)
+        .bins(BinConfig::Edges(vec![0.0, 1.3, 130.0]))
+        .grid(ChartGrid::x_only())
+        .x_axis(Axis::new().ticks(10));
+    let rows = render_rows(&hist, 26, 12);
+    let line = "█│ │ ││ │ ││ │ ││ │ │ │ ";
+    assert_eq!(rows[11], "  0      50      100      ");
+    assert_eq!(rows[0], format!("9 ▀{}", &line[3..]));
+    for y in [1, 2, 4, 6, 7] {
+        assert_eq!(rows[y], format!("  {line}"), "row {y}: {rows:#?}");
+    }
+    // "50" centered on column 10, "100" on 18: both grid columns
+    for x in [10, 18] {
+        for (y, row) in rows.iter().enumerate().take(9) {
+            assert_eq!(row.chars().nth(x), Some('│'), "({x}, {y}): {rows:#?}");
+        }
+    }
+}
+
+/// The grid is drawn in its `GridStyle`, cell by cell, under the bars,
+/// upright and on its side, at an offset and in the narrowest area it
+/// draws in (#1720)
+#[test]
+fn test_histogram_grid_in_every_style() {
+    use super::super::{assert_grid_in_every_style, GRID_COLOR};
+    use revue::layout::Rect;
+    use revue::widget::data::chart::ChartGrid;
+    for horizontal in [false, true] {
+        let chart = |style| {
+            let hist = three_bins().grid(ChartGrid::both().color(GRID_COLOR).style(style));
+            if horizontal {
+                hist.horizontal()
+            } else {
+                hist
+            }
+        };
+        for area in [Rect::new(3, 2, 40, 20), Rect::new(0, 0, 15, 8)] {
+            let (across, upright) = assert_grid_in_every_style(chart, area);
+            assert!(
+                across > 0 && upright > 0,
+                "{horizontal} {area:?}: {across} {upright}"
+            );
+        }
+    }
 }

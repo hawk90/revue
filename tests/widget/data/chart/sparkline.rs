@@ -121,6 +121,30 @@ fn test_sparkline_values_outside_bounds_are_clamped() {
     assert_eq!(line(&sl, 3), "█▁▅");
 }
 
+/// A NaN or infinite bound is ignored: that end comes from the data, as
+/// for a bound left unset, instead of flattening every value onto one
+/// level (#990)
+#[test]
+fn test_sparkline_non_finite_bounds_are_ignored() {
+    let data = || Sparkline::new(vec![1.0, 2.0, 3.0]);
+    let unset = line(&data(), 3);
+    assert_eq!(unset, "▃▆█");
+    for bound in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert_eq!(line(&data().min(bound), 3), unset, "min({bound})");
+        assert_eq!(line(&data().max(bound), 3), unset, "max({bound})");
+        assert_eq!(
+            line(&data().min(bound).max(bound), 3),
+            unset,
+            "both {bound}"
+        );
+    }
+    // A finite bound with a non-finite other end keeps the finite one
+    assert_eq!(
+        line(&data().min(-10.0).max(f64::INFINITY), 3),
+        line(&data().min(-10.0), 3)
+    );
+}
+
 #[test]
 fn test_sparkline_flat_data() {
     // Lower bound is 0, so equal positive values are full height

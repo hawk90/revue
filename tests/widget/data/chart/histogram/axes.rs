@@ -94,7 +94,7 @@ fn test_histogram_count_labels_past_a_third_are_shortened() {
     assert_eq!(head(4), "  62k █");
     assert_eq!(head(5), "      █");
     assert_eq!(head(6), "  31k █");
-    assert_eq!(head(7), "   0k █");
+    assert_eq!(head(7), "    0 █");
     assert_eq!(rows[9], "      0     10 ");
 }
 

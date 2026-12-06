@@ -244,3 +244,77 @@ fn test_render_legend_wide_labels() {
         ["        ", " ┌──────", " │■ ab  ", " └──────"]
     );
 }
+
+/// `render_horizontal_legend_in` draws the labels in the color it is
+/// given, cell by cell, its markers in theirs, inside an area at an offset
+/// and cut at its right edge; `render_horizontal_legend` keeps white
+/// (#1720)
+#[test]
+fn test_render_horizontal_legend_in_takes_the_label_color() {
+    use revue::render::Buffer;
+    use revue::widget::data::chart::chart_render::{
+        render_horizontal_legend, render_horizontal_legend_in,
+    };
+    use revue::widget::traits::RenderContext;
+    let items = [
+        LegendItem {
+            label: "매출",
+            color: Color::RED,
+        },
+        LegendItem {
+            label: "Bb",
+            color: Color::BLUE,
+        },
+    ];
+    // "● 매출  ● Bb" is 12 columns from column 3; an area of 12 from
+    // column 2 ends on column 13, which cuts the "b"
+    let area = Rect::new(2, 1, 12, 3);
+    let draw_at = |label: Option<Color>| {
+        let mut buffer = Buffer::new(15, 5);
+        let mut ctx = RenderContext::new(&mut buffer, Rect::new(0, 0, 15, 5));
+        match label {
+            Some(color) => {
+                render_horizontal_legend_in(&mut ctx, area, &Legend::top_left(), &items, color)
+            }
+            None => render_horizontal_legend(&mut ctx, area, &Legend::top_left(), &items),
+        }
+        buffer
+    };
+    for (label, want) in [(Some(Color::GREEN), Color::GREEN), (None, Color::WHITE)] {
+        let buffer = draw_at(label);
+        // Top-left: one column and one row in from the area's corner
+        let y = 2;
+        let mut cells = Vec::new();
+        for x in 0..15 {
+            let cell = buffer.get(x, y).unwrap();
+            if !cell.is_continuation() {
+                cells.push((x, cell.symbol, cell.fg));
+            }
+        }
+        assert_eq!(
+            cells,
+            [
+                (0, ' ', None),
+                (1, ' ', None),
+                (2, ' ', None),
+                (3, '●', Some(Color::RED)),
+                (4, ' ', None),
+                (5, '매', Some(want)),
+                (7, '출', Some(want)),
+                (9, ' ', None),
+                (10, ' ', None),
+                (11, '●', Some(Color::BLUE)),
+                (12, ' ', None),
+                (13, 'B', Some(want)),
+                (14, ' ', None),
+            ],
+            "{label:?}"
+        );
+        for row in [0, 1, 3, 4] {
+            assert!(
+                (0..15).all(|x| buffer.get(x, row).unwrap().symbol == ' '),
+                "{label:?} row {row}"
+            );
+        }
+    }
+}

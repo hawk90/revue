@@ -303,7 +303,17 @@ fn candles_past_the_last_column_are_clipped() {
         );
     }
     assert_eq!(glyph_columns(&rows), 6, "{rows:#?}");
-    assert_eq!(rows[2].chars().skip(3).take(4).collect::<String>(), "  … ");
+    // The prices 104, 102, 100 and 98 do not fit 3 columns (#1709)
+    for (y, want) in [
+        (2, "    "),
+        (4, "  … "),
+        (8, "  … "),
+        (11, "  … "),
+        (15, "  … "),
+    ] {
+        let column: String = rows[y].chars().skip(3).take(4).collect();
+        assert_eq!(column, want, "row {y}: {rows:#?}");
+    }
 }
 
 /// A candle with a NaN or infinite price is not drawn and does not move
@@ -379,4 +389,37 @@ fn measure_counts_every_part() {
     assert_eq!(chart.measure(80, 40), Some((28, 9)));
     assert_eq!(CandleChart::new(vec![]).measure(80, 40), Some((7, 1)));
     assert_eq!(chart.measure(10, 4), Some((10, 4)));
+}
+
+/// `grid_style` draws the price grid in the `ChartGrid` glyphs, cell by
+/// cell, keeping the `├` tick marks and every other cell; unset is the
+/// solid grid; `show_grid` still decides; at an offset and in a narrow
+/// area (#1720)
+#[test]
+fn test_candle_grid_style_draws_each_style() {
+    use super::super::{assert_grid_restyled, render_at};
+    use revue::widget::data::chart::GridStyle;
+    use revue::widget::SEPARATOR_COLOR;
+    let chart = || CandleChart::new(sample_data()).show_grid(true);
+    for area in [Rect::new(3, 2, 40, 15), Rect::new(0, 0, 12, 8)] {
+        let base = render_at(&chart(), area);
+        let (across, _) = assert_grid_restyled(
+            &base,
+            |style| chart().grid_style(style),
+            area,
+            (SEPARATOR_COLOR, '─', '│'),
+        );
+        assert!(across > 0, "{area:?}");
+        let solid = render_at(&chart().grid_style(GridStyle::Solid), area);
+        assert_eq!(rows_of(&solid), rows_of(&base), "{area:?}");
+    }
+    let off = CandleChart::new(sample_data()).grid_style(GridStyle::Dashed);
+    assert_eq!(
+        render_rows(&off, 40, 15),
+        render_rows(&CandleChart::new(sample_data()), 40, 15)
+    );
+}
+
+fn rows_of(buffer: &Buffer) -> Vec<String> {
+    super::super::rows(buffer)
 }

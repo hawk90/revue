@@ -11,11 +11,13 @@ fn test_chart_price_range_builder() {
     let chart = CandleChart::new(sample_data()).price_range(90.0, 130.0);
     let rows = render_rows(&chart, 80, 20);
     // The given range as it is: only free ends are padded (#990); its
-    // nice prices 100 and 120 labeled (#1691), on rows 14 * 10 / 40 and
-    // 14 * 30 / 40
+    // nice prices 90 to 130 by 10 labeled (#1691, #1709), 130 on the top
+    // row, 120 on 14 * 10 / 40 and 100 on 14 * 30 / 40
+    assert_eq!(first_word(&rows[0]), "130.00");
     assert_eq!(first_word(&rows[3]), "120.00");
+    assert_eq!(first_word(&rows[7]), "110.00");
     assert_eq!(first_word(&rows[10]), "100.00");
-    assert!(rows[0].trim().is_empty(), "{rows:#?}");
+    assert_eq!(first_word(&rows[14]), "90.00");
 }
 
 #[test]

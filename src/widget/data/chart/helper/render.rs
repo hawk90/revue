@@ -7,7 +7,7 @@ use crate::layout::Rect;
 use crate::render::Cell;
 use crate::style::Color;
 use crate::utils::unicode::{display_width_u16, truncate_with_ellipsis};
-use crate::widget::data::chart::chart_common::plot::PlotLayout as FrameLayout;
+use crate::widget::data::chart::chart_common::plot::{PlotLayout as FrameLayout, PlotParts};
 use crate::widget::traits::{RenderContext, View};
 
 /// Where the plot and its labels go inside the widget's area
@@ -26,12 +26,15 @@ pub(super) struct PlotLayout {
     pub(super) chart_bounds: Rect,
     pub(super) y_label_x: u16,
     pub(super) x_label_y: u16,
+    /// The Y title column, left of the Y labels, when there is a Y title
+    pub(super) y_title_x: Option<u16>,
 }
 
 impl Chart {
     /// Lay out the plot inside `area` on the shared frame (#990): inside
-    /// the border, a title row, the Y label column, and under the plot a
-    /// free row, the X label row and the X title row; `None` when it is too
+    /// the border, a title row, the Y title column (#1708), the Y label
+    /// column, and under the plot a free row, the X label row and the X
+    /// title row; `None` when it is too
     /// small to draw. `bounds` are the data bounds, which the Y labels are
     /// formatted from.
     fn plot_layout(&self, area: Rect, bounds: Bounds) -> Option<PlotLayout> {
@@ -45,15 +48,18 @@ impl Chart {
         };
         // The frame's default parts, as ScatterChart and Histogram have
         // them: an X title row only with an X title, a free row between
-        // the plot and the X labels and a free column right of the plot.
-        // The Y label column fits the widest Y label drawn on the plot's
-        // rows (#1606)
-        let frame = FrameLayout::new(
-            inside,
-            self.title.is_some(),
-            self.x_axis.title.is_some(),
-            |rows| self.y_label_columns(bounds, rows),
-        );
+        // the plot and the X labels and a free column right of the plot;
+        // a Y title column only with a Y title (#1708). The Y label column
+        // fits the widest Y label drawn on the plot's rows (#1606)
+        let parts = PlotParts {
+            title: self.title.is_some(),
+            x_title: self.x_axis.title.is_some(),
+            y_title: self.y_axis.title.is_some(),
+            gap_row: true,
+            right_gap: true,
+        };
+        let frame =
+            FrameLayout::with_parts(inside, parts, |rows| self.y_label_columns(bounds, rows));
         let plot = frame.plot;
         if plot.width < 5 || plot.height < 3 {
             return None;
@@ -70,6 +76,7 @@ impl Chart {
             chart_bounds: plot,
             y_label_x: frame.y_labels.0,
             x_label_y: frame.x_label_row,
+            y_title_x: frame.y_title_column,
         })
     }
 
