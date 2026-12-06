@@ -135,11 +135,12 @@ impl Validator {
 
     /// An `http://` or `https://` URL with a host (code `"url"`)
     ///
-    /// No whitespace or control character anywhere. After the scheme come an optional `user@`,
-    /// a host, an optional `:port` (`0..=65535`), then any path, query or fragment. The host is a
-    /// domain name of at least two dot-separated labels (letters, non-ASCII ones too, digits
-    /// and inner hyphens; the last label not all digits), an IPv4 address or a bracketed IPv6
-    /// address, so `http://localhost` fails. An empty value passes.
+    /// No whitespace or control character anywhere. The scheme is matched case-insensitively
+    /// (`HTTP://` passes). After it come an optional `user@`, a host, an optional `:port`
+    /// (`0..=65535`), then any path, query or fragment. The host is a domain name of one or more
+    /// dot-separated labels (letters, non-ASCII ones too, digits and inner hyphens; the last
+    /// label not all digits), so `http://localhost` passes, an IPv4 address or a bracketed IPv6
+    /// address. An empty value passes.
     pub fn url() -> Self {
         Self::new(|v| {
             if v.is_empty() {

@@ -24,6 +24,11 @@ pub const VALID_URLS: &[&str] = &[
     "http://[::1]:8080/x",
     "http://[2001:db8::1]/",
     "http://x1.y2",
+    "http://localhost",
+    "http://localhost:8080/api",
+    "http://intranet/",
+    "HTTP://example.com",
+    "Https://Example.COM/",
 ];
 
 /// URLs both url validators reject as `"Invalid URL format"` (#1717)
@@ -46,8 +51,6 @@ pub const INVALID_URLS: &[&str] = &[
     "http://a-.com",
     "http://a_b.com",
     "http://a!.com",
-    "http://localhost",
-    "http://localhost:8080",
     "http:///path",
     "http://?q=a.b",
     "http://#a.b",

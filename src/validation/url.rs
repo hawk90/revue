@@ -15,13 +15,13 @@ pub(crate) enum UrlProblem {
 /// Check a non-empty value is an `http://` or `https://` URL
 ///
 /// The value has no whitespace or control character, and the scheme is followed by an optional
-/// `user@`, a host, an optional `:port`, then any path, query or fragment. The host is a domain
-/// name of at least two dot-separated labels (letters, including non-ASCII ones, digits and
-/// inner hyphens; the last label not all digits), an IPv4 address or a bracketed IPv6 address.
+/// `user@`, a host, an optional `:port`, then any path, query or fragment. The scheme is
+/// matched case-insensitively (RFC 3986 §3.1). The host is a domain name of one or more
+/// dot-separated labels (letters, including non-ASCII ones, digits and inner hyphens; the last
+/// label not all digits), so `localhost` passes, an IPv4 address or a bracketed IPv6 address.
 pub(crate) fn check_http_url(value: &str) -> Result<(), UrlProblem> {
-    let Some(rest) = value
-        .strip_prefix("https://")
-        .or_else(|| value.strip_prefix("http://"))
+    let Some(rest) = strip_prefix_ignore_case(value, "https://")
+        .or_else(|| strip_prefix_ignore_case(value, "http://"))
     else {
         return Err(UrlProblem::Scheme);
     };
@@ -35,6 +35,13 @@ pub(crate) fn check_http_url(value: &str) -> Result<(), UrlProblem> {
     } else {
         Err(UrlProblem::Format)
     }
+}
+
+/// `value` without `prefix`, compared ASCII case-insensitively
+fn strip_prefix_ignore_case<'a>(value: &'a str, prefix: &str) -> Option<&'a str> {
+    let head = value.get(..prefix.len())?;
+    head.eq_ignore_ascii_case(prefix)
+        .then(|| &value[prefix.len()..])
 }
 
 fn valid_host_port(host_port: &str) -> bool {
@@ -63,8 +70,7 @@ fn valid_host(host: &str) -> bool {
         return true;
     }
     let labels: Vec<&str> = host.split('.').collect();
-    labels.len() >= 2
-        && labels.iter().all(|label| valid_label(label))
+    labels.iter().all(|label| valid_label(label))
         && !labels
             .last()
             .is_some_and(|tld| tld.chars().all(|c| c.is_ascii_digit()))

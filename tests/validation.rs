@@ -209,7 +209,7 @@ fn email_length_limits_are_in_bytes() {
 // ==================== url ====================
 
 #[test]
-fn url_needs_an_http_scheme_and_a_dot() {
+fn url_needs_an_http_scheme_and_a_host() {
     let v = Validator::url();
     passes(
         &v,
@@ -228,7 +228,7 @@ fn url_needs_an_http_scheme_and_a_dot() {
             "ftp://example.com",
             "http://",
             "https://",
-            "http://localhost",
+            "http://a..b",
         ],
     );
     assert_eq!(
@@ -236,7 +236,7 @@ fn url_needs_an_http_scheme_and_a_dot() {
         "URL must start with http:// or https://"
     );
     assert_eq!(
-        v.validate("http://localhost").unwrap_err().message,
+        v.validate("http://a..b").unwrap_err().message,
         "Invalid URL format"
     );
 }
