@@ -39,7 +39,7 @@ pub enum Anchor {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
 ///
 /// // Position at absolute coordinates
@@ -52,6 +52,9 @@ pub enum Anchor {
 ///     .anchor(Anchor::Center)
 ///     .percent_x(50.0)
 ///     .percent_y(50.0);
+/// # let mut buffer = revue::render::Buffer::new(20, 8);
+/// # pos.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 20, 8)));
+/// # assert_eq!(buffer.get(10, 5).map(|c| c.symbol), Some('H'));
 /// ```
 pub struct Positioned {
     child: Box<dyn View>,

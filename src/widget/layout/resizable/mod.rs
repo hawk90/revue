@@ -1,17 +1,28 @@
-//! Resizable widget wrapper for dynamic sizing
+//! Resizable frame for dynamic sizing
 //!
-//! Wraps any widget and provides resize handles for interactive resizing.
+//! A frame of a set size with resize handles for interactive resizing. It
+//! draws the handles; the app draws the content in
+//! [`content_area`](Resizable::content_area).
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{Resizable, ResizeHandle, Text};
+//! ```rust
+//! use revue::widget::{Resizable, ResizeHandle};
+//! use std::cell::Cell;
 //!
-//! Resizable::new(Text::new("Resizable content"))
+//! let last = Cell::new((0, 0));
+//! let mut frame = Resizable::new(40, 10)
 //!     .min_size(10, 5)
 //!     .max_size(80, 40)
 //!     .handles(ResizeHandle::ALL)
-//!     .on_resize(|w, h| println!("New size: {}x{}", w, h))
+//!     .on_resize(|w, h| last.set((w, h)));
+//!
+//! // Dragging the right edge 50 cells stops at the maximum width
+//! frame.start_resize(ResizeHandle::Right);
+//! frame.apply_delta(50, 0);
+//! frame.end_resize();
+//! assert_eq!(frame.size(), (80, 10));
+//! assert_eq!(last.get(), (80, 10));
 //! ```
 
 mod types;

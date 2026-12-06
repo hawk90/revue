@@ -134,11 +134,16 @@ impl Stack {
     /// text) and should still take the rest of the screen adds the body with
     /// [`child_flex`](Self::child_flex):
     ///
-    /// ```rust,ignore
-    /// vstack()
+    /// ```rust
+    /// # use revue::prelude::*;
+    /// let ui = vstack()
     ///     .child(Text::new("header"))
     ///     .child_flex(Border::single().child(Text::new("body")), 1.0)
-    ///     .child(Text::new("footer"))
+    ///     .child(Text::new("footer"));
+    /// # let mut buffer = revue::render::Buffer::new(10, 8);
+    /// # ui.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 10, 8)));
+    /// # assert_eq!(buffer.get(0, 6).map(|c| c.symbol), Some('└'), "the body takes the rest");
+    /// # assert_eq!(buffer.get(0, 7).map(|c| c.symbol), Some('f'), "the footer is on the last row");
     /// ```
     ///
     /// Under [`css_layout`](crate::core::app::AppBuilder::css_layout), each
