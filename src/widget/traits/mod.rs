@@ -16,8 +16,8 @@
 //!
 //! The [`View`] trait is the foundation of all widgets:
 //!
-//! ```rust,ignore
-//! use revue::widget::View;
+//! ```rust
+//! use revue::prelude::*;
 //!
 //! pub struct MyWidget;
 //!
@@ -27,29 +27,50 @@
 //!         Text::new("Hello").render(ctx);
 //!     }
 //! }
+//!
+//! let mut buffer = revue::render::Buffer::new(5, 1);
+//! MyWidget.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 5, 1)));
+//! assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('H'));
 //! ```
 //!
 //! # StyledView Trait
 //!
 //! [`StyledView`] extends View with CSS styling support:
 //!
-//! ```rust,ignore
-//! use revue::widget::StyledView;
+//! ```rust
+//! use revue::prelude::*;
+//! use revue::widget::{StyledView, WidgetProps};
 //!
-//! impl StyledView for MyWidget {
-//!     // Inherit CSS styling support
-//!     fn style(&self) -> Style {
-//!         Style::default()
-//!     }
+//! struct MyWidget {
+//!     props: WidgetProps,
 //! }
+//!
+//! impl View for MyWidget {
+//!     fn render(&self, _ctx: &mut RenderContext) {}
+//!     // id() and classes() come from the props
+//!     revue::impl_view_meta!("MyWidget");
+//! }
+//!
+//! // set_id, add_class, remove_class, toggle_class, has_class
+//! revue::impl_styled_view!(MyWidget);
+//!
+//! let mut w = MyWidget { props: WidgetProps::new() };
+//! w.add_class("primary");
+//! assert!(w.has_class("primary"));
+//! assert_eq!(w.classes(), ["primary"]);
 //! ```
 //!
 //! # Interactive Trait
 //!
 //! [`Interactive`] enables keyboard and mouse event handling:
 //!
-//! ```rust,ignore
-//! use revue::widget::Interactive;
+//! ```rust
+//! use revue::prelude::*;
+//!
+//! struct MyWidget;
+//! # impl View for MyWidget {
+//! #     fn render(&self, _ctx: &mut RenderContext) {}
+//! # }
 //!
 //! impl Interactive for MyWidget {
 //!     fn handle_key(&mut self, key: &KeyEvent) -> EventResult {
@@ -59,6 +80,8 @@
 //!         }
 //!     }
 //! }
+//!
+//! assert_eq!(MyWidget.handle_key(&KeyEvent::new(Key::Enter)), EventResult::Consumed);
 //! ```
 //!
 //! # Common Types
@@ -75,19 +98,24 @@
 //!
 //! The `impl_state_builders!` macro generates builder methods for widgets:
 //!
-//! ```rust,ignore
+//! ```rust
+//! use revue::prelude::*;
+//! use revue::widget::WidgetState;
+//!
 //! struct MyWidget {
 //!     state: WidgetState,
 //! }
 //!
-//! impl_state_builders!(MyWidget);
+//! revue::impl_state_builders!(MyWidget);
 //!
 //! // Now available:
 //! let widget = MyWidget { state: WidgetState::default() }
 //!     .focused(true)
 //!     .disabled(false)
-//!     .fg(Color::Blue)
-//!     .bg(Color::Black);
+//!     .fg(Color::BLUE)
+//!     .bg(Color::BLACK);
+//! assert!(widget.is_focused());
+//! assert_eq!(widget.state.fg, Some(Color::BLUE));
 //! ```
 
 mod draggable;
@@ -129,13 +157,19 @@ pub use widget_state::{WidgetProps, WidgetState, DISABLED_BG, DISABLED_FG};
 /// - `set_focused(&mut self, bool)` - Mutably set focused state
 ///
 /// # Example
-/// ```rust,ignore
+/// ```rust
+/// use revue::widget::{WidgetProps, WidgetState};
+///
 /// struct MyWidget {
 ///     state: WidgetState,
 ///     props: WidgetProps,
 /// }
 ///
-/// impl_state_builders!(MyWidget);
+/// revue::impl_state_builders!(MyWidget);
+///
+/// let mut w = MyWidget { state: WidgetState::new(), props: WidgetProps::new() }.disabled(true);
+/// w.set_focused(true);
+/// assert!(w.is_disabled() && w.is_focused());
 /// ```
 #[macro_export]
 macro_rules! impl_state_builders {
@@ -192,12 +226,21 @@ macro_rules! impl_state_builders {
 /// - `classes(self, IntoIterator<Item=S>) -> Self` - Add multiple CSS classes
 ///
 /// # Example
-/// ```rust,ignore
+/// ```rust
+/// use revue::widget::WidgetProps;
+///
 /// struct MyWidget {
 ///     props: WidgetProps,
 /// }
 ///
-/// impl_props_builders!(MyWidget);
+/// revue::impl_props_builders!(MyWidget);
+///
+/// let w = MyWidget { props: WidgetProps::new() }
+///     .element_id("save")
+///     .class("primary")
+///     .classes(["primary", "wide"]);
+/// assert_eq!(w.props.id.as_deref(), Some("save"));
+/// assert_eq!(w.props.classes, ["primary", "wide"]);
 /// ```
 #[macro_export]
 macro_rules! impl_props_builders {
@@ -260,7 +303,9 @@ macro_rules! impl_props_builders {
 /// - Props: `element_id`, `keyed`, `class`, `classes`
 ///
 /// # Example
-/// ```rust,ignore
+/// ```rust
+/// use revue::widget::{WidgetProps, WidgetState};
+///
 /// struct MyWidget {
 ///     label: String,
 ///     state: WidgetState,
@@ -278,8 +323,12 @@ macro_rules! impl_props_builders {
 /// }
 ///
 /// // Generates: focused, disabled, fg, bg, is_focused, is_disabled,
-/// //            set_focused, element_id, class, classes
-/// impl_widget_builders!(MyWidget);
+/// //            set_focused, element_id, keyed, class, classes
+/// revue::impl_widget_builders!(MyWidget);
+///
+/// let w = MyWidget::new("OK").focused(true).class("primary");
+/// assert!(w.is_focused());
+/// assert_eq!(w.props.classes, ["primary"]);
 /// ```
 #[macro_export]
 macro_rules! impl_widget_builders {
@@ -296,14 +345,26 @@ macro_rules! impl_widget_builders {
 /// methods for the View trait that delegate to WidgetProps.
 ///
 /// # Example
-/// ```rust,ignore
+/// ```rust
+/// use revue::prelude::*;
+/// use revue::widget::WidgetProps;
+///
+/// struct MyWidget {
+///     props: WidgetProps,
+/// }
+///
 /// impl View for MyWidget {
 ///     fn render(&self, ctx: &mut RenderContext) {
 ///         // ... rendering logic
 ///     }
 ///
-///     crate::impl_view_meta!("MyWidget");
+///     revue::impl_view_meta!("MyWidget");
 /// }
+///
+/// let w = MyWidget { props: WidgetProps::new().id("main").class("panel") };
+/// assert_eq!(w.id(), Some("main"));
+/// assert_eq!(w.classes(), ["panel"]);
+/// assert_eq!(w.meta().widget_type, "MyWidget");
 /// ```
 #[macro_export]
 macro_rules! impl_view_meta {
@@ -363,7 +424,10 @@ macro_rules! impl_view_meta {
 /// for id() and classes() methods.
 ///
 /// # Example
-/// ```rust,ignore
+/// ```rust
+/// use revue::prelude::*;
+/// use revue::widget::{StyledView, WidgetProps};
+///
 /// struct MyWidget {
 ///     props: WidgetProps,
 /// }
@@ -374,7 +438,13 @@ macro_rules! impl_view_meta {
 ///     }
 /// }
 ///
-/// impl_styled_view!(MyWidget);
+/// revue::impl_styled_view!(MyWidget);
+///
+/// let mut w = MyWidget { props: WidgetProps::new() };
+/// w.toggle_class("active");
+/// assert!(w.has_class("active"));
+/// w.toggle_class("active");
+/// assert!(!w.has_class("active"));
 /// ```
 #[macro_export]
 macro_rules! impl_styled_view {
@@ -423,21 +493,49 @@ macro_rules! impl_styled_view {
 ///   same but omits `on_blur()` so you can provide a custom implementation
 ///
 /// # Example
-/// ```rust,ignore
+/// ```rust
+/// use revue::prelude::*;
+/// use revue::widget::WidgetState;
+///
+/// struct MyWidget {
+///     state: WidgetState,
+/// }
+/// # impl View for MyWidget {
+/// #     fn render(&self, _ctx: &mut RenderContext) {}
+/// # }
+///
 /// impl Interactive for MyWidget {
-///     fn handle_key(&mut self, event: &KeyEvent) -> EventResult { /* ... */ }
-///     crate::impl_focus_handlers!(state);
+///     fn handle_key(&mut self, event: &KeyEvent) -> EventResult { EventResult::Ignored }
+///     revue::impl_focus_handlers!(state);
 /// }
 ///
 /// // With custom on_blur:
+/// struct MyDropdown {
+///     focused: bool,
+///     disabled: bool,
+///     open: bool,
+/// }
+/// # impl View for MyDropdown {
+/// #     fn render(&self, _ctx: &mut RenderContext) {}
+/// # }
+///
 /// impl Interactive for MyDropdown {
-///     fn handle_key(&mut self, event: &KeyEvent) -> EventResult { /* ... */ }
-///     crate::impl_focus_handlers!(direct, no_blur);
+///     fn handle_key(&mut self, event: &KeyEvent) -> EventResult { EventResult::Ignored }
+///     revue::impl_focus_handlers!(direct, no_blur);
 ///     fn on_blur(&mut self) {
 ///         self.focused = false;
-///         self.close_dropdown();
+///         self.open = false;
 ///     }
 /// }
+///
+/// let mut w = MyWidget { state: WidgetState::new() };
+/// w.on_focus();
+/// assert!(w.state.focused);
+///
+/// let mut d = MyDropdown { focused: false, disabled: false, open: true };
+/// d.on_focus();
+/// d.on_blur();
+/// assert!(!d.focused && !d.open);
 /// ```
 #[macro_export]
 macro_rules! impl_focus_handlers {

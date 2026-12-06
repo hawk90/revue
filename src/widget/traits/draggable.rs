@@ -14,10 +14,22 @@ use super::view::View;
 ///
 /// ## As a Drag Source
 ///
-/// ```ignore
+/// ```
+/// use revue::event::drag::DragData;
+/// use revue::prelude::*;
+/// use revue::widget::Draggable;
+///
+/// struct MyWidget {
+///     label: String,
+///     content: String,
+/// }
+/// # impl View for MyWidget {
+/// #     fn render(&self, _ctx: &mut RenderContext) {}
+/// # }
+///
 /// impl Draggable for MyWidget {
 ///     fn can_drag(&self) -> bool {
-///         !self.is_empty
+///         !self.content.is_empty()
 ///     }
 ///
 ///     fn drag_data(&self) -> Option<DragData> {
@@ -28,30 +40,53 @@ use super::view::View;
 ///         Some(format!("Move: {}", self.label))
 ///     }
 /// }
+///
+/// let w = MyWidget { label: "Note".into(), content: "hello".into() };
+/// assert!(w.can_drag());
+/// assert_eq!(w.drag_data().unwrap().as_text(), Some("hello"));
+/// assert_eq!(w.drag_preview().as_deref(), Some("Move: Note"));
 /// ```
 ///
 /// ## As a Drop Target
 ///
-/// ```ignore
+/// ```
+/// use revue::event::drag::DragData;
+/// use revue::prelude::*;
+/// use revue::widget::Draggable;
+///
+/// #[derive(Default)]
+/// struct MyDropZone {
+///     dropped: Vec<String>,
+/// }
+/// # impl View for MyDropZone {
+/// #     fn render(&self, _ctx: &mut RenderContext) {}
+/// # }
+///
 /// impl Draggable for MyDropZone {
 ///     fn can_drop(&self) -> bool {
 ///         true
 ///     }
 ///
-///     fn accepted_types(&self) -> &[&str] {
+///     fn accepted_types(&self) -> &[&'static str] {
 ///         &["text", "file"]
 ///     }
 ///
 ///     fn on_drop(&mut self, data: DragData) -> bool {
-///         match data.type_id {
-///             "text" => {
-///                 self.handle_text_drop(data.content);
+///         match data.as_text() {
+///             Some(text) => {
+///                 self.dropped.push(text.to_string());
 ///                 true
 ///             }
-///             _ => false,
+///             None => false,
 ///         }
 ///     }
 /// }
+///
+/// let mut zone = MyDropZone::default();
+/// assert!(zone.can_accept(&DragData::text("note")));
+/// assert!(!zone.can_accept(&DragData::list_item(0, "row")));
+/// assert!(zone.on_drop(DragData::text("note")));
+/// assert_eq!(zone.dropped, ["note"]);
 /// ```
 pub trait Draggable: View {
     /// Check if this widget can be dragged

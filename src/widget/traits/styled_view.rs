@@ -10,11 +10,17 @@ use super::view::View;
 ///
 /// # Example
 ///
-/// ```ignore
+/// ```
+/// # use revue::prelude::*;
+/// use revue::widget::StyledView;
+///
 /// struct MyWidget {
 ///     id: String,
 ///     classes: Vec<String>,
 /// }
+/// # impl View for MyWidget {
+/// #     fn render(&self, _ctx: &mut RenderContext) {}
+/// # }
 ///
 /// impl StyledView for MyWidget {
 ///     fn set_id(&mut self, id: impl Into<String>) {
@@ -41,6 +47,12 @@ use super::view::View;
 ///         self.classes.iter().any(|c| c == class)
 ///     }
 /// }
+///
+/// let mut w = MyWidget { id: String::new(), classes: Vec::new() };
+/// w.toggle_class("active");
+/// assert!(w.has_class("active"));
+/// w.toggle_class("active");
+/// assert!(!w.has_class("active"));
 /// ```
 pub trait StyledView: View {
     /// Set element ID
