@@ -5,13 +5,18 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::event::click::{ClickDetector, ClickType};
-//! use revue::event::MouseEvent;
+//! use revue::testing::MockTime;
+//! use std::time::Duration;
 //!
+//! # let time = MockTime::new();
+//! # let _clock = time.install(); // the detector reads this clock
 //! let mut detector = ClickDetector::new();
 //!
-//! // Process mouse events
+//! // Process mouse events: a second click at the same spot is a double click
+//! let (x, y) = (5, 3);
+//! assert_eq!(detector.handle_click(x, y), None); // could still become a double
 //! if let Some(click_type) = detector.handle_click(x, y) {
 //!     match click_type {
 //!         ClickType::Single => println!("Single click"),
@@ -19,6 +24,12 @@
 //!         ClickType::Triple => println!("Triple click"),
 //!     }
 //! }
+//!
+//! // A lone click is reported once the double-click time has passed
+//! detector.reset();
+//! detector.handle_click(x, y);
+//! time.advance(Duration::from_secs(1));
+//! assert_eq!(detector.check_timeout(), Some(ClickType::Single));
 //! ```
 
 use std::time::{Duration, Instant};

@@ -2,8 +2,8 @@
 //!
 //! # Focus Trap Example
 //!
-//! ```rust,ignore
-//! use revue::event::{FocusManager, FocusTrap, FocusTrapConfig};
+//! ```rust
+//! use revue::event::{FocusManager, FocusTrap};
 //!
 //! let mut fm = FocusManager::new();
 //!
@@ -12,20 +12,27 @@
 //! fm.register(2);
 //! fm.register(3);  // Modal content
 //! fm.register(4);  // Modal button
+//! fm.focus(1);
 //!
 //! // Create a focus trap for a modal
-//! let trap = FocusTrap::new(100)
+//! let mut trap = FocusTrap::new(100)
 //!     .with_children(&[3, 4])
 //!     .initial_focus(3)
 //!     .restore_focus_on_release(true);
 //!
 //! // Activate the trap
 //! trap.activate(&mut fm);
+//! assert_eq!(fm.current(), Some(3));
 //!
 //! // ... modal is open, Tab only cycles 3 and 4 ...
+//! fm.next();
+//! assert_eq!(fm.current(), Some(4));
+//! fm.next();
+//! assert_eq!(fm.current(), Some(3));
 //!
 //! // Release the trap (restores previous focus)
 //! trap.deactivate(&mut fm);
+//! assert_eq!(fm.current(), Some(1));
 //! ```
 
 use crate::layout::Rect;

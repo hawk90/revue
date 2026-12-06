@@ -13,111 +13,145 @@
 //!
 //! # Quick Start
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
-//! struct MyApp;
+//! struct MyApp {
+//!     ticks: u32,
+//! }
 //!
 //! impl MyApp {
+//!     /// Returns whether the view needs a redraw
 //!     fn handle_event(&mut self, event: &Event) -> bool {
 //!         match event {
-//!             Event::Key(key) => self.handle_key(key),
-//!             Event::Mouse(mouse) => self.handle_mouse(mouse),
-//!             Event::Resize(width, height) => self.handle_resize(*width, *height),
-//!             Event::Tick => self.update_animation(),
+//!             Event::Key(key) => key.key == Key::Enter,
+//!             Event::Mouse(mouse) => matches!(mouse.kind, MouseEventKind::Down(_)),
+//!             Event::Resize(_width, _height) => true,
+//!             Event::Tick => {
+//!                 self.ticks += 1; // advance an animation
+//!                 true
+//!             }
+//!             Event::FocusGained | Event::FocusLost => false,
+//!             Event::Paste(text) => !text.is_empty(),
 //!         }
 //!     }
 //! }
+//!
+//! let mut app = MyApp { ticks: 0 };
+//! assert!(app.handle_event(&Event::Tick));
+//! assert!(!app.handle_event(&Event::Key(KeyEvent::new(Key::Up))));
+//! assert_eq!(app.ticks, 1);
 //! ```
 //!
 //! # Keyboard Input
 //!
-//! ```rust,ignore
-//! use revue::event::{Key, KeyEvent, Modifiers};
+//! ```rust
+//! use revue::event::{Key, KeyEvent};
 //!
-//! fn handle_key(key: &KeyEvent) {
+//! fn handle_key(key: &KeyEvent) -> &'static str {
 //!     match key.key {
-//!         Key::Char('c') if key.ctrl => println!("Ctrl+C pressed"),
-//!         Key::Char('q') => println!("Quit"),
-//!         Key::Up => println!("Arrow up"),
-//!         Key::Enter => println!("Enter"),
-//!         _ => {}
+//!         Key::Char('c') if key.ctrl => "Ctrl+C pressed",
+//!         Key::Char('q') => "Quit",
+//!         Key::Up => "Arrow up",
+//!         Key::Enter => "Enter",
+//!         _ => "",
 //!     }
 //! }
+//!
+//! assert_eq!(handle_key(&KeyEvent::ctrl(Key::Char('c'))), "Ctrl+C pressed");
+//! assert_eq!(handle_key(&KeyEvent::new(Key::Char('q'))), "Quit");
 //! ```
 //!
 //! # Mouse Input
 //!
-//! ```rust,ignore
-//! use revue::event::{MouseEvent, MouseEventKind, MouseButton};
+//! ```rust
+//! use revue::event::{MouseButton, MouseEvent, MouseEventKind};
 //!
-//! fn handle_mouse(mouse: &MouseEvent) {
+//! fn handle_mouse(mouse: &MouseEvent) -> String {
 //!     match mouse.kind {
 //!         MouseEventKind::Down(MouseButton::Left) => {
-//!             println!("Click at {}, {}", mouse.x, mouse.y);
+//!             format!("Click at {}, {}", mouse.x, mouse.y)
 //!         }
-//!         MouseEventKind::ScrollUp => {
-//!             println!("Scroll up");
-//!         }
-//!         _ => {}
+//!         MouseEventKind::ScrollUp => "Scroll up".to_string(),
+//!         _ => String::new(),
 //!     }
 //! }
+//!
+//! let click = MouseEvent::new(3, 4, MouseEventKind::Down(MouseButton::Left));
+//! assert_eq!(handle_mouse(&click), "Click at 3, 4");
 //! ```
 //!
 //! # Drag and Drop
 //!
-//! ```rust,ignore
-//! use revue::event::{start_drag, DragData, DragId};
+//! ```rust
+//! use revue::event::{end_drag, is_dragging, start_drag, update_drag_position, DragData};
 //!
-//! // Start dragging
-//! let drag_id = start_drag(
-//!     DragId::new(1),
-//!     DragData::new("my_data")
-//! );
+//! // Start dragging (a press at 10,5)
+//! start_drag(DragData::text("my_data"), 10, 5);
 //!
-//! // Check if dragging
-//! if is_dragging(drag_id) {
+//! // Moving past the threshold makes it a drag
+//! update_drag_position(20, 5);
+//! if is_dragging() {
 //!     // Update drag position
 //! }
+//! assert!(is_dragging());
 //!
-//! // End drag with result
-//! end_drag(drag_id);
+//! // End drag with result: the data and the drop target under the pointer
+//! let (data, target) = end_drag().expect("a drag was active");
+//! assert_eq!(data.as_text(), Some("my_data"));
+//! assert_eq!(target, None);
 //! ```
 //!
 //! # Focus Management
 //!
-//! ```rust,ignore
-//! use revue::event::{FocusManager, Direction};
+//! ```rust
+//! use revue::event::FocusManager;
 //!
 //! let mut focus = FocusManager::new();
 //!
 //! // Add widgets to focus system
-//! focus.register("input1");
-//! focus.register("input2");
+//! focus.register(1);
+//! focus.register(2);
 //!
 //! // Navigate focus
-//! focus.move_focus(Direction::Forward);  // Tab
-//! focus.move_focus(Direction::Backward); // Shift+Tab
+//! focus.next(); // Tab
+//! assert_eq!(focus.current(), Some(1));
+//! focus.next();
+//! assert_eq!(focus.current(), Some(2));
+//! focus.prev(); // Shift+Tab
+//! assert_eq!(focus.current(), Some(1));
 //! ```
+//!
+//! [`FocusManager::move_focus`] takes a [`Direction`] (`Up`, `Down`, `Left`,
+//! `Right`) for 2D navigation between widgets registered with a position.
 //!
 //! # Gestures
 //!
-//! ```rust,ignore
-//! use revue::event::{Gesture, SwipeGesture, TapGesture};
+//! ```rust
+//! use revue::event::{Gesture, GestureRecognizer, MouseButton, MouseEvent, MouseEventKind};
+//! use std::sync::{Arc, Mutex};
+//!
+//! let mut recognizer = GestureRecognizer::new();
 //!
 //! // Tap gesture
-//! let tap = TapGesture::new()
-//!     .on_tap(|point| println!("Tap at {:?}", point));
+//! let taps = Arc::new(Mutex::new(Vec::new()));
+//! let seen = taps.clone();
+//! recognizer.on_tap(move |tap| seen.lock().unwrap().push((tap.x, tap.y)));
 //!
 //! // Swipe gesture
-//! let swipe = SwipeGesture::new()
-//!     .on_swipe(|direction| println!("Swiped {:?}", direction));
+//! recognizer.on_swipe(|swipe| println!("Swiped {:?}", swipe.direction));
+//!
+//! let left = MouseButton::Left;
+//! recognizer.handle_mouse_event(&MouseEvent::new(4, 2, MouseEventKind::Down(left)));
+//! let gesture = recognizer.handle_mouse_event(&MouseEvent::new(4, 2, MouseEventKind::Up(left)));
+//! assert!(matches!(gesture, Some(Gesture::Tap(_))));
+//! assert_eq!(*taps.lock().unwrap(), [(4, 2)]);
 //! ```
 //!
 //! # Custom Events
 //!
-//! ```rust,ignore
-//! use revue::event::{CustomEvent, EventDispatcher};
+//! ```rust
+//! use revue::event::{CustomEvent, EventDispatcher, EventResponse};
 //!
 //! #[derive(Debug, Clone)]
 //! pub struct MyEvent {
@@ -125,11 +159,18 @@
 //! }
 //!
 //! impl CustomEvent for MyEvent {
-//!     fn id(&self) -> &'static str { "my_event" }
+//!     fn event_type() -> &'static str { "my_event" }
 //! }
 //!
+//! let mut dispatcher = EventDispatcher::new();
+//! dispatcher.on::<MyEvent>(|event, _meta| {
+//!     assert_eq!(event.data, "Hello");
+//!     EventResponse::Handled
+//! });
+//!
 //! // Dispatch custom event
-//! dispatcher.dispatch(MyEvent { data: "Hello".to_string() });
+//! let result = dispatcher.dispatch(MyEvent { data: "Hello".to_string() });
+//! assert_eq!(result.handler_count, 1);
 //! ```
 
 pub mod click;
