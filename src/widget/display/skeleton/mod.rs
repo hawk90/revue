@@ -23,14 +23,21 @@ pub enum SkeletonShape {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
 ///
-/// if loading {
-///     skeleton().width(20).height(3)
+/// let loading = true;
+/// let view: Box<dyn View> = if loading {
+///     Box::new(skeleton().width(20).height(3))
 /// } else {
-///     text("Content loaded!")
-/// }
+///     Box::new(text("Content loaded!"))
+/// };
+///
+/// // A 20x3 block of placeholder shade
+/// let mut buffer = Buffer::new(22, 3);
+/// view.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 22, 3)));
+/// let row: String = (0..22).map(|x| buffer.get(x, 2).unwrap().symbol).collect();
+/// assert_eq!(row, format!("{}  ", "░".repeat(20)));
 /// ```
 #[derive(Clone)]
 pub struct Skeleton {

@@ -16,12 +16,18 @@ use crate::{impl_props_builders, impl_styled_view};
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
 ///
-/// hstack()
+/// let row = hstack()
 ///     .child(avatar("John Doe").circle())
-///     .child(text("John Doe"))
+///     .child(text("John Doe"));
+///
+/// // The initials between round caps, then the name
+/// let mut buffer = Buffer::new(12, 1);
+/// row.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 12, 1)));
+/// let line: String = (0..12).map(|x| buffer.get(x, 0).unwrap().symbol).collect();
+/// assert_eq!(line, "◖JD◗John Doe");
 /// ```
 #[derive(Clone)]
 pub struct Avatar {

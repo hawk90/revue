@@ -4,19 +4,26 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{StatusIndicator, Status, status_indicator};
+//! ```rust
+//! use revue::prelude::*;
+//! use revue::widget::{status_indicator, Status, StatusIndicator, StatusSize};
 //!
 //! // Basic online indicator
-//! StatusIndicator::online();
+//! let online = StatusIndicator::online();
+//! assert_eq!(online.get_status(), Status::Online);
 //!
 //! // With label: the dot, then "Do not disturb"
-//! StatusIndicator::busy().label("Do not disturb");
+//! let busy = StatusIndicator::busy().label("Do not disturb");
+//! let mut buffer = Buffer::new(16, 1);
+//! busy.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 16, 1)));
+//! let line: String = (0..16).map(|x| buffer.get(x, 0).unwrap().symbol).collect();
+//! assert_eq!(line, "● Do not disturb");
 //!
 //! // Custom status
-//! status_indicator(Status::Away)
+//! let away = status_indicator(Status::Away)
 //!     .size(StatusSize::Large)
 //!     .pulsing(true);
+//! assert_eq!(away.get_status(), Status::Away);
 //! ```
 //!
 //! # Pulsing needs the app to drive it
@@ -35,15 +42,40 @@
 //! the `App::run` handler for it. `App::run_with_handler` only sees key
 //! events, so it never redraws on a tick.
 //!
-//! ```rust,ignore
-//! // Advance about every 100ms for a ~0.8s blink.
-//! Event::Tick if last_step.elapsed() >= Duration::from_millis(100) => {
-//!     last_step = Instant::now();
-//!     pulse_frame = pulse_frame.wrapping_add(1);
-//!     true
-//! }
+//! ```rust
+//! use revue::prelude::*;
+//! use std::time::{Duration, Instant};
+//!
+//! let mut pulse_frame: usize = 0;
+//! let mut last_step = Instant::now() - Duration::from_millis(100);
+//!
+//! // In the `App::run` handler:
+//! let mut on_event = |event: &Event| -> bool {
+//!     match event {
+//!         // Advance about every 100ms for a ~0.8s blink.
+//!         Event::Tick if last_step.elapsed() >= Duration::from_millis(100) => {
+//!             last_step = Instant::now();
+//!             pulse_frame = pulse_frame.wrapping_add(1);
+//!             true
+//!         }
+//!         _ => false,
+//!     }
+//! };
+//! assert!(on_event(&Event::Tick)); // a step: redraw
+//! assert!(!on_event(&Event::Tick)); // too soon for the next one
+//! assert_eq!(pulse_frame, 1);
+//!
 //! // ... in render:
-//! StatusIndicator::busy().pulsing(true).frame(pulse_frame)
+//! let dot = |frame| {
+//!     let mut buffer = Buffer::new(1, 1);
+//!     StatusIndicator::busy()
+//!         .pulsing(true)
+//!         .frame(frame)
+//!         .render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 1, 1)));
+//!     buffer.get(0, 0).unwrap().symbol
+//! };
+//! assert_eq!(dot(pulse_frame), '●');
+//! assert_eq!(dot(6), ' '); // frames 6 and 7 of the cycle hide the dot
 //! ```
 
 mod render;

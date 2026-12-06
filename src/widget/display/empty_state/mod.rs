@@ -4,23 +4,27 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{EmptyState, EmptyStateType, empty_state};
+//! ```rust
+//! use revue::widget::{empty_state, EmptyState, EmptyStateType};
 //!
-//! // Basic empty state
-//! EmptyState::new("No items yet")
+//! // Basic empty state: icon, title and description, with a blank row
+//! // between the icon and the title
+//! let basic = EmptyState::new("No items yet")
 //!     .description("Create your first item to get started");
+//! assert_eq!(basic.height(), 4);
 //!
-//! // Search with no results
-//! empty_state("No results found")
+//! // Search with no results; the action hint takes two more rows
+//! let search = empty_state("No results found")
 //!     .state_type(EmptyStateType::NoResults)
 //!     .description("Try adjusting your search terms")
 //!     .action("Clear search");
+//! assert_eq!(search.height(), 6);
 //!
 //! // Error state
-//! EmptyState::error("Failed to load data")
+//! let error = EmptyState::error("Failed to load data")
 //!     .description("Check your connection and try again")
 //!     .action("Retry");
+//! assert_eq!(error.height(), 6);
 //! ```
 
 mod render;

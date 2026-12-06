@@ -5,21 +5,25 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{Digits, DigitStyle};
+//! ```rust
+//! use revue::style::Color;
+//! use revue::widget::{digits, DigitStyle, Digits};
 //!
 //! // Simple counter display
 //! let counter = Digits::new(42);
+//! assert_eq!(counter.format_value(), "42");
 //!
 //! // Clock display with colons
 //! let clock = Digits::new("12:34:56")
 //!     .style(DigitStyle::Block)
 //!     .fg(Color::CYAN);
+//! assert_eq!(clock.render_lines()[0], "  █ ███   ███ █ █   ███ ███ ");
 //!
-//! // Price display
+//! // Price display: the prefix goes on the row below the digits
 //! let price = digits(1234.56)
 //!     .prefix("$")
 //!     .separator(',');
+//! assert_eq!(price.format_value(), "1,234.56");
 //! ```
 
 mod builders;

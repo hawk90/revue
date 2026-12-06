@@ -35,13 +35,20 @@ pub enum DividerStyle {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
 ///
-/// vstack()
+/// let page = vstack()
 ///     .child(text("Section 1"))
 ///     .child(divider())
-///     .child(text("Section 2"))
+///     .child(text("Section 2"));
+///
+/// let mut buffer = Buffer::new(9, 3);
+/// page.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 9, 3)));
+/// let row = |y| -> String { (0..9).map(|x| buffer.get(x, y).unwrap().symbol).collect() };
+/// assert_eq!(row(0), "Section 1");
+/// assert_eq!(row(1), "─────────");
+/// assert_eq!(row(2), "Section 2");
 /// ```
 #[derive(Clone)]
 pub struct Divider {
