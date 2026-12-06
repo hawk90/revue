@@ -160,14 +160,26 @@ impl HotReload {
     ///
     /// # Errors
     ///
-    /// Returns `notify::Error` (of notify 8) if:
-    /// - The path doesn't exist
-    /// - Insufficient permissions to watch the path
-    /// - The watcher limit has been reached
+    /// Every error is a `notify::Error` of notify 8.
     ///
-    /// Returns `PathValidationError` if:
-    /// - The path contains null bytes
-    /// - The path attempts to escape the current directory (e.g., `../../../etc/passwd`)
+    /// A path that fails validation is rejected before it is watched, with
+    /// kind `ErrorKind::Io` holding a [`std::io::ErrorKind::PermissionDenied`]
+    /// error whose message starts with `Path validation failed:`. That is the
+    /// case when:
+    /// - The path contains a null byte
+    /// - The path exists and resolves (after `..` and symlinks) outside the
+    ///   current directory, e.g. `/etc/passwd` or `../../../etc/passwd`
+    /// - The path does not exist, and its parent exists but resolves outside
+    ///   the current directory or cannot be resolved
+    /// - The current directory cannot be read
+    ///
+    /// A missing path whose parent is missing too passes validation.
+    ///
+    /// Otherwise the watcher's own error is returned, for example:
+    /// - `ErrorKind::PathNotFound` if the path doesn't exist
+    /// - `ErrorKind::Io` if the path cannot be watched (e.g. insufficient
+    ///   permissions)
+    /// - `ErrorKind::MaxFilesWatch` if the watcher limit has been reached
     pub fn watch(&mut self, path: impl AsRef<Path>) -> Result<(), notify8::Error> {
         let path = path.as_ref().to_path_buf();
 
