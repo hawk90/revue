@@ -5,23 +5,39 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
-//! use revue::patterns::form::FormState;
-//! use revue::widget::{Form, FormField};
+//! ```rust
+//! use revue::patterns::FormState;
+//! use revue::widget::{form_widget, Button};
+//! use std::cell::RefCell;
+//! use std::rc::Rc;
+//! use std::sync::Arc;
 //!
 //! let form_state = FormState::new()
 //!     .field("email", |f| f.label("Email").required().email())
-//!     .field("password", |f| f.label("Password").required().min_length(8))
+//!     .field("password", |f| f.label("Password").password().required().min_length(8))
 //!     .build();
 //!
-//! Form::new(form_state.clone())
-//!     .on_submit(|data| {
-//!         println!("Form submitted: {:?}", data);
-//!     })
-//!     .child(FormField::new("email").placeholder("Enter email"))
-//!     .child(FormField::new("password").input_type(InputType::Password))
-//!     .child(Button::new("Submit").submit());
+//! let sent = Rc::new(RefCell::new(None));
+//! let sink = sent.clone();
+//!
+//! // The form draws every field of the state, with its errors
+//! let form = form_widget(form_state.clone())
+//!     .title("Sign in")
+//!     .on_submit(Arc::new(move |data| {
+//!         *sink.borrow_mut() = Some(data);
+//!     }));
+//!
+//! // It draws no button: put one next to it and call `submit` when it is pressed
+//! let submit = Button::new("Submit");
+//!
+//! form_state.set_value("email", "ada@example.com");
+//! form_state.set_value("password", "short");
+//! form.submit(); // invalid: the callback does not run
+//! assert!(sent.borrow().is_none());
+//!
+//! form_state.set_value("password", "correct horse");
+//! form.submit();
+//! assert_eq!(sent.borrow().as_ref().unwrap()["email"], "ada@example.com");
 //! ```
 
 mod field_render;
