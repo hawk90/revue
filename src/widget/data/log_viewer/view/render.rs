@@ -56,7 +56,14 @@ impl Columns {
             0
         };
         let level = if viewer.show_levels { 5 } else { 0 };
-        let source = if viewer.show_source { 12 } else { 0 };
+        // 12 columns with the space after it, but never past the area,
+        // like the timestamp (#1723)
+        let source = if viewer.show_source {
+            let room = width.saturating_sub(line_number + bookmark + timestamp + level);
+            12.min(room)
+        } else {
+            0
+        };
         let prefix = line_number + bookmark + timestamp + level + source;
         Self {
             line_number,
@@ -266,7 +273,8 @@ impl LogViewer {
 
         if self.show_source {
             if let Some(ref src) = entry.source {
-                let src_display = truncate_with_ellipsis(src, columns.source as usize - 1);
+                let src_display =
+                    truncate_with_ellipsis(src, columns.source.saturating_sub(1).into());
                 self.draw_chars(ctx, x, y, &src_display, self.source_fg, row_bg);
             }
             x = columns.message_x();

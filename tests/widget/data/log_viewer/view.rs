@@ -242,7 +242,63 @@ fn test_log_viewer_long_source_is_cut_with_an_ellipsis() {
     }
 }
 
-/// Each prefix column, when turned off, gives its width to the message./// Each prefix column, when turned off, gives its width to the message.
+/// In an area too narrow for the 12-column source, the column takes the
+/// room left after the line number (6) and the bookmark (2), keeps its
+/// space, and the source is cut with `…` within it; nothing is drawn past
+/// the area, here at an offset (#1723)
+#[test]
+fn test_log_viewer_narrow_source_column_takes_the_room_left() {
+    const SOURCE_FG: Color = Color::rgb(150, 120, 200);
+    // (source, area width, the source column's cells; `_` is the second
+    // cell of a wide glyph)
+    for (source, width, shown) in [
+        ("network", 21, "network     "),
+        ("network", 20, "network     "),
+        ("network", 16, "network "),
+        ("network", 15, "netwo… "),
+        ("network", 14, "netw… "),
+        ("network", 10, "… "),
+        ("network", 9, " "),
+        ("network", 8, ""),
+        ("가나다", 15, "가_나_다_ "),
+        ("가나다", 14, "가_나_… "),
+    ] {
+        let mut viewer = bare().show_line_numbers(true).show_source(true);
+        viewer.push_entry(LogEntry::new("raw", 1).source(source).message("m"));
+        let mut buffer = Buffer::new(width + 6, 1);
+        let mut ctx = RenderContext::new(&mut buffer, Rect::new(3, 0, width, 1));
+        viewer.render(&mut ctx);
+        let case = format!("{source} width {width}");
+        // The column starts after the offset, the line number and the
+        // bookmark
+        let len = shown.chars().count() as u16;
+        let symbol = |x: u16| match buffer.get(x, 0).unwrap().symbol {
+            '\0' => '_',
+            ch => ch,
+        };
+        let symbols: String = (11..11 + len).map(symbol).collect();
+        assert_eq!(symbols, shown, "{case}");
+        for (x, ch) in (11..).zip(shown.chars()) {
+            if ch != ' ' && ch != '_' {
+                let cell = buffer.get(x, 0).unwrap();
+                assert_eq!(cell.fg, Some(SOURCE_FG), "{case} x {x}");
+            }
+        }
+        // The message follows the column when room is left, and nothing
+        // is drawn past the area
+        let message_x = 11 + len;
+        for x in message_x..width + 6 {
+            let expected = if x == message_x && x < 3 + width {
+                'm'
+            } else {
+                ' '
+            };
+            assert_eq!(symbol(x), expected, "{case} x {x}");
+        }
+    }
+}
+
+/// Each prefix column, when turned off, gives its width to the message.
 #[test]
 fn test_log_viewer_message_starts_after_the_shown_columns() {
     for mask in 0..16u8 {
