@@ -16,7 +16,7 @@
 //!
 //! ## Character Width
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::text::char_width;
 //!
 //! // ASCII characters are width 1
@@ -56,12 +56,12 @@
 //!
 //! ## Bidirectional Text
 //!
-//! ```rust,ignore
-//! use revue::text::{detect_direction, contains_rtl, mirror_char};
+//! ```rust
+//! use revue::text::{contains_rtl, detect_direction, mirror_char, ResolvedDirection};
 //!
 //! // Detect text direction
-//! assert_eq!(detect_direction("Hello"), TextDirection::LTR);
-//! assert_eq!(detect_direction("مرحبا"), TextDirection::RTL);
+//! assert_eq!(detect_direction("Hello"), ResolvedDirection::Ltr);
+//! assert_eq!(detect_direction("مرحبا"), ResolvedDirection::Rtl);
 //!
 //! // Check for RTL
 //! assert!(contains_rtl("Hello مرحبا World"));
@@ -94,20 +94,18 @@
 //!
 //! Handle text that exceeds available space:
 //!
-//! ```rust,ignore
-//! use revue::text::{truncate, truncate_middle, Overflow};
+//! ```rust
+//! use revue::text::{truncate, truncate_middle, Overflow, TextWrapper, WrapMode};
 //!
 //! // Truncate at end
-//! truncate("Very long text", 10, &Overflow::Ellipsis);
-//! // "Very long…"
+//! assert_eq!(truncate("Very long text", 10), "Very long…");
 //!
 //! // Truncate in middle
-//! truncate_middle("Very long text here", 10);
-//! // "Very… here"
+//! assert_eq!(truncate_middle("Very long text here", 10), "Very… here");
 //!
 //! // Truncate without indicator
-//! truncate("Very long text", 10, &Overflow::Clip);
-//! // "Very long "
+//! let clip = TextWrapper::new(10).mode(WrapMode::NoWrap).overflow(Overflow::Clip);
+//! assert_eq!(clip.wrap("Very long text"), ["Very long "]);
 //! ```
 //!
 //! # Character Width Tables
@@ -124,23 +122,24 @@
 //!
 //! # Text Alignment
 //!
-//! ```rust,ignore
-//! use revue::text::{TextAlign, calculate_alignment};
+//! ```rust
+//! use revue::text::{ResolvedDirection, RtlLayout, TextAlign};
 //!
 //! let text = "Hello";
 //! let width = 10;
+//! let layout = |align| RtlLayout::new(width, ResolvedDirection::Ltr).align(align);
 //!
 //! // Left align
-//! let aligned = calculate_alignment(text, width, TextAlign::Left);
-//! // "Hello     "
+//! let aligned = layout(TextAlign::Left).pad(text, text.len());
+//! assert_eq!(aligned, "Hello     ");
 //!
 //! // Center align
-//! let aligned = calculate_alignment(text, width, TextAlign::Center);
-//! // "  Hello   "
+//! let aligned = layout(TextAlign::Center).pad(text, text.len());
+//! assert_eq!(aligned, "  Hello   ");
 //!
 //! // Right align
-//! let aligned = calculate_alignment(text, width, TextAlign::Right);
-//! // "     Hello"
+//! let aligned = layout(TextAlign::Right).pad(text, text.len());
+//! assert_eq!(aligned, "     Hello");
 //! ```
 
 pub mod bidi;
