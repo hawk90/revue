@@ -17,20 +17,25 @@
 //!
 //! # Quick Start
 //!
-//! ```rust,ignore
-//! use revue::render::{Terminal, Buffer};
+//! ```rust
+//! use revue::render::{Buffer, Terminal};
 //!
-//! // Create terminal
-//! let mut terminal = Terminal::new()?;
+//! // Create terminal (`Terminal::new(std::io::stdout())` for the real one;
+//! // any writer works, here an in-memory one)
+//! let mut terminal = Terminal::with_size(Vec::new(), 20, 2);
 //!
 //! // Create buffer matching terminal size
-//! let mut buffer = Buffer::new(terminal.size()?);
+//! let (width, height) = terminal.size();
+//! let mut buffer = Buffer::new(width, height);
 //!
 //! // Draw to buffer
-//! buffer.set_string(0, 0, "Hello, World!", style);
+//! buffer.put_str(0, 0, "Hello, World!");
 //!
 //! // Render with diffing
-//! terminal.draw(&buffer)?;
+//! terminal.render(&buffer)?;
+//! let output = String::from_utf8_lossy(terminal.writer());
+//! assert!(output.contains("Hello,") && output.contains("World!")); // the space is skipped
+//! # Ok::<(), revue::Error>(())
 //! ```
 //!
 //! # Double Buffering
@@ -45,26 +50,37 @@
 //!
 //! # Cell Rendering
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::render::{Cell, Modifier};
+//! use revue::style::Color;
 //!
 //! // Create a styled cell
 //! let cell = Cell::new('A')
-//!     .fg(Color::Blue)
-//!     .bg(Color::Black)
-//!     .modifier(Modifier::BOLD);
+//!     .fg(Color::BLUE)
+//!     .bg(Color::BLACK)
+//!     .bold();
+//! assert_eq!(cell.modifier, Modifier::BOLD);
+//! assert_eq!(cell.fg, Some(Color::BLUE));
 //! ```
 //!
 //! # Image Support
 //!
-//! ```rust,ignore
-//! use revue::render::image_protocol::KittyImage;
+//! ```rust
+//! # #[cfg(feature = "image")]
+//! # {
+//! use revue::render::{ImageEncoder, ImageProtocol};
 //!
 //! // Detect image support
-//! if let Some(protocol) = KittyImage::detect() {
-//!     // Render image
-//!     protocol.draw_image(x, y, &image_data)?;
+//! let protocol = ImageProtocol::detect();
+//! if protocol.is_supported() {
+//!     // Encode an image as that protocol's escape sequence
+//!     let red_pixel = ImageEncoder::from_rgb(vec![255, 0, 0], 1, 1).protocol(protocol);
+//!     let _escape = red_pixel.encode(2, 1, 1);
 //! }
+//!
+//! let kitty = ImageEncoder::from_rgb(vec![255, 0, 0], 1, 1).protocol(ImageProtocol::Kitty);
+//! assert!(kitty.encode(2, 1, 1).starts_with("\x1b_G"));
+//! # }
 //! ```
 //!
 //! # Performance

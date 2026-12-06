@@ -156,12 +156,19 @@ impl<W: Write> Terminal<W> {
     ///
     /// # Example
     ///
-    /// ```ignore
+    /// ```rust
     /// use revue::layout::Rect;
+    /// use revue::render::{Buffer, Terminal};
+    ///
+    /// let mut terminal = Terminal::with_size(Vec::new(), 40, 10);
+    /// let mut buffer = Buffer::new(40, 10);
+    /// buffer.put_str(12, 6, "updated");
     ///
     /// // Only diff the area where a widget was updated
     /// let dirty = [Rect::new(10, 5, 20, 3)];
     /// terminal.render_dirty(&buffer, &dirty)?;
+    /// assert!(String::from_utf8_lossy(terminal.writer()).contains("updated"));
+    /// # Ok::<(), revue::Error>(())
     /// ```
     pub fn render_dirty(&mut self, buffer: &Buffer, dirty_rects: &[Rect]) -> Result<()> {
         let changes = diff::diff(&self.current, buffer, dirty_rects);
