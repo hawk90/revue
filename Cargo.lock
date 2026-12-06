@@ -2904,7 +2904,7 @@ dependencies = [
  "include_dir",
  "indicatif",
  "libc",
- "notify 8.2.2",
+ "notify 9.0.0",
  "serde",
  "serde_json",
  "tempfile",
