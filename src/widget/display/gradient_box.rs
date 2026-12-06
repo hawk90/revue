@@ -100,6 +100,10 @@ impl GradientBox {
 
     /// Set fill character (default: '█')
     ///
+    /// The gradient stays behind the fill: the full block is drawn in the
+    /// gradient color, any other glyph in black or white, whichever reads on
+    /// the gradient.
+    ///
     /// Common choices:
     /// - '█' - Full block (dense)
     /// - '░' - Light shade (sparse)
