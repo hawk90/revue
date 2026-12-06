@@ -51,58 +51,73 @@
 //!
 //! ## Text Input
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
-//! input()
+//! let name = input()
 //!     .placeholder("Enter your name...")
 //!     .value("Default text");
+//! assert_eq!(name.get_value(), "Default text");
 //! ```
 //!
 //! ## Button
 //!
-//! ```rust,ignore
+//! A button does not take a callback: [`Button::handle_key`] (or
+//! `handle_mouse`) returns `true` when it was clicked, and the app acts on it.
+//!
+//! ```rust
 //! use revue::prelude::*;
 //!
-//! button("Click Me")
-//!     .variant(ButtonVariant::Primary)
-//!     .on_click(|_| println!("Clicked!"));
+//! let mut ok = button("Click Me")
+//!     .variant(ButtonVariant::Primary);
+//!
+//! if ok.handle_key(&Key::Enter) {
+//!     println!("Clicked!");
+//! }
+//! # assert!(ok.handle_key(&Key::Char(' ')));
 //! ```
 //!
 //! ## Checkbox
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
-//! checkbox("Remember me")
-//!     .checked(true)
-//!     .on_change(|checked| println!("Checked: {}", checked));
+//! let mut remember = checkbox("Remember me")
+//!     .checked(true);
+//!
+//! // Enter or Space toggles it; `handle_key` says whether it changed
+//! if remember.handle_key(&Key::Char(' ')) {
+//!     println!("Checked: {}", remember.is_checked());
+//! }
+//! assert!(!remember.is_checked());
 //! ```
 //!
 //! ## Slider
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
+//! use revue::widget::slider;
 //!
-//! slider()
-//!     .min(0)
-//!     .max(100)
-//!     .value(50)
-//!     .step(5);
+//! let mut volume = slider()
+//!     .range(0.0, 100.0)
+//!     .step(5.0)
+//!     .value(50.0)
+//!     .focused(true);
+//!
+//! // Right (or `l`) moves one step
+//! volume.handle_key(&Key::Right);
+//! assert_eq!(volume.get_value(), 55.0);
 //! ```
 //!
 //! ## Select
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
-//! select()
-//!     .options(vec![
-//!         ("Option 1", "1"),
-//!         ("Option 2", "2"),
-//!         ("Option 3", "3"),
-//!     ])
-//!     .selected("1");
+//! let choice = select()
+//!     .options(vec!["Option 1", "Option 2", "Option 3"])
+//!     .selected(0);
+//! assert_eq!(choice.value(), Some("Option 1"));
 //! ```
 
 pub mod autocomplete;

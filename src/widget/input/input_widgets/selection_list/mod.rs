@@ -5,8 +5,8 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{SelectionList, selection_list};
+//! ```rust
+//! use revue::widget::{selection_list, SelectionList};
 //!
 //! // Create a multi-select list
 //! let list = SelectionList::new(vec![
@@ -14,6 +14,7 @@
 //!     "Option 2",
 //!     "Option 3",
 //! ]).selected(vec![0, 2]);
+//! assert_eq!(list.get_selected_values(), ["Option 1", "Option 3"]);
 //!
 //! // With checkboxes
 //! let features = selection_list(vec![
@@ -21,6 +22,7 @@
 //!     "Feature B",
 //!     "Feature C",
 //! ]).show_checkboxes(true);
+//! assert!(features.get_selected().is_empty());
 //! ```
 //!
 //! # Keys

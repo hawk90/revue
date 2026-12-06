@@ -41,16 +41,20 @@ use crate::{impl_props_builders, impl_styled_view};
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::prelude::*;
 ///
 /// let mut editor = TextArea::new()
 ///     .content("Hello, World!\nLine 2")
 ///     .line_numbers(true)
-///     .wrap(true);
+///     .wrap(true)
+///     .focused(true); // only a focused TextArea takes keys
+/// assert_eq!(editor.line_count(), 2);
 ///
-/// // Handle key events
+/// // Handle key events: typing goes in at the cursor
+/// editor.handle_key(&Key::End);
 /// editor.handle_key(&Key::Char('a'));
+/// assert_eq!(editor.get_content(), "Hello, World!a\nLine 2");
 /// ```
 ///
 /// # Keyboard Shortcuts
