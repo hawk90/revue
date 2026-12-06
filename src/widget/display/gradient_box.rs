@@ -335,9 +335,7 @@ impl View for GradientBox {
         if self.fill_char != ' ' {
             for y in 0..height {
                 for x in 0..width {
-                    let mut cell = Cell::new(self.fill_char);
-                    cell.fg = Some(self.get_contrast_color_at(x, y, width, height));
-                    ctx.set(x, y, cell);
+                    self.fill_cell(ctx, x, y, width, height);
                 }
             }
         }
@@ -386,6 +384,24 @@ impl GradientBox {
         }
     }
 
+    /// Draw the fill character over the gradient already in the cell
+    ///
+    /// The cell keeps its gradient background. The full block `█` covers
+    /// the whole cell with its foreground, so it is drawn in the gradient
+    /// color itself; any other glyph is drawn in black or white, whichever
+    /// reads on the gradient.
+    fn fill_cell(&self, ctx: &mut RenderContext, x: u16, y: u16, width: u16, height: u16) {
+        let bg = ctx.get(x, y).and_then(|cell| cell.bg);
+        let fg = if self.fill_char == '█' {
+            bg.unwrap_or_else(|| self.gradient.at(self.t_at(x, y, width, height)))
+        } else {
+            self.get_contrast_color_at(x, y, width, height)
+        };
+        let mut cell = Cell::new(self.fill_char).fg(fg);
+        cell.bg = bg;
+        ctx.set(x, y, cell);
+    }
+
     /// Two gradient rows per cell: `▀` in the top row's color over the
     /// bottom row's
     fn render_half_block(&self, ctx: &mut RenderContext, width: u16, height: u16) {
@@ -408,13 +424,6 @@ impl GradientBox {
 
                 let color = self.gradient.at(t);
                 ctx.set_bg(px, py, color);
-
-                // Apply fill character
-                if self.fill_char != ' ' {
-                    let mut cell = Cell::new(self.fill_char);
-                    cell.fg = Some(self.get_contrast_color_at(px, py, width, height));
-                    ctx.set(px, py, cell);
-                }
             }
         }
     }
