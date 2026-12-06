@@ -138,15 +138,26 @@ macro_rules! bordered {
 /// ```
 #[macro_export]
 macro_rules! text {
+    // Color name: a lowercase name or a `Color` constant
+    (@color white) => { $crate::style::Color::WHITE };
+    (@color black) => { $crate::style::Color::BLACK };
+    (@color red) => { $crate::style::Color::RED };
+    (@color green) => { $crate::style::Color::GREEN };
+    (@color blue) => { $crate::style::Color::BLUE };
+    (@color cyan) => { $crate::style::Color::CYAN };
+    (@color yellow) => { $crate::style::Color::YELLOW };
+    (@color magenta) => { $crate::style::Color::MAGENTA };
+    (@color transparent) => { $crate::style::Color::TRANSPARENT };
+    (@color $color:ident) => { $crate::style::Color::$color };
     // Text with color and modifiers
     ($content:expr, $color:ident, bold) => {{
         $crate::widget::Text::new($content)
-            .fg($crate::style::Color::$color)
+            .fg($crate::text!(@color $color))
             .bold()
     }};
     ($content:expr, $color:ident, italic) => {{
         $crate::widget::Text::new($content)
-            .fg($crate::style::Color::$color)
+            .fg($crate::text!(@color $color))
             .italic()
     }};
     // Text with color
@@ -163,7 +174,7 @@ macro_rules! text {
         $crate::widget::Text::info($content)
     }};
     ($content:expr, $color:ident) => {{
-        $crate::widget::Text::new($content).fg($crate::style::Color::$color)
+        $crate::widget::Text::new($content).fg($crate::text!(@color $color))
     }};
     // Plain text
     ($content:expr) => {{
@@ -199,26 +210,57 @@ macro_rules! text {
 macro_rules! ui {
     // VStack with options
     (vstack(gap: $gap:expr) { $($child:tt)* }) => {{
-        $crate::widget::vstack()
-            .gap($gap)
-            $(.child($crate::ui!(@child $child)))*
+        $crate::ui!(@children ($crate::widget::vstack().gap($gap)) $($child)*)
     }};
     // VStack without options
     (vstack { $($child:tt)* }) => {{
-        $crate::widget::vstack()
-            $(.child($crate::ui!(@child $child)))*
+        $crate::ui!(@children ($crate::widget::vstack()) $($child)*)
     }};
     // HStack with options
     (hstack(gap: $gap:expr) { $($child:tt)* }) => {{
-        $crate::widget::hstack()
-            .gap($gap)
-            $(.child($crate::ui!(@child $child)))*
+        $crate::ui!(@children ($crate::widget::hstack().gap($gap)) $($child)*)
     }};
     // HStack without options
     (hstack { $($child:tt)* }) => {{
-        $crate::widget::hstack()
-            $(.child($crate::ui!(@child $child)))*
+        $crate::ui!(@children ($crate::widget::hstack()) $($child)*)
     }};
+    // Children, one at a time: each is added to the container `$parent`
+    (@children ($parent:expr)) => {
+        $parent
+    };
+    // A nested container: `vstack { .. }`, `hstack(gap: 1) { .. }`
+    (@children ($parent:expr) vstack $(($($opt:tt)*))? { $($inner:tt)* } $($rest:tt)*) => {
+        $crate::ui!(@children
+            ($parent.child($crate::ui!(vstack $(($($opt)*))? { $($inner)* })))
+            $($rest)*)
+    };
+    (@children ($parent:expr) hstack $(($($opt:tt)*))? { $($inner:tt)* } $($rest:tt)*) => {
+        $crate::ui!(@children
+            ($parent.child($crate::ui!(hstack $(($($opt)*))? { $($inner)* })))
+            $($rest)*)
+    };
+    // A path call: `Text::new("a")`, then any method calls
+    (@children ($parent:expr) $head:ident $(:: $seg:ident)+ ($($args:tt)*) $($rest:tt)*) => {
+        $crate::ui!(@chain ($parent) ($head $(:: $seg)+ ($($args)*)) $($rest)*)
+    };
+    (@children ($parent:expr) :: $head:ident $(:: $seg:ident)* ($($args:tt)*) $($rest:tt)*) => {
+        $crate::ui!(@chain ($parent) (:: $head $(:: $seg)* ($($args)*)) $($rest)*)
+    };
+    // A macro call: `bordered!["Stats"; Text::new("100")]`, then any method calls
+    (@children ($parent:expr) $name:ident ! $args:tt $($rest:tt)*) => {
+        $crate::ui!(@chain ($parent) ($name ! $args) $($rest)*)
+    };
+    // One token tree: `(any_expression)`, a variable, a literal
+    (@children ($parent:expr) $child:tt $($rest:tt)*) => {
+        $crate::ui!(@children ($parent.child($crate::ui!(@child $child))) $($rest)*)
+    };
+    // Method calls after a path or macro call child
+    (@chain ($parent:expr) ($($expr:tt)*) . $method:ident ($($args:tt)*) $($rest:tt)*) => {
+        $crate::ui!(@chain ($parent) ($($expr)* . $method ($($args)*)) $($rest)*)
+    };
+    (@chain ($parent:expr) ($($expr:tt)*) $($rest:tt)*) => {
+        $crate::ui!(@children ($parent.child($($expr)*)) $($rest)*)
+    };
     // Child processing - recursive ui! call
     (@child vstack $($rest:tt)*) => {{
         $crate::ui!(vstack $($rest)*)

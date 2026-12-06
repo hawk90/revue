@@ -196,6 +196,62 @@ fn test_text_macro_italic_modifier() {
     assert!(!cell.modifier.contains(Modifier::BOLD));
 }
 
+#[test]
+fn test_text_macro_lowercase_color_with_modifier() {
+    // Lowercase names work in the modifier arms too (#1739)
+    assert_same(
+        &text!("Success", green, bold),
+        &Text::new("Success").fg(Color::GREEN).bold(),
+        8,
+        1,
+    );
+    assert_same(
+        &text!("Note", magenta, italic),
+        &Text::new("Note").fg(Color::MAGENTA).italic(),
+        8,
+        1,
+    );
+}
+
+#[test]
+fn test_text_macro_every_lowercase_color() {
+    // Every lowercase name means the same as its constant, with or without
+    // a modifier
+    macro_rules! check {
+        ($($lower:ident = $upper:ident),*) => {$(
+            assert_same(&text!("ab", $lower), &text!("ab", $upper), 3, 1);
+            assert_same(&text!("ab", $lower, bold), &text!("ab", $upper, bold), 3, 1);
+            assert_same(&text!("ab", $lower, italic), &text!("ab", $upper, italic), 3, 1);
+            assert_eq!(
+                render(&text!("ab", $lower, bold), 3, 1).get(1, 0).unwrap().fg,
+                Some(Color::$upper),
+                stringify!($lower)
+            );
+        )*};
+    }
+    check!(
+        white = WHITE,
+        black = BLACK,
+        red = RED,
+        green = GREEN,
+        blue = BLUE,
+        cyan = CYAN,
+        yellow = YELLOW,
+        magenta = MAGENTA,
+        transparent = TRANSPARENT
+    );
+}
+
+#[test]
+fn test_text_macro_lowercase_color_without_semantic_arm() {
+    let t = text!("Blue", blue);
+    let buffer = render(&t, 5, 1);
+    for x in 0..4 {
+        assert_eq!(buffer.get(x, 0).unwrap().fg, Some(Color::BLUE), "cell {x}");
+    }
+    assert_eq!(buffer.get(4, 0).unwrap().fg, None);
+}
+
 // =========================================================================
 // bordered!
 // =========================================================================
@@ -253,10 +309,9 @@ fn test_bordered_macro_rounded() {
 #[test]
 #[allow(unused_parens)]
 fn test_ui_macro() {
-    // Each child is a single token tree, so expressions are parenthesized
-    // (which ui! then reports as unnecessary parentheses).
-    // (The nested `hstack { .. }` form shown in the ui! docs does not
-    // compile: the children are matched one token tree at a time.)
+    // A parenthesized child is still one expression (which ui! then
+    // reports as unnecessary parentheses); unparenthesized and nested
+    // children are tested below.
     let layout = ui! {
         vstack(gap: 1) {
             (Text::heading("Title"))
@@ -284,6 +339,103 @@ fn test_ui_macro() {
     assert_same(
         &row,
         &hstack().child(Text::new("L")).child(Text::new("R")),
+        10,
+        1,
+    );
+}
+
+#[test]
+fn test_ui_macro_nested_containers() {
+    // The documented nested form (#1738)
+    let layout = ui! {
+        vstack(gap: 1) {
+            Text::heading("Dashboard")
+            hstack {
+                bordered!["Stats"; Text::new("100")]
+                bordered!["Users"; Text::new("42")]
+            }
+            Text::muted("Press 'q' to quit")
+        }
+    };
+    assert_eq!(layout.len(), 3);
+    assert_same(
+        &layout,
+        &vstack()
+            .gap(1)
+            .child(Text::heading("Dashboard"))
+            .child(
+                hstack()
+                    .child(Border::single().title("Stats").child(Text::new("100")))
+                    .child(Border::single().title("Users").child(Text::new("42"))),
+            )
+            .child(Text::muted("Press 'q' to quit")),
+        30,
+        8,
+    );
+}
+
+#[test]
+fn test_ui_macro_nested_container_options_and_depth() {
+    // vstack inside hstack inside vstack, with and without a gap, an empty
+    // container and a nested container as the first and the last child
+    let layout = ui! {
+        vstack {
+            hstack(gap: 2) {
+                vstack(gap: 1) {
+                    Text::new("a")
+                    Text::new("b")
+                }
+                Text::new("c")
+            }
+            hstack {}
+            vstack {
+                Text::new("d")
+            }
+        }
+    };
+    assert_eq!(layout.len(), 3);
+    assert_same(
+        &layout,
+        &vstack()
+            .child(
+                hstack()
+                    .gap(2)
+                    .child(vstack().gap(1).child(Text::new("a")).child(Text::new("b")))
+                    .child(Text::new("c")),
+            )
+            .child(hstack())
+            .child(vstack().child(Text::new("d"))),
+        12,
+        6,
+    );
+    let empty = ui! { hstack(gap: 1) {} };
+    assert_eq!(empty.len(), 0);
+}
+
+#[test]
+#[allow(unused_parens)]
+fn test_ui_macro_mixed_children() {
+    // Parenthesized, a variable, a path call with method calls and a macro
+    // call with a method call, side by side
+    let name = Text::new("v");
+    let layout = ui! {
+        hstack {
+            (Text::new("p"))
+            name
+            Text::new("m").bold().fg(Color::RED)
+            text!("t", green).italic()
+            ::revue::widget::Text::new("q")
+        }
+    };
+    assert_eq!(layout.len(), 5);
+    assert_same(
+        &layout,
+        &hstack()
+            .child(Text::new("p"))
+            .child(Text::new("v"))
+            .child(Text::new("m").bold().fg(Color::RED))
+            .child(Text::success("t").italic())
+            .child(Text::new("q")),
         10,
         1,
     );
