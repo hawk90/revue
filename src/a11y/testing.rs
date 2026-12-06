@@ -4,15 +4,25 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::a11y::testing::A11yTestRunner;
-//! use revue::widget::{Text, Button};
-//! use revue::utils::Role;
+//! use revue::utils::{AccessibleNode, AccessibleState, Role};
 //!
 //! let mut runner = A11yTestRunner::new();
-//! runner.assert_focus_order(&["button1", "button2", "input1"]);
+//! runner
+//!     .register_widget(
+//!         "button1",
+//!         AccessibleNode::with_id("button1", Role::Button).state(AccessibleState::new().position(1, 2)),
+//!     )
+//!     .register_widget(
+//!         "submit-btn",
+//!         AccessibleNode::with_id("submit-btn", Role::Button)
+//!             .label("Submit Form")
+//!             .state(AccessibleState::new().position(2, 2)),
+//!     );
+//! runner.assert_focus_order(&["button1", "submit-btn"]);
 //! runner.assert_aria_label("submit-btn", "Submit Form");
-//! runner.assert_contrast_ratio("button-text", 4.5); // WCAG AA standard
+//! runner.assert_role("submit-btn", Role::Button);
 //! ```
 
 use crate::utils::accessibility::{AccessibilityManager, AccessibleNode, Role};
@@ -50,9 +60,21 @@ impl A11yTestRunner {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
+    /// Only focusable widgets count; they are ordered by their
+    /// `pos_in_set` ([`AccessibleState::position`](crate::utils::AccessibleState::position)).
+    ///
+    /// ```rust
     /// # use revue::a11y::testing::A11yTestRunner;
-    /// # let mut runner = A11yTestRunner::new();
+    /// use revue::utils::{AccessibleNode, AccessibleState, Role};
+    ///
+    /// let node = |id: &str, role, pos| {
+    ///     AccessibleNode::with_id(id, role).state(AccessibleState::new().position(pos, 3))
+    /// };
+    /// let mut runner = A11yTestRunner::new();
+    /// runner
+    ///     .register_widget("submit-btn", node("submit-btn", Role::Button, 3))
+    ///     .register_widget("username", node("username", Role::TextInput, 1))
+    ///     .register_widget("password", node("password", Role::TextInput, 2));
     /// runner.assert_focus_order(&["username", "password", "submit-btn"]);
     /// ```
     pub fn assert_focus_order(&self, expected_ids: &[&str]) {
@@ -91,9 +113,14 @@ impl A11yTestRunner {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
+    /// ```rust
     /// # use revue::a11y::testing::A11yTestRunner;
-    /// # let mut runner = A11yTestRunner::new();
+    /// # use revue::utils::{AccessibleNode, Role};
+    /// let mut runner = A11yTestRunner::new();
+    /// runner.register_widget(
+    ///     "submit-btn",
+    ///     AccessibleNode::with_id("submit-btn", Role::Button).label("Submit Form"),
+    /// );
     /// runner.assert_aria_label("submit-btn", "Submit Form");
     /// ```
     pub fn assert_aria_label(&self, widget_id: &str, expected_label: &str) {
@@ -113,10 +140,11 @@ impl A11yTestRunner {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
+    /// ```rust
     /// # use revue::a11y::testing::A11yTestRunner;
-    /// # use revue::utils::Role;
-    /// # let mut runner = A11yTestRunner::new();
+    /// use revue::utils::{AccessibleNode, Role};
+    /// let mut runner = A11yTestRunner::new();
+    /// runner.register_widget("submit-btn", AccessibleNode::with_id("submit-btn", Role::Button));
     /// runner.assert_role("submit-btn", Role::Button);
     /// ```
     pub fn assert_role(&self, widget_id: &str, expected_role: Role) {
@@ -135,9 +163,20 @@ impl A11yTestRunner {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
+    /// ```rust
     /// # use revue::a11y::testing::A11yTestRunner;
-    /// # let mut runner = A11yTestRunner::new();
+    /// # use revue::utils::{AccessibleNode, Role};
+    /// let mut runner = A11yTestRunner::new();
+    /// runner
+    ///     .register_widget(
+    ///         "email-input",
+    ///         AccessibleNode::with_id("email-input", Role::TextInput)
+    ///             .property("aria-required", "true"),
+    ///     )
+    ///     .register_widget(
+    ///         "optional-input",
+    ///         AccessibleNode::with_id("optional-input", Role::TextInput),
+    ///     );
     /// runner.assert_required("email-input");
     /// runner.assert_not_required("optional-input");
     /// ```
@@ -180,9 +219,17 @@ impl A11yTestRunner {
     ///
     /// # Example
     ///
-    /// ```rust,ignore
+    /// ```rust
     /// # use revue::a11y::testing::A11yTestRunner;
-    /// # let mut runner = A11yTestRunner::new();
+    /// # use revue::utils::{AccessibleNode, Role};
+    /// let mut runner = A11yTestRunner::new();
+    /// // Colors are the 0-255 values in `color-fg` / `color-bg`
+    /// runner.register_widget(
+    ///     "button-text",
+    ///     AccessibleNode::with_id("button-text", Role::Button)
+    ///         .property("color-fg", "255")
+    ///         .property("color-bg", "0"),
+    /// );
     /// runner.assert_contrast_ratio("button-text", 4.5); // WCAG AA
     /// ```
     pub fn assert_contrast_ratio(&self, widget_id: &str, min_ratio: f32) {

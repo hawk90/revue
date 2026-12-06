@@ -12,18 +12,22 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::testing::ci::{CiEnvironment, TestReport};
 //!
-//! let ci = CiEnvironment::detect();
 //! let mut report = TestReport::new();
 //!
 //! // Run tests...
 //! report.add_passed("button_test");
 //! report.add_failed("modal_test", "Size mismatch");
+//! assert!(!report.all_passed());
+//! assert!(report.summary().starts_with("Visual Tests: 1 passed, 1 failed, 2 total"));
 //!
-//! // Generate summary
-//! report.write_summary(&ci);
+//! // Generate summary (printed; on GitHub Actions also the step summary)
+//! fn publish(report: &TestReport) {
+//!     report.write_summary(&CiEnvironment::detect());
+//! }
+//! # let _ = publish;
 //! ```
 
 mod env;

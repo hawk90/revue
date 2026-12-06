@@ -4,19 +4,23 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::testing::{MockTerminal, MockTime, EventSimulator};
+//! ```rust
+//! use revue::event::Key;
+//! use revue::testing::{EventSimulator, MockTerminal, MockTime};
+//! use std::time::Duration;
 //!
 //! // Mock terminal size
 //! let terminal = MockTerminal::new(80, 24);
+//! assert_eq!(terminal.size(), (80, 24));
 //!
 //! // Mock time progression
 //! let time = MockTime::new();
 //! time.advance(Duration::from_secs(1));
+//! assert_eq!(time.elapsed_ms(), 1000);
 //!
 //! // Simulate user interactions
-//! let mut sim = EventSimulator::new();
-//! sim.key(Key::Enter).wait_ms(100).key(Key::Escape);
+//! let sim = EventSimulator::new().key(Key::Enter).wait_ms(100).key(Key::Escape);
+//! assert_eq!(sim.len(), 3);
 //! ```
 
 mod capture;

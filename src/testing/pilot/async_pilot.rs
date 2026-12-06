@@ -8,21 +8,28 @@ use super::core::Pilot;
 ///
 /// Provides a more ergonomic way to run async tests.
 ///
+/// The future that [`run`](Self::run)'s closure returns cannot borrow the
+/// pilot yet, so checks that `.await` call [`Pilot`](crate::testing::Pilot)'s `*_async` methods
+/// on a pilot of their own:
+///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
+/// # #[cfg(feature = "async")]
+/// # {
+/// use revue::prelude::*;
 /// use revue::testing::*;
 ///
-/// #[tokio::test]
-/// async fn test_async_pilot() {
-///     let view = MyView::new();
-///     let mut app = TestApp::new(view);
-///     let pilot = Pilot::new(&mut app);
+/// # tokio::runtime::Builder::new_current_thread().enable_time().build().unwrap().block_on(async {
+/// // In a `#[tokio::test] async fn test_async_pilot()`:
+/// let mut app = TestApp::new(Text::new("hello"));
+/// let mut pilot = Pilot::new(&mut app);
 ///
-///     pilot.type_text("hello");
-///     pilot.wait_ms_async(100).await;
-///     pilot.assert_contains("hello");
-/// }
+/// pilot.type_text("hello");
+/// pilot.wait_ms_async(10).await;
+/// pilot.assert_contains("hello");
+/// # });
+/// # }
 /// ```
 pub struct AsyncPilot;
 
