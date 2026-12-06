@@ -469,14 +469,23 @@ impl Profiler {
 
         let stats = self.stats_by_count();
         let max_count = stats.first().map(|s| s.render_count).unwrap_or(1);
-        // The counts are right-aligned in a column as wide as the largest,
-        // at least 6, and the bars start one column after it (#1668). In a
-        // narrower area a count that does not fit is a lone `…`.
-        let count_width = crate::utils::number_fit::digits(max_count).max(6);
-        let count_room = usize::from(area.width).saturating_sub(21).min(count_width);
-        let bar_offset = u16::try_from(21 + count_width + 1).unwrap_or(u16::MAX);
         // The name column, 20 columns or the area's width (#1722)
         let name_width = usize::from(area.width).min(20);
+        // The counts are right-aligned in a column as wide as the largest,
+        // at least 6, and the bars start one column after it (#1668). In a
+        // narrower area the padding to 6 gives way first, so a bar cell is
+        // left while the digits fit (#1731); a count that does not fit is a
+        // lone `…`.
+        let digits = crate::utils::number_fit::digits(max_count);
+        let count_width = digits.max(6);
+        let room = usize::from(area.width).saturating_sub(name_width + 1);
+        let count_room = if room >= digits + 2 {
+            count_width.min(room - 2)
+        } else {
+            room.min(digits)
+        };
+        // The bar starts right after the name and count columns (#1731)
+        let bar_offset = u16::try_from(name_width + 1 + count_room + 1).unwrap_or(u16::MAX);
 
         for (i, stat) in stats
             .iter()

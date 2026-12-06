@@ -380,3 +380,47 @@ fn ranked_and_counts_names_take_the_room_left_in_a_narrow_area() {
         }
     }
 }
+
+/// In an area too narrow for the 6-column count, the count's padding gives
+/// way first and the bar starts right after the name and count columns, so
+/// a bar cell is drawn while the digits fit; the gap before the bar stays
+/// plain and nothing is drawn past the area (#1731)
+#[test]
+fn counts_view_starts_the_bar_after_the_actual_columns_in_a_narrow_area() {
+    let mut profiler = Profiler::new();
+    for _ in 0..3 {
+        profiler.record_render(RenderEvent::new("abc", Duration::ZERO));
+    }
+    profiler.set_view(ProfilerView::Counts);
+    let accent = DevToolsConfig::default().accent_color;
+    // (area width, the count column's cells after the name and its space,
+    // the first bar column; None when no bar cell fits)
+    for (width, count, bar) in [
+        (29, "     3", Some(28u16)),
+        (28, "    3", Some(27)),
+        (24, "3", Some(23)),
+        (23, "3", None),
+        (22, "3", None),
+        (21, "", None),
+    ] {
+        let area = Rect { width, ..AREA };
+        let mut buffer = Buffer::new(AREA.x + width + 5, 12);
+        profiler.render_content(&mut buffer, area, &DevToolsConfig::default());
+        let y = AREA.y + 2;
+        let cells: Vec<_> = (AREA.x..AREA.x + width + 5)
+            .map(|x| buffer.get(x, y).unwrap())
+            .collect();
+        let case = format!("width {width}");
+        let text: String = cells.iter().map(|cell| cell.symbol).collect();
+        let line = format!("{:<20} {count}", "abc");
+        assert_eq!(&text[..line.len()], line, "{case}");
+        for (x, cell) in (0u16..).zip(&cells) {
+            let in_bar = bar.is_some_and(|start| x >= start && x < width);
+            let bg = in_bar.then_some(accent);
+            assert_eq!(cell.bg, bg, "{case} x {x}");
+            if x as usize >= line.len() {
+                assert_eq!(cell.symbol, ' ', "{case} x {x}");
+            }
+        }
+    }
+}
