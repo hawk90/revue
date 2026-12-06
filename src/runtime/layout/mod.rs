@@ -12,17 +12,24 @@
 //!
 //! # Quick Start
 //!
-//! ```rust,ignore
-//! use revue::layout::{Rect, vstack, hstack};
+//! ```rust
+//! use revue::layout::Rect;
+//! use revue::prelude::*;
 //!
 //! // Stack layouts automatically handle children
 //! let ui = vstack()
 //!     .gap(1)
-//!     .children([
-//!         Text::new("Header"),
-//!         Text::new("Content"),
-//!         Text::new("Footer"),
-//!     ]);
+//!     .child(Text::new("Header"))
+//!     .child(Text::new("Content"))
+//!     .child(Text::new("Footer"));
+//!
+//! let mut buffer = Buffer::new(10, 5);
+//! ui.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 10, 5)));
+//! let row = |y| (0..7).filter_map(|x| buffer.get(x, y)).map(|c| c.symbol).collect::<String>();
+//! assert_eq!(row(0), "Header ");
+//! assert_eq!(row(1), "       "); // one empty row between children
+//! assert_eq!(row(2), "Content");
+//! assert_eq!(row(4), "Footer ");
 //! ```
 //!
 //! # Layout Types
@@ -37,10 +44,10 @@
 //!
 //! The [`Rect`] type represents positions and sizes:
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::layout::Rect;
 //!
-//! let rect = Rect::new(x: 0, y: 0, width: 80, height: 24);
+//! let rect = Rect::new(0, 0, 80, 24); // x, y, width, height
 //! assert_eq!(rect.contains(10, 10), true);
 //! assert_eq!(rect.right(), 80);
 //! assert_eq!(rect.bottom(), 24);
@@ -50,12 +57,15 @@
 //!
 //! Use the [`responsive`] module for breakpoint-based layouts:
 //!
-//! ```rust,ignore
-//! use revue::layout::responsive::{responsive, breakpoints};
+//! ```rust
+//! use revue::layout::responsive::{breakpoints, responsive};
 //!
-//! let layout = responsive()
-//!     .mobile(breakpoints::SMALL, || mobile_view())
-//!     .desktop(breakpoints::LARGE, || desktop_view());
+//! // One value per breakpoint: a single column on narrow terminals
+//! let columns = responsive(1).at("md", 2).at("lg", 3);
+//!
+//! let bp = breakpoints();
+//! assert_eq!(columns.resolve(&bp, 40), 1);
+//! assert_eq!(columns.resolve(&bp, 100), 2);
 //! ```
 
 pub(crate) mod anchored;

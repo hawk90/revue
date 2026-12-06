@@ -9,15 +9,18 @@ use super::{Breakpoint, Breakpoints, ResponsiveValue};
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```rust
 /// use revue::layout::ContainerQuery;
 ///
 /// let query = ContainerQuery::MinWidth(40);
+/// let (current_width, current_height) = (60, 10);
 /// if query.matches(current_width, current_height) {
 ///     // Render expanded layout
 /// } else {
 ///     // Render compact layout
 /// }
+/// assert!(query.matches(60, 10));
+/// assert!(!query.matches(39, 10));
 /// ```
 #[derive(Debug, Clone)]
 pub enum ContainerQuery {
