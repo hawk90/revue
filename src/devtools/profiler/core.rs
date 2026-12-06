@@ -81,10 +81,24 @@ impl Profiler {
     }
 
     /// Start a new frame
+    ///
+    /// A frame still open is ended first, so its events stay recorded. An
+    /// open frame with no events yet (such as the one [`start_recording`]
+    /// opens) starts over instead, keeping its number: calling `start_frame`
+    /// right after `start_recording` does not add an empty frame.
+    ///
+    /// [`start_recording`]: Self::start_recording
     pub fn start_frame(&mut self) {
-        if self.recording {
-            self.frame_counter += 1;
-            self.current_frame = Some(Frame::new(self.frame_counter));
+        if !self.recording {
+            return;
+        }
+        match &mut self.current_frame {
+            Some(frame) if frame.events.is_empty() => *frame = Frame::new(frame.number),
+            _ => {
+                self.end_frame();
+                self.frame_counter += 1;
+                self.current_frame = Some(Frame::new(self.frame_counter));
+            }
         }
     }
 
