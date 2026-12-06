@@ -2,8 +2,11 @@
 
 #[path = "support/alloc_cap.rs"]
 mod alloc_cap;
+#[path = "support/url_cases.rs"]
+mod url_cases;
 
 use revue::validation::{ValidationError, Validator};
+use url_cases::{INVALID_URLS, VALID_URLS};
 
 /// The code of the error, or `None` when the value passes
 fn code(validator: &Validator, value: &str) -> Option<String> {
@@ -236,6 +239,25 @@ fn url_needs_an_http_scheme_and_a_dot() {
         v.validate("http://localhost").unwrap_err().message,
         "Invalid URL format"
     );
+}
+
+#[test]
+fn url_table() {
+    let v = Validator::url();
+    passes(&v, VALID_URLS);
+    for url in INVALID_URLS {
+        let err = v.validate(url).unwrap_err();
+        assert_eq!(err.code, "url", "{url:?}");
+        assert_eq!(err.message, "Invalid URL format", "{url:?}");
+    }
+    for url in [" http://a.com", "http:/a.com", "http:a.com"] {
+        let err = v.validate(url).unwrap_err();
+        assert_eq!(err.code, "url", "{url:?}");
+        assert_eq!(
+            err.message, "URL must start with http:// or https://",
+            "{url:?}"
+        );
+    }
 }
 
 // ==================== numbers ====================
