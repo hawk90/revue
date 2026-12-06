@@ -12,24 +12,25 @@
 //!
 //! # Example
 //!
-//! ```ignore
-//! use revue::widget::{VirtualList, VirtualListItem};
+//! ```
+//! use revue::widget::VirtualList;
 //!
 //! // Create a virtual list with 100,000 items
 //! let items: Vec<String> = (0..100_000)
 //!     .map(|i| format!("Item {}", i))
 //!     .collect();
 //!
-//! let list = VirtualList::new(items)
+//! let mut list = VirtualList::new(items.clone())
 //!     .item_height(1)
 //!     .selected(0);
 //!
 //! // With variable heights
-//! let list = VirtualList::new(items)
+//! let tall = VirtualList::new(items)
 //!     .variable_height(|item, _idx| if item.len() > 50 { 2 } else { 1 });
 //!
 //! // Jump to specific index
 //! list.jump_to(5000);
+//! assert_eq!(list.selected_index(), Some(5000));
 //! ```
 
 /// Item renderer function type

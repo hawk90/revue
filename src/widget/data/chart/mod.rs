@@ -35,66 +35,62 @@
 //!
 //! ## Bar Chart
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
 //! let data = vec![
-//!     ("Jan", 100),
-//!     ("Feb", 150),
-//!     ("Mar", 200),
+//!     ("Jan", 100.0),
+//!     ("Feb", 150.0),
+//!     ("Mar", 200.0),
 //! ];
 //!
-//! barchart()
-//!     .data(data)
-//!     .width(40)
-//!     .height(10);
+//! let chart = barchart().data(data);
+//! # let mut buffer = revue::render::Buffer::new(40, 10);
+//! # chart.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 40, 10)));
+//! # let text: String = buffer.cells().iter().map(|c| c.symbol).collect();
+//! # assert!(text.contains("Feb"));
 //! ```
 //!
 //! ## Line Chart
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```rust
+//! use revue::widget::{chart, line_chart, Series};
 //!
-//! let data = vec![
-//!     (1, 10),
-//!     (2, 25),
-//!     (3, 15),
-//!     (4, 30),
-//! ];
+//! // One series, y values at x = 0, 1, 2, ...
+//! let quick = line_chart(&[10.0, 25.0, 15.0, 30.0]);
 //!
-//! line_chart()
-//!     .series(data)
-//!     .width(50)
-//!     .height(15);
+//! // Named series with x and y
+//! let chart = chart()
+//!     .title("Requests")
+//!     .series(Series::new("api").data(vec![(1.0, 10.0), (2.0, 25.0), (3.0, 15.0), (4.0, 30.0)]).line());
 //! ```
 //!
 //! ## Sparkline
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::prelude::*;
 //!
-//! let data = vec![10, 25, 15, 30, 20, 35, 25];
+//! let data = vec![10.0, 25.0, 15.0, 30.0, 20.0, 35.0, 25.0];
 //!
-//! sparkline()
-//!     .data(data)
-//!     .width(20)
-//!     .height(3);
+//! let spark = sparkline(data);
+//! # let mut buffer = revue::render::Buffer::new(7, 1);
+//! # spark.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 7, 1)));
+//! # let row: String = (0..7).map(|x| buffer.get(x, 0).unwrap().symbol).collect();
+//! # assert_eq!(row.chars().nth(5), Some('█'), "35 is the highest");
 //! ```
 //!
 //! ## Heat Map
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```rust
+//! use revue::widget::heatmap;
 //!
+//! // Rows of values
 //! let data = vec![
-//!     (0, 0, 10),
-//!     (0, 1, 20),
-//!     (1, 0, 30),
-//!     (1, 1, 40),
+//!     vec![10.0, 20.0],
+//!     vec![30.0, 40.0],
 //! ];
 //!
-//! heatmap()
-//!     .data(data)
+//! let map = heatmap(data)
 //!     .cell_width(4)
 //!     .cell_height(2);
 //! ```

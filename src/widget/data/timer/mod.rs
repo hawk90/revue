@@ -4,18 +4,21 @@
 //!
 //! # Example
 //!
-//! ```rust,ignore
-//! use revue::widget::{Timer, Stopwatch, timer, stopwatch};
+//! ```rust
+//! use revue::widget::{Stopwatch, Timer};
 //!
-//! // Countdown timer (5 minutes)
-//! let countdown = Timer::countdown(5 * 60)
-//!     .on_complete(|| println!("Time's up!"));
+//! // Countdown timer (5 minutes); the app calls update() on each tick
+//! let mut countdown = Timer::countdown(5 * 60);
+//! countdown.start();
+//! countdown.update();
+//! assert!(countdown.is_running() && !countdown.is_completed());
 //!
 //! // Stopwatch
 //! let sw = Stopwatch::new();
 //!
-//! // Pomodoro timer
+//! // Pomodoro timer (25 minutes)
 //! let pomodoro = Timer::pomodoro();
+//! assert_eq!(pomodoro.remaining_seconds(), 25 * 60);
 //! ```
 
 mod countdown;

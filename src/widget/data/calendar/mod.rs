@@ -14,42 +14,39 @@
 //!
 //! # Quick Start
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```rust
+//! use revue::event::Key;
+//! use revue::widget::{calendar, Date};
 //!
-//! calendar()
-//!     .year(2025)
-//!     .month(1)
-//!     .on_select(|date| println!("Selected: {:?}", date))
-//!     .width(30)
-//!     .height(12);
+//! let mut cal = calendar(2025, 1).selected(Date::new(2025, 1, 15)).focused(true);
+//!
+//! // The app passes keys on while it has focus, and reads the selection back
+//! cal.handle_key(&Key::Right);
+//! assert_eq!(cal.get_selected(), Some(Date::new(2025, 1, 16)));
 //! ```
 //!
 //! # Date Range Selection
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```rust
+//! use revue::widget::{calendar, Date};
 //!
 //! // Highlight the days from the 10th to the 20th
-//! calendar(2025, 1).range(Date::new(2025, 1, 10), Date::new(2025, 1, 20));
+//! let cal = calendar(2025, 1).range(Date::new(2025, 1, 10), Date::new(2025, 1, 20));
 //! ```
 //!
 //! # Custom Date Styling
 //!
-//! ```rust,ignore
+//! ```rust
 //! use revue::style::Color;
+//! use revue::widget::{calendar, Date, DateMarker};
 //!
-//! calendar()
+//! let holidays = [Date::new(2025, 1, 1), Date::new(2025, 1, 20)];
+//!
+//! let cal = calendar(2025, 1)
 //!     .weekend_color(Color::BLUE)
-//!     .selected_color(Color::YELLOW)
-//!     .today_marker("Today")
-//!     .date_marker(|date| {
-//!         if is_holiday(date) {
-//!             Some(DateMarker::holiday("Holiday"))
-//!         } else {
-//!             None
-//!         }
-//!     });
+//!     .selected_color(Color::BLACK, Color::YELLOW)
+//!     .today(Date::new(2025, 1, 14))
+//!     .markers(holidays.iter().map(|&d| DateMarker::new(d, Color::RED).symbol('*')).collect());
 //! ```
 
 use crate::style::Color;
