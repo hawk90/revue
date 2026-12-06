@@ -30,7 +30,7 @@
 //! | [`max_length(n)`](Validator::max_length) | at most `n` characters | `max_length` |
 //! | [`length_range(a, b)`](Validator::length_range) | `a..=b` characters | `length_range` |
 //! | [`email()`](Validator::email) | an email address | `email` |
-//! | [`url()`](Validator::url) | an `http://` or `https://` URL | `url` |
+//! | [`url()`](Validator::url) | an `http://` or `https://` URL with a host, no whitespace | `url` |
 //! | [`numeric()`](Validator::numeric) | a finite number | `numeric` |
 //! | [`integer()`](Validator::integer) | an `i64` | `integer` |
 //! | [`min(x)`](Validator::min) / [`max(x)`](Validator::max) | a number `>= x` / `<= x` | `min` / `max` (`numeric` if not a number) |
@@ -52,7 +52,9 @@
 
 mod builtins;
 mod error;
+mod url;
 mod validator;
 
 pub use error::ValidationError;
+pub(crate) use url::{check_http_url, UrlProblem};
 pub use validator::Validator;

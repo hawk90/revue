@@ -6,39 +6,45 @@
 //!
 //! ## Form Widget
 //!
-//! A container for organizing input fields with a label and displaying validation errors.
+//! [`Form`] renders the fields of a [`FormState`](crate::patterns::FormState) with their labels
+//! and validation errors, and a submit button:
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```
+//! use revue::patterns::FormState;
+//! use revue::widget::form_widget;
 //!
-//! let form = form()
-//!     .label("User Information")
-//!     .child(input().placeholder("Name"))
-//!     .child(input().placeholder("Email"))
-//!     .child(button("Submit"));
+//! let state = FormState::new()
+//!     .field("name", |f| f.label("Name").placeholder("Kim"))
+//!     .field("email", |f| f.label("Email").email())
+//!     .build();
+//!
+//! let user = form_widget(state)
+//!     .title("User Information")
+//!     .submit_text("Save");
+//! assert_eq!(user.get_title(), Some("User Information"));
 //! ```
 //!
 //! ## Form Fields
 //!
-//! Individual input components with validation support:
+//! Individual input components:
 //!
-//! - [`form_field()`] - Labeled form field with error display
+//! - [`form_field()`] - A field of the form by name, with its label and error display
 //! - [`password_input()`] - Password field with masking
 //! - [`pin_input()`] - PIN/OTP code input
-//! - [`masked_input()`] - Custom masked input (e.g., phone, SSN)
-//! - [`credit_card_input()`] - Credit card number input with formatting
+//! - [`masked_input()`] - Input whose characters are masked ([`MaskStyle`])
+//! - [`credit_card_input()`] - Credit card number input that shows the last 4 digits
 //!
 //! ## Rich Text Editor
 //!
 //! Multi-line text editor with formatting support:
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```
+//! use revue::widget::{rich_text_editor, EditorViewMode};
 //!
 //! let editor = rich_text_editor()
-//!     .placeholder("Enter content...")
+//!     .content("# Notes\n\nWrite here.")
 //!     .toolbar(true)
-//!     .min_height(10);
+//!     .view_mode(EditorViewMode::Split);
 //! ```
 //!
 //! # Validation
@@ -67,50 +73,40 @@
 //!
 //! # Masked Input
 //!
-//! Create inputs with automatic character masking for sensitive data:
+//! Inputs that mask what is typed, for passwords and other sensitive data:
 //!
-//! ```rust,ignore
-//! use revue::prelude::*;
+//! ```
+//! use revue::widget::{credit_card_input, masked_input, password_input, pin_input, MaskStyle};
 //!
-//! // Password field (default masking)
-//! password_input()
-//!     .label("Password")
-//!     .mask('*')
+//! // Password field (every character shown as `●`)
+//! let password = password_input("Password").label("Password");
 //!
-//! // PIN input
-//! pin_input()
-//!     .length(6)
-//!     .mask('●')
+//! // 6-digit PIN shown as `*`
+//! let pin = pin_input(6);
+//! assert_eq!(pin.get_max_length(), 6);
 //!
-//! // Custom masked input (e.g., phone number)
-//! masked_input("(___) ___-____")
-//!     .mask_char('_')
-//!     .label("Phone Number")
+//! // Show the first 3 characters, mask the rest with `#`
+//! let account = masked_input()
+//!     .mask_style(MaskStyle::ShowFirst(3))
+//!     .mask_char('#')
+//!     .label("Account");
 //!
-//! // Credit card with automatic formatting
-//! credit_card_input()
-//!     .label("Card Number")
+//! // Credit card: the last 4 digits stay visible
+//! let card = credit_card_input().label("Card Number");
+//! assert_eq!(card.get_mask_style(), MaskStyle::ShowLast(4));
 //! ```
 //!
 //! # Input Types
 //!
-//! Form fields support various input types:
+//! [`form_field()`] takes an [`InputType`]:
 //!
-//! ```rust,ignore
-//! use revue::widget::form_field;
-//! use revue::widget::form::InputType;
+//! ```
+//! use revue::widget::{form_field, InputType};
 //!
-//! form_field("Email")
-//!     .input_type(InputType::Email)
-//!
-//! form_field("Password")
-//!     .input_type(InputType::Password)
-//!
-//! form_field("Number")
-//!     .input_type(InputType::Number)
-//!
-//! form_field("Phone")
-//!     .input_type(InputType::Tel)
+//! let email = form_field("email").input_type(InputType::Email);
+//! let password = form_field("password").input_type(InputType::Password);
+//! let age = form_field("age").input_type(InputType::Number);
+//! assert_eq!(email.get_input_type(), InputType::Email);
 //! ```
 //!
 //! # Form State Management

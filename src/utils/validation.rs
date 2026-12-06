@@ -190,20 +190,15 @@ pub fn url() -> Validator {
             return Ok(());
         }
 
-        if !value.starts_with("http://") && !value.starts_with("https://") {
-            return Err(ValidationError::new(
+        match crate::validation::check_http_url(value) {
+            Ok(()) => Ok(()),
+            Err(crate::validation::UrlProblem::Scheme) => Err(ValidationError::new(
                 "URL must start with http:// or https://",
-            ));
+            )),
+            Err(crate::validation::UrlProblem::Format) => {
+                Err(ValidationError::new("Invalid URL format"))
+            }
         }
-
-        let rest = value
-            .trim_start_matches("https://")
-            .trim_start_matches("http://");
-        if rest.is_empty() || !rest.contains('.') {
-            return Err(ValidationError::new("Invalid URL format"));
-        }
-
-        Ok(())
     })
 }
 

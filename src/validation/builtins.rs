@@ -133,24 +133,26 @@ impl Validator {
         })
     }
 
-    /// An `http://` or `https://` URL whose rest contains a `.` (code `"url"`)
+    /// An `http://` or `https://` URL with a host (code `"url"`)
     ///
-    /// An empty value passes.
+    /// No whitespace or control character anywhere. The scheme is matched case-insensitively
+    /// (`HTTP://` passes). After it come an optional `user@`, a host, an optional `:port`
+    /// (`0..=65535`), then any path, query or fragment. The host is a domain name of one or more
+    /// dot-separated labels (letters, non-ASCII ones too, digits and inner hyphens; the last
+    /// label not all digits), so `http://localhost` passes, an IPv4 address or a bracketed IPv6
+    /// address. An empty value passes.
     pub fn url() -> Self {
         Self::new(|v| {
             if v.is_empty() {
                 return Ok(());
             }
-            let Some(rest) = v
-                .strip_prefix("https://")
-                .or_else(|| v.strip_prefix("http://"))
-            else {
-                return fail("url", "URL must start with http:// or https://");
-            };
-            if rest.is_empty() || !rest.contains('.') {
-                return fail("url", "Invalid URL format");
+            match super::check_http_url(v) {
+                Ok(()) => Ok(()),
+                Err(super::UrlProblem::Scheme) => {
+                    fail("url", "URL must start with http:// or https://")
+                }
+                Err(super::UrlProblem::Format) => fail("url", "Invalid URL format"),
             }
-            Ok(())
         })
     }
 
