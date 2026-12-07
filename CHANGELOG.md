@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.19.0](https://github.com/hawk90/revue/compare/v3.18.0...v3.19.0) (2026-12-07)
+
+
+### Features
+
+* **validation:** one validator set in revue::validation, FormFieldBuilder::rule, old sets deprecated ([#1721](https://github.com/hawk90/revue/issues/1721)) ([e8d944c](https://github.com/hawk90/revue/commit/e8d944c6604938c9c57677721ab93ea79a88c8c3))
+
+
+### Bug Fixes
+
+* **deps:** update non-major dependencies ([#1728](https://github.com/hawk90/revue/issues/1728)) ([8e5d195](https://github.com/hawk90/revue/commit/8e5d195d6b83ab81e3968c6b015cbf624792f435))
+* **hot-reload:** watch with notify 9 in HotReload and revue dev, document watch's real validation error ([#1754](https://github.com/hawk90/revue/issues/1754)) ([8483d00](https://github.com/hawk90/revue/commit/8483d00482bf3b8bb5d4382e3c556dc72905a4cd))
+* percent precise ends, log viewer source ellipsis, profiler ranked fields, datagrid scroll after sort ([#1735](https://github.com/hawk90/revue/issues/1735)) ([ab549bb](https://github.com/hawk90/revue/commit/ab549bbe8e83b8ebef6acef0f0270a718a9fba51))
+* profiler and log viewer fields fit a narrow area without cutting numbers ([#1743](https://github.com/hawk90/revue/issues/1743)) ([2d6e0b0](https://github.com/hawk90/revue/commit/2d6e0b08c9cba7784188c1b510503cd2bb0411e1))
+* **validation:** url validators reject whitespace and need a host, accept localhost and any scheme case; compiled form module examples ([#1755](https://github.com/hawk90/revue/issues/1755)) ([b670a44](https://github.com/hawk90/revue/commit/b670a44b191317e1db0ab6f1c27b011400c53e7c))
+
 ## [3.18.0](https://github.com/hawk90/revue/compare/v3.17.0...v3.18.0) (2026-12-01)
 
 
