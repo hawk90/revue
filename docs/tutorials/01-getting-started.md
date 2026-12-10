@@ -74,7 +74,7 @@ let mut app = App::builder()
 | `.style(path)` | Load CSS from file | `.style("styles.css")` |
 | `.css(string)` | Add inline CSS | `.css(".box { color: red; }")` |
 | `.hot_reload(bool)` | Enable CSS hot reload | `.hot_reload(true)` |
-| `.devtools(bool)` | Enable developer tools | `.devtools(true)` |
+| `.devtools(bool)` | Set the devtools flag (`is_devtools_enabled()`) | `.devtools(true)` |
 | `.mouse_capture(bool)` | Enable mouse events | `.mouse_capture(true)` |
 | `.plugin(plugin)` | Register a plugin | `.plugin(LoggerPlugin::new())` |
 | `.build()` | Create the App instance | `.build()` |

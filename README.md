@@ -207,19 +207,20 @@ Edit `styles.css` and see changes immediately - no restart needed!
 
 ### DevTools
 
-Built-in widget inspector and profiler:
+Widget inspector, state debugger, style inspector, event logger and profiler
+panels in `revue::devtools::DevTools`. The app mounts the panel itself: revue
+does not draw it over the view or bind a key to it. `.devtools(true)` sets a
+flag the app reads with `app.is_devtools_enabled()` to decide whether to offer it.
 
 ```rust
 let mut app = App::builder()
-    .devtools(true)  // Enable devtools
+    .devtools(true)  // Read back with app.is_devtools_enabled()
     .build();
 
 app.run(view, handler)?;
 ```
 
-**Keyboard shortcuts:**
-- `Ctrl+D` — Toggle devtools overlay
-- `Ctrl+I` — Open widget inspector
+See the `revue::devtools` module docs for toggling and drawing the panel.
 
 **Features:**
 - Widget inspector with computed styles

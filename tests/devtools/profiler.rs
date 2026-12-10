@@ -424,3 +424,77 @@ fn counts_view_starts_the_bar_after_the_actual_columns_in_a_narrow_area() {
         }
     }
 }
+
+/// The name in the flamegraph's first row for frame `index`
+fn flamegraph_name(profiler: &mut Profiler, index: usize) -> String {
+    profiler.select_frame(Some(index));
+    let rows = view_rows(profiler, ProfilerView::Flamegraph, 30);
+    rows[2].split(" (").next().unwrap().to_string()
+}
+
+/// `start_frame` ends the frame still open, so the events recorded before it
+/// stay in a frame of their own (#1750)
+#[test]
+fn start_frame_ends_the_open_frame_with_its_events() {
+    // Events straight after start_recording go to the frame it opened
+    let mut profiler = Profiler::new();
+    profiler.start_recording();
+    profiler.record_render(RenderEvent::new("a", Duration::from_millis(1)));
+    profiler.start_frame();
+    profiler.record_render(RenderEvent::new("b", Duration::from_millis(1)));
+    profiler.end_frame();
+    profiler.stop_recording();
+    assert_eq!(profiler.frame_count(), 2);
+    assert_eq!(flamegraph_name(&mut profiler, 0), "a");
+    assert_eq!(flamegraph_name(&mut profiler, 1), "b");
+
+    // Two start_frame calls without end_frame in between
+    let mut profiler = Profiler::new();
+    profiler.start_recording();
+    for name in ["a", "b", "c"] {
+        profiler.start_frame();
+        profiler.record_render(RenderEvent::new(name, Duration::from_millis(1)));
+    }
+    profiler.stop_recording();
+    assert_eq!(profiler.frame_count(), 3);
+    for (i, name) in ["a", "b", "c"].into_iter().enumerate() {
+        assert_eq!(flamegraph_name(&mut profiler, i), name);
+    }
+}
+
+/// The empty frame `start_recording` opens starts over at the first
+/// `start_frame`: a start/end loop records one frame per pass, none empty
+#[test]
+fn start_frame_after_start_recording_adds_no_empty_frame() {
+    for passes in [0, 1, 3] {
+        let mut profiler = Profiler::new();
+        profiler.start_recording();
+        for i in 0..passes {
+            profiler.start_frame();
+            profiler.record_render(RenderEvent::new(format!("n{i}"), Duration::from_millis(1)));
+            profiler.end_frame();
+        }
+        profiler.stop_recording();
+        // No pass: the frame start_recording opened, ended by stop_recording
+        assert_eq!(profiler.frame_count(), passes.max(1), "{passes} passes");
+        for i in 0..passes {
+            assert_eq!(flamegraph_name(&mut profiler, i), format!("n{i}"));
+        }
+    }
+
+    // A frame with no events is kept when it is ended
+    let mut profiler = Profiler::new();
+    profiler.start_recording();
+    profiler.end_frame();
+    profiler.start_frame();
+    profiler.end_frame();
+    profiler.stop_recording();
+    assert_eq!(profiler.frame_count(), 2);
+
+    // Not recording: start_frame opens nothing
+    let mut profiler = Profiler::new();
+    profiler.start_frame();
+    profiler.record_render(RenderEvent::new("a", Duration::from_millis(1)));
+    profiler.end_frame();
+    assert_eq!(profiler.frame_count(), 0);
+}

@@ -348,20 +348,23 @@ impl TodoApp {
 
 ## Using DevTools
 
-Enable DevTools to debug your app:
+Set the devtools flag while you debug your app:
 
 ```rust
 fn main() -> Result<()> {
     let app = App::builder()
-        .devtools(true)  // F12 to toggle
+        .devtools(true)  // app.is_devtools_enabled() returns true
         .build();
 
     // ...
 }
 ```
 
-To switch DevTools from code, call `App::enable_devtools()`,
-`App::disable_devtools()` or `App::toggle_devtools()` on the app.
+To switch the flag from code, call `App::enable_devtools()`,
+`App::disable_devtools()` or `App::toggle_devtools()` on the app. The flag
+draws nothing by itself: the app mounts the `revue::devtools::DevTools` panel,
+toggles it from its own key handler and renders it over the view (see the
+`revue::devtools` module docs).
 
 ## Complete Example
 

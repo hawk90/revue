@@ -1,9 +1,11 @@
 //! Theme tests
 
 use revue::style::{
-    shared_theme, theme_manager, Color, Palette, SharedTheme, Theme, ThemeColors, ThemeManager,
-    ThemeVariant, Themes,
+    cycle_theme, get_theme, register_theme, set_theme, set_theme_by_id, shared_theme, theme_ids,
+    theme_manager, toggle_theme, use_theme, Color, Palette, SharedTheme, Theme, ThemeColors,
+    ThemeManager, ThemeVariant, Themes,
 };
+use serial_test::serial;
 
 #[test]
 fn test_theme_dark() {
@@ -203,4 +205,73 @@ fn test_theme_manager_helper() {
 fn test_shared_theme_helper() {
     let shared = shared_theme();
     assert_eq!(shared.current_id(), "dark");
+}
+
+// =========================================================================
+// cycle_theme goes on from the theme use_theme holds (#1748)
+// =========================================================================
+
+/// The registered id after `id` in `theme_ids` order, wrapping
+fn next_id(id: &str) -> String {
+    let ids = theme_ids();
+    let i = ids.iter().position(|x| x == id).unwrap();
+    ids[(i + 1) % ids.len()].clone()
+}
+
+fn shown_is(id: &str) {
+    assert_eq!(use_theme().get(), get_theme(id).unwrap(), "expected {id}");
+}
+
+#[test]
+#[serial]
+fn cycle_theme_goes_on_from_set_theme_by_id() {
+    // Every registered id, the last one included (wraps to the first)
+    for id in theme_ids() {
+        assert!(set_theme_by_id(&id));
+        cycle_theme();
+        shown_is(&next_id(&id));
+    }
+    // An unknown id changes neither the theme nor where cycling goes on
+    set_theme_by_id("nord");
+    assert!(!set_theme_by_id("no-such-theme"));
+    shown_is("nord");
+    cycle_theme();
+    shown_is(&next_id("nord"));
+    set_theme_by_id("dark");
+}
+
+#[test]
+#[serial]
+fn cycle_theme_goes_on_from_set_theme_and_toggle_theme() {
+    // set_theme with a registered theme's value
+    set_theme(Themes::nord());
+    cycle_theme();
+    shown_is(&next_id("nord"));
+
+    // toggle_theme from a dark theme shows Theme::light ("light")
+    set_theme_by_id("dracula");
+    toggle_theme();
+    cycle_theme();
+    shown_is(&next_id("light"));
+
+    // Two ids with an equal theme: cycling goes on from the id that was set
+    register_theme("zz-nord-copy", Themes::nord());
+    set_theme_by_id("zz-nord-copy");
+    cycle_theme();
+    shown_is(&next_id("zz-nord-copy"));
+    // set by value: the first such id in theme_ids order
+    set_theme(Themes::nord());
+    cycle_theme();
+    shown_is(&next_id("nord"));
+    set_theme_by_id("dark");
+}
+
+#[test]
+#[serial]
+fn cycle_theme_after_an_unregistered_theme_goes_on_from_the_last_registered_one() {
+    set_theme_by_id("monokai");
+    set_theme(Theme::custom("not registered").build());
+    cycle_theme();
+    shown_is(&next_id("monokai"));
+    set_theme_by_id("dark");
 }

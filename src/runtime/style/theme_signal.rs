@@ -130,10 +130,12 @@ pub fn set_theme(theme: Theme) {
 /// ```
 pub fn set_theme_by_id(id: &str) -> bool {
     let manager = get_theme_manager();
-    let guard = lock_or_recover(&manager);
+    let mut guard = lock_or_recover(&manager);
 
     if let Some(theme) = guard.get(id) {
         let theme = theme.clone();
+        // Keep the manager on this id too, so `cycle_theme` goes on from it
+        guard.set_theme(id);
         drop(guard); // Release lock before setting signal
         get_theme_signal().set(theme);
         true
@@ -175,6 +177,13 @@ pub fn toggle_theme() {
 /// Cycles to the next registered theme, in [`theme_ids`] order (sorted by
 /// id), back to the first after the last.
 ///
+/// It goes on from the theme [`use_theme`] holds, however it was set
+/// ([`set_theme`], [`set_theme_by_id`], [`toggle_theme`]): from the id set by
+/// [`set_theme_by_id`], or else from the first id (in [`theme_ids`] order)
+/// registered with an equal theme. A theme that is not registered has no
+/// place in the order; cycling then goes on from the last registered theme
+/// reached by `set_theme_by_id` or `cycle_theme` (`"dark"` before either).
+///
 /// # Example
 ///
 /// ```rust
@@ -186,9 +195,23 @@ pub fn toggle_theme() {
 /// assert_eq!(use_theme().get().name, Themes::dracula().name);
 /// ```
 pub fn cycle_theme() {
+    let shown = get_theme_signal().get();
     let manager = get_theme_manager();
     let mut guard = lock_or_recover(&manager);
 
+    // `set_theme` and `toggle_theme` set only the signal: find the shown
+    // theme's id so the cycle goes on from it
+    if *guard.current() != shown {
+        let id = guard
+            .themes()
+            .filter(|(_, theme)| **theme == shown)
+            .map(|(id, _)| id)
+            .min()
+            .map(str::to_string);
+        if let Some(id) = id {
+            guard.set_theme(id);
+        }
+    }
     guard.cycle();
     let theme = guard.current().clone();
     drop(guard);
