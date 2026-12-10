@@ -110,26 +110,19 @@ changes.
 
 ### devtools(enabled)
 
-Enables or disables the built-in developer tools.
+Sets the devtools flag, which the app reads with `app.is_devtools_enabled()`.
 
 ```rust
 App::builder()
-    .devtools(true)   // Enable devtools
+    .devtools(true)   // app.is_devtools_enabled() returns true
 ```
 
-**DevTools features:**
-- Widget inspector - examine component structure
-- Performance profiler - identify bottlenecks
-- Snapshot testing - capture and compare UI states
-- Style debugging - view computed styles
-
-**Keyboard shortcuts:**
-| Key | Action |
-|-----|--------|
-| `Ctrl+D` | Toggle devtools overlay |
-| `Ctrl+I` | Open widget inspector |
-
-> **Note:** DevTools are enabled by default when the `devtools` feature is active.
+The flag is for the app to read: revue does not draw the devtools panel or
+bind a key to it. The panel (`revue::devtools::DevTools`: widget inspector,
+state debugger, style inspector, event logger, profiler) is mounted by the app,
+which picks the key that toggles it and renders it over the view; see the
+`revue::devtools` module docs. The `devtools` cargo feature turns the flag on
+by default.
 
 ### mouse_capture(enabled)
 
@@ -600,7 +593,7 @@ let app = App::builder()
 
 | Feature | Default | Description |
 |---------|:-------:|-------------|
-| `devtools` | No | Enable developer tools |
+| `devtools` | No | Turn the devtools flag on by default |
 | `hot-reload` | Yes | Enable CSS hot reload |
 
 ```toml

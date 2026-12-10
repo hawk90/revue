@@ -11,26 +11,40 @@
 //!
 //! # Quick Start
 //!
+//! [`DevTools`] is a panel the app mounts itself: revue does not draw it
+//! over the view and binds no key to it. [`AppBuilder::devtools`] only sets
+//! a flag the app reads with [`App::is_devtools_enabled`] (the `devtools`
+//! cargo feature turns that flag on by default), so the app can decide
+//! whether to offer the panel, which key toggles it, and where it is drawn.
+//!
 //! ```rust
 //! use revue::core::app::App;
 //! use revue::devtools::DevTools;
 //! use revue::event::Key;
+//! use revue::layout::Rect;
+//! use revue::render::Buffer;
 //!
-//! // Enable dev tools for the app
-//! let mut app = App::builder()
-//!     .devtools(true)
-//!     .build();
+//! let app = App::builder().devtools(true).build();
 //! assert!(app.is_devtools_enabled());
 //!
-//! // The panel itself; an event handler can toggle it, e.g. on F12
 //! let mut devtools = DevTools::new();
+//!
+//! // In the key handler: the app picks the key that toggles the panel
 //! let key = Key::F(12);
-//! if key == Key::F(12) {
+//! if app.is_devtools_enabled() && key == Key::F(12) {
 //!     devtools.toggle();
 //! }
 //! assert!(devtools.is_visible());
-//! # app.disable_devtools();
+//!
+//! // After the view is drawn: render the panel over it (a hidden panel
+//! // draws nothing)
+//! let area = Rect::new(0, 0, 80, 24);
+//! let mut buffer = Buffer::new(area.width, area.height);
+//! devtools.render(&mut buffer, area);
 //! ```
+//!
+//! [`AppBuilder::devtools`]: crate::core::app::AppBuilder::devtools
+//! [`App::is_devtools_enabled`]: crate::core::app::App::is_devtools_enabled
 //!
 //! # Widget Inspector
 //!

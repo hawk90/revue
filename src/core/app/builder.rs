@@ -261,7 +261,12 @@ impl AppBuilder {
         self
     }
 
-    /// Enable devtools
+    /// Set the devtools flag, read with [`App::is_devtools_enabled`].
+    ///
+    /// The flag is for the app to read: revue does not draw the
+    /// [`DevTools`](crate::devtools::DevTools) panel or bind a key to it, so
+    /// the app mounts the panel itself (see [`crate::devtools`]). It is on by
+    /// default when the `devtools` cargo feature is enabled.
     pub fn devtools(mut self, enabled: bool) -> Self {
         self.devtools = enabled;
         self

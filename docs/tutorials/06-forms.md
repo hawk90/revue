@@ -542,7 +542,7 @@ fn main() -> Result<()> {
     let mut app = App::builder()
         .style("styles.css")
         .hot_reload(true)  // Enable hot reload
-        .devtools(true)    // Enable devtools for inspecting form
+        .devtools(true)    // Set the devtools flag (see revue::devtools)
         .build();
 
     app.run(MyForm::new(), handler)?;
@@ -671,21 +671,21 @@ impl View for LargeForm {
 
 ### Form with DevTools Integration
 
-Use DevTools to inspect form state:
+revue binds no key to the devtools panel: the form keeps a
+`revue::devtools::DevTools`, picks the key that toggles it, and renders it over
+the view after drawing (`devtools.render(buffer, area)`; see the
+`revue::devtools` module docs):
 
 ```rust
+use revue::devtools::DevTools;
 use revue::prelude::*;
 
 impl MyForm {
     fn handle_key(&mut self, key: &Key) -> bool {
         match key {
+            // The app chooses the key; F12 is only an example
             Key::F(12) => {
-                // Toggle devtools to inspect form state
-                // Requires devtools to be enabled
-                true
-            }
-            Key::Char('d') if key.ctrl => {
-                // Press Ctrl+D to open devtools
+                self.devtools.toggle();
                 true
             }
             _ => self.form_handle_key(key),

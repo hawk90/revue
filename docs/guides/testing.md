@@ -639,11 +639,14 @@ fn test_responsive_layout() {
 
 ## DevTools for Debugging
 
-Enable devtools during development:
+`.devtools(true)` sets a flag the app reads with `app.is_devtools_enabled()`.
+revue does not draw the panel or bind a key to it: the app mounts
+`revue::devtools::DevTools`, toggles it from its own key handler and renders it
+over the view (see the `revue::devtools` module docs).
 
 ```rust
 let mut app = App::builder()
-    .devtools(true)  // F12 to toggle
+    .devtools(true)  // app.is_devtools_enabled() returns true
     .build();
 ```
 
