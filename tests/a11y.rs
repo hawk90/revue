@@ -7,5 +7,7 @@ mod alloc_cap;
 mod api;
 #[path = "a11y/backend/mod.rs"]
 mod backend;
+#[path = "a11y/testing.rs"]
+mod testing;
 #[path = "a11y/tree.rs"]
 mod tree;

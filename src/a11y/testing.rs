@@ -25,7 +25,10 @@
 //! runner.assert_role("submit-btn", Role::Button);
 //! ```
 
+use crate::runtime::style::parse_color;
+use crate::style::Color;
 use crate::utils::accessibility::{AccessibilityManager, AccessibleNode, Role};
+use crate::utils::color::relative_luminance;
 use std::collections::HashMap;
 
 /// Test runner for accessibility validation
@@ -34,6 +37,8 @@ pub struct A11yTestRunner {
     manager: AccessibilityManager,
     /// Registered widgets by ID
     widgets: HashMap<String, AccessibleNode>,
+    /// Widget IDs in the order they were first registered
+    order: Vec<String>,
     /// Announcements made during test
     announcements: Vec<String>,
 }
@@ -44,19 +49,29 @@ impl A11yTestRunner {
         Self {
             manager: AccessibilityManager::new(),
             widgets: HashMap::new(),
+            order: Vec::new(),
             announcements: Vec::new(),
         }
     }
 
     /// Register a widget for testing
+    ///
+    /// Registering an ID again replaces its node and keeps its place in the
+    /// registration order.
     pub fn register_widget(&mut self, id: impl Into<String>, node: AccessibleNode) -> &mut Self {
         let id = id.into();
         self.manager.add_node(node.clone());
-        self.widgets.insert(id, node);
+        if self.widgets.insert(id.clone(), node).is_none() {
+            self.order.push(id);
+        }
         self
     }
 
     /// Assert focus order matches expected sequence
+    ///
+    /// Focusable widgets are ordered by `pos_in_set`; a widget without one
+    /// takes the first digit of its ID (or 0). Widgets with the same key keep
+    /// their registration order.
     ///
     /// # Example
     ///
@@ -80,15 +95,17 @@ impl A11yTestRunner {
     pub fn assert_focus_order(&self, expected_ids: &[&str]) {
         let mut actual_order = Vec::new();
 
-        // Simulate tab navigation through interactive widgets
-        let interactive: Vec<_> = self
-            .widgets
+        // Simulate tab navigation through interactive widgets, in registration
+        // order so that equal keys below do not take HashMap order
+        let mut sorted: Vec<_> = self
+            .order
             .iter()
+            .map(|id| (id, &self.widgets[id]))
             .filter(|(_, node)| node.is_focusable())
             .collect();
 
-        // Sort by document order (using position in set as hint)
-        let mut sorted: Vec<_> = interactive.into_iter().collect();
+        // Sort by document order (using position in set as hint); the sort is
+        // stable, so ties stay in registration order
         sorted.sort_by_key(|(id, node)| {
             node.state.pos_in_set.unwrap_or_else(|| {
                 // Try to infer position from ID if not set
@@ -213,9 +230,19 @@ impl A11yTestRunner {
 
     /// Assert minimum color contrast ratio (WCAG 2.1)
     ///
+    /// The widget's `color-fg` and `color-bg` properties hold CSS colors
+    /// (`#rrggbb`, `#rgb`, `rgb(r, g, b)`, `hsl(...)` or a color name). The
+    /// ratio is the WCAG one, `(L1 + 0.05) / (L2 + 0.05)` over relative
+    /// luminance, from 1 to 21.
+    ///
     /// - 4.5:1 for normal text (AA)
-    /// - 7:1 for large text (AAA)
-    /// - 3:1 for large text or UI components (A)
+    /// - 3:1 for large text (AA) or UI components
+    /// - 7:1 for normal text (AAA)
+    ///
+    /// # Panics
+    ///
+    /// When the widget is not registered, a color property is missing or is
+    /// not a color, or the ratio is below `min_ratio`.
     ///
     /// # Example
     ///
@@ -223,37 +250,36 @@ impl A11yTestRunner {
     /// # use revue::a11y::testing::A11yTestRunner;
     /// # use revue::utils::{AccessibleNode, Role};
     /// let mut runner = A11yTestRunner::new();
-    /// // Colors are the 0-255 values in `color-fg` / `color-bg`
+    /// // `color-fg` / `color-bg` hold CSS colors
     /// runner.register_widget(
     ///     "button-text",
     ///     AccessibleNode::with_id("button-text", Role::Button)
-    ///         .property("color-fg", "255")
-    ///         .property("color-bg", "0"),
+    ///         .property("color-fg", "#ffffff")
+    ///         .property("color-bg", "#000000"),
     /// );
     /// runner.assert_contrast_ratio("button-text", 4.5); // WCAG AA
     /// ```
     pub fn assert_contrast_ratio(&self, widget_id: &str, min_ratio: f32) {
-        if let Some(node) = self.widgets.get(widget_id) {
-            // Get foreground and background colors from properties
-            let fg = node
-                .properties
-                .get("color-fg")
-                .and_then(|c| c.parse::<u8>().ok());
-
-            let bg = node
-                .properties
-                .get("color-bg")
-                .and_then(|c| c.parse::<u8>().ok());
-
-            if let (Some(fg), Some(bg)) = (fg, bg) {
-                let ratio = calculate_contrast_ratio(fg, bg).unwrap_or(1.0);
-                if ratio < min_ratio {
-                    panic!(
-                        "Widget '{}' fails contrast ratio: {:.2} < {:.1} (WCAG requirement)",
-                        widget_id, ratio, min_ratio
-                    );
-                }
-            }
+        let Some(node) = self.widgets.get(widget_id) else {
+            panic!("Widget '{}' not found", widget_id);
+        };
+        let color = |key: &str| -> Color {
+            let Some(value) = node.properties.get(key) else {
+                panic!("Widget '{}' is missing the {} property", widget_id, key);
+            };
+            parse_color(value).unwrap_or_else(|| {
+                panic!(
+                    "Widget '{}' has {} = {:?}, which is not a color",
+                    widget_id, key, value
+                )
+            })
+        };
+        let ratio = calculate_contrast_ratio(color("color-fg"), color("color-bg"));
+        if ratio < min_ratio {
+            panic!(
+                "Widget '{}' fails contrast ratio: {:.2} < {:.1} (WCAG requirement)",
+                widget_id, ratio, min_ratio
+            );
         }
     }
 
@@ -415,20 +441,14 @@ impl KeyboardNavigator {
     }
 }
 
-/// Calculate contrast ratio between two colors (simplified)
+/// WCAG contrast ratio between two colors
 ///
-/// Returns contrast ratio from 1-21, where 21 is highest contrast
-fn calculate_contrast_ratio(fg: u8, bg: u8) -> Option<f32> {
-    // Simplified calculation - in real implementation would use
-    // proper RGB color space calculations
-    let (l1, l2) = if fg > bg {
-        (fg as f32, bg as f32)
-    } else {
-        (bg as f32, fg as f32)
-    };
-
-    let ratio = (l1 + 5.0) / (l2 + 5.0);
-    Some(ratio)
+/// `(L1 + 0.05) / (L2 + 0.05)` with `L1` the lighter relative luminance.
+/// Returns 1 (same luminance) to 21 (black on white); alpha is ignored.
+fn calculate_contrast_ratio(fg: Color, bg: Color) -> f32 {
+    let (a, b) = (relative_luminance(fg), relative_luminance(bg));
+    let (lighter, darker) = if a > b { (a, b) } else { (b, a) };
+    (lighter + 0.05) / (darker + 0.05)
 }
 
 /// Convenience macro for accessibility assertions
