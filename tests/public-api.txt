@@ -15882,6 +15882,7 @@ pub fn revue::testing::Pilot<'a, V>::press_tab(&mut self) -> &mut Self
 pub fn revue::testing::Pilot<'a, V>::press_up(&mut self) -> &mut Self
 pub fn revue::testing::Pilot<'a, V>::resize(&mut self, u16, u16)
 pub fn revue::testing::Pilot<'a, V>::run_async<F, Fut>(&mut self, F) where F: core::ops::function::FnOnce(&mut Self) -> Fut, Fut: core::future::future::Future<Output = ()>
+pub fn revue::testing::Pilot<'a, V>::run_async_with<F>(&mut self, F) where F: core::ops::async_function::AsyncFnOnce(&mut Self)
 pub fn revue::testing::Pilot<'a, V>::screen(&self) -> alloc::string::String
 pub fn revue::testing::Pilot<'a, V>::screen_contains(&self, &str) -> bool
 pub fn revue::testing::Pilot<'a, V>::scroll_down(&mut self, u16, u16, u16) -> &mut Self
@@ -33647,6 +33648,7 @@ impl core::panic::unwind_safe::UnwindSafe for revue::testing::ActionSequence
 pub struct revue::testing::AsyncPilot
 impl revue::testing::AsyncPilot
 pub async fn revue::testing::AsyncPilot::run<V, F, Fut>(V, F) where V: revue::widget::View, F: core::ops::function::FnOnce(revue::testing::Pilot<'_, V>) -> Fut, Fut: core::future::future::Future<Output = ()>
+pub async fn revue::testing::AsyncPilot::run_with<V, F>(V, F) where V: revue::widget::View, F: for<'a> core::ops::async_function::AsyncFnOnce(revue::testing::Pilot<'a, V>)
 impl core::marker::Freeze for revue::testing::AsyncPilot
 impl core::marker::Send for revue::testing::AsyncPilot
 impl core::marker::Sync for revue::testing::AsyncPilot
@@ -33905,6 +33907,7 @@ pub fn revue::testing::Pilot<'a, V>::press_tab(&mut self) -> &mut Self
 pub fn revue::testing::Pilot<'a, V>::press_up(&mut self) -> &mut Self
 pub fn revue::testing::Pilot<'a, V>::resize(&mut self, u16, u16)
 pub fn revue::testing::Pilot<'a, V>::run_async<F, Fut>(&mut self, F) where F: core::ops::function::FnOnce(&mut Self) -> Fut, Fut: core::future::future::Future<Output = ()>
+pub fn revue::testing::Pilot<'a, V>::run_async_with<F>(&mut self, F) where F: core::ops::async_function::AsyncFnOnce(&mut Self)
 pub fn revue::testing::Pilot<'a, V>::screen(&self) -> alloc::string::String
 pub fn revue::testing::Pilot<'a, V>::screen_contains(&self, &str) -> bool
 pub fn revue::testing::Pilot<'a, V>::scroll_down(&mut self, u16, u16, u16) -> &mut Self

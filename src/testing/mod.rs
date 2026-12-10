@@ -197,25 +197,28 @@
 //!
 //! # Async Testing
 //!
-//! [`Pilot`] has `async` waits for tests that run on a runtime:
+//! [`AsyncPilot::run_with`] gives an async closure a [`Pilot`] it can use
+//! across `.await`s, on the test's own runtime:
 //!
 //! ```rust
 //! # #[cfg(feature = "async")]
 //! # {
 //! # use revue::prelude::*;
-//! use revue::testing::{Pilot, TestApp};
+//! use revue::testing::AsyncPilot;
 //!
 //! # tokio::runtime::Builder::new_current_thread().enable_time().build().unwrap().block_on(async {
 //! // In a `#[tokio::test] async fn`:
-//! let mut app = TestApp::new(Text::new("Data loaded"));
-//! let mut pilot = Pilot::new(&mut app);
-//!
-//! pilot.press_enter();
-//! pilot.wait_until_async(|screen| screen.get(0, 0).is_some_and(|c| c.symbol == 'D')).await;
-//! pilot.assert_contains("Data loaded");
+//! AsyncPilot::run_with(Text::new("Data loaded"), async |mut pilot| {
+//!     pilot.press_enter();
+//!     pilot.wait_until_async(|screen| screen.get(0, 0).is_some_and(|c| c.symbol == 'D')).await;
+//!     pilot.assert_contains("Data loaded");
+//! })
+//! .await;
 //! # });
 //! # }
 //! ```
+//!
+//! Outside a runtime, [`Pilot::run_async_with`] starts one and blocks on it.
 //!
 //! # Visual Regression Testing
 //!

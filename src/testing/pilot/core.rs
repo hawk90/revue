@@ -401,6 +401,13 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
     }
 
     /// Run an async test with the pilot
+    ///
+    /// The future cannot borrow the pilot it is given (#1744), so it cannot
+    /// call the pilot after an `.await`. Use [`Pilot::run_async_with`].
+    #[deprecated(
+        since = "3.20.0",
+        note = "the future cannot borrow the pilot; use `Pilot::run_async_with` with an async closure"
+    )]
     pub fn run_async<F, Fut>(&mut self, f: F)
     where
         F: FnOnce(&mut Self) -> Fut,
@@ -417,6 +424,53 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         {
             // Without async feature, just call the future in a blocking way
             // This is a simplified approach - the user should enable async feature
+            let _ = f;
+            panic!("Async support requires the 'async' feature to be enabled");
+        }
+    }
+
+    /// Run an async closure with the pilot on a new runtime, blocking until it
+    /// finishes
+    ///
+    /// The closure's future borrows the pilot, so it can use the pilot before
+    /// and after each `.await`.
+    ///
+    /// # Panics
+    ///
+    /// Without the `async` feature, and when called inside a Tokio runtime
+    /// (such as a `#[tokio::test]`; use [`AsyncPilot::run_with`] there).
+    ///
+    /// [`AsyncPilot::run_with`]: crate::testing::AsyncPilot::run_with
+    ///
+    /// # Example
+    ///
+    /// ```rust
+    /// # #[cfg(feature = "async")] {
+    /// use revue::testing::{Pilot, TestApp};
+    /// use revue::widget::Text;
+    ///
+    /// let mut app = TestApp::new(Text::new("Ready"));
+    /// let mut pilot = Pilot::new(&mut app);
+    /// pilot.run_async_with(async |pilot| {
+    ///     pilot.wait_ms_async(1).await;
+    ///     pilot.assert_contains("Ready");
+    /// });
+    /// assert_eq!(pilot.history().len(), 1);
+    /// # }
+    /// ```
+    pub fn run_async_with<F>(&mut self, f: F)
+    where
+        F: AsyncFnOnce(&mut Self),
+    {
+        #[cfg(feature = "async")]
+        {
+            match tokio::runtime::Runtime::new() {
+                Ok(rt) => rt.block_on(f(self)),
+                Err(e) => panic!("Failed to create async runtime: {}", e),
+            }
+        }
+        #[cfg(not(feature = "async"))]
+        {
             let _ = f;
             panic!("Async support requires the 'async' feature to be enabled");
         }
