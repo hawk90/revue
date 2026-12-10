@@ -155,16 +155,28 @@ impl TestReport {
     }
 
     /// Write summary to CI
+    ///
+    /// Prints the summary. On GitHub Actions it also appends the markdown
+    /// report to `$GITHUB_STEP_SUMMARY` (keeping what is already there), sets
+    /// the `passed`/`failed`/`total` outputs and annotates each failure.
     pub fn write_summary(&self, ci: &CiEnvironment) {
         // Print summary
         println!("\n{}", self.summary());
 
         // GitHub Actions specific
         if ci.provider == super::types::CiProvider::GitHubActions {
-            // Write to step summary if available
+            // Append to the step summary if available: earlier steps' and
+            // earlier calls' summaries in the same job live in that file too
             if let Ok(summary_file) = std::env::var("GITHUB_STEP_SUMMARY") {
                 let markdown = self.to_markdown();
-                let _ = fs::write(summary_file, markdown);
+                let _ = fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(summary_file)
+                    .and_then(|mut f| {
+                        use std::io::Write;
+                        f.write_all(markdown.as_bytes())
+                    });
             }
 
             // Set outputs
