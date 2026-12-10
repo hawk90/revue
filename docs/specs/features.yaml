@@ -1799,7 +1799,7 @@ items:
     acceptance:
       - widget tree inspector, style inspector, event logger, profiler panels
       - App::builder().devtools(true) enables an overlay
-      - Ctrl+Shift+D toggles it
+      - a key toggles the overlay
     evidence:
       - src/devtools/mod.rs::DevTools
       - src/devtools/inspector
@@ -1808,8 +1808,9 @@ items:
       - src/devtools/profiler
     source:
       - FEATURES.md §7 Developer Experience / Devtools
-    notes: 'Panels exist as a library (DevTools view the app must mount). App only stores devtools_enabled: nothing renders
-      an overlay from it and no Ctrl+Shift+D binding exists. Feature-comparison "Devtools ✅" overstated.'
+    notes: 'Panels exist as a library (DevTools view the app must mount). AppBuilder::devtools only sets a flag the app
+      reads with App::is_devtools_enabled (the `devtools` cargo feature turns it on by default): nothing renders an overlay
+      from it and no key is bound; the docs say so (#1749). The overlay and its key are 4.0 work (#1771).'
   - id: DX-004
     title: 'Headless testing: TestApp + snapshots'
     area: dx
