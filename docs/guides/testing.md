@@ -342,20 +342,41 @@ Action::Resize(120, 40)
 
 ### AsyncPilot
 
-Test async views:
+Test async views (needs the `async` feature). `AsyncPilot::run_with` builds a
+test app for the view and gives an async closure a pilot it can use across
+`.await`s:
 
 ```rust
+use revue::event::Key;
 use revue::testing::AsyncPilot;
 
 #[tokio::test]
 async fn test_async_view() {
-    AsyncPilot::run(MyAsyncView::new(), |mut pilot| async move {
+    AsyncPilot::run_with(MyAsyncView::new(), async |mut pilot| {
         pilot.press_key(Key::Enter);
-        pilot.wait_until_async(|buf| buf.contains("Loaded")).await;
+        pilot
+            .wait_until_async(|buf| buf.get(0, 0).is_some_and(|c| c.symbol == 'D'))
+            .await;
         pilot.assert_contains("Data loaded");
-    }).await;
+    })
+    .await;
 }
 ```
+
+Outside an async test, `Pilot::run_async_with` starts a runtime and blocks on
+the closure:
+
+```rust
+let mut app = TestApp::new(MyAsyncView::new());
+let mut pilot = Pilot::new(&mut app);
+pilot.run_async_with(async |pilot| {
+    pilot.wait_ms_async(100).await;
+    pilot.assert_contains("Data loaded");
+});
+```
+
+`AsyncPilot::run` and `Pilot::run_async` are deprecated since 3.20: their
+future cannot borrow the pilot.
 
 ### Waiting
 

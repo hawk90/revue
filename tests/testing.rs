@@ -3,6 +3,10 @@
 #[path = "support/alloc_cap.rs"]
 mod alloc_cap;
 
+#[cfg(feature = "async")]
+#[path = "testing/async_pilot.rs"]
+mod async_pilot;
+
 #[path = "testing/ci_report.rs"]
 mod ci_report;
 
