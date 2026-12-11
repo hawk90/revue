@@ -95,10 +95,10 @@ pub trait Query {
     /// document order, the one `#id` finds.
     fn get_by_id(&self, id: &str) -> Option<&DomNode>;
 
-    /// Get elements by class
+    /// Get elements by class, in document order
     fn get_by_class(&self, class: &str) -> QueryResult<'_>;
 
-    /// Get elements by type
+    /// Get elements by type, in document order
     fn get_by_type(&self, widget_type: &str) -> QueryResult<'_>;
 }
 
@@ -834,37 +834,36 @@ impl Query for DomTree {
     }
 
     fn get_by_id(&self, id: &str) -> Option<&DomNode> {
-        match self.id_map.get(id)?.as_slice() {
-            [only] => self.nodes.get(only),
-            // A repeated id: the first in document order, as `#id` finds it
-            ids => self
-                .document_order()
-                .into_iter()
-                .find(|node| ids.contains(&node.id)),
-        }
+        // A repeated id: the first in document order, as `#id` finds it
+        self.indexed_in_document_order(self.id_map.get(id))
+            .into_iter()
+            .next()
     }
 
     fn get_by_class(&self, class: &str) -> QueryResult<'_> {
-        // Use class index for O(k) lookup where k = nodes with that class
-        // Instead of O(n) where n = total nodes
-        let node_ids = self.class_index.get(class);
-        if let Some(ids) = node_ids {
-            let nodes: Vec<_> = ids.iter().filter_map(|id| self.nodes.get(id)).collect();
-            QueryResult::from_nodes(nodes)
-        } else {
-            QueryResult::empty()
-        }
+        QueryResult::from_nodes(self.indexed_in_document_order(self.class_index.get(class)))
     }
 
     fn get_by_type(&self, widget_type: &str) -> QueryResult<'_> {
-        // Use type index for O(k) lookup where k = nodes with that type
-        // Instead of O(n) where n = total nodes
-        let node_ids = self.type_index.get(widget_type);
-        if let Some(ids) = node_ids {
-            let nodes: Vec<_> = ids.iter().filter_map(|id| self.nodes.get(id)).collect();
-            QueryResult::from_nodes(nodes)
-        } else {
-            QueryResult::empty()
+        QueryResult::from_nodes(self.indexed_in_document_order(self.type_index.get(widget_type)))
+    }
+}
+
+impl DomTree {
+    /// The nodes an index entry names, in document order, as `query_all`
+    /// returns them (#1915). The index finds them without a walk; only an
+    /// entry with more than one node needs the walk to order them.
+    fn indexed_in_document_order(&self, ids: Option<&Vec<DomId>>) -> Vec<&DomNode> {
+        match ids.map(Vec::as_slice) {
+            None | Some([]) => Vec::new(),
+            Some([only]) => self.nodes.get(only).into_iter().collect(),
+            Some(ids) => {
+                let wanted: HashSet<DomId> = ids.iter().copied().collect();
+                self.document_order()
+                    .into_iter()
+                    .filter(|node| wanted.contains(&node.id))
+                    .collect()
+            }
         }
     }
 }
