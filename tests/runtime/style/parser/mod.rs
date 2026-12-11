@@ -435,3 +435,351 @@ fn test_keyframes_definition_accessor() {
     assert!(sheet.keyframes_definition("bounce").is_some());
     assert!(sheet.keyframes_definition("nonexistent").is_none());
 }
+
+// =====================================================
+// animation shorthand edge cases (#1861)
+// =====================================================
+
+#[test]
+fn test_animation_shorthand_second_duration_is_delay() {
+    let css = r#"
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+        .box { animation: fade 2s 250ms; }
+    "#;
+    let anim = parse_css(css).unwrap().animation(".box").unwrap();
+    assert_eq!(anim.duration, Duration::from_secs(2));
+    assert_eq!(anim.delay, Duration::from_millis(250));
+}
+
+#[test]
+fn test_animation_shorthand_first_unknown_token_is_the_name() {
+    let css = r#"
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes other { from { opacity: 0; } to { opacity: 1; } }
+        .box { animation: fade other 1s; }
+    "#;
+    let anim = parse_css(css).unwrap().animation(".box").unwrap();
+    assert_eq!(anim.name(), "fade");
+}
+
+#[test]
+fn test_animation_shorthand_none_after_name_is_fill_mode() {
+    let css = r#"
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+        .box { animation: fade 1s none; }
+    "#;
+    let anim = parse_css(css).unwrap().animation(".box").unwrap();
+    assert_eq!(anim.name(), "fade");
+    assert_eq!(anim.fill_mode, AnimationFillMode::None);
+}
+
+#[test]
+fn test_animation_shorthand_none_alone_resolves_nothing() {
+    let css = r#"
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+        .box { animation: none; }
+    "#;
+    assert!(parse_css(css).unwrap().animation(".box").is_none());
+}
+
+#[test]
+fn test_animation_keyframe_values_accept_px_and_percent_and_skip_others() {
+    let css = r#"
+        @keyframes move {
+            from { x: 10px; y: 50%; w: 2.5; c: red; h: px; }
+            to { x: 0; }
+        }
+        .box { animation: move 1s backwards; }
+    "#;
+    // Not started, fill-mode backwards: get() reads the first keyframe
+    let mut anim = parse_css(css).unwrap().animation(".box").unwrap();
+    assert_eq!(anim.get("x"), 10.0);
+    assert_eq!(anim.get("y"), 0.5);
+    assert_eq!(anim.get("w"), 2.5);
+    // Values that are not numbers are left out of the keyframe
+    assert_eq!(anim.get("c"), 0.0);
+    assert_eq!(anim.get("h"), 0.0);
+}
+
+// =====================================================
+// apply: values that do not parse, and rarely used properties (#1861)
+// =====================================================
+
+fn apply_to(base: &Style, declarations: &str) -> Style {
+    let sheet = parse_css(&format!(".x {{ {declarations} }}")).unwrap();
+    sheet.apply(".x", base)
+}
+
+#[test]
+fn test_apply_flex_grow_clamps_negative_and_ignores_garbage() {
+    assert_eq!(
+        apply_to(&Style::default(), "flex-grow: 2.5;")
+            .layout
+            .flex_grow,
+        2.5
+    );
+    assert_eq!(
+        apply_to(&Style::default(), "flex-grow: -1;")
+            .layout
+            .flex_grow,
+        0.0
+    );
+    let mut base = Style::default();
+    base.layout.flex_grow = 3.0;
+    assert_eq!(apply_to(&base, "flex-grow: lots;").layout.flex_grow, 3.0);
+}
+
+#[test]
+fn test_apply_invalid_order_and_gaps_keep_the_base_value() {
+    let mut base = Style::default();
+    base.layout.order = 4;
+    base.layout.gap = Some(1);
+    base.layout.column_gap = Some(2);
+    base.layout.row_gap = Some(3);
+    let style = apply_to(
+        &base,
+        "order: first; gap: wide; column-gap: -1; row-gap: 2.5;",
+    );
+    assert_eq!(style.layout.order, 4);
+    assert_eq!(style.layout.gap, Some(1));
+    assert_eq!(style.layout.column_gap, Some(2));
+    assert_eq!(style.layout.row_gap, Some(3));
+
+    let style = apply_to(&base, "order: -2; gap: 5; column-gap: 6; row-gap: 7;");
+    assert_eq!(style.layout.order, -2);
+    assert_eq!(style.layout.gap, Some(5));
+    assert_eq!(style.layout.column_gap, Some(6));
+    assert_eq!(style.layout.row_gap, Some(7));
+}
+
+#[test]
+fn test_apply_all_four_offsets_and_invalid_offsets() {
+    let style = apply_to(
+        &Style::default(),
+        "top: -1; right: 2px; bottom: 3; left: -4px; z-index: -5;",
+    );
+    assert_eq!(style.spacing.top, Some(-1));
+    assert_eq!(style.spacing.right, Some(2));
+    assert_eq!(style.spacing.bottom, Some(3));
+    assert_eq!(style.spacing.left, Some(-4));
+    assert_eq!(style.visual.z_index, -5);
+
+    let mut base = Style::default();
+    base.spacing.top = Some(1);
+    base.spacing.right = Some(1);
+    base.spacing.bottom = Some(1);
+    base.spacing.left = Some(1);
+    base.visual.z_index = 9;
+    let style = apply_to(
+        &base,
+        "top: auto; right: 1em; bottom: x; left: 99999; z-index: top;",
+    );
+    assert_eq!(style.spacing.top, Some(1));
+    assert_eq!(style.spacing.right, Some(1));
+    assert_eq!(style.spacing.bottom, Some(1));
+    assert_eq!(style.spacing.left, Some(1));
+    assert_eq!(style.visual.z_index, 9);
+}
+
+#[test]
+fn test_apply_invalid_side_spacing_keeps_the_base_value() {
+    let mut base = Style::default();
+    base.spacing.padding = Spacing::all(2);
+    base.spacing.margin = Spacing::all(3);
+    let style = apply_to(&base, "padding-top: big; margin-left: -1;");
+    assert_eq!(style.spacing.padding, Spacing::all(2));
+    assert_eq!(style.spacing.margin, Spacing::all(3));
+}
+
+#[test]
+fn test_apply_width_calc_resolves_against_80_columns() {
+    let style = apply_to(
+        &Style::default(),
+        "width: calc(100% - 2); height: calc(50% + 1px);",
+    );
+    assert_eq!(style.sizing.width, Size::Fixed(78));
+    assert_eq!(style.sizing.height, Size::Fixed(41));
+}
+
+#[test]
+fn test_apply_visibility_values() {
+    for (value, visible) in [
+        ("hidden", false),
+        ("false", false),
+        ("visible", true),
+        ("true", true),
+    ] {
+        let mut base = Style::default();
+        base.visual.visible = !visible;
+        let style = apply_to(&base, &format!("visibility: {value};"));
+        assert_eq!(style.visual.visible, visible, "visibility: {value}");
+    }
+}
+
+// =====================================================
+// :root and @keyframes: malformed input and limits (#1861)
+// =====================================================
+
+/// Parse `css`, expecting an error; returns (code, message, offset)
+fn parse_err(css: &str) -> (revue::style::ErrorCode, String, usize) {
+    match parse_css(css) {
+        Ok(_) => panic!("expected an error for {css:?}"),
+        Err(e) => (e.code, e.message, e.offset),
+    }
+}
+
+#[test]
+fn test_root_without_brace_is_missing_brace() {
+    use revue::style::ErrorCode;
+    let (code, message, offset) = parse_err(":root");
+    assert_eq!(
+        (code, message.as_str(), offset),
+        (ErrorCode::MissingBrace, "expected '{' after :root", 5)
+    );
+    let (code, _, offset) = parse_err(":root --a: 1; }");
+    assert_eq!((code, offset), (ErrorCode::MissingBrace, 6));
+}
+
+#[test]
+fn test_root_unclosed_is_missing_brace() {
+    use revue::style::ErrorCode;
+    let (code, message, _) = parse_err(":root {");
+    assert_eq!(code, ErrorCode::MissingBrace);
+    assert_eq!(message, "expected '}' but found end of input");
+    // A value running to the end of input leaves the block unclosed too
+    let (code, _, _) = parse_err(":root { --a: red");
+    assert_eq!(code, ErrorCode::MissingBrace);
+}
+
+#[test]
+fn test_root_entry_without_dashes_is_invalid_syntax() {
+    use revue::style::ErrorCode;
+    let (code, message, offset) = parse_err(":root { color: red; }");
+    assert_eq!(code, ErrorCode::InvalidSyntax);
+    assert!(
+        message.starts_with("CSS variables must start with '--'"),
+        "{message}"
+    );
+    assert_eq!(offset, 8);
+}
+
+#[test]
+fn test_root_variable_without_colon_is_invalid_syntax() {
+    use revue::style::ErrorCode;
+    let (code, message, offset) = parse_err(":root { --a red; }");
+    assert_eq!(
+        (code, message.as_str(), offset),
+        (
+            ErrorCode::InvalidSyntax,
+            "expected ':' after variable name",
+            12
+        )
+    );
+    // The name runs to the end of input
+    let (code, _, offset) = parse_err(":root { --a");
+    assert_eq!((code, offset), (ErrorCode::InvalidSyntax, 11));
+}
+
+#[test]
+fn test_root_variable_space_before_colon_and_no_final_semicolon() {
+    let sheet = parse_css(":root { --a : red; --b: blue }").unwrap();
+    assert_eq!(sheet.variables.get("--a").map(String::as_str), Some("red"));
+    assert_eq!(sheet.variables.get("--b").map(String::as_str), Some("blue"));
+}
+
+#[test]
+fn test_keyframes_name_without_body_is_missing_brace() {
+    use revue::style::ErrorCode;
+    // The name runs to the end of input
+    let (code, message, offset) = parse_err("@keyframes spin");
+    assert_eq!(
+        (code, message.as_str(), offset),
+        (
+            ErrorCode::MissingBrace,
+            "expected '{' after @keyframes name",
+            15
+        )
+    );
+    let (code, _, offset) = parse_err("@keyframes spin x { }");
+    assert_eq!((code, offset), (ErrorCode::MissingBrace, 16));
+}
+
+#[test]
+fn test_keyframe_selector_without_block() {
+    use revue::style::ErrorCode;
+    // Selector runs to the end of input
+    let (code, message, offset) = parse_err("@keyframes a { from");
+    assert_eq!(
+        (code, message.as_str(), offset),
+        (
+            ErrorCode::MissingBrace,
+            "expected '{' after keyframe selector",
+            19
+        )
+    );
+    // Something other than '{' or ',' after the selector
+    let (code, _, offset) = parse_err("@keyframes a { from x { } }");
+    assert_eq!((code, offset), (ErrorCode::MissingBrace, 20));
+}
+
+#[test]
+fn test_keyframe_block_unclosed_is_missing_brace() {
+    use revue::style::ErrorCode;
+    let (code, message, _) = parse_err("@keyframes a { from { opacity: 1");
+    assert_eq!(code, ErrorCode::MissingBrace);
+    assert_eq!(message, "expected '}' but found end of input");
+}
+
+#[test]
+fn test_keyframes_block_limit_is_50() {
+    use revue::style::ErrorCode;
+    let blocks = |n: usize| {
+        (0..n)
+            .map(|i| format!("{i}% {{ x: 1; }}"))
+            .collect::<String>()
+    };
+    let sheet = parse_css(&format!("@keyframes a {{ {} }}", blocks(50))).unwrap();
+    assert_eq!(sheet.keyframes_definition("a").unwrap().keyframes.len(), 50);
+
+    let (code, message, _) = parse_err(&format!("@keyframes a {{ {} }}", blocks(51)));
+    assert_eq!(code, ErrorCode::InvalidValue);
+    assert_eq!(
+        message,
+        "Too many keyframe blocks in @keyframes 'a': 50 (max: 50)"
+    );
+}
+
+#[test]
+fn test_keyframes_selector_list_counts_toward_the_limit() {
+    use revue::style::ErrorCode;
+    let list = |n: usize| {
+        (0..n)
+            .map(|i| format!("{i}%"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let sheet = parse_css(&format!("@keyframes a {{ {} {{ x: 1; }} }}", list(50))).unwrap();
+    assert_eq!(sheet.keyframes_definition("a").unwrap().keyframes.len(), 50);
+
+    let (code, message, _) = parse_err(&format!("@keyframes a {{ {} {{ x: 1; }} }}", list(51)));
+    assert_eq!(code, ErrorCode::InvalidValue);
+    assert_eq!(
+        message,
+        "Too many keyframe blocks in @keyframes 'a': 51 (max: 50)"
+    );
+}
+
+#[test]
+fn test_keyframes_definition_limit_is_100() {
+    use revue::style::ErrorCode;
+    let defs = |n: usize| {
+        (0..n)
+            .map(|i| format!("@keyframes k{i} {{ from {{ x: 0; }} }}\n"))
+            .collect::<String>()
+    };
+    assert_eq!(parse_css(&defs(100)).unwrap().keyframes.len(), 100);
+
+    let (code, message, _) = parse_err(&defs(101));
+    assert_eq!(code, ErrorCode::InvalidValue);
+    assert_eq!(message, "Too many @keyframes definitions: 100 (max: 100)");
+}
