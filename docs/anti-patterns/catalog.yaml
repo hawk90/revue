@@ -187,7 +187,7 @@ invariants:
     applies: "4.0"
     decisions: ["#1142"]
   - id: INV-15
-    rule: "revue 안에서 thread는 runtime의 worker pool만 만든다."
+    rule: "revue 안에서 thread는 runtime의 thread registry(compute pool, blocking lane, 이름 붙은 system thread)로만 만든다."
     applies: "4.0"
     decisions: ["#1143"]
   - id: INV-16
@@ -420,13 +420,13 @@ entries:
       - "최소 애플리케이션도 무거워진다."
       - "layer 경계를 compiler가 지켜 주지 않는다."
     fix:
-      - "내부를 layer crate로 나눠 compiler가 경계를 지키게 한다. 사용자는 지금처럼 `revue` 하나에 의존하고 feature로 leaf crate(charts, editors 등)를 켠다. framework layer(core, style, layout, render, events)는 늘 켜져 있다 (#1147)."
+      - "내부를 layer crate로 나눠 compiler가 경계를 지키게 한다. 사용자는 지금처럼 `revue` 하나에 의존하고 feature로 leaf crate(charts, editors 등)를 켠다. framework layer(core, reactive, text, style, layout, render, runtime, widgets)는 늘 켜져 있다. crate는 막아야 할 의존이 있을 때만 나눈다. event 값 타입은 core에 두고, crossterm은 render crate 하나만 의존한다 (#1147)."
       - "내부 crate는 crates.io에 올리지만 직접 사용은 지원하지 않는다: `#[doc(hidden)]`, README 안내, lockstep 버전, `revue`가 `=`로 고정한다. 여러 package release(#962)가 먼저다. 정확한 crate 목록은 4.0 구현 설계에서 정한다."
     snippets:
       - lang: text
         code: |2
           revue (facade)
-            ├─ revue-core / revue-style / revue-layout / revue-render / revue-events
+            ├─ revue-core / revue-reactive / revue-text / revue-style / revue-layout / revue-render / revue-runtime / revue-widgets
             └─ revue-charts / revue-editors / ... (feature로 켜는 leaf)
     observed:
       - "2026-10-20: `revue` package 하나가 widgets, CSS, layout, reactive, worker pool, tokio, markdown, image, charts, HTTP, devtools, testing, a11y를 모두 담는다. `pub mod devtools`와 `pub mod testing`은 feature와 관계없이 컴파일된다 (src/lib.rs). `devtools` feature는 기본값 하나만 바꾼다."
@@ -2222,7 +2222,7 @@ entries:
       - "replace-latest"
       - "coalescing"
       - "rejection policy"
-      - "runtime 소유 worker pool 하나만 thread를 만든다. 크기는 min(core 수, 약 4), queue는 대상마다 합치고 차면 알리며 거절한다 (#1143, INV-15)."
+      - "thread는 runtime의 thread registry만 만든다. compute pool 크기는 min(core 수, 약 4)이고, blocking 작업은 따로 제한된 blocking lane에서 돈다(`async` feature에서는 tokio의 blocking pool). queue는 대상마다 합치고 차면 알리며 거절한다 (#1143, INV-15)."
     observed:
       - "2026-10-20: queue는 제한이 있다: WorkerPool 1000, PooledTaskRunner `sync_channel(1000)`, 둘 다 차면 거절한다. 거절한 task가 영원히 pending으로 남던 것은 고쳤다 (docs/refactor/findings-fault-injection.md 4e)."
       - "thread는 제한이 없다: `TaskRunner::spawn`, `WorkerHandle::spawn*`, `use_async` trigger가 호출마다 OS thread를 하나씩 만든다. WorkerPool 기본 크기가 `available_parallelism()`이고 공유 tokio runtime이 그만큼 더 만든다. 같은 id로 실행 중이면 `TaskRunner::spawn`이 새 요청을 버리고 오래된 것을 남긴다(replace-latest의 반대)."
@@ -2600,7 +2600,7 @@ entries:
     decisions: ["#1147"]
     summary: "CLI가 생성하는 `Cargo.toml` 버전과 CLI 자체 버전, 그리고 library 버전이 서로 맞지 않는다."
     fix:
-      - "생성하는 의존성 버전은 한 곳(`revue` facade의 버전)에서 가져온다. revue-cli도 내부 crate와 같이 lockstep으로 release한다 (#1147)."
+      - "생성하는 의존성 버전은 한 곳(`revue` facade의 버전)에서 가져온다. revue-cli는 내부 crate와 같은 버전으로 함께 release한다. revue에 code 의존이 없으므로 `=`로 고정하는 publish 묶음에는 들어가지 않는다 (#1147, #1769)."
       - "template은 한 벌만 둔다 (REV-ARCH-006)."
     observed:
       - "2026-10-20: revue-cli는 `#[command(version = \"0.1.0\")]`이고(revue-cli/src/main.rs), `revue-cli/src/templates.rs`는 `REVUE_VERSION = \"3.0\"`을, `templates/*/Cargo.toml`은 `revue = \"3.10.1\"`을 쓴다. 버전 출처가 다른 template 두 벌(basic, dashboard, todo, chat과 basic, counter, dashboard, form-app)이 있다 (#745). ci.yml 주석은 아직 `\"3.0.0\"`이라고 적는다."
