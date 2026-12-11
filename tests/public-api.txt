@@ -3102,6 +3102,31 @@ impl core::marker::UnsafeUnpin for revue::devtools::WidgetNode
 impl core::panic::unwind_safe::RefUnwindSafe for revue::devtools::WidgetNode
 impl core::panic::unwind_safe::UnwindSafe for revue::devtools::WidgetNode
 pub mod revue::dom
+pub enum revue::dom::AttributeOp
+pub revue::dom::AttributeOp::Contains
+pub revue::dom::AttributeOp::ContainsWord
+pub revue::dom::AttributeOp::EndsWith
+pub revue::dom::AttributeOp::Equals
+pub revue::dom::AttributeOp::Exists
+pub revue::dom::AttributeOp::StartsWith
+pub revue::dom::AttributeOp::StartsWithWord
+impl core::clone::Clone for revue::dom::AttributeOp
+pub fn revue::dom::AttributeOp::clone(&self) -> Self
+impl core::cmp::Eq for revue::dom::AttributeOp
+impl core::cmp::PartialEq for revue::dom::AttributeOp
+pub fn revue::dom::AttributeOp::eq(&self, &Self) -> bool
+impl core::fmt::Debug for revue::dom::AttributeOp
+pub fn revue::dom::AttributeOp::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::dom::AttributeOp
+pub fn revue::dom::AttributeOp::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for revue::dom::AttributeOp
+impl core::marker::Freeze for revue::dom::AttributeOp
+impl core::marker::Send for revue::dom::AttributeOp
+impl core::marker::Sync for revue::dom::AttributeOp
+impl core::marker::Unpin for revue::dom::AttributeOp
+impl core::marker::UnsafeUnpin for revue::dom::AttributeOp
+impl core::panic::unwind_safe::RefUnwindSafe for revue::dom::AttributeOp
+impl core::panic::unwind_safe::UnwindSafe for revue::dom::AttributeOp
 pub enum revue::dom::Combinator
 pub revue::dom::Combinator::AdjacentSibling
 pub revue::dom::Combinator::Child
@@ -3191,6 +3216,28 @@ impl core::marker::Unpin for revue::dom::WidgetKey
 impl core::marker::UnsafeUnpin for revue::dom::WidgetKey
 impl core::panic::unwind_safe::RefUnwindSafe for revue::dom::WidgetKey
 impl core::panic::unwind_safe::UnwindSafe for revue::dom::WidgetKey
+pub struct revue::dom::AttributeSelector
+pub revue::dom::AttributeSelector::case_insensitive: bool
+pub revue::dom::AttributeSelector::name: alloc::string::String
+pub revue::dom::AttributeSelector::op: revue::dom::AttributeOp
+pub revue::dom::AttributeSelector::value: core::option::Option<alloc::string::String>
+impl core::clone::Clone for revue::dom::AttributeSelector
+pub fn revue::dom::AttributeSelector::clone(&self) -> Self
+impl core::cmp::Eq for revue::dom::AttributeSelector
+impl core::cmp::PartialEq for revue::dom::AttributeSelector
+pub fn revue::dom::AttributeSelector::eq(&self, &Self) -> bool
+impl core::fmt::Debug for revue::dom::AttributeSelector
+pub fn revue::dom::AttributeSelector::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::dom::AttributeSelector
+pub fn revue::dom::AttributeSelector::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for revue::dom::AttributeSelector
+impl core::marker::Freeze for revue::dom::AttributeSelector
+impl core::marker::Send for revue::dom::AttributeSelector
+impl core::marker::Sync for revue::dom::AttributeSelector
+impl core::marker::Unpin for revue::dom::AttributeSelector
+impl core::marker::UnsafeUnpin for revue::dom::AttributeSelector
+impl core::panic::unwind_safe::RefUnwindSafe for revue::dom::AttributeSelector
+impl core::panic::unwind_safe::UnwindSafe for revue::dom::AttributeSelector
 pub struct revue::dom::BufferPool
 impl revue::dom::BufferPool
 pub fn revue::dom::BufferPool::acquire(&self, u16, u16) -> revue::prelude::Buffer
@@ -3546,7 +3593,7 @@ impl core::marker::UnsafeUnpin for revue::dom::Selector
 impl core::panic::unwind_safe::RefUnwindSafe for revue::dom::Selector
 impl core::panic::unwind_safe::UnwindSafe for revue::dom::Selector
 pub struct revue::dom::SelectorPart
-pub revue::dom::SelectorPart::attributes: alloc::vec::Vec<revue::runtime::dom::selector::types::AttributeSelector>
+pub revue::dom::SelectorPart::attributes: alloc::vec::Vec<revue::dom::AttributeSelector>
 pub revue::dom::SelectorPart::classes: alloc::vec::Vec<alloc::string::String>
 pub revue::dom::SelectorPart::element: core::option::Option<alloc::string::String>
 pub revue::dom::SelectorPart::id: core::option::Option<alloc::string::String>
@@ -21835,6 +21882,31 @@ pub fn revue::render::restore_terminal()
 pub fn revue::render::stdout_terminal() -> revue::Result<revue::render::Terminal<std::io::stdio::Stdout>>
 pub mod revue::runtime
 pub mod revue::runtime::dom
+pub enum revue::runtime::dom::AttributeOp
+pub revue::runtime::dom::AttributeOp::Contains
+pub revue::runtime::dom::AttributeOp::ContainsWord
+pub revue::runtime::dom::AttributeOp::EndsWith
+pub revue::runtime::dom::AttributeOp::Equals
+pub revue::runtime::dom::AttributeOp::Exists
+pub revue::runtime::dom::AttributeOp::StartsWith
+pub revue::runtime::dom::AttributeOp::StartsWithWord
+impl core::clone::Clone for revue::dom::AttributeOp
+pub fn revue::dom::AttributeOp::clone(&self) -> Self
+impl core::cmp::Eq for revue::dom::AttributeOp
+impl core::cmp::PartialEq for revue::dom::AttributeOp
+pub fn revue::dom::AttributeOp::eq(&self, &Self) -> bool
+impl core::fmt::Debug for revue::dom::AttributeOp
+pub fn revue::dom::AttributeOp::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::dom::AttributeOp
+pub fn revue::dom::AttributeOp::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for revue::dom::AttributeOp
+impl core::marker::Freeze for revue::dom::AttributeOp
+impl core::marker::Send for revue::dom::AttributeOp
+impl core::marker::Sync for revue::dom::AttributeOp
+impl core::marker::Unpin for revue::dom::AttributeOp
+impl core::marker::UnsafeUnpin for revue::dom::AttributeOp
+impl core::panic::unwind_safe::RefUnwindSafe for revue::dom::AttributeOp
+impl core::panic::unwind_safe::UnwindSafe for revue::dom::AttributeOp
 pub enum revue::runtime::dom::Combinator
 pub revue::runtime::dom::Combinator::AdjacentSibling
 pub revue::runtime::dom::Combinator::Child
@@ -21924,6 +21996,28 @@ impl core::marker::Unpin for revue::dom::WidgetKey
 impl core::marker::UnsafeUnpin for revue::dom::WidgetKey
 impl core::panic::unwind_safe::RefUnwindSafe for revue::dom::WidgetKey
 impl core::panic::unwind_safe::UnwindSafe for revue::dom::WidgetKey
+pub struct revue::runtime::dom::AttributeSelector
+pub revue::runtime::dom::AttributeSelector::case_insensitive: bool
+pub revue::runtime::dom::AttributeSelector::name: alloc::string::String
+pub revue::runtime::dom::AttributeSelector::op: revue::dom::AttributeOp
+pub revue::runtime::dom::AttributeSelector::value: core::option::Option<alloc::string::String>
+impl core::clone::Clone for revue::dom::AttributeSelector
+pub fn revue::dom::AttributeSelector::clone(&self) -> Self
+impl core::cmp::Eq for revue::dom::AttributeSelector
+impl core::cmp::PartialEq for revue::dom::AttributeSelector
+pub fn revue::dom::AttributeSelector::eq(&self, &Self) -> bool
+impl core::fmt::Debug for revue::dom::AttributeSelector
+pub fn revue::dom::AttributeSelector::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for revue::dom::AttributeSelector
+pub fn revue::dom::AttributeSelector::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for revue::dom::AttributeSelector
+impl core::marker::Freeze for revue::dom::AttributeSelector
+impl core::marker::Send for revue::dom::AttributeSelector
+impl core::marker::Sync for revue::dom::AttributeSelector
+impl core::marker::Unpin for revue::dom::AttributeSelector
+impl core::marker::UnsafeUnpin for revue::dom::AttributeSelector
+impl core::panic::unwind_safe::RefUnwindSafe for revue::dom::AttributeSelector
+impl core::panic::unwind_safe::UnwindSafe for revue::dom::AttributeSelector
 pub struct revue::runtime::dom::BufferPool
 impl revue::dom::BufferPool
 pub fn revue::dom::BufferPool::acquire(&self, u16, u16) -> revue::prelude::Buffer
@@ -22279,7 +22373,7 @@ impl core::marker::UnsafeUnpin for revue::dom::Selector
 impl core::panic::unwind_safe::RefUnwindSafe for revue::dom::Selector
 impl core::panic::unwind_safe::UnwindSafe for revue::dom::Selector
 pub struct revue::runtime::dom::SelectorPart
-pub revue::runtime::dom::SelectorPart::attributes: alloc::vec::Vec<revue::runtime::dom::selector::types::AttributeSelector>
+pub revue::runtime::dom::SelectorPart::attributes: alloc::vec::Vec<revue::dom::AttributeSelector>
 pub revue::runtime::dom::SelectorPart::classes: alloc::vec::Vec<alloc::string::String>
 pub revue::runtime::dom::SelectorPart::element: core::option::Option<alloc::string::String>
 pub revue::runtime::dom::SelectorPart::id: core::option::Option<alloc::string::String>
