@@ -94,6 +94,7 @@ vstack()
     color: #f00;                    /* Short hex */
     color: rgb(122, 162, 247);      /* RGB */
     color: hsl(220, 90%, 72%);      /* HSL */
+    color: rgba(122, 162, 247, 0.5); /* RGBA */
     color: hsla(120, 100%, 50%, 1); /* HSLA */
     background: #1a1b26;
 }
@@ -211,7 +212,7 @@ time yet. Builders cover what they would do:
 | `font-style` | `.italic()` where the widget has it |
 | `z-index`, `position`, `top`/`right`/`bottom`/`left` | `Positioned`, `Layers` |
 | `transition`, `animation` | `revue::style::TransitionManager` driven from your own code |
-| `color: transparent` | parses as black; a cell has no alpha |
+| alpha in `rgba()`, `hsla()` | kept in the style, but a cell has no alpha and paints the color opaque; `transparent` reads as unset, so the widget's own color shows |
 
 `:checked` matches a ticked `Checkbox` and a `Switch` that is on, and
 `:selected` matches a `Tag` marked selected. Rows a widget draws inside itself

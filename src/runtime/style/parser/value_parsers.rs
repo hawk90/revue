@@ -22,19 +22,15 @@ pub fn parse_signed_length(value: &str) -> Option<i16> {
     }
 }
 
-/// Parse a size value (e.g., "auto", "100", "100px", "50%")
-pub fn parse_size(value: &str) -> Size {
+/// Parse a size value (e.g., "auto", "100", "100px", "50%"); `None` when it is not one
+pub fn parse_size(value: &str) -> Option<Size> {
     let value = value.trim();
     if value == "auto" {
-        Size::Auto
+        Some(Size::Auto)
     } else if let Some(stripped) = value.strip_suffix('%') {
-        stripped
-            .trim()
-            .parse()
-            .map(Size::Percent)
-            .unwrap_or(Size::Auto)
+        stripped.trim().parse().ok().map(Size::Percent)
     } else {
-        parse_length(value).map(Size::Fixed).unwrap_or(Size::Auto)
+        parse_length(value).map(Size::Fixed)
     }
 }
 
@@ -44,7 +40,7 @@ pub fn parse_color(value: &str) -> Option<Color> {
 
     // transparent keyword
     if value.eq_ignore_ascii_case("transparent") {
-        return Some(Color::rgb(0, 0, 0));
+        return Some(Color::TRANSPARENT);
     }
 
     // Named colors (CSS Color Level 4 subset - most commonly used)
@@ -72,33 +68,55 @@ pub fn parse_color(value: &str) -> Option<Color> {
         }
     }
 
-    // rgb(r, g, b)
-    if value.starts_with("rgb(") && value.ends_with(')') {
-        let inner = &value[4..value.len() - 1];
+    // rgb(r, g, b) and rgba(r, g, b, a); either takes the optional alpha
+    if let Some(inner) = function_args(value, &["rgb", "rgba"]) {
         let parts: Vec<&str> = inner.split(',').collect();
-        if parts.len() == 3 {
-            let r: u8 = parts[0].trim().parse().ok()?;
-            let g: u8 = parts[1].trim().parse().ok()?;
-            let b: u8 = parts[2].trim().parse().ok()?;
-            return Some(Color::rgb(r, g, b));
+        if let [r, g, b, alpha @ ..] = parts.as_slice() {
+            let r: u8 = r.trim().parse().ok()?;
+            let g: u8 = g.trim().parse().ok()?;
+            let b: u8 = b.trim().parse().ok()?;
+            return Some(Color::rgba(r, g, b, parse_alpha(alpha)?));
         }
     }
 
-    // hsl(h, s%, l%) and hsla(h, s%, l%, a)
-    if (value.starts_with("hsl(") || value.starts_with("hsla(")) && value.ends_with(')') {
-        let start = if value.starts_with("hsla(") { 5 } else { 4 };
-        let inner = &value[start..value.len() - 1];
+    // hsl(h, s%, l%) and hsla(h, s%, l%, a); either takes the optional alpha
+    if let Some(inner) = function_args(value, &["hsl", "hsla"]) {
         let parts: Vec<&str> = inner.split(',').collect();
-        if parts.len() >= 3 {
-            let h: f32 = parts[0].trim().parse().ok()?;
-            let s: f32 = parts[1].trim().trim_end_matches('%').parse().ok()?;
-            let l: f32 = parts[2].trim().trim_end_matches('%').parse().ok()?;
+        if let [h, s, l, alpha @ ..] = parts.as_slice() {
+            let h: f32 = h.trim().parse().ok()?;
+            let s: f32 = s.trim().trim_end_matches('%').parse().ok()?;
+            let l: f32 = l.trim().trim_end_matches('%').parse().ok()?;
             let (r, g, b) = hsl_to_rgb(h, s / 100.0, l / 100.0);
-            return Some(Color::rgb(r, g, b));
+            return Some(Color::rgba(r, g, b, parse_alpha(alpha)?));
         }
     }
 
     None
+}
+
+/// The arguments of `name(...)` for one of `names`
+fn function_args<'a>(value: &'a str, names: &[&str]) -> Option<&'a str> {
+    let (name, rest) = value.split_once('(')?;
+    let inner = rest.strip_suffix(')')?;
+    names.contains(&name).then_some(inner)
+}
+
+/// The alpha after the color channels: none is opaque, one is a number from
+/// 0 to 1 or a percentage (clamped, as CSS does), more is not a color
+fn parse_alpha(rest: &[&str]) -> Option<u8> {
+    let alpha = match rest {
+        [] => return Some(255),
+        [alpha] => alpha.trim(),
+        _ => return None,
+    };
+    let fraction = match alpha.strip_suffix('%') {
+        Some(percent) => percent.trim().parse::<f32>().ok()? / 100.0,
+        None => alpha.parse::<f32>().ok()?,
+    };
+    if fraction.is_nan() {
+        return None;
+    }
+    Some((fraction.clamp(0.0, 1.0) * 255.0).round() as u8)
 }
 
 /// Convert HSL to RGB
@@ -217,8 +235,17 @@ fn parse_named_color(value: &str) -> Option<Color> {
 const MAX_GRID_TRACKS: usize = 10_000;
 
 /// Parse a grid template like "1fr 2fr 1fr", "repeat(3, 1fr)", or "minmax(100px, 1fr)"
-pub fn parse_grid_template(value: &str) -> GridTemplate {
+///
+/// `none` is the empty template. `None` when any part is not a track, so an
+/// invalid value is dropped as a whole, as CSS does.
+pub fn parse_grid_template(value: &str) -> Option<GridTemplate> {
     let value = value.trim();
+    if value == "none" {
+        return Some(GridTemplate::new(Vec::new()));
+    }
+    if value.is_empty() {
+        return None;
+    }
     let mut tracks: Vec<GridTrack> = Vec::new();
     let bytes = value.as_bytes();
     let mut pos = 0;
@@ -234,23 +261,21 @@ pub fn parse_grid_template(value: &str) -> GridTemplate {
 
         // Check for repeat() function
         if value[pos..].starts_with("repeat(") {
-            if let Some((repeat_tracks, new_pos)) = parse_repeat_function(&value[pos..]) {
-                let room = MAX_GRID_TRACKS.saturating_sub(tracks.len());
-                tracks.extend(repeat_tracks.into_iter().take(room));
-                pos += new_pos;
-                continue;
-            }
+            let (repeat_tracks, new_pos) = parse_repeat_function(&value[pos..])?;
+            let room = MAX_GRID_TRACKS.saturating_sub(tracks.len());
+            tracks.extend(repeat_tracks.into_iter().take(room));
+            pos += new_pos;
+            continue;
         }
 
         // Check for minmax() function
         if value[pos..].starts_with("minmax(") {
-            if let Some((track, new_pos)) = parse_minmax_function(&value[pos..]) {
-                if tracks.len() < MAX_GRID_TRACKS {
-                    tracks.push(track);
-                }
-                pos += new_pos;
-                continue;
+            let (track, new_pos) = parse_minmax_function(&value[pos..])?;
+            if tracks.len() < MAX_GRID_TRACKS {
+                tracks.push(track);
             }
+            pos += new_pos;
+            continue;
         }
 
         // Parse regular token (no spaces) - use byte slicing directly
@@ -261,16 +286,14 @@ pub fn parse_grid_template(value: &str) -> GridTemplate {
 
         if pos > start {
             // Direct slice - no allocation needed
-            let token = &value[start..pos];
-            if let Some(track) = parse_grid_track(token) {
-                if tracks.len() < MAX_GRID_TRACKS {
-                    tracks.push(track);
-                }
+            let track = parse_grid_track(&value[start..pos])?;
+            if tracks.len() < MAX_GRID_TRACKS {
+                tracks.push(track);
             }
         }
     }
 
-    GridTemplate::new(tracks)
+    Some(GridTemplate::new(tracks))
 }
 
 /// Parse repeat(count, track) function
@@ -410,42 +433,37 @@ fn parse_grid_track(value: &str) -> Option<GridTrack> {
     None
 }
 
-/// Parse grid placement like "1", "1 / 3", or "span 2"
-pub fn parse_grid_placement(value: &str) -> GridPlacement {
+/// Parse grid placement like "1", "1 / 3", "span 2" or "auto"; `None` when it is not one
+pub fn parse_grid_placement(value: &str) -> Option<GridPlacement> {
     let value = value.trim();
 
-    // Check for "span N"
-    if let Some(span_str) = value.strip_prefix("span") {
-        if let Ok(n) = span_str.trim().parse::<i16>() {
-            return GridPlacement::span(n);
+    // "start / end": each side a line or auto, the end may be "span N"
+    if let Some((start, end)) = value.split_once('/') {
+        let start = parse_grid_line(start)?;
+        let end = end.trim();
+        if let Some(span) = end.strip_prefix("span") {
+            let n: i16 = span.trim().parse().ok()?;
+            return Some(GridPlacement { start, end: -n });
         }
+        return Some(GridPlacement::from_to(start, parse_grid_line(end)?));
     }
 
-    // Check for "start / end"
-    if value.contains('/') {
-        let parts: Vec<&str> = value.split('/').collect();
-        if parts.len() == 2 {
-            let start = parts[0].trim().parse::<i16>().unwrap_or(0);
-            let end_str = parts[1].trim();
-
-            // Check if end is "span N"
-            if let Some(span_str) = end_str.strip_prefix("span") {
-                if let Ok(n) = span_str.trim().parse::<i16>() {
-                    return GridPlacement { start, end: -n };
-                }
-            }
-
-            let end = end_str.parse::<i16>().unwrap_or(0);
-            return GridPlacement::from_to(start, end);
-        }
+    if let Some(span) = value.strip_prefix("span") {
+        return span.trim().parse().ok().map(GridPlacement::span);
     }
 
-    // Single number - line position
-    if let Ok(n) = value.parse::<i16>() {
-        return GridPlacement::line(n);
+    match parse_grid_line(value)? {
+        0 => Some(GridPlacement::auto()),
+        n => Some(GridPlacement::line(n)),
     }
+}
 
-    GridPlacement::auto()
+/// One side of a grid placement: a line number, or `auto` as 0
+fn parse_grid_line(value: &str) -> Option<i16> {
+    match value.trim() {
+        "auto" => Some(0),
+        line => line.parse().ok(),
+    }
 }
 
 /// Parse spacing values with shorthand support

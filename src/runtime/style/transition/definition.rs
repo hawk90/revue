@@ -48,10 +48,12 @@ impl Easing {
             "ease-in-out" => Some(Easing::EaseInOut),
             s if s.starts_with("cubic-bezier(") => {
                 let inner = s.strip_prefix("cubic-bezier(")?.strip_suffix(')')?;
+                // Every part has to be a number: one that is not drops the
+                // whole curve rather than shifting the rest into its place
                 let parts: Vec<f32> = inner
                     .split(',')
-                    .filter_map(|p| p.trim().parse().ok())
-                    .collect();
+                    .map(|p| p.trim().parse().ok())
+                    .collect::<Option<_>>()?;
                 // As in CSS, x has to stay in 0..=1 so the curve is a function
                 // of time; y may leave it, which is how a curve overshoots.
                 if parts.len() == 4

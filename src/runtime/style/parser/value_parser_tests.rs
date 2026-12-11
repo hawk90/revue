@@ -25,15 +25,15 @@ fn test_parse_color_named() {
 
 #[test]
 fn test_parse_size() {
-    assert_eq!(parse_size("auto"), Size::Auto);
-    assert_eq!(parse_size("100"), Size::Fixed(100));
-    assert_eq!(parse_size("100px"), Size::Fixed(100));
-    assert_eq!(parse_size("50%"), Size::Percent(50.0));
+    assert_eq!(parse_size("auto"), Some(Size::Auto));
+    assert_eq!(parse_size("100"), Some(Size::Fixed(100)));
+    assert_eq!(parse_size("100px"), Some(Size::Fixed(100)));
+    assert_eq!(parse_size("50%"), Some(Size::Percent(50.0)));
 }
 
 #[test]
 fn test_parse_grid_template() {
-    let template = parse_grid_template("1fr 2fr 1fr");
+    let template = parse_grid_template("1fr 2fr 1fr").unwrap();
     assert_eq!(template.tracks.len(), 3);
     assert!(matches!(template.tracks[0], GridTrack::Fr(v) if (v - 1.0).abs() < 0.01));
     assert!(matches!(template.tracks[1], GridTrack::Fr(v) if (v - 2.0).abs() < 0.01));
@@ -41,7 +41,7 @@ fn test_parse_grid_template() {
 
 #[test]
 fn test_parse_grid_template_mixed() {
-    let template = parse_grid_template("100px auto 1fr");
+    let template = parse_grid_template("100px auto 1fr").unwrap();
     assert_eq!(template.tracks.len(), 3);
     assert!(matches!(template.tracks[0], GridTrack::Fixed(100)));
     assert!(matches!(template.tracks[1], GridTrack::Auto));
@@ -50,21 +50,21 @@ fn test_parse_grid_template_mixed() {
 
 #[test]
 fn test_parse_grid_placement_line() {
-    let placement = parse_grid_placement("2");
+    let placement = parse_grid_placement("2").unwrap();
     assert_eq!(placement.start, 2);
     assert_eq!(placement.end, 0);
 }
 
 #[test]
 fn test_parse_grid_placement_span() {
-    let placement = parse_grid_placement("span 3");
+    let placement = parse_grid_placement("span 3").unwrap();
     assert_eq!(placement.start, 0);
     assert_eq!(placement.end, -3);
 }
 
 #[test]
 fn test_parse_grid_placement_range() {
-    let placement = parse_grid_placement("1 / 4");
+    let placement = parse_grid_placement("1 / 4").unwrap();
     assert_eq!(placement.start, 1);
     assert_eq!(placement.end, 4);
 }
@@ -72,7 +72,7 @@ fn test_parse_grid_placement_range() {
 #[test]
 fn test_parse_grid_template_repeat() {
     // Test repeat() function parsing with byte-slicing
-    let template = parse_grid_template("repeat(3, 1fr)");
+    let template = parse_grid_template("repeat(3, 1fr)").unwrap();
     assert_eq!(template.tracks.len(), 3);
     assert!(matches!(template.tracks[0], GridTrack::Fr(v) if (v - 1.0).abs() < 0.01));
     assert!(matches!(template.tracks[1], GridTrack::Fr(v) if (v - 1.0).abs() < 0.01));
@@ -82,7 +82,7 @@ fn test_parse_grid_template_repeat() {
 #[test]
 fn test_parse_grid_template_repeat_fixed() {
     // Test repeat() with fixed values
-    let template = parse_grid_template("repeat(2, 100px)");
+    let template = parse_grid_template("repeat(2, 100px)").unwrap();
     assert_eq!(template.tracks.len(), 2);
     assert!(matches!(template.tracks[0], GridTrack::Fixed(100)));
     assert!(matches!(template.tracks[1], GridTrack::Fixed(100)));
@@ -91,7 +91,7 @@ fn test_parse_grid_template_repeat_fixed() {
 #[test]
 fn test_parse_grid_template_minmax() {
     // Test minmax() function parsing with byte-slicing
-    let template = parse_grid_template("minmax(100px, 1fr)");
+    let template = parse_grid_template("minmax(100px, 1fr)").unwrap();
     assert_eq!(template.tracks.len(), 1);
     // Currently uses max value (simplified implementation)
     assert!(matches!(template.tracks[0], GridTrack::Fr(_)));
@@ -100,14 +100,14 @@ fn test_parse_grid_template_minmax() {
 #[test]
 fn test_parse_grid_template_repeat_with_minmax() {
     // Test nested repeat() with minmax()
-    let template = parse_grid_template("repeat(2, minmax(50px, 1fr))");
+    let template = parse_grid_template("repeat(2, minmax(50px, 1fr))").unwrap();
     assert_eq!(template.tracks.len(), 2);
 }
 
 #[test]
 fn test_parse_grid_template_complex() {
     // Test complex grid template with mixed values
-    let template = parse_grid_template("100px repeat(2, 1fr) auto");
+    let template = parse_grid_template("100px repeat(2, 1fr) auto").unwrap();
     assert_eq!(template.tracks.len(), 4);
     assert!(matches!(template.tracks[0], GridTrack::Fixed(100)));
     assert!(matches!(template.tracks[1], GridTrack::Fr(_)));
@@ -118,22 +118,20 @@ fn test_parse_grid_template_complex() {
 #[test]
 fn test_parse_grid_template_whitespace() {
     // Test that whitespace is handled correctly
-    let template = parse_grid_template("  1fr   2fr   ");
+    let template = parse_grid_template("  1fr   2fr   ").unwrap();
     assert_eq!(template.tracks.len(), 2);
 }
 
 #[test]
 fn test_parse_repeat_function_invalid() {
     // Test that invalid repeat() returns None through parse_grid_template
-    let template = parse_grid_template("repeat(abc, 1fr)");
-    assert!(template.tracks.is_empty());
+    assert!(parse_grid_template("repeat(abc, 1fr)").is_none());
 }
 
 #[test]
 fn test_parse_minmax_function_invalid() {
     // Test that invalid minmax() is handled
-    let template = parse_grid_template("minmax(100px)"); // Missing second arg
-    assert!(template.tracks.is_empty());
+    assert!(parse_grid_template("minmax(100px)").is_none()); // Missing second arg
 }
 
 #[test]
