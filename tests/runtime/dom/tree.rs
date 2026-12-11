@@ -1,0 +1,147 @@
+//! `DomTree` at its edges: nodes outside the root's tree, ids that name no
+//! node, focus order, and the lookups that miss
+//!
+//! Duplicate element ids are left out (#1902).
+
+use revue::dom::{DomId, DomTree, NodeState, Query, WidgetMeta};
+
+/// A parent id no node has
+const MISSING: DomId = DomId(u64::MAX);
+
+fn types(t: &DomTree, selector: &str) -> Vec<String> {
+    t.query_all(selector)
+        .iter()
+        .map(|n| n.widget_type().to_string())
+        .collect()
+}
+
+#[test]
+fn a_child_of_a_missing_parent_is_kept_after_the_roots_tree() {
+    let mut t = DomTree::new();
+    let root = t.create_root(WidgetMeta::new("Root"));
+    let orphan = t.add_child(MISSING, WidgetMeta::new("Orphan"));
+    t.add_child(orphan, WidgetMeta::new("Leaf"));
+    t.add_child(root, WidgetMeta::new("Child"));
+
+    assert_eq!(t.len(), 4);
+    assert_eq!(t.get(orphan).unwrap().parent, Some(MISSING));
+    // Document order: the root's tree, then the rest from its top node
+    assert_eq!(types(&t, "*"), ["Root", "Child", "Orphan", "Leaf"]);
+    assert_eq!(
+        t.query_one("Orphan, Leaf").map(|n| n.widget_type()),
+        Some("Orphan")
+    );
+    assert_eq!(types(&t, "Orphan > Leaf"), ["Leaf"]);
+    assert_eq!(t.ancestors_of(orphan), [orphan]);
+    assert!(t.following_siblings_of(orphan).is_empty());
+
+    // Removing it takes its subtree and leaves the root's tree
+    t.remove(orphan);
+    assert_eq!(types(&t, "*"), ["Root", "Child"]);
+    assert!(t.get_by_type("Leaf").is_empty());
+}
+
+#[test]
+fn an_earlier_root_comes_after_the_current_one() {
+    let mut t = DomTree::new();
+    let first = t.create_root(WidgetMeta::new("First"));
+    t.add_child(first, WidgetMeta::new("A"));
+    let second = t.create_root(WidgetMeta::new("Second"));
+    t.add_child(second, WidgetMeta::new("B"));
+
+    assert_eq!(t.root_id(), Some(second));
+    assert_eq!(types(&t, "*"), ["Second", "B", "First", "A"]);
+
+    // Without a root, every node is still found, in creation order
+    t.remove(second);
+    assert_eq!(t.root_id(), None);
+    assert!(t.root().is_none());
+    assert_eq!(types(&t, "*"), ["First", "A"]);
+}
+
+#[test]
+fn focusable_in_order_walks_the_tree_and_skips_disabled() {
+    let mut t = DomTree::new();
+    assert!(t.focusable_in_order().is_empty());
+
+    let root = t.create_root(WidgetMeta::new("Root"));
+    let group = t.add_child(root, WidgetMeta::new("Group"));
+    let b = t.add_child(group, WidgetMeta::new("Button").focusable());
+    t.add_child(group, WidgetMeta::new("Button").focusable().disabled(true));
+    let a = t.add_child(root, WidgetMeta::new("Input").focusable());
+    t.add_child(root, WidgetMeta::new("Text"));
+
+    // Document order, not the order they were made in
+    assert_eq!(t.focusable_in_order(), [b, a]);
+}
+
+#[test]
+fn ids_that_name_no_node_change_nothing() {
+    let mut t = DomTree::new();
+    let root = t.create_root(WidgetMeta::new("Root"));
+    let child = t.add_child(root, WidgetMeta::new("Child"));
+    t.set_focused(Some(child));
+    t.set_hovered(Some(child));
+
+    // Focusing a missing node clears focus and focuses nothing
+    t.set_focused(Some(MISSING));
+    assert!(t.nodes().all(|n| !n.state.focused));
+    // Hovering one clears hover
+    t.set_hovered(Some(MISSING));
+    assert!(t.nodes().all(|n| !n.state.hovered));
+
+    t.set_state(
+        MISSING,
+        NodeState {
+            disabled: true,
+            ..NodeState::default()
+        },
+    );
+    assert!(t.nodes().all(|n| !n.state.disabled));
+
+    t.remove(MISSING);
+    assert_eq!(t.len(), 2);
+    assert_eq!(t.focus_target(MISSING), None);
+    assert!(t.ancestors_of(MISSING).is_empty());
+    assert!(t.following_siblings_of(MISSING).is_empty());
+    assert!(t.get(MISSING).is_none());
+}
+
+#[test]
+fn lookups_that_miss_are_empty() {
+    let mut t = DomTree::new();
+    let root = t.create_root(WidgetMeta::new("Root").class("a"));
+    t.add_child(root, WidgetMeta::new("Child").class("a"));
+
+    assert_eq!(t.get_by_class("a").len(), 2);
+    assert!(t.get_by_class("b").is_empty());
+    assert_eq!(t.get_by_type("Child").len(), 1);
+    assert!(t.get_by_type("Other").is_empty());
+    assert!(t.get_by_id("none").is_none());
+    assert!(t.query_one("Other").is_none());
+}
+
+#[test]
+fn an_invalid_selector_finds_nothing() {
+    let mut t = DomTree::new();
+    t.create_root(WidgetMeta::new("Root"));
+    for bad in ["Root!", ":unknown", "[a%=b]"] {
+        assert!(t.query_all(bad).is_empty(), "{bad}");
+        assert!(t.query_one(bad).is_none(), "{bad}");
+    }
+    // An empty list is valid and finds nothing either
+    assert!(t.query_all("").is_empty());
+}
+
+#[test]
+fn clearing_the_selector_cache_keeps_the_answers() {
+    let mut t = DomTree::new();
+    let root = t.create_root(WidgetMeta::new("Root"));
+    t.add_child(root, WidgetMeta::new("Child").class("a"));
+
+    assert_eq!(types(&t, ".a"), ["Child"]);
+    t.clear_selector_cache();
+    assert_eq!(types(&t, ".a"), ["Child"]);
+    // A selector first parsed after the clear
+    assert_eq!(types(&t, "Root > .a"), ["Child"]);
+}

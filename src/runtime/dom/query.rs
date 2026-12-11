@@ -1245,4 +1245,130 @@ mod tests {
         assert!(state.first_child && state.last_child && state.only_child);
         assert_eq!(tree.query_one("Item:first-child").map(|n| n.id), Some(b));
     }
+
+    /// An id no node has
+    const MISSING: DomId = DomId(u64::MAX);
+
+    fn types(tree: &DomTree) -> Vec<String> {
+        tree.document_order()
+            .iter()
+            .map(|n| n.widget_type().to_string())
+            .collect()
+    }
+
+    #[test]
+    fn apply_meta_reports_each_field_that_changed() {
+        let (mut tree, first, _) = two_named_children();
+        let same = WidgetMeta::new("Item").id("a");
+        assert!(!tree.apply_meta(first, &same));
+        assert!(!tree.apply_meta(MISSING, &same));
+
+        // A field on its own is a change, and is copied onto the node
+        assert!(tree.apply_meta(first, &same.clone().key("k")));
+        assert!(tree.get(first).unwrap().meta.key.is_some());
+        let keyed = same.clone().key("k");
+        assert!(tree.apply_meta(first, &keyed.clone().focusable()));
+        assert!(tree.get(first).unwrap().meta.focusable);
+        assert_eq!(tree.focusable_in_order(), [first]);
+        assert!(tree.apply_meta(first, &keyed.clone().focusable().focus_scope(true)));
+        assert_eq!(tree.open_focus_scope(&HashSet::new()), Some(first));
+        // Nothing left to change
+        assert!(!tree.apply_meta(first, &keyed.focusable().focus_scope(true)));
+    }
+
+    #[test]
+    fn set_children_on_a_missing_parent_changes_nothing() {
+        let (mut tree, first, second) = two_named_children();
+        tree.clear_dirty_flags();
+        tree.set_children(MISSING, vec![second, first]);
+        let root = tree.root_id().unwrap();
+        assert_eq!(tree.get(root).unwrap().children, [first, second]);
+        assert_eq!(tree.get(first).unwrap().state.child_index, 0);
+        assert!(!tree.get(first).unwrap().state.dirty);
+    }
+
+    #[test]
+    fn set_children_numbers_the_known_children_and_the_walk_skips_the_rest() {
+        let (mut tree, first, second) = two_named_children();
+        let root = tree.root_id().unwrap();
+        tree.set_children(root, vec![MISSING, second, first]);
+        let state = &tree.get(second).unwrap().state;
+        assert_eq!((state.child_index, state.sibling_count), (1, 3));
+        // The unknown id is in the list but no node is walked for it
+        assert_eq!(types(&tree), ["App", "Item", "Item"]);
+        let order: Vec<DomId> = tree.query_all("Item").iter().map(|n| n.id).collect();
+        assert_eq!(order, [second, first]);
+        // The focus walks step over it too
+        assert!(tree.focusable_in_order().is_empty());
+        assert_eq!(tree.open_focus_scope(&HashSet::new()), None);
+    }
+
+    #[test]
+    fn a_child_listed_twice_is_walked_once() {
+        let (mut tree, first, second) = two_named_children();
+        let root = tree.root_id().unwrap();
+        tree.set_children(root, vec![first, first, second]);
+        let order: Vec<DomId> = tree.query_all("Item").iter().map(|n| n.id).collect();
+        assert_eq!(order, [first, second]);
+    }
+
+    #[test]
+    fn add_child_renumbers_the_known_siblings_past_an_unknown_one() {
+        let (mut tree, first, second) = two_named_children();
+        let root = tree.root_id().unwrap();
+        tree.set_children(root, vec![MISSING, second, first]);
+        let third = tree.add_child(root, WidgetMeta::new("Item"));
+
+        // The unknown id still counts as a sibling, but has no state to update
+        assert_eq!(
+            tree.get(root).unwrap().children,
+            [MISSING, second, first, third]
+        );
+        assert!(tree.get(MISSING).is_none());
+        let state = &tree.get(first).unwrap().state;
+        assert_eq!((state.child_index, state.sibling_count), (2, 4));
+        assert!(!state.last_child);
+        let state = &tree.get(third).unwrap().state;
+        assert_eq!((state.child_index, state.sibling_count), (3, 4));
+        assert!(state.last_child);
+    }
+
+    #[test]
+    fn a_child_its_parent_no_longer_lists_comes_after_the_roots_tree() {
+        let mut tree = DomTree::new();
+        let root = tree.create_root(WidgetMeta::new("App"));
+        let detached = tree.add_child(root, WidgetMeta::new("Detached"));
+        tree.add_child(detached, WidgetMeta::new("Leaf"));
+        tree.add_child(root, WidgetMeta::new("Kept"));
+        let kept = tree.get(root).unwrap().children[1];
+        tree.set_children(root, vec![kept]);
+
+        // Its parent is walked already, so its own subtree starts at it
+        assert_eq!(types(&tree), ["App", "Kept", "Detached", "Leaf"]);
+    }
+
+    #[test]
+    fn the_open_focus_scope_is_the_last_one_not_hidden() {
+        let mut tree = DomTree::new();
+        assert_eq!(tree.open_focus_scope(&HashSet::new()), None);
+
+        let root = tree.create_root(WidgetMeta::new("App"));
+        let outer = tree.add_child(root, WidgetMeta::new("Modal").focus_scope(true));
+        let inner = tree.add_child(outer, WidgetMeta::new("Modal").focus_scope(true));
+        let button = tree.add_child(inner, WidgetMeta::new("Button").focusable());
+        tree.add_child(root, WidgetMeta::new("Text"));
+
+        assert_eq!(tree.open_focus_scope(&HashSet::new()), Some(inner));
+        assert_eq!(tree.open_focus_scope(&HashSet::from([inner])), Some(outer));
+        assert_eq!(tree.open_focus_scope(&HashSet::from([outer])), None);
+
+        let mut out = Vec::new();
+        tree.collect_focusable(root, &HashSet::new(), &mut out);
+        assert_eq!(out, [button]);
+        out.clear();
+        tree.collect_focusable(root, &HashSet::from([inner]), &mut out);
+        assert!(out.is_empty());
+        tree.collect_focusable(MISSING, &HashSet::new(), &mut out);
+        assert!(out.is_empty());
+    }
 }
