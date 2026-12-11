@@ -109,7 +109,13 @@ impl View for Switch {
         self.draw_focus_brackets(ctx, area.width);
     }
 
-    crate::impl_view_meta!("Switch", focusable, disabled: direct);
+    crate::impl_view_meta!(@common);
+
+    fn meta(&self) -> crate::dom::WidgetMeta {
+        self.props
+            .build_meta("Switch", true, self.disabled)
+            .checked(self.on)
+    }
 }
 
 impl Switch {

@@ -3694,14 +3694,17 @@ impl<T> core::marker::UnsafeUnpin for revue::dom::VecPool<T> where core::cell::R
 impl<T> !core::panic::unwind_safe::RefUnwindSafe for revue::dom::VecPool<T>
 impl<T> core::panic::unwind_safe::UnwindSafe for revue::dom::VecPool<T> where core::cell::RefCell<alloc::vec::Vec<alloc::vec::Vec<T>>>: core::panic::unwind_safe::UnwindSafe
 pub struct revue::dom::WidgetMeta
+pub revue::dom::WidgetMeta::checked: bool
 pub revue::dom::WidgetMeta::classes: std::collections::hash::set::HashSet<alloc::string::String>
 pub revue::dom::WidgetMeta::disabled: bool
 pub revue::dom::WidgetMeta::focus_scope: bool
 pub revue::dom::WidgetMeta::focusable: bool
 pub revue::dom::WidgetMeta::id: core::option::Option<alloc::string::String>
 pub revue::dom::WidgetMeta::key: core::option::Option<revue::dom::WidgetKey>
+pub revue::dom::WidgetMeta::selected: bool
 pub revue::dom::WidgetMeta::widget_type: alloc::string::String
 impl revue::prelude::WidgetMeta
+pub fn revue::prelude::WidgetMeta::checked(self, bool) -> Self
 pub fn revue::prelude::WidgetMeta::class(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn revue::prelude::WidgetMeta::classes<I, S>(self, I) -> Self where I: core::iter::traits::collect::IntoIterator<Item = S>, S: core::convert::Into<alloc::string::String>
 pub fn revue::prelude::WidgetMeta::disabled(self, bool) -> Self
@@ -3711,6 +3714,7 @@ pub fn revue::prelude::WidgetMeta::has_class(&self, &str) -> bool
 pub fn revue::prelude::WidgetMeta::id(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn revue::prelude::WidgetMeta::key(self, impl core::convert::Into<revue::dom::WidgetKey>) -> Self
 pub fn revue::prelude::WidgetMeta::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::prelude::WidgetMeta::selected(self, bool) -> Self
 impl core::clone::Clone for revue::prelude::WidgetMeta
 pub fn revue::prelude::WidgetMeta::clone(&self) -> Self
 impl core::default::Default for revue::prelude::WidgetMeta
@@ -18123,14 +18127,17 @@ impl core::marker::UnsafeUnpin for revue::testing::visual::types::VisualTestConf
 impl core::panic::unwind_safe::RefUnwindSafe for revue::testing::visual::types::VisualTestConfig
 impl core::panic::unwind_safe::UnwindSafe for revue::testing::visual::types::VisualTestConfig
 pub struct revue::prelude::WidgetMeta
+pub revue::prelude::WidgetMeta::checked: bool
 pub revue::prelude::WidgetMeta::classes: std::collections::hash::set::HashSet<alloc::string::String>
 pub revue::prelude::WidgetMeta::disabled: bool
 pub revue::prelude::WidgetMeta::focus_scope: bool
 pub revue::prelude::WidgetMeta::focusable: bool
 pub revue::prelude::WidgetMeta::id: core::option::Option<alloc::string::String>
 pub revue::prelude::WidgetMeta::key: core::option::Option<revue::dom::WidgetKey>
+pub revue::prelude::WidgetMeta::selected: bool
 pub revue::prelude::WidgetMeta::widget_type: alloc::string::String
 impl revue::prelude::WidgetMeta
+pub fn revue::prelude::WidgetMeta::checked(self, bool) -> Self
 pub fn revue::prelude::WidgetMeta::class(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn revue::prelude::WidgetMeta::classes<I, S>(self, I) -> Self where I: core::iter::traits::collect::IntoIterator<Item = S>, S: core::convert::Into<alloc::string::String>
 pub fn revue::prelude::WidgetMeta::disabled(self, bool) -> Self
@@ -18140,6 +18147,7 @@ pub fn revue::prelude::WidgetMeta::has_class(&self, &str) -> bool
 pub fn revue::prelude::WidgetMeta::id(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn revue::prelude::WidgetMeta::key(self, impl core::convert::Into<revue::dom::WidgetKey>) -> Self
 pub fn revue::prelude::WidgetMeta::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::prelude::WidgetMeta::selected(self, bool) -> Self
 impl core::clone::Clone for revue::prelude::WidgetMeta
 pub fn revue::prelude::WidgetMeta::clone(&self) -> Self
 impl core::default::Default for revue::prelude::WidgetMeta
@@ -22419,14 +22427,17 @@ impl<T> core::marker::UnsafeUnpin for revue::dom::VecPool<T> where core::cell::R
 impl<T> !core::panic::unwind_safe::RefUnwindSafe for revue::dom::VecPool<T>
 impl<T> core::panic::unwind_safe::UnwindSafe for revue::dom::VecPool<T> where core::cell::RefCell<alloc::vec::Vec<alloc::vec::Vec<T>>>: core::panic::unwind_safe::UnwindSafe
 pub struct revue::runtime::dom::WidgetMeta
+pub revue::runtime::dom::WidgetMeta::checked: bool
 pub revue::runtime::dom::WidgetMeta::classes: std::collections::hash::set::HashSet<alloc::string::String>
 pub revue::runtime::dom::WidgetMeta::disabled: bool
 pub revue::runtime::dom::WidgetMeta::focus_scope: bool
 pub revue::runtime::dom::WidgetMeta::focusable: bool
 pub revue::runtime::dom::WidgetMeta::id: core::option::Option<alloc::string::String>
 pub revue::runtime::dom::WidgetMeta::key: core::option::Option<revue::dom::WidgetKey>
+pub revue::runtime::dom::WidgetMeta::selected: bool
 pub revue::runtime::dom::WidgetMeta::widget_type: alloc::string::String
 impl revue::prelude::WidgetMeta
+pub fn revue::prelude::WidgetMeta::checked(self, bool) -> Self
 pub fn revue::prelude::WidgetMeta::class(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn revue::prelude::WidgetMeta::classes<I, S>(self, I) -> Self where I: core::iter::traits::collect::IntoIterator<Item = S>, S: core::convert::Into<alloc::string::String>
 pub fn revue::prelude::WidgetMeta::disabled(self, bool) -> Self
@@ -22436,6 +22447,7 @@ pub fn revue::prelude::WidgetMeta::has_class(&self, &str) -> bool
 pub fn revue::prelude::WidgetMeta::id(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn revue::prelude::WidgetMeta::key(self, impl core::convert::Into<revue::dom::WidgetKey>) -> Self
 pub fn revue::prelude::WidgetMeta::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn revue::prelude::WidgetMeta::selected(self, bool) -> Self
 impl core::clone::Clone for revue::prelude::WidgetMeta
 pub fn revue::prelude::WidgetMeta::clone(&self) -> Self
 impl core::default::Default for revue::prelude::WidgetMeta

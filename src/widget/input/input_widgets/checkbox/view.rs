@@ -81,7 +81,13 @@ impl View for Checkbox {
         });
     }
 
-    crate::impl_view_meta!("Checkbox", focusable, disabled: state);
+    crate::impl_view_meta!(@common);
+
+    fn meta(&self) -> crate::dom::WidgetMeta {
+        self.props
+            .build_meta("Checkbox", true, self.state.disabled)
+            .checked(self.checked)
+    }
 }
 
 impl Checkbox {
