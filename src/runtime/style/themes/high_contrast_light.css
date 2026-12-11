@@ -10,7 +10,7 @@
     --success: #006600;
     --warning: #cc6600;
     --error: #cc0000;
-    --focus: #0066cc;
+    --focus: #004c99;
     --link: #0000ee;
     --border: #000000;
 }
@@ -18,6 +18,14 @@
 * {
     color: var(--fg-primary);
     background: var(--bg-primary);
+}
+
+/* Terminal cells cannot draw a ring around a widget, so the focused widget
+   is painted in the focus color. This rule reaches every built-in widget;
+   the class rules below are for nodes an app tags itself. */
+*:focus {
+    background: var(--focus);
+    color: var(--bg-primary);
 }
 
 .title { color: var(--accent); }
@@ -31,8 +39,8 @@
     color: var(--accent);
 }
 .button:focus {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
+    background: var(--focus);
+    color: var(--bg-primary);
 }
 .button:disabled {
     background: var(--bg-secondary);
@@ -46,20 +54,20 @@
 }
 .input:focus {
     border-color: var(--focus);
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
+    background: var(--focus);
+    color: var(--bg-primary);
 }
 .list-item:selected {
     background: var(--accent);
     color: var(--bg-primary);
 }
 .list-item:focus {
-    outline: 3px solid var(--focus);
-    outline-offset: -3px;
+    background: var(--focus);
+    color: var(--bg-primary);
 }
 .link { color: var(--link); text-decoration: underline; }
 .link:hover { color: var(--accent); }
-.link:focus { outline: 3px solid var(--focus); }
+.link:focus { background: var(--focus); color: var(--bg-primary); }
 .success { color: var(--success); }
 .warning { color: var(--warning); }
 .error { color: var(--error); }

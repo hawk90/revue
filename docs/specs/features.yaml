@@ -54,10 +54,13 @@ items:
     acceptance:
       - ':focus/:hover/:disabled/:checked/:selected parse and match node state'
       - a :focus rule repaints after focus moves
+      - a :checked rule follows a Checkbox or Switch, a :selected rule follows a Tag
     evidence:
       - src/runtime/dom/selector/types.rs::PseudoClass
       - tests/runtime/event/tab_navigation.rs::a_focus_rule_reaches_the_buffer_after_tab
       - tests/runtime/dom/cascade/precedence.rs::a_disabled_rule_repaints_the_widget_when_it_is_disabled
+      - tests/runtime/dom/cascade/checked_selected.rs::a_checked_rule_follows_the_checkbox
+      - tests/runtime/dom/cascade/checked_selected.rs::a_selected_rule_follows_the_tag
     source:
       - FEATURES.md §1 CSS Styling / Selectors
     notes: Dynamic state needs dom_from_render (on by default since 3.0); with it turned off no node below the root has

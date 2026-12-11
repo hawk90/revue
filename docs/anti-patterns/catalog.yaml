@@ -385,6 +385,7 @@ entries:
       - "비슷하게 보이지만 다르게 동작하는 기능을 만들지 않는다."
     observed:
       - "docs/guides/styling.md의 \"Parsed but not applied yet\": padding, flex-direction, justify-content/align-items, grid-template-*, opacity, z-index/position, transition/animation이 오류 없이 parse되고 아무것도 하지 않는다. `color: transparent`는 검정이 되고 `:active/:checked/:selected`는 parse되지만 맞지 않는다."
+      - "2026-12-11 확인: `:checked`(Checkbox, Switch)와 `:selected`(Tag)는 widget meta로 node에 복사되어 맞는다 (#1757). `:active`는 여전히 맞지 않는다."
       - "3.0 이전에는 `width`, `padding`, `gap`, `display: none`까지 효과가 없어 CSS를 준 출력과 주지 않은 출력이 같았다 (docs/refactor/findings-render-pipeline.md F-6). `Button:hover`는 문서에만 있었다: `set_hover`를 부르는 곳이 없었다 (docs/refactor/phase2-hit-test.md)."
       - "cascade는 `!important`를 모델링하지만(src/runtime/dom/cascade/specificity.rs) parser가 그것을 인식하지 않는다."
   - id: REV-ARCH-003
@@ -3361,6 +3362,7 @@ entries:
       - "`:focus`는 내장 stylesheet로 늘 보인다 (#1150)."
     observed:
       - "focus된 클릭 가능한 Card는 `border_color`나 stylesheet `color`가 있으면 focus 표시가 사라진다 (#1031). Switch의 focus 괄호가 첫 칸을 덮는다 (#1018). 2026-10-20: List에는 focus 표시가 없다."
+      - "2026-12-11: 고대비 테마는 focus를 parser가 무시하는 `outline`으로, 내장 widget에 없는 class(`.button`)에만 그렸다. `*:focus` 배경색으로 바꿨다 (#1758). placeholder 회색은 테마가 바꿀 수 없다 (#1826)."
   - id: REV-UX-004
     title: "Modal Focus Leak"
     category: ux
