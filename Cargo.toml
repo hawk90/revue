@@ -307,6 +307,13 @@ version = "1.54.1"
 features = ["rt-multi-thread", "macros", "time", "sync"]
 optional = true
 
+# proptest 1.12.0 checks a float range's overshoot against a negative step
+# in a debug assertion, so a range like `0.15f32..=0.85` panics inside
+# proptest now and then (#1920, proptest-rs/proptest#683). The value is
+# clamped right after the check either way. Drop this when the fix lands.
+[profile.dev.package.proptest]
+debug-assertions = false
+
 # Optimize for runtime speed (default release profile)
 [profile.release]
 strip = true              # Remove debug symbols
