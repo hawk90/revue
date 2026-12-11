@@ -226,6 +226,10 @@ impl Style {
     /// This is the main method for computing inherited styles:
     /// 1. Start with inherited values from parent
     /// 2. Apply this style's explicitly set values
+    ///
+    /// A value counts as set when it differs from the default. So a child
+    /// that sets an inherited property back to its default (`opacity: 1`
+    /// under a parent at 0.5) still takes the parent's value.
     pub fn with_inheritance(&self, parent: &Style) -> Self {
         let mut result = Self::inherit(parent);
 
@@ -245,6 +249,18 @@ impl Style {
         }
         if self.layout.align_items != AlignItems::default() {
             result.layout.align_items = self.layout.align_items;
+        }
+        if self.layout.flex_grow != 0.0 {
+            result.layout.flex_grow = self.layout.flex_grow;
+        }
+        if self.layout.flex_wrap != FlexWrap::default() {
+            result.layout.flex_wrap = self.layout.flex_wrap;
+        }
+        if self.layout.align_self != AlignSelf::default() {
+            result.layout.align_self = self.layout.align_self;
+        }
+        if self.layout.order != 0 {
+            result.layout.order = self.layout.order;
         }
         if self.layout.gap.is_some() {
             result.layout.gap = self.layout.gap;
@@ -338,6 +354,18 @@ impl Style {
         }
         if self.visual.z_index != 0 {
             result.visual.z_index = self.visual.z_index;
+        }
+        if self.visual.text_align != TextAlign::default() {
+            result.visual.text_align = self.visual.text_align;
+        }
+        if self.visual.font_weight != FontWeight::default() {
+            result.visual.font_weight = self.visual.font_weight;
+        }
+        if self.visual.text_decoration != TextDecoration::default() {
+            result.visual.text_decoration = self.visual.text_decoration;
+        }
+        if self.visual.overflow != Overflow::default() {
+            result.visual.overflow = self.visual.overflow;
         }
 
         result

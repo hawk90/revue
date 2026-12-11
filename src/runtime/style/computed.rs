@@ -20,12 +20,15 @@ impl ComputedStyle {
 
     /// Compute style from raw style with inheritance
     ///
-    /// CSS Inherited Properties (from parent):
+    /// CSS Inherited Properties (from parent), see [`Style::inherit`]:
     /// - `color` - text color
     /// - `opacity` - visual opacity
     /// - `visible` - visibility
+    /// - `text-align` - text alignment
+    /// - `font-weight` - font weight
     ///
-    /// Non-inherited properties reset to their defaults.
+    /// Non-inherited properties reset to their defaults. Every property the
+    /// style sets wins over the parent's, as [`Style::with_inheritance`] says.
     pub fn compute(style: Style, parent: Option<&ComputedStyle>) -> Self {
         let computed_style = match parent {
             Some(parent_computed) => style.with_inheritance(&parent_computed.style),
