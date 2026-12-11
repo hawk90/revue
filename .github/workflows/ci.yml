@@ -56,6 +56,7 @@ jobs:
             # checkout, so a change to the library can break them too.
             standalone:
               - 'revue-cli/**'
+              - 'tools/dupfind/**'
               - 'src/**'
               - 'revue-macros/**'
               - 'Cargo.toml'
@@ -181,6 +182,12 @@ jobs:
           cargo fmt --all -- --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
+      # Lists duplicate logic for the code audits (#1833)
+      - name: tools/dupfind
+        working-directory: tools/dupfind
+        run: |
+          cargo fmt -- --check
+          cargo clippy --locked -- -D warnings
       # The projects `revue new` writes ask for the CLI's release line from
       # crates.io (its major.minor), so building them as written only
       # re-checks that release. Generate each one outside the checkout and
