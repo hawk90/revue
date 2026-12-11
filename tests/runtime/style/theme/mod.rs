@@ -275,3 +275,57 @@ fn cycle_theme_after_an_unregistered_theme_goes_on_from_the_last_registered_one(
     shown_is(&next_id("monokai"));
     set_theme_by_id("dark");
 }
+
+#[test]
+fn test_cycle_dark_without_dark_themes_stays() {
+    let mut manager = ThemeManager::new();
+    assert!(manager.set_theme("light"));
+    for id in ["dark", "dracula", "monokai", "nord", "solarized_dark"] {
+        assert!(manager.unregister(id).is_some(), "{id}");
+    }
+    manager.cycle_dark();
+    assert_eq!(manager.current_id(), "light");
+}
+
+#[test]
+fn test_cycle_light_without_light_themes_stays() {
+    let mut manager = ThemeManager::new();
+    assert_eq!(manager.current_id(), "dark");
+    let lights: Vec<String> = manager
+        .themes()
+        .filter(|(_, t)| t.is_light())
+        .map(|(id, _)| id.to_string())
+        .collect();
+    assert!(!lights.is_empty());
+    for id in lights {
+        assert!(manager.unregister(&id).is_some());
+    }
+    manager.cycle_light();
+    assert_eq!(manager.current_id(), "dark");
+}
+
+#[test]
+fn test_cycle_dark_and_light_go_on_within_their_kind() {
+    let mut manager = ThemeManager::new();
+    // From a theme of the same kind, the next one in id order
+    manager.cycle_dark();
+    assert_eq!(manager.current_id(), "dracula");
+    manager.set_theme("solarized_dark");
+    manager.cycle_dark();
+    assert_eq!(manager.current_id(), "dark");
+    manager.set_theme("light");
+    manager.cycle_light();
+    assert_eq!(manager.current_id(), "solarized_light");
+    manager.cycle_light();
+    assert_eq!(manager.current_id(), "light");
+}
+
+#[test]
+#[serial]
+fn test_toggle_theme_from_light_goes_dark() {
+    set_theme(Theme::light());
+    toggle_theme();
+    assert!(use_theme().get().is_dark());
+    assert_eq!(use_theme().get().name, Theme::dark().name);
+    set_theme_by_id("dark");
+}
