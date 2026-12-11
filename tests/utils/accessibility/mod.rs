@@ -4,6 +4,7 @@ mod announcement;
 mod aria;
 mod manager;
 mod node;
+mod reduced_motion;
 mod roles;
 mod state;
 

@@ -51,9 +51,30 @@ if prefers_reduced_motion() {
 set_reduced_motion(true);
 ```
 
-### Automatic Animation Skipping
+### What stops
 
-All Revue animations respect reduced motion:
+With reduced motion on, nothing built in moves:
+
+| Motion | With reduced motion |
+|---|---|
+| CSS transitions | the property takes its final value |
+| Keyframe animations (`KeyframeAnimation`, groups, stagger) | complete at once: fill `Forwards`/`Both` holds the last keyframe, otherwise the frame an iteration starts on |
+| `Tween`, `Animation` | the value it would end on (`Animations::pulse` rests at its start) |
+| `utils::animation`: `AnimatedValue`, `Spring` | the target |
+| `utils::animation::Sequence` | a one-shot one its last step's target; a repeating one (`pulse`, `blink`) its first step's target |
+| `widget::Transition` | shown or hidden at once |
+| Spinner, AiStream thinking glyph | the first frame |
+| Pulsing StatusIndicator, AiStream cursor | always shown |
+| Skeleton, animated GradientBox | drawn still |
+| AiStream typing | the whole text at once |
+| Presentation slide change | the new slide in place |
+
+Motion already running stops on the next frame drawn. The setting is one
+process-wide value; changing it does not redraw by itself, so the change
+shows on the app's next render. `Timer` and `Ticker` are clocks, not motion,
+and keep counting; countdowns and expiring notifications are unaffected.
+
+The style module also has helpers for your own animations:
 
 ```rust
 use revue::style::{should_skip_animation, effective_duration};

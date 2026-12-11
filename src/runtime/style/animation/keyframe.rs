@@ -213,18 +213,27 @@ impl KeyframeAnimation {
     }
 
     /// Start the animation
+    ///
+    /// With reduced motion on, it completes at once without moving: with
+    /// fill `Forwards` or `Both` it holds its last keyframe, otherwise the
+    /// frame an iteration starts on (the first keyframe for `Normal`).
     pub fn start(&mut self) {
-        // Check reduced motion preference
         if crate::utils::prefers_reduced_motion() {
-            // Skip to end state immediately
-            self.state = AnimationState::Completed;
-            self.current_iteration = self.iterations.max(1);
+            self.rest();
             return;
         }
 
         self.start_time = Some(crate::utils::clock::now());
         self.state = AnimationState::Running;
         self.current_iteration = 0;
+    }
+
+    /// Complete without moving, for reduced motion
+    fn rest(&mut self) {
+        self.start_time = None;
+        self.pause_time = None;
+        self.state = AnimationState::Completed;
+        self.current_iteration = self.iterations.max(1);
     }
 
     /// Pause the animation
@@ -376,6 +385,13 @@ impl KeyframeAnimation {
 
     /// Update animation state
     fn update(&mut self) {
+        // Reduced motion turned on while it ran: it stops as if started now
+        if matches!(self.state, AnimationState::Running | AnimationState::Paused)
+            && crate::utils::prefers_reduced_motion()
+        {
+            self.rest();
+            return;
+        }
         if self.state != AnimationState::Running {
             return;
         }

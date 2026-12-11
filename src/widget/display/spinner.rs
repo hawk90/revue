@@ -125,7 +125,13 @@ impl View for Spinner {
         }
 
         let frames = self.style.frames();
-        let current_frame = frames[self.frame % frames.len()];
+        // Reduced motion holds the first frame
+        let frame = if crate::utils::prefers_reduced_motion() {
+            0
+        } else {
+            self.frame
+        };
+        let current_frame = frames[frame % frames.len()];
 
         // Render spinner character (get first char from frame string)
         if let Some(ch) = current_frame.chars().next() {

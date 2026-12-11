@@ -2387,6 +2387,7 @@ entries:
       - "terminal capability fallback"
     observed:
       - "2026-10-20: 전역 설정 `set_reduced_motion`/`prefers_reduced_motion`이 있고 `TransitionManager`와 keyframe animation은 따른다. `utils::animation`(Spring/Tween/Ticker/sequence/timer), `widget::transition`, app이 `tick()`을 부르는 widget(Spinner, StatusIndicator pulse, AiStream typing, Presentation SlideFx)은 따르지 않는다. 환경에서 선호를 감지하지 않는다."
+      - "2026-12-11: #1760으로 내장 animation이 모두 따른다: `Tween`, `utils::animation`(AnimatedValue/Spring/Sequence), `widget::Transition`, Spinner, StatusIndicator, Skeleton, GradientBox, AiStream, Presentation. 한 번 도는 것은 끝 값, 반복하는 것은 보이는 정지 frame 하나를 그리고, 이미 돌던 것도 다음 frame에 멈춘다. 설정은 여전히 process 전역 값이고 바꿔도 다시 그리지 않으며, 환경에서 선호를 감지하지 않는다 (4.0: App 설정, #1149)."
   - id: REV-ANIM-005
     title: "Time-Based Snapshot Instability"
     category: animation
