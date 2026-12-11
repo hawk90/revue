@@ -213,8 +213,11 @@ time yet. Builders cover what they would do:
 | `transition`, `animation` | `revue::style::TransitionManager` driven from your own code |
 | `color: transparent` | parses as black; a cell has no alpha |
 
-`:active`, `:checked` and `:selected` parse and match node state, but nothing
-sets that state in a running app yet, so rules naming them never match.
+`:checked` matches a ticked `Checkbox` and a `Switch` that is on, and
+`:selected` matches a `Tag` marked selected. Rows a widget draws inside itself
+(a `List` item, a table row) are not nodes, so `:selected` does not reach them.
+`:active` parses and matches node state, but nothing sets that state in a
+running app yet, so rules naming it never match.
 
 ## CSS Variables
 

@@ -113,6 +113,19 @@ pub struct WidgetMeta {
     /// pseudo-class. So it travels with the widget's description of itself and
     /// is copied onto the node, rather than being written by an event.
     pub disabled: bool,
+    /// Is this widget checked right now - a ticked `Checkbox`, a `Switch`
+    /// that is on?
+    ///
+    /// Declared, like [`disabled`](Self::disabled), and copied onto
+    /// [`NodeState::checked`], which is what `:checked` and `[checked]` match.
+    pub checked: bool,
+    /// Is this widget selected right now - a `Tag` marked selected?
+    ///
+    /// Declared, like [`disabled`](Self::disabled), and copied onto
+    /// [`NodeState::selected`], which is what `:selected` and `[selected]`
+    /// match. Rows a widget draws inside itself (a `List` item, a table row)
+    /// are not nodes, so their selection does not reach this.
+    pub selected: bool,
     /// Does this widget hold keyboard focus inside itself right now?
     ///
     /// While it is `true`, Tab and clicks only give focus to nodes inside this
@@ -132,6 +145,8 @@ impl WidgetMeta {
             key: None,
             focusable: false,
             disabled: false,
+            checked: false,
+            selected: false,
             focus_scope: false,
         }
     }
@@ -145,6 +160,18 @@ impl WidgetMeta {
     /// Declare this widget disabled.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+
+    /// Declare whether this widget is checked.
+    pub fn checked(mut self, checked: bool) -> Self {
+        self.checked = checked;
+        self
+    }
+
+    /// Declare whether this widget is selected.
+    pub fn selected(mut self, selected: bool) -> Self {
+        self.selected = selected;
         self
     }
 
@@ -316,6 +343,8 @@ impl DomNode {
             // (`focused`, `hovered`) starts empty and is written by events.
             state: NodeState {
                 disabled: meta.disabled,
+                checked: meta.checked,
+                selected: meta.selected,
                 ..NodeState::default()
             },
             meta,
