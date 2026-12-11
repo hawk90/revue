@@ -5,7 +5,7 @@
 > This page keeps only the narrative: what Revue is for, and why it behaves the way it does.
 > Schema and update rules: [docs/specs/README.md](specs/README.md). API reference: [docs.rs/revue](https://docs.rs/revue).
 
-## Status summary (2026-11-30, counted from `docs/specs/features.yaml`)
+## Status summary (2026-12-11, counted from `docs/specs/features.yaml`)
 
 | | done | partial | todo | dropped | total |
 |---|---|---|---|---|---|
@@ -15,12 +15,12 @@
 | Widgets (`WID-*`) | 44 | 4 | 1 | 0 | 49 |
 | Charts (`CHART-*`) | 8 | 0 | 0 | 0 | 8 |
 | Navigation (`NAV-*`) | 3 | 0 | 0 | 0 | 3 |
-| Unicode (`TEXT-*`) | 3 | 1 | 1 | 0 | 5 |
+| Unicode (`TEXT-*`) | 3 | 0 | 1 | 1 | 5 |
 | Developer experience (`DX-*`) | 3 | 1 | 0 | 0 | 4 |
 | Theming (`THEME-*`) | 2 | 0 | 1 | 0 | 3 |
 | Keyboard & clipboard (`KEY-*`) | 3 | 1 | 0 | 0 | 4 |
 | Utilities (`UTIL-*`) | 11 | 0 | 0 | 0 | 11 |
-| **Total** | **98** | **16** | **4** | **0** | **118** |
+| **Total** | **98** | **15** | **4** | **1** | **118** |
 
 Known gaps worth knowing before you build on them: CSS `transparent` paints black, `opacity` /
 `z-index` / `position` are parsed but not applied, CSS transitions are not triggered by state changes,
@@ -124,8 +124,9 @@ matches anything. See
 Every cell computation is width-aware: ASCII is one cell, CJK and emoji two, zero-width joiners and
 combining marks zero. Terminals and fonts disagree about some glyphs: emoji (ZWJ sequences and
 variation selectors especially) and ambiguous ones such as Nerd Font icons can take one cell in one
-terminal and two in another, so no width table is right everywhere. That is why a configurable
-`CharWidthTable` exists — wiring it into rendering is still open.
+terminal and two in another, so no width table is right everywhere. In 3.x every cell is measured
+with `revue::text::char_width`; `CharWidthTable` is deprecated because rendering never read it, and
+4.0 makes the width policy one setting (#1148).
 
 ## 7. Developer experience
 

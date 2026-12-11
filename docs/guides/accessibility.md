@@ -20,6 +20,11 @@ let dark_css = BuiltinTheme::HighContrastDark.css();
 App::builder().css(dark_css).build();
 ```
 
+Both themes paint the focused widget in the theme's focus color, with the page
+background as its text color (`*:focus`), so focus shows on every built-in
+widget without extra classes. The pair meets WCAG AAA (7:1). Placeholder text
+keeps a fixed gray the themes cannot change yet (#1826).
+
 ### Checking Theme Mode
 
 ```rust
