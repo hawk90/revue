@@ -449,7 +449,7 @@ if prefers_reduced_motion() {
 }
 ```
 
-`KeyframeAnimation::start()` automatically checks this preference and skips to the end state if reduced motion is preferred.
+Every built-in animation follows it: keyframe animations, CSS transitions, `Tween`, the `utils::animation` values and the widgets that animate (Spinner, StatusIndicator, Skeleton, GradientBox, AiStream, Presentation, `widget::Transition`) stop moving and hold their final or resting state. See [Accessibility › Reduced Motion](accessibility.md#reduced-motion) for what each one shows.
 
 ## Example: Animated List
 

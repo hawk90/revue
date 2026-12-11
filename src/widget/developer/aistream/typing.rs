@@ -5,6 +5,9 @@ use std::time::Duration;
 
 impl AiStream {
     /// Update animation state (call this each frame)
+    ///
+    /// With reduced motion on, the text is revealed at once, as with
+    /// [`TypingStyle::None`], and the thinking glyph and cursor hold still.
     pub fn tick(&mut self) {
         // Update thinking animation
         self.thinking_frame = (self.thinking_frame + 1) % 4;
@@ -14,7 +17,7 @@ impl AiStream {
             return;
         }
 
-        if self.typing_style == TypingStyle::None {
+        if self.typing_style == TypingStyle::None || crate::utils::prefers_reduced_motion() {
             self.visible_chars = self.content.chars().count();
             self.status = StreamStatus::Complete;
             return;

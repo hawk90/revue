@@ -54,8 +54,12 @@ impl<T: Interpolatable> AnimatedValue<T> {
     }
 
     /// Get current value (and update animation)
+    ///
+    /// With reduced motion on, this is the target at once.
     pub fn value(&mut self) -> &T {
-        if self.timer.is_running() || !self.timer.is_finished() {
+        if crate::utils::prefers_reduced_motion() {
+            self.current = self.to.clone();
+        } else if self.timer.is_running() || !self.timer.is_finished() {
             let t = self.timer.progress_eased(self.easing);
             self.current = self.from.lerp(&self.to, t);
         }
@@ -63,8 +67,10 @@ impl<T: Interpolatable> AnimatedValue<T> {
     }
 
     /// Check if animation is complete
+    ///
+    /// Always true while reduced motion is on.
     pub fn is_complete(&self) -> bool {
-        self.timer.is_finished()
+        self.timer.is_finished() || crate::utils::prefers_reduced_motion()
     }
 
     /// Get target value

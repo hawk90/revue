@@ -72,7 +72,16 @@ impl Tween {
     }
 
     /// Start the animation
+    ///
+    /// With reduced motion on, it completes at once at the value it would
+    /// end on: `to`, or `from` when an odd number of `reverse` repeats turns
+    /// it back (an endless ping-pong such as [`Animations::pulse`] rests at
+    /// `from`).
     pub fn start(&mut self) {
+        if crate::utils::prefers_reduced_motion() {
+            self.rest();
+            return;
+        }
         self.start_time = Some(crate::utils::clock::now());
         self.pause_time = None;
         self.state = AnimationState::Running;
@@ -122,12 +131,34 @@ impl Tween {
     }
 
     /// Check if animation is completed
+    ///
+    /// Also true while reduced motion stops it.
     pub fn is_completed(&self) -> bool {
-        self.state == AnimationState::Completed
+        self.state == AnimationState::Completed || self.stopped_by_reduced_motion()
+    }
+
+    /// Complete without moving, at the value the last repeat ends on
+    fn rest(&mut self) {
+        self.pause_time = None;
+        self.state = AnimationState::Completed;
+        self.repeat_count = self.repeat;
+        self.current_direction = self.reverse && self.repeat % 2 == 1;
+    }
+
+    /// Whether reduced motion stops this running or paused tween
+    fn stopped_by_reduced_motion(&self) -> bool {
+        matches!(self.state, AnimationState::Running | AnimationState::Paused)
+            && crate::utils::prefers_reduced_motion()
     }
 
     /// Update and get current value
+    ///
+    /// With reduced motion turned on while it runs, it completes here.
     pub fn value(&mut self) -> f32 {
+        if self.stopped_by_reduced_motion() {
+            self.rest();
+        }
+
         // Pending state should return initial value, not final
         if self.state == AnimationState::Pending {
             return self.from;
@@ -206,7 +237,12 @@ impl Tween {
     }
 
     /// Get progress (0.0 - 1.0)
+    ///
+    /// 1.0 once completed, and while reduced motion is on.
     pub fn progress(&self) -> f32 {
+        if self.state == AnimationState::Completed || self.stopped_by_reduced_motion() {
+            return 1.0;
+        }
         let Some(start) = self.start_time else {
             return 0.0;
         };

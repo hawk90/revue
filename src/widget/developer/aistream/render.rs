@@ -15,7 +15,13 @@ impl AiStream {
     /// Render thinking indicator
     fn render_thinking(&self, ctx: &mut RenderContext) {
         let indicators = ['⠋', '⠙', '⠹', '⠸'];
-        let ch = indicators[self.thinking_frame % indicators.len()];
+        // Reduced motion holds the first glyph
+        let frame = if crate::utils::prefers_reduced_motion() {
+            0
+        } else {
+            self.thinking_frame
+        };
+        let ch = indicators[frame % indicators.len()];
 
         let mut cell = Cell::new(ch);
         cell.fg = Some(self.cursor_color);
@@ -116,8 +122,8 @@ impl AiStream {
 
             let mut cell = Cell::new(cursor_char);
             cell.fg = Some(self.cursor_color);
-            // Blink effect
-            if self.thinking_frame.is_multiple_of(2) {
+            // Blink effect; reduced motion keeps the cursor shown
+            if self.thinking_frame.is_multiple_of(2) || crate::utils::prefers_reduced_motion() {
                 ctx.set(x, y, cell);
             }
         }

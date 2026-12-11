@@ -9,6 +9,10 @@ use revue::utils::animation::{Keyframes, Spring, Ticker, Timer};
 use revue::utils::easing::Easing;
 use revue::utils::Interpolatable;
 use std::time::Duration;
+// The spring, sequence and preset tests are serial: those values read the
+// process-wide reduced-motion setting, which
+// `accessibility::reduced_motion` turns on (#1760).
+use serial_test::serial;
 
 // =========================================================================
 // Timer Tests
@@ -65,6 +69,7 @@ fn test_timer_progress() {
 // =========================================================================
 
 #[test]
+#[serial]
 fn test_spring_new() {
     let spring = Spring::new(0.0, 100.0);
     assert_eq!(spring.value(), 0.0);
@@ -72,6 +77,7 @@ fn test_spring_new() {
 }
 
 #[test]
+#[serial]
 fn test_spring_at() {
     let spring = Spring::at(50.0);
     assert_eq!(spring.value(), 50.0);
@@ -80,6 +86,7 @@ fn test_spring_at() {
 }
 
 #[test]
+#[serial]
 fn test_spring_update() {
     let mut spring = Spring::new(0.0, 100.0);
     let dt = 1.0 / 60.0;
@@ -99,6 +106,7 @@ fn test_spring_update() {
 }
 
 #[test]
+#[serial]
 fn test_spring_presets() {
     // Test that presets create valid springs
     let _snappy = Spring::snappy();
@@ -110,6 +118,7 @@ fn test_spring_presets() {
 }
 
 #[test]
+#[serial]
 fn test_spring_set_target() {
     let mut spring = Spring::at(0.0);
     spring.set_target(100.0);
@@ -185,6 +194,7 @@ fn test_keyframes_empty() {
 // =========================================================================
 
 #[test]
+#[serial]
 fn test_sequence_new() {
     use revue::utils::animation::Sequence;
     let seq = Sequence::new();
@@ -193,6 +203,7 @@ fn test_sequence_new() {
 }
 
 #[test]
+#[serial]
 fn test_sequence_then() {
     use revue::utils::animation::Sequence;
     let seq = Sequence::new()
@@ -203,6 +214,7 @@ fn test_sequence_then() {
 }
 
 #[test]
+#[serial]
 fn test_sequence_start() {
     use revue::utils::animation::Sequence;
     let mut seq = Sequence::new().then(Duration::from_millis(100), 1.0);
@@ -212,6 +224,7 @@ fn test_sequence_start() {
 }
 
 #[test]
+#[serial]
 fn test_sequence_value() {
     use revue::utils::animation::Sequence;
     let mut seq = Sequence::new().then(Duration::from_millis(0), 1.0); // Instant completion
@@ -284,6 +297,7 @@ fn test_interpolatable_tuple() {
 // =========================================================================
 
 #[test]
+#[serial]
 fn test_preset_fade_in() {
     use revue::utils::animation::presets;
     let mut seq = presets::fade_in(100);
@@ -292,6 +306,7 @@ fn test_preset_fade_in() {
 }
 
 #[test]
+#[serial]
 fn test_preset_pulse() {
     use revue::utils::animation::presets;
     let seq = presets::pulse(200);
@@ -299,6 +314,7 @@ fn test_preset_pulse() {
 }
 
 #[test]
+#[serial]
 fn test_preset_blink() {
     use revue::utils::animation::presets;
     let seq = presets::blink(500);
