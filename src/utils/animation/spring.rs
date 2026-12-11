@@ -119,9 +119,10 @@ impl Spring {
     /// Update spring simulation
     ///
     /// Call this every frame with the time delta.
-    /// Returns the current value.
+    /// Returns the current value. With reduced motion on, the spring snaps
+    /// to its target.
     pub fn update(&mut self, dt: f64) -> f64 {
-        if self.is_settled() {
+        if self.is_settled() || crate::utils::prefers_reduced_motion() {
             self.value = self.target;
             self.velocity = 0.0;
             return self.value;

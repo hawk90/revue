@@ -104,7 +104,18 @@ pub fn has_announcements() -> bool {
 
 /// Set reduced motion preference
 ///
-/// When enabled, animations should be skipped or minimized.
+/// When enabled, nothing built in moves. One-shot motion ends at its final
+/// value at once: CSS transitions, keyframe animations with fill `Forwards`,
+/// `Tween`, `AnimatedValue`, `Spring`, a one-shot `Sequence`, a
+/// `widget::Transition`, a Presentation slide change and the AiStream
+/// typing effect. Looping motion holds one still frame: the Spinner and the
+/// AiStream thinking glyph their first frame, a pulsing StatusIndicator and
+/// the AiStream cursor stay shown, a Skeleton and a GradientBox are drawn
+/// still, a repeating `Sequence` holds its first step's target.
+///
+/// Motion already running stops on the next frame drawn. Changing the
+/// setting does not itself redraw: the change shows on the app's next
+/// render.
 pub fn set_reduced_motion(enabled: bool) {
     let mut manager = get_accessibility().write().unwrap_or_else(|e| {
         crate::log_error!("Accessibility lock poisoned: {e}");

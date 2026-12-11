@@ -1,8 +1,13 @@
 //! Tests for animation spring module
+//!
+//! Serial: `Spring::update` reads the process-wide reduced-motion setting,
+//! which `accessibility::reduced_motion` turns on (#1760).
 
 use revue::utils::animation::Spring;
+use serial_test::serial;
 
 #[test]
+#[serial]
 fn test_spring_new() {
     let spring = Spring::new(0.0, 100.0);
     assert_eq!(spring.value(), 0.0);
@@ -11,6 +16,7 @@ fn test_spring_new() {
 }
 
 #[test]
+#[serial]
 fn test_spring_at() {
     let spring = Spring::at(50.0);
     assert_eq!(spring.value(), 50.0);
@@ -19,6 +25,7 @@ fn test_spring_at() {
 }
 
 #[test]
+#[serial]
 fn test_spring_snappy() {
     let spring = Spring::snappy();
     assert_eq!(spring.value(), 0.0);
@@ -28,6 +35,7 @@ fn test_spring_snappy() {
 }
 
 #[test]
+#[serial]
 fn test_spring_gentle() {
     let spring = Spring::gentle();
     assert_eq!(spring.value(), 0.0);
@@ -36,6 +44,7 @@ fn test_spring_gentle() {
 }
 
 #[test]
+#[serial]
 fn test_spring_bouncy() {
     let spring = Spring::bouncy();
     assert_eq!(spring.value(), 0.0);
@@ -44,6 +53,7 @@ fn test_spring_bouncy() {
 }
 
 #[test]
+#[serial]
 fn test_spring_slow() {
     let spring = Spring::slow();
     assert_eq!(spring.value(), 0.0);
@@ -52,6 +62,7 @@ fn test_spring_slow() {
 }
 
 #[test]
+#[serial]
 fn test_spring_set_target() {
     let mut spring = Spring::new(0.0, 100.0);
     spring.set_target(50.0);
@@ -59,6 +70,7 @@ fn test_spring_set_target() {
 }
 
 #[test]
+#[serial]
 fn test_spring_set_value() {
     let mut spring = Spring::new(0.0, 100.0);
     spring.set_value(75.0);
@@ -67,18 +79,21 @@ fn test_spring_set_value() {
 }
 
 #[test]
+#[serial]
 fn test_spring_is_settled() {
     let spring = Spring::at(50.0);
     assert!(spring.is_settled());
 }
 
 #[test]
+#[serial]
 fn test_spring_is_settled_false() {
     let spring = Spring::new(0.0, 100.0);
     assert!(!spring.is_settled());
 }
 
 #[test]
+#[serial]
 fn test_spring_update_changes_value() {
     let mut spring = Spring::new(0.0, 100.0);
     let value1 = spring.update(0.016);
@@ -89,6 +104,7 @@ fn test_spring_update_changes_value() {
 }
 
 #[test]
+#[serial]
 fn test_spring_tick() {
     let mut spring = Spring::new(0.0, 100.0);
     let value1 = spring.tick();
@@ -98,6 +114,7 @@ fn test_spring_tick() {
 }
 
 #[test]
+#[serial]
 fn test_spring_update_settled() {
     let mut spring = Spring::at(50.0);
     spring.set_target(50.0);
@@ -110,6 +127,7 @@ fn test_spring_update_settled() {
 // Default values are tested indirectly through behavior tests
 
 #[test]
+#[serial]
 fn test_spring_velocity_changes() {
     let mut spring = Spring::new(0.0, 100.0);
     let v1 = spring.velocity();
@@ -120,6 +138,7 @@ fn test_spring_velocity_changes() {
 }
 
 #[test]
+#[serial]
 fn test_spring_velocity_toward_target() {
     let mut spring = Spring::new(0.0, 100.0);
     spring.update(0.016);
@@ -128,6 +147,7 @@ fn test_spring_velocity_toward_target() {
 }
 
 #[test]
+#[serial]
 fn test_spring_velocity_from_target() {
     let mut spring = Spring::new(100.0, 0.0);
     spring.update(0.016);
@@ -136,6 +156,7 @@ fn test_spring_velocity_from_target() {
 }
 
 #[test]
+#[serial]
 fn test_spring_is_settled_near_target() {
     let mut spring = Spring::new(0.0, 10.0);
     // Move close to target

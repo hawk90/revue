@@ -270,8 +270,8 @@ pub mod high_contrast_light {
     pub const WARNING: Color = Color::rgb(204, 102, 0);
     /// Error color (dark red)
     pub const ERROR: Color = Color::rgb(204, 0, 0);
-    /// Focus indicator color (medium blue)
-    pub const FOCUS: Color = Color::rgb(0, 102, 204);
+    /// Focus indicator color (dark blue; white text on it is 8.4:1)
+    pub const FOCUS: Color = Color::rgb(0, 76, 153);
     /// Link color (traditional link blue)
     pub const LINK: Color = Color::rgb(0, 0, 238);
     /// Border color (black for visibility)

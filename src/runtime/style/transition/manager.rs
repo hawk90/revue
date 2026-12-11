@@ -117,7 +117,14 @@ impl TransitionManager {
     }
 
     /// Update all transitions
+    ///
+    /// With reduced motion on, every running transition ends here, so its
+    /// property takes its final value on the next frame.
     pub fn update(&mut self, delta: Duration) {
+        if should_skip_animation() {
+            self.active.clear();
+            return;
+        }
         for transition in &mut self.active {
             transition.update(delta);
         }
@@ -195,7 +202,13 @@ impl TransitionManager {
     }
 
     /// Update all node-aware transitions
+    ///
+    /// With reduced motion on, every running transition ends here.
     pub fn update_nodes(&mut self, delta: Duration) {
+        if should_skip_animation() {
+            self.node_transitions.clear();
+            return;
+        }
         for transitions in self.node_transitions.values_mut() {
             for transition in transitions.iter_mut() {
                 transition.update(delta);

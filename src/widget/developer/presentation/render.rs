@@ -12,7 +12,8 @@ const SLIDE_BG: Color = Color::rgb(20, 20, 30);
 const SLIDE_FG: Color = Color::WHITE;
 
 impl Presentation {
-    /// How the current transition moves the slide, from its progress
+    /// How the current transition moves the slide, from its progress; with
+    /// reduced motion on, the slide is drawn in place
     fn slide_fx(&self, area: crate::layout::Rect, bg: Color) -> SlideFx {
         let p = self.transition_progress.clamp(0.0, 1.0);
         let rest = 1.0 - p;
@@ -25,7 +26,7 @@ impl Presentation {
             zoom: None,
             max_y: area.height.saturating_sub(1),
         };
-        if p >= 1.0 {
+        if p >= 1.0 || crate::utils::prefers_reduced_motion() {
             return fx;
         }
         match self.transition {

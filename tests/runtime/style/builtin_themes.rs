@@ -1,0 +1,191 @@
+//! The high-contrast themes show which widget has focus (#1758).
+//!
+//! They used to do it with `outline`, which the parser ignores, and only on
+//! classes (`.button`) that built-in widgets do not carry - so a focused
+//! widget looked the same as an unfocused one.
+
+use revue::event::Key;
+use revue::prelude::*;
+use revue::style::{themes, Color};
+use revue::testing::PipelineHarness;
+use revue::widget::{Link, Select, Switch};
+
+struct Theme {
+    name: &'static str,
+    css: &'static str,
+    focus: Color,
+    bg: Color,
+}
+
+fn high_contrast_themes() -> [Theme; 2] {
+    [
+        Theme {
+            name: "high-contrast-dark",
+            css: themes::high_contrast_dark::css(),
+            focus: themes::high_contrast_dark::FOCUS,
+            bg: themes::high_contrast_dark::BG_PRIMARY,
+        },
+        Theme {
+            name: "high-contrast-light",
+            css: themes::high_contrast_light::css(),
+            focus: themes::high_contrast_light::FOCUS,
+            bg: themes::high_contrast_light::BG_PRIMARY,
+        },
+    ]
+}
+
+type MakeWidget = fn() -> Box<dyn View>;
+
+/// One focusable widget, then a line of text that never takes focus.
+struct Form {
+    widget: MakeWidget,
+}
+
+impl View for Form {
+    fn render(&self, ctx: &mut RenderContext) {
+        vstack()
+            .child((self.widget)())
+            .child(Text::new("hint"))
+            .render(ctx);
+    }
+}
+
+fn widgets() -> [(&'static str, MakeWidget); 6] {
+    [
+        ("Button", || Box::new(Button::new("Save"))),
+        // With a value: the placeholder keeps a fixed gray (#1826).
+        ("Input", || Box::new(Input::new().value("name"))),
+        ("Checkbox", || Box::new(Checkbox::new("Agree"))),
+        ("Select", || Box::new(Select::new().options(vec!["a", "b"]))),
+        ("Switch", || Box::new(Switch::new().label("Wifi"))),
+        ("Link", || {
+            Box::new(Link::new("https://example.com").text("site"))
+        }),
+    ]
+}
+
+/// Cells on `row` painted with the given background.
+fn cells_with_bg(h: &PipelineHarness, row: u16, bg: Color) -> usize {
+    (0..h.buffer().width())
+        .filter(|&x| h.buffer().get(x, row).is_some_and(|c| c.bg == Some(bg)))
+        .count()
+}
+
+#[test]
+fn a_focused_widget_is_painted_in_the_focus_color() {
+    for theme in high_contrast_themes() {
+        for (name, widget) in widgets() {
+            let mut h = PipelineHarness::with_css(theme.css, 20, 4)
+                .dom_from_render(true)
+                .tab_navigation(true);
+            let mut view = Form { widget };
+            h.draw(&view);
+            assert_eq!(
+                cells_with_bg(&h, 0, theme.focus),
+                0,
+                "{}: {name} shows focus before it has it",
+                theme.name
+            );
+
+            h.send(Event::Key(KeyEvent::new(Key::Tab)), &mut view);
+            h.draw(&view);
+            assert!(
+                cells_with_bg(&h, 0, theme.focus) > 0,
+                "{}: focused {name} is not painted in the focus color",
+                theme.name
+            );
+            // The text on the focus color uses the page background, the pair
+            // the contrast test below checks.
+            let x = (0..h.buffer().width())
+                .find(|&x| {
+                    h.buffer()
+                        .get(x, 0)
+                        .is_some_and(|c| c.bg == Some(theme.focus) && c.symbol != ' ')
+                })
+                .unwrap_or_else(|| panic!("{}: no glyph on focused {name}", theme.name));
+            assert_eq!(
+                h.buffer().get(x, 0).and_then(|c| c.fg),
+                Some(theme.bg),
+                "{}: focused {name} text color",
+                theme.name
+            );
+            // Only the focused widget: the hint row keeps the page color.
+            assert_eq!(
+                cells_with_bg(&h, 1, theme.focus),
+                0,
+                "{}: focus color leaked past {name}",
+                theme.name
+            );
+        }
+    }
+}
+
+/// A class the app puts on its own widget still gets the focus color, and
+/// keeps it over the theme's plain `.button` rule.
+#[test]
+fn a_class_tagged_button_shows_focus() {
+    struct Tagged;
+    impl View for Tagged {
+        fn render(&self, ctx: &mut RenderContext) {
+            vstack()
+                .child(Button::new("Save").class("button"))
+                .render(ctx);
+        }
+    }
+    for theme in high_contrast_themes() {
+        let mut h = PipelineHarness::with_css(theme.css, 20, 3)
+            .dom_from_render(true)
+            .tab_navigation(true);
+        h.draw(&Tagged);
+        assert_eq!(cells_with_bg(&h, 0, theme.focus), 0, "{}", theme.name);
+        h.send(Event::Key(KeyEvent::new(Key::Tab)), &mut Tagged);
+        h.draw(&Tagged);
+        assert!(cells_with_bg(&h, 0, theme.focus) > 0, "{}", theme.name);
+    }
+}
+
+/// WCAG relative luminance.
+fn luminance(c: Color) -> f64 {
+    let lin = |v: u8| {
+        let v = f64::from(v) / 255.0;
+        if v <= 0.04045 {
+            v / 12.92
+        } else {
+            ((v + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
+}
+
+fn contrast(a: Color, b: Color) -> f64 {
+    let (hi, lo) = {
+        let (x, y) = (luminance(a), luminance(b));
+        if x > y {
+            (x, y)
+        } else {
+            (y, x)
+        }
+    };
+    (hi + 0.05) / (lo + 0.05)
+}
+
+/// The themes claim WCAG AAA, so text on the focus color needs 7:1.
+#[test]
+fn focused_text_meets_aaa_contrast() {
+    for theme in high_contrast_themes() {
+        let ratio = contrast(theme.focus, theme.bg);
+        assert!(ratio >= 7.0, "{}: {ratio:.2}:1", theme.name);
+    }
+}
+
+/// The `--focus` variable and the `FOCUS` constant name the same color.
+#[test]
+fn the_focus_constant_matches_the_css() {
+    for theme in high_contrast_themes() {
+        let hex = format!(
+            "--focus: #{:02x}{:02x}{:02x};",
+            theme.focus.r, theme.focus.g, theme.focus.b
+        );
+        assert!(theme.css.contains(&hex), "{}: {hex}", theme.name);
+    }
+}
