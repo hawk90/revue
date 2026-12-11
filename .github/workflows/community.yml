@@ -1,7 +1,11 @@
 name: Community
 
+# Pull request jobs run on `pull_request`, not `pull_request_target`: GitHub
+# blocks the latter by default in public repositories, and it would hand a
+# write token to fork PRs. Fork PRs get a read-only token here, which the
+# title check needs; labeling skips them (#1895).
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
   issues:
     types: [opened]
@@ -9,10 +13,7 @@ on:
     - cron: "0 0 * * 1"  # Weekly on Monday
   workflow_dispatch:
 
-permissions:
-  issues: write
-  pull-requests: write
-  statuses: write
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -22,7 +23,9 @@ jobs:
   pr-title:
     name: Validate PR Title
     runs-on: ubuntu-24.04
-    if: github.event_name == 'pull_request_target'
+    if: github.event_name == 'pull_request'
+    permissions:
+      pull-requests: read
     steps:
       - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6
         env:
@@ -41,7 +44,6 @@ jobs:
             chore
             revert
           requireScope: false
-          wip: true
           subjectPattern: ^(?![A-Z]).+$
           subjectPatternError: |
             PR title must follow Conventional Commits: <type>: <description>
@@ -49,7 +51,13 @@ jobs:
   label:
     name: Label PR
     runs-on: ubuntu-24.04
-    if: github.event_name == 'pull_request_target'
+    # A fork PR's token cannot write labels
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7
         with:
@@ -60,20 +68,24 @@ jobs:
   welcome:
     name: Welcome
     runs-on: ubuntu-24.04
-    if: github.event_name == 'pull_request_target' || github.event_name == 'issues'
+    # Issues only: a first PR comes from a fork, whose token cannot comment
+    if: github.event_name == 'issues'
+    permissions:
+      issues: write
     steps:
       - uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           issue_message: |
             Thanks for opening your first issue! A maintainer will review it soon.
-          pr_message: |
-            Thanks for your first pull request! A maintainer will review your PR soon.
 
   stale:
     name: Mark Stale
     runs-on: ubuntu-24.04
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    permissions:
+      issues: write
+      pull-requests: write
     steps:
       - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11
         with:
