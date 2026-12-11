@@ -16,7 +16,9 @@
 
 use std::collections::HashMap;
 
-use revue::text::{reverse_graphemes, CharWidthTable};
+use revue::text::reverse_graphemes;
+#[allow(deprecated)] // never read by rendering (#1759)
+use revue::text::CharWidthTable;
 use revue::utils::char_width;
 
 /// The data unicode-width is checked against
@@ -171,6 +173,7 @@ fn fully_qualified_emoji() -> Vec<Vec<char>> {
 }
 
 #[test]
+#[allow(deprecated)] // CharWidthTable, never read by rendering (#1759)
 fn every_single_character_emoji_takes_two_columns() {
     let table = CharWidthTable::new().with_emoji(3);
     let single: Vec<char> = fully_qualified_emoji()

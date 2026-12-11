@@ -4,6 +4,14 @@ use std::collections::HashMap;
 use std::env;
 
 /// Known terminal types with their emoji/unicode rendering characteristics
+///
+/// Only [`CharWidthTable`] uses it, and nothing reads that table. Terminal
+/// detection for images and text sizing is
+/// [`revue::utils::terminal::TerminalType`](crate::utils::terminal::TerminalType).
+#[deprecated(
+    since = "3.20.0",
+    note = "nothing reads it: rendering, layout and the text helpers measure with `revue::text::char_width`, so a configured width changes nothing on screen; 4.0 replaces it with one width policy (#1148)"
+)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TerminalType {
     /// iTerm2 - good unicode support, emoji width 2
@@ -24,6 +32,7 @@ pub enum TerminalType {
     Unknown,
 }
 
+#[allow(deprecated)]
 impl TerminalType {
     /// Detect terminal type from environment variables
     pub fn detect() -> Self {
@@ -87,7 +96,16 @@ impl TerminalType {
     }
 }
 
-/// Character width table with caching
+/// Per-terminal character widths: CJK, emoji, Nerd Font icons and overrides
+///
+/// Nothing in revue reads this table. Rendering, layout and the text helpers
+/// all measure with [`char_width`], so setting a width here changes nothing
+/// on screen. 4.0 replaces it with one width policy (#1148).
+#[deprecated(
+    since = "3.20.0",
+    note = "nothing reads it: rendering, layout and the text helpers measure with `revue::text::char_width`, so a configured width changes nothing on screen; 4.0 replaces it with one width policy (#1148)"
+)]
+#[allow(deprecated)] // the field's type is the deprecated text TerminalType
 pub struct CharWidthTable {
     /// Width for CJK characters
     pub cjk: u8,
@@ -100,6 +118,7 @@ pub struct CharWidthTable {
     overrides: HashMap<char, u8>,
 }
 
+#[allow(deprecated)]
 impl CharWidthTable {
     /// Create a new width table with defaults
     pub fn new() -> Self {
@@ -222,6 +241,7 @@ fn is_private_use(ch: char) -> bool {
     )
 }
 
+#[allow(deprecated)]
 impl Default for CharWidthTable {
     fn default() -> Self {
         Self::new()
@@ -243,6 +263,7 @@ pub fn str_width(s: &str) -> usize {
 }
 
 #[cfg(test)]
+#[allow(deprecated)] // CharWidthTable stays tested until 4.0 removes it (#1759)
 mod tests {
     use super::*;
 

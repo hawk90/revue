@@ -1,4 +1,7 @@
 //! A `CharWidthTable` answers with the widths it was configured with.
+//!
+//! `CharWidthTable` is deprecated: nothing in rendering reads it (#1759).
+#![allow(deprecated)]
 
 use revue::text::CharWidthTable;
 use revue::utils::unicode::char_width;

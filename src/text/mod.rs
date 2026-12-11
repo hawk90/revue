@@ -152,7 +152,9 @@ pub use bidi::{
     contains_rtl, detect_direction, is_rtl_char, mirror_char, reverse_graphemes, BidiClass,
     BidiInfo, BidiRun, ResolvedDirection, RtlLayout, TextAlign, TextDirection,
 };
-pub use width::{char_width, CharWidthTable};
+pub use width::char_width;
+#[allow(deprecated)] // never read (#1759)
+pub use width::CharWidthTable;
 // Markdown breaks its styled lines by the same rows (#1474)
 #[cfg(feature = "markdown")]
 pub(crate) use wrap::{char_rows, word_rows};
