@@ -1313,6 +1313,27 @@ mod tests {
     }
 
     #[test]
+    fn add_child_renumbers_the_known_siblings_past_an_unknown_one() {
+        let (mut tree, first, second) = two_named_children();
+        let root = tree.root_id().unwrap();
+        tree.set_children(root, vec![MISSING, second, first]);
+        let third = tree.add_child(root, WidgetMeta::new("Item"));
+
+        // The unknown id still counts as a sibling, but has no state to update
+        assert_eq!(
+            tree.get(root).unwrap().children,
+            [MISSING, second, first, third]
+        );
+        assert!(tree.get(MISSING).is_none());
+        let state = &tree.get(first).unwrap().state;
+        assert_eq!((state.child_index, state.sibling_count), (2, 4));
+        assert!(!state.last_child);
+        let state = &tree.get(third).unwrap().state;
+        assert_eq!((state.child_index, state.sibling_count), (3, 4));
+        assert!(state.last_child);
+    }
+
+    #[test]
     fn a_child_its_parent_no_longer_lists_comes_after_the_roots_tree() {
         let mut tree = DomTree::new();
         let root = tree.create_root(WidgetMeta::new("App"));
