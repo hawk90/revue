@@ -365,3 +365,164 @@ fn test_known_properties_contains_grid() {
     assert!(KNOWN_PROPERTIES.contains(&"grid-column"));
     assert!(KNOWN_PROPERTIES.contains(&"grid-row"));
 }
+
+// =============================================================================
+// Exact output of pretty_print / plain_text (#1861)
+// =============================================================================
+
+const RESET: &str = "\x1b[0m";
+const BOLD: &str = "\x1b[1m";
+const DIM: &str = "\x1b[2m";
+const BLUE: &str = "\x1b[34m";
+const CYAN: &str = "\x1b[36m";
+const RED: &str = "\x1b[31m";
+const YELLOW: &str = "\x1b[33m";
+
+#[test]
+fn test_pretty_print_middle_line_shows_both_context_lines_hint_and_fix() {
+    let source = "a {\n  colr: red;\n}";
+    let error = RichParseError::new(
+        ErrorCode::UnknownProperty,
+        "unknown property 'colr'",
+        SourceLocation::new(2, 3, 6, 4),
+    )
+    .suggest(Suggestion::with_fix("did you mean 'color'?", "color"))
+    .suggest(Suggestion::new("check the list"))
+    .note("first note");
+
+    let expected = format!(
+        "{BOLD}{RED}error: {RESET}[E002]{RESET} unknown property 'colr'\n\
+         \x20 {BLUE}-->{RESET} line 2, column 3\n\
+         \x20 {DIM}  1 |{RESET} a {{\n\
+         \x20 {BLUE}  2 |{RESET}   colr: red;\n\
+         \x20     |   {RED}^^^^{RESET} did you mean 'color'?\n\
+         \x20 {DIM}  3 |{RESET} }}\n\
+         \n  {CYAN}help:{RESET} try `color`\
+         \n  {CYAN}note:{RESET} first note\
+         \n  {CYAN}help:{RESET} Check spelling or see the supported properties list\n"
+    );
+    assert_eq!(error.pretty_print(source), expected);
+}
+
+#[test]
+fn test_pretty_print_single_line_has_no_context_lines() {
+    let source = "x";
+    let error = RichParseError::new(
+        ErrorCode::InvalidSyntax,
+        "bad",
+        SourceLocation::new(1, 1, 0, 0),
+    )
+    .severity(Severity::Warning);
+
+    let expected = format!(
+        "{BOLD}{YELLOW}warning: {RESET}[E001]{RESET} bad\n\
+         \x20 {BLUE}-->{RESET} line 1, column 1\n\
+         \x20 {BLUE}  1 |{RESET} x\n\
+         \x20     | {YELLOW}^{RESET}\n\
+         \n  {CYAN}help:{RESET} {}\n",
+        ErrorCode::InvalidSyntax.help()
+    );
+    // length 0 still draws one caret
+    assert_eq!(error.pretty_print(source), expected);
+}
+
+#[test]
+fn test_pretty_print_line_past_source_end_skips_snippet() {
+    let error = RichParseError::new(
+        ErrorCode::MissingBrace,
+        "unclosed",
+        SourceLocation::new(5, 1, 0, 1),
+    );
+    let expected = format!(
+        "{BOLD}{RED}error: {RESET}[E004]{RESET} unclosed\n\
+         \x20 {BLUE}-->{RESET} line 5, column 1\n\
+         \n  {CYAN}help:{RESET} {}\n",
+        ErrorCode::MissingBrace.help()
+    );
+    assert_eq!(error.pretty_print("a {\n"), expected);
+}
+
+#[test]
+fn test_plain_text_with_suggestions_and_notes() {
+    let source = "a {\n  colr: red;\n}";
+    let error = RichParseError::new(
+        ErrorCode::UnknownProperty,
+        "unknown property 'colr'",
+        SourceLocation::new(2, 3, 6, 4),
+    )
+    .suggest(Suggestion::with_fix("did you mean 'color'?", "color"))
+    .suggest(Suggestion::new("check the list"))
+    .note("first note");
+
+    assert_eq!(
+        error.plain_text(source),
+        "error: [E002] unknown property 'colr'\n\
+         \x20 --> line 2, column 3\n\
+         \x20 2 |   colr: red;\n\
+         \x20   |   ^^^^\n\
+         \x20 help: did you mean 'color'?\n\
+         \x20   try: color\n\
+         \x20 help: check the list\n\
+         \x20 note: first note\n"
+    );
+}
+
+#[test]
+fn test_plain_text_line_past_source_end_skips_snippet() {
+    let error = RichParseError::new(
+        ErrorCode::MissingBrace,
+        "unclosed",
+        SourceLocation::new(3, 1, 0, 1),
+    )
+    .severity(Severity::Hint);
+    assert_eq!(
+        error.plain_text("a {"),
+        "hint: [E004] unclosed\n  --> line 3, column 1\n"
+    );
+}
+
+#[test]
+fn test_parse_errors_pretty_print_empty_has_no_summary() {
+    assert_eq!(ParseErrors::new().pretty_print("a {}"), "");
+}
+
+#[test]
+fn test_parse_errors_pretty_print_counts_warnings_and_skips_hints() {
+    let mut errors = ParseErrors::new();
+    errors.push(
+        RichParseError::new(ErrorCode::EmptyRule, "w", SourceLocation::new(9, 1, 0, 1))
+            .severity(Severity::Warning),
+    );
+    errors.push(
+        RichParseError::new(ErrorCode::EmptyRule, "h", SourceLocation::new(9, 1, 0, 1))
+            .severity(Severity::Hint),
+    );
+    let output = errors.pretty_print("");
+    assert!(
+        output.ends_with(&format!("\n{BOLD}0 error(s), 1 warning(s){RESET}\n")),
+        "{output:?}"
+    );
+
+    let mut hints_only = ParseErrors::new();
+    hints_only.push(
+        RichParseError::new(ErrorCode::EmptyRule, "h", SourceLocation::new(9, 1, 0, 1))
+            .severity(Severity::Hint),
+    );
+    let output = hints_only.pretty_print("");
+    assert!(!output.contains("error(s)"), "{output:?}");
+}
+
+#[test]
+fn test_suggest_property_finds_close_names_only() {
+    use revue::style::suggest_property;
+
+    let found = suggest_property("colr");
+    assert_eq!(found.first(), Some(&"color"));
+    assert!(found.len() <= 3);
+    // Too far from every known property
+    assert!(suggest_property("zzzzzzzzzz").is_empty());
+    // Distance must also be below the input length: "xyz" is 3 edits from
+    // "top" and "gap", but 3 is not below its length
+    assert!(suggest_property("xyz").is_empty());
+    assert!(suggest_property("").is_empty());
+}
