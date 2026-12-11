@@ -405,6 +405,7 @@ items:
     evidence:
       - src/widget/layout/stack/mod.rs::gap
       - tests/runtime/layout/css_layout.rs::a_css_gap_overrides_the_builders_gap
+      - tests/widget/layout/grid/view.rs::items_end_at_their_track_not_over_the_gap
     source:
       - FEATURES.md §2 Flexbox Layout / Gap
   - id: LAY-004

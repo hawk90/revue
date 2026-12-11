@@ -2,7 +2,6 @@
 
 use super::core::Grid;
 use super::types::{GridItem, GridPlacement, TrackSize};
-use crate::layout::Rect;
 use crate::widget::traits::{RenderContext, View};
 
 impl View for Grid {
@@ -55,9 +54,11 @@ impl View for Grid {
 
             let item = &self.items[idx];
 
-            let Some((rel_x, rel_y, width, height)) =
-                cell_bounds(&placement, &col_positions, &row_positions, area)
-            else {
+            let Some((rel_x, rel_y, width, height)) = cell_bounds(
+                &placement,
+                (&col_positions, &col_sizes),
+                (&row_positions, &row_sizes),
+            ) else {
                 continue;
             };
 
@@ -96,35 +97,33 @@ fn track_defs(defined: &[TrackSize], auto: TrackSize, count: usize) -> Vec<Track
     }
 }
 
-/// The relative (x, y, width, height) of a placed item's cell, from the
-/// track start positions; `None` when it starts past the tracks or is empty
+/// The relative (x, y, width, height) of a placed item's cell, from each
+/// axis's track start positions and sizes; `None` when it starts past the
+/// tracks or is empty
 fn cell_bounds(
     placement: &GridPlacement,
-    col_positions: &[u16],
-    row_positions: &[u16],
-    area: Rect,
+    cols: (&[u16], &[u16]),
+    rows: (&[u16], &[u16]),
 ) -> Option<(u16, u16, u16, u16)> {
-    // Get cell bounds
-    let col_start = (placement.col_start as usize).saturating_sub(1);
-    let col_end = (placement.col_end as usize).saturating_sub(1);
-    let row_start = (placement.row_start as usize).saturating_sub(1);
-    let row_end = (placement.row_end as usize).saturating_sub(1);
+    let (x, width) = span(placement.col_start, placement.col_end, cols)?;
+    let (y, height) = span(placement.row_start, placement.row_end, rows)?;
+    Some((x, y, width, height))
+}
 
-    if col_start >= col_positions.len() || row_start >= row_positions.len() {
+/// Where the tracks from line `start` to line `end` (1-based, `end`
+/// exclusive) start, and how far they reach: to the end of the last track
+/// spanned, not the start of the next one, which lies a gap further (#881).
+/// A span past the last track ends with it.
+fn span(start: u16, end: u16, (positions, sizes): (&[u16], &[u16])) -> Option<(u16, u16)> {
+    let first = usize::from(start).saturating_sub(1);
+    let last = usize::from(end)
+        .saturating_sub(2)
+        .min(sizes.len().checked_sub(1)?);
+    if first >= sizes.len() || last < first {
         return None;
     }
-
-    let rel_x = col_positions.get(col_start).copied().unwrap_or(0);
-    let rel_y = row_positions.get(row_start).copied().unwrap_or(0);
-
-    let end_x = col_positions.get(col_end).copied().unwrap_or(area.width);
-    let end_y = row_positions.get(row_end).copied().unwrap_or(area.height);
-
-    let width = end_x.saturating_sub(rel_x);
-    let height = end_y.saturating_sub(rel_y);
-
-    if width == 0 || height == 0 {
-        return None;
-    }
-    Some((rel_x, rel_y, width, height))
+    let from = positions[first];
+    let to = positions[last].saturating_add(sizes[last]);
+    let length = to.saturating_sub(from);
+    (length > 0).then_some((from, length))
 }
