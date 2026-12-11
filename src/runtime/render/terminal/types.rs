@@ -3,6 +3,7 @@
 use std::io::Write;
 
 mod cursor;
+mod registry;
 
 /// Tracks current terminal styling state to minimize escape sequences
 #[derive(Default)]
@@ -32,6 +33,9 @@ pub struct Terminal<W: Write> {
     /// The cells last drawn in place of a caret, as `(x, y, width)`: the
     /// screen shows them as they look without it
     lifted: Option<(u16, u16, u16)>,
+    /// How many hyperlinks and escape sequences `current` may hold before
+    /// [`prune_registries`](Self::prune_registries) drops those off screen
+    prune_at: usize,
 }
 
 impl<W: Write> Terminal<W> {
@@ -44,6 +48,7 @@ impl<W: Write> Terminal<W> {
             mouse_capture: false,
             cursor: None,
             lifted: None,
+            prune_at: registry::PRUNE_FLOOR,
         }
     }
 }

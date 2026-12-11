@@ -189,8 +189,7 @@ impl<W: Write> Terminal<W> {
                 let escape_sequence = cell.sequence_id.and_then(|id| buffer.get_sequence(id));
                 self.draw_cell_stateful(x, y, cell, hyperlink_url, escape_sequence, &mut state)?;
             }
-            // Update current buffer (Cell is Copy, no allocation)
-            self.current.set(x, y, *cell);
+            self.remember(x, y, *cell, buffer);
         }
 
         // The caret's cells as they look without it: the cursor shows it
@@ -210,8 +209,9 @@ impl<W: Write> Terminal<W> {
                     &mut state,
                 )?;
             }
-            self.current.set(change.x, change.y, change.cell);
+            self.remember(change.x, change.y, change.cell, buffer);
         }
+        self.prune_registries();
 
         // Close any open hyperlink at end of frame
         if state.hyperlink_id.is_some() {

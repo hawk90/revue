@@ -16,25 +16,30 @@ pub struct Change {
     pub cell: Cell,
 }
 
-/// Whether the cell at (`x`, `y`) differs between the buffers. Hyperlinks
-/// and escape sequences are compared by what they say: each buffer numbers
-/// them in its own registry, so equal ids may mean different content.
-fn cell_changed(old: &Buffer, new: &Buffer, x: u16, y: u16) -> Option<Cell> {
-    let new_cell = *new.get(x, y)?;
-    let Some(old_cell) = old.get(x, y) else {
-        return Some(new_cell);
-    };
+/// Whether `old_cell` in `old` and `new_cell` in `new` show the same thing.
+/// Hyperlinks and escape sequences are compared by what they say: each
+/// buffer numbers them in its own registry, so equal ids may mean different
+/// content, and different ids the same.
+pub(crate) fn same_cell(old: &Buffer, old_cell: &Cell, new: &Buffer, new_cell: &Cell) -> bool {
     let bare = |c: &Cell| Cell {
         hyperlink_id: None,
         sequence_id: None,
         ..*c
     };
-    let same = bare(old_cell) == bare(&new_cell)
+    bare(old_cell) == bare(new_cell)
         && old_cell.hyperlink_id.and_then(|id| old.get_hyperlink(id))
             == new_cell.hyperlink_id.and_then(|id| new.get_hyperlink(id))
         && old_cell.sequence_id.and_then(|id| old.get_sequence(id))
-            == new_cell.sequence_id.and_then(|id| new.get_sequence(id));
-    (!same).then_some(new_cell)
+            == new_cell.sequence_id.and_then(|id| new.get_sequence(id))
+}
+
+/// The new cell at (`x`, `y`), if it differs between the buffers
+fn cell_changed(old: &Buffer, new: &Buffer, x: u16, y: u16) -> Option<Cell> {
+    let new_cell = *new.get(x, y)?;
+    let Some(old_cell) = old.get(x, y) else {
+        return Some(new_cell);
+    };
+    (!same_cell(old, old_cell, new, &new_cell)).then_some(new_cell)
 }
 
 /// Compute the differences between two buffers within specified dirty regions.
