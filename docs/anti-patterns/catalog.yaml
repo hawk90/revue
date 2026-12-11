@@ -3362,6 +3362,7 @@ entries:
       - "`:focus`는 내장 stylesheet로 늘 보인다 (#1150)."
     observed:
       - "focus된 클릭 가능한 Card는 `border_color`나 stylesheet `color`가 있으면 focus 표시가 사라진다 (#1031). Switch의 focus 괄호가 첫 칸을 덮는다 (#1018). 2026-10-20: List에는 focus 표시가 없다."
+      - "2026-12-11: 고대비 테마는 focus를 parser가 무시하는 `outline`으로, 내장 widget에 없는 class(`.button`)에만 그렸다. `*:focus` 배경색으로 바꿨다 (#1758). placeholder 회색은 테마가 바꿀 수 없다 (#1826)."
   - id: REV-UX-004
     title: "Modal Focus Leak"
     category: ux
