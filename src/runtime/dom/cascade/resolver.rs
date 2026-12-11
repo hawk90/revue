@@ -236,6 +236,116 @@ impl SelectorIndex {
     }
 }
 
+/// Every selector of a stylesheet, one per selector in a list, with the
+/// index of the rule it came from
+fn parse_rule_selectors(stylesheet: &StyleSheet) -> Vec<(Selector, usize)> {
+    let mut selectors = Vec::new();
+    for (idx, rule) in stylesheet.rules.iter().enumerate() {
+        // A list (`A, B`) is a selector each, all for the rule
+        if let Ok(list) = super::super::parse_selectors(&rule.selector) {
+            selectors.extend(list.into_iter().map(|selector| (selector, idx)));
+        }
+    }
+    selectors
+}
+
+/// The selectors that match `node`, as (selector index, rule index) in the
+/// order they apply, and whether any candidate reads node state or position
+/// (so the answer must not be cached)
+fn match_rules<'n, F>(
+    selectors: &[(Selector, usize)],
+    index: &SelectorIndex,
+    node: &DomNode,
+    get_node: &F,
+) -> (Vec<(usize, usize)>, bool)
+where
+    F: Fn(DomId) -> Option<&'n DomNode>,
+{
+    let mut matched = Vec::with_capacity(4);
+    let mut dynamic = false;
+    // Only the candidates the index picks, not every selector
+    for idx in index.get_candidates(node) {
+        let (selector, rule_idx) = &selectors[idx];
+        // A dynamic candidate makes the answer unsafe to keep whether it
+        // matches now or not: `:hover` that misses now can match later
+        if is_dynamic_selector(selector) {
+            dynamic = true;
+        }
+        if crate::dom::selector::matching::matches(node, selector, get_node) {
+            matched.push((idx, *rule_idx));
+        }
+    }
+    // Lowest specificity first, then source order; stable, so two selectors
+    // of one rule keep their order
+    matched.sort_by_key(|&(idx, rule_idx)| {
+        let (a, b, c) = selectors[idx].0.specificity();
+        (a, b, c, rule_idx)
+    });
+    (matched, dynamic)
+}
+
+/// The style `rules` give a node: the parent's inherited values (or the
+/// defaults), each rule's declarations in order, then the inline style
+fn cascade<'r>(
+    stylesheet: &StyleSheet,
+    rules: impl IntoIterator<Item = &'r Rule>,
+    node: &DomNode,
+    parent_style: Option<&Style>,
+) -> Style {
+    let mut style = parent_style.map_or_else(Style::default, Style::inherit);
+    for rule in rules {
+        for decl in &rule.declarations {
+            apply_declaration(
+                &mut style,
+                &decl.property,
+                &decl.value,
+                &stylesheet.variables,
+            );
+        }
+    }
+    // Inline style last (highest priority)
+    if let Some(ref inline) = node.inline_style {
+        style = style.merge(inline);
+    }
+    style
+}
+
+/// A stylesheet's selectors, parsed once, with the index that picks each
+/// node's candidates. It owns them, so the renderer keeps one for as long as
+/// its stylesheet stays the same instead of building a [`StyleResolver`] per
+/// node. It has no match cache: the renderer keeps computed styles itself.
+pub(crate) struct CompiledSelectors {
+    pub(crate) selectors: Vec<(Selector, usize)>,
+    index: SelectorIndex,
+}
+
+impl CompiledSelectors {
+    pub(crate) fn new(stylesheet: &StyleSheet) -> Self {
+        let selectors = parse_rule_selectors(stylesheet);
+        let index = SelectorIndex::build(&selectors);
+        Self { selectors, index }
+    }
+
+    /// The style `stylesheet` gives `node`, inheriting from `parent_style`
+    /// when there is one. `stylesheet` must be the one these were built from.
+    pub(crate) fn compute_style<'n, F>(
+        &self,
+        stylesheet: &StyleSheet,
+        node: &DomNode,
+        parent_style: Option<&Style>,
+        get_node: F,
+    ) -> Style
+    where
+        F: Fn(DomId) -> Option<&'n DomNode>,
+    {
+        let (matched, _) = match_rules(&self.selectors, &self.index, node, &get_node);
+        let rules = matched
+            .iter()
+            .map(|&(_, rule_idx)| &stylesheet.rules[rule_idx]);
+        cascade(stylesheet, rules, node, parent_style)
+    }
+}
+
 /// Style resolver - matches selectors and computes styles
 pub struct StyleResolver<'a> {
     /// Parsed stylesheet
@@ -251,14 +361,7 @@ pub struct StyleResolver<'a> {
 impl<'a> StyleResolver<'a> {
     /// Create a new style resolver
     pub fn new(stylesheet: &'a StyleSheet) -> Self {
-        // Pre-parse all selectors
-        let mut selectors = Vec::new();
-        for (idx, rule) in stylesheet.rules.iter().enumerate() {
-            // A list (`A, B`) is a selector each, all for the rule
-            if let Ok(list) = super::super::parse_selectors(&rule.selector) {
-                selectors.extend(list.into_iter().map(|selector| (selector, idx)));
-            }
-        }
+        let selectors = parse_rule_selectors(stylesheet);
 
         // Build the index for fast lookup
         let index = SelectorIndex::build(&selectors);
@@ -342,57 +445,7 @@ impl<'a> StyleResolver<'a> {
         }
 
         // Cache miss - compute matched rules
-        // Get candidate selectors using the index (fast path)
-        let candidates = self.index.get_candidates(node);
-
-        // Pre-allocate with reasonable capacity (most nodes match < 8 rules)
-        let mut matched = Vec::with_capacity(4);
-        let mut dynamic = false;
-
-        // Only check candidate selectors (not all selectors)
-        for &idx in &candidates {
-            let (selector, rule_idx) = &self.selectors[idx];
-            // A dynamic candidate makes the answer unsafe to keep whether it
-            // matches now or not: `:hover` that misses now can match later
-            if is_dynamic_selector(selector) {
-                dynamic = true;
-            }
-            if self.matches(selector, node, &get_node) {
-                matched.push((idx, *rule_idx)); // Store (selector_index, rule_index)
-            }
-        }
-
-        // Sort by specificity (ascending)
-        // Inline insertion sort for small arrays - faster than quicksort for n < ~32
-        // This is safe: we always have valid selector indices from candidates
-        for i in 1..matched.len() {
-            let mut j = i;
-            while j > 0 {
-                // Get specificities for comparison
-                let (sel_a, idx_a) = &self.selectors[matched[j - 1].0];
-                let (sel_b, idx_b) = &self.selectors[matched[j].0];
-                let spec_a = Specificity::new(
-                    sel_a.specificity().0,
-                    sel_a.specificity().1,
-                    sel_a.specificity().2,
-                    *idx_a,
-                );
-                let spec_b = Specificity::new(
-                    sel_b.specificity().0,
-                    sel_b.specificity().1,
-                    sel_b.specificity().2,
-                    *idx_b,
-                );
-
-                // Only swap if specificity of j-1 > specificity of j
-                if spec_a > spec_b {
-                    matched.swap(j - 1, j);
-                    j -= 1;
-                } else {
-                    break;
-                }
-            }
-        }
+        let (matched, dynamic) = match_rules(&self.selectors, &self.index, node, &get_node);
 
         // Only cache when no candidate reads node state or position: those
         // can change without the DomId changing, making cache entries invalid
@@ -422,31 +475,9 @@ impl<'a> StyleResolver<'a> {
     where
         F: Fn(DomId) -> Option<&'a DomNode>,
     {
+        let stylesheet = self.stylesheet;
         let matched = self.match_node(node, &get_node);
-        let mut style = Style::default();
-
-        // Collect all declarations first to avoid holding borrow on self
-        let declarations: Vec<_> = matched
-            .iter()
-            .flat_map(|r| r.rule.declarations.iter().cloned())
-            .collect();
-
-        // Apply declarations (no longer holding borrow on self)
-        for decl in &declarations {
-            apply_declaration(
-                &mut style,
-                &decl.property,
-                &decl.value,
-                &self.stylesheet.variables,
-            );
-        }
-
-        // Apply inline style last (highest priority)
-        if let Some(ref inline) = node.inline_style {
-            style = style.merge(inline);
-        }
-
-        style
+        cascade(stylesheet, matched.iter().map(|m| m.rule), node, None)
     }
 
     /// Compute final style for a node with inheritance from parent
@@ -466,48 +497,13 @@ impl<'a> StyleResolver<'a> {
     where
         F: Fn(DomId) -> Option<&'a DomNode>,
     {
-        // Start with base style (inherit from parent if available)
-        let base_style = match parent_style {
-            Some(parent) => Style::inherit(parent),
-            None => Style::default(),
-        };
-
+        let stylesheet = self.stylesheet;
         let matched = self.match_node(node, &get_node);
-        let mut style = base_style;
-
-        // Collect all declarations first to avoid holding borrow on self
-        let declarations: Vec<_> = matched
-            .iter()
-            .flat_map(|r| r.rule.declarations.iter().cloned())
-            .collect();
-
-        // Apply declarations (no longer holding borrow on self)
-        for decl in &declarations {
-            apply_declaration(
-                &mut style,
-                &decl.property,
-                &decl.value,
-                &self.stylesheet.variables,
-            );
-        }
-
-        // Apply inline style last (highest priority)
-        if let Some(ref inline) = node.inline_style {
-            style = style.merge(inline);
-        }
-
-        style
-    }
-
-    /// Check if a selector matches a node
-    ///
-    /// Delegates to the shared matcher - see
-    /// [`dom::selector::matching`](crate::dom::selector::matching) for why there
-    /// is only one.
-    fn matches<F>(&self, selector: &Selector, node: &DomNode, get_node: &F) -> bool
-    where
-        F: Fn(DomId) -> Option<&'a DomNode>,
-    {
-        crate::dom::selector::matching::matches(node, selector, get_node)
+        cascade(
+            stylesheet,
+            matched.iter().map(|m| m.rule),
+            node,
+            parent_style,
+        )
     }
 }

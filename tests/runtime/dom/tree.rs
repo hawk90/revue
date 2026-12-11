@@ -191,3 +191,32 @@ fn a_repeated_id_outside_the_roots_tree_is_still_found() {
     t.remove(a);
     assert_eq!(t.get_by_id("x").map(|n| n.id), Some(b));
 }
+
+#[test]
+fn class_and_type_lookups_follow_document_order_like_the_selectors() {
+    let mut t = DomTree::new();
+    let r = t.create_root(WidgetMeta::new("Root"));
+    let first = t.add_child(r, WidgetMeta::new("First"));
+    let second = t.add_child(r, WidgetMeta::new("Second"));
+    // Added first, but under the later parent
+    t.add_child(second, WidgetMeta::new("Item").class("c").id("late"));
+    t.add_child(first, WidgetMeta::new("Item").class("c").id("early"));
+
+    let ids = |nodes: Vec<&revue::dom::DomNode>| -> Vec<String> {
+        nodes
+            .iter()
+            .map(|n| n.element_id().unwrap_or("").to_string())
+            .collect()
+    };
+    // #1915: these returned the order the nodes were added in
+    assert_eq!(ids(t.get_by_class("c").iter().collect()), ["early", "late"]);
+    assert_eq!(
+        ids(t.get_by_type("Item").iter().collect()),
+        ["early", "late"]
+    );
+    assert_eq!(ids(t.query_all(".c").iter().collect()), ["early", "late"]);
+    assert_eq!(ids(t.query_all("Item").iter().collect()), ["early", "late"]);
+    // One node needs no ordering
+    assert_eq!(t.get_by_type("Root").len(), 1);
+    assert!(t.get_by_class("none").is_empty());
+}

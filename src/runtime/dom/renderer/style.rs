@@ -1,21 +1,16 @@
 //! Style computation for DomRenderer
 
+use crate::dom::cascade::CompiledSelectors;
 use crate::dom::renderer::types::DomRenderer;
-use crate::dom::{DomId, DomNode, StyleResolver};
+use crate::dom::{DomId, DomNode};
 use crate::style::Style;
 
 impl DomRenderer {
     /// Ensure selector cache is populated (parse once, reuse everywhere)
     pub(crate) fn ensure_selectors_cached(&mut self) {
         if self.cached_selectors.is_none() {
-            let mut selectors = Vec::new();
-            for (idx, rule) in self.stylesheet.rules.iter().enumerate() {
-                // A list (`A, B`) is a selector each, all for the rule
-                if let Ok(list) = crate::dom::parse_selectors(&rule.selector) {
-                    selectors.extend(list.into_iter().map(|selector| (selector, idx)));
-                }
-            }
-            self.has_sibling_combinators = selectors.iter().any(|(selector, _)| {
+            let compiled = CompiledSelectors::new(&self.stylesheet);
+            self.has_sibling_combinators = compiled.selectors.iter().any(|(selector, _)| {
                 selector.parts.iter().any(|(_, combinator)| {
                     matches!(
                         combinator,
@@ -24,7 +19,7 @@ impl DomRenderer {
                     )
                 })
             });
-            self.cached_selectors = Some(selectors);
+            self.cached_selectors = Some(compiled);
         }
     }
 
@@ -34,16 +29,7 @@ impl DomRenderer {
         if let Some(style) = self.styles.get(&node_id) {
             return Some(style.clone());
         }
-
-        // Ensure selectors are cached before borrowing fields separately
-        self.ensure_selectors_cached();
-        let cached = self.cached_selectors.as_ref().unwrap();
-
-        let mut resolver = StyleResolver::with_cached_selectors(&self.stylesheet, cached);
-        let node = self.tree.get(node_id)?;
-        let get_node = |id: DomId| -> Option<&DomNode> { self.tree.get(id) };
-
-        let style = resolver.compute_style(node, get_node);
+        let style = self.compute_node_style(node_id, None)?;
         self.styles.insert(node_id, style.clone());
         Some(style)
     }
@@ -68,17 +54,22 @@ impl DomRenderer {
         // Now get parent style from cache
         let parent_style = parent_id.and_then(|pid| self.styles.get(&pid).cloned());
 
-        // Ensure selectors are cached before borrowing fields separately
-        self.ensure_selectors_cached();
-        let cached = self.cached_selectors.as_ref().unwrap();
-
-        let mut resolver = StyleResolver::with_cached_selectors(&self.stylesheet, cached);
-        let node = self.tree.get(node_id)?;
-        let get_node = |id: DomId| -> Option<&DomNode> { self.tree.get(id) };
-
-        let style = resolver.compute_style_with_parent(node, parent_style.as_ref(), get_node);
+        let style = self.compute_node_style(node_id, parent_style.as_ref())?;
         self.styles.insert(node_id, style.clone());
         Some(style)
+    }
+
+    /// Match and cascade one node with the kept selectors
+    fn compute_node_style(
+        &mut self,
+        node_id: DomId,
+        parent_style: Option<&Style>,
+    ) -> Option<Style> {
+        self.ensure_selectors_cached();
+        let compiled = self.cached_selectors.as_ref()?;
+        let node = self.tree.get(node_id)?;
+        let get_node = |id: DomId| -> Option<&DomNode> { self.tree.get(id) };
+        Some(compiled.compute_style(&self.stylesheet, node, parent_style, get_node))
     }
 
     /// The style the cascade computed for a node on the last pass, if any.
@@ -244,6 +235,29 @@ mod tests {
 
         // Both should be the same style
         assert_eq!(style1.unwrap().layout.gap, style2.unwrap().layout.gap);
+    }
+
+    #[test]
+    fn styling_every_node_parses_the_selectors_once() {
+        // One kept set of selectors for the whole pass, not one per node (#1904)
+        let mut renderer = create_test_renderer_with_nodes();
+        renderer.compute_styles_with_inheritance();
+        let kept = renderer
+            .cached_selectors
+            .as_ref()
+            .map(|c| c.selectors.as_ptr())
+            .expect("selectors are kept after a pass");
+        renderer.styles.clear();
+        renderer.compute_styles();
+        assert_eq!(
+            renderer
+                .cached_selectors
+                .as_ref()
+                .map(|c| c.selectors.as_ptr()),
+            Some(kept)
+        );
+        renderer.invalidate_styles();
+        assert!(renderer.cached_selectors.is_none());
     }
 
     #[test]

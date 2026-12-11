@@ -15,9 +15,9 @@ pub struct DomRenderer {
     pub(crate) stylesheet: StyleSheet,
     /// Computed styles cache
     pub(crate) styles: std::collections::HashMap<DomId, Style>,
-    /// Cached parsed selectors (selector, rule_index)
-    /// Cached to avoid reparsing selectors on every style computation
-    pub(crate) cached_selectors: Option<Vec<(crate::dom::Selector, usize)>>,
+    /// The stylesheet's selectors, parsed and indexed once and kept until the
+    /// stylesheet changes, so styling a node does not rebuild them (#1904)
+    pub(crate) cached_selectors: Option<crate::dom::cascade::CompiledSelectors>,
     /// Focused node
     pub(crate) focused: Option<DomId>,
     /// Hovered node

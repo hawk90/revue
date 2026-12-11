@@ -148,7 +148,8 @@ pub use pool::{
 pub use query::{DomTree, Query, QueryResult};
 pub use renderer::{styled_context, CollectSink, DomRenderer};
 pub use selector::{
-    parse_selector, parse_selectors, Combinator, NthExpr, PseudoClass, Selector, SelectorPart,
+    parse_selector, parse_selectors, AttributeOp, AttributeSelector, Combinator, NthExpr,
+    PseudoClass, Selector, SelectorPart,
 };
 
 /// Unique identifier for DOM nodes

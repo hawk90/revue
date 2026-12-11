@@ -4,7 +4,10 @@
 //! stand in for attributes. `class` is a set: `=` compares sets and the other
 //! operators test each class.
 
-use revue::dom::{DomId, DomTree, Query, WidgetMeta};
+use revue::dom::{
+    parse_selector, AttributeOp, AttributeSelector, DomId, DomTree, Query, Selector, SelectorPart,
+    WidgetMeta,
+};
 
 /// `Root > [Button#main.primary.btn-large (disabled, checked), Text#title.note
 /// (selected), Box]`
@@ -325,4 +328,31 @@ fn a_node_whose_parent_is_missing_has_no_ancestors_to_match() {
     assert_eq!(found(&t, "* + Orphan"), [] as [&str; 0]);
     assert_eq!(found(&t, "* ~ Orphan"), [] as [&str; 0]);
     assert!(t.get(orphan).is_some());
+}
+
+#[test]
+fn attribute_selectors_can_be_read_and_built_outside_the_crate() {
+    // The types of `SelectorPart::attributes` are named from `revue::dom` (#1905)
+    let parsed = parse_selector("Button[id^=ma i]").unwrap();
+    let attr: &AttributeSelector = &parsed.target().unwrap().attributes[0];
+    assert_eq!(attr.name, "id");
+    assert_eq!(attr.op, AttributeOp::StartsWith);
+    assert_eq!(attr.value.as_deref(), Some("ma"));
+    assert!(attr.case_insensitive);
+
+    // Built by hand, it prints and parses back the same
+    let mut part = SelectorPart::element("Button");
+    part.attributes.push(AttributeSelector {
+        name: "id".to_string(),
+        op: AttributeOp::StartsWith,
+        value: Some("ma".to_string()),
+        case_insensitive: true,
+    });
+    let built = Selector::new(part);
+    // `Selector` has no `PartialEq`; the printed forms stand in for it
+    assert_eq!(built.to_string(), parsed.to_string());
+    assert_eq!(
+        parse_selector(&built.to_string()).unwrap().to_string(),
+        built.to_string()
+    );
 }
