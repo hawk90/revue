@@ -7,9 +7,10 @@ use crate::widget::theme::SEPARATOR_COLOR;
 use crate::widget::traits::{RenderContext, View};
 
 impl Skeleton {
-    /// Get the skeleton character based on animation
+    /// Get the skeleton character based on animation; reduced motion draws
+    /// the still character
     fn skeleton_char(&self) -> char {
-        if self.animate {
+        if self.animate && !crate::utils::prefers_reduced_motion() {
             // Cycle through shading characters
             match self.frame % 4 {
                 0 => '░',

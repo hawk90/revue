@@ -64,7 +64,12 @@ impl Transition {
     pub fn show(&mut self) {
         if !self.visible || self.phase == TransitionPhase::Leaving {
             self.visible = true;
-            if let Some(anim) = &self.enter_animation {
+            // Reduced motion shows the content at once
+            let enter = self
+                .enter_animation
+                .as_ref()
+                .filter(|_| !crate::utils::prefers_reduced_motion());
+            if let Some(anim) = enter {
                 self.phase = TransitionPhase::Entering;
                 let mut tween = crate::style::Tween::new(0.0, 1.0, anim.get_duration())
                     .easing(anim.get_easing())
@@ -82,7 +87,12 @@ impl Transition {
     /// Hide the content (triggers leave animation if set)
     pub fn hide(&mut self) {
         if self.visible {
-            if let Some(anim) = &self.leave_animation {
+            // Reduced motion hides the content at once
+            let leave = self
+                .leave_animation
+                .as_ref()
+                .filter(|_| !crate::utils::prefers_reduced_motion());
+            if let Some(anim) = leave {
                 self.phase = TransitionPhase::Leaving;
                 let mut tween = crate::style::Tween::new(1.0, 0.0, anim.get_duration())
                     .easing(anim.get_easing())

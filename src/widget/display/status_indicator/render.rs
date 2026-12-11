@@ -43,9 +43,10 @@ impl View for StatusIndicator {
 }
 
 impl StatusIndicator {
-    /// Check if currently visible (for pulsing animation)
+    /// Check if currently visible (for pulsing animation); reduced motion
+    /// keeps the dot shown
     fn is_visible(&self) -> bool {
-        if !self.pulsing {
+        if !self.pulsing || crate::utils::prefers_reduced_motion() {
             return true;
         }
         // Pulse every 8 frames (visible for 6, hidden for 2)

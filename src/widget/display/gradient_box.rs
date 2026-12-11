@@ -182,6 +182,7 @@ impl GradientBox {
     ///
     /// Call this in your update loop with the delta time since last frame.
     /// This automatically advances the gradient offset based on speed.
+    /// With reduced motion on, the offset holds and the box is drawn still.
     ///
     /// # Example
     ///
@@ -212,7 +213,7 @@ impl GradientBox {
     /// assert_ne!(buffer.get(0, 0).unwrap().bg, Some(Color::BLUE));
     /// ```
     pub fn update_animation(&mut self, delta: Duration) {
-        if !self.animated || self.speed <= 0.0 {
+        if !self.offset_applies() || self.speed <= 0.0 {
             return;
         }
 
@@ -314,6 +315,12 @@ impl View for GradientBox {
 }
 
 impl GradientBox {
+    /// Whether the animation offset applies: animated, and reduced motion
+    /// off (with it on, the box is drawn still)
+    fn offset_applies(&self) -> bool {
+        self.animated && !crate::utils::prefers_reduced_motion()
+    }
+
     /// The gradient color drawn at a cell of the `width` x `height` box
     ///
     /// A still box spreads the gradient like [`LinearGradient`]: the first
@@ -322,7 +329,7 @@ impl GradientBox {
     ///
     /// [`LinearGradient`]: crate::utils::gradient::LinearGradient
     fn color_at(&self, x: u16, y: u16, width: u16, height: u16) -> Color {
-        let moving = self.animated && self.offset > 0.0;
+        let moving = self.offset_applies() && self.offset > 0.0;
         let t = match self.direction {
             GradientDirection::ToBottomRight | GradientDirection::ToTopRight => {
                 self.t_at(x, y, width, height)
@@ -367,7 +374,7 @@ impl GradientBox {
         };
 
         // Apply animation offset if enabled
-        if self.animated {
+        if self.offset_applies() {
             (t + self.offset) % 1.0
         } else {
             t

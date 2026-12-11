@@ -95,14 +95,35 @@ impl Sequence {
     }
 
     /// Start the sequence
+    ///
+    /// With reduced motion on, it completes at once: a one-shot sequence at
+    /// its last step's target, a repeating one at its first step's target
+    /// (so [`blink`](super::blink) rests on).
     pub fn start(&mut self) {
         self.current_step = 0;
         self.value = 0.0;
         self.started = true;
+        if crate::utils::prefers_reduced_motion() {
+            self.rest();
+            return;
+        }
         if let Some(step) = self.steps.first() {
             self.timer = Timer::new(step.duration);
             self.timer.start();
         }
+    }
+
+    /// Complete without moving, for reduced motion
+    fn rest(&mut self) {
+        let step = if self.repeat {
+            self.steps.first()
+        } else {
+            self.steps.last()
+        };
+        if let Some(step) = step {
+            self.value = step.target;
+        }
+        self.current_step = self.steps.len();
     }
 
     /// Reset the sequence
@@ -124,8 +145,15 @@ impl Sequence {
     }
 
     /// Get current value (and advance if needed)
+    ///
+    /// With reduced motion turned on while it runs, it completes here, as
+    /// [`start`](Self::start) describes.
     pub fn value(&mut self) -> f64 {
         if !self.started || self.steps.is_empty() {
+            return self.value;
+        }
+        if self.current_step < self.steps.len() && crate::utils::prefers_reduced_motion() {
+            self.rest();
             return self.value;
         }
 
