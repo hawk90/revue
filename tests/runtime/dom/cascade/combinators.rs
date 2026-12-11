@@ -236,7 +236,7 @@ fn matching_still_fails_when_no_candidate_works() {
 /// `query()` used to ignore attribute selectors entirely, so it reported
 /// matches the cascade rejected. Both go through one matcher now.
 #[test]
-fn query_honours_attribute_selectors() {
+fn query_honors_attribute_selectors() {
     let mut h = harness("");
     h.draw(&Rows);
 
@@ -248,7 +248,7 @@ fn query_honours_attribute_selectors() {
 }
 
 #[test]
-fn the_cascade_honours_them_too() {
+fn the_cascade_honors_them_too() {
     let mut h = harness("[id=b] { color: #ff0000; }");
     h.draw(&Rows);
 
