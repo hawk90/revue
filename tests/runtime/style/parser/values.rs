@@ -331,3 +331,176 @@ fn many_repeats_do_not_expand_past_the_limit() {
     let template = "repeat(10000, 1fr) ".repeat(2000);
     assert_eq!(tracks(&template), 10_000);
 }
+
+// ---------------------------------------------------------------------------
+// Colors, grid tracks and placements: the rarely taken paths (#1861)
+// ---------------------------------------------------------------------------
+
+use revue::style::{Color, GridPlacement, GridTrack, Size, Style};
+
+fn applied(declarations: &str) -> Style {
+    parse_css(&format!(".a {{ {declarations} }}"))
+        .unwrap()
+        .apply(".a", &Style::default())
+}
+
+fn color(value: &str) -> Color {
+    applied(&format!("color: {value};")).visual.color
+}
+
+/// Default color, meaning the declaration was dropped
+const UNSET: Color = Color {
+    r: 0,
+    g: 0,
+    b: 0,
+    a: 0,
+};
+
+#[test]
+fn hex_colors_of_other_lengths_are_dropped() {
+    assert_eq!(color("#abc"), Color::rgb(0xaa, 0xbb, 0xcc));
+    assert_eq!(color("#a0b1c2"), Color::rgb(0xa0, 0xb1, 0xc2));
+    for value in ["#abcd", "#ab", "#", "#abcdef0", "#ggg"] {
+        assert_eq!(color(value), UNSET, "{value}");
+    }
+}
+
+#[test]
+fn rgb_needs_exactly_three_bytes() {
+    assert_eq!(color("rgb(1, 2, 3)"), Color::rgb(1, 2, 3));
+    for value in [
+        "rgb(1, 2)",
+        "rgb(1, 2, 3, 4)",
+        "rgb(1, 2, 256)",
+        "rgb(a, 2, 3)",
+    ] {
+        assert_eq!(color(value), UNSET, "{value}");
+    }
+}
+
+#[test]
+fn hsl_covers_dark_light_and_every_hue_sector() {
+    // Grey: no saturation
+    assert_eq!(color("hsl(0, 0%, 50%)"), Color::rgb(128, 128, 128));
+    // Lightness below one half
+    assert_eq!(color("hsl(0, 100%, 25%)"), Color::rgb(128, 0, 0));
+    assert_eq!(color("hsl(0, 100%, 50%)"), Color::rgb(255, 0, 0));
+    assert_eq!(color("hsl(60, 100%, 50%)"), Color::rgb(255, 255, 0));
+    assert_eq!(color("hsl(120, 100%, 50%)"), Color::rgb(0, 255, 0));
+    assert_eq!(color("hsl(180, 100%, 50%)"), Color::rgb(0, 255, 255));
+    assert_eq!(color("hsl(240, 100%, 50%)"), Color::rgb(0, 0, 255));
+    // Hue past 240: the red channel wraps around past 1
+    assert_eq!(color("hsl(300, 100%, 50%)"), Color::rgb(255, 0, 255));
+    assert_eq!(color("hsla(120, 100%, 50%, 1)"), Color::rgb(0, 255, 0));
+}
+
+#[test]
+fn hsl_needs_three_numbers() {
+    for value in [
+        "hsl(0, 100%)",
+        "hsl(x, 1%, 1%)",
+        "hsl(0, x%, 1%)",
+        "hsl(0, 1%, x%)",
+    ] {
+        assert_eq!(color(value), UNSET, "{value}");
+    }
+}
+
+fn columns(template: &str) -> Vec<GridTrack> {
+    applied(&format!("grid-template-columns: {template};"))
+        .layout
+        .grid_template_columns
+        .tracks
+}
+
+#[test]
+fn grid_tracks_of_every_kind() {
+    assert_eq!(
+        columns("auto min-content max-content 2fr 3px 4"),
+        vec![
+            GridTrack::Auto,
+            GridTrack::MinContent,
+            GridTrack::MaxContent,
+            GridTrack::Fr(2.0),
+            GridTrack::Fixed(3),
+            GridTrack::Fixed(4),
+        ]
+    );
+}
+
+#[test]
+fn grid_tracks_that_do_not_parse_are_skipped() {
+    // 0fr and negative fr are not tracks; neither is a px value that is not a u16
+    assert_eq!(
+        columns("0fr -1fr xpx 70000px 1fr"),
+        vec![GridTrack::Fr(1.0)]
+    );
+}
+
+#[test]
+fn bad_repeats_are_skipped() {
+    for template in [
+        "repeat(0, 1fr)",
+        "repeat(10001, 1fr)",
+        "repeat(3)",
+        "repeat(3, nope)",
+        "repeat(2, minmax(1px))",
+    ] {
+        assert_eq!(columns(template), vec![], "{template}");
+    }
+    assert_eq!(
+        columns("repeat(2, minmax(1px, 2fr))"),
+        vec![GridTrack::Fr(2.0), GridTrack::Fr(2.0)]
+    );
+}
+
+#[test]
+fn bad_minmax_is_skipped() {
+    for template in ["minmax(1px)", "minmax(x, 1fr)", "minmax(1px, x)"] {
+        assert_eq!(columns(template), vec![], "{template}");
+    }
+    // A nested paren closes before the minmax does
+    assert_eq!(columns("minmax((1px), 1fr) 2fr"), vec![GridTrack::Fr(2.0)]);
+}
+
+fn column(value: &str) -> GridPlacement {
+    applied(&format!("grid-column: {value};"))
+        .layout
+        .grid_column
+}
+
+#[test]
+fn grid_placements() {
+    assert_eq!(column("span 2"), GridPlacement::span(2));
+    assert_eq!(column("1 / 3"), GridPlacement::from_to(1, 3));
+    assert_eq!(column("2 / span 3"), GridPlacement { start: 2, end: -3 });
+    assert_eq!(column("4"), GridPlacement::line(4));
+    // Not a number after span: read as a line, then as auto
+    assert_eq!(column("span x"), GridPlacement::auto());
+    assert_eq!(column("2 / span x"), GridPlacement::from_to(2, 0));
+    assert_eq!(column("1 / 2 / 3"), GridPlacement::auto());
+}
+
+fn width(value: &str) -> Size {
+    applied(&format!("width: {value};")).sizing.width
+}
+
+#[test]
+fn calc_operators_and_operands() {
+    assert_eq!(width("calc(50% + 2px)"), Size::Fixed(42));
+    assert_eq!(width("calc(10 * 3)"), Size::Fixed(30));
+    assert_eq!(width("calc(100% / 4)"), Size::Fixed(20));
+    assert_eq!(width("calc(100% / 0)"), Size::Fixed(0));
+    // Operands that do not parse
+    for value in [
+        "calc(x + 1)",
+        "calc(1 + y)",
+        "calc(1x% + 1)",
+        "calc(1xpx + 1)",
+        "calc(1 * x)",
+        "calc(1 / x)",
+        "calc(1)",
+    ] {
+        assert_eq!(width(value), Size::Auto, "{value}");
+    }
+}
