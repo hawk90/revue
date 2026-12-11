@@ -47,9 +47,9 @@ impl<W: Write> Terminal<W> {
                     &mut state,
                 )?;
             }
-            // Update current buffer with changed cell (Cell is Copy, no allocation)
-            self.current.set(change.x, change.y, change.cell);
+            self.remember(change.x, change.y, change.cell, buffer);
         }
+        self.prune_registries();
 
         // Close any open hyperlink at end of frame
         if state.hyperlink_id.is_some() {

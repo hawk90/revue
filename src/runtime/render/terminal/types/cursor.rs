@@ -31,7 +31,7 @@ impl<W: Write> Terminal<W> {
             for x in lx..lx.saturating_add(lw) {
                 let stale = !covers(span, x, ly) && !changes.iter().any(|c| c.x == x && c.y == ly);
                 if let Some(cell) = buffer.get(x, ly).filter(|_| stale) {
-                    if self.current.get(x, ly) != Some(cell) {
+                    if !self.shows(x, ly, cell, buffer) {
                         changes.push(diff::Change {
                             x,
                             y: ly,
@@ -44,7 +44,7 @@ impl<W: Write> Terminal<W> {
         let caret = caret?;
         changes.retain(|c| !covers(span, c.x, c.y));
         for (x, cell) in (caret.x..).zip(&caret.under) {
-            if self.current.get(x, caret.y) != Some(cell) {
+            if !self.shows(x, caret.y, cell, buffer) {
                 changes.push(diff::Change {
                     x,
                     y: caret.y,
