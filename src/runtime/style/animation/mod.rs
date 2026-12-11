@@ -601,3 +601,12 @@ pub enum AnimationState {
     /// Finished
     Completed,
 }
+
+/// How many whole `period`s fit in `elapsed`, and how far into the next one
+/// (0 to 1), in whole nanoseconds so that an end falling on a time is reached
+/// there. `period` is not zero.
+pub(crate) fn cycles(elapsed: std::time::Duration, period: std::time::Duration) -> (u128, f32) {
+    let (elapsed, period) = (elapsed.as_nanos(), period.as_nanos());
+    let into = (elapsed % period) as f64 / period as f64;
+    (elapsed / period, into as f32)
+}

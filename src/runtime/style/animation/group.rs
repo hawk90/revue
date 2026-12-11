@@ -83,7 +83,10 @@ impl AnimationGroup {
         }
     }
 
-    /// Update all animations
+    /// Advance the animations, and complete once all of them have
+    ///
+    /// A sequential group starts each animation at the instant the one before
+    /// it ended, however late this is called, so no gap adds up between them.
     pub fn update(&mut self) {
         if self.state != AnimationState::Running {
             return;
@@ -91,39 +94,31 @@ impl AnimationGroup {
 
         match self.mode {
             GroupMode::Parallel => {
-                // Check if all are completed
-                if self.animations.iter().all(|a| a.is_completed()) {
-                    self.state = AnimationState::Completed;
+                for anim in &mut self.animations {
+                    anim.update();
                 }
             }
             GroupMode::Sequential => {
-                // Find current running animation
-                let mut should_start_next = false;
-                let mut next_idx = 0;
-
-                for (i, anim) in self.animations.iter().enumerate() {
-                    if anim.is_running() {
+                for i in 0..self.animations.len() {
+                    if i > 0
+                        && self.animations[i].state() == AnimationState::Pending
+                        && self.animations[i - 1].is_completed()
+                    {
+                        let at = self.animations[i - 1]
+                            .end_time()
+                            .unwrap_or_else(crate::utils::clock::now);
+                        self.animations[i].start_at(at);
+                    }
+                    self.animations[i].update();
+                    if !self.animations[i].is_completed() {
                         break;
                     }
-                    if anim.is_completed()
-                        && i + 1 < self.animations.len()
-                        && !self.animations[i + 1].is_running()
-                        && !self.animations[i + 1].is_completed()
-                    {
-                        should_start_next = true;
-                        next_idx = i + 1;
-                    }
-                }
-
-                if should_start_next {
-                    self.animations[next_idx].start();
-                }
-
-                // Check if all are completed
-                if self.animations.iter().all(|a| a.is_completed()) {
-                    self.state = AnimationState::Completed;
                 }
             }
+        }
+
+        if self.animations.iter().all(|a| a.is_completed()) {
+            self.state = AnimationState::Completed;
         }
     }
 
