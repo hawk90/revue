@@ -1,8 +1,5 @@
 //! Selector syntax at its edges: operators, the case flag, nth arguments,
-//! and the selector builder
-//!
-//! Unclosed brackets and nth arguments (#1901) and parts glued without a
-//! space (#1906) still parse today and are left out.
+//! unclosed brackets, parts glued without a space, and the selector builder
 
 use revue::dom::{
     parse_selector, parse_selectors, Combinator, NthExpr, PseudoClass, Selector, SelectorPart,
@@ -155,4 +152,105 @@ fn the_builder_prints_each_combinator() {
     let back = parse_selector(&sel.to_string()).unwrap();
     assert_eq!(back.parts.len(), 5);
     assert_eq!(back.to_string(), sel.to_string());
+}
+
+#[test]
+fn an_unclosed_bracket_quote_or_paren_is_invalid() {
+    for bad in [
+        "[id=x",
+        "[id=x i",
+        "[id=\"x",
+        "[id='x]",
+        "[id=\"x]",
+        "[disabled",
+        "[ disabled ",
+        "[id=x foo]",
+        ":nth-child(2",
+        ":nth-child(2n+1",
+        "Button[id=x",
+    ] {
+        assert!(parse_selector(bad).is_err(), "{bad}");
+        assert!(parse_selectors(bad).is_err(), "{bad}");
+    }
+    // The message names what is missing
+    assert!(parse_selector("[disabled")
+        .unwrap_err()
+        .message
+        .contains(']'));
+    assert!(parse_selector(":nth-child(2")
+        .unwrap_err()
+        .message
+        .contains(')'));
+    // Closed, they parse
+    for good in [
+        "[id=x]",
+        "[id=\"x\"]",
+        "[id='x' i]",
+        "[disabled]",
+        ":nth-child(2)",
+    ] {
+        assert!(parse_selector(good).is_ok(), "{good}");
+    }
+}
+
+#[test]
+fn b_needs_a_sign_after_the_n_term() {
+    for bad in [
+        ":nth-child(2n1)",
+        ":nth-child(n2)",
+        ":nth-child(-n3)",
+        ":nth-child(2n 1)",
+    ] {
+        assert!(parse_selector(bad).is_err(), "{bad}");
+    }
+    for (css, a, b) in [
+        (":nth-child(2n+1)", 2, 1),
+        (":nth-child(n-2)", 1, -2),
+        (":nth-child(2n + 1)", 2, 1),
+    ] {
+        let sel = parse_selector(css).unwrap_or_else(|e| panic!("{css}: {}", e.message));
+        assert_eq!(
+            sel.parts[0].0.pseudo_classes,
+            [PseudoClass::NthChild(NthExpr::new(a, b))],
+            "{css}"
+        );
+    }
+}
+
+#[test]
+fn star_and_a_type_name_only_start_a_compound_selector() {
+    for bad in [
+        "*Button",
+        "*Button.x",
+        "Button*",
+        ".a*",
+        "#x*",
+        "[a]Button",
+        ":hover*",
+        "**",
+        "Button > *Text",
+    ] {
+        assert!(parse_selector(bad).is_err(), "{bad}");
+        assert!(parse_selectors(bad).is_err(), "{bad}");
+    }
+    // With a space they are two parts, and at the start they are one
+    let sel = parse_selector("* Button").unwrap();
+    assert_eq!(sel.parts.len(), 2);
+    assert_eq!(sel.parts[0].1, Some(Combinator::Descendant));
+    for good in [
+        "*",
+        "*.a",
+        "*#x[a]:hover",
+        "Button.a#x[a]:focus",
+        "Button > * + Text",
+    ] {
+        let sel = parse_selector(good).unwrap_or_else(|e| panic!("{good}: {}", e.message));
+        // Printing and parsing back gives the same selector
+        let printed = sel.to_string();
+        assert_eq!(
+            parse_selector(&printed).unwrap().to_string(),
+            printed,
+            "{good}"
+        );
+    }
 }

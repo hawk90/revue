@@ -212,7 +212,15 @@ impl<'a> SelectorParser<'a> {
 
         loop {
             match self.peek() {
+                // `*` or a type name starts a compound selector; after anything
+                // else it is invalid, as in CSS (`.a*`, `[a]Button`, `*Button`)
                 Some('*') => {
+                    if !part.is_empty() {
+                        return Err(SelectorParseError {
+                            message: "'*' must start a compound selector".to_string(),
+                            position: self.pos,
+                        });
+                    }
                     self.advance();
                     part.universal = true;
                 }
@@ -249,12 +257,14 @@ impl<'a> SelectorParser<'a> {
                     part.attributes.push(attr);
                 }
                 Some(ch) if ch.is_alphanumeric() || ch == '_' => {
-                    if part.element.is_none() && !part.universal {
-                        let elem = self.parse_identifier()?;
-                        part.element = Some(elem);
-                    } else {
-                        break;
+                    if !part.is_empty() {
+                        return Err(SelectorParseError {
+                            message: "A type name must start a compound selector".to_string(),
+                            position: self.pos,
+                        });
                     }
+                    let elem = self.parse_identifier()?;
+                    part.element = Some(elem);
                 }
                 _ => break,
             }
@@ -355,10 +365,13 @@ impl<'a> SelectorParser<'a> {
         let content: String = self.chars[start..self.pos].iter().collect();
         let content = content.trim();
 
-        // Consume closing paren
-        if self.peek() == Some(')') {
-            self.advance();
+        if self.peek() != Some(')') {
+            return Err(SelectorParseError {
+                message: "Expected ) to close the nth argument".to_string(),
+                position: self.pos,
+            });
         }
+        self.advance();
 
         Self::parse_nth_expr(content).map_err(|msg| SelectorParseError {
             message: msg,
@@ -390,10 +403,13 @@ impl<'a> SelectorParser<'a> {
                     .map_err(|_| format!("Invalid An+B expression: {}", input))?,
             };
 
-            // Parse B (after 'n')
+            // Parse B (after 'n'): a sign has to separate it from the n
+            // term, so `2n1` and `n2` are not An+B
             let b_str = s[n_pos + 1..].trim();
             let b = if b_str.is_empty() {
                 0
+            } else if !b_str.starts_with(['+', '-']) {
+                return Err(format!("Invalid An+B expression: {}", input));
             } else {
                 b_str
                     .replace(' ', "")
@@ -424,7 +440,7 @@ impl<'a> SelectorParser<'a> {
 
         self.skip_whitespace();
 
-        let (op, value) = if self.peek() == Some(']') {
+        let (op, value) = if matches!(self.peek(), Some(']') | None) {
             (AttributeOp::Exists, None)
         } else {
             let op = self.parse_attribute_op()?;
@@ -444,9 +460,13 @@ impl<'a> SelectorParser<'a> {
             false
         };
 
-        if self.peek() == Some(']') {
-            self.advance();
+        if self.peek() != Some(']') {
+            return Err(SelectorParseError {
+                message: "Expected ] to close the attribute selector".to_string(),
+                position: self.pos,
+            });
         }
+        self.advance();
 
         Ok(AttributeSelector {
             name,
@@ -536,10 +556,12 @@ impl<'a> SelectorParser<'a> {
         };
 
         let mut value = String::new();
+        let mut closed = quote.is_none();
         while let Some(ch) = self.peek() {
             if let Some(q) = quote {
                 if ch == q {
                     self.advance();
+                    closed = true;
                     break;
                 }
             } else if ch == ']' || ch.is_whitespace() {
@@ -547,6 +569,12 @@ impl<'a> SelectorParser<'a> {
             }
             value.push(ch);
             self.advance();
+        }
+        if !closed {
+            return Err(SelectorParseError {
+                message: "Unclosed quote in attribute value".to_string(),
+                position: self.pos,
+            });
         }
 
         Ok(value)
