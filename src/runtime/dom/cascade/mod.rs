@@ -16,5 +16,6 @@ mod tests;
 // Public exports
 #[allow(unused_imports)]
 pub use merge::StyleMerge;
+pub(crate) use resolver::CompiledSelectors;
 pub use resolver::{MatchedRule, StyleResolver};
 pub use specificity::Specificity;

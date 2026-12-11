@@ -82,7 +82,9 @@ mod tests {
         renderer
             .styles
             .insert(dom_id, crate::style::Style::default());
-        renderer.cached_selectors = Some(Vec::new());
+        renderer.cached_selectors = Some(crate::dom::cascade::CompiledSelectors::new(
+            &renderer.stylesheet,
+        ));
 
         renderer.invalidate_styles();
 
@@ -93,7 +95,9 @@ mod tests {
     #[test]
     fn test_stylesheet_mut_invalidates_on_access() {
         let mut renderer = DomRenderer::with_stylesheet(StyleSheet::new());
-        renderer.cached_selectors = Some(vec![]);
+        renderer.cached_selectors = Some(crate::dom::cascade::CompiledSelectors::new(
+            &renderer.stylesheet,
+        ));
 
         // Accessing stylesheet_mut should invalidate cached selectors
         let _sheet = renderer.stylesheet_mut();
