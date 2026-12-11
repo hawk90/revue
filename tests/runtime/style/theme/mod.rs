@@ -321,6 +321,20 @@ fn test_cycle_dark_and_light_go_on_within_their_kind() {
 }
 
 #[test]
+fn test_cycle_into_the_other_kind_starts_at_its_first_theme() {
+    let mut manager = ThemeManager::new();
+    assert_eq!(manager.current_id(), "dark");
+    manager.cycle_light();
+    assert_eq!(manager.current_id(), "light");
+    manager.cycle_dark();
+    assert_eq!(manager.current_id(), "dark");
+    // From a light theme other than the first one
+    manager.set_theme("solarized_light");
+    manager.cycle_dark();
+    assert_eq!(manager.current_id(), "dark");
+}
+
+#[test]
 #[serial]
 fn test_toggle_theme_from_light_goes_dark() {
     set_theme(Theme::light());
