@@ -554,7 +554,7 @@ mod tests {
         let css = ".text { color: transparent; }";
         let sheet = parse(css).unwrap();
         let style = sheet.apply(".text", &Style::default());
-        assert_eq!(style.visual.color, Color::rgb(0, 0, 0));
+        assert_eq!(style.visual.color, Color::TRANSPARENT);
     }
 
     #[test]

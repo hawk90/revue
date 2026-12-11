@@ -67,7 +67,8 @@ pub const MAX_TASK_QUEUE_SIZE: usize = 1000;
 
 /// Maximum comment length in CSS (100KB)
 ///
-/// Used to prevent unreasonably long comments in CSS parsing.
+/// No longer enforced: the CSS parser skips a comment of any length, since the
+/// whole stylesheet is already capped at [`MAX_CSS_FILE_SIZE`].
 pub const MAX_COMMENT_LENGTH: usize = 100 * KB as usize;
 
 // =============================================================================
