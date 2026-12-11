@@ -302,6 +302,19 @@ fn an_unterminated_comment_in_a_value_is_an_error_not_a_hang() {
     assert!(parse_css(".a { color: red /* never closed").is_err());
 }
 
+#[test]
+fn a_long_comment_keeps_the_rules_after_it() {
+    // Longer than the 100 KB that used to drop the rest of the sheet
+    let long = "x".repeat(200 * 1024);
+    let css = format!(".b {{ color: red; }} /* {long} */ .a {{ color: red; }}");
+    let sheet = parse_css(&css).unwrap();
+    let selectors: Vec<_> = sheet.rules.iter().map(|r| r.selector.as_str()).collect();
+    assert_eq!(selectors, [".b", ".a"]);
+    // Inside a rule as well
+    let css = format!(".a {{ color: red; /* {long} */ width: 3; }}");
+    assert_eq!(value(&css, "width"), "3");
+}
+
 // ---------------------------------------------------------------------------
 // Grid tracks
 // ---------------------------------------------------------------------------
@@ -366,13 +379,15 @@ fn hex_colors_of_other_lengths_are_dropped() {
 }
 
 #[test]
-fn rgb_needs_exactly_three_bytes() {
+fn rgb_needs_three_bytes_and_at_most_an_alpha() {
     assert_eq!(color("rgb(1, 2, 3)"), Color::rgb(1, 2, 3));
     for value in [
         "rgb(1, 2)",
-        "rgb(1, 2, 3, 4)",
+        "rgb(1, 2, 3, 4, 5)",
+        "rgb(1, 2, 3, x)",
         "rgb(1, 2, 256)",
         "rgb(a, 2, 3)",
+        "rgbx(1, 2, 3)",
     ] {
         assert_eq!(color(value), UNSET, "{value}");
     }
@@ -392,6 +407,39 @@ fn hsl_covers_dark_light_and_every_hue_sector() {
     // Hue past 240: the red channel wraps around past 1
     assert_eq!(color("hsl(300, 100%, 50%)"), Color::rgb(255, 0, 255));
     assert_eq!(color("hsla(120, 100%, 50%, 1)"), Color::rgb(0, 255, 0));
+}
+
+#[test]
+fn transparent_is_unset_not_black() {
+    assert_eq!(color("transparent"), Color::TRANSPARENT);
+    assert_eq!(color("TRANSPARENT"), Color::TRANSPARENT);
+    let style = applied("background: blue; background: transparent;");
+    assert!(style.visual.background.is_default());
+}
+
+#[test]
+fn rgba_and_hsla_keep_their_alpha() {
+    assert_eq!(color("rgba(1, 2, 3, 0.5)"), Color::rgba(1, 2, 3, 128));
+    assert_eq!(color("rgb(1, 2, 3, 0.5)"), Color::rgba(1, 2, 3, 128));
+    assert_eq!(color("rgba(1, 2, 3, 25%)"), Color::rgba(1, 2, 3, 64));
+    assert_eq!(color("rgba(1, 2, 3)"), Color::rgb(1, 2, 3));
+    assert_eq!(color("rgba(1, 2, 3, 0)"), Color::rgba(1, 2, 3, 0));
+    assert_eq!(
+        color("hsla(0, 100%, 50%, 0.5)"),
+        Color::rgba(255, 0, 0, 128)
+    );
+    assert_eq!(color("hsl(0, 100%, 50%, 20%)"), Color::rgba(255, 0, 0, 51));
+    // Out of range is clamped, as in CSS
+    assert_eq!(color("rgba(1, 2, 3, 2)"), Color::rgb(1, 2, 3));
+    assert_eq!(color("rgba(1, 2, 3, -1)"), Color::rgba(1, 2, 3, 0));
+    assert_eq!(color("rgba(1, 2, 3, 150%)"), Color::rgb(1, 2, 3));
+    for value in [
+        "rgba(1, 2, 3, NaN)",
+        "hsla(0, 1%, 1%, x)",
+        "hsla(0, 1%, 1%, 1, 1)",
+    ] {
+        assert_eq!(color(value), UNSET, "{value}");
+    }
 }
 
 #[test]
@@ -428,25 +476,56 @@ fn grid_tracks_of_every_kind() {
     );
 }
 
+/// The columns after a valid template and then `template`: an invalid one
+/// leaves the valid one in place
+fn columns_over_7px(template: &str) -> Vec<GridTrack> {
+    applied(&format!(
+        "grid-template-columns: 7px; grid-template-columns: {template};"
+    ))
+    .layout
+    .grid_template_columns
+    .tracks
+}
+
 #[test]
-fn grid_tracks_that_do_not_parse_are_skipped() {
+fn a_template_with_a_track_that_does_not_parse_is_dropped_whole() {
     // 0fr and negative fr are not tracks; neither is a px value that is not a u16
+    for template in ["0fr 1fr", "-1fr 1fr", "1fr xpx", "70000px 1fr", "wide", ""] {
+        assert_eq!(
+            columns_over_7px(template),
+            vec![GridTrack::Fixed(7)],
+            "{template}"
+        );
+    }
     assert_eq!(
-        columns("0fr -1fr xpx 70000px 1fr"),
-        vec![GridTrack::Fr(1.0)]
+        columns_over_7px("1fr 2"),
+        vec![GridTrack::Fr(1.0), GridTrack::Fixed(2)]
+    );
+    assert_eq!(columns_over_7px("none"), vec![]);
+    assert_eq!(
+        applied("grid-template-rows: 7px; grid-template-rows: nope;")
+            .layout
+            .grid_template_rows
+            .tracks,
+        vec![GridTrack::Fixed(7)]
     );
 }
 
 #[test]
-fn bad_repeats_are_skipped() {
+fn bad_repeats_are_dropped() {
     for template in [
         "repeat(0, 1fr)",
         "repeat(10001, 1fr)",
         "repeat(3)",
         "repeat(3, nope)",
         "repeat(2, minmax(1px))",
+        "1fr repeat(3)",
     ] {
-        assert_eq!(columns(template), vec![], "{template}");
+        assert_eq!(
+            columns_over_7px(template),
+            vec![GridTrack::Fixed(7)],
+            "{template}"
+        );
     }
     assert_eq!(
         columns("repeat(2, minmax(1px, 2fr))"),
@@ -455,12 +534,20 @@ fn bad_repeats_are_skipped() {
 }
 
 #[test]
-fn bad_minmax_is_skipped() {
-    for template in ["minmax(1px)", "minmax(x, 1fr)", "minmax(1px, x)"] {
-        assert_eq!(columns(template), vec![], "{template}");
+fn bad_minmax_is_dropped() {
+    for template in [
+        "minmax(1px)",
+        "minmax(x, 1fr)",
+        "minmax(1px, x)",
+        // A nested paren is not a track
+        "minmax((1px), 1fr) 2fr",
+    ] {
+        assert_eq!(
+            columns_over_7px(template),
+            vec![GridTrack::Fixed(7)],
+            "{template}"
+        );
     }
-    // A nested paren closes before the minmax does
-    assert_eq!(columns("minmax((1px), 1fr) 2fr"), vec![GridTrack::Fr(2.0)]);
 }
 
 fn column(value: &str) -> GridPlacement {
@@ -475,10 +562,27 @@ fn grid_placements() {
     assert_eq!(column("1 / 3"), GridPlacement::from_to(1, 3));
     assert_eq!(column("2 / span 3"), GridPlacement { start: 2, end: -3 });
     assert_eq!(column("4"), GridPlacement::line(4));
-    // Not a number after span: read as a line, then as auto
-    assert_eq!(column("span x"), GridPlacement::auto());
-    assert_eq!(column("2 / span x"), GridPlacement::from_to(2, 0));
-    assert_eq!(column("1 / 2 / 3"), GridPlacement::auto());
+    assert_eq!(column("auto"), GridPlacement::auto());
+    assert_eq!(column("auto / 3"), GridPlacement::from_to(0, 3));
+    assert_eq!(column("2 / auto"), GridPlacement::from_to(2, 0));
+}
+
+#[test]
+fn a_placement_that_does_not_parse_is_dropped() {
+    for value in [
+        "span x",
+        "2 / span x",
+        "1 / 2 / 3",
+        "x / 2",
+        "2 / x",
+        "first",
+        "",
+    ] {
+        let style = applied(&format!("grid-column: 5; grid-column: {value};"));
+        assert_eq!(style.layout.grid_column, GridPlacement::line(5), "{value}");
+        let style = applied(&format!("grid-row: 5; grid-row: {value};"));
+        assert_eq!(style.layout.grid_row, GridPlacement::line(5), "{value}");
+    }
 }
 
 fn width(value: &str) -> Size {
@@ -501,6 +605,43 @@ fn calc_operators_and_operands() {
         "calc(1 / x)",
         "calc(1)",
     ] {
-        assert_eq!(width(value), Size::Auto, "{value}");
+        assert_eq!(width_over_9(value), Size::Fixed(9), "{value}");
     }
+}
+
+/// The width after `width: 9` and then `value`: an invalid one leaves 9
+fn width_over_9(value: &str) -> Size {
+    applied(&format!("width: 9; width: {value};")).sizing.width
+}
+
+#[test]
+fn a_size_that_does_not_parse_is_dropped() {
+    for value in ["wide", "10em", "x%", "-1", "70000", "calc(oops)", ""] {
+        assert_eq!(width_over_9(value), Size::Fixed(9), "{value}");
+    }
+    assert_eq!(width_over_9("auto"), Size::Auto);
+    assert_eq!(width_over_9("50%"), Size::Percent(50.0));
+    // Every sizing property, and across rules as well as within one
+    for property in [
+        "height",
+        "min-width",
+        "max-width",
+        "min-height",
+        "max-height",
+    ] {
+        let style = applied(&format!("{property}: 9; {property}: wide;"));
+        let got = match property {
+            "height" => style.sizing.height,
+            "min-width" => style.sizing.min_width,
+            "max-width" => style.sizing.max_width,
+            "min-height" => style.sizing.min_height,
+            _ => style.sizing.max_height,
+        };
+        assert_eq!(got, Size::Fixed(9), "{property}");
+    }
+    let sheet = parse_css(".a { width: 10; } .a { width: 10em; }").unwrap();
+    assert_eq!(
+        sheet.apply(".a", &Style::default()).sizing.width,
+        Size::Fixed(10)
+    );
 }

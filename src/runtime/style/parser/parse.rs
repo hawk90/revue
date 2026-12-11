@@ -1,6 +1,6 @@
 //! CSS parser for TUI styling
 
-use crate::constants::{MAX_COMMENT_LENGTH, MAX_CSS_FILE_SIZE};
+use crate::constants::MAX_CSS_FILE_SIZE;
 use crate::style::{Declaration, ErrorCode, ParseError, Rule, StyleSheet};
 
 /// Create a ParseError at the given position
@@ -172,8 +172,9 @@ fn skip_whitespace_bytes(bytes: &[u8], mut pos: usize) -> usize {
 
 /// Skip whitespace and block comments using byte slice (no allocation)
 ///
-/// This function includes protection against malicious input that attempts
-/// to cause denial-of-service through malformed or unterminated comments.
+/// A comment of any length is skipped: the scan is linear, and the input is
+/// already capped at `MAX_CSS_FILE_SIZE`. An unterminated comment runs to the
+/// end of the input.
 fn skip_whitespace_and_comments_bytes(bytes: &[u8], mut pos: usize) -> usize {
     loop {
         pos = skip_whitespace_bytes(bytes, pos);
@@ -181,17 +182,10 @@ fn skip_whitespace_and_comments_bytes(bytes: &[u8], mut pos: usize) -> usize {
         if pos + 1 < bytes.len() && bytes[pos] == b'/' && bytes[pos + 1] == b'*' {
             // Skip block comment
             pos += 2;
-            let comment_start = pos;
             let mut closed = false;
 
-            // Look for comment end (*/), with protection against malformed comments
+            // Look for comment end (*/)
             while pos + 1 < bytes.len() {
-                // Check for maliciously long comments that could cause DoS
-                if pos - comment_start > MAX_COMMENT_LENGTH {
-                    // Return an error position that signals the comment is too long
-                    return bytes.len(); // Signal error condition
-                }
-
                 if bytes[pos] == b'*' && bytes[pos + 1] == b'/' {
                     pos += 2; // Skip the closing */
                     closed = true;
