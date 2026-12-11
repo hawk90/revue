@@ -150,49 +150,31 @@ impl ThemeManager {
 
     /// Cycle through all themes
     pub fn cycle(&mut self) {
-        let ids = self.sorted_ids(|_| true);
-        if ids.is_empty() {
-            return;
-        }
-
-        let current_idx = ids
-            .iter()
-            .position(|id| id == &self.current_id)
-            .unwrap_or(0);
-        let next_idx = (current_idx + 1) % ids.len();
-        self.set_theme(&ids[next_idx]);
+        self.cycle_within(|_| true);
     }
 
     /// Cycle through dark themes only
     pub fn cycle_dark(&mut self) {
-        let dark_ids = self.sorted_ids(Theme::is_dark);
-
-        if dark_ids.is_empty() {
-            return;
-        }
-
-        let current_idx = dark_ids
-            .iter()
-            .position(|id| id == &self.current_id)
-            .unwrap_or(0);
-        let next_idx = (current_idx + 1) % dark_ids.len();
-        self.set_theme(&dark_ids[next_idx]);
+        self.cycle_within(Theme::is_dark);
     }
 
     /// Cycle through light themes only
     pub fn cycle_light(&mut self) {
-        let light_ids = self.sorted_ids(Theme::is_light);
+        self.cycle_within(Theme::is_light);
+    }
 
-        if light_ids.is_empty() {
+    /// Go to the theme after the current one among those `keep` accepts, or
+    /// to the first of them when the current one is not among them
+    fn cycle_within(&mut self, keep: impl Fn(&Theme) -> bool) {
+        let ids = self.sorted_ids(keep);
+        if ids.is_empty() {
             return;
         }
-
-        let current_idx = light_ids
+        let next = ids
             .iter()
             .position(|id| id == &self.current_id)
-            .unwrap_or(0);
-        let next_idx = (current_idx + 1) % light_ids.len();
-        self.set_theme(&light_ids[next_idx]);
+            .map_or(0, |current| (current + 1) % ids.len());
+        self.set_theme(&ids[next]);
     }
 
     /// Add theme change listener
