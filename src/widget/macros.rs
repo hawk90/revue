@@ -131,11 +131,22 @@ macro_rules! bordered {
 /// use revue::text;
 ///
 /// let t = text!("Hello");
-/// let t = text!("Error!", red); // red, green, yellow, cyan: lowercase shorthands
-/// let t = text!("Note", BLUE); // any other name is a `Color` constant
-/// let t = text!("Success", GREEN, bold); // with a modifier, always a `Color` constant
+/// let t = text!("Error!", red); // a color name in lowercase
+/// let t = text!("Note", BLUE); // or a `Color` constant
+/// let t = text!("Success", green, bold); // a color and a modifier (bold or italic)
 /// # assert_eq!(t.content(), "Success");
+/// # let mut buffer = revue::render::Buffer::new(7, 1);
+/// # t.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 7, 1)));
+/// # let cell = buffer.get(0, 0).unwrap();
+/// # assert_eq!(cell.symbol, 'S');
+/// # assert_eq!(cell.fg, Some(Color::GREEN));
+/// # assert!(cell.modifier.contains(revue::render::Modifier::BOLD));
 /// ```
+///
+/// The lowercase names are `white`, `black`, `red`, `green`, `blue`, `cyan`,
+/// `yellow`, `magenta` and `transparent`; any other name is read as a
+/// `Color` constant. Without a modifier, `red`, `green`, `yellow` and `cyan`
+/// give the semantic presets `Text::error`, `success`, `warning` and `info`.
 #[macro_export]
 macro_rules! text {
     // Color name: a lowercase name or a `Color` constant
@@ -190,22 +201,34 @@ macro_rules! text {
 /// use revue::prelude::*;
 /// use revue::{bordered, ui};
 ///
-/// // Each child is one token tree: wrap an expression in parentheses.
-/// // A nested stack is a child expression too.
 /// let ui = ui! {
 ///     vstack(gap: 1) {
-///         (Text::heading("Dashboard"))
-///         (ui! {
-///             hstack {
-///                 (bordered!["Stats"; Text::new("100")])
-///                 (bordered!["Users"; Text::new("42")])
-///             }
-///         })
-///         (Text::muted("Press 'q' to quit"))
+///         Text::heading("Dashboard")
+///         hstack {
+///             bordered!["Stats"; Text::new("100")]
+///             bordered!["Users"; Text::new("42")]
+///         }
+///         Text::muted("Press 'q' to quit").bold()
 ///     }
 /// };
 /// assert_eq!(ui.len(), 3);
+/// # let mut buffer = revue::render::Buffer::new(20, 7);
+/// # ui.render(&mut RenderContext::new(&mut buffer, Rect::new(0, 0, 20, 7)));
+/// # assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('D'));
+/// # assert_eq!(buffer.get(1, 3).map(|c| c.symbol), Some('1'));
+/// # assert_eq!(buffer.get(0, 6).map(|c| c.symbol), Some('P'));
 /// ```
+///
+/// Each child is one of:
+/// - a nested `vstack { .. }` or `hstack { .. }`, with or without `(gap: n)`;
+/// - a path call such as `Text::new("a")`, followed by any method calls;
+/// - a macro call such as `bordered![..]`, followed by any method calls;
+/// - one token tree: `(any expression)`, a variable or a literal.
+///
+/// A call with a single-segment name, such as `my_panel(x)`, must be wrapped
+/// in parentheses: `(my_panel(x))`. Each child is one step of macro
+/// recursion, so a very large layout can reach the compiler's recursion
+/// limit; raise it with `#![recursion_limit = "256"]` or split the layout.
 #[macro_export]
 macro_rules! ui {
     // VStack with options
