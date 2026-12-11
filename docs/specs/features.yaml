@@ -80,7 +80,7 @@ items:
       - tests/runtime/dom/cascade/combinators.rs::a_child_rule_still_means_direct_child_only
     source:
       - FEATURES.md §1 CSS Styling / Selectors
-    notes: Code also supports + and ~ sibling combinators and attribute selectors (not in the doc).
+    notes: Code also supports + and ~ sibling combinators and attribute selectors (docs/guides/styling.md, Attribute Selectors).
   - id: CSS-005
     title: ':nth-child() with full An+B syntax'
     area: css

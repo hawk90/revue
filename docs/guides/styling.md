@@ -74,6 +74,46 @@ Sibling combinators look forward only: `.a ~ .b` never styles a `.b` that
 comes before the `.a`. A rule such as `.a:hover + .b` restyles `.b` when the
 state of `.a` changes, even though `.b` itself did not change.
 
+### Attribute Selectors
+
+Widgets have no free-form attributes. An attribute selector reads what a
+widget does have:
+
+| Attribute | What it reads |
+|---|---|
+| `id` | the element id; a widget without one has no `id` attribute |
+| `type` | the widget type, such as `Button` |
+| `class` | the widget's classes |
+| `disabled`, `checked`, `selected`, `focused` (`focus`), `hovered` (`hover`) | the widget's state |
+
+`id` and `type` take every CSS operator:
+
+```css
+[id]          { }  /* has an id */
+[id=main]     { }  /* exactly main */
+[id~=main]    { }  /* main as a whole word */
+[id|=nav]     { }  /* nav, or starts with nav- */
+[id^=nav]     { }  /* starts with nav */
+[id$=panel]   { }  /* ends with panel */
+[id*=side]    { }  /* contains side */
+[type=button i] { }  /* the i flag ignores case */
+```
+
+A widget's classes have no order, so `class` works on the set of classes:
+
+- `[class="a b"]` matches a widget whose classes are exactly `a` and `b`,
+  written in any order.
+- `~=`, `|=`, `^=`, `$=` and `*=` test each class on its own:
+  `[class^=btn]` matches a widget with any class that starts with `btn`, such
+  as `primary btn-large`. (In a browser it tests the whole attribute string.)
+
+The states take presence and `=`: `[disabled]` and `[disabled=true]` (or `1`)
+match a disabled widget, `[disabled=false]` an enabled one. Other operators
+on a state match nothing.
+
+As in CSS, `^=`, `$=` and `*=` with an empty value match nothing, and so does
+`~=` with an empty value or a value with a space in it.
+
 ### Applying Classes
 
 ```rust

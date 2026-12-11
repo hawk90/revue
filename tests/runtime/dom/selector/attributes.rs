@@ -1,9 +1,8 @@
 //! What each attribute selector finds in a tree
 //!
 //! The DOM has no attribute bag: `class`, `id`, `type` and the boolean states
-//! stand in for attributes. Cases the matcher gets wrong today are left out
-//! and tracked: class order (#1898), empty values (#1899), operators an
-//! attribute ignores (#1900).
+//! stand in for attributes. `class` is a set: `=` compares sets and the other
+//! operators test each class.
 
 use revue::dom::{DomId, DomTree, Query, WidgetMeta};
 
@@ -161,6 +160,109 @@ fn boolean_state_attributes() {
 }
 
 #[test]
+fn class_equals_compares_the_class_set_in_any_order() {
+    // The classes are a hash set, so a joined string would change order from
+    // one tree to the next (#1898); build many to cover several orders
+    for _ in 0..50 {
+        let mut t = DomTree::new();
+        let root = t.create_root(WidgetMeta::new("Root"));
+        t.add_child(root, WidgetMeta::new("Button").class("a").class("b"));
+        for (selector, expected) in [
+            ("[class=\"a b\"]", vec!["Button"]),
+            ("[class=\"b a\"]", vec!["Button"]),
+            ("[class=\" b   a \"]", vec!["Button"]),
+            ("[class=\"a b a\"]", vec!["Button"]),
+            ("[class=\"A B\" i]", vec!["Button"]),
+            ("[class=\"A B\"]", vec![]),
+            // A subset or a superset is not the same set
+            ("[class=a]", vec![]),
+            ("[class=\"a a\"]", vec![]),
+            ("[class=\"a b c\"]", vec![]),
+        ] {
+            assert_eq!(found(&t, selector), expected, "{selector}");
+        }
+    }
+}
+
+#[test]
+fn an_empty_value_matches_what_css_matches() {
+    let (t, _) = tree();
+    for selector in [
+        // A node without an id has no id attribute to compare (#1899)
+        "[id=\"\"]",
+        // ^= $= *= with an empty value represent nothing
+        "[id^=\"\"]",
+        "[id$=\"\"]",
+        "[id*=\"\"]",
+        "[class^=\"\"]",
+        "[class$=\"\"]",
+        "[class*=\"\"]",
+        "[type^=\"\"]",
+        "[type$=\"\"]",
+        "[type*=\"\"]",
+        // ~= needs one non-empty word
+        "[class~=\"\"]",
+        "[class~=\"primary note\"]",
+        "[type~=\"\"]",
+        // A node without classes has no class attribute
+        "[class=\"\"]",
+    ] {
+        assert_eq!(found(&t, selector), [] as [&str; 0], "{selector}");
+    }
+}
+
+#[test]
+fn id_and_type_take_every_operator() {
+    let (t, _) = tree();
+    for (selector, expected) in [
+        // The whole id is one word (#1900)
+        ("[id~=main]", vec!["Button"]),
+        ("[id~=mai]", vec![]),
+        ("[id|=main]", vec!["Button"]),
+        ("[id|=MAIN i]", vec!["Button"]),
+        ("[id|=ma]", vec![]),
+        ("[type~=Text]", vec!["Text"]),
+        ("[type~=Tex]", vec![]),
+        ("[type|=Box]", vec!["Box"]),
+        ("[type|=Bo]", vec![]),
+        ("[type^=But]", vec!["Button"]),
+        ("[type^=BUT i]", vec!["Button"]),
+        ("[type^=ton]", vec![]),
+        ("[type$=ox]", vec!["Box"]),
+        ("[type$=OX i]", vec!["Box"]),
+        ("[type$=Bo]", vec![]),
+    ] {
+        assert_eq!(found(&t, selector), expected, "{selector}");
+    }
+}
+
+#[test]
+fn a_dash_prefixed_id_matches_dash_match() {
+    let mut t = DomTree::new();
+    let root = t.create_root(WidgetMeta::new("Root"));
+    t.add_child(root, WidgetMeta::new("Button").id("nav-left"));
+    assert_eq!(found(&t, "[id|=nav]"), ["Button"]);
+    assert_eq!(found(&t, "[id|=na]"), [] as [&str; 0]);
+    assert_eq!(found(&t, "[id|=nav-left]"), ["Button"]);
+}
+
+#[test]
+fn state_attributes_take_presence_and_equals_only() {
+    let (t, _) = tree();
+    for selector in [
+        "[disabled^=t]",
+        "[disabled*=\"\"]",
+        "[checked~=true]",
+        "[selected|=true]",
+        "[selected$=e]",
+    ] {
+        assert_eq!(found(&t, selector), [] as [&str; 0], "{selector}");
+    }
+    assert_eq!(found(&t, "[disabled=TRUE i]"), ["Button"]);
+    assert_eq!(found(&t, "[disabled=TRUE]"), ["Root", "Text", "Box"]);
+}
+
+#[test]
 fn focus_and_hover_attributes_follow_the_node_state() {
     let (mut t, _) = tree();
     for selector in ["[focused]", "[focus]", "[hovered]", "[hover]"] {
@@ -175,6 +277,18 @@ fn focus_and_hover_attributes_follow_the_node_state() {
     // Hover reaches the ancestors too
     assert_eq!(found(&t, "[hovered]"), ["Root", "Text"]);
     assert_eq!(found(&t, "[hover]"), ["Root", "Text"]);
+    // = works as on the other states (#1900)
+    for name in ["focused", "focus"] {
+        assert_eq!(found(&t, &format!("[{name}=true]")), ["Text"]);
+        assert_eq!(
+            found(&t, &format!("[{name}=false]")),
+            ["Root", "Button", "Box"]
+        );
+    }
+    for name in ["hovered", "hover"] {
+        assert_eq!(found(&t, &format!("[{name}=true]")), ["Root", "Text"]);
+        assert_eq!(found(&t, &format!("[{name}=false]")), ["Button", "Box"]);
+    }
 }
 
 #[test]
