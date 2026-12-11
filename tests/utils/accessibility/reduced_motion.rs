@@ -409,3 +409,34 @@ fn a_running_transition_ends_when_reduced_motion_turns_on() {
     t.update();
     assert_eq!(t.phase(), TransitionPhase::Visible);
 }
+
+#[test]
+#[serial]
+fn css_transitions_started_with_reduced_motion_never_run() {
+    let _motion = Motion::full();
+    let slow = CssTransition::new("opacity", Duration::from_secs(1));
+    let mut manager = TransitionManager::new();
+    manager.start("opacity", 0.0, 1.0, &slow);
+    assert_eq!(manager.get("opacity"), Some(0.0));
+
+    set_reduced_motion(true);
+    // Starting again drops the running one and adds nothing
+    manager.start("opacity", 0.0, 1.0, &slow);
+    assert_eq!(manager.get("opacity"), None);
+    manager.start_for_node("btn", "opacity", 0.0, 1.0, &slow);
+    assert_eq!(manager.get_for_node("btn", "opacity"), None);
+    assert!(!manager.has_active());
+}
+
+#[test]
+#[serial]
+fn effective_duration_is_zero_with_reduced_motion() {
+    let second = Duration::from_secs(1);
+    let motion = Motion::full();
+    assert!(!revue::style::should_skip_animation());
+    assert_eq!(revue::style::effective_duration(second), second);
+    drop(motion);
+    let _motion = Motion::reduced();
+    assert!(revue::style::should_skip_animation());
+    assert_eq!(revue::style::effective_duration(second), Duration::ZERO);
+}
