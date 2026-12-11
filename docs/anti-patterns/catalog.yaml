@@ -2482,6 +2482,7 @@ entries:
       - "4.0은 builder API만 완성한다. `view!` macro는 4.x에서 같은 `Node`를 만드는 설탕으로만 더할 수 있다 (#1146)."
     checked:
       - "2026-10-20 코드 읽기로 의심: `ui!`는 자식을 token tree 하나씩 받아 식을 괄호로 감싸야 하고(그러면 불필요한 괄호 경고가 난다), 문서에 있는 중첩 `hstack { .. }` 형태는 컴파일되지 않는다. 문서 예제는 `ignore`다 (tests/widget/macros.rs, src/widget/macros.rs). 오류 span의 질은 확인하지 않았다."
+      - "2026-12-11: #1738로 `ui!`가 중첩 `vstack`/`hstack`, path 호출과 macro 호출(뒤의 method 호출 포함)을 괄호 없이 받는다. 이름이 한 마디인 호출만 괄호가 필요하다. 문서 예제는 실행되는 doctest다 (#1752). 오류 span의 질은 여전히 확인하지 않았다."
   - id: REV-MACRO-004
     title: "Macro and Manual API Semantic Drift"
     category: macro
@@ -2494,6 +2495,7 @@ entries:
       - "macro는 builder와 같은 `Node`를 만들고, macro 결과와 builder 결과가 같은지 테스트로 확인한다. macro로만 할 수 있는 일을 두지 않는다 (#1146)."
     checked:
       - "2026-10-20: tests/widget/macros.rs가 모든 macro 형태를 builder와 `assert_same`으로 비교한다. 의미 차이 하나: `text!(x, red)`는 `Text::error(x)`이고 `text!(x, RED)`는 `.fg(Color::RED)`이며, 소문자는 red/green/yellow/cyan만 있다."
+      - "2026-12-11: #1739로 모든 색 이름을 소문자로도 쓸 수 있다. 차이는 남는다: modifier 없이 `red`/`green`/`yellow`/`cyan`은 의미 preset(`Text::error` 등)이고, 다른 이름과 modifier가 붙은 형태는 `.fg(..)`다."
   - id: REV-MACRO-005
     title: "Compile-Time Explosion"
     category: macro

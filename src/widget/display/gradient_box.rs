@@ -29,9 +29,7 @@
 
 use crate::render::Cell;
 use crate::style::Color;
-use crate::utils::gradient::{
-    fill_gradient_horizontal, fill_gradient_vertical, Gradient, GradientDirection,
-};
+use crate::utils::gradient::{angle_position, position, Gradient, GradientDirection};
 use crate::widget::traits::{RenderContext, View, WidgetProps};
 use crate::{impl_props_builders, impl_styled_view};
 use std::time::Duration;
@@ -99,6 +97,10 @@ impl GradientBox {
     }
 
     /// Set fill character (default: '█')
+    ///
+    /// The gradient stays behind the fill: the full block is drawn in the
+    /// gradient color, any other glyph in black or white, whichever reads on
+    /// the gradient.
     ///
     /// Common choices:
     /// - '█' - Full block (dense)
@@ -297,47 +299,14 @@ impl View for GradientBox {
             return;
         }
 
-        // Render with animation offset if enabled
-        if self.animated && self.offset > 0.0 {
-            self.render_animated(ctx, width, height);
-        } else {
-            match self.direction {
-                GradientDirection::ToRight | GradientDirection::ToLeft => {
-                    fill_gradient_horizontal(
-                        &self.gradient,
-                        ctx.buffer,
-                        area.x,
-                        area.y,
-                        width,
-                        height,
-                    );
-                }
-                GradientDirection::ToBottom | GradientDirection::ToTop => {
-                    fill_gradient_vertical(
-                        &self.gradient,
-                        ctx.buffer,
-                        area.x,
-                        area.y,
-                        width,
-                        height,
-                    );
-                }
-                GradientDirection::ToBottomRight
-                | GradientDirection::ToTopRight
-                | GradientDirection::Angle(_) => {
-                    // For diagonal gradients, fill with interpolated colors
-                    self.fill_diagonal(ctx, width, height);
-                }
-            }
-        }
-
-        // Apply fill character if specified
-        if self.fill_char != ' ' {
-            for y in 0..height {
-                for x in 0..width {
-                    let mut cell = Cell::new(self.fill_char);
-                    cell.fg = Some(self.get_contrast_color_at(x, y, width, height));
-                    ctx.set(x, y, cell);
+        for y in 0..height {
+            for x in 0..width {
+                let color = self.color_at(x, y, width, height);
+                if self.fill_char == ' ' {
+                    // The bare gradient: only the background changes
+                    ctx.set_bg(x, y, color);
+                } else {
+                    ctx.set(x, y, self.fill_cell(color));
                 }
             }
         }
@@ -345,21 +314,56 @@ impl View for GradientBox {
 }
 
 impl GradientBox {
+    /// The gradient color drawn at a cell of the `width` x `height` box
+    ///
+    /// A still box spreads the gradient like [`LinearGradient`]: the first
+    /// and last column (or row) are the two ends. A moving box (animated,
+    /// offset above 0) and the diagonals use [`Self::t_at`].
+    ///
+    /// [`LinearGradient`]: crate::utils::gradient::LinearGradient
+    fn color_at(&self, x: u16, y: u16, width: u16, height: u16) -> Color {
+        let moving = self.animated && self.offset > 0.0;
+        let t = match self.direction {
+            GradientDirection::ToBottomRight | GradientDirection::ToTopRight => {
+                self.t_at(x, y, width, height)
+            }
+            _ if moving => self.t_at(x, y, width, height),
+            direction => position(
+                direction,
+                usize::from(x),
+                usize::from(y),
+                usize::from(width.max(1)),
+                usize::from(height.max(1)),
+            ),
+        };
+        self.gradient.at(t)
+    }
+
     /// Where the gradient is (0.0 - 1.0) at a position, with the animation
     /// offset applied
+    ///
+    /// Each axis runs from 0 at the first column (or row) in steps of
+    /// `1 / width`, so a moving gradient wraps around seamlessly. The
+    /// reversed directions draw the mirror image of their forward
+    /// direction: `ToLeft` of `ToRight`, `ToTop` of `ToBottom`, `ToTopRight`
+    /// of `ToBottomRight`.
     fn t_at(&self, x: u16, y: u16, width: u16, height: u16) -> f32 {
-        // Normalize position
+        let width = width.max(1);
+        let height = height.max(1);
+        let along = |i: u16, n: u16| f32::from(i) / f32::from(n);
+        let nx = along(x, width);
+        let ny = along(y, height);
+        let mirrored_x = along(width.saturating_sub(1).saturating_sub(x), width);
+        let mirrored_y = along(height.saturating_sub(1).saturating_sub(y), height);
+
         let t = match self.direction {
-            GradientDirection::ToRight => x as f32 / width.max(1) as f32,
-            GradientDirection::ToLeft => 1.0 - (x as f32 / width.max(1) as f32),
-            GradientDirection::ToBottom => y as f32 / height.max(1) as f32,
-            GradientDirection::ToTop => 1.0 - (y as f32 / height.max(1) as f32),
-            _ => {
-                // Diagonal - use both x and y
-                let t_x = x as f32 / width.max(1) as f32;
-                let t_y = y as f32 / height.max(1) as f32;
-                (t_x + t_y) / 2.0
-            }
+            GradientDirection::ToRight => nx,
+            GradientDirection::ToLeft => mirrored_x,
+            GradientDirection::ToBottom => ny,
+            GradientDirection::ToTop => mirrored_y,
+            GradientDirection::ToBottomRight => (nx + ny) / 2.0,
+            GradientDirection::ToTopRight => (nx + mirrored_y) / 2.0,
+            GradientDirection::Angle(deg) => angle_position(deg, nx, ny),
         };
 
         // Apply animation offset if enabled
@@ -370,20 +374,19 @@ impl GradientBox {
         }
     }
 
-    /// Get contrasting color for text at position
-    fn get_contrast_color_at(&self, x: u16, y: u16, width: u16, height: u16) -> Color {
-        let bg_color = self.gradient.at(self.t_at(x, y, width, height));
-
-        // Calculate luminance
-        let luminance =
-            (bg_color.r as f32 * 0.299 + bg_color.g as f32 * 0.587 + bg_color.b as f32 * 0.114)
-                / 255.0;
-
-        if luminance > 0.5 {
-            Color::BLACK
+    /// The fill character over a cell whose gradient color is `bg`
+    ///
+    /// The cell keeps the gradient as its background. The full block `█`
+    /// covers the whole cell with its foreground, so it is drawn in the
+    /// gradient color itself; any other glyph is drawn in black or white,
+    /// whichever reads on the drawn gradient color.
+    fn fill_cell(&self, bg: Color) -> Cell {
+        let fg = if self.fill_char == '█' {
+            bg
         } else {
-            Color::WHITE
-        }
+            contrast_color(bg)
+        };
+        Cell::new(self.fill_char).fg(fg).bg(bg)
     }
 
     /// Two gradient rows per cell: `▀` in the top row's color over the
@@ -398,75 +401,15 @@ impl GradientBox {
             }
         }
     }
+}
 
-    fn fill_diagonal(&self, ctx: &mut RenderContext, width: u16, height: u16) {
-        // For diagonal gradients, interpolate along both axes
-        for py in 0..height {
-            for px in 0..width {
-                // Normalize position along diagonal
-                let t = (px as f32 / width.max(1) as f32 + py as f32 / height.max(1) as f32) / 2.0;
-
-                let color = self.gradient.at(t);
-                ctx.set_bg(px, py, color);
-
-                // Apply fill character
-                if self.fill_char != ' ' {
-                    let mut cell = Cell::new(self.fill_char);
-                    cell.fg = Some(self.get_contrast_color_at(px, py, width, height));
-                    ctx.set(px, py, cell);
-                }
-            }
-        }
-    }
-
-    fn render_animated(&self, ctx: &mut RenderContext, width: u16, height: u16) {
-        // Render with animation offset applied
-        let offset = self.offset;
-
-        match self.direction {
-            GradientDirection::ToRight | GradientDirection::ToLeft => {
-                // Horizontal animated gradient
-                for py in 0..height {
-                    for px in 0..width {
-                        // Calculate position with offset
-                        let t = ((px as f32 / width.max(1) as f32) + offset) % 1.0;
-
-                        let color = self.gradient.at(t);
-                        ctx.set_bg(px, py, color);
-                    }
-                }
-            }
-            GradientDirection::ToBottom | GradientDirection::ToTop => {
-                // Vertical animated gradient
-                for py in 0..height {
-                    for px in 0..width {
-                        // Calculate position with offset
-                        let t = ((py as f32 / height.max(1) as f32) + offset) % 1.0;
-
-                        let color = self.gradient.at(t);
-                        ctx.set_bg(px, py, color);
-                    }
-                }
-            }
-            GradientDirection::ToBottomRight
-            | GradientDirection::ToTopRight
-            | GradientDirection::Angle(_) => {
-                // Diagonal animated gradient
-                for py in 0..height {
-                    for px in 0..width {
-                        // Calculate position with offset
-                        let t = ((px as f32 / width.max(1) as f32
-                            + py as f32 / height.max(1) as f32)
-                            / 2.0
-                            + offset)
-                            % 1.0;
-
-                        let color = self.gradient.at(t);
-                        ctx.set_bg(px, py, color);
-                    }
-                }
-            }
-        }
+/// Black or white, whichever reads on `bg`
+fn contrast_color(bg: Color) -> Color {
+    let luminance = (bg.r as f32 * 0.299 + bg.g as f32 * 0.587 + bg.b as f32 * 0.114) / 255.0;
+    if luminance > 0.5 {
+        Color::BLACK
+    } else {
+        Color::WHITE
     }
 }
 

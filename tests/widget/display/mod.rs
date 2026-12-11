@@ -7,6 +7,7 @@ mod digits;
 mod divider;
 mod empty_state;
 mod gauge;
+mod gradient_box;
 mod progress;
 mod richlog;
 mod richtext;

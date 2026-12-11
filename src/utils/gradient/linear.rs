@@ -50,35 +50,8 @@ impl LinearGradient {
         if width == 0 || height == 0 {
             return self.gradient.at(0.0);
         }
-
-        let nx = if width > 1 {
-            x as f32 / (width - 1) as f32
-        } else {
-            0.5
-        };
-        let ny = if height > 1 {
-            y as f32 / (height - 1) as f32
-        } else {
-            0.5
-        };
-
-        let t = match self.direction {
-            GradientDirection::ToRight => nx,
-            GradientDirection::ToLeft => 1.0 - nx,
-            GradientDirection::ToBottom => ny,
-            GradientDirection::ToTop => 1.0 - ny,
-            GradientDirection::ToBottomRight => (nx + ny) / 2.0,
-            GradientDirection::ToTopRight => (nx + (1.0 - ny)) / 2.0,
-            GradientDirection::Angle(deg) => {
-                let rad = deg.to_radians();
-                let cos = rad.cos();
-                let sin = rad.sin();
-                // Project point onto gradient line
-                ((nx - 0.5) * cos + (ny - 0.5) * sin + 0.5).clamp(0.0, 1.0)
-            }
-        };
-
-        self.gradient.at(t)
+        self.gradient
+            .at(position(self.direction, x, y, width, height))
     }
 
     /// Generate a 2D grid of colors
@@ -87,4 +60,45 @@ impl LinearGradient {
             .map(|y| (0..width).map(|x| self.at(x, y, width, height)).collect())
             .collect()
     }
+}
+
+/// Where a cell sits along `direction` (0.0 - 1.0) in a `width` x `height`
+/// area: the first and last column (or row) are the two ends, a single
+/// column (or row) is the middle
+///
+/// `width` and `height` must not be 0.
+pub(crate) fn position(
+    direction: GradientDirection,
+    x: usize,
+    y: usize,
+    width: usize,
+    height: usize,
+) -> f32 {
+    let nx = if width > 1 {
+        x as f32 / (width - 1) as f32
+    } else {
+        0.5
+    };
+    let ny = if height > 1 {
+        y as f32 / (height - 1) as f32
+    } else {
+        0.5
+    };
+
+    match direction {
+        GradientDirection::ToRight => nx,
+        GradientDirection::ToLeft => 1.0 - nx,
+        GradientDirection::ToBottom => ny,
+        GradientDirection::ToTop => 1.0 - ny,
+        GradientDirection::ToBottomRight => (nx + ny) / 2.0,
+        GradientDirection::ToTopRight => (nx + (1.0 - ny)) / 2.0,
+        GradientDirection::Angle(deg) => angle_position(deg, nx, ny),
+    }
+}
+
+/// Where the point (`nx`, `ny`) (each 0.0 - 1.0) projects onto a gradient
+/// line at `deg` degrees (0 = right, 90 = down), clamped to 0.0 - 1.0
+pub(crate) fn angle_position(deg: f32, nx: f32, ny: f32) -> f32 {
+    let rad = deg.to_radians();
+    ((nx - 0.5) * rad.cos() + (ny - 0.5) * rad.sin() + 0.5).clamp(0.0, 1.0)
 }
