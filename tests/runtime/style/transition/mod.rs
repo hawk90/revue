@@ -191,3 +191,53 @@ fn test_transition_parse_rejects_unrepresentable_seconds() {
     let t = Transition::parse("opacity 0.25s").unwrap();
     assert_eq!(t.duration, std::time::Duration::from_millis(250));
 }
+
+#[test]
+fn test_easing_parse_cubic_bezier_needs_finite_y() {
+    for s in [
+        "cubic-bezier(0.1, 0.2, 0.3, inf)",
+        "cubic-bezier(0.1, NaN, 0.3, 0.4)",
+        "cubic-bezier(0.1, 0.2, 1.5, 0.4)",
+        "cubic-bezier(0.1, 0.2, 0.3)",
+        "cubic-bezier(0.1, 0.2, 0.3, 0.4",
+    ] {
+        assert_eq!(Easing::parse(s), None, "{s}");
+    }
+    assert_eq!(
+        Easing::parse(" Cubic-Bezier(0.1, -2, 0.3, 3) "),
+        Some(Easing::CubicBezier(0.1, -2.0, 0.3, 3.0))
+    );
+}
+
+#[test]
+fn test_active_transition_waits_for_its_delay() {
+    let t = Transition::new("opacity", Duration::from_millis(100))
+        .delay(Duration::from_millis(50))
+        .easing(Easing::Linear);
+    let mut active = ActiveTransition::new("opacity", 0.0, 10.0, &t);
+    assert!(!active.started);
+
+    active.update(Duration::from_millis(40));
+    assert!(!active.started);
+    assert_eq!(active.current(), 0.0);
+    assert!(!active.is_complete());
+
+    // The time past the delay counts toward the transition
+    active.update(Duration::from_millis(30));
+    assert!(active.started);
+    assert_eq!(active.elapsed, Duration::from_millis(20));
+    assert!((active.current() - 2.0).abs() < 1e-4);
+    assert!(!active.is_complete());
+
+    active.update(Duration::from_millis(80));
+    assert_eq!(active.current(), 10.0);
+    assert!(active.is_complete());
+}
+
+#[test]
+fn test_active_transition_with_zero_duration_is_at_its_end() {
+    let t = Transition::new("opacity", Duration::ZERO);
+    let active = ActiveTransition::new("opacity", 0.0, 10.0, &t);
+    assert_eq!(active.current(), 10.0);
+    assert!(active.is_complete());
+}

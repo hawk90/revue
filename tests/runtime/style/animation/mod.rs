@@ -2,6 +2,7 @@
 
 mod easing;
 mod presets;
+mod timing;
 
 use revue::style::{
     AnimationDirection, AnimationFillMode, AnimationGroup, AnimationState, CssKeyframe,
