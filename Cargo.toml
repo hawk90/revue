@@ -6,6 +6,7 @@ members = ["revue-macros", "revue-cli"]
 exclude = [
     "fuzz",
     "playground",
+    "tools/dupfind",
     "tools/theme-builder",
 ]
 resolver = "2"
