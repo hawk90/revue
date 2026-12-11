@@ -1,8 +1,9 @@
 //! Parser tests
 
 use revue::style::{
-    parse_css, AnimationDirection, AnimationFillMode, Color, Display, FlexDirection, Position,
-    Size, Spacing, Style,
+    parse_css, AlignItems, AlignSelf, AnimationDirection, AnimationFillMode, BorderStyle, Color,
+    Display, FlexDirection, FontWeight, JustifyContent, Overflow, Position, Size, Spacing, Style,
+    TextAlign,
 };
 use std::time::Duration;
 
@@ -52,6 +53,10 @@ fn test_parse_css_variables() {
     );
     assert_eq!(sheet.variables.get("--spacing"), Some(&"8".to_string()));
     assert_eq!(sheet.rules.len(), 1);
+
+    assert_eq!(sheet.variable("--primary"), Some("#ff0000"));
+    assert_eq!(sheet.variable("--spacing"), Some("8"));
+    assert_eq!(sheet.variable("--missing"), None);
 }
 
 #[test]
@@ -782,4 +787,267 @@ fn test_keyframes_definition_limit_is_100() {
     let (code, message, _) = parse_err(&defs(101));
     assert_eq!(code, ErrorCode::InvalidValue);
     assert_eq!(message, "Too many @keyframes definitions: 100 (max: 100)");
+}
+
+// =====================================================
+// apply: every keyword wins over an earlier value (#1861)
+// =====================================================
+
+/// Applies each `property: value` after an earlier declaration of the same
+/// property with a different result, so a keyword that set nothing would
+/// leave the earlier value and fail, even when it names the default.
+fn check_keywords<T: PartialEq + std::fmt::Debug + Copy>(
+    property: &str,
+    cases: &[(&str, T)],
+    field: impl Fn(&Style) -> T,
+) {
+    for (value, expected) in cases {
+        let (other, _) = cases
+            .iter()
+            .find(|(_, e)| e != expected)
+            .expect("cases need two results");
+        let style = apply_to(
+            &Style::default(),
+            &format!("{property}: {other}; {property}: {value};"),
+        );
+        assert_eq!(
+            field(&style),
+            *expected,
+            "{property}: {value} after {other}"
+        );
+    }
+}
+
+#[test]
+fn test_apply_each_layout_keyword_overrides_an_earlier_value() {
+    check_keywords(
+        "position",
+        &[
+            ("static", Position::Static),
+            ("relative", Position::Relative),
+            ("absolute", Position::Absolute),
+            ("fixed", Position::Fixed),
+            ("sticky", Position::Sticky),
+        ],
+        |s| s.layout.position,
+    );
+    check_keywords(
+        "flex-direction",
+        &[
+            ("row", FlexDirection::Row),
+            ("column", FlexDirection::Column),
+        ],
+        |s| s.layout.flex_direction,
+    );
+    check_keywords(
+        "justify-content",
+        &[
+            ("start", JustifyContent::Start),
+            ("flex-start", JustifyContent::Start),
+            ("center", JustifyContent::Center),
+            ("end", JustifyContent::End),
+            ("flex-end", JustifyContent::End),
+            ("space-between", JustifyContent::SpaceBetween),
+            ("space-around", JustifyContent::SpaceAround),
+        ],
+        |s| s.layout.justify_content,
+    );
+    check_keywords(
+        "align-items",
+        &[
+            ("start", AlignItems::Start),
+            ("flex-start", AlignItems::Start),
+            ("center", AlignItems::Center),
+            ("end", AlignItems::End),
+            ("flex-end", AlignItems::End),
+            ("stretch", AlignItems::Stretch),
+        ],
+        |s| s.layout.align_items,
+    );
+    check_keywords(
+        "align-self",
+        &[
+            ("auto", AlignSelf::Auto),
+            ("start", AlignSelf::Start),
+            ("flex-start", AlignSelf::Start),
+            ("center", AlignSelf::Center),
+            ("end", AlignSelf::End),
+            ("flex-end", AlignSelf::End),
+            ("stretch", AlignSelf::Stretch),
+        ],
+        |s| s.layout.align_self,
+    );
+}
+
+#[test]
+fn test_apply_each_visual_keyword_overrides_an_earlier_value() {
+    let borders = [
+        ("none", Some(BorderStyle::None)),
+        ("solid", Some(BorderStyle::Solid)),
+        ("dashed", Some(BorderStyle::Dashed)),
+        ("double", Some(BorderStyle::Double)),
+        ("rounded", Some(BorderStyle::Rounded)),
+    ];
+    check_keywords("border-style", &borders, |s| s.visual.border_style);
+    check_keywords("border", &borders, |s| s.visual.border_style);
+    check_keywords(
+        "text-align",
+        &[
+            ("left", TextAlign::Left),
+            ("start", TextAlign::Left),
+            ("center", TextAlign::Center),
+            ("right", TextAlign::Right),
+            ("end", TextAlign::Right),
+        ],
+        |s| s.visual.text_align,
+    );
+    check_keywords(
+        "font-weight",
+        &[
+            ("bold", FontWeight::Bold),
+            ("700", FontWeight::Bold),
+            ("800", FontWeight::Bold),
+            ("900", FontWeight::Bold),
+            ("normal", FontWeight::Normal),
+            ("400", FontWeight::Normal),
+        ],
+        |s| s.visual.font_weight,
+    );
+    for property in ["overflow", "overflow-x", "overflow-y"] {
+        check_keywords(
+            property,
+            &[
+                ("visible", Overflow::Visible),
+                ("hidden", Overflow::Hidden),
+                ("scroll", Overflow::Scroll),
+                ("auto", Overflow::Auto),
+            ],
+            |s| s.visual.overflow,
+        );
+    }
+}
+
+#[test]
+fn test_apply_border_color_and_the_border_shorthand_color() {
+    let style = apply_to(&Style::default(), "border-color: red;");
+    assert_eq!(style.visual.border_color, Color::RED);
+    let style = apply_to(&Style::default(), "border: double blue;");
+    assert_eq!(style.visual.border_style, Some(BorderStyle::Double));
+    assert_eq!(style.visual.border_color, Color::BLUE);
+
+    let mut base = Style::default();
+    base.visual.border_color = Color::GREEN;
+    assert_eq!(
+        apply_to(&base, "border-color: nope;").visual.border_color,
+        Color::GREEN
+    );
+}
+
+#[test]
+fn test_apply_each_padding_and_margin_side_sets_only_that_side() {
+    for (kind, pick) in [
+        (
+            "padding",
+            (|s: &Style| s.spacing.padding) as fn(&Style) -> Spacing,
+        ),
+        ("margin", |s: &Style| s.spacing.margin),
+    ] {
+        for (side, expected) in [
+            (
+                "top",
+                Spacing {
+                    top: 3,
+                    right: 0,
+                    bottom: 0,
+                    left: 0,
+                },
+            ),
+            (
+                "right",
+                Spacing {
+                    top: 0,
+                    right: 3,
+                    bottom: 0,
+                    left: 0,
+                },
+            ),
+            (
+                "bottom",
+                Spacing {
+                    top: 0,
+                    right: 0,
+                    bottom: 3,
+                    left: 0,
+                },
+            ),
+            (
+                "left",
+                Spacing {
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                    left: 3,
+                },
+            ),
+        ] {
+            let style = apply_to(&Style::default(), &format!("{kind}-{side}: 3;"));
+            assert_eq!(pick(&style), expected, "{kind}-{side}");
+        }
+    }
+}
+
+#[test]
+fn test_animation_shorthand_reads_every_direction_and_fill_mode() {
+    let directions = [
+        ("normal", AnimationDirection::Normal),
+        ("reverse", AnimationDirection::Reverse),
+        ("alternate", AnimationDirection::Alternate),
+        ("alternate-reverse", AnimationDirection::AlternateReverse),
+    ];
+    let fills = [
+        ("forwards", AnimationFillMode::Forwards),
+        ("backwards", AnimationFillMode::Backwards),
+        ("both", AnimationFillMode::Both),
+        ("none", AnimationFillMode::None),
+    ];
+    for (direction, expected_direction) in directions {
+        for (fill, expected_fill) in fills {
+            let css = format!(
+                "@keyframes spin {{ from {{ x: 0; }} to {{ x: 1; }} }}
+                 .s {{ animation: spin 1s {direction} {fill}; }}"
+            );
+            let anim = parse_css(&css).unwrap().animation(".s").unwrap();
+            assert_eq!(anim.name(), "spin", "{direction} {fill}");
+            assert_eq!(anim.direction, expected_direction, "{direction} {fill}");
+            assert_eq!(anim.fill_mode, expected_fill, "{direction} {fill}");
+        }
+    }
+}
+
+// =====================================================
+// parse: input that ends early (#1861)
+// =====================================================
+
+#[test]
+fn test_parse_input_that_ends_inside_a_selector_or_after_a_slash_is_an_error() {
+    // Each of these reads up to the last byte; none may read past it.
+    for css in [
+        ".a",
+        ".a /",
+        ".a { color: red; } /",
+        ".a { color: red; } .b",
+    ] {
+        assert!(parse_css(css).is_err(), "{css:?}");
+    }
+}
+
+#[test]
+fn test_parse_a_semicolon_inside_parentheses_stays_in_the_value() {
+    let sheet = parse_css(".a { x: f(a; b); y: 1; }").unwrap();
+    let declarations = &sheet.rules[0].declarations;
+    assert_eq!(declarations.len(), 2);
+    assert_eq!(declarations[0].property, "x");
+    assert_eq!(declarations[0].value, "f(a; b)");
+    assert_eq!(declarations[1].property, "y");
+    assert_eq!(declarations[1].value, "1");
 }

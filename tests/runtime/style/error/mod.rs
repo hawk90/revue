@@ -1,7 +1,8 @@
 //! Error tests
 
 use revue::style::{
-    ErrorCode, ParseErrors, RichParseError, Severity, SourceLocation, Suggestion, KNOWN_PROPERTIES,
+    ErrorCode, ParseError, ParseErrors, RichParseError, Severity, SourceLocation, Suggestion,
+    KNOWN_PROPERTIES,
 };
 
 #[test]
@@ -34,9 +35,20 @@ fn test_error_code_all_codes() {
 
 #[test]
 fn test_error_code_descriptions() {
-    assert!(!ErrorCode::InvalidSyntax.description().is_empty());
-    assert!(!ErrorCode::UnknownProperty.description().is_empty());
-    assert!(!ErrorCode::InvalidValue.description().is_empty());
+    for (code, description) in [
+        (ErrorCode::InvalidSyntax, "invalid syntax"),
+        (ErrorCode::UnknownProperty, "unknown CSS property"),
+        (ErrorCode::InvalidValue, "invalid property value"),
+        (ErrorCode::MissingBrace, "missing closing brace '}'"),
+        (ErrorCode::MissingSemicolon, "missing semicolon ';'"),
+        (ErrorCode::InvalidSelector, "invalid CSS selector"),
+        (ErrorCode::UndefinedVariable, "undefined CSS variable"),
+        (ErrorCode::InvalidColor, "invalid color format"),
+        (ErrorCode::InvalidNumber, "invalid number or unit"),
+        (ErrorCode::EmptyRule, "empty CSS rule"),
+    ] {
+        assert_eq!(code.description(), description, "{code:?}");
+    }
 }
 
 #[test]
@@ -431,14 +443,15 @@ fn test_pretty_print_line_past_source_end_skips_snippet() {
     let error = RichParseError::new(
         ErrorCode::MissingBrace,
         "unclosed",
-        SourceLocation::new(5, 1, 0, 1),
+        SourceLocation::new(2, 1, 0, 1),
     );
     let expected = format!(
         "{BOLD}{RED}error: {RESET}[E004]{RESET} unclosed\n\
-         \x20 {BLUE}-->{RESET} line 5, column 1\n\
+         \x20 {BLUE}-->{RESET} line 2, column 1\n\
          \n  {CYAN}help:{RESET} {}\n",
         ErrorCode::MissingBrace.help()
     );
+    // One past the last line: the first line with no source to show.
     assert_eq!(error.pretty_print("a {\n"), expected);
 }
 
@@ -525,4 +538,66 @@ fn test_suggest_property_finds_close_names_only() {
     // "top" and "gap", but 3 is not below its length
     assert!(suggest_property("xyz").is_empty());
     assert!(suggest_property("").is_empty());
+}
+
+// =====================================================
+// pretty printing at the edges, and ParseError (#1861)
+// =====================================================
+
+#[test]
+fn test_pretty_print_widens_the_gutter_for_the_line_after_the_error() {
+    // Line 999's snippet ends with line 1000, so every gutter is 4 wide.
+    let source: String = (1..=1000).map(|n| format!("line{n}\n")).collect();
+    let error = RichParseError::new(
+        ErrorCode::InvalidValue,
+        "bad",
+        SourceLocation::new(999, 1, 0, 1),
+    );
+    let pretty = error.pretty_print(&source);
+    assert!(
+        pretty.contains("\x1b[2m 998 |\x1b[0m line998\n"),
+        "{pretty:?}"
+    );
+    assert!(
+        pretty.contains("\x1b[34m 999 |\x1b[0m line999\n"),
+        "{pretty:?}"
+    );
+    assert!(
+        pretty.contains("\x1b[2m1000 |\x1b[0m line1000\n"),
+        "{pretty:?}"
+    );
+}
+
+#[test]
+fn test_parse_errors_count_what_was_pushed() {
+    let mut errors = ParseErrors::new();
+    errors.push(RichParseError::new(
+        ErrorCode::InvalidValue,
+        "one",
+        SourceLocation::default(),
+    ));
+    errors.push(RichParseError::new(
+        ErrorCode::EmptyRule,
+        "two",
+        SourceLocation::default(),
+    ));
+    assert_eq!(errors.len(), 2);
+    assert!(!errors.is_empty());
+}
+
+#[test]
+fn test_parse_error_display_and_pretty_print() {
+    let error = ParseError::new("expected '}'", 2, 3);
+    assert_eq!(
+        error.to_string(),
+        "[E001] CSS error at line 2, column 3: expected '}'"
+    );
+
+    let source = ".a {\n  x: 1;\n";
+    let pretty = error.pretty_print(source);
+    assert_eq!(pretty, error.to_rich().pretty_print(source));
+    assert!(pretty.contains("E001"), "{pretty:?}");
+    assert!(pretty.contains("expected '}'"), "{pretty:?}");
+    assert!(pretty.contains("line 2, column 3"), "{pretty:?}");
+    assert!(pretty.contains("  x: 1;"), "{pretty:?}");
 }
