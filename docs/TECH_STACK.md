@@ -64,7 +64,7 @@ See [Custom Implementations](#custom-implementations) below.
 |-------|---------|---------|-------|
 | **unicode-width** | 0.2 | Character width | Base width calculation |
 | **unicode-segmentation** | 1.10 | Grapheme clusters | Emoji, CJK |
-| **unicode-properties** | 0.1 | Emoji presentation | `CharWidthTable` emoji width |
+| **unicode-properties** | 0.1 | Emoji presentation | `CharWidthTable` emoji width (deprecated) |
 | **textwrap** | 0.16 | Text wrapping | Line breaks |
 
 ### Markdown & Syntax
@@ -350,44 +350,12 @@ pub fn render_kitty_image(data: &[u8], width: u32, height: u32) -> String {
 }
 ```
 
-### Character Width Table
+### Character Width
 
-Custom implementation with terminal detection.
-
-```rust
-pub struct CharWidthTable {
-    cjk: u8,
-    emoji: u8,
-    nerd_font: u8,
-    overrides: HashMap<char, u8>,
-}
-
-impl CharWidthTable {
-    pub fn detect() -> Self {
-        // Query terminal for actual character widths
-        let cjk = detect_width('한');
-        let emoji = detect_width('😀');
-        let nerd = detect_width('');
-
-        Self { cjk, emoji, nerd_font: nerd, overrides: HashMap::new() }
-    }
-
-    pub fn width(&self, ch: char) -> u8 {
-        if let Some(&w) = self.overrides.get(&ch) {
-            return w;
-        }
-
-        if is_emoji_presentation(ch) { // unicode-properties
-            return self.emoji;
-        }
-
-        // Use unicode-width as base
-        unicode_width::UnicodeWidthChar::width(ch)
-            .map(|w| w as u8)
-            .unwrap_or(1)
-    }
-}
-```
+One width per character, from unicode-width: `revue::text::char_width` (also at
+`revue::utils::unicode::char_width`) measures every cell for layout, wrapping and the buffer.
+`CharWidthTable` holds per-terminal CJK, emoji and Nerd Font widths, but rendering never read it; it is
+deprecated since 3.20.0, and 4.0 makes the width policy one setting (#1148).
 
 ---
 

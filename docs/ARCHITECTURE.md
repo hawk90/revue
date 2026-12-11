@@ -298,32 +298,15 @@ Unicode handling and text measurement.
 ```
 src/text/
 ├── mod.rs
-├── width.rs         # Character width calculation
-├── detect.rs        # Terminal width detection
-├── wrap.rs          # Text wrapping
-├── grapheme.rs      # Grapheme cluster handling
-└── table.rs         # CharWidthTable
+├── width.rs         # char_width, CharWidthTable (deprecated)
+├── wrap.rs          # Text wrapping and truncation
+└── bidi/            # Bidirectional text
 ```
 
-**Width Detection:**
-
-```rust
-/// Detect actual character width in current terminal
-pub fn detect_char_width(ch: char) -> u8 {
-    // 1. Save cursor position
-    // 2. Print character
-    // 3. Query cursor position
-    // 4. Calculate difference
-}
-
-/// Cached width table
-pub struct CharWidthTable {
-    cjk: u8,           // Default: 2
-    emoji: u8,         // Default: 2
-    nerd_font: u8,     // Configurable
-    overrides: HashMap<char, u8>,
-}
-```
+**Width:** every cell is measured with `char_width` (`utils::unicode::char_width`, built on
+unicode-width), so layout, wrapping and the buffer agree on one width per character. `CharWidthTable`
+holds per-terminal CJK, emoji and Nerd Font widths, but rendering never read it; it is deprecated since
+3.20.0, and 4.0 makes the width policy one setting (#1148).
 
 ### 6. Render Layer (`src/runtime/render/`)
 
