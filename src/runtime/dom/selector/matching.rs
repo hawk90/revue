@@ -149,224 +149,114 @@ where
 /// Does an attribute selector match this node?
 ///
 /// The DOM has no attribute bag, so these map onto what a node actually has:
-/// `class`, `id`, `type` and the boolean states.
+///
+/// - `id` and `type` are strings and take every operator as CSS defines it.
+///   A node without an id has no `id` attribute, so no `[id…]` selector
+///   matches it.
+/// - `class` is the node's class set. The set has no order, so `=` compares
+///   sets (`[class="a b"]` matches a node whose classes are exactly `a` and
+///   `b`) and the other operators test each class on its own
+///   (`[class^=btn]` matches a node with a class starting with `btn`).
+/// - `disabled`, `checked`, `selected`, `focused`/`focus` and
+///   `hovered`/`hover` are boolean states: `[disabled]` and `[disabled=true]`
+///   (also `1` or an empty value) match when the state is on, and `=` with
+///   any other value (`[disabled=false]`) when it is off. Other operators
+///   match nothing.
+///
+/// As in CSS, `^=`, `$=` and `*=` with an empty value match nothing, and so
+/// does `~=` with an empty value or one containing whitespace.
 fn matches_attribute(attr: &AttributeSelector, node: &DomNode) -> bool {
-    use AttributeOp;
-
-    // Helper for case-insensitive comparison
-    let compare = |a: &str, b: &str, case_insensitive: bool| -> bool {
-        if case_insensitive {
-            a.eq_ignore_ascii_case(b)
-        } else {
-            a == b
-        }
-    };
-
+    let op = &attr.op;
+    let value = attr.value.as_deref();
+    let ci = attr.case_insensitive;
     match attr.name.as_str() {
-        "class" => {
-            match &attr.op {
-                AttributeOp::Exists => !node.meta.classes.is_empty(),
-                AttributeOp::ContainsWord => {
-                    if let Some(ref val) = attr.value {
-                        node.meta
-                            .classes
-                            .iter()
-                            .any(|c| compare(c, val, attr.case_insensitive))
-                    } else {
-                        false
-                    }
-                }
-                AttributeOp::Equals => {
-                    // Exact match: classes joined with space equals value
-                    if let Some(ref val) = attr.value {
-                        let classes: Vec<_> = node.meta.classes.iter().collect();
-                        let joined = classes
-                            .iter()
-                            .map(|s| s.as_str())
-                            .collect::<Vec<_>>()
-                            .join(" ");
-                        compare(&joined, val, attr.case_insensitive)
-                    } else {
-                        false
-                    }
-                }
-                AttributeOp::Contains => {
-                    if let Some(ref val) = attr.value {
-                        node.meta.classes.iter().any(|c| {
-                            if attr.case_insensitive {
-                                c.to_lowercase().contains(val.to_lowercase().as_str())
-                            } else {
-                                c.contains(val.as_str())
-                            }
-                        })
-                    } else {
-                        false
-                    }
-                }
-                AttributeOp::StartsWith => {
-                    if let Some(ref val) = attr.value {
-                        node.meta.classes.iter().any(|c| {
-                            if attr.case_insensitive {
-                                c.to_lowercase().starts_with(&val.to_lowercase())
-                            } else {
-                                c.starts_with(val.as_str())
-                            }
-                        })
-                    } else {
-                        false
-                    }
-                }
-                AttributeOp::EndsWith => {
-                    if let Some(ref val) = attr.value {
-                        node.meta.classes.iter().any(|c| {
-                            if attr.case_insensitive {
-                                c.to_lowercase().ends_with(&val.to_lowercase())
-                            } else {
-                                c.ends_with(val.as_str())
-                            }
-                        })
-                    } else {
-                        false
-                    }
-                }
-                AttributeOp::StartsWithWord => {
-                    // CSS |= operator: exact match or starts with value followed by hyphen
-                    if let Some(ref val) = attr.value {
-                        node.meta.classes.iter().any(|c| {
-                            compare(c, val, attr.case_insensitive) || {
-                                let prefix = format!("{}-", val);
-                                if attr.case_insensitive {
-                                    c.to_lowercase().starts_with(&prefix.to_lowercase())
-                                } else {
-                                    c.starts_with(&prefix)
-                                }
-                            }
-                        })
-                    } else {
-                        false
-                    }
-                }
-            }
-        }
-        "id" => {
-            let node_id = node.element_id().unwrap_or("");
-            match &attr.op {
-                AttributeOp::Exists => node.element_id().is_some(),
-                AttributeOp::Equals => {
-                    if let Some(ref val) = attr.value {
-                        compare(node_id, val, attr.case_insensitive)
-                    } else {
-                        false
-                    }
-                }
-                AttributeOp::StartsWith => {
-                    if let Some(ref val) = attr.value {
-                        if attr.case_insensitive {
-                            node_id.to_lowercase().starts_with(&val.to_lowercase())
-                        } else {
-                            node_id.starts_with(val.as_str())
-                        }
-                    } else {
-                        false
-                    }
-                }
-                AttributeOp::EndsWith => {
-                    if let Some(ref val) = attr.value {
-                        if attr.case_insensitive {
-                            node_id.to_lowercase().ends_with(&val.to_lowercase())
-                        } else {
-                            node_id.ends_with(val.as_str())
-                        }
-                    } else {
-                        false
-                    }
-                }
-                AttributeOp::Contains => {
-                    if let Some(ref val) = attr.value {
-                        if attr.case_insensitive {
-                            node_id.to_lowercase().contains(val.to_lowercase().as_str())
-                        } else {
-                            node_id.contains(val.as_str())
-                        }
-                    } else {
-                        false
-                    }
-                }
-                _ => false,
-            }
-        }
+        "class" => matches_class(op, value, ci, node),
+        "id" => node
+            .element_id()
+            .is_some_and(|id| matches_string(op, id, value, ci)),
         "type" => {
-            // Widget type matching
             let widget_type = node.widget_type();
-            match &attr.op {
-                AttributeOp::Exists => !widget_type.is_empty(),
-                AttributeOp::Equals => {
-                    if let Some(ref val) = attr.value {
-                        compare(widget_type, val, attr.case_insensitive)
-                    } else {
-                        false
-                    }
-                }
-                AttributeOp::Contains => {
-                    if let Some(ref val) = attr.value {
-                        if attr.case_insensitive {
-                            widget_type
-                                .to_lowercase()
-                                .contains(val.to_lowercase().as_str())
-                        } else {
-                            widget_type.contains(val.as_str())
-                        }
-                    } else {
-                        false
-                    }
-                }
-                _ => false,
-            }
+            !widget_type.is_empty() && matches_string(op, widget_type, value, ci)
         }
-        "disabled" => match &attr.op {
-            AttributeOp::Exists => node.state.disabled,
-            AttributeOp::Equals => {
-                if let Some(ref val) = attr.value {
-                    let is_true = val.as_str() == "true" || val.as_str() == "1" || val.is_empty();
-                    node.state.disabled == is_true
-                } else {
-                    node.state.disabled
-                }
-            }
-            _ => false,
-        },
-        "checked" => match &attr.op {
-            AttributeOp::Exists => node.state.checked,
-            AttributeOp::Equals => {
-                if let Some(ref val) = attr.value {
-                    let is_true = val.as_str() == "true" || val.as_str() == "1" || val.is_empty();
-                    node.state.checked == is_true
-                } else {
-                    node.state.checked
-                }
-            }
-            _ => false,
-        },
-        "selected" => match &attr.op {
-            AttributeOp::Exists => node.state.selected,
-            AttributeOp::Equals => {
-                if let Some(ref val) = attr.value {
-                    let is_true = val.as_str() == "true" || val.as_str() == "1" || val.is_empty();
-                    node.state.selected == is_true
-                } else {
-                    node.state.selected
-                }
-            }
-            _ => false,
-        },
-        "focused" | "focus" => match &attr.op {
-            AttributeOp::Exists => node.state.focused,
-            _ => false,
-        },
-        "hovered" | "hover" => match &attr.op {
-            AttributeOp::Exists => node.state.hovered,
-            _ => false,
-        },
+        "disabled" => matches_state(op, node.state.disabled, value, ci),
+        "checked" => matches_state(op, node.state.checked, value, ci),
+        "selected" => matches_state(op, node.state.selected, value, ci),
+        "focused" | "focus" => matches_state(op, node.state.focused, value, ci),
+        "hovered" | "hover" => matches_state(op, node.state.hovered, value, ci),
         _ => false,
+    }
+}
+
+/// `[class…]`: `=` compares the class set, the rest test each class.
+fn matches_class(op: &AttributeOp, value: Option<&str>, ci: bool, node: &DomNode) -> bool {
+    let classes = &node.meta.classes;
+    if classes.is_empty() {
+        // No class, no class attribute
+        return false;
+    }
+    match (op, value) {
+        (AttributeOp::Exists, _) => true,
+        (AttributeOp::Equals, Some(value)) => {
+            let wanted: Vec<&str> = value.split_whitespace().collect();
+            // Every wanted class is on the node, and every class on the node
+            // is wanted: equal sets, whatever order either is written in
+            wanted
+                .iter()
+                .all(|w| classes.iter().any(|c| same(c, w, ci)))
+                && classes
+                    .iter()
+                    .all(|c| wanted.iter().any(|w| same(c, w, ci)))
+        }
+        (_, Some(_)) => classes.iter().any(|c| matches_string(op, c, value, ci)),
+        (_, None) => false,
+    }
+}
+
+/// A string attribute that is present, under any operator
+fn matches_string(op: &AttributeOp, actual: &str, value: Option<&str>, ci: bool) -> bool {
+    let Some(value) = value else {
+        return *op == AttributeOp::Exists;
+    };
+    let fold = |s: &str| if ci { s.to_lowercase() } else { s.to_string() };
+    let (actual, value) = (fold(actual), fold(value));
+    match op {
+        AttributeOp::Exists => true,
+        AttributeOp::Equals => actual == value,
+        AttributeOp::ContainsWord => {
+            !value.is_empty()
+                && !value.contains(char::is_whitespace)
+                && actual.split_whitespace().any(|word| word == value)
+        }
+        AttributeOp::StartsWithWord => {
+            actual == value
+                || actual
+                    .strip_prefix(value.as_str())
+                    .is_some_and(|rest| rest.starts_with('-'))
+        }
+        AttributeOp::StartsWith => !value.is_empty() && actual.starts_with(&value),
+        AttributeOp::EndsWith => !value.is_empty() && actual.ends_with(&value),
+        AttributeOp::Contains => !value.is_empty() && actual.contains(&value),
+    }
+}
+
+/// A boolean state: present when on. `=` with true, 1 or an empty value asks
+/// for it on, and any other value for it off.
+fn matches_state(op: &AttributeOp, on: bool, value: Option<&str>, ci: bool) -> bool {
+    match (op, value) {
+        (AttributeOp::Exists, _) => on,
+        (AttributeOp::Equals, Some(value)) => {
+            let wants_on = same(value, "true", ci) || value == "1" || value.is_empty();
+            on == wants_on
+        }
+        _ => false,
+    }
+}
+
+/// Equal, ignoring case when the selector has the `i` flag
+fn same(a: &str, b: &str, ci: bool) -> bool {
+    if ci {
+        a.to_lowercase() == b.to_lowercase()
+    } else {
+        a == b
     }
 }
