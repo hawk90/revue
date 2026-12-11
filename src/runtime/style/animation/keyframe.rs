@@ -113,8 +113,6 @@ pub struct KeyframeAnimation {
     state: AnimationState,
     /// Number of iterations (0 = infinite)
     pub iterations: u32,
-    /// Current iteration
-    current_iteration: u32,
     /// Direction (normal, reverse, alternate)
     pub direction: AnimationDirection,
     /// Fill mode (forwards, backwards, both, none)
@@ -142,7 +140,6 @@ impl KeyframeAnimation {
             pause_time: None,
             state: AnimationState::Pending,
             iterations: 1,
-            current_iteration: 0,
             direction: AnimationDirection::Normal,
             fill_mode: AnimationFillMode::None,
         }
@@ -215,17 +212,24 @@ impl KeyframeAnimation {
     /// Start the animation
     ///
     /// With reduced motion on, it completes at once without moving: with
-    /// fill `Forwards` or `Both` it holds its last keyframe, otherwise the
-    /// frame an iteration starts on (the first keyframe for `Normal`).
+    /// fill `Forwards` or `Both` it holds the frame its last iteration ends
+    /// on, otherwise the frame its first iteration starts on (for `Normal`,
+    /// the last and the first keyframe).
     pub fn start(&mut self) {
+        self.start_at(crate::utils::clock::now());
+    }
+
+    /// Start as if at `at`, so a group can chain animations without a gap
+    pub(crate) fn start_at(&mut self, at: Instant) {
         if crate::utils::prefers_reduced_motion() {
             self.rest();
             return;
         }
 
-        self.start_time = Some(crate::utils::clock::now());
+        self.start_time = Some(at);
+        self.pause_time = None;
         self.state = AnimationState::Running;
-        self.current_iteration = 0;
+        self.update();
     }
 
     /// Complete without moving, for reduced motion
@@ -233,7 +237,16 @@ impl KeyframeAnimation {
         self.start_time = None;
         self.pause_time = None;
         self.state = AnimationState::Completed;
-        self.current_iteration = self.iterations.max(1);
+    }
+
+    /// When the last iteration ends: `None` before it starts, while it runs
+    /// forever, and after reduced motion rested it
+    pub(crate) fn end_time(&self) -> Option<Instant> {
+        if self.iterations == 0 || self.pause_time.is_some() {
+            return None;
+        }
+        let run = self.duration.checked_mul(self.iterations)?;
+        self.start_time?.checked_add(self.delay.checked_add(run)?)
     }
 
     /// Pause the animation
@@ -261,7 +274,6 @@ impl KeyframeAnimation {
         self.start_time = None;
         self.pause_time = None;
         self.state = AnimationState::Pending;
-        self.current_iteration = 0;
     }
 
     /// Check if animation is running
@@ -279,24 +291,87 @@ impl KeyframeAnimation {
         self.state
     }
 
-    /// Get current progress (0.0 to 1.0)
+    /// Get current progress (0.0 to 1.0) through the current iteration
     pub fn progress(&self) -> f32 {
-        let Some(start) = self.start_time else {
-            return 0.0;
-        };
-
-        let elapsed = match (self.state, self.pause_time) {
-            (AnimationState::Running, _) => crate::utils::clock::since(start),
-            // A paused animation holds where it stopped
-            (AnimationState::Paused, Some(pause)) => pause.saturating_duration_since(start),
-            _ => return if self.is_completed() { 1.0 } else { 0.0 },
-        };
-        if elapsed < self.delay {
+        if self.start_time.is_none() {
             return 0.0;
         }
+        self.position().1
+    }
 
-        let elapsed_after_delay = elapsed - self.delay;
-        (elapsed_after_delay.as_secs_f32() / self.duration.as_secs_f32()).clamp(0.0, 1.0)
+    /// The time run since the start, which stops while paused
+    fn run_time(&self) -> Duration {
+        let Some(start) = self.start_time else {
+            return Duration::ZERO;
+        };
+        match self.pause_time {
+            Some(pause) => pause.saturating_duration_since(start),
+            None => crate::utils::clock::since(start),
+        }
+    }
+
+    /// The index of the last iteration (the first, when it runs forever)
+    fn last_iteration(&self) -> u32 {
+        self.iterations.max(1) - 1
+    }
+
+    /// The iteration `run` falls in, how far through it (0 to 1), and
+    /// whether the last one is over. The start time stays fixed, so the delay
+    /// is waited once, and the time past each iteration's end carries on into
+    /// the next. A zero duration is over at once.
+    fn position_at(&self, run: Duration) -> (u32, f32, bool) {
+        let Some(active) = run.checked_sub(self.delay) else {
+            return (0, 0.0, false);
+        };
+        let ended = (self.last_iteration(), 1.0, true);
+        if self.duration.is_zero() {
+            return ended;
+        }
+        // In whole nanoseconds, so an end that falls on a time is reached
+        // there (0.3 s / 0.1 s is not 3 in floating point)
+        let (cycles, into) = super::cycles(active, self.duration);
+        if self.iterations > 0 && cycles >= u128::from(self.iterations) {
+            return ended;
+        }
+        // Saturates: an endless run past u32::MAX iterations keeps its
+        // parity wrong only after centuries
+        let iteration = u32::try_from(cycles).unwrap_or(u32::MAX);
+        (iteration, into, false)
+    }
+
+    /// The iteration and how far through it, in the current state
+    fn position(&self) -> (u32, f32) {
+        match self.state {
+            AnimationState::Pending => (0, 0.0),
+            AnimationState::Running | AnimationState::Paused => {
+                let (iteration, progress, _) = self.position_at(self.run_time());
+                (iteration, progress)
+            }
+            AnimationState::Completed => {
+                // Rested for reduced motion without a forwards fill: the frame
+                // the first iteration starts on
+                let rested = self.start_time.is_none();
+                let fills_forwards = matches!(
+                    self.fill_mode,
+                    AnimationFillMode::Forwards | AnimationFillMode::Both
+                );
+                if rested && !fills_forwards {
+                    (0, 0.0)
+                } else {
+                    (self.last_iteration(), 1.0)
+                }
+            }
+        }
+    }
+
+    /// Whether `iteration` runs from 100% to 0%
+    fn is_reverse(&self, iteration: u32) -> bool {
+        match self.direction {
+            AnimationDirection::Normal => false,
+            AnimationDirection::Reverse => true,
+            AnimationDirection::Alternate => iteration % 2 == 1,
+            AnimationDirection::AlternateReverse => iteration.is_multiple_of(2),
+        }
     }
 
     /// Get current value for a property
@@ -307,44 +382,11 @@ impl KeyframeAnimation {
             return 0.0;
         }
 
-        let progress = self.progress();
-
-        // Handle fill modes
-        if self.state == AnimationState::Pending
-            && matches!(
-                self.fill_mode,
-                AnimationFillMode::Backwards | AnimationFillMode::Both
-            )
-        {
-            // Return initial value during delay
-            return self
-                .keyframes
-                .first()
-                .and_then(|kf| kf.get(property))
-                .unwrap_or(0.0);
-        }
-
-        if self.state == AnimationState::Completed
-            && matches!(
-                self.fill_mode,
-                AnimationFillMode::Forwards | AnimationFillMode::Both
-            )
-        {
-            // Return final value after completion
-            return self
-                .keyframes
-                .last()
-                .and_then(|kf| kf.get(property))
-                .unwrap_or(0.0);
-        }
-
-        // Calculate direction for this iteration
-        let is_reverse = match self.direction {
-            AnimationDirection::Normal => false,
-            AnimationDirection::Reverse => true,
-            AnimationDirection::Alternate => self.current_iteration % 2 == 1,
-            AnimationDirection::AlternateReverse => self.current_iteration.is_multiple_of(2),
-        };
+        // Before the start and during the delay this is the frame the first
+        // iteration starts on, after the end the frame the last one ends on:
+        // the backwards and forwards fills, which follow the direction
+        let (iteration, progress) = self.position();
+        let is_reverse = self.is_reverse(iteration);
 
         // Apply easing and direction
         let t = match self.easing {
@@ -383,8 +425,8 @@ impl KeyframeAnimation {
         prev_val + (next_val - prev_val) * local_t
     }
 
-    /// Update animation state
-    fn update(&mut self) {
+    /// Update animation state: complete it once its last iteration is over
+    pub(crate) fn update(&mut self) {
         // Reduced motion turned on while it ran: it stops as if started now
         if matches!(self.state, AnimationState::Running | AnimationState::Paused)
             && crate::utils::prefers_reduced_motion()
@@ -392,31 +434,8 @@ impl KeyframeAnimation {
             self.rest();
             return;
         }
-        if self.state != AnimationState::Running {
-            return;
-        }
-
-        let Some(start) = self.start_time else {
-            return;
-        };
-
-        let elapsed = crate::utils::clock::since(start);
-        if elapsed < self.delay {
-            return;
-        }
-
-        let elapsed_after_delay = elapsed - self.delay;
-        let iteration_progress = elapsed_after_delay.as_secs_f32() / self.duration.as_secs_f32();
-
-        if iteration_progress >= 1.0 {
-            self.current_iteration += 1;
-
-            if self.iterations > 0 && self.current_iteration >= self.iterations {
-                self.state = AnimationState::Completed;
-            } else {
-                // Start next iteration
-                self.start_time = Some(crate::utils::clock::now());
-            }
+        if self.state == AnimationState::Running && self.position_at(self.run_time()).2 {
+            self.state = AnimationState::Completed;
         }
     }
 }

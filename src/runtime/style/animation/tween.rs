@@ -22,10 +22,8 @@ pub struct Tween {
     pub delay: Duration,
     /// Number of times to repeat (0 = no repeat)
     pub repeat: u32,
-    repeat_count: u32,
     /// Enable reverse (ping-pong) mode
     pub reverse: bool,
-    current_direction: bool, // false = forward, true = backward
 }
 
 impl Tween {
@@ -41,9 +39,7 @@ impl Tween {
             state: AnimationState::Pending,
             delay: Duration::ZERO,
             repeat: 0,
-            repeat_count: 0,
             reverse: false,
-            current_direction: false,
         }
     }
 
@@ -85,8 +81,6 @@ impl Tween {
         self.start_time = Some(crate::utils::clock::now());
         self.pause_time = None;
         self.state = AnimationState::Running;
-        self.repeat_count = 0;
-        self.current_direction = false;
     }
 
     /// Pause the animation
@@ -116,8 +110,6 @@ impl Tween {
         self.start_time = None;
         self.pause_time = None;
         self.state = AnimationState::Pending;
-        self.repeat_count = 0;
-        self.current_direction = false;
     }
 
     /// Get current animation state
@@ -141,8 +133,41 @@ impl Tween {
     fn rest(&mut self) {
         self.pause_time = None;
         self.state = AnimationState::Completed;
-        self.repeat_count = self.repeat;
-        self.current_direction = self.reverse && self.repeat % 2 == 1;
+    }
+
+    /// Whether run `run` (0 is the first, then each repeat) goes back from
+    /// `to` to `from`
+    fn is_backward(&self, run: u64) -> bool {
+        self.reverse && run % 2 == 1
+    }
+
+    /// The value the last run ends on
+    fn end_value(&self) -> f32 {
+        if self.is_backward(u64::from(self.repeat)) {
+            self.from
+        } else {
+            self.to
+        }
+    }
+
+    /// The run the time since `start` falls in, how far through it (0 to 1),
+    /// and whether the last run is over. The start stays fixed, so the delay
+    /// is waited once and the time past each run's end carries on into the
+    /// next. A zero duration is over at once.
+    fn position(&self, start: Instant) -> (u64, f32, bool) {
+        let Some(active) = self.elapsed_since(start).checked_sub(self.delay) else {
+            return (0, 0.0, false);
+        };
+        let runs = u64::from(self.repeat) + 1;
+        if self.duration.is_zero() {
+            return (runs - 1, 1.0, true);
+        }
+        let (cycles, into) = super::cycles(active, self.duration);
+        if cycles >= u128::from(runs) {
+            return (runs - 1, 1.0, true);
+        }
+        // Below `runs`, so it fits
+        (cycles as u64, into, false)
     }
 
     /// Whether reduced motion stops this running or paused tween
@@ -159,69 +184,26 @@ impl Tween {
             self.rest();
         }
 
-        // Pending state should return initial value, not final
-        if self.state == AnimationState::Pending {
-            return self.from;
+        match self.state {
+            AnimationState::Pending => return self.from,
+            AnimationState::Completed => return self.end_value(),
+            AnimationState::Running | AnimationState::Paused => {}
         }
-
-        // Completed returns value based on direction
-        if self.state == AnimationState::Completed {
-            return if self.current_direction {
-                self.from
-            } else {
-                self.to
-            };
-        }
-
         let Some(start) = self.start_time else {
             return self.from;
         };
 
-        let elapsed = self.elapsed_since(start);
-
-        // Handle delay
-        if elapsed < self.delay {
-            return self.from;
-        }
-
-        let elapsed_after_delay = elapsed - self.delay;
-        let progress = elapsed_after_delay.as_secs_f32() / self.duration.as_secs_f32();
-
-        // A paused tween holds where it stopped, so it finishes nothing
-        let progress = if self.state == AnimationState::Paused {
-            progress.min(1.0)
-        } else {
-            progress
-        };
-
-        if progress >= 1.0 && self.state == AnimationState::Running {
-            // Check for repeat
-            if self.repeat > 0 && self.repeat_count < self.repeat {
-                self.repeat_count += 1;
-                self.start_time = Some(crate::utils::clock::now());
-
-                if self.reverse {
-                    self.current_direction = !self.current_direction;
-                }
-
-                return if self.current_direction {
-                    self.to
-                } else {
-                    self.from
-                };
+        let (run, progress, over) = self.position(start);
+        if over {
+            // A paused tween holds where it stopped, so it finishes nothing
+            if self.state == AnimationState::Running {
+                self.state = AnimationState::Completed;
             }
-
-            self.state = AnimationState::Completed;
-            return if self.current_direction {
-                self.from
-            } else {
-                self.to
-            };
+            return self.end_value();
         }
 
         let eased = (self.easing)(progress);
-
-        if self.current_direction {
+        if self.is_backward(run) {
             self.to + (self.from - self.to) * eased
         } else {
             self.from + (self.to - self.from) * eased
@@ -236,7 +218,7 @@ impl Tween {
         }
     }
 
-    /// Get progress (0.0 - 1.0)
+    /// Get progress (0.0 - 1.0) through the current run
     ///
     /// 1.0 once completed, and while reduced motion is on.
     pub fn progress(&self) -> f32 {
@@ -246,14 +228,12 @@ impl Tween {
         let Some(start) = self.start_time else {
             return 0.0;
         };
-
-        let elapsed = self.elapsed_since(start);
-        if elapsed < self.delay {
-            return 0.0;
+        let (_, progress, over) = self.position(start);
+        if over {
+            1.0
+        } else {
+            progress
         }
-
-        let elapsed_after_delay = elapsed - self.delay;
-        (elapsed_after_delay.as_secs_f32() / self.duration.as_secs_f32()).clamp(0.0, 1.0)
     }
 }
 

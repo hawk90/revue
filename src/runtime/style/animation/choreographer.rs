@@ -86,10 +86,15 @@ impl Choreographer {
         }
     }
 
-    /// Update all animations
+    /// Advance every group and staggered set
     pub fn update(&mut self) {
         for group in self.groups.values_mut() {
             group.update();
+        }
+        for anims in self.staggered.values_mut() {
+            for anim in anims {
+                anim.update();
+            }
         }
     }
 

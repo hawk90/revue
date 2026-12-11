@@ -1,7 +1,7 @@
 //! Keyframe animations, tweens, groups and staggered sets over mock time
 //!
-//! Reads land exactly on iteration ends, so the expected values hold whether
-//! or not the time past an iteration end carries over (#1890).
+//! The start time stays fixed: the delay is waited once, and the time past an
+//! iteration's end carries on into the next (#1890).
 
 use revue::style::{
     AnimationDirection, AnimationFillMode, AnimationGroup, AnimationState, Choreographer,
@@ -346,4 +346,254 @@ fn test_choreographer_starts_and_updates_a_named_group() {
     c.start("g");
     c.update();
     assert!(c.is_completed("g"));
+}
+
+// =============================================================================
+// Timing from a fixed start (#1889, #1890, #1891, #1894)
+// =============================================================================
+
+#[test]
+fn test_keyframe_waits_its_delay_once() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    // 100 ms delay, then 2 iterations of 100 ms: over at 300 ms
+    let mut a = x_anim().delay(ms(100)).iterations(2);
+    a.start();
+    time.advance_ms(200);
+    assert_eq!(a.get("x"), 0.0);
+    time.advance_ms(50);
+    assert_eq!(a.get("x"), 50.0);
+    time.advance_ms(50);
+    a.get("x");
+    assert_eq!(a.state(), AnimationState::Completed);
+}
+
+#[test]
+fn test_keyframe_carries_the_time_past_an_iteration_end() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut a = x_anim().iterations(2);
+    a.start();
+    time.advance_ms(150);
+    assert_eq!(a.get("x"), 50.0);
+    assert_eq!(a.progress(), 0.5);
+}
+
+#[test]
+fn test_keyframe_counts_every_iteration_that_passed() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut a = x_anim().iterations(3);
+    a.start();
+    time.advance_ms(250);
+    assert_eq!(a.get("x"), 50.0);
+    assert!(a.is_running());
+    time.advance_ms(100);
+    a.get("x");
+    assert_eq!(a.state(), AnimationState::Completed);
+
+    // Alternate: the third of four iterations runs forward again
+    let mut a = x_anim()
+        .iterations(4)
+        .direction(AnimationDirection::Alternate);
+    a.start();
+    time.advance_ms(225);
+    assert_eq!(a.get("x"), 25.0);
+    time.advance_ms(100);
+    assert_eq!(a.get("x"), 75.0);
+}
+
+#[test]
+fn test_keyframe_pause_holds_across_an_iteration_end() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut a = x_anim().iterations(2);
+    a.start();
+    time.advance_ms(90);
+    a.pause();
+    time.advance_ms(500);
+    assert_near(a.get("x"), 90.0);
+    a.resume();
+    time.advance_ms(20);
+    assert_near(a.get("x"), 10.0);
+    assert!(a.is_running());
+}
+
+#[test]
+fn test_zero_duration_is_over_at_once() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut a = x_anim().duration(Duration::ZERO);
+    a.start();
+    assert!(a.is_completed());
+    assert_eq!(a.get("x"), 100.0);
+    assert_eq!(a.progress(), 1.0);
+
+    // After a delay, it is over once the delay is
+    let mut a = x_anim().duration(Duration::ZERO).delay(ms(50));
+    a.start();
+    assert_eq!(a.get("x"), 0.0);
+    assert!(a.is_running());
+    time.advance_ms(50);
+    assert_eq!(a.get("x"), 100.0);
+    assert!(a.is_completed());
+
+    let mut t = Tween::new(0.0, 10.0, Duration::ZERO);
+    t.start();
+    assert_eq!(t.value(), 10.0);
+    assert!(t.is_completed());
+    assert_eq!(t.progress(), 1.0);
+    let mut t = Tween::new(0.0, 10.0, Duration::ZERO)
+        .reverse(true)
+        .repeat(1);
+    t.start();
+    assert_eq!(t.value(), 0.0);
+    assert!(t.is_completed());
+}
+
+/// x goes 10 → 90 over 100 ms, in `direction` with `fill`
+fn fill_anim(direction: AnimationDirection, fill: AnimationFillMode) -> KeyframeAnimation {
+    KeyframeAnimation::new("x")
+        .duration(ms(100))
+        .direction(direction)
+        .keyframe(0, |k| k.set("x", 10.0))
+        .keyframe(100, |k| k.set("x", 90.0))
+        .fill_mode(fill)
+}
+
+#[test]
+fn test_fills_take_the_frame_of_the_first_and_last_iteration() {
+    use AnimationDirection::{Alternate, AlternateReverse, Normal, Reverse};
+    // direction, iterations, backwards fill, forwards fill
+    let cases = [
+        (Normal, 1, 10.0, 90.0),
+        (Normal, 2, 10.0, 90.0),
+        (Reverse, 1, 90.0, 10.0),
+        (Reverse, 2, 90.0, 10.0),
+        (Alternate, 1, 10.0, 90.0),
+        (Alternate, 2, 10.0, 10.0),
+        (Alternate, 3, 10.0, 90.0),
+        (AlternateReverse, 1, 90.0, 10.0),
+        (AlternateReverse, 2, 90.0, 90.0),
+    ];
+    let time = MockTime::new();
+    let _clock = time.install();
+    for (direction, iterations, backwards, forwards) in cases {
+        let case = format!("{direction:?} x{iterations}");
+        let mut a = fill_anim(direction, AnimationFillMode::Both).iterations(iterations);
+        assert_eq!(a.get("x"), backwards, "{case} before the start");
+        a.start();
+        time.advance_ms(100 * u64::from(iterations));
+        assert_eq!(a.get("x"), forwards, "{case} after the end");
+        assert!(a.is_completed(), "{case}");
+        // Read long after the end, in one go
+        let mut a = fill_anim(direction, AnimationFillMode::Forwards).iterations(iterations);
+        a.start();
+        time.advance_ms(1000);
+        assert_eq!(a.get("x"), forwards, "{case} read late");
+    }
+}
+
+#[test]
+fn test_tween_waits_its_delay_once_and_carries_over() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut t = Tween::new(0.0, 10.0, ms(100)).delay(ms(100)).repeat(1);
+    t.start();
+    time.advance_ms(250);
+    assert_eq!(t.value(), 5.0);
+    time.advance_ms(50);
+    assert_eq!(t.value(), 10.0);
+    assert!(t.is_completed());
+
+    let mut t = Tween::new(0.0, 10.0, ms(100)).repeat(1);
+    t.start();
+    time.advance_ms(150);
+    assert_eq!(t.value(), 5.0);
+    assert_eq!(t.progress(), 0.5);
+
+    // Every repeat that passed counts: two repeats are over at 300 ms
+    let mut t = Tween::new(0.0, 10.0, ms(100)).reverse(true).repeat(2);
+    t.start();
+    time.advance_ms(250);
+    assert_eq!(t.value(), 5.0);
+    time.advance_ms(50);
+    assert_eq!(t.value(), 10.0);
+    assert!(t.is_completed());
+}
+
+#[test]
+fn test_tween_paused_past_its_end_finishes_nothing() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut t = Tween::new(0.0, 10.0, ms(100));
+    t.start();
+    time.advance_ms(120);
+    t.pause();
+    assert_eq!(t.value(), 10.0);
+    assert_eq!(t.state(), AnimationState::Paused);
+    assert_eq!(t.progress(), 1.0);
+    t.resume();
+    assert_eq!(t.value(), 10.0);
+    assert!(t.is_completed());
+}
+
+#[test]
+fn test_parallel_group_completes_without_reading_its_animations() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut g = AnimationGroup::parallel()
+        .with_animation(x_anim())
+        .with_animation(x_anim().duration(ms(200)));
+    g.start();
+    time.advance_ms(150);
+    g.update();
+    assert!(!g.is_completed());
+    time.advance_ms(350);
+    g.update();
+    assert!(g.is_completed());
+}
+
+#[test]
+fn test_sequential_group_chains_from_each_end_not_from_the_update() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut g = AnimationGroup::sequential()
+        .with_animation(x_anim())
+        .with_animation(x_anim());
+    g.start();
+    // Noticed 50 ms late: the second one still started at 100 ms
+    time.advance_ms(150);
+    g.update();
+    time.advance_ms(25);
+    assert_eq!(g.animations_mut()[1].get("x"), 75.0);
+
+    // One late update runs through every animation that is already over
+    let mut g = AnimationGroup::sequential()
+        .with_animation(x_anim())
+        .with_animation(x_anim())
+        .with_animation(x_anim());
+    g.start();
+    time.advance_ms(250);
+    g.update();
+    let states: Vec<_> = g.animations_mut().iter().map(|a| a.state()).collect();
+    use AnimationState::{Completed, Running};
+    assert_eq!(states, [Completed, Completed, Running]);
+    assert_eq!(g.animations_mut()[2].get("x"), 50.0);
+    time.advance_ms(50);
+    g.update();
+    assert!(g.is_completed());
+}
+
+#[test]
+fn test_choreographer_update_advances_staggered_sets() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut c = Choreographer::new();
+    c.add_staggered("list", 3, ms(10), |_| x_anim());
+    c.start("list");
+    time.advance_ms(200);
+    assert!(!c.is_completed("list"));
+    c.update();
+    assert!(c.is_completed("list"));
 }
