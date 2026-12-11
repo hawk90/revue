@@ -200,6 +200,10 @@ fn test_easing_parse_cubic_bezier_needs_finite_y() {
         "cubic-bezier(0.1, 0.2, 1.5, 0.4)",
         "cubic-bezier(0.1, 0.2, 0.3)",
         "cubic-bezier(0.1, 0.2, 0.3, 0.4",
+        // A part that is not a number drops the curve, not just the part
+        "cubic-bezier(0.1, foo, 0.2, 0.3, 0.4)",
+        "cubic-bezier(0.1, 0.2, 0.3, 0.4, foo)",
+        "cubic-bezier(, 0.1, 0.2, 0.3, 0.4)",
     ] {
         assert_eq!(Easing::parse(s), None, "{s}");
     }

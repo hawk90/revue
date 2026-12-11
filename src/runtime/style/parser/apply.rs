@@ -166,19 +166,27 @@ fn apply_display_layout(style: &mut Style, property: &str, value: &str) -> bool 
 fn apply_grid_properties(style: &mut Style, property: &str, value: &str) -> bool {
     match property {
         "grid-template-columns" => {
-            style.layout.grid_template_columns = parse_grid_template(value);
+            if let Some(template) = parse_grid_template(value) {
+                style.layout.grid_template_columns = template;
+            }
             true
         }
         "grid-template-rows" => {
-            style.layout.grid_template_rows = parse_grid_template(value);
+            if let Some(template) = parse_grid_template(value) {
+                style.layout.grid_template_rows = template;
+            }
             true
         }
         "grid-column" => {
-            style.layout.grid_column = parse_grid_placement(value);
+            if let Some(placement) = parse_grid_placement(value) {
+                style.layout.grid_column = placement;
+            }
             true
         }
         "grid-row" => {
-            style.layout.grid_row = parse_grid_placement(value);
+            if let Some(placement) = parse_grid_placement(value) {
+                style.layout.grid_row = placement;
+            }
             true
         }
         _ => false,
@@ -231,13 +239,11 @@ fn apply_position_offsets(style: &mut Style, property: &str, value: &str) -> boo
 ///
 /// If the value starts with "calc(", it is parsed as a calc expression and
 /// resolved against a default parent size of 80 (standard terminal width).
-/// Otherwise, it falls back to the normal `parse_size` behavior.
-fn parse_size_or_calc(value: &str) -> crate::style::Size {
+/// Otherwise it is read by `parse_size`. `None` when it is neither.
+fn parse_size_or_calc(value: &str) -> Option<crate::style::Size> {
     if value.trim().starts_with("calc(") {
-        if let Some(expr) = parse_calc(value) {
-            // Resolve immediately with a default parent size of 80 columns
-            return expr.to_size(80);
-        }
+        // Resolve immediately with a default parent size of 80 columns
+        return parse_calc(value).map(|expr| expr.to_size(80));
     }
     parse_size(value)
 }
@@ -278,27 +284,39 @@ fn apply_sizing(style: &mut Style, property: &str, value: &str) -> bool {
             true
         }
         "width" => {
-            style.sizing.width = parse_size_or_calc(value);
+            if let Some(size) = parse_size_or_calc(value) {
+                style.sizing.width = size;
+            }
             true
         }
         "height" => {
-            style.sizing.height = parse_size_or_calc(value);
+            if let Some(size) = parse_size_or_calc(value) {
+                style.sizing.height = size;
+            }
             true
         }
         "min-width" => {
-            style.sizing.min_width = parse_size_or_calc(value);
+            if let Some(size) = parse_size_or_calc(value) {
+                style.sizing.min_width = size;
+            }
             true
         }
         "max-width" => {
-            style.sizing.max_width = parse_size_or_calc(value);
+            if let Some(size) = parse_size_or_calc(value) {
+                style.sizing.max_width = size;
+            }
             true
         }
         "min-height" => {
-            style.sizing.min_height = parse_size_or_calc(value);
+            if let Some(size) = parse_size_or_calc(value) {
+                style.sizing.min_height = size;
+            }
             true
         }
         "max-height" => {
-            style.sizing.max_height = parse_size_or_calc(value);
+            if let Some(size) = parse_size_or_calc(value) {
+                style.sizing.max_height = size;
+            }
             true
         }
         _ => false,
