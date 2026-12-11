@@ -23,14 +23,9 @@ This document describes the GitHub settings for the revue repository.
   - [x] Require branches to be up to date before merging
 
   **Required checks:**
-  - `Check`
-  - `Test (ubuntu-latest)`
-  - `Test (macos-latest)`
-  - `Test (windows-latest)`
-  - `Format`
-  - `Clippy`
-  - `Validate Commits` (commitlint)
-  - `Validate PR Title`
+  - `CI Gate`: it waits for every required CI job (format, clippy, each
+    `Test (...)` job, coverage, MSRV, docs, and the rest) and fails if one
+    did not succeed, so job names can change without touching this setting
 
 #### Additional Protection
 

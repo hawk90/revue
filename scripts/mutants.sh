@@ -18,8 +18,10 @@
 set -eu
 
 MAX_SHARDS=${MAX_SHARDS:-4}
-# Mutants one shard is given before another shard is added
-PER_SHARD=${PER_SHARD:-25}
+# Mutants one shard is given before another shard is added. At 25, PRs of
+# 60-100 mutants took 3-4 runners for 25-31 min each while other PRs' jobs
+# waited; the run does not gate, so fewer, longer shards cost nothing.
+PER_SHARD=${PER_SHARD:-40}
 
 cd "$(dirname "$0")/.."
 
