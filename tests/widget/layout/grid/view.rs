@@ -476,11 +476,11 @@ proptest! {
         }
     }
 
-    /// With a gap, each child's cell still starts at its track's start: the
-    /// tracks before it and their gaps. (Where a cell ends is #881: it runs
-    /// over the gap.)
+    /// With a gap, each child fills exactly its cell: from its track's
+    /// start, after the tracks before it and their gaps, to its track's end.
+    /// The gaps stay blank (#881).
     #[test]
-    fn prop_grid_cells_start_after_the_gaps(
+    fn prop_grid_cells_fill_their_tracks_and_leave_the_gaps(
         cols in 1usize..5,
         rows_n in 1usize..4,
         col_gap in 0u16..4,
@@ -496,13 +496,20 @@ proptest! {
         let avail_w = w.saturating_sub(col_gap * (cols as u16 - 1));
         let avail_h = h.saturating_sub(row_gap * (rows_n as u16 - 1));
         let (xs, ys) = (bounds(avail_w, cols), bounds(avail_h, rows_n));
-        for r in 0..rows_n {
-            for c in 0..cols {
-                let (x, y) = (xs[c] + c as u16 * col_gap, ys[r] + r as u16 * row_gap);
-                let (cw, rh) = (xs[c + 1] - xs[c], ys[r + 1] - ys[r]);
-                if cw > 0 && rh > 0 && x < w && y < h {
-                    prop_assert_eq!(sym(&buffer, x, y), (b'a' + (r * cols + c) as u8) as char);
-                }
+        // The track a position is in, or None in a gap
+        let track = |p: u16, ends: &[u16], gap: u16| {
+            (0..ends.len() - 1).find(|&i| {
+                let start = ends[i] + i as u16 * gap;
+                p >= start && p < start + ends[i + 1] - ends[i]
+            })
+        };
+        for y in 0..h {
+            for x in 0..w {
+                let expected = match (track(x, &xs, col_gap), track(y, &ys, row_gap)) {
+                    (Some(c), Some(r)) => (b'a' + (r * cols + c) as u8) as char,
+                    _ => ' ',
+                };
+                prop_assert_eq!(sym(&buffer, x, y), expected, "({}, {})", x, y);
             }
         }
     }
@@ -583,4 +590,69 @@ fn many_tracks_with_gaps_do_not_overflow() {
             ..Default::default()
         }));
     assert!(blank(&render(&g, 40, 5)));
+}
+
+/// An item ends where its last track ends, not where the next one starts a
+/// gap further: the gutters between fixed tracks stay blank (#881)
+#[test]
+fn items_end_at_their_track_not_over_the_gap() {
+    let g = Grid::new()
+        .columns(vec![TrackSize::Fixed(5), TrackSize::Fixed(5)])
+        .rows(vec![TrackSize::Fixed(2), TrackSize::Fixed(2)])
+        .col_gap(2)
+        .row_gap(1)
+        .child(Fill('a'))
+        .child(Fill('b'))
+        .child(Fill('c'))
+        .child(Fill('d'));
+    assert_eq!(
+        rows(&render(&g, 14, 6)),
+        vec![
+            "aaaaa  bbbbb  ",
+            "aaaaa  bbbbb  ",
+            "              ",
+            "ccccc  ddddd  ",
+            "ccccc  ddddd  ",
+            "              ",
+        ]
+    );
+}
+
+/// A span covers the gaps between its tracks, and none after its last one
+#[test]
+fn a_span_covers_the_gaps_inside_it() {
+    let g = Grid::new()
+        .columns(vec![TrackSize::Fixed(3); 3])
+        .col_gap(2)
+        .item(GridItem::new(Fill('a')).place(GridPlacement::col_span(0, 2)))
+        .child(Fill('b'));
+    assert_eq!(rows(&render(&g, 15, 1)), vec!["aaaaaaaa  bbb  "]);
+}
+
+/// A span past the last track ends with it, not at the area's edge
+#[test]
+fn a_span_past_the_last_track_ends_with_it() {
+    let g = Grid::new()
+        .columns(vec![TrackSize::Fixed(3), TrackSize::Fixed(3)])
+        .rows(vec![TrackSize::Fixed(1)])
+        .col_gap(1)
+        .item(GridItem::new(Fill('a')).place(GridPlacement {
+            col_start: 1,
+            col_end: 9,
+            row_start: 1,
+            row_end: 2,
+        }));
+    assert_eq!(rows(&render(&g, 12, 1)), vec!["aaaaaaa     "]);
+}
+
+/// An item starting after the last defined track is not drawn: there is no
+/// track for it
+#[test]
+fn an_item_past_the_last_track_is_not_drawn() {
+    let g = Grid::new()
+        .columns(vec![TrackSize::Fixed(3), TrackSize::Fixed(3)])
+        .rows(vec![TrackSize::Fixed(1)])
+        .col_gap(1)
+        .item(GridItem::new(Fill('a')).at(3, 1));
+    assert!(blank(&render(&g, 12, 1)));
 }
