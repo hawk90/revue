@@ -12,13 +12,26 @@ use std::collections::{HashMap, HashSet, VecDeque};
 // Import StyleMerge trait for merge() method
 use super::merge::StyleMerge;
 
-/// Check if a selector contains state-dependent or position-dependent pseudo-classes
-/// These pseudo-classes depend on runtime state or DOM position and shouldn't be cached
-fn has_dynamic_pseudo_class(selector: &Selector) -> bool {
-    selector
-        .parts
-        .iter()
-        .any(|(part, _)| part.pseudo_classes.iter().any(is_dynamic_pseudo_class))
+/// Whether `selector` can change its match while the node keeps its DomId:
+/// it reads node state or position, through a pseudo-class (`:hover`,
+/// `:first-child`) or a state attribute (`[disabled]`, `[focus]`), in any of
+/// its parts
+fn is_dynamic_selector(selector: &Selector) -> bool {
+    selector.parts.iter().any(|(part, _)| {
+        part.pseudo_classes.iter().any(is_dynamic_pseudo_class)
+            || part
+                .attributes
+                .iter()
+                .any(|attr| is_state_attribute(&attr.name))
+    })
+}
+
+/// The attribute names that read node state rather than the widget's meta
+fn is_state_attribute(name: &str) -> bool {
+    matches!(
+        name,
+        "disabled" | "checked" | "selected" | "focused" | "focus" | "hovered" | "hover"
+    )
 }
 
 /// Whether `pseudo` can change its match without the node's DomId changing
@@ -283,7 +296,9 @@ impl<'a> StyleResolver<'a> {
     /// Clear the match cache
     ///
     /// Call this when the DOM structure changes (nodes added/removed) or when
-    /// classes/attributes are modified that might affect selector matching.
+    /// a node's element id, classes or widget type change. Node state
+    /// (hover, focus, disabled, ...) needs no clearing: answers that depend on
+    /// it are never cached.
     pub fn clear_cache(&mut self) {
         self.match_cache.clear();
     }
@@ -296,8 +311,10 @@ impl<'a> StyleResolver<'a> {
     /// Results are cached by DomId for subsequent calls, reducing selector
     /// matching overhead for frequently-styled nodes.
     ///
-    /// Note: Matches involving state-dependent pseudo-classes (:hover, :focus, etc.)
-    /// are not cached since their results can change without the DomId changing.
+    /// Note: a node is not cached when any selector that could match it reads
+    /// node state or position (`:hover`, `:first-child`, `[disabled]`, ...),
+    /// matching or not, since the answer can change without the DomId
+    /// changing.
     pub fn match_node<F>(&mut self, node: &DomNode, get_node: F) -> Vec<MatchedRule<'_>>
     where
         F: Fn(DomId) -> Option<&'a DomNode>,
@@ -330,16 +347,17 @@ impl<'a> StyleResolver<'a> {
 
         // Pre-allocate with reasonable capacity (most nodes match < 8 rules)
         let mut matched = Vec::with_capacity(4);
-        let mut has_dynamic_pseudo = false;
+        let mut dynamic = false;
 
         // Only check candidate selectors (not all selectors)
         for &idx in &candidates {
             let (selector, rule_idx) = &self.selectors[idx];
+            // A dynamic candidate makes the answer unsafe to keep whether it
+            // matches now or not: `:hover` that misses now can match later
+            if is_dynamic_selector(selector) {
+                dynamic = true;
+            }
             if self.matches(selector, node, &get_node) {
-                // Check if this selector uses dynamic pseudo-classes
-                if has_dynamic_pseudo_class(selector) {
-                    has_dynamic_pseudo = true;
-                }
                 matched.push((idx, *rule_idx)); // Store (selector_index, rule_index)
             }
         }
@@ -376,10 +394,9 @@ impl<'a> StyleResolver<'a> {
             }
         }
 
-        // Only cache if there are no dynamic pseudo-classes involved
-        // Dynamic pseudo-classes depend on node state (hover, focus, etc.)
-        // which can change without the DomId changing, making cache entries invalid
-        if !has_dynamic_pseudo && !matched.is_empty() {
+        // Only cache when no candidate reads node state or position: those
+        // can change without the DomId changing, making cache entries invalid
+        if !dynamic && !matched.is_empty() {
             let selector_indices: Vec<usize> = matched.iter().map(|(idx, _)| *idx).collect();
             self.match_cache
                 .insert(node_id, CachedMatchedRules { selector_indices });
