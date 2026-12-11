@@ -228,8 +228,8 @@ Button:disabled {
 }
 ```
 
-`:checked` and `:selected` parse, but nothing sets that state in a running
-app yet.
+`Checkbox:checked` and `Switch:checked` match while the widget is on, and
+`Tag:selected` matches a selected tag.
 
 ## Themes
 

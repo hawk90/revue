@@ -216,7 +216,13 @@ impl Tag {
 }
 
 impl View for Tag {
-    crate::impl_view_meta!("Tag");
+    crate::impl_view_meta!(@common);
+
+    fn meta(&self) -> crate::dom::WidgetMeta {
+        self.props
+            .build_meta("Tag", false, false)
+            .selected(self.selected)
+    }
 
     /// One row: the content plus an edge column each side.
     fn measure(&self, max_width: u16, max_height: u16) -> Option<(u16, u16)> {

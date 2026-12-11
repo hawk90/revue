@@ -240,6 +240,10 @@ impl DomTree {
         // frame - a form disables its submit button while it validates. It also
         // has to reach `NodeState`, since that is what `:disabled` matches.
         let disabled_changed = node.meta.disabled != new_meta.disabled;
+        // Same for `:checked` and `:selected`: a checkbox is ticked, a tag is
+        // picked, and the node has to follow.
+        let checked_changed = node.meta.checked != new_meta.checked;
+        let selected_changed = node.meta.selected != new_meta.selected;
         // Changes frame to frame too: it follows a modal opening and closing.
         let focus_scope_changed = node.meta.focus_scope != new_meta.focus_scope;
         if !id_changed
@@ -247,6 +251,8 @@ impl DomTree {
             && !key_changed
             && !focusable_changed
             && !disabled_changed
+            && !checked_changed
+            && !selected_changed
             && !focus_scope_changed
         {
             return false;
@@ -292,10 +298,20 @@ impl DomTree {
             node.meta.key = new_meta.key.clone();
             node.meta.focusable = new_meta.focusable;
             node.meta.disabled = new_meta.disabled;
+            node.meta.checked = new_meta.checked;
+            node.meta.selected = new_meta.selected;
             node.meta.focus_scope = new_meta.focus_scope;
             if disabled_changed {
                 node.state.disabled = new_meta.disabled;
                 // `:disabled` may now match or stop matching.
+                node.state.dirty = true;
+            }
+            if checked_changed {
+                node.state.checked = new_meta.checked;
+                node.state.dirty = true;
+            }
+            if selected_changed {
+                node.state.selected = new_meta.selected;
                 node.state.dirty = true;
             }
         }
