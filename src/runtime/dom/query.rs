@@ -91,7 +91,8 @@ pub trait Query {
     /// Query for all matching elements, in document order
     fn query_all(&self, selector: &str) -> QueryResult<'_>;
 
-    /// Get element by ID
+    /// Get element by ID. When several elements share the id, the first in
+    /// document order, the one `#id` finds.
     fn get_by_id(&self, id: &str) -> Option<&DomNode>;
 
     /// Get elements by class
@@ -108,8 +109,10 @@ pub struct DomTree {
     nodes: HashMap<DomId, DomNode>,
     /// Root node ID
     root: Option<DomId>,
-    /// ID to DomId mapping (for #id queries)
-    id_map: HashMap<Arc<str>, DomId>,
+    /// Element id to the nodes that carry it (for `get_by_id`). Ids should be
+    /// unique, but a tree can hold the same one twice, and each node keeps
+    /// its entry until it lets go of the id.
+    id_map: HashMap<Arc<str>, Vec<DomId>>,
     /// Type index: maps widget type to list of node IDs (for type queries)
     type_index: HashMap<Arc<str>, Vec<DomId>>,
     /// Class index: maps class name to list of node IDs (for .class queries)
@@ -135,7 +138,7 @@ impl DomTree {
 
         // Update ID index (zero-copy with Arc<str>)
         if let Some(ref element_id) = node.meta.id {
-            self.id_map.insert(Arc::from(element_id.as_str()), id);
+            self.index_element_id(element_id, id);
         }
 
         // Update type index (zero-copy with Arc<str>)
@@ -168,7 +171,7 @@ impl DomTree {
 
         // Update ID index (zero-copy with Arc<str>)
         if let Some(ref element_id) = node.meta.id {
-            self.id_map.insert(Arc::from(element_id.as_str()), id);
+            self.index_element_id(element_id, id);
         }
 
         // Update type index (zero-copy with Arc<str>)
@@ -271,7 +274,7 @@ impl DomTree {
                 self.release_element_id(old.as_str(), id);
             }
             if let Some(ref new) = new_meta.id {
-                self.id_map.insert(Arc::from(new.as_str()), id);
+                self.index_element_id(new, id);
             }
         }
 
@@ -552,13 +555,25 @@ impl DomTree {
         None
     }
 
-    /// Forget that `id` holds `element_id`, unless another node took it since.
+    /// Record that `id` carries `element_id`
+    fn index_element_id(&mut self, element_id: &str, id: DomId) {
+        let ids = self.id_map.entry(Arc::from(element_id)).or_default();
+        if !ids.contains(&id) {
+            ids.push(id);
+        }
+    }
+
+    /// Forget that `id` carries `element_id`; any other node with the same id
+    /// keeps it.
     ///
     /// Keyed siblings can swap ids in one reconciliation: by the time the second
-    /// one lets go of its old id, the first one holds it.
+    /// one lets go of its old id, the first one holds it too.
     fn release_element_id(&mut self, element_id: &str, id: DomId) {
-        if self.id_map.get(element_id) == Some(&id) {
-            self.id_map.remove(element_id);
+        if let Some(ids) = self.id_map.get_mut(element_id) {
+            ids.retain(|&x| x != id);
+            if ids.is_empty() {
+                self.id_map.remove(element_id);
+            }
         }
     }
 
@@ -819,9 +834,14 @@ impl Query for DomTree {
     }
 
     fn get_by_id(&self, id: &str) -> Option<&DomNode> {
-        self.id_map
-            .get(id)
-            .and_then(|dom_id| self.nodes.get(dom_id))
+        match self.id_map.get(id)?.as_slice() {
+            [only] => self.nodes.get(only),
+            // A repeated id: the first in document order, as `#id` finds it
+            ids => self
+                .document_order()
+                .into_iter()
+                .find(|node| ids.contains(&node.id)),
+        }
     }
 
     fn get_by_class(&self, class: &str) -> QueryResult<'_> {

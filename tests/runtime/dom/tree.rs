@@ -1,7 +1,5 @@
 //! `DomTree` at its edges: nodes outside the root's tree, ids that name no
-//! node, focus order, and the lookups that miss
-//!
-//! Duplicate element ids are left out (#1902).
+//! node, focus order, the lookups that miss, and repeated element ids
 
 use revue::dom::{DomId, DomTree, NodeState, Query, WidgetMeta};
 
@@ -144,4 +142,52 @@ fn clearing_the_selector_cache_keeps_the_answers() {
     assert_eq!(types(&t, ".a"), ["Child"]);
     // A selector first parsed after the clear
     assert_eq!(types(&t, "Root > .a"), ["Child"]);
+}
+
+/// The widget type `get_by_id` finds
+fn by_id(t: &DomTree, id: &str) -> Option<String> {
+    t.get_by_id(id).map(|n| n.widget_type().to_string())
+}
+
+#[test]
+fn a_repeated_id_finds_the_first_in_document_order_like_the_selector() {
+    let mut t = DomTree::new();
+    let r = t.create_root(WidgetMeta::new("Root"));
+    let a = t.add_child(r, WidgetMeta::new("A").id("x"));
+    let b = t.add_child(r, WidgetMeta::new("B").id("x"));
+    assert_eq!(by_id(&t, "x").as_deref(), Some("A"));
+    assert_eq!(t.query_one("#x").map(|n| n.id), Some(a));
+
+    // Removing one leaves the other findable (#1902)
+    t.remove(a);
+    assert_eq!(by_id(&t, "x").as_deref(), Some("B"));
+    assert_eq!(t.query_one("#x").map(|n| n.id), Some(b));
+    t.remove(b);
+    assert_eq!(by_id(&t, "x"), None);
+}
+
+#[test]
+fn a_repeated_id_follows_document_order_not_the_order_nodes_were_added() {
+    let mut t = DomTree::new();
+    let r = t.create_root(WidgetMeta::new("Root"));
+    let first = t.add_child(r, WidgetMeta::new("First"));
+    let second = t.add_child(r, WidgetMeta::new("Second"));
+    t.add_child(second, WidgetMeta::new("Late").id("x"));
+    // Added later, but it comes first in the document
+    t.add_child(first, WidgetMeta::new("Early").id("x"));
+    assert_eq!(by_id(&t, "x").as_deref(), Some("Early"));
+    assert_eq!(types(&t, "#x"), ["Early", "Late"]);
+}
+
+#[test]
+fn a_repeated_id_outside_the_roots_tree_is_still_found() {
+    let mut t = DomTree::new();
+    t.create_root(WidgetMeta::new("Root"));
+    let a = t.add_child(MISSING, WidgetMeta::new("A").id("x"));
+    let b = t.add_child(MISSING, WidgetMeta::new("B").id("x"));
+    // Nodes outside it come in the order they were made, as `#x` finds them
+    assert_eq!(t.get_by_id("x").map(|n| n.id), Some(a));
+    assert_eq!(t.query_one("#x").map(|n| n.id), Some(a));
+    t.remove(a);
+    assert_eq!(t.get_by_id("x").map(|n| n.id), Some(b));
 }
