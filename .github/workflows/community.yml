@@ -15,8 +15,11 @@ on:
 
 permissions: {}
 
+# One group per issue or PR: an issue event's ref is always the default
+# branch, so a ref-only group queued every new issue behind one pending run
+# and cancelled the rest (#1916)
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.issue.number || github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -78,6 +81,9 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           issue_message: |
             Thanks for opening your first issue! A maintainer will review it soon.
+          # Required by the action even though this job never runs for PRs
+          pr_message: |
+            Thanks for your first pull request! A maintainer will review your PR soon.
 
   stale:
     name: Mark Stale
