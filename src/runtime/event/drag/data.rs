@@ -29,41 +29,24 @@ impl DragData {
 
     /// Create drag data for text
     pub fn text(value: impl Into<String>) -> Self {
-        let s: String = value.into();
-        Self {
-            type_id: "text",
-            label: Some(s.clone()),
-            data: Box::new(s),
-        }
+        let text: String = value.into();
+        Self::new("text", text.clone()).with_label(text)
     }
 
     /// Create drag data for a file path
     pub fn file(path: impl Into<String>) -> Self {
-        let p: String = path.into();
-        Self {
-            type_id: "file",
-            label: Some(p.clone()),
-            data: Box::new(p),
-        }
+        let path: String = path.into();
+        Self::new("file", path.clone()).with_label(path)
     }
 
     /// Create drag data for a list item index
     pub fn list_item(index: usize, label: impl Into<String>) -> Self {
-        Self {
-            type_id: "list_item",
-            label: Some(label.into()),
-            data: Box::new(index),
-        }
+        Self::new("list_item", index).with_label(label)
     }
 
     /// Create drag data for a tree node
     pub fn tree_node(node_id: impl Into<String>, label: impl Into<String>) -> Self {
-        let id: String = node_id.into();
-        Self {
-            type_id: "tree_node",
-            label: Some(label.into()),
-            data: Box::new(id),
-        }
+        Self::new("tree_node", node_id.into()).with_label(label)
     }
 
     /// Set display label
@@ -79,7 +62,7 @@ impl DragData {
 
     /// Get text data if this is a text drag
     pub fn as_text(&self) -> Option<&str> {
-        if self.type_id == "text" || self.type_id == "file" || self.type_id == "tree_node" {
+        if matches!(self.type_id, "text" | "file" | "tree_node") {
             self.get::<String>().map(|s| s.as_str())
         } else {
             None
