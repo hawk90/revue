@@ -60,7 +60,10 @@ impl BufferPool {
             if *w >= width && *h >= height {
                 if let Some(mut buf) = pool.pop() {
                     stats.hits += 1;
+                    // `resize` keeps what fits; the caller expects a blank
+                    // buffer, as from the exact-size pool (#1938)
                     buf.resize(width, height);
+                    buf.clear();
                     return buf;
                 }
             }
