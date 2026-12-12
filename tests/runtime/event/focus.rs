@@ -182,13 +182,58 @@ fn test_2d_navigation_grid() {
 }
 
 #[test]
-fn test_register_with_bounds() {
+fn a_widget_registered_with_bounds_sits_at_their_center() {
+    // Bounds 10..30 × 4..14 put the widget at (20, 9). Widgets at 18 and 22
+    // on each axis tell the center from the corner or anything else.
     let mut fm = FocusManager::new();
-    let bounds = Rect::new(10, 5, 20, 10);
-    fm.register_with_bounds(1, bounds);
+    fm.register_with_bounds(1, Rect::new(10, 4, 20, 10));
+    fm.register_with_position(2, 18, 9);
+    fm.register_with_position(3, 23, 9);
+    fm.register_with_position(4, 20, 7);
+    fm.register_with_position(5, 20, 12);
 
-    fm.focus(1);
+    fm.focus(2);
+    assert!(fm.move_focus(Direction::Right));
+    assert_eq!(fm.current(), Some(1), "x is 10 + 20 / 2");
+
+    fm.focus(4);
+    assert!(fm.move_focus(Direction::Down));
+    assert_eq!(fm.current(), Some(1), "y is 4 + 10 / 2");
+}
+
+#[test]
+fn registering_bounds_again_moves_that_widget_only() {
+    let mut fm = FocusManager::new();
+    fm.register_with_position(1, 0, 0);
+    fm.register_with_position(2, 5, 0);
+    fm.register_with_bounds(1, Rect::new(9, 0, 2, 1));
+
+    fm.focus(2);
+    assert!(fm.move_focus(Direction::Right), "widget 1 moved to x 10");
     assert_eq!(fm.current(), Some(1));
+    assert!(!fm.move_focus(Direction::Right), "nothing is right of 10");
+}
+
+#[test]
+fn arrow_navigation_counts_the_arrow_axis_twice() {
+    // From (10, 0) going down: A is 1 down and 3 across (1*2 + 3 = 5), B is 3
+    // straight down (3*2 + 0 = 6). A wins only if the down axis counts double.
+    let mut fm = FocusManager::new();
+    fm.register_with_position(1, 10, 0);
+    fm.register_with_position(2, 13, 1);
+    fm.register_with_position(3, 10, 3);
+    fm.focus(1);
+    assert!(fm.move_focus(Direction::Down));
+    assert_eq!(fm.current(), Some(2));
+
+    // The same on the other axis, going right.
+    let mut fm = FocusManager::new();
+    fm.register_with_position(1, 0, 10);
+    fm.register_with_position(2, 1, 13);
+    fm.register_with_position(3, 3, 10);
+    fm.focus(1);
+    assert!(fm.move_focus(Direction::Right));
+    assert_eq!(fm.current(), Some(2));
 }
 
 // Focus Trapping Tests
@@ -362,9 +407,22 @@ fn test_focus_trap_helper() {
 
 #[test]
 fn test_focus_trap_add_child() {
-    let trap = FocusTrap::new(100).add_child(1).add_child(2).add_child(2); // Duplicate should be ignored
-
+    let mut fm = FocusManager::new();
+    for id in [1, 2, 3] {
+        fm.register(id);
+    }
+    // The second 2 is ignored, so Shift+Tab from 1 wraps to 2, not to 1.
+    let mut trap = FocusTrap::new(100).add_child(1).add_child(2).add_child(2);
     assert_eq!(trap.container_id(), 100);
+
+    trap.activate(&mut fm);
+    assert_eq!(fm.current(), Some(1));
+    fm.next();
+    assert_eq!(fm.current(), Some(2));
+    fm.next();
+    assert_eq!(fm.current(), Some(1), "3 is not in the trap");
+    fm.prev();
+    assert_eq!(fm.current(), Some(2));
 }
 
 fn manager_with(ids: &[u64]) -> FocusManager {
@@ -728,16 +786,52 @@ fn test_unregister_from_trapped_list() {
     fm.add_to_trap(3);
     fm.focus(2);
 
-    // Unregister a trapped widget
+    // Unregister a trapped widget: focus moves on to 3, which stays trapped
     fm.unregister(2);
-
-    // Focus should be cleared or move to next
-    // Trap should still be active
     assert!(fm.is_trapped());
+    assert_eq!(fm.current(), Some(3));
 
-    // Navigation should work with remaining trapped widget
+    // 3 is the only trapped widget left
     fm.next();
-    // Should handle gracefully
+    assert_eq!(fm.current(), Some(3));
+}
+
+#[test]
+fn unregistering_a_trapped_widget_keeps_the_rest_of_the_trap() {
+    let mut fm = manager_with(&[1, 2, 3, 4]);
+    fm.push_trap(100, &[1, 2, 3]);
+
+    fm.unregister(2);
+    fm.next();
+    assert_eq!(fm.current(), Some(3));
+    fm.next();
+    assert_eq!(fm.current(), Some(1), "4 is still outside the trap");
+}
+
+#[test]
+fn unregistering_the_focused_widget_focuses_the_one_after_it() {
+    let mut fm = manager_with(&[1, 2, 3]);
+    fm.focus(2);
+    fm.unregister(2);
+    assert_eq!(fm.current(), Some(3));
+}
+
+#[test]
+fn unregistering_a_widget_after_the_focused_one_keeps_focus() {
+    let mut fm = manager_with(&[1, 2, 3]);
+    fm.focus(1);
+    fm.unregister(2);
+    assert_eq!(fm.current(), Some(1));
+    fm.next();
+    assert_eq!(fm.current(), Some(3));
+}
+
+#[test]
+fn unregistering_the_focused_last_widget_focuses_the_new_last() {
+    let mut fm = manager_with(&[1, 2, 3]);
+    fm.focus(3);
+    fm.unregister(3);
+    assert_eq!(fm.current(), Some(2));
 }
 
 #[test]
@@ -955,4 +1049,40 @@ fn test_focus_trap_config_default() {
     assert!(config.restore_on_release);
     assert!(config.loop_focus);
     assert!(config.initial_focus.is_none());
+}
+
+// ==================== Traps without children ====================
+
+#[test]
+fn a_trap_with_no_widgets_added_leaves_every_widget_focusable() {
+    let mut fm = manager_with(&[1, 2, 3]);
+    fm.trap_focus(100);
+    fm.next();
+    assert_eq!(fm.current(), Some(1));
+    fm.next();
+    assert_eq!(fm.current(), Some(2));
+}
+
+#[test]
+fn a_childless_trap_that_does_not_loop_still_wraps() {
+    // With nothing trapped every widget is focusable, and the loop setting
+    // only applies to the trapped widgets.
+    let mut fm = manager_with(&[1, 2]);
+    let mut trap = FocusTrap::new(100).loop_focus(false);
+    trap.activate(&mut fm);
+    fm.focus(2);
+    fm.next();
+    assert_eq!(fm.current(), Some(1));
+}
+
+#[test]
+fn adding_a_widget_to_the_trap_twice_keeps_one() {
+    let mut fm = manager_with(&[1, 2, 3]);
+    fm.trap_focus(100);
+    fm.add_to_trap(1);
+    fm.add_to_trap(2);
+    fm.add_to_trap(1);
+    fm.focus(1);
+    fm.prev();
+    assert_eq!(fm.current(), Some(2));
 }

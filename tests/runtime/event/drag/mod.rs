@@ -1,7 +1,11 @@
 //! Drag event tests
 
-use revue::event::{DragContext, DragData, DragState, DropTarget};
+use revue::event::{
+    cancel_drag, drag_context, end_drag, is_dragging, start_drag, update_drag_position,
+    DragContext, DragData, DragState, DropTarget,
+};
 use revue::layout::Rect;
+use serial_test::serial;
 
 #[test]
 fn test_drag_data_text() {
@@ -166,4 +170,122 @@ fn test_drag_offset() {
     ctx.update_position(25, 15);
 
     assert_eq!(ctx.offset(), (15, -5));
+}
+
+#[test]
+fn the_preview_shows_only_while_dragging_and_only_when_on() {
+    let mut on = DragContext::new().threshold(0).preview(true);
+    on.start_drag(DragData::text("x"), 0, 0);
+    on.update_position(1, 0);
+    assert!(on.should_show_preview());
+
+    let mut off = DragContext::new().threshold(0).preview(false);
+    off.start_drag(DragData::text("x"), 0, 0);
+    off.update_position(1, 0);
+    assert!(!off.should_show_preview());
+}
+
+#[test]
+fn the_threshold_counts_the_distance_moved_not_the_position() {
+    // From x 1 to x 3 is 2 cells, short of a threshold of 3.
+    let mut ctx = DragContext::new().threshold(3);
+    ctx.start_drag(DragData::text("x"), 1, 1);
+    ctx.update_position(3, 1);
+    assert_eq!(ctx.state(), DragState::Pending);
+    ctx.update_position(1, 3);
+    assert_eq!(ctx.state(), DragState::Pending);
+    ctx.update_position(4, 1);
+    assert_eq!(ctx.state(), DragState::Dragging);
+}
+
+/// A drag already past its threshold, with targets 1 at (0..10, 0..10) and
+/// 2 at (20..30, 0..10), hovering target 1.
+fn dragging_over_target_one() -> DragContext {
+    let mut ctx = DragContext::new().threshold(0);
+    ctx.register_target(DropTarget::new(1, Rect::new(0, 0, 10, 10)).accepts_all());
+    ctx.register_target(DropTarget::new(2, Rect::new(20, 0, 10, 10)).accepts_all());
+    ctx.start_drag(DragData::text("x"), 5, 5);
+    ctx.update_position(6, 5);
+    ctx
+}
+
+#[test]
+fn a_drag_over_a_target_says_which() {
+    let ctx = dragging_over_target_one();
+    assert!(ctx.is_over_target());
+    assert!(ctx.is_target_hovered(1));
+    assert!(!ctx.is_target_hovered(2));
+}
+
+#[test]
+fn registering_a_target_again_moves_that_target_only() {
+    let mut ctx = dragging_over_target_one();
+    ctx.register_target(DropTarget::new(1, Rect::new(40, 0, 10, 10)).accepts_all());
+
+    ctx.update_position(45, 5);
+    assert_eq!(ctx.hovered_target(), Some(1));
+    ctx.update_position(25, 5);
+    assert_eq!(ctx.hovered_target(), Some(2), "target 2 did not move");
+    ctx.update_position(5, 5);
+    assert_eq!(ctx.hovered_target(), None, "target 1 left (0, 0)");
+}
+
+#[test]
+fn unregistering_another_target_keeps_the_hover() {
+    let mut ctx = dragging_over_target_one();
+    ctx.unregister_target(2);
+
+    assert!(ctx.get_target(2).is_none());
+    assert!(ctx.get_target(1).is_some());
+    assert_eq!(ctx.hovered_target(), Some(1));
+    assert_eq!(ctx.state(), DragState::OverTarget);
+}
+
+#[test]
+fn unregistering_the_hovered_target_drops_the_hover() {
+    let mut ctx = dragging_over_target_one();
+    ctx.unregister_target(1);
+
+    assert!(ctx.get_target(1).is_none());
+    assert!(ctx.get_target(2).is_some());
+    assert_eq!(ctx.hovered_target(), None);
+    assert_eq!(ctx.state(), DragState::Dragging);
+}
+
+#[test]
+#[serial]
+fn the_global_drag_runs_start_to_end() {
+    assert!(cancel_drag());
+    assert!(!is_dragging());
+
+    assert!(start_drag(DragData::text("moved"), 0, 0));
+    assert!(is_dragging());
+    assert!(update_drag_position(10, 0));
+    assert!(is_dragging());
+    assert_eq!(drag_context().read().unwrap().position(), (10, 0));
+
+    let (data, target) = end_drag().expect("a drag was running");
+    assert_eq!(data.as_text(), Some("moved"));
+    assert_eq!(target, None);
+    assert!(!is_dragging());
+    assert!(end_drag().is_none(), "nothing left to end");
+}
+
+#[test]
+#[serial]
+fn the_global_drag_can_be_cancelled() {
+    assert!(start_drag(DragData::text("x"), 0, 0));
+    assert!(cancel_drag());
+    assert!(!is_dragging());
+    assert!(end_drag().is_none());
+}
+
+#[test]
+fn files_and_tree_nodes_read_as_text_and_list_items_do_not() {
+    assert_eq!(DragData::file("/tmp/a.txt").as_text(), Some("/tmp/a.txt"));
+    assert_eq!(
+        DragData::tree_node("node-7", "Seven").as_text(),
+        Some("node-7")
+    );
+    assert_eq!(DragData::list_item(3, "Three").as_text(), None);
 }
