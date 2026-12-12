@@ -3,6 +3,9 @@ use crate::event::{MouseButton, MouseEvent, MouseEventKind};
 use std::sync::Arc;
 use std::time::Duration;
 
+/// A handler for one kind of gesture, as the `*Callback` types spell it.
+type Handler<T> = Arc<dyn Fn(&T) + Send + Sync>;
+
 /// Gesture recognizer for terminal mouse interactions
 ///
 /// Detects high-level gestures like swipes, long-presses, drags, pinches, and taps
@@ -215,8 +218,7 @@ impl GestureRecognizer {
                         button,
                     };
 
-                    self.emit_long_press(&gesture);
-                    return Some(Gesture::LongPress(gesture));
+                    return Some(self.emit(&self.long_press_handlers, gesture, Gesture::LongPress));
                 }
             }
         }
@@ -228,23 +230,8 @@ impl GestureRecognizer {
     pub fn cancel_gesture(&mut self) {
         if self.state.is_dragging {
             if let Some(button) = self.state.button_down {
-                let gesture = DragGesture {
-                    start_x: self.state.start_x,
-                    start_y: self.state.start_y,
-                    current_x: self.state.current_x,
-                    current_y: self.state.current_y,
-                    prev_x: self.state.prev_x,
-                    prev_y: self.state.prev_y,
-                    total_distance: self.state.total_distance,
-                    duration: self
-                        .state
-                        .press_time
-                        .map(crate::utils::clock::since)
-                        .unwrap_or_default(),
-                    button,
-                    state: GestureState::Cancelled,
-                };
-                self.emit_drag(&gesture);
+                let drag = self.drag_gesture(button, GestureState::Cancelled);
+                self.emit(&self.drag_handlers, drag, Gesture::Drag);
             }
         }
 
@@ -293,32 +280,17 @@ impl GestureRecognizer {
             // End drag. Handlers saw it start, so they see it end, even when
             // it turns out to have been a swipe: a terminal that reports motion
             // passes every swipe through the drag threshold on its way.
-            let drag = DragGesture {
-                start_x: self.state.start_x,
-                start_y: self.state.start_y,
-                current_x: x,
-                current_y: y,
-                prev_x: self.state.prev_x,
-                prev_y: self.state.prev_y,
-                total_distance: self.state.total_distance,
-                duration: elapsed,
-                button,
-                state: GestureState::Ended,
-            };
-            self.emit_drag(&drag);
+            let drag = self.drag_gesture(button, GestureState::Ended);
+            let drag = self.emit(&self.drag_handlers, drag, Gesture::Drag);
             match self.swipe_to(x, y, elapsed, button) {
-                Some(swipe) => {
-                    self.emit_swipe(&swipe);
-                    Some(Gesture::Swipe(swipe))
-                }
-                None => Some(Gesture::Drag(drag)),
+                Some(swipe) => Some(self.emit(&self.swipe_handlers, swipe, Gesture::Swipe)),
+                None => Some(drag),
             }
         } else if self.state.long_press_detected {
             // Long press already handled
             None
         } else if let Some(swipe) = self.swipe_to(x, y, elapsed, button) {
-            self.emit_swipe(&swipe);
-            Some(Gesture::Swipe(swipe))
+            Some(self.emit(&self.swipe_handlers, swipe, Gesture::Swipe))
         } else {
             self.emit_tap(x, y, button)
         };
@@ -383,60 +355,20 @@ impl GestureRecognizer {
         self.state.current_y = y;
         self.state.total_distance += step_distance;
 
-        // Check if we should start dragging
+        // A press becomes a drag once it is far enough from where it started
         if !self.state.is_dragging {
             let total_dx = (x as i32 - self.state.start_x as i32).abs();
             let total_dy = (y as i32 - self.state.start_y as i32).abs();
             let total_distance = ((total_dx * total_dx + total_dy * total_dy) as f64).sqrt();
 
-            if total_distance >= self.config.drag_threshold as f64 {
-                self.state.is_dragging = true;
-
-                // Emit drag start
-                let drag = DragGesture {
-                    start_x: self.state.start_x,
-                    start_y: self.state.start_y,
-                    current_x: x,
-                    current_y: y,
-                    prev_x: self.state.prev_x,
-                    prev_y: self.state.prev_y,
-                    total_distance: self.state.total_distance,
-                    duration: self
-                        .state
-                        .press_time
-                        .map(crate::utils::clock::since)
-                        .unwrap_or_default(),
-                    button,
-                    state: GestureState::Active,
-                };
-
-                self.emit_drag(&drag);
-                return Some(Gesture::Drag(drag));
+            if total_distance < self.config.drag_threshold as f64 {
+                return None;
             }
-        } else {
-            // Continue drag
-            let drag = DragGesture {
-                start_x: self.state.start_x,
-                start_y: self.state.start_y,
-                current_x: x,
-                current_y: y,
-                prev_x: self.state.prev_x,
-                prev_y: self.state.prev_y,
-                total_distance: self.state.total_distance,
-                duration: self
-                    .state
-                    .press_time
-                    .map(crate::utils::clock::since)
-                    .unwrap_or_default(),
-                button,
-                state: GestureState::Active,
-            };
-
-            self.emit_drag(&drag);
-            return Some(Gesture::Drag(drag));
+            self.state.is_dragging = true;
         }
 
-        None
+        let drag = self.drag_gesture(button, GestureState::Active);
+        Some(self.emit(&self.drag_handlers, drag, Gesture::Drag))
     }
 
     fn handle_move(&mut self, x: u16, y: u16) -> Option<Gesture> {
@@ -471,8 +403,7 @@ impl GestureRecognizer {
                 cumulative_scale: self.state.pinch_scale,
             };
 
-            self.emit_pinch(&gesture);
-            return Some(Gesture::Pinch(gesture));
+            return Some(self.emit(&self.pinch_handlers, gesture, Gesture::Pinch));
         }
 
         None
@@ -526,8 +457,7 @@ impl GestureRecognizer {
                         count: 2,
                     };
 
-                    self.emit_double_tap(&tap);
-                    return Some(Gesture::DoubleTap(tap));
+                    return Some(self.emit(&self.double_tap_handlers, tap, Gesture::DoubleTap));
                 }
             }
         }
@@ -545,70 +475,44 @@ impl GestureRecognizer {
             count: 1,
         };
 
-        for handler in &self.tap_handlers {
-            handler(&tap);
-        }
+        Some(self.emit(&self.tap_handlers, tap, Gesture::Tap))
+    }
 
-        let gesture = Gesture::Tap(tap.clone());
+    /// The drag so far, with the button held, in `state`.
+    fn drag_gesture(&self, button: MouseButton, state: GestureState) -> DragGesture {
+        DragGesture {
+            start_x: self.state.start_x,
+            start_y: self.state.start_y,
+            current_x: self.state.current_x,
+            current_y: self.state.current_y,
+            prev_x: self.state.prev_x,
+            prev_y: self.state.prev_y,
+            total_distance: self.state.total_distance,
+            duration: self
+                .state
+                .press_time
+                .map(crate::utils::clock::since)
+                .unwrap_or_default(),
+            button,
+            state,
+        }
+    }
+
+    /// Call the handlers for this kind of gesture, then the general ones,
+    /// and give back the gesture as a [`Gesture`].
+    fn emit<T: Clone>(
+        &self,
+        handlers: &[Handler<T>],
+        gesture: T,
+        wrap: fn(T) -> Gesture,
+    ) -> Gesture {
+        for handler in handlers {
+            handler(&gesture);
+        }
+        let gesture = wrap(gesture);
         for handler in &self.gesture_handlers {
             handler(&gesture);
         }
-
-        Some(gesture)
-    }
-
-    fn emit_swipe(&self, gesture: &SwipeGesture) {
-        for handler in &self.swipe_handlers {
-            handler(gesture);
-        }
-
-        let g = Gesture::Swipe(gesture.clone());
-        for handler in &self.gesture_handlers {
-            handler(&g);
-        }
-    }
-
-    fn emit_long_press(&self, gesture: &LongPressGesture) {
-        for handler in &self.long_press_handlers {
-            handler(gesture);
-        }
-
-        let g = Gesture::LongPress(gesture.clone());
-        for handler in &self.gesture_handlers {
-            handler(&g);
-        }
-    }
-
-    fn emit_drag(&self, gesture: &DragGesture) {
-        for handler in &self.drag_handlers {
-            handler(gesture);
-        }
-
-        let g = Gesture::Drag(gesture.clone());
-        for handler in &self.gesture_handlers {
-            handler(&g);
-        }
-    }
-
-    fn emit_pinch(&self, gesture: &PinchGesture) {
-        for handler in &self.pinch_handlers {
-            handler(gesture);
-        }
-
-        let g = Gesture::Pinch(gesture.clone());
-        for handler in &self.gesture_handlers {
-            handler(&g);
-        }
-    }
-
-    fn emit_double_tap(&self, gesture: &TapGesture) {
-        for handler in &self.double_tap_handlers {
-            handler(gesture);
-        }
-
-        let g = Gesture::DoubleTap(gesture.clone());
-        for handler in &self.gesture_handlers {
-            handler(&g);
-        }
+        gesture
     }
 }
