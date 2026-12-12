@@ -14,6 +14,10 @@
 # rustdoc's JSON output exists only on nightly, its format changes between
 # nightlies, and nightly-only auto traits (Freeze, UnsafeUnpin) show up in the
 # list. So the nightly and the tool are pinned: bump both together and bless.
+#
+# The snapshot is the tool's output in a shorter form that decodes back to it
+# exactly: members indented under their impl without the type path, and each
+# type's auto traits on one line (#1924; scripts/public-api-format.py).
 set -eu
 
 NIGHTLY=nightly-2026-10-07
@@ -29,11 +33,20 @@ cd "$(dirname "$0")/.."
 # (#1445; scripts/public-api-removed.py).
 if [ "${1:-}" = "--removed" ]; then
     base=$(git merge-base "${2:?usage: --removed BASE}" HEAD)
+    stored=$(mktemp)
     old=$(mktemp)
+    new=$(mktemp)
     diff=$(mktemp)
-    trap 'rm -f "$old" "$diff"' EXIT
-    git show "$base:$SNAPSHOT" >"$old"
-    git diff -U0 "$base" HEAD -- "$SNAPSHOT" >"$diff"
+    trap 'rm -f "$stored" "$old" "$new" "$diff"' EXIT
+    # Compare the tool's own lines, so a removal is one item whatever the
+    # stored form; a snapshot from before #1924 decodes to itself. (No pipes:
+    # sh would not see a failing git show.)
+    git show "$base:$SNAPSHOT" >"$stored"
+    python3 scripts/public-api-format.py decode <"$stored" >"$old"
+    git show "HEAD:$SNAPSHOT" >"$stored"
+    python3 scripts/public-api-format.py decode <"$stored" >"$new"
+    # diff exits 1 when the files differ, which is the usual case
+    diff -U0 "$old" "$new" >"$diff" || [ $? -eq 1 ]
     python3 scripts/public-api-removed.py "$old" "$diff"
     exit
 fi
@@ -45,13 +58,15 @@ if ! cargo public-api --version 2>/dev/null | grep -qx "cargo-public-api $TOOL_V
     exit 1
 fi
 
+raw=$(mktemp)
 current=$(mktemp)
-trap 'rm -f "$current"' EXIT
+trap 'rm -f "$raw" "$current"' EXIT
 
 # -s leaves out blanket impls (`impl<T> From<T> for T` and the like), which
 # every type has. Auto trait impls stay: a type that stops being Send or Sync
 # breaks its callers.
-cargo "+$NIGHTLY" public-api -p revue --all-features -s --color never >"$current"
+cargo "+$NIGHTLY" public-api -p revue --all-features -s --color never >"$raw"
+python3 scripts/public-api-format.py encode <"$raw" >"$current"
 
 if [ "${1:-}" = "--bless" ]; then
     cp "$current" "$SNAPSHOT"
