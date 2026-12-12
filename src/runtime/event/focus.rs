@@ -142,30 +142,28 @@ impl FocusManager {
 
     /// Register a widget with position for 2D navigation
     pub fn register_with_position(&mut self, id: WidgetId, x: u16, y: u16) {
-        if let Some(widget) = self.widgets.iter_mut().find(|w| w.id == id) {
-            widget.position = Some((x, y));
-        } else {
-            self.widgets.push(FocusableWidget {
-                id,
-                position: Some((x, y)),
-                bounds: None,
-            });
-        }
+        self.place(id, (x, y), None);
     }
 
     /// Register a widget with bounds for 2D navigation
     pub fn register_with_bounds(&mut self, id: WidgetId, bounds: Rect) {
-        let center_x = bounds.x + bounds.width / 2;
-        let center_y = bounds.y + bounds.height / 2;
+        let center = (bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+        self.place(id, center, Some(bounds));
+    }
 
+    /// Put `id` at `position`, registering it if it is new. Bounds, when
+    /// given, replace the old ones.
+    fn place(&mut self, id: WidgetId, position: (u16, u16), bounds: Option<Rect>) {
         if let Some(widget) = self.widgets.iter_mut().find(|w| w.id == id) {
-            widget.position = Some((center_x, center_y));
-            widget.bounds = Some(bounds);
+            widget.position = Some(position);
+            if bounds.is_some() {
+                widget.bounds = bounds;
+            }
         } else {
             self.widgets.push(FocusableWidget {
                 id,
-                position: Some((center_x, center_y)),
-                bounds: Some(bounds),
+                position: Some(position),
+                bounds,
             });
         }
     }
@@ -204,41 +202,50 @@ impl FocusManager {
 
     /// Move focus to next widget (Tab)
     pub fn next(&mut self) {
-        let ids = self.focusable_ids();
-        if ids.is_empty() {
-            return;
-        }
-
-        let current_id = self.current();
-        let current_idx = current_id.and_then(|id| ids.iter().position(|&i| i == id));
-
-        let next_id = match current_idx {
-            Some(idx) if idx + 1 == ids.len() && !self.wraps() => ids[idx],
-            Some(idx) => ids[(idx + 1) % ids.len()],
-            None => ids[0],
-        };
-
-        self.focus(next_id);
+        self.step(true);
     }
 
     /// Move focus to previous widget (Shift+Tab)
     pub fn prev(&mut self) {
+        self.step(false);
+    }
+
+    /// Move focus one place along the focus order; at an end, wrap around
+    /// only if [`wraps`](Self::wraps). With nothing focused, go to the first
+    /// (forward) or the last widget.
+    fn step(&mut self, forward: bool) {
         let ids = self.focusable_ids();
-        if ids.is_empty() {
+        let Some(last) = ids.len().checked_sub(1) else {
             return;
-        }
-
-        let current_id = self.current();
-        let current_idx = current_id.and_then(|id| ids.iter().position(|&i| i == id));
-
-        let prev_id = match current_idx {
-            Some(0) if !self.wraps() => ids[0],
-            Some(0) => ids[ids.len() - 1],
-            Some(idx) => ids[idx - 1],
-            None => ids[ids.len() - 1],
         };
 
-        self.focus(prev_id);
+        let current_idx = self
+            .current()
+            .and_then(|id| ids.iter().position(|&i| i == id));
+
+        let target = match current_idx {
+            None if forward => 0,
+            None => last,
+            Some(idx) if forward && idx == last => {
+                if self.wraps() {
+                    0
+                } else {
+                    last
+                }
+            }
+            Some(0) if !forward => {
+                if self.wraps() {
+                    last
+                } else {
+                    0
+                }
+            }
+            Some(idx) if forward => idx + 1,
+            Some(idx) => idx - 1,
+        };
+
+        let id = ids[target];
+        self.focus(id);
     }
 
     /// Focus a specific widget
