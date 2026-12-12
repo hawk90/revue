@@ -242,11 +242,20 @@ impl KeyframeAnimation {
     /// When the last iteration ends: `None` before it starts, while it runs
     /// forever, and after reduced motion rested it
     pub(crate) fn end_time(&self) -> Option<Instant> {
-        if self.iterations == 0 || self.pause_time.is_some() {
+        if self.pause_time.is_some() {
             return None;
         }
-        let run = self.duration.checked_mul(self.iterations)?;
-        self.start_time?.checked_add(self.delay.checked_add(run)?)
+        self.start_time?.checked_add(self.active_length()?)
+    }
+
+    /// The delay and every iteration: `None` when it runs forever, or is
+    /// longer than a `Duration` holds
+    pub(crate) fn active_length(&self) -> Option<Duration> {
+        if self.iterations == 0 {
+            return None;
+        }
+        self.delay
+            .checked_add(self.duration.checked_mul(self.iterations)?)
     }
 
     /// Pause the animation

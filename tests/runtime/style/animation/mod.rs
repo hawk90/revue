@@ -230,6 +230,68 @@ fn test_stagger_with_easing_spreads_the_total_delay_along_the_curve() {
 }
 
 #[test]
+fn test_group_total_duration_counts_delays_and_iterations() {
+    // a: 20 ms delay, then 3 runs of 100 ms; b: 2 runs of 150 ms
+    let a = || {
+        KeyframeAnimation::new("a")
+            .duration(Duration::from_millis(100))
+            .delay(Duration::from_millis(20))
+            .iterations(3)
+    };
+    let b = || {
+        KeyframeAnimation::new("b")
+            .duration(Duration::from_millis(150))
+            .iterations(2)
+    };
+    let parallel = AnimationGroup::parallel()
+        .with_animation(a())
+        .with_animation(b());
+    assert_eq!(parallel.total_duration(), Duration::from_millis(320));
+    let sequential = AnimationGroup::sequential()
+        .with_animation(a())
+        .with_animation(b());
+    assert_eq!(sequential.total_duration(), Duration::from_millis(620));
+
+    assert_eq!(AnimationGroup::parallel().total_duration(), Duration::ZERO);
+    assert_eq!(
+        AnimationGroup::sequential().total_duration(),
+        Duration::ZERO
+    );
+}
+
+#[test]
+fn test_group_total_duration_with_an_endless_animation_is_max() {
+    let endless = || {
+        KeyframeAnimation::new("spin")
+            .duration(Duration::from_millis(100))
+            .iterations(0)
+    };
+    let short = || KeyframeAnimation::new("a").duration(Duration::from_millis(100));
+    for group in [
+        AnimationGroup::parallel()
+            .with_animation(short())
+            .with_animation(endless()),
+        AnimationGroup::sequential()
+            .with_animation(endless())
+            .with_animation(short()),
+    ] {
+        assert_eq!(group.total_duration(), Duration::MAX);
+    }
+
+    // A total too long for a Duration saturates instead of panicking
+    let huge = || {
+        KeyframeAnimation::new("huge")
+            .duration(Duration::MAX / 2)
+            .iterations(1)
+    };
+    let group = AnimationGroup::sequential()
+        .with_animation(huge())
+        .with_animation(huge())
+        .with_animation(huge());
+    assert_eq!(group.total_duration(), Duration::MAX);
+}
+
+#[test]
 fn test_animation_group_parallel() {
     let group = AnimationGroup::parallel()
         .with_animation(KeyframeAnimation::new("a").duration(Duration::from_millis(100)))
