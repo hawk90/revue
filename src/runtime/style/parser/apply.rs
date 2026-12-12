@@ -153,9 +153,9 @@ fn apply_display_layout(style: &mut Style, property: &str, value: &str) -> bool 
             parse_flex_grow(value.split_whitespace().next().unwrap_or("0")),
         ),
         "order" => set(&mut layout.order, value.parse().ok()),
-        "gap" => set(&mut layout.gap, value.trim().parse().ok().map(Some)),
-        "column-gap" => set(&mut layout.column_gap, value.trim().parse().ok().map(Some)),
-        "row-gap" => set(&mut layout.row_gap, value.trim().parse().ok().map(Some)),
+        "gap" => set(&mut layout.gap, parse_length(value).map(Some)),
+        "column-gap" => set(&mut layout.column_gap, parse_length(value).map(Some)),
+        "row-gap" => set(&mut layout.row_gap, parse_length(value).map(Some)),
         _ => return false,
     }
     true

@@ -6,7 +6,13 @@ use super::types::{
 };
 
 /// Maximum allowed length for CSS identifiers to prevent DoS attacks
-const MAX_IDENTIFIER_LENGTH: usize = 256;
+pub(super) const MAX_IDENTIFIER_LENGTH: usize = 256;
+
+/// A character a type, class, id or attribute name (or an unquoted attribute
+/// value) can hold
+pub(super) fn is_name_char(ch: char) -> bool {
+    ch.is_alphanumeric() || ch == '-' || ch == '_'
+}
 
 /// Parse a single selector. A selector list (`A, B`) is an error: parse
 /// it with [`parse_selectors`].
@@ -99,7 +105,7 @@ impl<'a> SelectorParser<'a> {
     fn parse_identifier(&mut self) -> Result<String, SelectorParseError> {
         let mut ident = String::new();
         while let Some(ch) = self.peek() {
-            if ch.is_alphanumeric() || ch == '-' || ch == '_' {
+            if is_name_char(ch) {
                 ident.push(ch);
                 self.advance();
 
@@ -445,31 +451,25 @@ impl<'a> SelectorParser<'a> {
         Ok(op)
     }
 
+    /// A quoted string, or unquoted the same characters a class or id name
+    /// takes; anything else needs quotes (`[title="a,b"]`)
     fn parse_attribute_value(&mut self) -> Result<String, SelectorParseError> {
-        let quote = match self.peek() {
-            Some('"') | Some('\'') => self.advance(), // Safe: peek confirmed char exists
-            _ => None,
+        let Some(quote) = self.peek().filter(|&c| c == '"' || c == '\'') else {
+            let value = self.parse_identifier()?;
+            if value.is_empty() {
+                return Err(self.error("Expected attribute value"));
+            }
+            return Ok(value);
         };
+        self.advance();
 
         let mut value = String::new();
-        let mut closed = quote.is_none();
-        while let Some(ch) = self.peek() {
-            if let Some(q) = quote {
-                if ch == q {
-                    self.advance();
-                    closed = true;
-                    break;
-                }
-            } else if ch == ']' || ch.is_whitespace() {
-                break;
+        while let Some(ch) = self.advance() {
+            if ch == quote {
+                return Ok(value);
             }
             value.push(ch);
-            self.advance();
         }
-        if !closed {
-            return Err(self.error("Unclosed quote in attribute value"));
-        }
-
-        Ok(value)
+        Err(self.error("Unclosed quote in attribute value"))
     }
 }

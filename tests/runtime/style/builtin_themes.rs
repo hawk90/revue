@@ -338,3 +338,35 @@ fn theme_to_css_variables_writes_every_color_of_the_theme() {
         }
     }
 }
+
+/// `Themes::dracula()`, `nord()` and `monokai()` paint what the CSS file of the
+/// same name paints: text, background, and the `.input` surface (#1931)
+#[test]
+fn a_theme_and_its_css_file_agree_on_text_background_and_surface() {
+    use revue::style::Themes;
+    for (name, css, theme) in [
+        ("dracula", themes::dracula::css(), Themes::dracula()),
+        ("nord", themes::nord::css(), Themes::nord()),
+        ("monokai", themes::monokai::css(), Themes::monokai()),
+    ] {
+        let mut h = PipelineHarness::with_css(css, 10, 2);
+        h.draw(
+            &vstack()
+                .child(Text::new("text").element_id("t"))
+                .child(Text::new("input").element_id("i").class("input")),
+        );
+        let c = &theme.colors;
+        assert_eq!(h.computed_color("t"), Some(c.text), "{name} text");
+        let bg = |y| h.buffer().get(0, y).unwrap().bg;
+        assert_eq!(bg(0), Some(c.background), "{name} background");
+        assert_eq!(bg(1), Some(c.surface), "{name} surface");
+    }
+}
+
+/// Nord's muted text is Nord's own comment gray, not Solarized's base1
+#[test]
+fn nord_muted_text_is_a_nord_color() {
+    let nord = revue::style::Themes::nord();
+    assert_eq!(nord.colors.text_muted, Color::rgb(0x61, 0x6e, 0x88));
+    assert_eq!(nord.colors.text, themes::nord::SNOW_STORM_0);
+}
