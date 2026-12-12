@@ -253,16 +253,38 @@ fn test_recognizer_disabled() {
 
 #[test]
 fn test_clear_handlers() {
+    let time = MockTime::new();
+    let _clock = time.install();
     let mut recognizer = GestureRecognizer::new();
-
-    recognizer.on_tap(|_| {});
-    recognizer.on_swipe(|_| {});
-    recognizer.on_drag(|_| {});
+    let calls = Arc::new(AtomicUsize::new(0));
+    macro_rules! count {
+        ($on:ident) => {{
+            let calls = Arc::clone(&calls);
+            recognizer.$on(move |_| {
+                calls.fetch_add(1, Ordering::SeqCst);
+            });
+        }};
+    }
+    count!(on_tap);
+    count!(on_double_tap);
+    count!(on_swipe);
+    count!(on_drag);
+    count!(on_long_press);
+    count!(on_pinch);
+    count!(on_gesture);
 
     recognizer.clear_handlers();
 
-    // After clearing, handlers should not fire
-    // (This is a basic check - actual verification would need more setup)
+    // A tap, a double tap, a swipe with its drag, a long press and a pinch
+    tap_at(&mut recognizer, 10, 10, MouseButton::Left);
+    tap_at(&mut recognizer, 10, 10, MouseButton::Left);
+    stroke(&mut recognizer, &time, 5, Duration::from_millis(50));
+    recognizer.handle_mouse_event(&press(0));
+    time.advance(Duration::from_secs(1));
+    assert!(recognizer.check_long_press().is_some());
+    recognizer.handle_mouse_event(&ctrl_scroll(MouseEventKind::ScrollUp));
+
+    assert_eq!(calls.load(Ordering::SeqCst), 0);
 }
 
 #[test]
@@ -836,4 +858,257 @@ fn a_stroke_in_motion_ends_where_it_was_released_not_where_it_last_moved() {
     };
     assert_eq!(swipe.end_x, 9);
     assert_eq!(swipes.load(Ordering::SeqCst), 1);
+}
+
+// =============================================================================
+// Exact values: distances, thresholds, directions, scales
+// =============================================================================
+
+fn at(x: u16, y: u16, kind: MouseEventKind) -> MouseEvent {
+    MouseEvent::new(x, y, kind)
+}
+
+/// Press and release `button` at one spot.
+fn tap_at(
+    recognizer: &mut GestureRecognizer,
+    x: u16,
+    y: u16,
+    button: MouseButton,
+) -> Option<Gesture> {
+    recognizer.handle_mouse_event(&at(x, y, MouseEventKind::Down(button)));
+    recognizer.handle_mouse_event(&at(x, y, MouseEventKind::Up(button)))
+}
+
+fn ctrl_scroll(kind: MouseEventKind) -> MouseEvent {
+    MouseEvent {
+        x: 10,
+        y: 10,
+        kind,
+        ctrl: true,
+        alt: false,
+        shift: false,
+    }
+}
+
+/// Press at `from`, release at `to` after `hold`, with no motion between.
+fn flick(from: (u16, u16), to: (u16, u16), hold: Duration) -> Option<Gesture> {
+    flick_with(&mut GestureRecognizer::new(), from, to, hold)
+}
+
+fn flick_with(
+    recognizer: &mut GestureRecognizer,
+    from: (u16, u16),
+    to: (u16, u16),
+    hold: Duration,
+) -> Option<Gesture> {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let left = MouseButton::Left;
+    recognizer.handle_mouse_event(&at(from.0, from.1, MouseEventKind::Down(left)));
+    time.advance(hold);
+    recognizer.handle_mouse_event(&at(to.0, to.1, MouseEventKind::Up(left)))
+}
+
+fn swipe(from: (u16, u16), to: (u16, u16)) -> SwipeGesture {
+    match flick(from, to, Duration::from_millis(50)) {
+        Some(Gesture::Swipe(swipe)) => swipe,
+        other => panic!("not a swipe: {other:?}"),
+    }
+}
+
+#[test]
+fn a_swipe_measures_the_straight_line_and_its_speed() {
+    // 3 across and 4 down is 5 cells; in 250ms that is 20 cells a second.
+    let Some(Gesture::Swipe(swipe)) = flick((1, 1), (4, 5), Duration::from_millis(250)) else {
+        panic!("not a swipe");
+    };
+    assert_eq!(swipe.distance, 5.0);
+    assert_eq!(swipe.velocity, 20.0);
+}
+
+#[test]
+fn a_swipe_at_exactly_the_minimum_speed_counts() {
+    let mut recognizer = GestureRecognizer::with_config(GestureConfig {
+        swipe_min_velocity: 20.0,
+        ..GestureConfig::default()
+    });
+    let gesture = flick_with(&mut recognizer, (1, 1), (4, 5), Duration::from_millis(250));
+    assert!(matches!(gesture, Some(Gesture::Swipe(_))), "{gesture:?}");
+}
+
+#[test]
+fn a_swipe_goes_the_way_it_moved_most() {
+    assert_eq!(swipe((10, 5), (4, 5)).direction, SwipeDirection::Left);
+    assert_eq!(swipe((4, 5), (10, 5)).direction, SwipeDirection::Right);
+    assert_eq!(swipe((5, 10), (5, 4)).direction, SwipeDirection::Up);
+    assert_eq!(swipe((5, 4), (5, 10)).direction, SwipeDirection::Down);
+    // 5 across and 7 down is down
+    assert_eq!(swipe((3, 2), (8, 9)).direction, SwipeDirection::Down);
+}
+
+#[test]
+fn a_diagonal_swipe_is_vertical() {
+    assert_eq!(swipe((1, 1), (5, 5)).direction, SwipeDirection::Down);
+    assert_eq!(swipe((5, 5), (1, 1)).direction, SwipeDirection::Up);
+}
+
+/// The first gesture a press at `from` then one motion event to `to` gives,
+/// with a drag threshold of `threshold` cells.
+fn first_drag(threshold: u16, from: (u16, u16), to: (u16, u16)) -> Option<Gesture> {
+    let mut recognizer = GestureRecognizer::new();
+    recognizer.set_drag_threshold(threshold);
+    let left = MouseButton::Left;
+    recognizer.handle_mouse_event(&at(from.0, from.1, MouseEventKind::Down(left)));
+    recognizer.handle_mouse_event(&at(to.0, to.1, MouseEventKind::Drag(left)))
+}
+
+#[test]
+fn a_drag_starts_at_its_threshold_measured_from_the_press() {
+    assert!(first_drag(3, (10, 10), (13, 10)).is_some(), "3 across");
+    assert!(first_drag(3, (10, 10), (10, 13)).is_some(), "3 down");
+    assert!(first_drag(5, (10, 10), (11, 10)).is_none(), "1 across");
+    assert!(first_drag(5, (1, 1), (1, 5)).is_none(), "4 down");
+}
+
+#[test]
+fn a_drag_adds_up_the_distance_of_each_step() {
+    let mut recognizer = GestureRecognizer::new();
+    recognizer.set_drag_threshold(5);
+    let left = MouseButton::Left;
+    recognizer.handle_mouse_event(&at(1, 1, MouseEventKind::Down(left)));
+
+    let Some(Gesture::Drag(first)) =
+        recognizer.handle_mouse_event(&at(4, 5, MouseEventKind::Drag(left)))
+    else {
+        panic!("5 cells start the drag");
+    };
+    assert_eq!(first.total_distance, 5.0);
+
+    let Some(Gesture::Drag(second)) =
+        recognizer.handle_mouse_event(&at(4, 8, MouseEventKind::Drag(left)))
+    else {
+        panic!("the drag goes on");
+    };
+    assert_eq!(second.total_distance, 8.0);
+    assert_eq!((second.prev_x, second.prev_y), (4, 5));
+}
+
+#[test]
+fn a_drag_step_starts_from_the_last_reported_position() {
+    let mut recognizer = GestureRecognizer::new();
+    recognizer.set_drag_threshold(1);
+    let left = MouseButton::Left;
+    recognizer.handle_mouse_event(&at(0, 5, MouseEventKind::Down(left)));
+    recognizer.handle_mouse_event(&at(2, 5, MouseEventKind::Move));
+
+    let Some(Gesture::Drag(drag)) =
+        recognizer.handle_mouse_event(&at(5, 5, MouseEventKind::Drag(left)))
+    else {
+        panic!("not a drag");
+    };
+    assert_eq!(drag.prev_x, 2);
+    assert_eq!(drag.total_distance, 3.0);
+}
+
+#[test]
+fn ctrl_scroll_scales_by_the_configured_step_and_keeps_the_product() {
+    let mut recognizer = GestureRecognizer::new();
+
+    let Some(Gesture::Pinch(out)) =
+        recognizer.handle_mouse_event(&ctrl_scroll(MouseEventKind::ScrollUp))
+    else {
+        panic!("not a pinch");
+    };
+    assert!((out.scale - 1.1).abs() < 1e-9, "{}", out.scale);
+    assert!((out.cumulative_scale - 1.1).abs() < 1e-9);
+
+    let Some(Gesture::Pinch(back)) =
+        recognizer.handle_mouse_event(&ctrl_scroll(MouseEventKind::ScrollDown))
+    else {
+        panic!("not a pinch");
+    };
+    assert!((back.scale - 0.9).abs() < 1e-9, "{}", back.scale);
+    assert!((back.cumulative_scale - 0.99).abs() < 1e-9);
+}
+
+#[test]
+fn a_long_press_fires_at_its_duration_and_not_before() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut recognizer = GestureRecognizer::new();
+    recognizer.set_long_press_duration(Duration::from_millis(500));
+
+    recognizer.handle_mouse_event(&press(0));
+    time.advance(Duration::from_millis(499));
+    assert!(recognizer.check_long_press().is_none());
+    time.advance(Duration::from_millis(1));
+    assert!(matches!(
+        recognizer.check_long_press(),
+        Some(Gesture::LongPress(_))
+    ));
+    assert!(recognizer.check_long_press().is_none(), "it fires once");
+}
+
+#[test]
+fn a_press_that_is_dragging_is_no_long_press() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut recognizer = GestureRecognizer::new();
+
+    recognizer.handle_mouse_event(&press(0));
+    assert!(recognizer.handle_mouse_event(&drag_to(5)).is_some());
+    time.advance(Duration::from_secs(1));
+    assert!(recognizer.check_long_press().is_none());
+}
+
+#[test]
+fn a_second_tap_with_another_button_is_a_new_tap() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut recognizer = GestureRecognizer::new();
+
+    tap_at(&mut recognizer, 10, 10, MouseButton::Left);
+    let second = tap_at(&mut recognizer, 10, 10, MouseButton::Right);
+    assert!(
+        matches!(second, Some(Gesture::Tap(TapGesture { count: 1, .. }))),
+        "{second:?}"
+    );
+}
+
+#[test]
+fn a_second_tap_too_far_on_either_axis_is_a_new_tap() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    for (x, y) in [(20, 10), (10, 20)] {
+        let mut recognizer = GestureRecognizer::new();
+        tap_at(&mut recognizer, 10, 10, MouseButton::Left);
+        let second = tap_at(&mut recognizer, x, y, MouseButton::Left);
+        assert!(
+            matches!(second, Some(Gesture::Tap(TapGesture { count: 1, .. }))),
+            "({x}, {y}): {second:?}"
+        );
+    }
+}
+
+#[test]
+fn disabling_the_recognizer_cancels_a_drag_and_enabling_it_does_not() {
+    let (mut recognizer, cancelled) = {
+        let mut recognizer = GestureRecognizer::new();
+        let cancelled = Arc::new(AtomicUsize::new(0));
+        let on_drag = Arc::clone(&cancelled);
+        recognizer.on_drag(move |drag| {
+            if drag.state == GestureState::Cancelled {
+                on_drag.fetch_add(1, Ordering::SeqCst);
+            }
+        });
+        (recognizer, cancelled)
+    };
+
+    recognizer.handle_mouse_event(&press(0));
+    recognizer.handle_mouse_event(&drag_to(5));
+    recognizer.set_enabled(true);
+    assert_eq!(cancelled.load(Ordering::SeqCst), 0);
+
+    recognizer.set_enabled(false);
+    assert_eq!(cancelled.load(Ordering::SeqCst), 1);
 }
