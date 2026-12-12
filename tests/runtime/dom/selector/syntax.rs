@@ -254,3 +254,11 @@ fn star_and_a_type_name_only_start_a_compound_selector() {
         );
     }
 }
+
+#[test]
+fn a_type_name_may_start_with_an_underscore() {
+    let selector = parse_selector("_Private.a").unwrap();
+    let part = &selector.parts[0].0;
+    assert_eq!(part.element.as_deref(), Some("_Private"));
+    assert_eq!(part.classes, ["a"]);
+}

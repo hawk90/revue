@@ -188,31 +188,20 @@ impl DomTree {
                 .push(id);
         }
 
-        // Add to parent's children and collect IDs for position update
-        let children_to_update: Vec<(DomId, usize, usize)> =
-            if let Some(parent) = self.nodes.get_mut(&parent_id) {
-                parent.children.push(id);
-                let child_count = parent.children.len();
-                parent
-                    .children
-                    .iter()
-                    .enumerate()
-                    .map(|(idx, &child_id)| (child_id, idx, child_count))
-                    .collect()
-            } else {
-                Vec::new()
-            };
-
         self.nodes.insert(id, node);
 
-        // Update sibling positions
-        for (child_id, idx, child_count) in children_to_update {
-            if let Some(child) = self.nodes.get_mut(&child_id) {
-                child.state.update_position(idx, child_count);
-            }
+        // Append it, and renumber the siblings: the one that was last no
+        // longer matches `:last-child`, so it is marked dirty
+        let siblings = self.nodes.get_mut(&parent_id).map(|parent| {
+            parent.children.push(id);
+            parent.children.clone()
+        });
+        if let Some(siblings) = siblings {
+            self.renumber(&siblings, |_| {});
         }
 
-        // A brand new node has no computed style, so the walk has to reach it.
+        // A brand new node has no computed style, so the walk has to reach
+        // it; its siblings share its ancestors, so this reaches them too
         self.mark_subtree_dirty(id);
 
         id
@@ -335,8 +324,21 @@ impl DomTree {
             return;
         }
 
-        let total = children.len();
         let mut moved = Vec::new();
+        self.renumber(&children, |child_id| moved.push(child_id));
+        for child_id in moved {
+            self.mark_subtree_dirty(child_id);
+        }
+
+        if let Some(parent) = self.nodes.get_mut(&parent_id) {
+            parent.children = children;
+        }
+    }
+
+    /// Give each of `children` its place among them, and mark the ones that
+    /// moved dirty, handing each to `moved`
+    fn renumber(&mut self, children: &[DomId], mut moved: impl FnMut(DomId)) {
+        let total = children.len();
         for (idx, &child_id) in children.iter().enumerate() {
             if let Some(child) = self.nodes.get_mut(&child_id) {
                 // `first_child`, `last_child` and `only_child` are all derived
@@ -346,17 +348,9 @@ impl DomTree {
                     // The node moved, so it may now match a different
                     // structural pseudo-class and its computed style is stale.
                     child.state.dirty = true;
-                    moved.push(child_id);
+                    moved(child_id);
                 }
             }
-        }
-
-        for child_id in moved {
-            self.mark_subtree_dirty(child_id);
-        }
-
-        if let Some(parent) = self.nodes.get_mut(&parent_id) {
-            parent.children = children;
         }
     }
 
@@ -1143,12 +1137,37 @@ mod tests {
         assert!(tree.query_one("Button").is_some());
     }
 
+    #[test]
+    fn clearing_the_selector_cache_empties_it() {
+        let tree = create_test_tree();
+        tree.query_one("Button");
+        assert_eq!(cached_selectors(&tree), 1);
+        tree.clear_selector_cache();
+        assert_eq!(cached_selectors(&tree), 0);
+    }
+
     fn two_named_children() -> (DomTree, DomId, DomId) {
         let mut tree = DomTree::new();
         let root = tree.create_root(WidgetMeta::new("App"));
         let a = tree.add_child(root, WidgetMeta::new("Item").id("a"));
         let b = tree.add_child(root, WidgetMeta::new("Item").id("b"));
         (tree, a, b)
+    }
+
+    #[test]
+    fn adding_a_child_marks_the_sibling_that_stops_being_last_dirty() {
+        let mut tree = DomTree::new();
+        let root = tree.create_root(WidgetMeta::new("App"));
+        let first = tree.add_child(root, WidgetMeta::new("Item"));
+        tree.clear_dirty_flags();
+
+        let second = tree.add_child(root, WidgetMeta::new("Item"));
+        let first_state = &tree.get(first).unwrap().state;
+        assert!(!first_state.last_child && !first_state.only_child);
+        // `:last-child` and `:only-child` no longer match it, so its computed
+        // style is stale
+        assert!(first_state.dirty);
+        assert!(tree.get(second).unwrap().state.dirty);
     }
 
     #[test]
@@ -1273,6 +1292,39 @@ mod tests {
             .iter()
             .map(|n| n.widget_type().to_string())
             .collect()
+    }
+
+    #[test]
+    fn document_order_walks_a_detached_subtree_from_its_top_even_when_it_was_made_last() {
+        let mut tree = DomTree::new();
+        tree.create_root(WidgetMeta::new("App"));
+        // Made first, but moved under a node made after it
+        let child = tree.add_child(MISSING, WidgetMeta::new("Child"));
+        let top = tree.add_child(MISSING, WidgetMeta::new("Top"));
+        tree.get_mut(child).unwrap().parent = Some(top);
+        tree.get_mut(top).unwrap().children = vec![child];
+        assert_eq!(types(&tree), ["App", "Top", "Child"]);
+
+        // A parent cycle ends the climb instead of looping
+        tree.get_mut(top).unwrap().parent = Some(child);
+        let order = types(&tree);
+        assert_eq!(order.len(), 3);
+        assert_eq!(order[0], "App");
+    }
+
+    #[test]
+    fn apply_meta_gives_a_node_its_first_element_id_and_takes_it_away() {
+        let mut tree = DomTree::new();
+        let root = tree.create_root(WidgetMeta::new("App"));
+        let item = tree.add_child(root, WidgetMeta::new("Item"));
+
+        assert!(tree.apply_meta(item, &WidgetMeta::new("Item").id("named")));
+        assert_eq!(tree.get_by_id("named").map(|n| n.id), Some(item));
+        assert_eq!(tree.query_one("#named").map(|n| n.id), Some(item));
+
+        assert!(tree.apply_meta(item, &WidgetMeta::new("Item")));
+        assert!(tree.get_by_id("named").is_none());
+        assert!(tree.query_one("#named").is_none());
     }
 
     #[test]

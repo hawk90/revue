@@ -79,3 +79,11 @@ fn query_finds_the_elements_of_every_selector() {
         Some("name".to_string())
     );
 }
+
+#[test]
+fn a_comma_inside_parentheses_does_not_split_the_list() {
+    // One selector whose argument is wrong, not `Item:nth-child(2n+1` and
+    // ` 3)`
+    let err = parse_selectors("Item:nth-child(2n+1, 3)").unwrap_err();
+    assert_eq!(err.message, "Invalid An+B expression: 2n+1, 3");
+}

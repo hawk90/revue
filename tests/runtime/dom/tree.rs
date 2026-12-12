@@ -220,3 +220,50 @@ fn class_and_type_lookups_follow_document_order_like_the_selectors() {
     assert_eq!(t.get_by_type("Root").len(), 1);
     assert!(t.get_by_class("none").is_empty());
 }
+
+#[test]
+fn removing_a_node_keeps_the_others_in_the_class_and_type_lookups() {
+    let mut t = DomTree::new();
+    let r = t.create_root(WidgetMeta::new("Root"));
+    let gone = t.add_child(r, WidgetMeta::new("Item").class("c").id("gone"));
+    t.add_child(r, WidgetMeta::new("Item").class("c").id("kept"));
+
+    t.remove(gone);
+    let ids = |nodes: revue::dom::QueryResult<'_>| -> Vec<String> {
+        nodes
+            .into_iter()
+            .map(|n| n.element_id().unwrap_or("").to_string())
+            .collect()
+    };
+    assert_eq!(ids(t.get_by_class("c")), ["kept"]);
+    assert_eq!(ids(t.get_by_type("Item")), ["kept"]);
+}
+
+#[test]
+fn following_siblings_are_only_the_ones_after_the_node() {
+    let mut t = DomTree::new();
+    let r = t.create_root(WidgetMeta::new("Root"));
+    let first = t.add_child(r, WidgetMeta::new("A"));
+    let middle = t.add_child(r, WidgetMeta::new("B"));
+    let last = t.add_child(r, WidgetMeta::new("C"));
+
+    assert_eq!(t.following_siblings_of(first), [middle, last]);
+    assert_eq!(t.following_siblings_of(middle), [last]);
+    assert!(t.following_siblings_of(last).is_empty());
+}
+
+#[test]
+fn focus_goes_to_the_nearest_enabled_focusable_ancestor_or_nowhere() {
+    let mut t = DomTree::new();
+    let root = t.create_root(WidgetMeta::new("Root"));
+    let panel = t.add_child(root, WidgetMeta::new("Panel").focusable());
+    let off = t.add_child(panel, WidgetMeta::new("Button").focusable().disabled(true));
+    let label = t.add_child(off, WidgetMeta::new("Text"));
+    let loose = t.add_child(root, WidgetMeta::new("Text"));
+
+    assert_eq!(t.focus_target(panel), Some(panel));
+    // The disabled button is passed over, not a dead end
+    assert_eq!(t.focus_target(label), Some(panel));
+    // Up to the root and past it with nothing focusable
+    assert_eq!(t.focus_target(loose), None);
+}

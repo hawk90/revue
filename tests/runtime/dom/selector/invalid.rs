@@ -143,3 +143,20 @@ fn an_unclosed_not_drops_its_rule() {
         Some(Color::rgb(0, 255, 0))
     );
 }
+
+#[test]
+fn a_combinator_with_nothing_after_it_is_invalid() {
+    for bad in ["Item >", "Item +", "Item ~", "Item > ", "A, Item >"] {
+        let err = parse_selectors(bad).unwrap_err();
+        assert_eq!(err.message, "Expected selector after combinator", "{bad}");
+    }
+    assert!(parse_selector("Item >").is_err());
+}
+
+#[test]
+fn nested_parentheses_stay_inside_the_nth_argument() {
+    // The argument runs to the `)` that closes the first `(`, not the
+    // first `)`
+    let err = parse_selector("Item:nth-child((1))").unwrap_err();
+    assert_eq!(err.message, "Invalid nth argument: (1)");
+}

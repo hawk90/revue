@@ -507,3 +507,65 @@ impl<'a> StyleResolver<'a> {
         )
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rules(index: usize) -> CachedMatchedRules {
+        CachedMatchedRules {
+            selector_indices: vec![index],
+        }
+    }
+
+    fn cached(cache: &mut MatchCache, id: u64) -> Option<Vec<usize>> {
+        cache
+            .get(DomId::new(id))
+            .map(|rules| rules.selector_indices.clone())
+    }
+
+    #[test]
+    fn a_full_match_cache_drops_the_entry_used_longest_ago() {
+        let mut cache = MatchCache::new(2);
+        cache.insert(DomId::new(1), rules(10));
+        cache.insert(DomId::new(2), rules(20));
+        // Reading 1 makes 2 the one used longest ago
+        assert_eq!(cached(&mut cache, 1), Some(vec![10]));
+
+        cache.insert(DomId::new(3), rules(30));
+        assert_eq!(cached(&mut cache, 2), None);
+        assert_eq!(cached(&mut cache, 1), Some(vec![10]));
+        assert_eq!(cached(&mut cache, 3), Some(vec![30]));
+        assert_eq!(cache.cache.len(), 2);
+        assert_eq!(cache.lru_order.len(), 2);
+
+        cache.clear();
+        assert_eq!(cached(&mut cache, 1), None);
+        assert!(cache.lru_order.is_empty());
+    }
+
+    #[test]
+    fn only_state_and_position_make_a_selector_dynamic() {
+        let dynamic =
+            |css: &str| is_dynamic_selector(&crate::dom::selector::parse_selector(css).unwrap());
+        for css in [
+            "[disabled]",
+            "Button [focus]",
+            ":hover",
+            ":first-child",
+            ":not(:hover)",
+        ] {
+            assert!(dynamic(css), "{css} reads state or position");
+        }
+        for css in [
+            "Button",
+            ".primary",
+            "#main",
+            "[title=x]",
+            ":empty",
+            ":not(:empty)",
+        ] {
+            assert!(!dynamic(css), "{css} keeps its match while the DomId stays");
+        }
+    }
+}

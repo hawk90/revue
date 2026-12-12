@@ -128,3 +128,16 @@ fn test_specificity_types_tiebreak() {
     let b = Specificity::new(0, 0, 2, 0);
     assert!(a < b);
 }
+
+#[test]
+fn important_and_inline_win_from_either_side_of_the_comparison() {
+    let important_class = Specificity::new(0, 1, 0, 0).important();
+    let normal_id = Specificity::new(1, 0, 0, 9);
+    assert_eq!(important_class.cmp(&normal_id), std::cmp::Ordering::Greater);
+    assert_eq!(normal_id.cmp(&important_class), std::cmp::Ordering::Less);
+
+    let inline = Specificity::inline();
+    let id = Specificity::new(1, 0, 0, 9);
+    assert_eq!(inline.cmp(&id), std::cmp::Ordering::Greater);
+    assert_eq!(id.cmp(&inline), std::cmp::Ordering::Less);
+}
