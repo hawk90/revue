@@ -21,6 +21,18 @@ const NOT_WIDGETS: &[(&str, &str)] = &[
     ("HelloView", "a test view in `src/testing/test_app.rs`"),
     ("SimpleView", "a test view in `src/testing/pilot/mod.rs`"),
     ("TestView", "a test view in `src/core/app/mod.rs`"),
+    (
+        "ReconcileLeaf",
+        "a test view in `src/runtime/dom/renderer/incremental.rs`",
+    ),
+    (
+        "ReconcileGroup",
+        "a test view in `src/runtime/dom/renderer/incremental.rs`",
+    ),
+    (
+        "FilledRoot",
+        "a test view in `src/runtime/dom/renderer/incremental.rs`",
+    ),
 ];
 
 /// Catalog names for types that share a name with another `View`: the

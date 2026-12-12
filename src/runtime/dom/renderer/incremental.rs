@@ -362,3 +362,253 @@ pub(crate) fn reconcile_children_from_metas(
     }
     new_child_ids
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::style::{parse_css, Color};
+    use crate::widget::RenderContext;
+
+    /// A leaf addressed by its element id, keyed by it unless told not to,
+    /// with an optional class
+    struct ReconcileLeaf {
+        name: &'static str,
+        classes: Vec<String>,
+        keyed: bool,
+    }
+
+    impl ReconcileLeaf {
+        fn boxed(name: &'static str) -> Box<dyn View> {
+            Box::new(Self {
+                name,
+                classes: Vec::new(),
+                keyed: true,
+            })
+        }
+
+        fn boxed_unkeyed(name: &'static str) -> Box<dyn View> {
+            Box::new(Self {
+                name,
+                classes: Vec::new(),
+                keyed: false,
+            })
+        }
+
+        fn boxed_with_class(name: &'static str, class: &str) -> Box<dyn View> {
+            Box::new(Self {
+                name,
+                classes: vec![class.to_string()],
+                keyed: true,
+            })
+        }
+    }
+
+    impl View for ReconcileLeaf {
+        fn render(&self, _ctx: &mut RenderContext) {}
+        fn widget_type(&self) -> &'static str {
+            "Leaf"
+        }
+        fn id(&self) -> Option<&str> {
+            Some(self.name)
+        }
+        fn classes(&self) -> &[String] {
+            &self.classes
+        }
+        fn key(&self) -> Option<WidgetKey> {
+            self.keyed.then(|| WidgetKey::from(self.name))
+        }
+    }
+
+    /// A node whose children come from `View::children`
+    struct ReconcileGroup {
+        name: &'static str,
+        children: Vec<Box<dyn View>>,
+    }
+
+    impl View for ReconcileGroup {
+        fn render(&self, _ctx: &mut RenderContext) {}
+        fn widget_type(&self) -> &'static str {
+            "Group"
+        }
+        fn id(&self) -> Option<&str> {
+            Some(self.name)
+        }
+        fn key(&self) -> Option<WidgetKey> {
+            Some(WidgetKey::from(self.name))
+        }
+        fn children(&self) -> &[Box<dyn View>] {
+            &self.children
+        }
+    }
+
+    fn group(children: Vec<Box<dyn View>>) -> ReconcileGroup {
+        ReconcileGroup {
+            name: "root",
+            children,
+        }
+    }
+
+    fn node_id(renderer: &DomRenderer, name: &str) -> Option<DomId> {
+        renderer.query_one(&format!("#{name}")).map(|n| n.id)
+    }
+
+    #[test]
+    fn a_reorder_alone_is_a_structural_change() {
+        let mut renderer = DomRenderer::new();
+        renderer.build(&group(vec![
+            ReconcileLeaf::boxed("a"),
+            ReconcileLeaf::boxed("b"),
+        ]));
+        renderer.take_structure_dirty();
+
+        renderer.build(&group(vec![
+            ReconcileLeaf::boxed("a"),
+            ReconcileLeaf::boxed("b"),
+        ]));
+        assert!(!renderer.take_structure_dirty(), "nothing moved");
+
+        renderer.build(&group(vec![
+            ReconcileLeaf::boxed("b"),
+            ReconcileLeaf::boxed("a"),
+        ]));
+        assert!(renderer.take_structure_dirty(), "the order changed");
+    }
+
+    #[test]
+    fn a_reorder_restyles_a_child_whose_previous_sibling_changed() {
+        let sheet = parse_css(".x + Leaf { color: red; }").unwrap();
+        let mut renderer = DomRenderer::with_stylesheet(sheet);
+        let color_of_b = |renderer: &DomRenderer| {
+            let id = node_id(renderer, "b")?;
+            renderer.computed_style(id).map(|s| s.visual.color)
+        };
+
+        renderer.build(&group(vec![
+            ReconcileLeaf::boxed_with_class("a", "x"),
+            ReconcileLeaf::boxed("b"),
+            ReconcileLeaf::boxed("c"),
+        ]));
+        renderer.compute_styles_with_inheritance();
+        assert_eq!(color_of_b(&renderer), Some(Color::RED));
+
+        // `b` keeps its place, but `.x` no longer comes right before it
+        renderer.build(&group(vec![
+            ReconcileLeaf::boxed("c"),
+            ReconcileLeaf::boxed("b"),
+            ReconcileLeaf::boxed_with_class("a", "x"),
+        ]));
+        renderer.compute_styles_with_inheritance();
+        assert_ne!(color_of_b(&renderer), Some(Color::RED));
+    }
+
+    #[test]
+    fn removing_a_subtree_drops_the_styles_below_it() {
+        let mut renderer = DomRenderer::new();
+        let nested = || -> Box<dyn View> {
+            Box::new(ReconcileGroup {
+                name: "mid",
+                children: vec![ReconcileLeaf::boxed("deep")],
+            })
+        };
+        renderer.build(&group(vec![nested()]));
+        renderer.compute_styles_with_inheritance();
+        let deep = node_id(&renderer, "deep").unwrap();
+        assert!(renderer.computed_style(deep).is_some());
+
+        renderer.build(&group(Vec::new()));
+        assert!(node_id(&renderer, "deep").is_none());
+        assert!(renderer.computed_style(deep).is_none());
+    }
+
+    /// A root that fills its box and writes on top
+    struct FilledRoot;
+
+    impl View for FilledRoot {
+        fn render(&self, ctx: &mut RenderContext) {
+            ctx.fill_box_background(Color::BLUE);
+            ctx.draw_text(0, 0, "hi", Color::WHITE);
+        }
+    }
+
+    #[test]
+    fn a_root_that_fills_its_box_keeps_the_fill_under_its_text() {
+        let mut renderer = DomRenderer::new();
+        assert!(!renderer.dom_from_render(), "the path from View::children");
+        renderer.build(&FilledRoot);
+        let area = crate::layout::Rect::new(0, 0, 4, 1);
+        let mut buffer = crate::render::Buffer::new(4, 1);
+        renderer.render(&FilledRoot, &mut buffer, area);
+        assert_eq!(
+            buffer.get(0, 0).map(|c| (c.symbol, c.bg)),
+            Some(('h', Some(Color::BLUE)))
+        );
+    }
+
+    #[test]
+    fn a_root_of_another_type_is_built_afresh() {
+        let mut renderer = DomRenderer::new();
+        renderer.build(&group(vec![ReconcileLeaf::boxed("a")]));
+        let before = node_id(&renderer, "a");
+
+        renderer.build(&ReconcileGroup {
+            name: "root",
+            children: vec![ReconcileLeaf::boxed("a")],
+        });
+        assert_eq!(node_id(&renderer, "a"), before, "same root type");
+
+        let root = renderer.tree().root_id();
+        renderer.build(&FilledRoot);
+        assert_eq!(renderer.tree().len(), 1);
+        assert!(node_id(&renderer, "a").is_none());
+        assert_ne!(renderer.tree().root_id(), root, "a new root node");
+        assert_ne!(
+            renderer.tree().root().map(|n| n.meta.widget_type.as_str()),
+            Some("Group")
+        );
+    }
+
+    #[test]
+    fn a_keyed_child_of_another_type_gets_a_new_node() {
+        let mut renderer = DomRenderer::new();
+        renderer.build(&group(vec![ReconcileLeaf::boxed("a")]));
+        let leaf = node_id(&renderer, "a").unwrap();
+
+        // Same key and id, but a Group now
+        renderer.build(&group(vec![Box::new(ReconcileGroup {
+            name: "a",
+            children: Vec::new(),
+        })]));
+        let now = node_id(&renderer, "a").unwrap();
+        assert_ne!(now, leaf);
+        assert_eq!(
+            renderer
+                .tree()
+                .get(now)
+                .map(|n| n.meta.widget_type.as_str()),
+            Some("Group")
+        );
+        assert!(renderer.tree().get(leaf).is_none());
+    }
+
+    #[test]
+    fn keyed_children_are_found_past_an_unkeyed_sibling() {
+        let mut renderer = DomRenderer::new();
+        renderer.build(&group(vec![
+            ReconcileLeaf::boxed_unkeyed("plain"),
+            ReconcileLeaf::boxed("a"),
+            ReconcileLeaf::boxed("b"),
+        ]));
+        let ids = ["plain", "a", "b"].map(|n| node_id(&renderer, n));
+
+        renderer.build(&group(vec![
+            ReconcileLeaf::boxed_unkeyed("plain"),
+            ReconcileLeaf::boxed("b"),
+            ReconcileLeaf::boxed("a"),
+        ]));
+        assert_eq!(
+            ["plain", "a", "b"].map(|n| node_id(&renderer, n)),
+            ids,
+            "the unkeyed child by position, the keyed ones by key"
+        );
+    }
+}

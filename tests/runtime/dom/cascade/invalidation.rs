@@ -296,3 +296,135 @@ fn an_unchanged_frame_leaves_everything_settled() {
         "an unchanged frame left work marked for the next one"
     );
 }
+
+/// A renderer over `Parent > Child` whose rule colors only the parent, and
+/// the child's id
+fn parent_and_child() -> (revue::dom::DomRenderer, revue::dom::DomId) {
+    let sheet = revue::style::parse_css("Parent { color: red; }").unwrap();
+    let mut renderer = revue::dom::DomRenderer::with_stylesheet(sheet);
+    renderer.build_tree(
+        revue::dom::WidgetMeta::new("Parent"),
+        vec![revue::dom::WidgetMeta::new("Child")],
+    );
+    let root = renderer.tree().root_id().unwrap();
+    let child = renderer
+        .tree()
+        .nodes()
+        .map(|n| n.id)
+        .find(|&id| id != root)
+        .unwrap();
+    (renderer, child)
+}
+
+#[test]
+fn a_style_without_inheritance_does_not_stand_in_for_the_inherited_one() {
+    // #1937: the first call decided what the other one returned
+    let (mut renderer, child) = parent_and_child();
+    assert_eq!(
+        renderer.style_for(child).unwrap().visual.color,
+        revue::style::Style::default().visual.color
+    );
+    assert_eq!(
+        renderer
+            .style_for_with_inheritance(child)
+            .unwrap()
+            .visual
+            .color,
+        revue::style::Color::RED
+    );
+
+    let (mut renderer, child) = parent_and_child();
+    assert_eq!(
+        renderer
+            .style_for_with_inheritance(child)
+            .unwrap()
+            .visual
+            .color,
+        revue::style::Color::RED
+    );
+    assert_eq!(
+        renderer.style_for(child).unwrap().visual.color,
+        revue::style::Style::default().visual.color
+    );
+}
+
+#[test]
+#[allow(deprecated)]
+fn compute_styles_fills_the_cache_with_inherited_styles() {
+    let (mut renderer, child) = parent_and_child();
+    renderer.compute_styles();
+    assert_eq!(
+        renderer.computed_style(child).map(|s| s.visual.color),
+        Some(revue::style::Color::RED)
+    );
+}
+
+/// Two `Item`s, `#a` and `#b`, under one root, styled once by a sheet that
+/// colors a hovered item red
+fn two_hoverable_items() -> revue::dom::DomRenderer {
+    let sheet = revue::style::parse_css("Item:hover { color: red; }").unwrap();
+    let mut renderer = revue::dom::DomRenderer::with_stylesheet(sheet);
+    renderer.build_tree(
+        revue::dom::WidgetMeta::new("Root"),
+        vec![
+            revue::dom::WidgetMeta::new("Item").id("a"),
+            revue::dom::WidgetMeta::new("Item").id("b"),
+        ],
+    );
+    renderer.compute_styles_with_inheritance();
+    renderer
+}
+
+fn color_of(renderer: &revue::dom::DomRenderer, id: &str) -> Option<revue::style::Color> {
+    let node = renderer.tree().get_by_id(id)?;
+    renderer.computed_style(node.id).map(|s| s.visual.color)
+}
+
+#[test]
+fn hover_moving_between_siblings_restyles_both() {
+    let mut renderer = two_hoverable_items();
+    let red = Some(revue::style::Color::RED);
+
+    renderer.set_hover(Some("a"));
+    assert_eq!(
+        renderer.hovered_node(),
+        renderer.tree().get_by_id("a").map(|n| n.id)
+    );
+    renderer.compute_styles_with_inheritance();
+    assert_eq!(color_of(&renderer, "a"), red);
+
+    // Their shared root stays hovered; only the two items change
+    renderer.set_hover(Some("b"));
+    renderer.compute_styles_with_inheritance();
+    assert_ne!(color_of(&renderer, "a"), red);
+    assert_eq!(color_of(&renderer, "b"), red);
+
+    renderer.set_hover(None);
+    assert_eq!(renderer.hovered_node(), None);
+    renderer.compute_styles_with_inheritance();
+    assert_ne!(color_of(&renderer, "b"), red);
+}
+
+#[test]
+fn focus_steps_around_the_ring_and_reports_where_it_is() {
+    let mut renderer = revue::dom::DomRenderer::new();
+    renderer.build_tree(
+        revue::dom::WidgetMeta::new("Root"),
+        vec![
+            revue::dom::WidgetMeta::new("Button").id("a").focusable(),
+            revue::dom::WidgetMeta::new("Button").id("b").focusable(),
+        ],
+    );
+    let id = |r: &revue::dom::DomRenderer, name: &str| r.tree().get_by_id(name).map(|n| n.id);
+
+    assert_eq!(renderer.focused_node(), None);
+    assert!(renderer.focus_next());
+    assert_eq!(renderer.focused_node(), id(&renderer, "a"));
+    assert!(renderer.focus_next());
+    assert_eq!(renderer.focused_node(), id(&renderer, "b"));
+    // Past the end it wraps around, both ways
+    assert!(renderer.focus_next());
+    assert_eq!(renderer.focused_node(), id(&renderer, "a"));
+    assert!(renderer.focus_prev());
+    assert_eq!(renderer.focused_node(), id(&renderer, "b"));
+}

@@ -23,15 +23,13 @@ impl DomRenderer {
         }
     }
 
-    /// Get computed style for a node (without inheritance)
+    /// The style the rules give a node, without what it inherits from its
+    /// parent.
+    ///
+    /// Computed on each call: the style cache holds the inherited styles the
+    /// app draws with, so this neither reads nor fills it (#1937).
     pub fn style_for(&mut self, node_id: DomId) -> Option<Style> {
-        // Check cache
-        if let Some(style) = self.styles.get(&node_id) {
-            return Some(style.clone());
-        }
-        let style = self.compute_node_style(node_id, None)?;
-        self.styles.insert(node_id, style.clone());
-        Some(style)
+        self.compute_node_style(node_id, None)
     }
 
     /// Get computed style for a node with inheritance from parent
@@ -80,14 +78,18 @@ impl DomRenderer {
         self.styles.get(&node_id)
     }
 
-    /// Compute all styles (without inheritance)
+    /// Compute every node's style, with inheritance.
+    ///
+    /// It used to fill the style cache without inheritance, which then gave
+    /// those styles to [`style_for_with_inheritance`] and the app (#1937).
+    ///
+    /// [`style_for_with_inheritance`]: Self::style_for_with_inheritance
+    #[deprecated(
+        since = "3.20.0",
+        note = "use compute_styles_with_inheritance; the cache holds inherited styles only (#1937)"
+    )]
     pub fn compute_styles(&mut self) {
-        // Collect all node IDs first
-        let node_ids: Vec<DomId> = self.tree.nodes().map(|n| n.id).collect();
-
-        for node_id in node_ids {
-            let _ = self.style_for(node_id);
-        }
+        self.compute_styles_with_inheritance();
     }
 
     /// Compute all styles with CSS inheritance
@@ -185,6 +187,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(deprecated)]
     fn test_compute_styles_empty_tree() {
         let mut renderer = DomRenderer::with_stylesheet(crate::style::StyleSheet::new());
         renderer.compute_styles();
@@ -199,6 +202,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(deprecated)]
     fn test_compute_styles_with_tree() {
         let mut renderer = create_test_renderer_with_nodes();
         assert!(renderer.styles.is_empty());
@@ -221,20 +225,12 @@ mod tests {
     }
 
     #[test]
-    fn test_style_for_caches_result() {
+    fn style_for_leaves_the_style_cache_alone() {
         let mut renderer = create_test_renderer_with_nodes();
         let root_id = renderer.tree.root_id().unwrap();
 
-        // First call
-        let style1 = renderer.style_for(root_id);
-        assert!(style1.is_some());
-
-        // Second call should return cached result
-        let style2 = renderer.style_for(root_id);
-        assert!(style2.is_some());
-
-        // Both should be the same style
-        assert_eq!(style1.unwrap().layout.gap, style2.unwrap().layout.gap);
+        assert!(renderer.style_for(root_id).is_some());
+        assert!(renderer.styles.is_empty());
     }
 
     #[test]
@@ -248,7 +244,7 @@ mod tests {
             .map(|c| c.selectors.as_ptr())
             .expect("selectors are kept after a pass");
         renderer.styles.clear();
-        renderer.compute_styles();
+        renderer.compute_styles_with_inheritance();
         assert_eq!(
             renderer
                 .cached_selectors
