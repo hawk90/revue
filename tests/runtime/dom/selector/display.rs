@@ -34,15 +34,16 @@ fn attribute_values_are_quoted_only_when_they_must_be() {
     // Quotes around a plain value are dropped
     assert_eq!(round_trip("[type=\"text\"]"), "[type=text]");
     assert_eq!(round_trip("[type='text']"), "[type=text]");
-    // Space, `]`, empty, a leading quote: quoted, with the quote the value
+    // Anything a class name could not hold is quoted, with the quote the value
     // does not hold
     assert_eq!(round_trip("[a=\"two words\"]"), "[a=\"two words\"]");
     assert_eq!(round_trip("[a=\"x]y\"]"), "[a=\"x]y\"]");
     assert_eq!(round_trip("[a=\"\"]"), "[a=\"\"]");
     assert_eq!(round_trip("[a='say \"hi\"']"), "[a='say \"hi\"']");
     assert_eq!(round_trip("[a=\"'x\"]"), "[a=\"'x\"]");
-    // A quote inside a bare value stays bare
-    assert_eq!(round_trip("[a=x\"y]"), "[a=x\"y]");
+    assert_eq!(round_trip("[a='x\"y']"), "[a='x\"y']");
+    assert_eq!(round_trip("[a=\"a,b\"]"), "[a=\"a,b\"]");
+    assert_eq!(round_trip("[a=\"1a\"]"), "[a=1a]");
     // Wide and case-insensitive values
     assert_eq!(round_trip("[title=\"한 글\" i]"), "[title=\"한 글\" i]");
 }
