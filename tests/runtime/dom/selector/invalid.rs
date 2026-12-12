@@ -160,3 +160,47 @@ fn nested_parentheses_stay_inside_the_nth_argument() {
     let err = parse_selector("Item:nth-child((1))").unwrap_err();
     assert_eq!(err.message, "Invalid nth argument: (1)");
 }
+
+#[test]
+fn an_unquoted_attribute_value_holds_only_what_a_name_holds() {
+    for bad in [
+        "[title=a,b]",
+        "[title=a!b]",
+        "[title=x\"y]",
+        "[title=a.b]",
+        "[title=]",
+        "Input[type=]",
+    ] {
+        assert!(parse_selector(bad).is_err(), "{bad}");
+    }
+    // The same characters quoted are a value
+    for (css, value) in [
+        ("[title=\"a,b\"]", "a,b"),
+        ("[title='a!b']", "a!b"),
+        ("[title='x\"y']", "x\"y"),
+        ("[title=\"a.b\"]", "a.b"),
+        ("[title=\"\"]", ""),
+    ] {
+        let printed = parse_selector(css).unwrap().to_string();
+        assert!(printed.contains(value), "{css} -> {printed}");
+    }
+    // What a class or id name takes stays a bare value, as `.1a` and `.-` do
+    for ok in ["[title=1a]", "[title=-]", "[title=a-b_c]", "[title=한글]"] {
+        assert_eq!(parse_selector(ok).unwrap().to_string(), ok);
+    }
+}
+
+#[test]
+fn a_rule_whose_attribute_value_needs_quotes_is_dropped() {
+    // The bad value makes the whole list invalid, so `#a` in it does not apply
+    let css = "
+        Text { color: #ff0000; }
+        #a, Text[id=a!b] { color: #0000ff; }
+        #a, Text[id=\"a!b\"] { background: #00ff00; }
+    ";
+    let mut h = PipelineHarness::with_css(css, 20, 1);
+    h.draw(&vstack().child(Text::new("A").element_id("a")));
+    assert_eq!(h.computed_color("a"), Some(Color::rgb(255, 0, 0)));
+    let c = h.buffer().get(0, 0).unwrap();
+    assert_eq!(c.bg, Some(Color::rgb(0, 255, 0)));
+}

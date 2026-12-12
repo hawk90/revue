@@ -95,6 +95,9 @@ pub mod nord {
     pub const WARNING: Color = AURORA_YELLOW;
     /// Error state color (alias for AURORA_RED)
     pub const ERROR: Color = AURORA_RED;
+    /// Muted text and comments (#616e88): Polar Night 3 brightened by 10%,
+    /// which Nord's own editor themes use so it stays readable on Polar Night 0
+    pub(crate) const TEXT_MUTED: Color = Color::rgb(97, 110, 136);
 
     /// Get CSS variables for Nord theme
     pub fn css() -> &'static str {
@@ -134,6 +137,8 @@ pub mod monokai {
     pub const WARNING: Color = ORANGE;
     /// Error state color (alias for PINK)
     pub const ERROR: Color = PINK;
+    /// Selection, borders and dividers (#49483e)
+    pub(crate) const SELECTION: Color = Color::rgb(73, 72, 62);
 
     /// Get CSS variables for Monokai theme
     pub fn css() -> &'static str {

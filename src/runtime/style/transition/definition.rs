@@ -8,11 +8,14 @@ pub enum Easing {
     /// Linear interpolation
     #[default]
     Linear,
-    /// Ease in (slow start)
+    /// Ease in (slow start): the quadratic `t²`, not the CSS `ease-in`
+    /// keyword, which parses to its own [`CubicBezier`](Self::CubicBezier)
     EaseIn,
-    /// Ease out (slow end)
+    /// Ease out (slow end): the quadratic `t(2 − t)`, not the CSS `ease-out`
+    /// keyword
     EaseOut,
-    /// Ease in and out (slow start and end)
+    /// Ease in and out (slow start and end): quadratic on each half, not the
+    /// CSS `ease-in-out` keyword
     EaseInOut,
     /// Custom cubic bezier
     CubicBezier(f32, f32, f32, f32),
@@ -38,14 +41,18 @@ impl Easing {
         }
     }
 
-    /// Parse easing from string
+    /// Parse a CSS timing function
+    ///
+    /// The keywords give the curves CSS defines for them: `ease` is
+    /// `cubic-bezier(0.25, 0.1, 0.25, 1)`, `ease-in` `(0.42, 0, 1, 1)`,
+    /// `ease-out` `(0, 0, 0.58, 1)` and `ease-in-out` `(0.42, 0, 0.58, 1)`.
     pub fn parse(s: &str) -> Option<Self> {
         match s.trim().to_lowercase().as_str() {
             "linear" => Some(Easing::Linear),
-            "ease" => Some(Easing::EaseInOut),
-            "ease-in" => Some(Easing::EaseIn),
-            "ease-out" => Some(Easing::EaseOut),
-            "ease-in-out" => Some(Easing::EaseInOut),
+            "ease" => Some(CSS_EASE),
+            "ease-in" => Some(Easing::CubicBezier(0.42, 0.0, 1.0, 1.0)),
+            "ease-out" => Some(Easing::CubicBezier(0.0, 0.0, 0.58, 1.0)),
+            "ease-in-out" => Some(Easing::CubicBezier(0.42, 0.0, 0.58, 1.0)),
             s if s.starts_with("cubic-bezier(") => {
                 let inner = s.strip_prefix("cubic-bezier(")?.strip_suffix(')')?;
                 // Every part has to be a number: one that is not drops the
@@ -71,6 +78,10 @@ impl Easing {
         }
     }
 }
+
+/// CSS `ease`, also what a CSS `transition` or `animation` runs when it names
+/// no timing function
+pub(crate) const CSS_EASE: Easing = Easing::CubicBezier(0.25, 0.1, 0.25, 1.0);
 
 /// The CSS `cubic-bezier` curve at time `t`
 ///
@@ -173,7 +184,7 @@ impl Transition {
         let property = parts[0].to_string();
         let mut duration = Duration::from_millis(300);
         let mut delay = Duration::ZERO;
-        let mut easing = Easing::EaseInOut;
+        let mut easing = CSS_EASE;
         // As in CSS, the first time is the duration and the second the delay
         let mut duration_seen = false;
 
@@ -324,17 +335,46 @@ mod tests {
     #[test]
     fn test_easing_parse() {
         assert_eq!(Easing::parse("linear"), Some(Easing::Linear));
-        assert_eq!(Easing::parse("ease"), Some(Easing::EaseInOut));
-        assert_eq!(Easing::parse("ease-in"), Some(Easing::EaseIn));
-        assert_eq!(Easing::parse("ease-out"), Some(Easing::EaseOut));
-        assert_eq!(Easing::parse("ease-in-out"), Some(Easing::EaseInOut));
+        assert_eq!(
+            Easing::parse("ease"),
+            Some(Easing::CubicBezier(0.25, 0.1, 0.25, 1.0))
+        );
+        assert_eq!(
+            Easing::parse("ease-in"),
+            Some(Easing::CubicBezier(0.42, 0.0, 1.0, 1.0))
+        );
+        assert_eq!(
+            Easing::parse("ease-out"),
+            Some(Easing::CubicBezier(0.0, 0.0, 0.58, 1.0))
+        );
+        assert_eq!(
+            Easing::parse("ease-in-out"),
+            Some(Easing::CubicBezier(0.42, 0.0, 0.58, 1.0))
+        );
+    }
+
+    #[test]
+    fn css_keywords_run_the_css_curves() {
+        let at = |k: &str, t| Easing::parse(k).unwrap().apply(t);
+        // Values of the CSS curves, to two places
+        let close = |a: f32, b: f32| (a - b).abs() < 0.01;
+        assert!(close(at("ease", 0.25), 0.41), "{}", at("ease", 0.25));
+        assert!(close(at("ease-in", 0.5), 0.32), "{}", at("ease-in", 0.5));
+        assert!(close(at("ease-out", 0.5), 0.68), "{}", at("ease-out", 0.5));
+        assert!(
+            close(at("ease-in-out", 0.25), 0.13),
+            "{}",
+            at("ease-in-out", 0.25)
+        );
+        // `ease` and `ease-in-out` are different motions
+        assert!(at("ease", 0.25) > at("ease-in-out", 0.25) + 0.2);
     }
 
     #[test]
     fn test_easing_parse_case_insensitive() {
         assert_eq!(Easing::parse("LINEAR"), Some(Easing::Linear));
-        assert_eq!(Easing::parse("Ease-In"), Some(Easing::EaseIn));
-        assert_eq!(Easing::parse("  EASE-OUT  "), Some(Easing::EaseOut));
+        assert_eq!(Easing::parse("Ease-In"), Easing::parse("ease-in"));
+        assert_eq!(Easing::parse("  EASE-OUT  "), Easing::parse("ease-out"));
     }
 
     #[test]
@@ -381,7 +421,18 @@ mod tests {
         let transition = Transition::parse("opacity 0.3s ease-in-out").unwrap();
         assert_eq!(transition.property, "opacity");
         assert_eq!(transition.duration, Duration::from_millis(300));
-        assert_eq!(transition.easing, Easing::EaseInOut);
+        assert_eq!(transition.easing, Easing::parse("ease-in-out").unwrap());
+    }
+
+    #[test]
+    fn a_css_transition_without_a_timing_function_runs_ease() {
+        let transition = Transition::parse("opacity 0.3s").unwrap();
+        assert_eq!(transition.easing, Easing::parse("ease").unwrap());
+        // The Rust constructor keeps its own default
+        assert_eq!(
+            Transition::new("opacity", Duration::from_millis(300)).easing,
+            Easing::EaseInOut
+        );
     }
 
     #[test]

@@ -171,10 +171,10 @@ impl fmt::Display for AttributeSelector {
         write!(f, "[{}", self.name)?;
         if let (false, Some(value)) = (self.op == AttributeOp::Exists, &self.value) {
             write!(f, "{}", self.op)?;
-            // Unquoted unless the parser would stop early or read a quote
+            // Unquoted only when it parses back as a bare value
             let bare = !value.is_empty()
-                && !value.starts_with(['"', '\''])
-                && !value.chars().any(|c| c == ']' || c.is_whitespace());
+                && value.len() <= super::parser::MAX_IDENTIFIER_LENGTH
+                && value.chars().all(super::parser::is_name_char);
             if bare {
                 f.write_str(value)?;
             } else if !value.contains('"') {

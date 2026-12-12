@@ -1,7 +1,12 @@
 //! Predefined popular themes (Dracula, Nord, Monokai, Solarized)
 
+//!
+//! Dracula, Nord and Monokai take their colors from [`crate::style::themes`],
+//! the same constants the matching CSS files are written from.
+
 use super::{Palette, Theme, ThemeColors, ThemeVariant};
 use crate::style::properties::Color;
+use crate::style::themes::{dracula, monokai, nord};
 
 /// Predefined themes
 pub struct Themes;
@@ -13,23 +18,23 @@ impl Themes {
             name: "Dracula".to_string(),
             variant: ThemeVariant::Dark,
             palette: Palette {
-                primary: Color::rgb(139, 233, 253),   // Cyan
-                secondary: Color::rgb(255, 121, 198), // Pink
-                success: Color::rgb(80, 250, 123),    // Green
-                warning: Color::rgb(241, 250, 140),   // Yellow
-                error: Color::rgb(255, 85, 85),       // Red
-                info: Color::rgb(189, 147, 249),      // Purple
+                primary: dracula::CYAN,
+                secondary: dracula::PINK,
+                success: dracula::SUCCESS,
+                warning: dracula::YELLOW,
+                error: dracula::ERROR,
+                info: dracula::ACCENT,
             },
             colors: ThemeColors {
-                background: Color::rgb(40, 42, 54),
-                surface: Color::rgb(68, 71, 90),
-                text: Color::rgb(248, 248, 242),
-                text_muted: Color::rgb(98, 114, 164),
-                border: Color::rgb(68, 71, 90),
-                divider: Color::rgb(68, 71, 90),
-                selection: Color::rgb(68, 71, 90),
-                selection_text: Color::rgb(248, 248, 242),
-                focus: Color::rgb(139, 233, 253),
+                background: dracula::BG_PRIMARY,
+                surface: dracula::BG_SECONDARY,
+                text: dracula::FG_PRIMARY,
+                text_muted: dracula::FG_SECONDARY,
+                border: dracula::BG_SECONDARY,
+                divider: dracula::BG_SECONDARY,
+                selection: dracula::BG_SECONDARY,
+                selection_text: dracula::FG_PRIMARY,
+                focus: dracula::CYAN,
             },
         }
     }
@@ -40,23 +45,23 @@ impl Themes {
             name: "Nord".to_string(),
             variant: ThemeVariant::Dark,
             palette: Palette {
-                primary: Color::rgb(136, 192, 208),   // Frost
-                secondary: Color::rgb(180, 142, 173), // Aurora purple
-                success: Color::rgb(163, 190, 140),   // Aurora green
-                warning: Color::rgb(235, 203, 139),   // Aurora yellow
-                error: Color::rgb(191, 97, 106),      // Aurora red
-                info: Color::rgb(129, 161, 193),      // Frost blue
+                primary: nord::FROST_1,
+                secondary: nord::AURORA_PURPLE,
+                success: nord::AURORA_GREEN,
+                warning: nord::AURORA_YELLOW,
+                error: nord::AURORA_RED,
+                info: nord::FROST_2,
             },
             colors: ThemeColors {
-                background: Color::rgb(46, 52, 64),
-                surface: Color::rgb(59, 66, 82),
-                text: Color::rgb(236, 239, 244),
-                text_muted: Color::rgb(147, 161, 161),
-                border: Color::rgb(76, 86, 106),
-                divider: Color::rgb(67, 76, 94),
-                selection: Color::rgb(76, 86, 106),
-                selection_text: Color::rgb(236, 239, 244),
-                focus: Color::rgb(136, 192, 208),
+                background: nord::POLAR_NIGHT_0,
+                surface: nord::POLAR_NIGHT_1,
+                text: nord::SNOW_STORM_0,
+                text_muted: nord::TEXT_MUTED,
+                border: nord::POLAR_NIGHT_3,
+                divider: nord::POLAR_NIGHT_2,
+                selection: nord::POLAR_NIGHT_3,
+                selection_text: nord::SNOW_STORM_2,
+                focus: nord::FROST_1,
             },
         }
     }
@@ -67,23 +72,23 @@ impl Themes {
             name: "Monokai".to_string(),
             variant: ThemeVariant::Dark,
             palette: Palette {
-                primary: Color::rgb(102, 217, 239),   // Cyan
-                secondary: Color::rgb(174, 129, 255), // Purple
-                success: Color::rgb(166, 226, 46),    // Green
-                warning: Color::rgb(253, 151, 31),    // Orange
-                error: Color::rgb(249, 38, 114),      // Red/Pink
-                info: Color::rgb(102, 217, 239),      // Cyan
+                primary: monokai::CYAN,
+                secondary: monokai::PURPLE,
+                success: monokai::SUCCESS,
+                warning: monokai::WARNING,
+                error: monokai::ERROR,
+                info: monokai::CYAN,
             },
             colors: ThemeColors {
-                background: Color::rgb(39, 40, 34),
-                surface: Color::rgb(49, 50, 44),
-                text: Color::rgb(248, 248, 242),
-                text_muted: Color::rgb(117, 113, 94),
-                border: Color::rgb(73, 72, 62),
-                divider: Color::rgb(73, 72, 62),
-                selection: Color::rgb(73, 72, 62),
-                selection_text: Color::rgb(248, 248, 242),
-                focus: Color::rgb(166, 226, 46),
+                background: monokai::BG_PRIMARY,
+                surface: monokai::BG_SECONDARY,
+                text: monokai::FG_PRIMARY,
+                text_muted: monokai::FG_SECONDARY,
+                border: monokai::SELECTION,
+                divider: monokai::SELECTION,
+                selection: monokai::SELECTION,
+                selection_text: monokai::FG_PRIMARY,
+                focus: monokai::ACCENT,
             },
         }
     }

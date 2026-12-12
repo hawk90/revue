@@ -237,6 +237,10 @@ const MAX_GRID_TRACKS: usize = 10_000;
 ///
 /// `none` is the empty template. `None` when any part is not a track, so an
 /// invalid value is dropped as a whole, as CSS does.
+///
+/// `minmax(min, max)` becomes its `max` track: [`GridTrack`] has no form that
+/// keeps both. The minimum must still be a valid track, or the whole template
+/// is invalid. (#1942 plans `minmax` for 4.0.)
 pub fn parse_grid_template(value: &str) -> Option<GridTemplate> {
     let value = value.trim();
     if value == "none" {
@@ -329,8 +333,8 @@ fn parse_minmax_function(value: &str) -> Option<(GridTrack, usize)> {
     let _min_track = parse_grid_track(first.trim())?;
     let max_track = parse_grid_track(second.trim())?;
 
-    // For now, we use the max track value (simplified)
-    // A full implementation would need MinMax variant in GridTrack
+    // GridTrack cannot hold both, and adding a variant would break exhaustive
+    // matches in 3.x: keep the maximum (#1926, 4.0: #1942)
     Some((max_track, used))
 }
 

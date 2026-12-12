@@ -5,6 +5,10 @@ use revue::style::{
 };
 use std::time::Duration;
 
+/// CSS `ease-in` and `ease-out`
+const EASE_IN: Easing = Easing::CubicBezier(0.42, 0.0, 1.0, 1.0);
+const EASE_OUT: Easing = Easing::CubicBezier(0.0, 0.0, 0.58, 1.0);
+
 #[test]
 fn test_transition_easing_linear() {
     assert_eq!(Easing::Linear.apply(0.0), 0.0);
@@ -31,9 +35,13 @@ fn test_transition_easing_ease_out() {
 #[test]
 fn test_transition_easing_parse() {
     assert_eq!(Easing::parse("linear"), Some(Easing::Linear));
-    assert_eq!(Easing::parse("ease-in"), Some(Easing::EaseIn));
-    assert_eq!(Easing::parse("ease-out"), Some(Easing::EaseOut));
-    assert_eq!(Easing::parse("ease-in-out"), Some(Easing::EaseInOut));
+    // The CSS curves, not the quadratic variants of the same name
+    assert_eq!(Easing::parse("ease-in"), Some(EASE_IN));
+    assert_eq!(Easing::parse("ease-out"), Some(EASE_OUT));
+    assert_eq!(
+        Easing::parse("ease-in-out"),
+        Some(Easing::CubicBezier(0.42, 0.0, 0.58, 1.0))
+    );
 }
 
 #[test]
@@ -41,7 +49,7 @@ fn test_transition_parse() {
     let t = Transition::parse("opacity 0.3s ease-in").unwrap();
     assert_eq!(t.property, "opacity");
     assert_eq!(t.duration, Duration::from_millis(300));
-    assert_eq!(t.easing, Easing::EaseIn);
+    assert_eq!(t.easing, EASE_IN);
 }
 
 #[test]
@@ -50,7 +58,7 @@ fn test_transition_parse_with_delay() {
     assert_eq!(t.property, "transform");
     assert_eq!(t.duration, Duration::from_millis(500));
     assert_eq!(t.delay, Duration::from_millis(100));
-    assert_eq!(t.easing, Easing::EaseOut);
+    assert_eq!(t.easing, EASE_OUT);
 }
 
 /// The second time is the delay even when the first equals the 300ms default
@@ -63,7 +71,7 @@ fn test_transition_parse_delay_after_default_duration() {
     let t = Transition::parse("opacity ease-in 300ms 50ms").unwrap();
     assert_eq!(t.duration, Duration::from_millis(300));
     assert_eq!(t.delay, Duration::from_millis(50));
-    assert_eq!(t.easing, Easing::EaseIn);
+    assert_eq!(t.easing, EASE_IN);
 
     let t = Transition::parse("opacity ease-in 0.5s 0.2s").unwrap();
     assert_eq!(t.duration, Duration::from_millis(500));
@@ -253,8 +261,11 @@ fn test_active_transition_with_zero_duration_is_at_its_end() {
 
 #[test]
 fn test_easing_parse_names_and_ease_in_out_halves() {
-    assert_eq!(Easing::parse("ease"), Some(Easing::EaseInOut));
-    assert_eq!(Easing::parse(" Ease-In "), Some(Easing::EaseIn));
+    assert_eq!(
+        Easing::parse("ease"),
+        Some(Easing::CubicBezier(0.25, 0.1, 0.25, 1.0))
+    );
+    assert_eq!(Easing::parse(" Ease-In "), Some(EASE_IN));
     assert_eq!(Easing::parse("cubic"), None);
     // ease-in-out: 2t^2 up to the middle, then the mirror image
     for (t, want) in [(0.25, 0.125), (0.5, 0.5), (0.75, 0.875)] {

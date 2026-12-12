@@ -558,6 +558,24 @@ fn test_apply_invalid_order_and_gaps_keep_the_base_value() {
 }
 
 #[test]
+fn gaps_take_px_like_every_other_length() {
+    let style = apply_to(
+        &Style::default(),
+        "gap: 2px; column-gap: 1px; row-gap: 3 px;",
+    );
+    assert_eq!(style.layout.gap, Some(2));
+    assert_eq!(style.layout.column_gap, Some(1));
+    assert_eq!(style.layout.row_gap, Some(3));
+
+    // A unit other than px is still not a cell count
+    let mut base = Style::default();
+    base.layout.gap = Some(4);
+    let style = apply_to(&base, "gap: 2em; column-gap: px;");
+    assert_eq!(style.layout.gap, Some(4));
+    assert_eq!(style.layout.column_gap, None);
+}
+
+#[test]
 fn test_apply_all_four_offsets_and_invalid_offsets() {
     let style = apply_to(
         &Style::default(),
