@@ -110,6 +110,11 @@ fn test_transition_manager() {
 fn test_lerp() {
     assert_eq!(lerp_u8(0, 100, 0.5), 50);
     assert_eq!(lerp_f32(0.0, 1.0, 0.5), 0.5);
+    // From a nonzero start, both ways
+    assert_eq!(lerp_u8(100, 200, 0.25), 125);
+    assert_eq!(lerp_u8(200, 100, 0.25), 175);
+    assert_eq!(lerp_f32(10.0, 20.0, 0.25), 12.5);
+    assert_eq!(lerp_f32(20.0, 10.0, 0.25), 17.5);
 }
 
 #[test]

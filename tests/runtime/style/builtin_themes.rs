@@ -189,3 +189,152 @@ fn the_focus_constant_matches_the_css() {
         assert!(theme.css.contains(&hex), "{}: {hex}", theme.name);
     }
 }
+
+fn hex(c: Color) -> String {
+    format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b)
+}
+
+/// Each theme: its enum value, name, the first `:root` variable of its CSS
+/// and the color constant that variable mirrors, and whether it is dark.
+fn every_builtin_theme() -> [(
+    themes::BuiltinTheme,
+    &'static str,
+    &'static str,
+    Color,
+    bool,
+); 7] {
+    use themes::*;
+    [
+        (
+            BuiltinTheme::Dracula,
+            "dracula",
+            "--bg-primary",
+            dracula::BG_PRIMARY,
+            true,
+        ),
+        (
+            BuiltinTheme::Nord,
+            "nord",
+            "--polar-night-0",
+            nord::BG_PRIMARY,
+            true,
+        ),
+        (
+            BuiltinTheme::Monokai,
+            "monokai",
+            "--bg-primary",
+            monokai::BG_PRIMARY,
+            true,
+        ),
+        (
+            BuiltinTheme::Gruvbox,
+            "gruvbox",
+            "--bg",
+            gruvbox::BG_PRIMARY,
+            true,
+        ),
+        (
+            BuiltinTheme::Catppuccin,
+            "catppuccin",
+            "--base",
+            catppuccin::BG_PRIMARY,
+            true,
+        ),
+        (
+            BuiltinTheme::HighContrastDark,
+            "high-contrast-dark",
+            "--bg-primary",
+            high_contrast_dark::BG_PRIMARY,
+            true,
+        ),
+        (
+            BuiltinTheme::HighContrastLight,
+            "high-contrast-light",
+            "--bg-primary",
+            high_contrast_light::BG_PRIMARY,
+            false,
+        ),
+    ]
+}
+
+#[test]
+fn each_builtin_theme_has_its_own_css_name_and_kind() {
+    use revue::style::parse_css;
+
+    let all = themes::BuiltinTheme::all();
+    assert_eq!(all.len(), 7);
+    for (theme, name, var, bg, dark) in every_builtin_theme() {
+        assert!(all.contains(&theme), "{name} missing from all()");
+        assert_eq!(theme.name(), name);
+        assert_eq!(theme.is_dark(), dark, "{name}");
+        let accessibility = name.starts_with("high-contrast");
+        assert_eq!(theme.is_accessibility(), accessibility, "{name}");
+        assert_eq!(
+            themes::BuiltinTheme::accessibility().contains(&theme),
+            accessibility,
+            "{name}"
+        );
+
+        // The CSS is the theme's own file: its background variable holds the
+        // same color as the theme's constant.
+        let sheet = parse_css(theme.css()).unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert_eq!(sheet.variable(var), Some(hex(bg).as_str()), "{name} {var}");
+    }
+    assert_eq!(themes::BuiltinTheme::accessibility().len(), 2);
+}
+
+#[test]
+fn each_theme_module_returns_the_css_its_enum_value_returns() {
+    use themes::*;
+    let pairs = [
+        (dracula::css(), BuiltinTheme::Dracula),
+        (nord::css(), BuiltinTheme::Nord),
+        (monokai::css(), BuiltinTheme::Monokai),
+        (gruvbox::css(), BuiltinTheme::Gruvbox),
+        (catppuccin::css(), BuiltinTheme::Catppuccin),
+        (high_contrast_dark::css(), BuiltinTheme::HighContrastDark),
+        (high_contrast_light::css(), BuiltinTheme::HighContrastLight),
+    ];
+    for (css, theme) in pairs {
+        assert!(css.contains(":root {"), "{}", theme.name());
+        assert_eq!(css, theme.css(), "{}", theme.name());
+    }
+}
+
+#[test]
+fn theme_to_css_variables_writes_every_color_of_the_theme() {
+    use revue::style::{parse_css, theme_to_css_variables, Themes};
+
+    for theme in [Themes::dracula(), Themes::nord(), Themes::monokai()] {
+        let css = theme_to_css_variables(&theme);
+        let sheet = parse_css(&css).unwrap_or_else(|e| panic!("{}: {e}", theme.name));
+        let name = format!("\"{}\"", theme.name);
+        assert_eq!(sheet.variable("--theme-name"), Some(name.as_str()));
+        let c = &theme.colors;
+        let p = &theme.palette;
+        for (var, color) in [
+            ("--theme-bg", c.background),
+            ("--theme-surface", c.surface),
+            ("--theme-text", c.text),
+            ("--theme-text-muted", c.text_muted),
+            ("--theme-border", c.border),
+            ("--theme-divider", c.divider),
+            ("--theme-selection", c.selection),
+            ("--theme-selection-text", c.selection_text),
+            ("--theme-focus", c.focus),
+            ("--theme-primary", p.primary),
+            ("--theme-secondary", p.secondary),
+            ("--theme-success", p.success),
+            ("--theme-warning", p.warning),
+            ("--theme-error", p.error),
+            ("--theme-info", p.info),
+        ] {
+            assert_eq!(
+                sheet.variable(var),
+                Some(hex(color).as_str()),
+                "{} {var}",
+                theme.name
+            );
+        }
+    }
+}

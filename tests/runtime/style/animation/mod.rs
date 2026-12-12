@@ -215,6 +215,21 @@ fn test_stagger() {
 }
 
 #[test]
+fn test_stagger_with_easing_spreads_the_total_delay_along_the_curve() {
+    // 5 items, 100 ms apart: 400 ms in all, placed by ease_in (t * t)
+    let stagger = Stagger::new(5, Duration::from_millis(100))
+        .start_delay(Duration::from_millis(30))
+        .easing(revue::style::easing::ease_in);
+    for (index, ms) in [(0, 30.0), (1, 55.0), (2, 130.0), (3, 255.0), (4, 430.0)] {
+        let got = stagger.delay_for(index).as_secs_f64() * 1000.0;
+        assert!(
+            (got - ms).abs() < 1e-3,
+            "item {index}: {got} ms, expected {ms}"
+        );
+    }
+}
+
+#[test]
 fn test_animation_group_parallel() {
     let group = AnimationGroup::parallel()
         .with_animation(KeyframeAnimation::new("a").duration(Duration::from_millis(100)))

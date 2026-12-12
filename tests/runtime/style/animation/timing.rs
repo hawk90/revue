@@ -597,3 +597,39 @@ fn test_choreographer_update_advances_staggered_sets() {
     c.update();
     assert!(c.is_completed("list"));
 }
+
+#[test]
+fn test_keyframe_interpolates_inside_each_segment() {
+    // Three frames, none at zero, so each segment's start and width count
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut a = KeyframeAnimation::new("x")
+        .duration(ms(100))
+        .keyframe(0, |k| k.set("x", 10.0))
+        .keyframe(50, |k| k.set("x", 30.0))
+        .keyframe(100, |k| k.set("x", 90.0));
+    a.start();
+    time.advance_ms(25);
+    assert_near(a.get("x"), 20.0);
+    time.advance_ms(50);
+    assert_near(a.get("x"), 60.0);
+}
+
+#[test]
+fn test_sequential_group_leaves_a_paused_animation_paused() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut group = AnimationGroup::sequential()
+        .with_animation(x_anim())
+        .with_animation(x_anim());
+    group.start();
+    time.advance_ms(150);
+    group.update();
+    assert!(group.animations_mut()[1].is_running());
+
+    group.animations_mut()[1].pause();
+    time.advance_ms(10);
+    group.update();
+    assert_eq!(group.animations_mut()[1].state(), AnimationState::Paused);
+    assert_near(group.animations_mut()[1].get("x"), 50.0);
+}
