@@ -203,15 +203,17 @@ fn build_animation(
     if let Some(delay) = anim_props.delay {
         anim = anim.delay(delay);
     }
-    if let Some(easing) = anim_props.easing {
-        anim = match easing {
-            crate::style::Easing::Linear => anim.easing(easing_fns::linear),
-            crate::style::Easing::EaseIn => anim.easing(easing_fns::ease_in),
-            crate::style::Easing::EaseOut => anim.easing(easing_fns::ease_out),
-            crate::style::Easing::EaseInOut => anim.easing(easing_fns::ease_in_out),
-            crate::style::Easing::CubicBezier(x1, y1, x2, y2) => anim.cubic_bezier(x1, y1, x2, y2),
-        };
-    }
+    // As in CSS, an animation that names no timing function runs `ease`
+    let easing = anim_props
+        .easing
+        .unwrap_or(crate::style::transition::CSS_EASE);
+    anim = match easing {
+        crate::style::Easing::Linear => anim.easing(easing_fns::linear),
+        crate::style::Easing::EaseIn => anim.easing(easing_fns::ease_in),
+        crate::style::Easing::EaseOut => anim.easing(easing_fns::ease_out),
+        crate::style::Easing::EaseInOut => anim.easing(easing_fns::ease_in_out),
+        crate::style::Easing::CubicBezier(x1, y1, x2, y2) => anim.cubic_bezier(x1, y1, x2, y2),
+    };
     match anim_props.iterations {
         Some(Iterations::Infinite) => anim = anim.infinite(),
         Some(Iterations::Count(count)) => anim = anim.iterations(count),
@@ -224,4 +226,33 @@ fn build_animation(
         anim = anim.fill_mode(fill_mode);
     }
     anim
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::{Duration, Instant};
+
+    /// `opacity` a quarter of the way through a 1s fade with `timing`
+    fn opacity_at_a_quarter(timing: &str) -> f32 {
+        let css = format!(
+            "@keyframes fade {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
+             .a {{ animation: fade 1s {timing}; }}"
+        );
+        let sheet = crate::style::parse_css(&css).unwrap();
+        let mut anim = sheet.animation(".a").unwrap();
+        anim.start_at(Instant::now() - Duration::from_millis(250));
+        anim.get("opacity")
+    }
+
+    #[test]
+    fn a_css_animation_without_a_timing_function_runs_ease() {
+        let close = |a: f32, b: f32| (a - b).abs() < 0.03;
+        let ease = opacity_at_a_quarter("");
+        assert!(close(ease, 0.41), "ease: {ease}");
+        assert!(close(opacity_at_a_quarter("ease"), ease));
+        let linear = opacity_at_a_quarter("linear");
+        assert!(close(linear, 0.25), "linear: {linear}");
+        let in_out = opacity_at_a_quarter("ease-in-out");
+        assert!(close(in_out, 0.13), "ease-in-out: {in_out}");
+    }
 }
