@@ -15189,6 +15189,7 @@ pub fn revue::prelude::KeyframeAnimation::duration(self, core::time::Duration) -
 pub fn revue::prelude::KeyframeAnimation::easing(self, fn(f32) -> f32) -> Self
 pub fn revue::prelude::KeyframeAnimation::fill_mode(self, revue::prelude::AnimationFillMode) -> Self
 pub fn revue::prelude::KeyframeAnimation::get(&mut self, &str) -> f32
+pub fn revue::prelude::KeyframeAnimation::get_if_in_effect(&mut self, &str) -> core::option::Option<f32>
 pub fn revue::prelude::KeyframeAnimation::infinite(self) -> Self
 pub fn revue::prelude::KeyframeAnimation::is_completed(&self) -> bool
 pub fn revue::prelude::KeyframeAnimation::is_running(&self) -> bool
@@ -27780,6 +27781,7 @@ pub fn revue::prelude::KeyframeAnimation::duration(self, core::time::Duration) -
 pub fn revue::prelude::KeyframeAnimation::easing(self, fn(f32) -> f32) -> Self
 pub fn revue::prelude::KeyframeAnimation::fill_mode(self, revue::prelude::AnimationFillMode) -> Self
 pub fn revue::prelude::KeyframeAnimation::get(&mut self, &str) -> f32
+pub fn revue::prelude::KeyframeAnimation::get_if_in_effect(&mut self, &str) -> core::option::Option<f32>
 pub fn revue::prelude::KeyframeAnimation::infinite(self) -> Self
 pub fn revue::prelude::KeyframeAnimation::is_completed(&self) -> bool
 pub fn revue::prelude::KeyframeAnimation::is_running(&self) -> bool
@@ -32140,6 +32142,7 @@ pub fn revue::prelude::KeyframeAnimation::duration(self, core::time::Duration) -
 pub fn revue::prelude::KeyframeAnimation::easing(self, fn(f32) -> f32) -> Self
 pub fn revue::prelude::KeyframeAnimation::fill_mode(self, revue::prelude::AnimationFillMode) -> Self
 pub fn revue::prelude::KeyframeAnimation::get(&mut self, &str) -> f32
+pub fn revue::prelude::KeyframeAnimation::get_if_in_effect(&mut self, &str) -> core::option::Option<f32>
 pub fn revue::prelude::KeyframeAnimation::infinite(self) -> Self
 pub fn revue::prelude::KeyframeAnimation::is_completed(&self) -> bool
 pub fn revue::prelude::KeyframeAnimation::is_running(&self) -> bool

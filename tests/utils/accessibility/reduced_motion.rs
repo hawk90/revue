@@ -131,6 +131,30 @@ fn a_running_keyframe_animation_stops_when_reduced_motion_turns_on() {
 
 #[test]
 #[serial]
+fn a_keyframe_animation_ended_by_reduced_motion_applies_only_with_a_forwards_fill() {
+    use revue::style::AnimationFillMode;
+    let _motion = Motion::reduced();
+    let fade = |fill| {
+        KeyframeAnimation::new("fade")
+            .keyframe(0, |kf| kf.set("opacity", 0.0))
+            .keyframe(100, |kf| kf.set("opacity", 1.0))
+            .duration(LONG)
+            .fill_mode(fill)
+    };
+    for (fill, applies) in [
+        (AnimationFillMode::None, None),
+        (AnimationFillMode::Backwards, None),
+        (AnimationFillMode::Forwards, Some(1.0)),
+        (AnimationFillMode::Both, Some(1.0)),
+    ] {
+        let mut anim = fade(fill);
+        anim.start();
+        assert_eq!(anim.get_if_in_effect("opacity"), applies, "{fill:?}");
+    }
+}
+
+#[test]
+#[serial]
 fn an_endless_blink_keyframe_rests_on() {
     let _motion = Motion::reduced();
     let mut blink = KeyframeAnimation::new("blink")

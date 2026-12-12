@@ -142,10 +142,29 @@ let anim = KeyframeAnimation::new("appear")
 
 | Fill Mode | Description |
 |-----------|-------------|
-| `None` | Returns to initial state |
-| `Forwards` | Keeps final values |
-| `Backwards` | Applies initial values during delay |
+| `None` | Applies only while it runs |
+| `Forwards` | Keeps the last frame after the end |
+| `Backwards` | Applies the first frame during the delay |
 | `Both` | Both forwards and backwards |
+
+The fill mode decides what `get_if_in_effect` returns. Where the animation
+does not apply it gives `None`, and the property keeps its own value, as in
+CSS. `get` ignores the fill mode: it holds the first frame before the start
+and the last frame after the end.
+
+```rust
+// Hidden during its delay: fill backwards (or both)
+let mut appear = KeyframeAnimation::new("appear")
+    .keyframe(0, |kf| kf.set("opacity", 0.0))
+    .keyframe(100, |kf| kf.set("opacity", 1.0))
+    .delay(Duration::from_millis(200))
+    .fill_mode(AnimationFillMode::Both);
+appear.start();
+let opacity = appear.get_if_in_effect("opacity").unwrap_or(1.0);
+```
+
+`get_if_in_effect` gives `None` before `start()` too, so start an animation
+that should hide its target before the first frame that draws it.
 
 ## Spring Physics
 

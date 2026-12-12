@@ -633,3 +633,111 @@ fn test_sequential_group_leaves_a_paused_animation_paused() {
     assert_eq!(group.animations_mut()[1].state(), AnimationState::Paused);
     assert_near(group.animations_mut()[1].get("x"), 50.0);
 }
+
+// =============================================================================
+// get_if_in_effect: the fill modes, as in CSS (#1910)
+// =============================================================================
+
+/// `x_anim` with a 100 ms delay and the given fill, started
+fn delayed(fill: AnimationFillMode) -> KeyframeAnimation {
+    let mut a = x_anim().delay(ms(100)).fill_mode(fill);
+    a.start();
+    a
+}
+
+#[test]
+fn test_in_effect_during_the_delay_only_with_a_backwards_fill() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    for (fill, during_delay) in [
+        (AnimationFillMode::None, None),
+        (AnimationFillMode::Forwards, None),
+        (AnimationFillMode::Backwards, Some(0.0)),
+        (AnimationFillMode::Both, Some(0.0)),
+    ] {
+        let mut a = delayed(fill);
+        time.advance_ms(50);
+        assert_eq!(a.get_if_in_effect("x"), during_delay, "{fill:?}");
+        // get holds the first frame either way
+        assert_eq!(a.get("x"), 0.0, "{fill:?}");
+        time.advance_ms(100);
+        assert_eq!(a.get_if_in_effect("x"), Some(50.0), "{fill:?} running");
+        time.advance_ms(1000);
+    }
+}
+
+#[test]
+fn test_in_effect_after_the_end_only_with_a_forwards_fill() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    for (fill, after_end) in [
+        (AnimationFillMode::None, None),
+        (AnimationFillMode::Forwards, Some(100.0)),
+        (AnimationFillMode::Backwards, None),
+        (AnimationFillMode::Both, Some(100.0)),
+    ] {
+        let mut a = delayed(fill);
+        time.advance_ms(250);
+        assert_eq!(a.get_if_in_effect("x"), after_end, "{fill:?}");
+        assert_eq!(a.state(), AnimationState::Completed);
+        // get holds the last frame either way
+        assert_eq!(a.get("x"), 100.0, "{fill:?}");
+    }
+}
+
+#[test]
+fn test_in_effect_before_start_and_for_an_unset_property_is_none() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut a = x_anim().fill_mode(AnimationFillMode::Both);
+    assert_eq!(a.get_if_in_effect("x"), None);
+    a.start();
+    time.advance_ms(50);
+    assert_eq!(a.get_if_in_effect("x"), Some(50.0));
+    assert_eq!(a.get_if_in_effect("y"), None);
+    assert_eq!(a.get("y"), 0.0);
+
+    // Paused, it applies at the paused frame
+    a.pause();
+    time.advance_ms(30);
+    assert_eq!(a.get_if_in_effect("x"), Some(50.0));
+}
+
+#[test]
+fn test_in_effect_fill_frames_follow_the_direction() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut a = x_anim()
+        .delay(ms(100))
+        .direction(AnimationDirection::Alternate)
+        .iterations(2)
+        .fill_mode(AnimationFillMode::Both);
+    a.start();
+    time.advance_ms(50);
+    assert_eq!(a.get_if_in_effect("x"), Some(0.0));
+    // The second iteration runs back, so it ends on 0%
+    time.advance_ms(300);
+    assert_eq!(a.get_if_in_effect("x"), Some(0.0));
+
+    let mut a = x_anim()
+        .direction(AnimationDirection::Reverse)
+        .fill_mode(AnimationFillMode::Both)
+        .delay(ms(100));
+    a.start();
+    time.advance_ms(50);
+    assert_eq!(a.get_if_in_effect("x"), Some(100.0));
+}
+
+#[test]
+fn test_in_effect_with_zero_duration_applies_only_with_a_forwards_fill() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut none = x_anim().duration(Duration::ZERO);
+    none.start();
+    assert_eq!(none.get_if_in_effect("x"), None);
+    let mut forwards = x_anim()
+        .duration(Duration::ZERO)
+        .fill_mode(AnimationFillMode::Forwards);
+    forwards.start();
+    assert_eq!(forwards.get_if_in_effect("x"), Some(100.0));
+}
