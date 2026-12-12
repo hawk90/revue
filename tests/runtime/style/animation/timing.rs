@@ -500,7 +500,12 @@ fn test_tween_waits_its_delay_once_and_carries_over() {
     let _clock = time.install();
     let mut t = Tween::new(0.0, 10.0, ms(100)).delay(ms(100)).repeat(1);
     t.start();
-    time.advance_ms(250);
+    // During the delay it holds its start value
+    time.advance_ms(60);
+    assert_eq!(t.value(), 0.0);
+    assert_eq!(t.progress(), 0.0);
+    assert!(t.is_running());
+    time.advance_ms(190);
     assert_eq!(t.value(), 5.0);
     time.advance_ms(50);
     assert_eq!(t.value(), 10.0);
@@ -596,4 +601,207 @@ fn test_choreographer_update_advances_staggered_sets() {
     assert!(!c.is_completed("list"));
     c.update();
     assert!(c.is_completed("list"));
+}
+
+#[test]
+fn test_keyframe_interpolates_inside_each_segment() {
+    // Three frames, none at zero, so each segment's start and width count
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut a = KeyframeAnimation::new("x")
+        .duration(ms(100))
+        .keyframe(0, |k| k.set("x", 10.0))
+        .keyframe(50, |k| k.set("x", 30.0))
+        .keyframe(100, |k| k.set("x", 90.0));
+    a.start();
+    time.advance_ms(25);
+    assert_near(a.get("x"), 20.0);
+    time.advance_ms(50);
+    assert_near(a.get("x"), 60.0);
+}
+
+#[test]
+fn test_sequential_group_leaves_a_paused_animation_paused() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut group = AnimationGroup::sequential()
+        .with_animation(x_anim())
+        .with_animation(x_anim());
+    group.start();
+    time.advance_ms(150);
+    group.update();
+    assert!(group.animations_mut()[1].is_running());
+
+    group.animations_mut()[1].pause();
+    time.advance_ms(10);
+    group.update();
+    assert_eq!(group.animations_mut()[1].state(), AnimationState::Paused);
+    assert_near(group.animations_mut()[1].get("x"), 50.0);
+}
+
+// =============================================================================
+// get_if_in_effect: the fill modes, as in CSS (#1910)
+// =============================================================================
+
+/// `x_anim` with a 100 ms delay and the given fill, started
+fn delayed(fill: AnimationFillMode) -> KeyframeAnimation {
+    let mut a = x_anim().delay(ms(100)).fill_mode(fill);
+    a.start();
+    a
+}
+
+#[test]
+fn test_in_effect_during_the_delay_only_with_a_backwards_fill() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    for (fill, during_delay) in [
+        (AnimationFillMode::None, None),
+        (AnimationFillMode::Forwards, None),
+        (AnimationFillMode::Backwards, Some(0.0)),
+        (AnimationFillMode::Both, Some(0.0)),
+    ] {
+        let mut a = delayed(fill);
+        time.advance_ms(50);
+        assert_eq!(a.get_if_in_effect("x"), during_delay, "{fill:?}");
+        // get holds the first frame either way
+        assert_eq!(a.get("x"), 0.0, "{fill:?}");
+        time.advance_ms(100);
+        assert_eq!(a.get_if_in_effect("x"), Some(50.0), "{fill:?} running");
+        time.advance_ms(1000);
+    }
+}
+
+#[test]
+fn test_in_effect_after_the_end_only_with_a_forwards_fill() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    for (fill, after_end) in [
+        (AnimationFillMode::None, None),
+        (AnimationFillMode::Forwards, Some(100.0)),
+        (AnimationFillMode::Backwards, None),
+        (AnimationFillMode::Both, Some(100.0)),
+    ] {
+        let mut a = delayed(fill);
+        time.advance_ms(250);
+        assert_eq!(a.get_if_in_effect("x"), after_end, "{fill:?}");
+        assert_eq!(a.state(), AnimationState::Completed);
+        // get holds the last frame either way
+        assert_eq!(a.get("x"), 100.0, "{fill:?}");
+    }
+}
+
+#[test]
+fn test_in_effect_before_start_and_for_an_unset_property_is_none() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut a = x_anim().fill_mode(AnimationFillMode::Both);
+    assert_eq!(a.get_if_in_effect("x"), None);
+    a.start();
+    time.advance_ms(50);
+    assert_eq!(a.get_if_in_effect("x"), Some(50.0));
+    assert_eq!(a.get_if_in_effect("y"), None);
+    assert_eq!(a.get("y"), 0.0);
+
+    // Paused, it applies at the paused frame
+    a.pause();
+    time.advance_ms(30);
+    assert_eq!(a.get_if_in_effect("x"), Some(50.0));
+}
+
+#[test]
+fn test_in_effect_fill_frames_follow_the_direction() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut a = x_anim()
+        .delay(ms(100))
+        .direction(AnimationDirection::Alternate)
+        .iterations(2)
+        .fill_mode(AnimationFillMode::Both);
+    a.start();
+    time.advance_ms(50);
+    assert_eq!(a.get_if_in_effect("x"), Some(0.0));
+    // The second iteration runs back, so it ends on 0%
+    time.advance_ms(300);
+    assert_eq!(a.get_if_in_effect("x"), Some(0.0));
+
+    let mut a = x_anim()
+        .direction(AnimationDirection::Reverse)
+        .fill_mode(AnimationFillMode::Both)
+        .delay(ms(100));
+    a.start();
+    time.advance_ms(50);
+    assert_eq!(a.get_if_in_effect("x"), Some(100.0));
+}
+
+#[test]
+fn test_in_effect_with_zero_duration_applies_only_with_a_forwards_fill() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut none = x_anim().duration(Duration::ZERO);
+    none.start();
+    assert_eq!(none.get_if_in_effect("x"), None);
+    let mut forwards = x_anim()
+        .duration(Duration::ZERO)
+        .fill_mode(AnimationFillMode::Forwards);
+    forwards.start();
+    assert_eq!(forwards.get_if_in_effect("x"), Some(100.0));
+}
+
+#[test]
+fn test_tween_runs_back_from_a_nonzero_end() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    // The second run goes back from 30 to 10
+    let mut t = Tween::new(10.0, 30.0, ms(100)).reverse(true).repeat(1);
+    t.start();
+    time.advance_ms(25);
+    assert_near(t.value(), 15.0);
+    time.advance_ms(100);
+    assert_near(t.value(), 25.0);
+}
+
+#[test]
+fn test_tween_presets_use_their_own_curve_and_duration() {
+    use revue::style::{easing, Animations};
+    let time = MockTime::new();
+    let _clock = time.install();
+    for (name, mut tween, curve) in [
+        (
+            "fade_in",
+            Animations::fade_in(ms(100)),
+            easing::ease_out as fn(f32) -> f32,
+        ),
+        ("scale_up", Animations::scale_up(ms(100)), easing::back_out),
+        ("bounce", Animations::bounce(ms(100)), easing::bounce_out),
+    ] {
+        tween.start();
+        time.advance_ms(40);
+        let got = tween.value();
+        assert!((got - curve(0.4)).abs() < 1e-4, "{name}: {got}");
+        time.advance_ms(60);
+        assert_eq!(tween.value(), 1.0, "{name}");
+        assert!(tween.is_completed(), "{name}");
+    }
+}
+
+#[test]
+fn test_animation_completes_when_every_tween_has() {
+    use revue::style::Animation;
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut anim = Animation::new("pair")
+        .tween(Tween::new(0.0, 1.0, ms(100)))
+        .tween(Tween::new(0.0, 1.0, ms(200)));
+    anim.start();
+    assert!(!anim.is_completed());
+    time.advance_ms(150);
+    for t in &mut anim.tweens {
+        t.value();
+    }
+    assert!(!anim.is_completed());
+    time.advance_ms(100);
+    for t in &mut anim.tweens {
+        t.value();
+    }
+    assert!(anim.is_completed());
 }

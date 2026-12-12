@@ -245,3 +245,43 @@ fn test_all_preset_names_unique() {
         "All preset names should be unique"
     );
 }
+
+// =============================================================================
+// Keyframe values: the side each preset moves from or towards
+// =============================================================================
+
+/// The value of `property` once `percent` of the duration has run
+fn value_at(mut anim: KeyframeAnimation, property: &str, percent: u64) -> f32 {
+    let time = revue::testing::MockTime::new();
+    let _clock = time.install();
+    let ms = anim.duration.as_millis() as u64;
+    anim.start();
+    time.advance_ms(ms * percent / 100);
+    anim.get(property)
+}
+
+#[test]
+fn test_presets_start_on_the_side_they_come_from() {
+    // Not started yet: the frame the animation starts on
+    let mut left = widget_animations::slide_in_left(50.0, 400);
+    assert_eq!(left.get("x"), -50.0);
+    let mut top = widget_animations::slide_in_top(30.0, 250);
+    assert_eq!(top.get("y"), -30.0);
+    let mut shimmer = widget_animations::shimmer(1500);
+    assert_eq!(shimmer.get("x"), -100.0);
+}
+
+#[test]
+fn test_presets_move_the_way_their_frames_point() {
+    // bounce goes up (negative y) and back
+    let y = value_at(widget_animations::bounce(400), "y", 50);
+    assert!(y < -1.0, "bounce at half way: y = {y}");
+    // shake goes left first, then right, then left again
+    for (percent, x) in [(10, -2.0), (40, 1.0), (80, -4.0)] {
+        let got = value_at(widget_animations::shake(400), "x", percent);
+        assert!((got - x).abs() < 1e-3, "shake at {percent}%: x = {got}");
+    }
+    // a toast leaves upwards
+    let y = value_at(widget_animations::toast_exit(), "y", 50);
+    assert!(y < -1.0, "toast_exit at half way: y = {y}");
+}

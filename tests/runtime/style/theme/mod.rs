@@ -110,6 +110,39 @@ fn test_theme_manager_set_theme() {
 }
 
 #[test]
+fn test_theme_manager_tells_each_listener_the_new_theme() {
+    use std::sync::{Arc, Mutex};
+    let mut manager = ThemeManager::new();
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    for tag in ["a", "b"] {
+        let seen = Arc::clone(&seen);
+        manager.on_change(move |theme| seen.lock().unwrap().push(format!("{tag}:{}", theme.name)));
+    }
+    assert!(manager.set_theme("nord"));
+    // An unknown id changes nothing, so nobody hears of it
+    assert!(!manager.set_theme("nonexistent"));
+    assert_eq!(*seen.lock().unwrap(), ["a:Nord", "b:Nord"]);
+}
+
+#[test]
+fn test_theme_manager_keeps_the_current_theme_when_every_theme_is_unregistered() {
+    let mut manager = ThemeManager::new();
+    let ids: Vec<String> = manager
+        .theme_ids()
+        .iter()
+        .map(|id| id.to_string())
+        .collect();
+    for id in &ids {
+        let removed = manager.unregister(id);
+        assert_eq!(removed.is_none(), id == "dark", "{id}");
+    }
+    // The current theme cannot go, so a manager is never empty
+    assert_eq!(manager.theme_ids(), ["dark"]);
+    assert_eq!(manager.len(), 1);
+    assert!(!manager.is_empty());
+}
+
+#[test]
 fn test_theme_manager_set_invalid() {
     let mut manager = ThemeManager::new();
     assert!(!manager.set_theme("nonexistent"));
@@ -184,6 +217,43 @@ fn test_shared_theme() {
 
     shared.set_theme("light");
     assert_eq!(shared.current_id(), "light");
+}
+
+#[test]
+fn test_shared_theme_cycles_registers_and_lists_its_themes() {
+    let shared = SharedTheme::new();
+    let ids = shared.theme_ids();
+    assert_eq!(ids.len(), 8);
+    for id in ["dark", "light", "dracula", "nord"] {
+        assert!(ids.iter().any(|i| i == id), "{id} in {ids:?}");
+    }
+
+    // cycle moves to the next id in that list
+    let at = ids.iter().position(|i| *i == shared.current_id()).unwrap();
+    shared.cycle();
+    assert_eq!(shared.current_id(), ids[(at + 1) % ids.len()]);
+
+    shared.register("mine", Theme::light());
+    assert!(shared.theme_ids().iter().any(|i| i == "mine"));
+    assert!(shared.set_theme("mine"));
+    assert_eq!(shared.current_id(), "mine");
+}
+
+#[test]
+fn test_each_palette_and_color_set_is_its_own() {
+    // Default is the dark set; the others differ from it and each other
+    assert_eq!(Palette::default(), Palette::dark());
+    assert_ne!(Palette::light(), Palette::dark());
+    assert_ne!(Palette::high_contrast(), Palette::dark());
+    assert_ne!(Palette::high_contrast(), Palette::light());
+    assert_eq!(ThemeColors::default(), ThemeColors::dark());
+    assert_ne!(ThemeColors::light(), ThemeColors::dark());
+    assert_ne!(ThemeColors::high_contrast(), ThemeColors::dark());
+    assert_ne!(ThemeColors::high_contrast(), ThemeColors::light());
+    // The built-in themes use them
+    assert_eq!(Theme::light().palette, Palette::light());
+    assert_eq!(Theme::high_contrast().palette, Palette::high_contrast());
+    assert_eq!(Theme::high_contrast().colors, ThemeColors::high_contrast());
 }
 
 #[test]

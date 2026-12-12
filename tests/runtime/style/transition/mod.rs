@@ -110,6 +110,11 @@ fn test_transition_manager() {
 fn test_lerp() {
     assert_eq!(lerp_u8(0, 100, 0.5), 50);
     assert_eq!(lerp_f32(0.0, 1.0, 0.5), 0.5);
+    // From a nonzero start, both ways
+    assert_eq!(lerp_u8(100, 200, 0.25), 125);
+    assert_eq!(lerp_u8(200, 100, 0.25), 175);
+    assert_eq!(lerp_f32(10.0, 20.0, 0.25), 12.5);
+    assert_eq!(lerp_f32(20.0, 10.0, 0.25), 17.5);
 }
 
 #[test]
@@ -244,4 +249,58 @@ fn test_active_transition_with_zero_duration_is_at_its_end() {
     let active = ActiveTransition::new("opacity", 0.0, 10.0, &t);
     assert_eq!(active.current(), 10.0);
     assert!(active.is_complete());
+}
+
+#[test]
+fn test_easing_parse_names_and_ease_in_out_halves() {
+    assert_eq!(Easing::parse("ease"), Some(Easing::EaseInOut));
+    assert_eq!(Easing::parse(" Ease-In "), Some(Easing::EaseIn));
+    assert_eq!(Easing::parse("cubic"), None);
+    // ease-in-out: 2t^2 up to the middle, then the mirror image
+    for (t, want) in [(0.25, 0.125), (0.5, 0.5), (0.75, 0.875)] {
+        let got = Easing::EaseInOut.apply(t);
+        assert!((got - want).abs() < 1e-6, "ease-in-out({t}) = {got}");
+    }
+}
+
+#[test]
+fn test_transitions_find_only_what_they_hold() {
+    let empty = Transitions::new();
+    assert!(empty.is_empty());
+    assert!(!empty.has("opacity"));
+
+    let t = Transitions::new().with(Transition::new("opacity", Duration::from_millis(300)));
+    assert!(!t.is_empty());
+    assert!(t.has("opacity"));
+    assert!(!t.has("color"));
+    assert_eq!(
+        t.get("opacity").unwrap().duration,
+        Duration::from_millis(300)
+    );
+}
+
+#[test]
+fn test_manager_runs_each_property_from_its_own_start() {
+    let linear = |p: &str| Transition::new(p, Duration::from_secs(1)).easing(Easing::Linear);
+    let mut manager = TransitionManager::new();
+    manager.start("opacity", 0.2, 0.6, &linear("opacity"));
+    manager.start("x", 10.0, 20.0, &linear("x"));
+    manager.update(Duration::from_millis(250));
+    assert!((manager.get("opacity").unwrap() - 0.3).abs() < 1e-5);
+    assert!((manager.get("x").unwrap() - 12.5).abs() < 1e-5);
+    assert_eq!(manager.get("color"), None);
+
+    // Starting a property again replaces only its own transition
+    manager.start("x", 50.0, 40.0, &linear("x"));
+    manager.update(Duration::from_millis(500));
+    assert!((manager.get("x").unwrap() - 45.0).abs() < 1e-5);
+    assert!((manager.get("opacity").unwrap() - 0.5).abs() < 1e-5);
+    assert_eq!(manager.active_properties().count(), 2);
+}
+
+#[test]
+fn test_transition_parse_of_nothing_is_none() {
+    assert!(Transition::parse("").is_none());
+    assert!(Transition::parse("   ").is_none());
+    assert!(Transitions::parse(" , ").is_empty());
 }

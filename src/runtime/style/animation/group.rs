@@ -50,16 +50,21 @@ impl AnimationGroup {
         self
     }
 
-    /// Get total duration of the group
+    /// Get total duration of the group: each animation's delay and every
+    /// iteration of it
+    ///
+    /// `Duration::MAX` when an animation runs forever (`iterations(0)`), or
+    /// when the total is longer than a `Duration` holds.
     pub fn total_duration(&self) -> Duration {
+        let mut lengths = self
+            .animations
+            .iter()
+            .map(|a| a.active_length().unwrap_or(Duration::MAX));
         match self.mode {
-            GroupMode::Parallel => self
-                .animations
-                .iter()
-                .map(|a| a.delay + a.duration)
-                .max()
-                .unwrap_or(Duration::ZERO),
-            GroupMode::Sequential => self.animations.iter().map(|a| a.delay + a.duration).sum(),
+            GroupMode::Parallel => lengths.max().unwrap_or(Duration::ZERO),
+            GroupMode::Sequential => lengths
+                .try_fold(Duration::ZERO, Duration::checked_add)
+                .unwrap_or(Duration::MAX),
         }
     }
 

@@ -50,15 +50,21 @@ pub enum AnimationDirection {
     AlternateReverse,
 }
 
-/// Animation fill mode
+/// Animation fill mode: whether the animation applies during its delay and
+/// after its end
+///
+/// [`KeyframeAnimation::get_if_in_effect`] follows it, as CSS does.
+/// [`KeyframeAnimation::get`] does not: it always gives the frame the first
+/// iteration starts on before the start, and the frame the last one ends on
+/// after the end.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum AnimationFillMode {
-    /// No fill - returns to initial state
+    /// Applies only while it runs: not during the delay or after the end
     #[default]
     None,
-    /// Keep final values after animation ends
+    /// Keeps the frame the last iteration ends on after the end
     Forwards,
-    /// Apply initial values before animation starts (during delay)
+    /// Applies the frame the first iteration starts on during the delay
     Backwards,
     /// Both forwards and backwards
     Both,
@@ -242,11 +248,20 @@ impl KeyframeAnimation {
     /// When the last iteration ends: `None` before it starts, while it runs
     /// forever, and after reduced motion rested it
     pub(crate) fn end_time(&self) -> Option<Instant> {
-        if self.iterations == 0 || self.pause_time.is_some() {
+        if self.pause_time.is_some() {
             return None;
         }
-        let run = self.duration.checked_mul(self.iterations)?;
-        self.start_time?.checked_add(self.delay.checked_add(run)?)
+        self.start_time?.checked_add(self.active_length()?)
+    }
+
+    /// The delay and every iteration: `None` when it runs forever, or is
+    /// longer than a `Duration` holds
+    pub(crate) fn active_length(&self) -> Option<Duration> {
+        if self.iterations == 0 {
+            return None;
+        }
+        self.delay
+            .checked_add(self.duration.checked_mul(self.iterations)?)
     }
 
     /// Pause the animation
@@ -375,6 +390,12 @@ impl KeyframeAnimation {
     }
 
     /// Get current value for a property
+    ///
+    /// Before the start and during the delay this is the frame the first
+    /// iteration starts on, and after the end the frame the last one ends on,
+    /// whatever the fill mode. A property no keyframe sets gives 0. To leave
+    /// the property at its own value where CSS would, use
+    /// [`get_if_in_effect`](Self::get_if_in_effect).
     pub fn get(&mut self, property: &str) -> f32 {
         self.update();
 
@@ -423,6 +444,41 @@ impl KeyframeAnimation {
         let local_t =
             (percent - prev_kf.percent as f32) / (next_kf.percent as f32 - prev_kf.percent as f32);
         prev_val + (next_val - prev_val) * local_t
+    }
+
+    /// The value for a property while the animation applies to it, as in
+    /// CSS: `None` before `start`, during the delay without a backwards fill,
+    /// after the end without a forwards fill, and for a property no keyframe
+    /// sets. Then the property keeps its own value.
+    ///
+    /// The value is the one [`get`](Self::get) gives. Reduced motion ends the
+    /// animation at once, so it applies after that only with a forwards fill.
+    ///
+    /// ```
+    /// use revue::style::{AnimationFillMode, KeyframeAnimation};
+    ///
+    /// let mut fade = KeyframeAnimation::new("fade")
+    ///     .keyframe(0, |k| k.set("opacity", 0.0))
+    ///     .keyframe(100, |k| k.set("opacity", 1.0));
+    /// assert_eq!(fade.get_if_in_effect("opacity"), None); // not started
+    /// let opacity = fade.get_if_in_effect("opacity").unwrap_or(1.0);
+    /// # assert_eq!(opacity, 1.0);
+    /// ```
+    pub fn get_if_in_effect(&mut self, property: &str) -> Option<f32> {
+        self.update();
+        if !self.keyframes.iter().any(|k| k.get(property).is_some()) {
+            return None;
+        }
+        let fills =
+            |a: AnimationFillMode| self.fill_mode == a || self.fill_mode == AnimationFillMode::Both;
+        let applies = match self.state {
+            AnimationState::Pending => false,
+            AnimationState::Running | AnimationState::Paused => {
+                self.run_time() >= self.delay || fills(AnimationFillMode::Backwards)
+            }
+            AnimationState::Completed => fills(AnimationFillMode::Forwards),
+        };
+        applies.then(|| self.get(property))
     }
 
     /// Update animation state: complete it once its last iteration is over
