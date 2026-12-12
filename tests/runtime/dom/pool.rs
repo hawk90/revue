@@ -1,7 +1,10 @@
 //! The pools behind `revue::dom`: what they hand out, what they keep and
 //! what they count
 
-use revue::dom::{buffer_pool, vec_pool, BufferPool, WidgetKey};
+use revue::dom::{
+    buffer_pool, object_pool, string_pool, vec_pool, BufferPool, PoolStats, SyncObjectPool,
+    SyncStringPool, VecPool, WidgetKey,
+};
 use revue::prelude::Buffer;
 
 fn symbol_at(buf: &Buffer, x: u16, y: u16) -> char {
@@ -81,4 +84,104 @@ fn a_vec_pool_makes_new_vectors_with_the_capacity_it_was_given() {
 fn a_widget_key_displays_as_its_number_or_its_text() {
     assert_eq!(WidgetKey::from(42u64).to_string(), "42");
     assert_eq!(WidgetKey::from("row-7").to_string(), "row-7");
+}
+
+/// Acquires, hits, misses, releases and discards
+fn counts(stats: PoolStats) -> (usize, usize, usize, usize, usize) {
+    (
+        stats.acquires,
+        stats.hits,
+        stats.misses,
+        stats.releases,
+        stats.discards,
+    )
+}
+
+#[test]
+fn an_object_pool_keeps_up_to_its_capacity_and_counts_the_rest_as_discards() {
+    let pool = object_pool(|| 0u32);
+    let pool_of_two = revue::dom::ObjectPool::with_capacity(|| 0u32, 2);
+    for _ in 0..3 {
+        pool_of_two.release(7);
+    }
+    assert_eq!(pool_of_two.size(), 2);
+    assert_eq!(pool_of_two.acquire(), 7);
+    assert_eq!(counts(pool_of_two.stats()), (1, 1, 0, 3, 1));
+
+    pool_of_two.clear();
+    assert_eq!(pool_of_two.size(), 0);
+    assert_eq!(pool.acquire(), 0);
+}
+
+#[test]
+fn a_sync_object_pool_counts_like_the_plain_one() {
+    let pool = SyncObjectPool::with_capacity(|| 0u32, 2);
+    pool.acquire();
+    for _ in 0..3 {
+        pool.release(7);
+    }
+    assert_eq!(pool.acquire(), 7);
+    assert_eq!(counts(pool.stats()), (2, 1, 1, 3, 1));
+}
+
+#[test]
+fn a_string_pool_hands_out_one_copy_per_string() {
+    let pool = string_pool();
+    assert!(pool.is_empty());
+    let first = pool.intern("button");
+    let again = pool.intern(String::from("button"));
+    assert!(std::sync::Arc::ptr_eq(&first, &again));
+    assert!(pool.contains("button"));
+    assert!(!pool.contains("label"));
+    assert!(!pool.is_empty());
+    assert_eq!(pool.len(), 1);
+    assert_eq!(counts(pool.stats()), (2, 1, 1, 0, 0));
+
+    pool.clear();
+    assert!(pool.is_empty());
+    assert!(!pool.contains("button"));
+}
+
+#[test]
+fn a_sync_string_pool_hands_out_one_copy_per_string() {
+    let pool = SyncStringPool::new();
+    let first = pool.intern("button");
+    let again = pool.intern("button");
+    assert!(std::sync::Arc::ptr_eq(&first, &again));
+    pool.intern("label");
+    assert_eq!(counts(pool.stats()), (3, 1, 2, 0, 0));
+}
+
+#[test]
+fn a_vec_pool_reuses_emptied_vectors_up_to_its_capacity() {
+    let pool = VecPool::with_max_size(4, 2);
+    let mut used = pool.acquire();
+    used.push(1u8);
+    pool.release(used);
+    pool.release(vec![2]);
+    pool.release(vec![3]);
+    // Released vectors come back empty
+    assert!(pool.acquire().is_empty());
+    assert_eq!(counts(pool.stats()), (2, 1, 1, 3, 1));
+
+    pool.clear();
+    pool.acquire();
+    assert_eq!(pool.stats().misses, 2);
+}
+
+#[test]
+fn a_prewarmed_vec_pool_has_exactly_that_many_up_to_its_capacity() {
+    let pool = VecPool::<u8>::with_max_size(4, 8);
+    pool.prewarm(3);
+    for _ in 0..4 {
+        pool.acquire();
+    }
+    assert_eq!((pool.stats().hits, pool.stats().misses), (3, 1));
+
+    let small = VecPool::<u8>::with_max_size(4, 2);
+    small.prewarm(5);
+    for _ in 0..3 {
+        small.acquire();
+    }
+    assert_eq!((small.stats().hits, small.stats().misses), (2, 1));
 }

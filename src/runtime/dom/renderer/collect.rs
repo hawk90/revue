@@ -213,3 +213,49 @@ impl DomRenderer {
         self.tree.mark_subtree_dirty(id);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn each_push_returns_the_index_it_was_stored_at() {
+        let mut sink = CollectSink::new();
+        assert_eq!(sink.push_root(WidgetMeta::new("Root")), 0);
+        assert_eq!(sink.push(WidgetMeta::new("A"), Some(0)), 1);
+        assert_eq!(sink.push(WidgetMeta::new("B"), Some(1)), 2);
+        assert_eq!(sink.nodes[2].parent, Some(1));
+        assert_eq!(sink.subtree_lens(), [3, 2, 1]);
+    }
+
+    #[test]
+    fn an_empty_sink_reconciles_to_nothing_and_keeps_the_tree() {
+        let mut renderer = DomRenderer::new();
+        renderer.build_tree(WidgetMeta::new("Root"), Vec::new());
+        assert!(renderer.reconcile_collected(&CollectSink::new()).is_empty());
+        assert_eq!(renderer.tree.len(), 1);
+    }
+
+    fn sink_with_root(widget_type: &str) -> CollectSink {
+        let mut sink = CollectSink::new();
+        let root = sink.push_root(WidgetMeta::new(widget_type));
+        sink.push(WidgetMeta::new("Child"), Some(root));
+        sink
+    }
+
+    #[test]
+    fn a_root_of_another_type_starts_a_new_tree() {
+        let mut renderer = DomRenderer::new();
+        let first = renderer.reconcile_collected(&sink_with_root("Home"));
+        let same = renderer.reconcile_collected(&sink_with_root("Home"));
+        assert_eq!(first, same, "same root type keeps every node");
+
+        let other = renderer.reconcile_collected(&sink_with_root("Settings"));
+        assert!(other.iter().all(|id| !first.contains(id)));
+        assert_eq!(renderer.tree.len(), 2);
+        assert_eq!(
+            renderer.tree.root().map(|n| n.meta.widget_type.as_str()),
+            Some("Settings")
+        );
+    }
+}
