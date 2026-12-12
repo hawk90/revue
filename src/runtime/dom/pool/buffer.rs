@@ -41,52 +41,41 @@ impl BufferPool {
 
     /// Acquire a buffer of the given size
     pub fn acquire(&self, width: u16, height: u16) -> Buffer {
-        let mut stats = self.stats.borrow_mut();
-        stats.acquires += 1;
+        let reused = self.take_pooled(width, height);
+        self.stats
+            .borrow_mut()
+            .acquire_from(reused, || Buffer::new(width, height))
+    }
 
-        let key = (width, height);
+    /// A blank pooled buffer of this size: one kept at the size, or a larger
+    /// one cut down
+    fn take_pooled(&self, width: u16, height: u16) -> Option<Buffer> {
         let mut pools = self.pools.borrow_mut();
-
-        if let Some(pool) = pools.get_mut(&key) {
-            if let Some(mut buf) = pool.pop() {
-                stats.hits += 1;
-                buf.clear();
-                return buf;
-            }
+        let mut buf = pools
+            .get_mut(&(width, height))
+            .and_then(Vec::pop)
+            .or_else(|| {
+                pools
+                    .iter_mut()
+                    .filter(|((w, h), _)| *w >= width && *h >= height)
+                    .find_map(|(_, pool)| pool.pop())
+            })?;
+        if (buf.width(), buf.height()) != (width, height) {
+            buf.resize(width, height);
         }
-
-        // Try to find a larger buffer we can use
-        for ((w, h), pool) in pools.iter_mut() {
-            if *w >= width && *h >= height {
-                if let Some(mut buf) = pool.pop() {
-                    stats.hits += 1;
-                    // `resize` keeps what fits; the caller expects a blank
-                    // buffer, as from the exact-size pool (#1938)
-                    buf.resize(width, height);
-                    buf.clear();
-                    return buf;
-                }
-            }
-        }
-
-        stats.misses += 1;
-        Buffer::new(width, height)
+        // `resize` keeps what fits; the caller expects a blank buffer
+        // (#1938)
+        buf.clear();
+        Some(buf)
     }
 
     /// Release a buffer back to the pool
     pub fn release(&self, buf: Buffer) {
-        let mut stats = self.stats.borrow_mut();
-        stats.releases += 1;
-
         let key = (buf.width(), buf.height());
         let mut pools = self.pools.borrow_mut();
-
-        let pool = pools.entry(key).or_default();
-        if pool.len() < self.max_per_size {
-            pool.push(buf);
-        } else {
-            stats.discards += 1;
-        }
+        self.stats
+            .borrow_mut()
+            .release_into(pools.entry(key).or_default(), self.max_per_size, buf);
     }
 
     /// Get pool statistics

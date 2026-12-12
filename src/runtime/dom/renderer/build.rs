@@ -39,15 +39,6 @@ impl DomRenderer {
             self.tree.add_child(root_id, child_meta);
         }
     }
-
-    /// Recursively build child nodes
-    pub(crate) fn build_children_recursive(
-        &mut self,
-        parent_id: DomId,
-        children: &[Box<dyn View>],
-    ) {
-        build_children_internal(self, parent_id, children);
-    }
 }
 
 /// Standalone function to recursively build child nodes

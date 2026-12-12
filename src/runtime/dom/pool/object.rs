@@ -45,30 +45,17 @@ impl<T> ObjectPool<T> {
 
     /// Acquire an object from the pool
     pub fn acquire(&self) -> T {
-        let mut stats = self.stats.borrow_mut();
-        stats.acquires += 1;
-
-        if let Some(obj) = self.pool.borrow_mut().pop() {
-            stats.hits += 1;
-            obj
-        } else {
-            stats.misses += 1;
-            (self.factory)()
-        }
+        let reused = self.pool.borrow_mut().pop();
+        self.stats
+            .borrow_mut()
+            .acquire_from(reused, || (self.factory)())
     }
 
     /// Release an object back to the pool
     pub fn release(&self, obj: T) {
-        let mut stats = self.stats.borrow_mut();
-        stats.releases += 1;
-
-        let mut pool = self.pool.borrow_mut();
-        if pool.len() < self.max_size {
-            pool.push(obj);
-        } else {
-            stats.discards += 1;
-            // Object is dropped
-        }
+        self.stats
+            .borrow_mut()
+            .release_into(&mut self.pool.borrow_mut(), self.max_size, obj);
     }
 
     /// Get current pool size
@@ -132,29 +119,14 @@ impl<T: Send> SyncObjectPool<T> {
 
     /// Acquire an object
     pub fn acquire(&self) -> T {
-        let mut stats = lock_or_recover(&self.stats);
-        stats.acquires += 1;
-
-        if let Some(obj) = lock_or_recover(&self.pool).pop() {
-            stats.hits += 1;
-            obj
-        } else {
-            stats.misses += 1;
-            (self.factory)()
-        }
+        let reused = lock_or_recover(&self.pool).pop();
+        lock_or_recover(&self.stats).acquire_from(reused, || (self.factory)())
     }
 
     /// Release an object
     pub fn release(&self, obj: T) {
         let mut stats = lock_or_recover(&self.stats);
-        stats.releases += 1;
-
-        let mut pool = lock_or_recover(&self.pool);
-        if pool.len() < self.max_size {
-            pool.push(obj);
-        } else {
-            stats.discards += 1;
-        }
+        stats.release_into(&mut lock_or_recover(&self.pool), self.max_size, obj);
     }
 
     /// Get pool statistics

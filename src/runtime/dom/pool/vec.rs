@@ -34,31 +34,18 @@ impl<T> VecPool<T> {
 
     /// Acquire a vector
     pub fn acquire(&self) -> Vec<T> {
-        let mut stats = self.stats.borrow_mut();
-        stats.acquires += 1;
-
-        if let Some(vec) = self.pool.borrow_mut().pop() {
-            stats.hits += 1;
-            vec
-        } else {
-            stats.misses += 1;
-            Vec::with_capacity(self.default_capacity)
-        }
+        let reused = self.pool.borrow_mut().pop();
+        self.stats
+            .borrow_mut()
+            .acquire_from(reused, || Vec::with_capacity(self.default_capacity))
     }
 
     /// Release a vector back to the pool
     pub fn release(&self, mut vec: Vec<T>) {
-        let mut stats = self.stats.borrow_mut();
-        stats.releases += 1;
-
         vec.clear();
-
-        let mut pool = self.pool.borrow_mut();
-        if pool.len() < self.max_size {
-            pool.push(vec);
-        } else {
-            stats.discards += 1;
-        }
+        self.stats
+            .borrow_mut()
+            .release_into(&mut self.pool.borrow_mut(), self.max_size, vec);
     }
 
     /// Get statistics

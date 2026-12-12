@@ -26,23 +26,7 @@ impl DomRenderer {
     fn render_two_pass<V: View>(&mut self, root: &V, buffer: &mut Buffer, area: Rect) {
         use crate::widget::traits::render_context::{PaintNode, RenderPass};
 
-        // Pass 1: discover the tree. Whatever this paints is discarded by the
-        // clear below - the buffer is reused rather than allocating a scratch
-        // one, and widgets must see a real area or they would take different
-        // branches than the paint pass.
-        let mut sink = crate::dom::CollectSink::new();
-        sink.push_styled(root.meta(), root.inline_style(), None);
-        {
-            let mut discard = crate::widget::OverlayQueue::new();
-            let mut ctx = RenderContext::new(buffer, area);
-            ctx.pass = Some(RenderPass::Collect {
-                sink: &mut sink,
-                parent: Some(0),
-            });
-            ctx = ctx.with_overlay_queue(&mut discard);
-            root.render(&mut ctx);
-        }
-
+        let sink = collect(root, buffer, area);
         let order = self.reconcile_collected(&sink);
         self.compute_styles_with_inheritance();
 
@@ -160,4 +144,24 @@ impl DomRenderer {
     pub fn get_by_id(&self, id: &str) -> Option<&crate::dom::DomNode> {
         self.tree.get_by_id(id)
     }
+}
+
+/// Pass 1 of [`DomRenderer::render`]: discover the tree. Whatever this paints
+/// is discarded by the paint pass's clear - the buffer is reused rather than
+/// allocating a scratch one, and widgets must see a real area or they would
+/// take different branches than the paint pass.
+fn collect<V: View>(root: &V, buffer: &mut Buffer, area: Rect) -> crate::dom::CollectSink {
+    use crate::widget::traits::render_context::RenderPass;
+
+    let mut sink = crate::dom::CollectSink::new();
+    sink.push_styled(root.meta(), root.inline_style(), None);
+    let mut discard = crate::widget::OverlayQueue::new();
+    let mut ctx = RenderContext::new(buffer, area);
+    ctx.pass = Some(RenderPass::Collect {
+        sink: &mut sink,
+        parent: Some(0),
+    });
+    ctx = ctx.with_overlay_queue(&mut discard);
+    root.render(&mut ctx);
+    sink
 }

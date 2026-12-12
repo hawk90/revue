@@ -5,6 +5,7 @@ use crate::dom::renderer::types::DomRenderer;
 use crate::dom::DomId;
 use crate::dom::{DomTree, WidgetKey, WidgetMeta};
 use crate::widget::View;
+use std::borrow::Cow;
 
 impl DomRenderer {
     /// Build DOM from a View hierarchy
@@ -232,36 +233,66 @@ fn update_children_internal(
     let mut new_child_ids: Vec<DomId> = Vec::with_capacity(new_children.len());
 
     for ((child_view, child_meta), matched) in new_children.iter().zip(metas).zip(plan) {
-        let child_id = match matched {
-            Some((slot, how)) => {
-                let existing_id = old_children[slot];
-                if update_node_meta_matched(renderer, existing_id, &child_meta, how) {
-                    update_children_internal(renderer, existing_id, child_view.children());
-                    existing_id
-                } else {
-                    // Type mismatch - remove old and create new. The slot stays
-                    // claimed: the node is gone, so the sweep below must not
-                    // try to remove it a second time.
-                    renderer.remove_subtree(existing_id);
-                    renderer.structure_dirty = true;
-                    let new_id = renderer.tree.add_child(parent_id, child_meta);
-                    build_children_internal(renderer, new_id, child_view.children());
-                    new_id
-                }
+        let child_id = match reuse_or_add(
+            renderer,
+            parent_id,
+            &old_children,
+            matched,
+            Cow::Owned(child_meta),
+        ) {
+            Placed::Reused(id) => {
+                update_children_internal(renderer, id, child_view.children());
+                id
             }
-            None => {
-                renderer.structure_dirty = true;
-                let new_id = renderer.tree.add_child(parent_id, child_meta);
-                build_children_internal(renderer, new_id, child_view.children());
-                new_id
+            Placed::Added(id) => {
+                build_children_internal(renderer, id, child_view.children());
+                id
             }
         };
-
         renderer.apply_inline_style(child_id, &child_view.inline_style());
         new_child_ids.push(child_id);
     }
 
-    // Remove the old children nothing claimed.
+    finish_children(renderer, parent_id, &old_children, &claimed, new_child_ids);
+}
+
+/// Where a new child went: onto the old node it matched, or a new node
+enum Placed {
+    Reused(DomId),
+    Added(DomId),
+}
+
+/// Put a new child on the old node `matched` names when that node can take
+/// `meta`, or on a new node appended to `parent_id`
+fn reuse_or_add(
+    renderer: &mut DomRenderer,
+    parent_id: DomId,
+    old_children: &[DomId],
+    matched: Option<(usize, MatchKind)>,
+    meta: Cow<'_, WidgetMeta>,
+) -> Placed {
+    if let Some((slot, how)) = matched {
+        let existing_id = old_children[slot];
+        if update_node_meta_matched(renderer, existing_id, &meta, how) {
+            return Placed::Reused(existing_id);
+        }
+        // Type mismatch - remove old and create new. The slot stays claimed:
+        // the node is gone, so the sweep must not remove it a second time.
+        renderer.remove_subtree(existing_id);
+    }
+    renderer.structure_dirty = true;
+    Placed::Added(renderer.tree.add_child(parent_id, meta.into_owned()))
+}
+
+/// Remove the old children nothing claimed and give the parent its new child
+/// list
+fn finish_children(
+    renderer: &mut DomRenderer,
+    parent_id: DomId,
+    old_children: &[DomId],
+    claimed: &[bool],
+    new_child_ids: Vec<DomId>,
+) {
     for (slot, &old_id) in old_children.iter().enumerate() {
         if !claimed[slot] {
             renderer.remove_subtree(old_id);
@@ -271,14 +302,14 @@ fn update_children_internal(
 
     // A reorder changes nothing about which nodes exist, but layout reads the
     // child order, so it counts as a structural change too.
-    if new_child_ids != old_children {
+    let reordered = new_child_ids != old_children;
+    if reordered {
         renderer.structure_dirty = true;
     }
 
     // `set_children` refreshes each child's structural state, which
     // `:first-child` and friends read. Assigning `parent.children` directly
     // would leave that state describing the previous frame's order.
-    let reordered = new_child_ids != old_children;
     renderer.tree.set_children(parent_id, new_child_ids);
     if reordered {
         renderer.invalidate_children_for_sibling_rules(parent_id);
@@ -325,41 +356,23 @@ pub(crate) fn reconcile_children_from_metas(
     let mut new_child_ids: Vec<DomId> = Vec::with_capacity(new_children.len());
 
     for (meta, matched) in new_children.iter().zip(plan) {
-        let child_id = match matched {
-            Some((slot, how)) => {
-                let existing_id = old_children[slot];
-                if update_node_meta_matched(renderer, existing_id, meta, how) {
-                    existing_id
-                } else {
-                    renderer.remove_subtree(existing_id);
-                    renderer.structure_dirty = true;
-                    renderer.tree.add_child(parent_id, (*meta).clone())
-                }
-            }
-            None => {
-                renderer.structure_dirty = true;
-                renderer.tree.add_child(parent_id, (*meta).clone())
-            }
-        };
-        new_child_ids.push(child_id);
+        let (Placed::Reused(id) | Placed::Added(id)) = reuse_or_add(
+            renderer,
+            parent_id,
+            &old_children,
+            matched,
+            Cow::Borrowed(*meta),
+        );
+        new_child_ids.push(id);
     }
 
-    for (slot, &old_id) in old_children.iter().enumerate() {
-        if !claimed[slot] {
-            renderer.remove_subtree(old_id);
-            renderer.structure_dirty = true;
-        }
-    }
-
-    if new_child_ids != old_children {
-        renderer.structure_dirty = true;
-    }
-
-    let reordered = new_child_ids != old_children;
-    renderer.tree.set_children(parent_id, new_child_ids.clone());
-    if reordered {
-        renderer.invalidate_children_for_sibling_rules(parent_id);
-    }
+    finish_children(
+        renderer,
+        parent_id,
+        &old_children,
+        &claimed,
+        new_child_ids.clone(),
+    );
     new_child_ids
 }
 
