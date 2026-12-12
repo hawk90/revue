@@ -498,4 +498,74 @@ mod tests {
         assert!(node_id(&renderer, "deep").is_none());
         assert!(renderer.computed_style(deep).is_none());
     }
+
+    /// A root that fills its box and writes on top
+    struct Filled;
+
+    impl View for Filled {
+        fn render(&self, ctx: &mut RenderContext) {
+            ctx.fill_box_background(Color::BLUE);
+            ctx.draw_text(0, 0, "hi", Color::WHITE);
+        }
+    }
+
+    #[test]
+    fn a_root_that_fills_its_box_keeps_the_fill_under_its_text() {
+        let mut renderer = DomRenderer::new();
+        assert!(!renderer.dom_from_render(), "the path from View::children");
+        renderer.build(&Filled);
+        let area = crate::layout::Rect::new(0, 0, 4, 1);
+        let mut buffer = crate::render::Buffer::new(4, 1);
+        renderer.render(&Filled, &mut buffer, area);
+        assert_eq!(
+            buffer.get(0, 0).map(|c| (c.symbol, c.bg)),
+            Some(('h', Some(Color::BLUE)))
+        );
+    }
+
+    #[test]
+    fn a_root_of_another_type_is_built_afresh() {
+        let mut renderer = DomRenderer::new();
+        renderer.build(&group(vec![Leaf::boxed("a")]));
+        let before = node_id(&renderer, "a");
+
+        renderer.build(&Group {
+            name: "root",
+            children: vec![Leaf::boxed("a")],
+        });
+        assert_eq!(node_id(&renderer, "a"), before, "same root type");
+
+        let root = renderer.tree().root_id();
+        renderer.build(&Filled);
+        assert_eq!(renderer.tree().len(), 1);
+        assert!(node_id(&renderer, "a").is_none());
+        assert_ne!(renderer.tree().root_id(), root, "a new root node");
+        assert_ne!(
+            renderer.tree().root().map(|n| n.meta.widget_type.as_str()),
+            Some("Group")
+        );
+    }
+
+    #[test]
+    fn a_keyed_child_of_another_type_gets_a_new_node() {
+        let mut renderer = DomRenderer::new();
+        renderer.build(&group(vec![Leaf::boxed("a")]));
+        let leaf = node_id(&renderer, "a").unwrap();
+
+        // Same key and id, but a Group now
+        renderer.build(&group(vec![Box::new(Group {
+            name: "a",
+            children: Vec::new(),
+        })]));
+        let now = node_id(&renderer, "a").unwrap();
+        assert_ne!(now, leaf);
+        assert_eq!(
+            renderer
+                .tree()
+                .get(now)
+                .map(|n| n.meta.widget_type.as_str()),
+            Some("Group")
+        );
+        assert!(renderer.tree().get(leaf).is_none());
+    }
 }

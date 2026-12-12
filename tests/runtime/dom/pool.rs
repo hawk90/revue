@@ -185,3 +185,25 @@ fn a_prewarmed_vec_pool_has_exactly_that_many_up_to_its_capacity() {
     }
     assert_eq!((small.stats().hits, small.stats().misses), (2, 1));
 }
+
+#[test]
+fn an_emptied_size_slot_falls_through_to_a_new_buffer() {
+    let pool = BufferPool::new();
+    pool.release(Buffer::new(4, 2));
+    pool.release(Buffer::new(8, 4));
+    pool.acquire(4, 2);
+    pool.acquire(4, 2);
+    // Both slots are there but empty now
+    pool.acquire(4, 2);
+    assert_eq!((pool.stats().hits, pool.stats().misses), (2, 1));
+}
+
+#[test]
+fn a_pool_nobody_asked_has_a_hit_rate_of_zero() {
+    assert_eq!(BufferPool::new().stats().hit_rate(), 0.0);
+    let pool = BufferPool::new();
+    pool.release(Buffer::new(4, 2));
+    pool.acquire(4, 2);
+    pool.acquire(4, 2);
+    assert_eq!(pool.stats().hit_rate(), 0.5);
+}
