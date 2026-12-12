@@ -358,3 +358,49 @@ fn compute_styles_fills_the_cache_with_inherited_styles() {
         Some(revue::style::Color::RED)
     );
 }
+
+/// Two `Item`s, `#a` and `#b`, under one root, styled once by a sheet that
+/// colors a hovered item red
+fn two_hoverable_items() -> revue::dom::DomRenderer {
+    let sheet = revue::style::parse_css("Item:hover { color: red; }").unwrap();
+    let mut renderer = revue::dom::DomRenderer::with_stylesheet(sheet);
+    renderer.build_tree(
+        revue::dom::WidgetMeta::new("Root"),
+        vec![
+            revue::dom::WidgetMeta::new("Item").id("a"),
+            revue::dom::WidgetMeta::new("Item").id("b"),
+        ],
+    );
+    renderer.compute_styles_with_inheritance();
+    renderer
+}
+
+fn color_of(renderer: &revue::dom::DomRenderer, id: &str) -> Option<revue::style::Color> {
+    let node = renderer.tree().get_by_id(id)?;
+    renderer.computed_style(node.id).map(|s| s.visual.color)
+}
+
+#[test]
+fn hover_moving_between_siblings_restyles_both() {
+    let mut renderer = two_hoverable_items();
+    let red = Some(revue::style::Color::RED);
+
+    renderer.set_hover(Some("a"));
+    assert_eq!(
+        renderer.hovered_node(),
+        renderer.tree().get_by_id("a").map(|n| n.id)
+    );
+    renderer.compute_styles_with_inheritance();
+    assert_eq!(color_of(&renderer, "a"), red);
+
+    // Their shared root stays hovered; only the two items change
+    renderer.set_hover(Some("b"));
+    renderer.compute_styles_with_inheritance();
+    assert_ne!(color_of(&renderer, "a"), red);
+    assert_eq!(color_of(&renderer, "b"), red);
+
+    renderer.set_hover(None);
+    assert_eq!(renderer.hovered_node(), None);
+    renderer.compute_styles_with_inheritance();
+    assert_ne!(color_of(&renderer, "b"), red);
+}
