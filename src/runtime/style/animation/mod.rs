@@ -5,6 +5,7 @@ pub mod easing;
 mod choreographer;
 mod group;
 mod keyframe;
+mod playback;
 mod presets;
 mod stagger;
 mod tween;

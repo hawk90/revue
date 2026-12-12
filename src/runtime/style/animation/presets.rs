@@ -2,8 +2,48 @@
 
 use std::time::Duration;
 
-use super::{AnimationFillMode, KeyframeAnimation};
+use super::{AnimationFillMode, EasingFn, KeyframeAnimation};
 use crate::style::animation::easing;
+
+/// A preset that moves `property` over `values` (from, to) while it fades in
+/// from 0 to 1, and holds the end
+fn enter(
+    name: &str,
+    property: &str,
+    values: (f32, f32),
+    duration_ms: u64,
+    easing: EasingFn,
+) -> KeyframeAnimation {
+    fade_move(name, property, values, (0.0, 1.0), duration_ms, easing)
+}
+
+/// A preset that moves `property` over `values` (from, to) while it fades out
+/// from 1 to 0, and holds the end
+fn exit(
+    name: &str,
+    property: &str,
+    values: (f32, f32),
+    duration_ms: u64,
+    easing: EasingFn,
+) -> KeyframeAnimation {
+    fade_move(name, property, values, (1.0, 0.0), duration_ms, easing)
+}
+
+fn fade_move(
+    name: &str,
+    property: &str,
+    (from, to): (f32, f32),
+    (opacity_from, opacity_to): (f32, f32),
+    duration_ms: u64,
+    easing: EasingFn,
+) -> KeyframeAnimation {
+    KeyframeAnimation::new(name)
+        .keyframe(0, |kf| kf.set(property, from).set("opacity", opacity_from))
+        .keyframe(100, |kf| kf.set(property, to).set("opacity", opacity_to))
+        .duration(Duration::from_millis(duration_ms))
+        .easing(easing)
+        .fill_mode(AnimationFillMode::Forwards)
+}
 
 /// Pre-built animations for common widget effects
 pub mod widget_animations {
@@ -31,62 +71,68 @@ pub mod widget_animations {
 
     /// Slide in from left
     pub fn slide_in_left(distance: f32, duration_ms: u64) -> KeyframeAnimation {
-        KeyframeAnimation::new("slide-in-left")
-            .keyframe(0, |kf| kf.set("x", -distance).set("opacity", 0.0))
-            .keyframe(100, |kf| kf.set("x", 0.0).set("opacity", 1.0))
-            .duration(Duration::from_millis(duration_ms))
-            .easing(easing::ease_out_cubic)
-            .fill_mode(AnimationFillMode::Forwards)
+        enter(
+            "slide-in-left",
+            "x",
+            (-distance, 0.0),
+            duration_ms,
+            easing::ease_out_cubic,
+        )
     }
 
     /// Slide in from right
     pub fn slide_in_right(distance: f32, duration_ms: u64) -> KeyframeAnimation {
-        KeyframeAnimation::new("slide-in-right")
-            .keyframe(0, |kf| kf.set("x", distance).set("opacity", 0.0))
-            .keyframe(100, |kf| kf.set("x", 0.0).set("opacity", 1.0))
-            .duration(Duration::from_millis(duration_ms))
-            .easing(easing::ease_out_cubic)
-            .fill_mode(AnimationFillMode::Forwards)
+        enter(
+            "slide-in-right",
+            "x",
+            (distance, 0.0),
+            duration_ms,
+            easing::ease_out_cubic,
+        )
     }
 
     /// Slide in from top
     pub fn slide_in_top(distance: f32, duration_ms: u64) -> KeyframeAnimation {
-        KeyframeAnimation::new("slide-in-top")
-            .keyframe(0, |kf| kf.set("y", -distance).set("opacity", 0.0))
-            .keyframe(100, |kf| kf.set("y", 0.0).set("opacity", 1.0))
-            .duration(Duration::from_millis(duration_ms))
-            .easing(easing::ease_out_cubic)
-            .fill_mode(AnimationFillMode::Forwards)
+        enter(
+            "slide-in-top",
+            "y",
+            (-distance, 0.0),
+            duration_ms,
+            easing::ease_out_cubic,
+        )
     }
 
     /// Slide in from bottom
     pub fn slide_in_bottom(distance: f32, duration_ms: u64) -> KeyframeAnimation {
-        KeyframeAnimation::new("slide-in-bottom")
-            .keyframe(0, |kf| kf.set("y", distance).set("opacity", 0.0))
-            .keyframe(100, |kf| kf.set("y", 0.0).set("opacity", 1.0))
-            .duration(Duration::from_millis(duration_ms))
-            .easing(easing::ease_out_cubic)
-            .fill_mode(AnimationFillMode::Forwards)
+        enter(
+            "slide-in-bottom",
+            "y",
+            (distance, 0.0),
+            duration_ms,
+            easing::ease_out_cubic,
+        )
     }
 
     /// Scale up (zoom in)
     pub fn scale_up(duration_ms: u64) -> KeyframeAnimation {
-        KeyframeAnimation::new("scale-up")
-            .keyframe(0, |kf| kf.set("scale", 0.0).set("opacity", 0.0))
-            .keyframe(100, |kf| kf.set("scale", 1.0).set("opacity", 1.0))
-            .duration(Duration::from_millis(duration_ms))
-            .easing(easing::back_out)
-            .fill_mode(AnimationFillMode::Forwards)
+        enter(
+            "scale-up",
+            "scale",
+            (0.0, 1.0),
+            duration_ms,
+            easing::back_out,
+        )
     }
 
     /// Scale down (zoom out)
     pub fn scale_down(duration_ms: u64) -> KeyframeAnimation {
-        KeyframeAnimation::new("scale-down")
-            .keyframe(0, |kf| kf.set("scale", 1.0).set("opacity", 1.0))
-            .keyframe(100, |kf| kf.set("scale", 0.0).set("opacity", 0.0))
-            .duration(Duration::from_millis(duration_ms))
-            .easing(easing::ease_in)
-            .fill_mode(AnimationFillMode::Forwards)
+        exit(
+            "scale-down",
+            "scale",
+            (1.0, 0.0),
+            duration_ms,
+            easing::ease_in,
+        )
     }
 
     /// Bounce animation
@@ -152,42 +198,22 @@ pub mod widget_animations {
 
     /// Toast notification entrance
     pub fn toast_enter() -> KeyframeAnimation {
-        KeyframeAnimation::new("toast-enter")
-            .keyframe(0, |kf| kf.set("y", 20.0).set("opacity", 0.0))
-            .keyframe(100, |kf| kf.set("y", 0.0).set("opacity", 1.0))
-            .duration(Duration::from_millis(200))
-            .easing(easing::ease_out_cubic)
-            .fill_mode(AnimationFillMode::Forwards)
+        enter("toast-enter", "y", (20.0, 0.0), 200, easing::ease_out_cubic)
     }
 
     /// Toast notification exit
     pub fn toast_exit() -> KeyframeAnimation {
-        KeyframeAnimation::new("toast-exit")
-            .keyframe(0, |kf| kf.set("y", 0.0).set("opacity", 1.0))
-            .keyframe(100, |kf| kf.set("y", -20.0).set("opacity", 0.0))
-            .duration(Duration::from_millis(200))
-            .easing(easing::ease_in)
-            .fill_mode(AnimationFillMode::Forwards)
+        exit("toast-exit", "y", (0.0, -20.0), 200, easing::ease_in)
     }
 
     /// Modal dialog entrance
     pub fn modal_enter() -> KeyframeAnimation {
-        KeyframeAnimation::new("modal-enter")
-            .keyframe(0, |kf| kf.set("scale", 0.9).set("opacity", 0.0))
-            .keyframe(100, |kf| kf.set("scale", 1.0).set("opacity", 1.0))
-            .duration(Duration::from_millis(200))
-            .easing(easing::ease_out)
-            .fill_mode(AnimationFillMode::Forwards)
+        enter("modal-enter", "scale", (0.9, 1.0), 200, easing::ease_out)
     }
 
     /// Modal dialog exit
     pub fn modal_exit() -> KeyframeAnimation {
-        KeyframeAnimation::new("modal-exit")
-            .keyframe(0, |kf| kf.set("scale", 1.0).set("opacity", 1.0))
-            .keyframe(100, |kf| kf.set("scale", 0.95).set("opacity", 0.0))
-            .duration(Duration::from_millis(150))
-            .easing(easing::ease_in)
-            .fill_mode(AnimationFillMode::Forwards)
+        exit("modal-exit", "scale", (1.0, 0.95), 150, easing::ease_in)
     }
 
     /// Progress bar shimmer effect

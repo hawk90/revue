@@ -1,7 +1,8 @@
 //! Tween animation support
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use super::playback::Playback;
 use super::{AnimationState, EasingFn};
 use crate::style::animation::easing;
 
@@ -15,9 +16,7 @@ pub struct Tween {
     /// Animation duration
     pub duration: Duration,
     easing: EasingFn,
-    start_time: Option<Instant>,
-    pause_time: Option<Instant>,
-    state: AnimationState,
+    playback: Playback,
     /// Delay before animation starts
     pub delay: Duration,
     /// Number of times to repeat (0 = no repeat)
@@ -34,9 +33,7 @@ impl Tween {
             to,
             duration,
             easing: easing::linear,
-            start_time: None,
-            pause_time: None,
-            state: AnimationState::Pending,
+            playback: Playback::new(),
             delay: Duration::ZERO,
             repeat: 0,
             reverse: false,
@@ -78,61 +75,45 @@ impl Tween {
             self.rest();
             return;
         }
-        self.start_time = Some(crate::utils::clock::now());
-        self.pause_time = None;
-        self.state = AnimationState::Running;
+        self.playback.start_at(crate::utils::clock::now());
     }
 
     /// Pause the animation
     pub fn pause(&mut self) {
-        if self.state == AnimationState::Running {
-            self.pause_time = Some(crate::utils::clock::now());
-            self.state = AnimationState::Paused;
-        }
+        self.playback.pause();
     }
 
     /// Resume the animation
     pub fn resume(&mut self) {
-        if self.state == AnimationState::Paused {
-            if let (Some(start), Some(pause)) = (self.start_time, self.pause_time) {
-                // Calculate how long the animation ran before pause
-                let elapsed_before_pause = pause.duration_since(start);
-                // Set new start time so elapsed time matches what it was at pause
-                self.start_time = Some(crate::utils::clock::now() - elapsed_before_pause);
-            }
-            self.pause_time = None;
-            self.state = AnimationState::Running;
-        }
+        self.playback.resume();
     }
 
     /// Reset the animation
     pub fn reset(&mut self) {
-        self.start_time = None;
-        self.pause_time = None;
-        self.state = AnimationState::Pending;
+        self.playback.reset();
     }
 
     /// Get current animation state
     pub fn state(&self) -> AnimationState {
-        self.state
+        self.playback.state
     }
 
     /// Check if animation is running
     pub fn is_running(&self) -> bool {
-        self.state == AnimationState::Running
+        self.playback.state == AnimationState::Running
     }
 
     /// Check if animation is completed
     ///
     /// Also true while reduced motion stops it.
     pub fn is_completed(&self) -> bool {
-        self.state == AnimationState::Completed || self.stopped_by_reduced_motion()
+        self.playback.state == AnimationState::Completed || self.stopped_by_reduced_motion()
     }
 
     /// Complete without moving, at the value the last repeat ends on
     fn rest(&mut self) {
-        self.pause_time = None;
-        self.state = AnimationState::Completed;
+        self.playback.pause = None;
+        self.playback.state = AnimationState::Completed;
     }
 
     /// Whether run `run` (0 is the first, then each repeat) goes back from
@@ -150,12 +131,12 @@ impl Tween {
         }
     }
 
-    /// The run the time since `start` falls in, how far through it (0 to 1),
+    /// The run the time run so far falls in, how far through it (0 to 1),
     /// and whether the last run is over. The start stays fixed, so the delay
     /// is waited once and the time past each run's end carries on into the
     /// next. A zero duration is over at once.
-    fn position(&self, start: Instant) -> (u64, f32, bool) {
-        let Some(active) = self.elapsed_since(start).checked_sub(self.delay) else {
+    fn position(&self) -> (u64, f32, bool) {
+        let Some(active) = self.playback.run_time().checked_sub(self.delay) else {
             return (0, 0.0, false);
         };
         let runs = u64::from(self.repeat) + 1;
@@ -172,8 +153,7 @@ impl Tween {
 
     /// Whether reduced motion stops this running or paused tween
     fn stopped_by_reduced_motion(&self) -> bool {
-        matches!(self.state, AnimationState::Running | AnimationState::Paused)
-            && crate::utils::prefers_reduced_motion()
+        self.playback.is_active() && crate::utils::prefers_reduced_motion()
     }
 
     /// Update and get current value
@@ -184,20 +164,20 @@ impl Tween {
             self.rest();
         }
 
-        match self.state {
+        match self.playback.state {
             AnimationState::Pending => return self.from,
             AnimationState::Completed => return self.end_value(),
             AnimationState::Running | AnimationState::Paused => {}
         }
-        let Some(start) = self.start_time else {
+        if self.playback.start.is_none() {
             return self.from;
-        };
+        }
 
-        let (run, progress, over) = self.position(start);
+        let (run, progress, over) = self.position();
         if over {
             // A paused tween holds where it stopped, so it finishes nothing
-            if self.state == AnimationState::Running {
-                self.state = AnimationState::Completed;
+            if self.playback.state == AnimationState::Running {
+                self.playback.state = AnimationState::Completed;
             }
             return self.end_value();
         }
@@ -210,25 +190,17 @@ impl Tween {
         }
     }
 
-    /// The time run since `start`, which stops while paused
-    fn elapsed_since(&self, start: Instant) -> Duration {
-        match self.pause_time {
-            Some(pause) => pause.saturating_duration_since(start),
-            None => crate::utils::clock::since(start),
-        }
-    }
-
     /// Get progress (0.0 - 1.0) through the current run
     ///
     /// 1.0 once completed, and while reduced motion is on.
     pub fn progress(&self) -> f32 {
-        if self.state == AnimationState::Completed || self.stopped_by_reduced_motion() {
+        if self.playback.state == AnimationState::Completed || self.stopped_by_reduced_motion() {
             return 1.0;
         }
-        let Some(start) = self.start_time else {
+        if self.playback.start.is_none() {
             return 0.0;
-        };
-        let (_, progress, over) = self.position(start);
+        }
+        let (_, progress, over) = self.position();
         if over {
             1.0
         } else {
