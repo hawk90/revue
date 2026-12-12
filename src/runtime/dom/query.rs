@@ -1281,6 +1281,39 @@ mod tests {
     }
 
     #[test]
+    fn document_order_walks_a_detached_subtree_from_its_top_even_when_it_was_made_last() {
+        let mut tree = DomTree::new();
+        tree.create_root(WidgetMeta::new("App"));
+        // Made first, but moved under a node made after it
+        let child = tree.add_child(MISSING, WidgetMeta::new("Child"));
+        let top = tree.add_child(MISSING, WidgetMeta::new("Top"));
+        tree.get_mut(child).unwrap().parent = Some(top);
+        tree.get_mut(top).unwrap().children = vec![child];
+        assert_eq!(types(&tree), ["App", "Top", "Child"]);
+
+        // A parent cycle ends the climb instead of looping
+        tree.get_mut(top).unwrap().parent = Some(child);
+        let order = types(&tree);
+        assert_eq!(order.len(), 3);
+        assert_eq!(order[0], "App");
+    }
+
+    #[test]
+    fn apply_meta_gives_a_node_its_first_element_id_and_takes_it_away() {
+        let mut tree = DomTree::new();
+        let root = tree.create_root(WidgetMeta::new("App"));
+        let item = tree.add_child(root, WidgetMeta::new("Item"));
+
+        assert!(tree.apply_meta(item, &WidgetMeta::new("Item").id("named")));
+        assert_eq!(tree.get_by_id("named").map(|n| n.id), Some(item));
+        assert_eq!(tree.query_one("#named").map(|n| n.id), Some(item));
+
+        assert!(tree.apply_meta(item, &WidgetMeta::new("Item")));
+        assert!(tree.get_by_id("named").is_none());
+        assert!(tree.query_one("#named").is_none());
+    }
+
+    #[test]
     fn apply_meta_reports_each_field_that_changed() {
         let (mut tree, first, _) = two_named_children();
         let same = WidgetMeta::new("Item").id("a");

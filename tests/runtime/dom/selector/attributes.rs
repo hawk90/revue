@@ -356,3 +356,13 @@ fn attribute_selectors_can_be_read_and_built_outside_the_crate() {
         built.to_string()
     );
 }
+
+#[test]
+fn a_node_without_a_widget_type_has_no_type_attribute() {
+    let (mut t, root) = tree();
+    t.add_child(root, WidgetMeta::new("").id("untyped"));
+    assert_eq!(t.query_all("[type]").len(), 4, "the four typed nodes only");
+    assert!(t.query_one("#untyped[type]").is_none());
+    assert!(t.query_one("#untyped[type=\"\"]").is_none());
+    assert!(t.query_one("#untyped").is_some());
+}
