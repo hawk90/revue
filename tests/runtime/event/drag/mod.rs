@@ -279,3 +279,13 @@ fn the_global_drag_can_be_cancelled() {
     assert!(!is_dragging());
     assert!(end_drag().is_none());
 }
+
+#[test]
+fn files_and_tree_nodes_read_as_text_and_list_items_do_not() {
+    assert_eq!(DragData::file("/tmp/a.txt").as_text(), Some("/tmp/a.txt"));
+    assert_eq!(
+        DragData::tree_node("node-7", "Seven").as_text(),
+        Some("node-7")
+    );
+    assert_eq!(DragData::list_item(3, "Three").as_text(), None);
+}

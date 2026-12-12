@@ -1112,3 +1112,49 @@ fn disabling_the_recognizer_cancels_a_drag_and_enabling_it_does_not() {
     recognizer.set_enabled(false);
     assert_eq!(cancelled.load(Ordering::SeqCst), 1);
 }
+
+#[test]
+fn releasing_after_a_long_press_gives_nothing_more() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut recognizer = GestureRecognizer::new();
+
+    recognizer.handle_mouse_event(&press(0));
+    time.advance(Duration::from_secs(1));
+    assert!(recognizer.check_long_press().is_some());
+    assert!(recognizer.handle_mouse_event(&release(0)).is_none());
+}
+
+#[test]
+fn a_second_tap_after_the_interval_is_a_new_tap() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut recognizer = GestureRecognizer::new();
+
+    tap_at(&mut recognizer, 10, 10, MouseButton::Left);
+    time.advance(Duration::from_millis(301));
+    let second = tap_at(&mut recognizer, 10, 10, MouseButton::Left);
+    assert!(
+        matches!(second, Some(Gesture::Tap(TapGesture { count: 1, .. }))),
+        "{second:?}"
+    );
+}
+
+#[test]
+fn cancelling_a_press_that_is_not_dragging_reports_no_drag() {
+    let (mut recognizer, _, ended) = counting();
+    let drags = Arc::new(AtomicUsize::new(0));
+    let on_drag = Arc::clone(&drags);
+    recognizer.on_drag(move |_| {
+        on_drag.fetch_add(1, Ordering::SeqCst);
+    });
+
+    recognizer.handle_mouse_event(&press(0));
+    recognizer.cancel_gesture();
+    assert_eq!(drags.load(Ordering::SeqCst), 0);
+    assert_eq!(ended.load(Ordering::SeqCst), 0);
+    assert!(
+        recognizer.handle_mouse_event(&release(0)).is_none(),
+        "the press is gone"
+    );
+}
