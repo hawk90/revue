@@ -404,3 +404,27 @@ fn hover_moving_between_siblings_restyles_both() {
     renderer.compute_styles_with_inheritance();
     assert_ne!(color_of(&renderer, "b"), red);
 }
+
+#[test]
+fn focus_steps_around_the_ring_and_reports_where_it_is() {
+    let mut renderer = revue::dom::DomRenderer::new();
+    renderer.build_tree(
+        revue::dom::WidgetMeta::new("Root"),
+        vec![
+            revue::dom::WidgetMeta::new("Button").id("a").focusable(),
+            revue::dom::WidgetMeta::new("Button").id("b").focusable(),
+        ],
+    );
+    let id = |r: &revue::dom::DomRenderer, name: &str| r.tree().get_by_id(name).map(|n| n.id);
+
+    assert_eq!(renderer.focused_node(), None);
+    assert!(renderer.focus_next());
+    assert_eq!(renderer.focused_node(), id(&renderer, "a"));
+    assert!(renderer.focus_next());
+    assert_eq!(renderer.focused_node(), id(&renderer, "b"));
+    // Past the end it wraps around, both ways
+    assert!(renderer.focus_next());
+    assert_eq!(renderer.focused_node(), id(&renderer, "a"));
+    assert!(renderer.focus_prev());
+    assert_eq!(renderer.focused_node(), id(&renderer, "b"));
+}
