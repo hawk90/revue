@@ -127,7 +127,6 @@
 //!
 //! # Performance
 //!
-//! - DOM nodes use object pooling for efficiency
 //! - Style resolution is cached per node
 //! - Selector matching uses optimized algorithms
 //! - Dirty tracking minimizes recomputation
