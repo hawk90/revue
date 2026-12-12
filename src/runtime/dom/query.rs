@@ -188,28 +188,17 @@ impl DomTree {
                 .push(id);
         }
 
-        // Add to parent's children and collect IDs for position update
-        let children_to_update: Vec<(DomId, usize, usize)> =
-            if let Some(parent) = self.nodes.get_mut(&parent_id) {
-                parent.children.push(id);
-                let child_count = parent.children.len();
-                parent
-                    .children
-                    .iter()
-                    .enumerate()
-                    .map(|(idx, &child_id)| (child_id, idx, child_count))
-                    .collect()
-            } else {
-                Vec::new()
-            };
-
         self.nodes.insert(id, node);
 
-        // Update sibling positions
-        for (child_id, idx, child_count) in children_to_update {
-            if let Some(child) = self.nodes.get_mut(&child_id) {
-                child.state.update_position(idx, child_count);
-            }
+        // Append it, and renumber the siblings: the one that was last no
+        // longer matches `:last-child`, so it is marked dirty with its subtree
+        let children = self.nodes.get(&parent_id).map(|parent| {
+            let mut children = parent.children.clone();
+            children.push(id);
+            children
+        });
+        if let Some(children) = children {
+            self.set_children(parent_id, children);
         }
 
         // A brand new node has no computed style, so the walk has to reach it.
@@ -1149,6 +1138,22 @@ mod tests {
         let a = tree.add_child(root, WidgetMeta::new("Item").id("a"));
         let b = tree.add_child(root, WidgetMeta::new("Item").id("b"));
         (tree, a, b)
+    }
+
+    #[test]
+    fn adding_a_child_marks_the_sibling_that_stops_being_last_dirty() {
+        let mut tree = DomTree::new();
+        let root = tree.create_root(WidgetMeta::new("App"));
+        let first = tree.add_child(root, WidgetMeta::new("Item"));
+        tree.clear_dirty_flags();
+
+        let second = tree.add_child(root, WidgetMeta::new("Item"));
+        let first_state = &tree.get(first).unwrap().state;
+        assert!(!first_state.last_child && !first_state.only_child);
+        // `:last-child` and `:only-child` no longer match it, so its computed
+        // style is stale
+        assert!(first_state.dirty);
+        assert!(tree.get(second).unwrap().state.dirty);
     }
 
     #[test]
