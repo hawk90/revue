@@ -1,8 +1,10 @@
 //! IME (Input Method Editor) tests
 
-use revue::event::{Candidate, CompositionState, ImeState, PreeditString};
+use revue::event::{
+    Candidate, CompositionEvent, CompositionState, ImeState, PreeditSegment, PreeditString,
+};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 #[test]
 fn test_composition_state_default() {
@@ -232,8 +234,14 @@ fn test_ime_config() {
         inline_composition: true,
     };
 
-    let ime = ImeState::with_config(config);
+    let mut ime = ImeState::with_config(config.clone());
     assert_eq!(ime.config().max_candidates, 5);
+
+    ime.set_config(ImeConfig {
+        max_candidates: 7,
+        ..config
+    });
+    assert_eq!(ime.config().max_candidates, 7);
 }
 
 // =============================================================================
@@ -278,4 +286,204 @@ fn an_over_long_update_does_not_start_a_composition() {
 
     assert_eq!(ime.state(), CompositionState::Idle);
     assert_eq!(events.load(Ordering::SeqCst), 0);
+}
+
+// =============================================================================
+// Events, limits and edges
+// =============================================================================
+
+/// An IME that records every event it emits.
+fn recording() -> (ImeState, Arc<Mutex<Vec<CompositionEvent>>>) {
+    let mut ime = ImeState::new();
+    let events = Arc::new(Mutex::new(Vec::new()));
+    let sink = Arc::clone(&events);
+    ime.on_composition(move |event| sink.lock().unwrap().push(event.clone()));
+    (ime, events)
+}
+
+fn candidates(texts: &[&str]) -> Vec<Candidate> {
+    texts.iter().map(|&t| Candidate::new(t)).collect()
+}
+
+#[test]
+fn an_ime_can_be_turned_off_and_on() {
+    let mut ime = ImeState::new();
+    assert!(ime.is_enabled());
+    ime.disable();
+    assert!(!ime.is_enabled());
+    ime.enable();
+    assert!(ime.is_enabled());
+}
+
+#[test]
+fn disabling_cancels_a_composition_and_an_idle_ime_says_nothing() {
+    let (mut ime, events) = recording();
+    ime.disable();
+    assert!(events.lock().unwrap().is_empty());
+
+    ime.enable();
+    ime.update_composition("ka", 2);
+    events.lock().unwrap().clear();
+    ime.disable();
+    assert_eq!(ime.state(), CompositionState::Idle);
+    assert_eq!(
+        *events.lock().unwrap(),
+        [CompositionEvent::End { text: None }]
+    );
+}
+
+#[test]
+fn moving_through_candidates_reports_each_selection() {
+    let (mut ime, events) = recording();
+    ime.update_composition("kan", 3);
+    events.lock().unwrap().clear();
+
+    ime.set_candidates(candidates(&["漢", "感", "缶"]));
+    ime.select_candidate(2);
+    ime.prev_candidate();
+
+    let selected: Vec<usize> = events
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|event| match event {
+            CompositionEvent::CandidatesChanged {
+                candidates,
+                selected,
+            } => {
+                assert_eq!(candidates, &["漢", "感", "缶"]);
+                *selected
+            }
+            other => panic!("unexpected {other:?}"),
+        })
+        .collect();
+    assert_eq!(selected, [0, 2, 1]);
+    assert_eq!(ime.selected_text(), Some("感"));
+}
+
+#[test]
+fn selecting_past_the_last_candidate_does_nothing() {
+    let (mut ime, events) = recording();
+    ime.update_composition("kan", 3);
+    ime.set_candidates(candidates(&["漢", "感"]));
+    events.lock().unwrap().clear();
+
+    ime.select_candidate(2);
+    assert_eq!(ime.selected_candidate(), 0);
+    assert!(events.lock().unwrap().is_empty());
+
+    ime.select_candidate(1);
+    assert_eq!(ime.selected_candidate(), 1);
+}
+
+#[test]
+fn a_candidate_list_at_the_limit_is_taken_and_one_more_is_not() {
+    let mut ime = ImeState::new();
+    ime.update_composition("a", 1);
+
+    let names: Vec<String> = (0..1_001).map(|i| i.to_string()).collect();
+    let refs: Vec<&str> = names.iter().map(String::as_str).collect();
+
+    ime.set_candidates(candidates(&refs[..1_000]));
+    assert_eq!(ime.candidates().len(), 1_000);
+
+    ime.set_candidates(candidates(&["x"]));
+    ime.set_candidates(candidates(&refs));
+    assert_eq!(ime.candidates().len(), 1, "1001 candidates are refused");
+}
+
+#[test]
+fn an_update_over_the_byte_limit_is_refused_even_with_few_characters() {
+    // 4,000 three-byte characters: 12,000 bytes, past the 10,000 limit
+    let mut ime = ImeState::new();
+    ime.update_composition("a", 1);
+    ime.update_composition(&"漢".repeat(4_000), 0);
+    assert_eq!(ime.composing_text(), "a");
+}
+
+#[test]
+fn committing_without_candidates_commits_the_composing_text() {
+    let mut ime = ImeState::new();
+    ime.update_composition("kana", 4);
+    assert_eq!(ime.commit_selected(), Some("kana".to_string()));
+    assert_eq!(ime.state(), CompositionState::Idle);
+
+    ime.start_composition();
+    assert_eq!(ime.commit_selected(), None, "nothing typed yet");
+}
+
+#[test]
+fn backspace_at_the_start_of_the_text_does_nothing() {
+    let mut ime = ImeState::new();
+    ime.update_composition("ka", 0);
+    assert!(!ime.backspace());
+    assert_eq!(ime.composing_text(), "ka");
+}
+
+#[test]
+fn the_cursor_stops_at_the_end_of_the_text() {
+    let (mut ime, events) = recording();
+    ime.update_composition("ka", 2);
+    events.lock().unwrap().clear();
+
+    ime.move_cursor_right();
+    assert_eq!(ime.cursor(), 2);
+    assert!(events.lock().unwrap().is_empty());
+}
+
+#[test]
+fn cleared_callbacks_hear_nothing() {
+    let (mut ime, events) = recording();
+    ime.clear_callbacks();
+    ime.update_composition("ka", 2);
+    ime.cancel();
+    assert!(events.lock().unwrap().is_empty());
+}
+
+#[test]
+fn a_preedit_lists_its_segments_and_is_empty_without_text() {
+    let mut ime = ImeState::new();
+    ime.update_composition("hello", 2);
+    let preedit = PreeditString::from_ime(&ime);
+    let texts: Vec<&str> = preedit.segments().iter().map(|s| s.text.as_str()).collect();
+    assert_eq!(texts, ["he", "", "llo"]);
+    assert!(preedit.segments()[1].has_cursor);
+
+    let mut blank = PreeditString::new();
+    assert!(blank.is_empty());
+    blank.add_segment(PreeditSegment {
+        text: String::new(),
+        highlighted: false,
+        has_cursor: true,
+        cursor_pos: 0,
+    });
+    assert_eq!(blank.segments().len(), 1);
+    assert!(blank.is_empty(), "a segment with no text is still empty");
+
+    blank.add_segment(PreeditSegment {
+        text: "a".into(),
+        highlighted: true,
+        has_cursor: false,
+        cursor_pos: 0,
+    });
+    assert!(!blank.is_empty());
+}
+
+#[test]
+fn a_preedit_with_the_cursor_at_an_end_has_one_text_segment() {
+    let texts = |text: &str, cursor: usize| {
+        let mut ime = ImeState::new();
+        ime.update_composition(text, cursor);
+        let preedit = PreeditString::from_ime(&ime);
+        preedit
+            .segments()
+            .iter()
+            .map(|s| s.text.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(texts("ka", 0), ["", "ka"]);
+    assert_eq!(texts("ka", 2), ["ka", ""]);
+    assert!(PreeditString::from_ime(&ImeState::new())
+        .segments()
+        .is_empty());
 }
