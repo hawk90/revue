@@ -34,20 +34,11 @@ impl StringPool {
 
     /// Intern a string
     pub fn intern(&self, s: impl AsRef<str>) -> Arc<str> {
-        let s = s.as_ref();
-        let mut stats = self.stats.borrow_mut();
-        stats.acquires += 1;
-
-        let mut strings = self.strings.borrow_mut();
-        if let Some(interned) = strings.get(s) {
-            stats.hits += 1;
-            interned.clone()
-        } else {
-            stats.misses += 1;
-            let interned: Arc<str> = s.into();
-            strings.insert(s.to_owned(), interned.clone());
-            interned
-        }
+        intern_into(
+            &mut self.strings.borrow_mut(),
+            &mut self.stats.borrow_mut(),
+            s.as_ref(),
+        )
     }
 
     /// Check if a string is interned
@@ -76,6 +67,20 @@ impl StringPool {
     }
 }
 
+/// The interned copy of `s`, made on its first use
+fn intern_into(
+    strings: &mut HashMap<String, Arc<str>>,
+    stats: &mut PoolStats,
+    s: &str,
+) -> Arc<str> {
+    let existing = strings.get(s).cloned();
+    stats.acquire_from(existing, || {
+        let interned: Arc<str> = s.into();
+        strings.insert(s.to_owned(), interned.clone());
+        interned
+    })
+}
+
 /// Thread-safe string pool
 pub struct SyncStringPool {
     /// Interned strings
@@ -101,20 +106,8 @@ impl SyncStringPool {
 
     /// Intern a string
     pub fn intern(&self, s: impl AsRef<str>) -> Arc<str> {
-        let s = s.as_ref();
         let mut stats = lock_or_recover(&self.stats);
-        stats.acquires += 1;
-
-        let mut strings = lock_or_recover(&self.strings);
-        if let Some(interned) = strings.get(s) {
-            stats.hits += 1;
-            interned.clone()
-        } else {
-            stats.misses += 1;
-            let interned: Arc<str> = s.into();
-            strings.insert(s.to_owned(), interned.clone());
-            interned
-        }
+        intern_into(&mut lock_or_recover(&self.strings), &mut stats, s.as_ref())
     }
 
     /// Get statistics

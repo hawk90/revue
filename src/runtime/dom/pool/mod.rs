@@ -50,6 +50,32 @@ pub struct PoolStats {
 }
 
 impl PoolStats {
+    /// Count an acquire: `reused` when the pool had one, else `make` a new one
+    pub(super) fn acquire_from<T>(&mut self, reused: Option<T>, make: impl FnOnce() -> T) -> T {
+        self.acquires += 1;
+        match reused {
+            Some(item) => {
+                self.hits += 1;
+                item
+            }
+            None => {
+                self.misses += 1;
+                make()
+            }
+        }
+    }
+
+    /// Count a release: keep `item` in `pool` while it holds fewer than
+    /// `max`, else drop it
+    pub(super) fn release_into<T>(&mut self, pool: &mut Vec<T>, max: usize, item: T) {
+        self.releases += 1;
+        if pool.len() < max {
+            pool.push(item);
+        } else {
+            self.discards += 1;
+        }
+    }
+
     /// Hit rate (0.0 - 1.0)
     pub fn hit_rate(&self) -> f32 {
         if self.acquires == 0 {

@@ -83,6 +83,17 @@ impl CollectSink {
         self.nodes.is_empty()
     }
 
+    /// The children of each collected node, in order
+    fn children(&self) -> Vec<Vec<usize>> {
+        let mut children = vec![Vec::new(); self.nodes.len()];
+        for (idx, node) in self.nodes.iter().enumerate() {
+            if let Some(parent) = node.parent {
+                children[parent].push(idx);
+            }
+        }
+        children
+    }
+
     /// Size of each node's subtree, itself included, in collection order.
     ///
     /// The sink is pre-order, so a parent always precedes its descendants and
@@ -113,42 +124,8 @@ impl DomRenderer {
             return Vec::new();
         }
 
-        // Children of each collected node, in order.
-        let mut children: Vec<Vec<usize>> = vec![Vec::new(); sink.nodes.len()];
-        for (idx, node) in sink.nodes.iter().enumerate() {
-            if let Some(parent) = node.parent {
-                children[parent].push(idx);
-            }
-        }
-
-        // The root. A different root widget type means nothing below it can be
-        // reused, which is what `build_fresh` would have concluded too.
-        let root_meta = &sink.nodes[0].meta;
-        let root_id = match self.tree.root_id() {
-            Some(id)
-                if self
-                    .tree
-                    .get(id)
-                    .is_some_and(|n| n.meta.widget_type == root_meta.widget_type) =>
-            {
-                if self.tree.apply_meta(id, root_meta) {
-                    // The walk starts here, so there is no ancestor to mark -
-                    // but the cache still answers before the dirty flag, so the
-                    // entry has to go.
-                    self.styles.remove(&id);
-                    if let Some(node) = self.tree.get_mut(id) {
-                        node.state.dirty = true;
-                    }
-                }
-                id
-            }
-            _ => {
-                self.tree = crate::dom::DomTree::new();
-                self.styles.clear();
-                self.structure_dirty = true;
-                self.tree.create_root(root_meta.clone())
-            }
-        };
+        let children = sink.children();
+        let root_id = self.reconcile_root(&sink.nodes[0].meta);
 
         let mut ids: HashMap<usize, DomId> = HashMap::with_capacity(sink.nodes.len());
         ids.insert(0, root_id);
@@ -158,24 +135,14 @@ impl DomRenderer {
         while let Some(idx) = queue.pop() {
             let parent_id = ids[&idx];
             let kids = &children[idx];
-            if kids.is_empty() {
-                // A subtree that disappeared this frame takes its state with it.
-                if !self
+            // A leaf that was a leaf before has nothing to reconcile; one whose
+            // subtree disappeared this frame loses it below, state and all
+            if kids.is_empty()
+                && self
                     .tree
                     .get(parent_id)
                     .is_some_and(|n| n.children.is_empty())
-                {
-                    let stale: Vec<DomId> = self
-                        .tree
-                        .get(parent_id)
-                        .map(|n| n.children.clone())
-                        .unwrap_or_default();
-                    for id in stale {
-                        self.remove_subtree(id);
-                        self.structure_dirty = true;
-                    }
-                    self.tree.set_children(parent_id, Vec::new());
-                }
+            {
                 continue;
             }
 
@@ -194,6 +161,32 @@ impl DomRenderer {
             self.apply_inline_style(id, &node.inline_style);
         }
         order
+    }
+
+    /// Keep the root when its widget type is unchanged, or start a new tree.
+    /// A different root type means nothing below it can be reused, which is
+    /// what `build_fresh` would have concluded too.
+    fn reconcile_root(&mut self, root_meta: &WidgetMeta) -> DomId {
+        let kept = self.tree.root_id().filter(|&id| {
+            self.tree
+                .get(id)
+                .is_some_and(|n| n.meta.widget_type == root_meta.widget_type)
+        });
+        let Some(id) = kept else {
+            self.tree = crate::dom::DomTree::new();
+            self.styles.clear();
+            self.structure_dirty = true;
+            return self.tree.create_root(root_meta.clone());
+        };
+        if self.tree.apply_meta(id, root_meta) {
+            // The walk starts here, so there is no ancestor to mark - but the
+            // cache still answers before the dirty flag, so the entry has to go.
+            self.styles.remove(&id);
+            if let Some(node) = self.tree.get_mut(id) {
+                node.state.dirty = true;
+            }
+        }
+        id
     }
 
     /// Copy a widget's inline style onto its node, invalidating the node's
