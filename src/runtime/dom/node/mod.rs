@@ -136,6 +136,24 @@ pub struct WidgetMeta {
 }
 
 impl WidgetMeta {
+    /// Whether `other` holds the same meta, the widget type aside: what
+    /// reconciliation copies onto a node it keeps
+    pub(crate) fn same_apart_from_type(&self, other: &WidgetMeta) -> bool {
+        self.id == other.id
+            && self.classes == other.classes
+            && self.key == other.key
+            // Static per widget type, so it only differs when the node is
+            // being replaced rather than updated, but that case must copy it
+            && self.focusable == other.focusable
+            // These change frame to frame: a form disables its submit button
+            // while it validates, a checkbox is ticked, a tag is picked, a
+            // modal opens and closes
+            && self.disabled == other.disabled
+            && self.checked == other.checked
+            && self.selected == other.selected
+            && self.focus_scope == other.focus_scope
+    }
+
     /// Create new widget metadata
     pub fn new(widget_type: impl Into<String>) -> Self {
         Self {
