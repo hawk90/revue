@@ -500,7 +500,12 @@ fn test_tween_waits_its_delay_once_and_carries_over() {
     let _clock = time.install();
     let mut t = Tween::new(0.0, 10.0, ms(100)).delay(ms(100)).repeat(1);
     t.start();
-    time.advance_ms(250);
+    // During the delay it holds its start value
+    time.advance_ms(60);
+    assert_eq!(t.value(), 0.0);
+    assert_eq!(t.progress(), 0.0);
+    assert!(t.is_running());
+    time.advance_ms(190);
     assert_eq!(t.value(), 5.0);
     time.advance_ms(50);
     assert_eq!(t.value(), 10.0);
@@ -740,4 +745,63 @@ fn test_in_effect_with_zero_duration_applies_only_with_a_forwards_fill() {
         .fill_mode(AnimationFillMode::Forwards);
     forwards.start();
     assert_eq!(forwards.get_if_in_effect("x"), Some(100.0));
+}
+
+#[test]
+fn test_tween_runs_back_from_a_nonzero_end() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    // The second run goes back from 30 to 10
+    let mut t = Tween::new(10.0, 30.0, ms(100)).reverse(true).repeat(1);
+    t.start();
+    time.advance_ms(25);
+    assert_near(t.value(), 15.0);
+    time.advance_ms(100);
+    assert_near(t.value(), 25.0);
+}
+
+#[test]
+fn test_tween_presets_use_their_own_curve_and_duration() {
+    use revue::style::{easing, Animations};
+    let time = MockTime::new();
+    let _clock = time.install();
+    for (name, mut tween, curve) in [
+        (
+            "fade_in",
+            Animations::fade_in(ms(100)),
+            easing::ease_out as fn(f32) -> f32,
+        ),
+        ("scale_up", Animations::scale_up(ms(100)), easing::back_out),
+        ("bounce", Animations::bounce(ms(100)), easing::bounce_out),
+    ] {
+        tween.start();
+        time.advance_ms(40);
+        let got = tween.value();
+        assert!((got - curve(0.4)).abs() < 1e-4, "{name}: {got}");
+        time.advance_ms(60);
+        assert_eq!(tween.value(), 1.0, "{name}");
+        assert!(tween.is_completed(), "{name}");
+    }
+}
+
+#[test]
+fn test_animation_completes_when_every_tween_has() {
+    use revue::style::Animation;
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut anim = Animation::new("pair")
+        .tween(Tween::new(0.0, 1.0, ms(100)))
+        .tween(Tween::new(0.0, 1.0, ms(200)));
+    anim.start();
+    assert!(!anim.is_completed());
+    time.advance_ms(150);
+    for t in &mut anim.tweens {
+        t.value();
+    }
+    assert!(!anim.is_completed());
+    time.advance_ms(100);
+    for t in &mut anim.tweens {
+        t.value();
+    }
+    assert!(anim.is_completed());
 }
