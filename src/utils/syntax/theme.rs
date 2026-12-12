@@ -1,6 +1,7 @@
 //! Syntax highlighting themes
 
 use super::types::TokenType;
+use crate::style::themes::{dracula, monokai, nord};
 use crate::style::Color;
 
 /// Theme for syntax highlighting
@@ -38,48 +39,48 @@ impl SyntaxTheme {
     /// Monokai-inspired theme
     pub fn monokai() -> Self {
         Self {
-            keyword: Color::rgb(249, 38, 114),    // Pink
-            type_: Color::rgb(102, 217, 239),     // Cyan
-            string: Color::rgb(230, 219, 116),    // Yellow
-            number: Color::rgb(174, 129, 255),    // Purple
-            comment: Color::rgb(117, 113, 94),    // Gray
-            function: Color::rgb(166, 226, 46),   // Green
-            operator: Color::rgb(249, 38, 114),   // Pink
-            macro_: Color::rgb(102, 217, 239),    // Cyan
-            attribute: Color::rgb(174, 129, 255), // Purple
-            normal: Color::rgb(248, 248, 242),    // White
+            keyword: monokai::PINK,
+            type_: monokai::CYAN,
+            string: monokai::YELLOW,
+            number: monokai::PURPLE,
+            comment: monokai::FG_SECONDARY,
+            function: monokai::ACCENT,
+            operator: monokai::PINK,
+            macro_: monokai::CYAN,
+            attribute: monokai::PURPLE,
+            normal: monokai::FG_PRIMARY,
         }
     }
 
     /// Nord-inspired theme
     pub fn nord() -> Self {
         Self {
-            keyword: Color::rgb(129, 161, 193),   // Blue
-            type_: Color::rgb(143, 188, 187),     // Teal
-            string: Color::rgb(163, 190, 140),    // Green
-            number: Color::rgb(180, 142, 173),    // Purple
-            comment: Color::rgb(76, 86, 106),     // Gray
-            function: Color::rgb(136, 192, 208),  // Light Blue
-            operator: Color::rgb(129, 161, 193),  // Blue
-            macro_: Color::rgb(208, 135, 112),    // Orange
-            attribute: Color::rgb(180, 142, 173), // Purple
-            normal: Color::rgb(236, 239, 244),    // White
+            keyword: nord::FROST_2,
+            type_: nord::FROST_0,
+            string: nord::AURORA_GREEN,
+            number: nord::AURORA_PURPLE,
+            comment: nord::TEXT_MUTED,
+            function: nord::FROST_1,
+            operator: nord::FROST_2,
+            macro_: nord::AURORA_ORANGE,
+            attribute: nord::AURORA_PURPLE,
+            normal: nord::SNOW_STORM_0,
         }
     }
 
     /// Dracula-inspired theme
     pub fn dracula() -> Self {
         Self {
-            keyword: Color::rgb(255, 121, 198),   // Pink
-            type_: Color::rgb(139, 233, 253),     // Cyan
-            string: Color::rgb(241, 250, 140),    // Yellow
-            number: Color::rgb(189, 147, 249),    // Purple
-            comment: Color::rgb(98, 114, 164),    // Gray
-            function: Color::rgb(80, 250, 123),   // Green
-            operator: Color::rgb(255, 121, 198),  // Pink
-            macro_: Color::rgb(255, 184, 108),    // Orange
-            attribute: Color::rgb(189, 147, 249), // Purple
-            normal: Color::rgb(248, 248, 242),    // White
+            keyword: dracula::PINK,
+            type_: dracula::CYAN,
+            string: dracula::YELLOW,
+            number: dracula::ACCENT,
+            comment: dracula::FG_SECONDARY,
+            function: dracula::SUCCESS,
+            operator: dracula::PINK,
+            macro_: dracula::WARNING,
+            attribute: dracula::ACCENT,
+            normal: dracula::FG_PRIMARY,
         }
     }
 
