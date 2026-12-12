@@ -152,3 +152,11 @@ fn a_combinator_with_nothing_after_it_is_invalid() {
     }
     assert!(parse_selector("Item >").is_err());
 }
+
+#[test]
+fn nested_parentheses_stay_inside_the_nth_argument() {
+    // The argument runs to the `)` that closes the first `(`, not the
+    // first `)`
+    let err = parse_selector("Item:nth-child((1))").unwrap_err();
+    assert_eq!(err.message, "Invalid nth argument: (1)");
+}

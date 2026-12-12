@@ -543,4 +543,29 @@ mod tests {
         assert_eq!(cached(&mut cache, 1), None);
         assert!(cache.lru_order.is_empty());
     }
+
+    #[test]
+    fn only_state_and_position_make_a_selector_dynamic() {
+        let dynamic =
+            |css: &str| is_dynamic_selector(&crate::dom::selector::parse_selector(css).unwrap());
+        for css in [
+            "[disabled]",
+            "Button [focus]",
+            ":hover",
+            ":first-child",
+            ":not(:hover)",
+        ] {
+            assert!(dynamic(css), "{css} reads state or position");
+        }
+        for css in [
+            "Button",
+            ".primary",
+            "#main",
+            "[title=x]",
+            ":empty",
+            ":not(:empty)",
+        ] {
+            assert!(!dynamic(css), "{css} keeps its match while the DomId stays");
+        }
+    }
 }

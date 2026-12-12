@@ -1132,6 +1132,15 @@ mod tests {
         assert!(tree.query_one("Button").is_some());
     }
 
+    #[test]
+    fn clearing_the_selector_cache_empties_it() {
+        let tree = create_test_tree();
+        tree.query_one("Button");
+        assert_eq!(cached_selectors(&tree), 1);
+        tree.clear_selector_cache();
+        assert_eq!(cached_selectors(&tree), 0);
+    }
+
     fn two_named_children() -> (DomTree, DomId, DomId) {
         let mut tree = DomTree::new();
         let root = tree.create_root(WidgetMeta::new("App"));
