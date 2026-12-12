@@ -285,3 +285,92 @@ fn test_presets_move_the_way_their_frames_point() {
     let y = value_at(widget_animations::toast_exit(), "y", 50);
     assert!(y < -1.0, "toast_exit at half way: y = {y}");
 }
+
+/// A preset, the property it moves, and that property's value and the
+/// opacity at the start and at the end
+type FadeMoveCase = (
+    fn() -> KeyframeAnimation,
+    &'static str,
+    (f32, f32),
+    (f32, f32),
+);
+
+#[test]
+fn test_enter_and_exit_presets_fade_and_move_between_their_frames() {
+    let cases: [FadeMoveCase; 10] = [
+        (
+            || widget_animations::slide_in_left(50.0, 400),
+            "x",
+            (-50.0, 0.0),
+            (0.0, 1.0),
+        ),
+        (
+            || widget_animations::slide_in_right(50.0, 400),
+            "x",
+            (50.0, 0.0),
+            (0.0, 1.0),
+        ),
+        (
+            || widget_animations::slide_in_top(30.0, 400),
+            "y",
+            (-30.0, 0.0),
+            (0.0, 1.0),
+        ),
+        (
+            || widget_animations::slide_in_bottom(30.0, 400),
+            "y",
+            (30.0, 0.0),
+            (0.0, 1.0),
+        ),
+        (
+            || widget_animations::scale_up(400),
+            "scale",
+            (0.0, 0.0),
+            (1.0, 1.0),
+        ),
+        (
+            || widget_animations::scale_down(400),
+            "scale",
+            (1.0, 1.0),
+            (0.0, 0.0),
+        ),
+        (widget_animations::toast_enter, "y", (20.0, 0.0), (0.0, 1.0)),
+        (widget_animations::toast_exit, "y", (0.0, 1.0), (-20.0, 0.0)),
+        (
+            widget_animations::modal_enter,
+            "scale",
+            (0.9, 0.0),
+            (1.0, 1.0),
+        ),
+        (
+            widget_animations::modal_exit,
+            "scale",
+            (1.0, 1.0),
+            (0.95, 0.0),
+        ),
+    ];
+    for (make, property, (from, opacity_from), (to, opacity_to)) in cases {
+        let name = make().name().to_string();
+        assert_eq!(
+            value_at(make(), property, 0),
+            from,
+            "{name} {property} at 0%"
+        );
+        assert_eq!(
+            value_at(make(), "opacity", 0),
+            opacity_from,
+            "{name} opacity at 0%"
+        );
+        // Held at the end by the forwards fill
+        assert_eq!(
+            value_at(make(), property, 100),
+            to,
+            "{name} {property} at the end"
+        );
+        assert_eq!(
+            value_at(make(), "opacity", 100),
+            opacity_to,
+            "{name} opacity at the end"
+        );
+    }
+}

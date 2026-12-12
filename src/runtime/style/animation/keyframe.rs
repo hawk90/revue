@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
+use super::playback::Playback;
 use super::{AnimationState, EasingFn};
 use crate::style::animation::easing;
 
@@ -111,12 +112,8 @@ pub struct KeyframeAnimation {
     pub delay: Duration,
     /// Easing function
     easing: Curve,
-    /// Start time
-    start_time: Option<Instant>,
-    /// When it was paused, while it is
-    pause_time: Option<Instant>,
-    /// Current state
-    state: AnimationState,
+    /// Start time, pause time and state
+    playback: Playback,
     /// Number of iterations (0 = infinite)
     pub iterations: u32,
     /// Direction (normal, reverse, alternate)
@@ -142,9 +139,7 @@ impl KeyframeAnimation {
             duration: Duration::from_millis(300),
             delay: Duration::ZERO,
             easing: Curve::Function(easing::linear),
-            start_time: None,
-            pause_time: None,
-            state: AnimationState::Pending,
+            playback: Playback::new(),
             iterations: 1,
             direction: AnimationDirection::Normal,
             fill_mode: AnimationFillMode::None,
@@ -232,26 +227,23 @@ impl KeyframeAnimation {
             return;
         }
 
-        self.start_time = Some(at);
-        self.pause_time = None;
-        self.state = AnimationState::Running;
+        self.playback.start_at(at);
         self.update();
     }
 
     /// Complete without moving, for reduced motion
     fn rest(&mut self) {
-        self.start_time = None;
-        self.pause_time = None;
-        self.state = AnimationState::Completed;
+        self.playback.reset();
+        self.playback.state = AnimationState::Completed;
     }
 
     /// When the last iteration ends: `None` before it starts, while it runs
     /// forever, and after reduced motion rested it
     pub(crate) fn end_time(&self) -> Option<Instant> {
-        if self.pause_time.is_some() {
+        if self.playback.pause.is_some() {
             return None;
         }
-        self.start_time?.checked_add(self.active_length()?)
+        self.playback.start?.checked_add(self.active_length()?)
     }
 
     /// The delay and every iteration: `None` when it runs forever, or is
@@ -266,63 +258,40 @@ impl KeyframeAnimation {
 
     /// Pause the animation
     pub fn pause(&mut self) {
-        if self.state == AnimationState::Running {
-            self.pause_time = Some(crate::utils::clock::now());
-            self.state = AnimationState::Paused;
-        }
+        self.playback.pause();
     }
 
     /// Resume the animation
     pub fn resume(&mut self) {
-        if self.state == AnimationState::Paused {
-            // The paused time does not count as run
-            if let (Some(start), Some(pause)) = (self.start_time, self.pause_time.take()) {
-                let run = pause.saturating_duration_since(start);
-                self.start_time = Some(crate::utils::clock::now() - run);
-            }
-            self.state = AnimationState::Running;
-        }
+        self.playback.resume();
     }
 
     /// Reset the animation
     pub fn reset(&mut self) {
-        self.start_time = None;
-        self.pause_time = None;
-        self.state = AnimationState::Pending;
+        self.playback.reset();
     }
 
     /// Check if animation is running
     pub fn is_running(&self) -> bool {
-        self.state == AnimationState::Running
+        self.playback.state == AnimationState::Running
     }
 
     /// Check if animation is completed
     pub fn is_completed(&self) -> bool {
-        self.state == AnimationState::Completed
+        self.playback.state == AnimationState::Completed
     }
 
     /// Get current state
     pub fn state(&self) -> AnimationState {
-        self.state
+        self.playback.state
     }
 
     /// Get current progress (0.0 to 1.0) through the current iteration
     pub fn progress(&self) -> f32 {
-        if self.start_time.is_none() {
+        if self.playback.start.is_none() {
             return 0.0;
         }
         self.position().1
-    }
-
-    /// The time run since the start, which stops while paused
-    fn run_time(&self) -> Duration {
-        let Some(start) = self.start_time else {
-            return Duration::ZERO;
-        };
-        match self.pause_time {
-            Some(pause) => pause.saturating_duration_since(start),
-            None => crate::utils::clock::since(start),
-        }
     }
 
     /// The index of the last iteration (the first, when it runs forever)
@@ -356,16 +325,16 @@ impl KeyframeAnimation {
 
     /// The iteration and how far through it, in the current state
     fn position(&self) -> (u32, f32) {
-        match self.state {
+        match self.playback.state {
             AnimationState::Pending => (0, 0.0),
             AnimationState::Running | AnimationState::Paused => {
-                let (iteration, progress, _) = self.position_at(self.run_time());
+                let (iteration, progress, _) = self.position_at(self.playback.run_time());
                 (iteration, progress)
             }
             AnimationState::Completed => {
                 // Rested for reduced motion without a forwards fill: the frame
                 // the first iteration starts on
-                let rested = self.start_time.is_none();
+                let rested = self.playback.start.is_none();
                 let fills_forwards = matches!(
                     self.fill_mode,
                     AnimationFillMode::Forwards | AnimationFillMode::Both
@@ -403,22 +372,33 @@ impl KeyframeAnimation {
             return 0.0;
         }
 
-        // Before the start and during the delay this is the frame the first
-        // iteration starts on, after the end the frame the last one ends on:
-        // the backwards and forwards fills, which follow the direction
-        let (iteration, progress) = self.position();
-        let is_reverse = self.is_reverse(iteration);
+        self.value_at(property, self.percent())
+    }
 
-        // Apply easing and direction
+    /// Where the keyframes are read, from 0 to 100: the eased progress
+    /// through the current iteration, turned around for a reverse one.
+    /// Before the start and during the delay this is the frame the first
+    /// iteration starts on, after the end the frame the last one ends on:
+    /// the backwards and forwards fills, which follow the direction
+    fn percent(&self) -> f32 {
+        let (iteration, progress) = self.position();
         let t = match self.easing {
             Curve::Function(easing) => easing(progress),
             Curve::CubicBezier(x1, y1, x2, y2) => {
                 crate::style::transition::cubic_bezier(x1, y1, x2, y2, progress)
             }
         };
-        let percent = if is_reverse { 1.0 - t } else { t } * 100.0;
+        let directed = if self.is_reverse(iteration) {
+            1.0 - t
+        } else {
+            t
+        };
+        directed * 100.0
+    }
 
-        // Find surrounding keyframes
+    /// `property` at `percent`, between the keyframes on either side. The
+    /// keyframes must not be empty
+    fn value_at(&self, property: &str, percent: f32) -> f32 {
         let mut prev_kf = &self.keyframes[0];
         let mut next_kf = &self.keyframes[self.keyframes.len() - 1];
 
@@ -471,10 +451,10 @@ impl KeyframeAnimation {
         }
         let fills =
             |a: AnimationFillMode| self.fill_mode == a || self.fill_mode == AnimationFillMode::Both;
-        let applies = match self.state {
+        let applies = match self.playback.state {
             AnimationState::Pending => false,
             AnimationState::Running | AnimationState::Paused => {
-                self.run_time() >= self.delay || fills(AnimationFillMode::Backwards)
+                self.playback.run_time() >= self.delay || fills(AnimationFillMode::Backwards)
             }
             AnimationState::Completed => fills(AnimationFillMode::Forwards),
         };
@@ -484,14 +464,14 @@ impl KeyframeAnimation {
     /// Update animation state: complete it once its last iteration is over
     pub(crate) fn update(&mut self) {
         // Reduced motion turned on while it ran: it stops as if started now
-        if matches!(self.state, AnimationState::Running | AnimationState::Paused)
-            && crate::utils::prefers_reduced_motion()
-        {
+        if self.playback.is_active() && crate::utils::prefers_reduced_motion() {
             self.rest();
             return;
         }
-        if self.state == AnimationState::Running && self.position_at(self.run_time()).2 {
-            self.state = AnimationState::Completed;
+        if self.playback.state == AnimationState::Running
+            && self.position_at(self.playback.run_time()).2
+        {
+            self.playback.state = AnimationState::Completed;
         }
     }
 }
