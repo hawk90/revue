@@ -407,6 +407,95 @@ fn hsl_covers_dark_light_and_every_hue_sector() {
     // Hue past 240: the red channel wraps around past 1
     assert_eq!(color("hsl(300, 100%, 50%)"), Color::rgb(255, 0, 255));
     assert_eq!(color("hsla(120, 100%, 50%, 1)"), Color::rgb(0, 255, 0));
+    // Partial saturation, lightness on both sides of one half, a hue in
+    // every sixth of the circle; values from Python's colorsys, none within
+    // a rounding error of .5.
+    for (value, expected) in [
+        ("hsl(15, 90%, 55%)", Color::rgb(244, 89, 37)),
+        ("hsl(30, 80%, 25%)", Color::rgb(115, 64, 13)),
+        ("hsl(90, 40%, 80%)", Color::rgb(204, 224, 184)),
+        ("hsl(210, 50%, 40%)", Color::rgb(51, 102, 153)),
+        ("hsl(270, 75%, 35%)", Color::rgb(89, 22, 156)),
+        ("hsl(330, 60%, 65%)", Color::rgb(219, 112, 166)),
+    ] {
+        assert_eq!(color(value), expected, "{value}");
+    }
+}
+
+#[test]
+fn every_named_color_has_its_css_value() {
+    // Values from CSS Color Level 4, except the eight basic names, which are
+    // revue's own palette constants.
+    for (name, expected) in [
+        ("white", Color::WHITE),
+        ("black", Color::BLACK),
+        ("red", Color::RED),
+        ("green", Color::GREEN),
+        ("blue", Color::BLUE),
+        ("cyan", Color::CYAN),
+        ("aqua", Color::CYAN),
+        ("yellow", Color::YELLOW),
+        ("magenta", Color::MAGENTA),
+        ("fuchsia", Color::MAGENTA),
+        ("orange", Color::rgb(255, 165, 0)),
+        ("orangered", Color::rgb(255, 69, 0)),
+        ("tomato", Color::rgb(255, 99, 71)),
+        ("coral", Color::rgb(255, 127, 80)),
+        ("salmon", Color::rgb(250, 128, 114)),
+        ("pink", Color::rgb(255, 192, 203)),
+        ("hotpink", Color::rgb(255, 105, 180)),
+        ("deeppink", Color::rgb(255, 20, 147)),
+        ("purple", Color::rgb(128, 0, 128)),
+        ("rebeccapurple", Color::rgb(102, 51, 153)),
+        ("indigo", Color::rgb(75, 0, 130)),
+        ("violet", Color::rgb(238, 130, 238)),
+        ("orchid", Color::rgb(218, 112, 214)),
+        ("plum", Color::rgb(221, 160, 221)),
+        ("gold", Color::rgb(255, 215, 0)),
+        ("khaki", Color::rgb(240, 230, 140)),
+        ("lime", Color::rgb(0, 255, 0)),
+        ("limegreen", Color::rgb(50, 205, 50)),
+        ("forestgreen", Color::rgb(34, 139, 34)),
+        ("darkgreen", Color::rgb(0, 100, 0)),
+        ("olive", Color::rgb(128, 128, 0)),
+        ("teal", Color::rgb(0, 128, 128)),
+        ("navy", Color::rgb(0, 0, 128)),
+        ("royalblue", Color::rgb(65, 105, 225)),
+        ("dodgerblue", Color::rgb(30, 144, 255)),
+        ("skyblue", Color::rgb(135, 206, 235)),
+        ("steelblue", Color::rgb(70, 130, 180)),
+        ("slateblue", Color::rgb(106, 90, 205)),
+        ("darkblue", Color::rgb(0, 0, 139)),
+        ("brown", Color::rgb(165, 42, 42)),
+        ("maroon", Color::rgb(128, 0, 0)),
+        ("sienna", Color::rgb(160, 82, 45)),
+        ("chocolate", Color::rgb(210, 105, 30)),
+        ("tan", Color::rgb(210, 180, 140)),
+        ("beige", Color::rgb(245, 245, 220)),
+        ("ivory", Color::rgb(255, 255, 240)),
+        ("linen", Color::rgb(250, 240, 230)),
+        ("gray", Color::rgb(128, 128, 128)),
+        ("grey", Color::rgb(128, 128, 128)),
+        ("darkgray", Color::rgb(169, 169, 169)),
+        ("darkgrey", Color::rgb(169, 169, 169)),
+        ("lightgray", Color::rgb(211, 211, 211)),
+        ("lightgrey", Color::rgb(211, 211, 211)),
+        ("dimgray", Color::rgb(105, 105, 105)),
+        ("dimgrey", Color::rgb(105, 105, 105)),
+        ("silver", Color::rgb(192, 192, 192)),
+        ("whitesmoke", Color::rgb(245, 245, 245)),
+        ("snow", Color::rgb(255, 250, 250)),
+        ("crimson", Color::rgb(220, 20, 60)),
+        ("firebrick", Color::rgb(178, 34, 34)),
+        ("darkred", Color::rgb(139, 0, 0)),
+        ("springgreen", Color::rgb(0, 255, 127)),
+        ("turquoise", Color::rgb(64, 224, 208)),
+        ("slategray", Color::rgb(112, 128, 144)),
+        ("slategrey", Color::rgb(112, 128, 144)),
+    ] {
+        assert_eq!(color(name), expected, "{name}");
+        assert_eq!(color(&name.to_uppercase()), expected, "{name} in capitals");
+    }
 }
 
 #[test]
