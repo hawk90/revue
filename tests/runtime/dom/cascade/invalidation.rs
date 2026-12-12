@@ -296,3 +296,65 @@ fn an_unchanged_frame_leaves_everything_settled() {
         "an unchanged frame left work marked for the next one"
     );
 }
+
+/// A renderer over `Parent > Child` whose rule colors only the parent, and
+/// the child's id
+fn parent_and_child() -> (revue::dom::DomRenderer, revue::dom::DomId) {
+    let sheet = revue::style::parse_css("Parent { color: red; }").unwrap();
+    let mut renderer = revue::dom::DomRenderer::with_stylesheet(sheet);
+    renderer.build_tree(
+        revue::dom::WidgetMeta::new("Parent"),
+        vec![revue::dom::WidgetMeta::new("Child")],
+    );
+    let root = renderer.tree().root_id().unwrap();
+    let child = renderer
+        .tree()
+        .nodes()
+        .map(|n| n.id)
+        .find(|&id| id != root)
+        .unwrap();
+    (renderer, child)
+}
+
+#[test]
+fn a_style_without_inheritance_does_not_stand_in_for_the_inherited_one() {
+    // #1937: the first call decided what the other one returned
+    let (mut renderer, child) = parent_and_child();
+    assert_eq!(
+        renderer.style_for(child).unwrap().visual.color,
+        revue::style::Style::default().visual.color
+    );
+    assert_eq!(
+        renderer
+            .style_for_with_inheritance(child)
+            .unwrap()
+            .visual
+            .color,
+        revue::style::Color::RED
+    );
+
+    let (mut renderer, child) = parent_and_child();
+    assert_eq!(
+        renderer
+            .style_for_with_inheritance(child)
+            .unwrap()
+            .visual
+            .color,
+        revue::style::Color::RED
+    );
+    assert_eq!(
+        renderer.style_for(child).unwrap().visual.color,
+        revue::style::Style::default().visual.color
+    );
+}
+
+#[test]
+#[allow(deprecated)]
+fn compute_styles_fills_the_cache_with_inherited_styles() {
+    let (mut renderer, child) = parent_and_child();
+    renderer.compute_styles();
+    assert_eq!(
+        renderer.computed_style(child).map(|s| s.visual.color),
+        Some(revue::style::Color::RED)
+    );
+}
