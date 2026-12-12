@@ -9,6 +9,27 @@ fn make_error(css: &str, pos: usize, message: &str, code: ErrorCode) -> ParseErr
 }
 
 /// Create a ParseError for missing brace
+/// A limit was passed: "Too many {what}: {count} (max: {max})", then `advice`
+fn limit_error(
+    css: &str,
+    pos: usize,
+    what: &str,
+    count: usize,
+    max: usize,
+    advice: &str,
+) -> ParseError {
+    make_error(
+        css,
+        pos,
+        &format!("Too many {what}: {count} (max: {max}){advice}"),
+        ErrorCode::InvalidValue,
+    )
+}
+
+/// Appended to the errors for limits a stylesheet can stay under by
+/// simplifying it
+const SIMPLIFY: &str = ". Consider simplifying your styles.";
+
 fn missing_brace_error(css: &str, pos: usize, expected: char) -> ParseError {
     make_error(
         css,
@@ -52,15 +73,13 @@ pub fn parse(css: &str) -> Result<StyleSheet, ParseError> {
     while pos < bytes.len() {
         // Check rule limit
         if sheet.rules.len() >= MAX_RULES {
-            return Err(make_error(
+            return Err(limit_error(
                 css,
                 pos,
-                &format!(
-                    "Too many CSS rules: {} (max: {}). Consider simplifying your styles.",
-                    sheet.rules.len(),
-                    MAX_RULES
-                ),
-                ErrorCode::InvalidValue,
+                "CSS rules",
+                sheet.rules.len(),
+                MAX_RULES,
+                SIMPLIFY,
             ));
         }
         // Skip whitespace and comments
@@ -78,87 +97,100 @@ pub fn parse(css: &str) -> Result<StyleSheet, ParseError> {
         // Check for @keyframes definition
         if bytes[pos..].starts_with(b"@keyframes") {
             if sheet.keyframes.len() >= MAX_KEYFRAMES {
-                return Err(make_error(
+                return Err(limit_error(
                     css,
                     pos,
-                    &format!(
-                        "Too many @keyframes definitions: {} (max: {})",
-                        sheet.keyframes.len(),
-                        MAX_KEYFRAMES
-                    ),
-                    ErrorCode::InvalidValue,
+                    "@keyframes definitions",
+                    sheet.keyframes.len(),
+                    MAX_KEYFRAMES,
+                    "",
                 ));
             }
             pos = parse_keyframes_block(css, pos, &mut sheet)?;
             continue;
         }
 
-        // Parse selector
-        let (selector, new_pos) = parse_selector_str(css, pos)?;
+        let (rule, new_pos) = parse_rule(css, pos, &mut total_declarations)?;
         pos = new_pos;
-        // An invalid selector never matches (the cascade skips a selector it
-        // cannot parse), so its rule is dropped, as in CSS (#1637)
-        #[cfg(debug_assertions)]
-        if let Err(e) = crate::runtime::dom::parse_selectors(&selector) {
-            eprintln!(
-                "[revue css] warning: invalid selector '{selector}' ({}); its rule never applies",
-                e.message
-            );
-        }
-
-        // Skip whitespace and comments
-        pos = skip_whitespace_and_comments_bytes(bytes, pos);
-
-        // Expect '{'
-        if pos >= bytes.len() || bytes[pos] != b'{' {
-            return Err(make_error(
-                css,
-                pos,
-                &format!(
-                    "expected '{{' after selector '{}', found '{}'",
-                    selector,
-                    if pos < bytes.len() {
-                        bytes[pos] as char
-                    } else {
-                        ' '
-                    }
-                ),
-                ErrorCode::MissingBrace,
-            ));
-        }
-        pos += 1;
-
-        // Parse declarations
-        let (declarations, new_pos) = parse_declarations_str(css, pos)?;
-        pos = new_pos;
-
-        // Check total declaration limit
-        total_declarations += declarations.len();
-        if total_declarations > MAX_DECLARATIONS {
-            return Err(make_error(
-                css,
-                pos,
-                &format!(
-                    "Too many CSS declarations: {} (max: {}). Consider simplifying your styles.",
-                    total_declarations, MAX_DECLARATIONS
-                ),
-                ErrorCode::InvalidValue,
-            ));
-        }
-
-        // Expect '}'
-        if pos >= bytes.len() || bytes[pos] != b'}' {
-            return Err(missing_brace_error(css, pos, '}'));
-        }
-        pos += 1;
-
-        sheet.rules.push(Rule {
-            selector,
-            declarations,
-        });
+        sheet.rules.push(rule);
     }
 
     Ok(sheet)
+}
+
+/// Parse one rule, `selector { declarations }`, starting at `pos`; adds its
+/// declarations to `total_declarations` and fails past the limit
+fn parse_rule(
+    css: &str,
+    mut pos: usize,
+    total_declarations: &mut usize,
+) -> Result<(Rule, usize), ParseError> {
+    let bytes = css.as_bytes();
+    // Parse selector
+    let (selector, new_pos) = parse_selector_str(css, pos)?;
+    pos = new_pos;
+    // An invalid selector never matches (the cascade skips a selector it
+    // cannot parse), so its rule is dropped, as in CSS (#1637)
+    #[cfg(debug_assertions)]
+    if let Err(e) = crate::runtime::dom::parse_selectors(&selector) {
+        eprintln!(
+            "[revue css] warning: invalid selector '{selector}' ({}); its rule never applies",
+            e.message
+        );
+    }
+
+    // Skip whitespace and comments
+    pos = skip_whitespace_and_comments_bytes(bytes, pos);
+
+    // Expect '{'
+    if pos >= bytes.len() || bytes[pos] != b'{' {
+        return Err(make_error(
+            css,
+            pos,
+            &format!(
+                "expected '{{' after selector '{}', found '{}'",
+                selector,
+                if pos < bytes.len() {
+                    bytes[pos] as char
+                } else {
+                    ' '
+                }
+            ),
+            ErrorCode::MissingBrace,
+        ));
+    }
+    pos += 1;
+
+    // Parse declarations
+    let (declarations, new_pos) = parse_declarations_str(css, pos)?;
+    pos = new_pos;
+
+    // Check total declaration limit
+    *total_declarations += declarations.len();
+    if *total_declarations > MAX_DECLARATIONS {
+        return Err(limit_error(
+            css,
+            pos,
+            "CSS declarations",
+            *total_declarations,
+            MAX_DECLARATIONS,
+            SIMPLIFY,
+        ));
+    }
+
+    // Expect '}'
+    if pos >= bytes.len() || bytes[pos] != b'}' {
+        return Err(missing_brace_error(css, pos, '}'));
+    }
+    pos += 1;
+
+    Ok((
+        Rule {
+            selector,
+            declarations,
+        },
+        pos,
+    ))
 }
 
 /// Skip ASCII whitespace using byte slice (no allocation)
@@ -445,41 +477,26 @@ fn parse_keyframes_block(
         }
 
         if keyframe_blocks.len() >= MAX_KEYFRAME_BLOCKS {
-            return Err(make_error(
+            return Err(limit_error(
                 css,
                 pos,
-                &format!(
-                    "Too many keyframe blocks in @keyframes '{}': {} (max: {})",
-                    name,
-                    keyframe_blocks.len(),
-                    MAX_KEYFRAME_BLOCKS
-                ),
-                ErrorCode::InvalidValue,
+                &format!("keyframe blocks in @keyframes '{name}'"),
+                keyframe_blocks.len(),
+                MAX_KEYFRAME_BLOCKS,
+                "",
             ));
         }
 
-        // Parse the keyframe selectors (from, to, N%), one or a list
-        let mut percents = Vec::new();
-        loop {
-            let (percent, new_pos) = parse_keyframe_selector(css, pos)?;
-            percents.push(percent);
-            pos = skip_whitespace_and_comments_bytes(bytes, new_pos);
-            if pos >= bytes.len() || bytes[pos] != b',' {
-                break;
-            }
-            pos = skip_whitespace_and_comments_bytes(bytes, pos + 1);
-        }
+        let (percents, new_pos) = parse_keyframe_selectors(css, pos)?;
+        pos = new_pos;
         if keyframe_blocks.len() + percents.len() > MAX_KEYFRAME_BLOCKS {
-            return Err(make_error(
+            return Err(limit_error(
                 css,
                 pos,
-                &format!(
-                    "Too many keyframe blocks in @keyframes '{}': {} (max: {})",
-                    name,
-                    keyframe_blocks.len() + percents.len(),
-                    MAX_KEYFRAME_BLOCKS
-                ),
-                ErrorCode::InvalidValue,
+                &format!("keyframe blocks in @keyframes '{name}'"),
+                keyframe_blocks.len() + percents.len(),
+                MAX_KEYFRAME_BLOCKS,
+                "",
             ));
         }
 
@@ -521,6 +538,22 @@ fn parse_keyframes_block(
     );
 
     Ok(pos)
+}
+
+/// Parse the selectors of one keyframe block (`from`, `to`, `N%`), one or a
+/// comma-separated list; returns their percents and the position after them
+fn parse_keyframe_selectors(css: &str, mut pos: usize) -> Result<(Vec<u8>, usize), ParseError> {
+    let bytes = css.as_bytes();
+    let mut percents = Vec::new();
+    loop {
+        let (percent, new_pos) = parse_keyframe_selector(css, pos)?;
+        percents.push(percent);
+        pos = skip_whitespace_and_comments_bytes(bytes, new_pos);
+        if pos >= bytes.len() || bytes[pos] != b',' {
+            return Ok((percents, pos));
+        }
+        pos = skip_whitespace_and_comments_bytes(bytes, pos + 1);
+    }
 }
 
 /// Parse a keyframe selector: `from` → 0, `to` → 100, `50%` → 50

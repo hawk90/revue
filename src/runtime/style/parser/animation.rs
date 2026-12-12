@@ -1,5 +1,7 @@
 //! CSS animation declarations resolved against `@keyframes`
 
+use crate::style::{AnimationDirection, AnimationFillMode};
+
 /// `animation-iteration-count`
 ///
 /// Its own type because `KeyframeAnimation` spells "infinite" as 0, and in CSS
@@ -18,8 +20,8 @@ struct CssAnimationProperties {
     easing: Option<crate::style::Easing>,
     delay: Option<std::time::Duration>,
     iterations: Option<Iterations>,
-    direction: Option<crate::style::AnimationDirection>,
-    fill_mode: Option<crate::style::AnimationFillMode>,
+    direction: Option<AnimationDirection>,
+    fill_mode: Option<AnimationFillMode>,
 }
 
 /// Parse an animation shorthand value like "fadeIn 0.3s ease-in-out infinite alternate"
@@ -45,57 +47,22 @@ fn parse_animation_shorthand(value: &str) -> CssAnimationProperties {
             continue;
         }
 
-        // Try parsing as iteration count
-        if part == "infinite" {
-            props.iterations = Some(Iterations::Infinite);
+        if let Some(iterations) = parse_iterations(part) {
+            props.iterations = Some(iterations);
             continue;
         }
-        if let Ok(n) = part.parse::<u32>() {
-            props.iterations = Some(Iterations::Count(n));
+        if let Some(direction) = parse_direction(part) {
+            props.direction = Some(direction);
             continue;
         }
-
-        // Try parsing as direction
-        match part {
-            "normal" => {
-                props.direction = Some(crate::style::AnimationDirection::Normal);
+        // "none" is a fill mode only after the name: before it, it is the name
+        match parse_fill_mode(part) {
+            Some(AnimationFillMode::None) if props.name.is_none() => {}
+            Some(fill_mode) => {
+                props.fill_mode = Some(fill_mode);
                 continue;
             }
-            "reverse" => {
-                props.direction = Some(crate::style::AnimationDirection::Reverse);
-                continue;
-            }
-            "alternate" => {
-                props.direction = Some(crate::style::AnimationDirection::Alternate);
-                continue;
-            }
-            "alternate-reverse" => {
-                props.direction = Some(crate::style::AnimationDirection::AlternateReverse);
-                continue;
-            }
-            _ => {}
-        }
-
-        // Try parsing as fill mode
-        match part {
-            "forwards" => {
-                props.fill_mode = Some(crate::style::AnimationFillMode::Forwards);
-                continue;
-            }
-            "backwards" => {
-                props.fill_mode = Some(crate::style::AnimationFillMode::Backwards);
-                continue;
-            }
-            "both" => {
-                props.fill_mode = Some(crate::style::AnimationFillMode::Both);
-                continue;
-            }
-            "none" if props.name.is_some() => {
-                // "none" as fill mode only if we already have a name
-                props.fill_mode = Some(crate::style::AnimationFillMode::None);
-                continue;
-            }
-            _ => {}
+            None => {}
         }
 
         // Otherwise treat as animation name (first unrecognized token)
@@ -105,6 +72,36 @@ fn parse_animation_shorthand(value: &str) -> CssAnimationProperties {
     }
 
     props
+}
+
+/// `infinite` or a count
+fn parse_iterations(value: &str) -> Option<Iterations> {
+    match value.trim() {
+        "infinite" => Some(Iterations::Infinite),
+        count => count.parse().ok().map(Iterations::Count),
+    }
+}
+
+/// An `animation-direction` keyword
+fn parse_direction(value: &str) -> Option<AnimationDirection> {
+    match value.trim() {
+        "normal" => Some(AnimationDirection::Normal),
+        "reverse" => Some(AnimationDirection::Reverse),
+        "alternate" => Some(AnimationDirection::Alternate),
+        "alternate-reverse" => Some(AnimationDirection::AlternateReverse),
+        _ => None,
+    }
+}
+
+/// An `animation-fill-mode` keyword
+fn parse_fill_mode(value: &str) -> Option<AnimationFillMode> {
+    match value.trim() {
+        "none" => Some(AnimationFillMode::None),
+        "forwards" => Some(AnimationFillMode::Forwards),
+        "backwards" => Some(AnimationFillMode::Backwards),
+        "both" => Some(AnimationFillMode::Both),
+        _ => None,
+    }
 }
 
 /// Convert a CSS value to f32 for keyframe interpolation
@@ -130,57 +127,7 @@ pub(super) fn resolve_animation(
     sheet: &super::types::StyleSheet,
     selector: &str,
 ) -> Option<crate::style::animation::KeyframeAnimation> {
-    use crate::style::animation::{easing as easing_fns, KeyframeAnimation};
-
-    // Collect animation properties from selector's declarations
-    let mut anim_props = CssAnimationProperties::default();
-
-    for rule in sheet.rules(selector) {
-        for decl in &rule.declarations {
-            match decl.property.as_str() {
-                "animation" => {
-                    anim_props = parse_animation_shorthand(&decl.value);
-                }
-                "animation-name" => anim_props.name = Some(decl.value.clone()),
-                "animation-duration" => {
-                    anim_props.duration = crate::style::transition::parse_duration(&decl.value);
-                }
-                "animation-timing-function" => {
-                    anim_props.easing = crate::style::Easing::parse(&decl.value);
-                }
-                "animation-delay" => {
-                    anim_props.delay = crate::style::transition::parse_duration(&decl.value);
-                }
-                "animation-iteration-count" => {
-                    anim_props.iterations = match decl.value.trim() {
-                        "infinite" => Some(Iterations::Infinite),
-                        count => count.parse().ok().map(Iterations::Count),
-                    };
-                }
-                "animation-direction" => {
-                    anim_props.direction = match decl.value.trim() {
-                        "normal" => Some(crate::style::AnimationDirection::Normal),
-                        "reverse" => Some(crate::style::AnimationDirection::Reverse),
-                        "alternate" => Some(crate::style::AnimationDirection::Alternate),
-                        "alternate-reverse" => {
-                            Some(crate::style::AnimationDirection::AlternateReverse)
-                        }
-                        _ => None,
-                    };
-                }
-                "animation-fill-mode" => {
-                    anim_props.fill_mode = match decl.value.trim() {
-                        "none" => Some(crate::style::AnimationFillMode::None),
-                        "forwards" => Some(crate::style::AnimationFillMode::Forwards),
-                        "backwards" => Some(crate::style::AnimationFillMode::Backwards),
-                        "both" => Some(crate::style::AnimationFillMode::Both),
-                        _ => None,
-                    };
-                }
-                _ => {}
-            }
-        }
-    }
+    let anim_props = collect_animation_properties(sheet, selector);
 
     // A count of 0 runs nothing, as in CSS
     if matches!(anim_props.iterations, Some(Iterations::Count(0))) {
@@ -193,8 +140,49 @@ pub(super) fn resolve_animation(
     // Look up @keyframes definition
     let keyframes_def = sheet.keyframes_definition(anim_name)?;
 
-    // Build KeyframeAnimation from the definition
-    let mut anim = KeyframeAnimation::new(anim_name);
+    Some(build_animation(anim_name, keyframes_def, &anim_props))
+}
+
+/// The animation properties of a selector's rules, in order: a later
+/// shorthand resets the earlier longhands, as in CSS
+fn collect_animation_properties(
+    sheet: &super::types::StyleSheet,
+    selector: &str,
+) -> CssAnimationProperties {
+    use crate::style::transition::parse_duration;
+
+    let mut props = CssAnimationProperties::default();
+    for decl in sheet
+        .rules(selector)
+        .into_iter()
+        .flat_map(|rule| &rule.declarations)
+    {
+        let value = decl.value.as_str();
+        match decl.property.as_str() {
+            "animation" => props = parse_animation_shorthand(value),
+            "animation-name" => props.name = Some(decl.value.clone()),
+            "animation-duration" => props.duration = parse_duration(value),
+            "animation-timing-function" => props.easing = crate::style::Easing::parse(value),
+            "animation-delay" => props.delay = parse_duration(value),
+            "animation-iteration-count" => props.iterations = parse_iterations(value),
+            "animation-direction" => props.direction = parse_direction(value),
+            "animation-fill-mode" => props.fill_mode = parse_fill_mode(value),
+            _ => {}
+        }
+    }
+    props
+}
+
+/// The `KeyframeAnimation` for a `@keyframes` definition and the properties
+/// that name it
+fn build_animation(
+    name: &str,
+    keyframes_def: &crate::style::KeyframesDefinition,
+    anim_props: &CssAnimationProperties,
+) -> crate::style::animation::KeyframeAnimation {
+    use crate::style::animation::{easing as easing_fns, KeyframeAnimation};
+
+    let mut anim = KeyframeAnimation::new(name);
 
     // Add keyframes
     for block in &keyframes_def.keyframes {
@@ -235,6 +223,5 @@ pub(super) fn resolve_animation(
     if let Some(fill_mode) = anim_props.fill_mode {
         anim = anim.fill_mode(fill_mode);
     }
-
-    Some(anim)
+    anim
 }

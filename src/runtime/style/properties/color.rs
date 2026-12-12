@@ -148,13 +148,7 @@ impl ColorType {
     /// ```
     #[must_use]
     pub fn darken_pct(self, pct: f32) -> Self {
-        let factor = 1.0 - pct.clamp(0.0, 1.0);
-        Self {
-            r: (self.r as f32 * factor).round() as u8,
-            g: (self.g as f32 * factor).round() as u8,
-            b: (self.b as f32 * factor).round() as u8,
-            a: self.a,
-        }
+        self.scale_rgb(1.0 - pct.clamp(0.0, 1.0))
     }
 
     /// Lighten by percentage (0.0 to 1.0)
@@ -168,11 +162,16 @@ impl ColorType {
     /// ```
     #[must_use]
     pub fn lighten_pct(self, pct: f32) -> Self {
-        let factor = (1.0 + pct.clamp(0.0, 1.0)).min(2.0);
+        self.scale_rgb((1.0 + pct.clamp(0.0, 1.0)).min(2.0))
+    }
+
+    /// Each RGB channel times `factor`, rounded and kept within 0..=255
+    fn scale_rgb(self, factor: f32) -> Self {
+        let scale = |c: u8| (f32::from(c) * factor).round() as u8;
         Self {
-            r: (self.r as f32 * factor).round() as u8,
-            g: (self.g as f32 * factor).round() as u8,
-            b: (self.b as f32 * factor).round() as u8,
+            r: scale(self.r),
+            g: scale(self.g),
+            b: scale(self.b),
             a: self.a,
         }
     }
