@@ -4,21 +4,20 @@ use crate::style::{CalcExpr, Color, GridPlacement, GridTemplate, GridTrack, Size
 
 /// Parse a length value (e.g., "100", "100px")
 pub fn parse_length(value: &str) -> Option<u16> {
-    let value = value.trim();
-    if let Some(stripped) = value.strip_suffix("px") {
-        stripped.trim().parse().ok()
-    } else {
-        value.parse().ok()
-    }
+    parse_cells(value)
 }
 
 /// Parse a signed length value (e.g., "-10", "10px")
 pub fn parse_signed_length(value: &str) -> Option<i16> {
+    parse_cells(value)
+}
+
+/// A number of cells, with or without `px`
+fn parse_cells<T: std::str::FromStr>(value: &str) -> Option<T> {
     let value = value.trim();
-    if let Some(stripped) = value.strip_suffix("px") {
-        stripped.trim().parse().ok()
-    } else {
-        value.parse().ok()
+    match value.strip_suffix("px") {
+        Some(number) => number.trim().parse().ok(),
+        None => value.parse().ok(),
     }
 }
 
@@ -299,45 +298,15 @@ pub fn parse_grid_template(value: &str) -> Option<GridTemplate> {
 /// Parse repeat(count, track) function
 /// Returns (expanded tracks, bytes consumed)
 fn parse_repeat_function(value: &str) -> Option<(Vec<GridTrack>, usize)> {
-    let bytes = value.as_bytes();
-    if !bytes.starts_with(b"repeat(") {
-        return None;
-    }
+    let (inner, used) = function_call(value, "repeat")?;
+    let (first, second) = inner.split_once(',')?;
 
-    // Find matching closing paren using byte iteration (ASCII-only)
-    let mut paren_depth = 0;
-    let mut end_pos = 0;
-    for (i, &b) in bytes.iter().enumerate() {
-        match b {
-            b'(' => paren_depth += 1,
-            b')' => {
-                paren_depth -= 1;
-                if paren_depth == 0 {
-                    end_pos = i;
-                    break;
-                }
-            }
-            _ => {}
-        }
-    }
-
-    if end_pos == 0 {
-        return None;
-    }
-
-    // Extract content inside repeat()
-    let inner = &value[7..end_pos]; // Skip "repeat("
-    let parts: Vec<&str> = inner.splitn(2, ',').collect();
-    if parts.len() != 2 {
-        return None;
-    }
-
-    let count: usize = parts[0]
+    let count: usize = first
         .trim()
         .parse()
         .ok()
         .filter(|&c| c > 0 && c <= MAX_GRID_TRACKS)?;
-    let track_def = parts[1].trim();
+    let track_def = second.trim();
 
     // Parse the track definition (could be a single track or minmax)
     let track = if track_def.starts_with("minmax(") {
@@ -348,51 +317,41 @@ fn parse_repeat_function(value: &str) -> Option<(Vec<GridTrack>, usize)> {
 
     // Expand the repeat
     let tracks = vec![track; count];
-    Some((tracks, end_pos + 1))
+    Some((tracks, used))
 }
 
 /// Parse minmax(min, max) function
 /// Returns (GridTrack, bytes consumed)
 fn parse_minmax_function(value: &str) -> Option<(GridTrack, usize)> {
-    let bytes = value.as_bytes();
-    if !bytes.starts_with(b"minmax(") {
-        return None;
-    }
+    let (inner, used) = function_call(value, "minmax")?;
+    let (first, second) = inner.split_once(',')?;
 
-    // Find matching closing paren using byte iteration (ASCII-only)
-    let mut paren_depth = 0;
-    let mut end_pos = 0;
-    for (i, &b) in bytes.iter().enumerate() {
+    let _min_track = parse_grid_track(first.trim())?;
+    let max_track = parse_grid_track(second.trim())?;
+
+    // For now, we use the max track value (simplified)
+    // A full implementation would need MinMax variant in GridTrack
+    Some((max_track, used))
+}
+
+/// The inside of a `name(..)` call at the start of `value`, and the bytes up
+/// to and including its closing parenthesis; `None` when it never closes
+fn function_call<'a>(value: &'a str, name: &str) -> Option<(&'a str, usize)> {
+    let args = value.strip_prefix(name)?.strip_prefix('(')?;
+    let mut depth = 1_usize;
+    for (i, b) in args.bytes().enumerate() {
         match b {
-            b'(' => paren_depth += 1,
+            b'(' => depth += 1,
             b')' => {
-                paren_depth -= 1;
-                if paren_depth == 0 {
-                    end_pos = i;
-                    break;
+                depth -= 1;
+                if depth == 0 {
+                    return Some((&args[..i], name.len() + 1 + i + 1));
                 }
             }
             _ => {}
         }
     }
-
-    if end_pos == 0 {
-        return None;
-    }
-
-    // Extract content inside minmax()
-    let inner = &value[7..end_pos]; // Skip "minmax("
-    let parts: Vec<&str> = inner.splitn(2, ',').collect();
-    if parts.len() != 2 {
-        return None;
-    }
-
-    let _min_track = parse_grid_track(parts[0].trim())?;
-    let max_track = parse_grid_track(parts[1].trim())?;
-
-    // For now, we use the max track value (simplified)
-    // A full implementation would need MinMax variant in GridTrack
-    Some((max_track, end_pos + 1))
+    None
 }
 
 /// Parse a single grid track value

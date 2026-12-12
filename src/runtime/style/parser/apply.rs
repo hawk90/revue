@@ -9,7 +9,7 @@ use crate::style::parser::value_parsers::{
 use crate::style::Style;
 use crate::style::{
     AlignItems, AlignSelf, BorderStyle, Display, FlexDirection, FlexWrap, FontWeight,
-    JustifyContent, Position, TextAlign, TextDecoration,
+    JustifyContent, Overflow, Position, TextAlign, TextDecoration,
 };
 use std::collections::HashMap;
 
@@ -40,199 +40,165 @@ pub fn apply_declaration(
     apply_visual(style, property, value);
 }
 
-/// Apply display and flexbox layout properties
+/// The keyword values of each property, with the CSS aliases that mean the same
+const DISPLAY: &[(&str, Display)] = &[
+    ("flex", Display::Flex),
+    ("block", Display::Block),
+    ("grid", Display::Grid),
+    ("none", Display::None),
+];
+const POSITION: &[(&str, Position)] = &[
+    ("static", Position::Static),
+    ("relative", Position::Relative),
+    ("absolute", Position::Absolute),
+    ("fixed", Position::Fixed),
+    ("sticky", Position::Sticky),
+];
+const FLEX_DIRECTION: &[(&str, FlexDirection)] = &[
+    ("row", FlexDirection::Row),
+    ("column", FlexDirection::Column),
+];
+const JUSTIFY_CONTENT: &[(&str, JustifyContent)] = &[
+    ("start", JustifyContent::Start),
+    ("flex-start", JustifyContent::Start),
+    ("center", JustifyContent::Center),
+    ("end", JustifyContent::End),
+    ("flex-end", JustifyContent::End),
+    ("space-between", JustifyContent::SpaceBetween),
+    ("space-around", JustifyContent::SpaceAround),
+];
+const ALIGN_ITEMS: &[(&str, AlignItems)] = &[
+    ("start", AlignItems::Start),
+    ("flex-start", AlignItems::Start),
+    ("center", AlignItems::Center),
+    ("end", AlignItems::End),
+    ("flex-end", AlignItems::End),
+    ("stretch", AlignItems::Stretch),
+];
+const ALIGN_SELF: &[(&str, AlignSelf)] = &[
+    ("auto", AlignSelf::Auto),
+    ("start", AlignSelf::Start),
+    ("flex-start", AlignSelf::Start),
+    ("center", AlignSelf::Center),
+    ("end", AlignSelf::End),
+    ("flex-end", AlignSelf::End),
+    ("stretch", AlignSelf::Stretch),
+];
+const FLEX_WRAP: &[(&str, FlexWrap)] = &[
+    ("nowrap", FlexWrap::NoWrap),
+    ("wrap", FlexWrap::Wrap),
+    ("wrap-reverse", FlexWrap::WrapReverse),
+];
+const BORDER_STYLE: &[(&str, BorderStyle)] = &[
+    ("none", BorderStyle::None),
+    ("solid", BorderStyle::Solid),
+    ("dashed", BorderStyle::Dashed),
+    ("double", BorderStyle::Double),
+    ("rounded", BorderStyle::Rounded),
+];
+const TEXT_ALIGN: &[(&str, TextAlign)] = &[
+    ("left", TextAlign::Left),
+    ("start", TextAlign::Left),
+    ("center", TextAlign::Center),
+    ("right", TextAlign::Right),
+    ("end", TextAlign::Right),
+];
+const FONT_WEIGHT: &[(&str, FontWeight)] = &[
+    ("bold", FontWeight::Bold),
+    ("700", FontWeight::Bold),
+    ("800", FontWeight::Bold),
+    ("900", FontWeight::Bold),
+    ("normal", FontWeight::Normal),
+    ("400", FontWeight::Normal),
+];
+const OVERFLOW: &[(&str, Overflow)] = &[
+    ("visible", Overflow::Visible),
+    ("hidden", Overflow::Hidden),
+    ("scroll", Overflow::Scroll),
+    ("auto", Overflow::Auto),
+];
+
+/// The value `keyword` names in `table`
+fn keyword<T: Copy>(table: &[(&str, T)], keyword: &str) -> Option<T> {
+    table
+        .iter()
+        .find(|(name, _)| *name == keyword)
+        .map(|&(_, value)| value)
+}
+
+/// Store `value` in `field` when there is one; a value that does not parse
+/// leaves the field as it was
+fn set<T>(field: &mut T, value: Option<T>) {
+    if let Some(value) = value {
+        *field = value;
+    }
+}
+
+/// Apply display and flexbox layout properties; false when `property` is
+/// not one of them
 fn apply_display_layout(style: &mut Style, property: &str, value: &str) -> bool {
+    let layout = &mut style.layout;
     match property {
-        "display" => {
-            style.layout.display = match value {
-                "flex" => Display::Flex,
-                "block" => Display::Block,
-                "grid" => Display::Grid,
-                "none" => Display::None,
-                _ => return false,
-            };
-            true
-        }
-        "position" => {
-            style.layout.position = match value {
-                "static" => Position::Static,
-                "relative" => Position::Relative,
-                "absolute" => Position::Absolute,
-                "fixed" => Position::Fixed,
-                "sticky" => Position::Sticky,
-                _ => return false,
-            };
-            true
-        }
-        "flex-direction" => {
-            style.layout.flex_direction = match value {
-                "row" => FlexDirection::Row,
-                "column" => FlexDirection::Column,
-                _ => return false,
-            };
-            true
-        }
-        "justify-content" => {
-            style.layout.justify_content = match value {
-                "start" | "flex-start" => JustifyContent::Start,
-                "center" => JustifyContent::Center,
-                "end" | "flex-end" => JustifyContent::End,
-                "space-between" => JustifyContent::SpaceBetween,
-                "space-around" => JustifyContent::SpaceAround,
-                _ => return false,
-            };
-            true
-        }
-        "align-items" => {
-            style.layout.align_items = match value {
-                "start" | "flex-start" => AlignItems::Start,
-                "center" => AlignItems::Center,
-                "end" | "flex-end" => AlignItems::End,
-                "stretch" => AlignItems::Stretch,
-                _ => return false,
-            };
-            true
-        }
-        "flex-grow" => {
-            if let Ok(v) = value.parse::<f32>() {
-                style.layout.flex_grow = v.max(0.0);
-                return true;
-            }
-            false
-        }
-        "flex" => {
-            // Shorthand: flex: <grow> or flex: <grow> <shrink> <basis>
-            // We only support flex-grow for now
-            let first = value.split_whitespace().next().unwrap_or("0");
-            if let Ok(v) = first.parse::<f32>() {
-                style.layout.flex_grow = v.max(0.0);
-                return true;
-            }
-            false
-        }
-        "flex-wrap" => {
-            style.layout.flex_wrap = match value {
-                "nowrap" => FlexWrap::NoWrap,
-                "wrap" => FlexWrap::Wrap,
-                "wrap-reverse" => FlexWrap::WrapReverse,
-                _ => return false,
-            };
-            true
-        }
-        "align-self" => {
-            style.layout.align_self = match value {
-                "auto" => AlignSelf::Auto,
-                "start" | "flex-start" => AlignSelf::Start,
-                "center" => AlignSelf::Center,
-                "end" | "flex-end" => AlignSelf::End,
-                "stretch" => AlignSelf::Stretch,
-                _ => return false,
-            };
-            true
-        }
-        "order" => {
-            if let Ok(v) = value.parse::<i16>() {
-                style.layout.order = v;
-                return true;
-            }
-            false
-        }
-        "gap" => {
-            if let Ok(v) = value.trim().parse::<u16>() {
-                style.layout.gap = Some(v);
-                return true;
-            }
-            false
-        }
-        "column-gap" => {
-            if let Ok(v) = value.trim().parse::<u16>() {
-                style.layout.column_gap = Some(v);
-                return true;
-            }
-            false
-        }
-        "row-gap" => {
-            if let Ok(v) = value.trim().parse::<u16>() {
-                style.layout.row_gap = Some(v);
-                return true;
-            }
-            false
-        }
-        _ => false,
+        "display" => set(&mut layout.display, keyword(DISPLAY, value)),
+        "position" => set(&mut layout.position, keyword(POSITION, value)),
+        "flex-direction" => set(&mut layout.flex_direction, keyword(FLEX_DIRECTION, value)),
+        "justify-content" => set(&mut layout.justify_content, keyword(JUSTIFY_CONTENT, value)),
+        "align-items" => set(&mut layout.align_items, keyword(ALIGN_ITEMS, value)),
+        "align-self" => set(&mut layout.align_self, keyword(ALIGN_SELF, value)),
+        "flex-wrap" => set(&mut layout.flex_wrap, keyword(FLEX_WRAP, value)),
+        "flex-grow" => set(&mut layout.flex_grow, parse_flex_grow(value)),
+        // Shorthand: only its first value, the grow factor, is read
+        "flex" => set(
+            &mut layout.flex_grow,
+            parse_flex_grow(value.split_whitespace().next().unwrap_or("0")),
+        ),
+        "order" => set(&mut layout.order, value.parse().ok()),
+        "gap" => set(&mut layout.gap, value.trim().parse().ok().map(Some)),
+        "column-gap" => set(&mut layout.column_gap, value.trim().parse().ok().map(Some)),
+        "row-gap" => set(&mut layout.row_gap, value.trim().parse().ok().map(Some)),
+        _ => return false,
     }
+    true
 }
 
-/// Apply CSS Grid properties
+/// A flex grow factor: a number, never below 0
+fn parse_flex_grow(value: &str) -> Option<f32> {
+    value.parse::<f32>().ok().map(|v| v.max(0.0))
+}
+
+/// Apply CSS Grid properties; false when `property` is not one of them
 fn apply_grid_properties(style: &mut Style, property: &str, value: &str) -> bool {
+    let layout = &mut style.layout;
     match property {
-        "grid-template-columns" => {
-            if let Some(template) = parse_grid_template(value) {
-                style.layout.grid_template_columns = template;
-            }
-            true
-        }
-        "grid-template-rows" => {
-            if let Some(template) = parse_grid_template(value) {
-                style.layout.grid_template_rows = template;
-            }
-            true
-        }
-        "grid-column" => {
-            if let Some(placement) = parse_grid_placement(value) {
-                style.layout.grid_column = placement;
-            }
-            true
-        }
-        "grid-row" => {
-            if let Some(placement) = parse_grid_placement(value) {
-                style.layout.grid_row = placement;
-            }
-            true
-        }
-        _ => false,
+        "grid-template-columns" => set(
+            &mut layout.grid_template_columns,
+            parse_grid_template(value),
+        ),
+        "grid-template-rows" => set(&mut layout.grid_template_rows, parse_grid_template(value)),
+        "grid-column" => set(&mut layout.grid_column, parse_grid_placement(value)),
+        "grid-row" => set(&mut layout.grid_row, parse_grid_placement(value)),
+        _ => return false,
     }
+    true
 }
 
-/// Apply position offset properties (top, right, bottom, left, z-index)
+/// Apply position offset properties (top, right, bottom, left, z-index);
+/// false when `property` is not one of them
 fn apply_position_offsets(style: &mut Style, property: &str, value: &str) -> bool {
-    match property {
-        "top" => {
-            if let Some(v) = parse_signed_length(value) {
-                style.spacing.top = Some(v);
-                return true;
-            }
-            false
-        }
-        "right" => {
-            if let Some(v) = parse_signed_length(value) {
-                style.spacing.right = Some(v);
-                return true;
-            }
-            false
-        }
-        "bottom" => {
-            if let Some(v) = parse_signed_length(value) {
-                style.spacing.bottom = Some(v);
-                return true;
-            }
-            false
-        }
-        "left" => {
-            if let Some(v) = parse_signed_length(value) {
-                style.spacing.left = Some(v);
-                return true;
-            }
-            false
-        }
+    let spacing = &mut style.spacing;
+    let offset = match property {
+        "top" => &mut spacing.top,
+        "right" => &mut spacing.right,
+        "bottom" => &mut spacing.bottom,
+        "left" => &mut spacing.left,
         "z-index" => {
-            if let Ok(v) = value.parse::<i16>() {
-                style.visual.z_index = v;
-                return true;
-            }
-            false
+            set(&mut style.visual.z_index, value.parse().ok());
+            return true;
         }
-        _ => false,
-    }
+        _ => return false,
+    };
+    set(offset, parse_signed_length(value).map(Some));
+    true
 }
 
 /// Parse a size value, resolving calc() expressions immediately to a fixed value.
@@ -248,174 +214,88 @@ fn parse_size_or_calc(value: &str) -> Option<crate::style::Size> {
     parse_size(value)
 }
 
-/// Apply sizing properties (width, height, padding, margin)
+/// Apply sizing properties (width, height, padding, margin); false when
+/// `property` is not one of them
 fn apply_sizing(style: &mut Style, property: &str, value: &str) -> bool {
+    let sizing = &mut style.sizing;
     match property {
-        "padding" => {
-            if let Some(spacing) = parse_spacing(value) {
-                style.spacing.padding = spacing;
-                return true;
-            }
-            false
-        }
-        "margin" => {
-            if let Some(spacing) = parse_spacing(value) {
-                style.spacing.margin = spacing;
-                return true;
-            }
-            false
-        }
+        "padding" => set(&mut style.spacing.padding, parse_spacing(value)),
+        "margin" => set(&mut style.spacing.margin, parse_spacing(value)),
         "padding-top" | "padding-right" | "padding-bottom" | "padding-left" | "margin-top"
         | "margin-right" | "margin-bottom" | "margin-left" => {
-            let Some(v) = parse_length(value) else {
-                return false;
+            let (box_side, side) = property.split_once('-').unwrap_or_default();
+            let spacing = if box_side == "padding" {
+                &mut style.spacing.padding
+            } else {
+                &mut style.spacing.margin
             };
-            let (side, spacing) = match property.split_once('-') {
-                Some(("padding", side)) => (side, &mut style.spacing.padding),
-                Some((_, side)) => (side, &mut style.spacing.margin),
-                None => return false,
+            let edge = match side {
+                "top" => &mut spacing.top,
+                "right" => &mut spacing.right,
+                "bottom" => &mut spacing.bottom,
+                _ => &mut spacing.left,
             };
-            match side {
-                "top" => spacing.top = v,
-                "right" => spacing.right = v,
-                "bottom" => spacing.bottom = v,
-                _ => spacing.left = v,
-            }
-            true
+            set(edge, parse_length(value));
         }
-        "width" => {
-            if let Some(size) = parse_size_or_calc(value) {
-                style.sizing.width = size;
-            }
-            true
-        }
-        "height" => {
-            if let Some(size) = parse_size_or_calc(value) {
-                style.sizing.height = size;
-            }
-            true
-        }
-        "min-width" => {
-            if let Some(size) = parse_size_or_calc(value) {
-                style.sizing.min_width = size;
-            }
-            true
-        }
-        "max-width" => {
-            if let Some(size) = parse_size_or_calc(value) {
-                style.sizing.max_width = size;
-            }
-            true
-        }
-        "min-height" => {
-            if let Some(size) = parse_size_or_calc(value) {
-                style.sizing.min_height = size;
-            }
-            true
-        }
-        "max-height" => {
-            if let Some(size) = parse_size_or_calc(value) {
-                style.sizing.max_height = size;
-            }
-            true
-        }
-        _ => false,
+        "width" => set(&mut sizing.width, parse_size_or_calc(value)),
+        "height" => set(&mut sizing.height, parse_size_or_calc(value)),
+        "min-width" => set(&mut sizing.min_width, parse_size_or_calc(value)),
+        "max-width" => set(&mut sizing.max_width, parse_size_or_calc(value)),
+        "min-height" => set(&mut sizing.min_height, parse_size_or_calc(value)),
+        "max-height" => set(&mut sizing.max_height, parse_size_or_calc(value)),
+        _ => return false,
     }
+    true
 }
 
-/// Apply visual properties (colors, border, opacity, visibility)
+/// Apply visual properties (colors, border, opacity, visibility); an unknown
+/// property is ignored
 fn apply_visual(style: &mut Style, property: &str, value: &str) {
+    let visual = &mut style.visual;
     match property {
-        "border-style" => {
-            style.visual.border_style = Some(match value {
-                "none" => BorderStyle::None,
-                "solid" => BorderStyle::Solid,
-                "dashed" => BorderStyle::Dashed,
-                "double" => BorderStyle::Double,
-                "rounded" => BorderStyle::Rounded,
-                _ => return,
-            });
-        }
+        "border-style" => set(
+            &mut visual.border_style,
+            keyword(BORDER_STYLE, value).map(Some),
+        ),
+        // Shorthand: a border style and a color, in any order
         "border" => {
-            // Shorthand: border: <style> [color] or border: <style>
-            let parts: Vec<&str> = value.split_whitespace().collect();
-            for part in &parts {
-                match *part {
-                    "none" => style.visual.border_style = Some(BorderStyle::None),
-                    "solid" => style.visual.border_style = Some(BorderStyle::Solid),
-                    "dashed" => style.visual.border_style = Some(BorderStyle::Dashed),
-                    "double" => style.visual.border_style = Some(BorderStyle::Double),
-                    "rounded" => style.visual.border_style = Some(BorderStyle::Rounded),
-                    _ => {
-                        if let Some(c) = parse_color(part) {
-                            style.visual.border_color = c;
-                        }
-                    }
-                }
-            }
-        }
-        "border-color" => {
-            if let Some(c) = parse_color(value) {
-                style.visual.border_color = c;
-            }
-        }
-        "color" => {
-            if let Some(c) = parse_color(value) {
-                style.visual.color = c;
-            }
-        }
-        "background" | "background-color" => {
-            if let Some(c) = parse_color(value) {
-                style.visual.background = c;
-            }
-        }
-        "opacity" => {
-            if let Ok(v) = value.parse::<f32>() {
-                style.visual.opacity = v.clamp(0.0, 1.0);
-            }
-        }
-        "visible" | "visibility" => {
-            style.visual.visible = value != "hidden" && value != "false";
-        }
-        "text-align" => {
-            style.visual.text_align = match value {
-                "left" | "start" => TextAlign::Left,
-                "center" => TextAlign::Center,
-                "right" | "end" => TextAlign::Right,
-                _ => return,
-            };
-        }
-        "font-weight" => {
-            style.visual.font_weight = match value {
-                "bold" | "700" | "800" | "900" => FontWeight::Bold,
-                "normal" | "400" => FontWeight::Normal,
-                _ => return,
-            };
-        }
-        "text-decoration" | "text-decoration-line" => {
-            let mut decoration = TextDecoration::default();
             for part in value.split_whitespace() {
-                match part {
-                    "underline" => decoration.underline = true,
-                    "line-through" => decoration.line_through = true,
-                    "none" => {
-                        decoration = TextDecoration::default();
-                        break;
-                    }
-                    _ => {}
+                match keyword(BORDER_STYLE, part) {
+                    Some(border) => visual.border_style = Some(border),
+                    None => set(&mut visual.border_color, parse_color(part)),
                 }
             }
-            style.visual.text_decoration = decoration;
+        }
+        "border-color" => set(&mut visual.border_color, parse_color(value)),
+        "color" => set(&mut visual.color, parse_color(value)),
+        "background" | "background-color" => set(&mut visual.background, parse_color(value)),
+        "opacity" => set(
+            &mut visual.opacity,
+            value.parse::<f32>().ok().map(|v| v.clamp(0.0, 1.0)),
+        ),
+        "visible" | "visibility" => visual.visible = value != "hidden" && value != "false",
+        "text-align" => set(&mut visual.text_align, keyword(TEXT_ALIGN, value)),
+        "font-weight" => set(&mut visual.font_weight, keyword(FONT_WEIGHT, value)),
+        "text-decoration" | "text-decoration-line" => {
+            visual.text_decoration = parse_text_decoration(value);
         }
         "overflow" | "overflow-x" | "overflow-y" => {
-            style.visual.overflow = match value {
-                "visible" => crate::style::Overflow::Visible,
-                "hidden" => crate::style::Overflow::Hidden,
-                "scroll" => crate::style::Overflow::Scroll,
-                "auto" => crate::style::Overflow::Auto,
-                _ => return,
-            };
+            set(&mut visual.overflow, keyword(OVERFLOW, value));
         }
         _ => {} // Unknown property, ignore
     }
+}
+
+/// `underline` and `line-through` in any order; `none` clears both
+fn parse_text_decoration(value: &str) -> TextDecoration {
+    let mut decoration = TextDecoration::default();
+    for part in value.split_whitespace() {
+        match part {
+            "underline" => decoration.underline = true,
+            "line-through" => decoration.line_through = true,
+            "none" => return TextDecoration::default(),
+            _ => {}
+        }
+    }
+    decoration
 }

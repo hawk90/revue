@@ -231,144 +231,80 @@ impl Style {
     /// that sets an inherited property back to its default (`opacity: 1`
     /// under a parent at 0.5) still takes the parent's value.
     pub fn with_inheritance(&self, parent: &Style) -> Self {
+        let unset = Self::default();
         let mut result = Self::inherit(parent);
 
-        // Apply own values (only if explicitly set)
-        // Layout
-        if self.layout.display != Display::default() {
-            result.layout.display = self.layout.display;
+        // Each property this style sets (one that differs from its default)
+        // replaces the inherited or default value. The pattern names every
+        // field, so a field added to a group and not listed here fails to
+        // compile.
+        macro_rules! take_set {
+            ($group:ident: $Group:ident { $($field:ident),+ $(,)? }) => {
+                let $Group { $($field: _),+ } = &unset.$group;
+                $(take_if_set(
+                    &mut result.$group.$field,
+                    &self.$group.$field,
+                    &unset.$group.$field,
+                );)+
+            };
         }
-        if self.layout.position != Position::default() {
-            result.layout.position = self.layout.position;
-        }
-        if self.layout.flex_direction != FlexDirection::default() {
-            result.layout.flex_direction = self.layout.flex_direction;
-        }
-        if self.layout.justify_content != JustifyContent::default() {
-            result.layout.justify_content = self.layout.justify_content;
-        }
-        if self.layout.align_items != AlignItems::default() {
-            result.layout.align_items = self.layout.align_items;
-        }
-        if self.layout.flex_grow != 0.0 {
-            result.layout.flex_grow = self.layout.flex_grow;
-        }
-        if self.layout.flex_wrap != FlexWrap::default() {
-            result.layout.flex_wrap = self.layout.flex_wrap;
-        }
-        if self.layout.align_self != AlignSelf::default() {
-            result.layout.align_self = self.layout.align_self;
-        }
-        if self.layout.order != 0 {
-            result.layout.order = self.layout.order;
-        }
-        if self.layout.gap.is_some() {
-            result.layout.gap = self.layout.gap;
-        }
-        if self.layout.column_gap.is_some() {
-            result.layout.column_gap = self.layout.column_gap;
-        }
-        if self.layout.row_gap.is_some() {
-            result.layout.row_gap = self.layout.row_gap;
-        }
-
-        // Grid
-        if !self.layout.grid_template_columns.tracks.is_empty() {
-            result.layout.grid_template_columns = self.layout.grid_template_columns.clone();
-        }
-        if !self.layout.grid_template_rows.tracks.is_empty() {
-            result.layout.grid_template_rows = self.layout.grid_template_rows.clone();
-        }
-        if self.layout.grid_column != GridPlacement::default() {
-            result.layout.grid_column = self.layout.grid_column;
-        }
-        if self.layout.grid_row != GridPlacement::default() {
-            result.layout.grid_row = self.layout.grid_row;
-        }
-
-        // Position offsets
-        if self.spacing.top.is_some() {
-            result.spacing.top = self.spacing.top;
-        }
-        if self.spacing.right.is_some() {
-            result.spacing.right = self.spacing.right;
-        }
-        if self.spacing.bottom.is_some() {
-            result.spacing.bottom = self.spacing.bottom;
-        }
-        if self.spacing.left.is_some() {
-            result.spacing.left = self.spacing.left;
-        }
-
-        // Spacing
-        if self.spacing.padding != Spacing::default() {
-            result.spacing.padding = self.spacing.padding;
-        }
-        if self.spacing.margin != Spacing::default() {
-            result.spacing.margin = self.spacing.margin;
-        }
-
-        // Size
-        if self.sizing.width != Size::default() {
-            result.sizing.width = self.sizing.width;
-        }
-        if self.sizing.height != Size::default() {
-            result.sizing.height = self.sizing.height;
-        }
-        if self.sizing.min_width != Size::default() {
-            result.sizing.min_width = self.sizing.min_width;
-        }
-        if self.sizing.min_height != Size::default() {
-            result.sizing.min_height = self.sizing.min_height;
-        }
-        if self.sizing.max_width != Size::default() {
-            result.sizing.max_width = self.sizing.max_width;
-        }
-        if self.sizing.max_height != Size::default() {
-            result.sizing.max_height = self.sizing.max_height;
-        }
-
-        // Border
-        if self.visual.border_style.is_some() {
-            result.visual.border_style = self.visual.border_style;
-        }
-        if self.visual.border_color != Color::default() {
-            result.visual.border_color = self.visual.border_color;
-        }
-
-        // Colors - color inherits, background doesn't
-        if self.visual.color != Color::default() {
-            result.visual.color = self.visual.color;
-        }
-        if self.visual.background != Color::default() {
-            result.visual.background = self.visual.background;
-        }
-
-        // Visual - these inherit but can be overridden
-        if self.visual.opacity != 1.0 {
-            result.visual.opacity = self.visual.opacity;
-        }
-        // Only override visible if child's value is not the default (true)
-        if self.visual.visible != VisualStyle::default().visible {
-            result.visual.visible = self.visual.visible;
-        }
-        if self.visual.z_index != 0 {
-            result.visual.z_index = self.visual.z_index;
-        }
-        if self.visual.text_align != TextAlign::default() {
-            result.visual.text_align = self.visual.text_align;
-        }
-        if self.visual.font_weight != FontWeight::default() {
-            result.visual.font_weight = self.visual.font_weight;
-        }
-        if self.visual.text_decoration != TextDecoration::default() {
-            result.visual.text_decoration = self.visual.text_decoration;
-        }
-        if self.visual.overflow != Overflow::default() {
-            result.visual.overflow = self.visual.overflow;
-        }
+        take_set!(layout: LayoutStyle {
+            display,
+            position,
+            flex_direction,
+            justify_content,
+            align_items,
+            flex_grow,
+            flex_wrap,
+            align_self,
+            order,
+            gap,
+            column_gap,
+            row_gap,
+            grid_template_columns,
+            grid_template_rows,
+            grid_column,
+            grid_row,
+        });
+        take_set!(spacing: SpacingStyle {
+            top,
+            right,
+            bottom,
+            left,
+            padding,
+            margin,
+        });
+        take_set!(sizing: SizingStyle {
+            width,
+            height,
+            min_width,
+            min_height,
+            max_width,
+            max_height,
+        });
+        take_set!(visual: VisualStyle {
+            border_style,
+            border_color,
+            color,
+            background,
+            opacity,
+            visible,
+            z_index,
+            text_align,
+            font_weight,
+            text_decoration,
+            overflow,
+        });
 
         result
+    }
+}
+
+/// Replace `result` with `own` when `own` is set: when it differs from
+/// `unset`, the property's default
+fn take_if_set<T: PartialEq + Clone>(result: &mut T, own: &T, unset: &T) {
+    if own != unset {
+        result.clone_from(own);
     }
 }
 
