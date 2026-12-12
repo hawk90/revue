@@ -191,17 +191,17 @@ impl DomTree {
         self.nodes.insert(id, node);
 
         // Append it, and renumber the siblings: the one that was last no
-        // longer matches `:last-child`, so it is marked dirty with its subtree
-        let children = self.nodes.get(&parent_id).map(|parent| {
-            let mut children = parent.children.clone();
-            children.push(id);
-            children
+        // longer matches `:last-child`, so it is marked dirty
+        let siblings = self.nodes.get_mut(&parent_id).map(|parent| {
+            parent.children.push(id);
+            parent.children.clone()
         });
-        if let Some(children) = children {
-            self.set_children(parent_id, children);
+        if let Some(siblings) = siblings {
+            self.renumber(&siblings, |_| {});
         }
 
-        // A brand new node has no computed style, so the walk has to reach it.
+        // A brand new node has no computed style, so the walk has to reach
+        // it; its siblings share its ancestors, so this reaches them too
         self.mark_subtree_dirty(id);
 
         id
@@ -324,8 +324,21 @@ impl DomTree {
             return;
         }
 
-        let total = children.len();
         let mut moved = Vec::new();
+        self.renumber(&children, |child_id| moved.push(child_id));
+        for child_id in moved {
+            self.mark_subtree_dirty(child_id);
+        }
+
+        if let Some(parent) = self.nodes.get_mut(&parent_id) {
+            parent.children = children;
+        }
+    }
+
+    /// Give each of `children` its place among them, and mark the ones that
+    /// moved dirty, handing each to `moved`
+    fn renumber(&mut self, children: &[DomId], mut moved: impl FnMut(DomId)) {
+        let total = children.len();
         for (idx, &child_id) in children.iter().enumerate() {
             if let Some(child) = self.nodes.get_mut(&child_id) {
                 // `first_child`, `last_child` and `only_child` are all derived
@@ -335,17 +348,9 @@ impl DomTree {
                     // The node moved, so it may now match a different
                     // structural pseudo-class and its computed style is stale.
                     child.state.dirty = true;
-                    moved.push(child_id);
+                    moved(child_id);
                 }
             }
-        }
-
-        for child_id in moved {
-            self.mark_subtree_dirty(child_id);
-        }
-
-        if let Some(parent) = self.nodes.get_mut(&parent_id) {
-            parent.children = children;
         }
     }
 
