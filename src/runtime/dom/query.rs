@@ -130,65 +130,14 @@ impl DomTree {
 
     /// Create a root node
     pub fn create_root(&mut self, meta: super::node::WidgetMeta) -> DomId {
-        let id = DomId::new(super::generate_node_id());
-        let mut node = DomNode::new(id, meta);
-
-        // Mark new nodes as dirty so they get rendered
-        node.state.dirty = true;
-
-        // Update ID index (zero-copy with Arc<str>)
-        if let Some(ref element_id) = node.meta.id {
-            self.index_element_id(element_id, id);
-        }
-
-        // Update type index (zero-copy with Arc<str>)
-        self.type_index
-            .entry(Arc::from(node.widget_type()))
-            .or_default()
-            .push(id);
-
-        // Update class index (zero-copy with Arc<str>)
-        for class in &node.meta.classes {
-            self.class_index
-                .entry(Arc::from(class.as_str()))
-                .or_default()
-                .push(id);
-        }
-
-        self.nodes.insert(id, node);
+        let id = self.insert_node(meta, None);
         self.root = Some(id);
         id
     }
 
     /// Add a child node
     pub fn add_child(&mut self, parent_id: DomId, meta: super::node::WidgetMeta) -> DomId {
-        let id = DomId::new(super::generate_node_id());
-        let mut node = DomNode::new(id, meta);
-        node.parent = Some(parent_id);
-
-        // Mark new nodes as dirty so they get rendered
-        node.state.dirty = true;
-
-        // Update ID index (zero-copy with Arc<str>)
-        if let Some(ref element_id) = node.meta.id {
-            self.index_element_id(element_id, id);
-        }
-
-        // Update type index (zero-copy with Arc<str>)
-        self.type_index
-            .entry(Arc::from(node.widget_type()))
-            .or_default()
-            .push(id);
-
-        // Update class index (zero-copy with Arc<str>)
-        for class in &node.meta.classes {
-            self.class_index
-                .entry(Arc::from(class.as_str()))
-                .or_default()
-                .push(id);
-        }
-
-        self.nodes.insert(id, node);
+        let id = self.insert_node(meta, Some(parent_id));
 
         // Append it, and renumber the siblings: the one that was last no
         // longer matches `:last-child`, so it is marked dirty
@@ -207,6 +156,26 @@ impl DomTree {
         id
     }
 
+    /// Make a node, dirty so it gets rendered, and enter it in the id, type
+    /// and class indexes
+    fn insert_node(&mut self, meta: super::node::WidgetMeta, parent: Option<DomId>) -> DomId {
+        let id = DomId::new(super::generate_node_id());
+        let mut node = DomNode::new(id, meta);
+        node.parent = parent;
+        node.state.dirty = true;
+
+        if let Some(ref element_id) = node.meta.id {
+            self.index_element_id(element_id, id);
+        }
+        index_add(&mut self.type_index, node.widget_type(), id);
+        for class in &node.meta.classes {
+            index_add(&mut self.class_index, class, id);
+        }
+
+        self.nodes.insert(id, node);
+        id
+    }
+
     /// Apply a new element id and class set to an existing node, keeping the
     /// id and class indices consistent.
     ///
@@ -220,71 +189,46 @@ impl DomTree {
         let Some(node) = self.nodes.get(&id) else {
             return false;
         };
-
-        let id_changed = node.meta.id != new_meta.id;
-        let classes_changed = node.meta.classes != new_meta.classes;
-        let key_changed = node.meta.key != new_meta.key;
-        // Static per widget type, so in practice it only differs when the node
-        // is being replaced rather than updated - but leaving it out of both
-        // the test and the copy below would make that the one case it is wrong.
-        let focusable_changed = node.meta.focusable != new_meta.focusable;
-        // Unlike the rest of the meta, this one really does change frame to
-        // frame - a form disables its submit button while it validates. It also
-        // has to reach `NodeState`, since that is what `:disabled` matches.
-        let disabled_changed = node.meta.disabled != new_meta.disabled;
-        // Same for `:checked` and `:selected`: a checkbox is ticked, a tag is
-        // picked, and the node has to follow.
-        let checked_changed = node.meta.checked != new_meta.checked;
-        let selected_changed = node.meta.selected != new_meta.selected;
-        // Changes frame to frame too: it follows a modal opening and closing.
-        let focus_scope_changed = node.meta.focus_scope != new_meta.focus_scope;
-        if !id_changed
-            && !classes_changed
-            && !key_changed
-            && !focusable_changed
-            && !disabled_changed
-            && !checked_changed
-            && !selected_changed
-            && !focus_scope_changed
-        {
+        if node.meta.same_apart_from_type(new_meta) {
             return false;
         }
 
-        let old_element_id = node.meta.id.clone();
-        let old_classes: Vec<Arc<str>> = node
-            .meta
-            .classes
-            .iter()
-            .map(|c| Arc::from(c.as_str()))
-            .collect();
-
-        if id_changed {
-            if let Some(old) = old_element_id {
-                self.release_element_id(old.as_str(), id);
+        // Keep the indexes pointing at the new id and classes
+        let old_id = (node.meta.id != new_meta.id).then(|| node.meta.id.clone());
+        let old_classes =
+            (node.meta.classes != new_meta.classes).then(|| node.meta.classes.clone());
+        if let Some(old_id) = old_id {
+            if let Some(old) = old_id {
+                self.release_element_id(&old, id);
             }
             if let Some(ref new) = new_meta.id {
                 self.index_element_id(new, id);
             }
         }
-
-        if classes_changed {
+        if let Some(old_classes) = old_classes {
             for class in &old_classes {
-                if let Some(ids) = self.class_index.get_mut(class) {
-                    ids.retain(|&x| x != id);
-                    if ids.is_empty() {
-                        self.class_index.remove(class);
-                    }
-                }
+                index_remove(&mut self.class_index, class, id);
             }
             for class in &new_meta.classes {
-                self.class_index
-                    .entry(Arc::from(class.as_str()))
-                    .or_default()
-                    .push(id);
+                index_add(&mut self.class_index, class, id);
             }
         }
 
         if let Some(node) = self.nodes.get_mut(&id) {
+            // `:disabled`, `:checked` and `:selected` match `NodeState`, so a
+            // change there has to reach it and restyle the node
+            if node.meta.disabled != new_meta.disabled {
+                node.state.disabled = new_meta.disabled;
+                node.state.dirty = true;
+            }
+            if node.meta.checked != new_meta.checked {
+                node.state.checked = new_meta.checked;
+                node.state.dirty = true;
+            }
+            if node.meta.selected != new_meta.selected {
+                node.state.selected = new_meta.selected;
+                node.state.dirty = true;
+            }
             node.meta.id = new_meta.id.clone();
             node.meta.classes = new_meta.classes.clone();
             node.meta.key = new_meta.key.clone();
@@ -293,19 +237,6 @@ impl DomTree {
             node.meta.checked = new_meta.checked;
             node.meta.selected = new_meta.selected;
             node.meta.focus_scope = new_meta.focus_scope;
-            if disabled_changed {
-                node.state.disabled = new_meta.disabled;
-                // `:disabled` may now match or stop matching.
-                node.state.dirty = true;
-            }
-            if checked_changed {
-                node.state.checked = new_meta.checked;
-                node.state.dirty = true;
-            }
-            if selected_changed {
-                node.state.selected = new_meta.selected;
-                node.state.dirty = true;
-            }
         }
 
         true
@@ -361,13 +292,9 @@ impl DomTree {
             if let Some(node) = self.nodes.get(&id) {
                 (
                     node.parent,
-                    node.meta.id.as_ref().map(|s| Arc::from(s.as_str())),
-                    Arc::from(node.widget_type()),
-                    node.meta
-                        .classes
-                        .iter()
-                        .map(|s| Arc::from(s.as_str()))
-                        .collect::<Vec<_>>(),
+                    node.meta.id.clone(),
+                    node.widget_type().to_string(),
+                    node.meta.classes.clone(),
                     node.children.clone(),
                 )
             } else {
@@ -390,27 +317,12 @@ impl DomTree {
             }
         }
 
-        // Remove from ID map
         if let Some(element_id) = element_id {
             self.release_element_id(&element_id, id);
         }
-
-        // Remove from type index
-        if let Some(type_ids) = self.type_index.get_mut(&widget_type) {
-            type_ids.retain(|&x| x != id);
-            if type_ids.is_empty() {
-                self.type_index.remove(&widget_type);
-            }
-        }
-
-        // Remove from class index
+        index_remove(&mut self.type_index, &widget_type, id);
         for class in &classes {
-            if let Some(class_ids) = self.class_index.get_mut(class) {
-                class_ids.retain(|&x| x != id);
-                if class_ids.is_empty() {
-                    self.class_index.remove(class);
-                }
-            }
+            index_remove(&mut self.class_index, class, id);
         }
 
         // Remove children recursively. Detach them first so each removal does
@@ -858,6 +770,21 @@ impl DomTree {
                     .filter(|node| wanted.contains(&node.id))
                     .collect()
             }
+        }
+    }
+}
+
+/// Enter `id` under `key` in a type or class index
+fn index_add(index: &mut HashMap<Arc<str>, Vec<DomId>>, key: &str, id: DomId) {
+    index.entry(Arc::from(key)).or_default().push(id);
+}
+
+/// Take `id` out from under `key`, and the key with it once no node is left
+fn index_remove(index: &mut HashMap<Arc<str>, Vec<DomId>>, key: &str, id: DomId) {
+    if let Some(ids) = index.get_mut(key) {
+        ids.retain(|&x| x != id);
+        if ids.is_empty() {
+            index.remove(key);
         }
     }
 }

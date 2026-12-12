@@ -15,10 +15,7 @@ pub fn parse_selector(input: &str) -> Result<Selector, SelectorParseError> {
     let selector = parser.parse_selector()?;
     parser.skip_whitespace();
     if parser.peek() == Some(',') {
-        return Err(SelectorParseError {
-            message: "A selector list; parse it with parse_selectors".to_string(),
-            position: parser.pos,
-        });
+        return Err(parser.error("A selector list; parse it with parse_selectors"));
     }
     Ok(selector)
 }
@@ -108,19 +105,34 @@ impl<'a> SelectorParser<'a> {
 
                 // Prevent DoS via excessively long identifiers
                 if ident.len() > MAX_IDENTIFIER_LENGTH {
-                    return Err(SelectorParseError {
-                        message: format!(
-                            "Identifier exceeds maximum length of {}",
-                            MAX_IDENTIFIER_LENGTH
-                        ),
-                        position: self.pos,
-                    });
+                    return Err(self.error(format!(
+                        "Identifier exceeds maximum length of {}",
+                        MAX_IDENTIFIER_LENGTH
+                    )));
                 }
             } else {
                 break;
             }
         }
         Ok(ident)
+    }
+
+    /// An error at the current position
+    fn error(&self, message: impl Into<String>) -> SelectorParseError {
+        SelectorParseError {
+            message: message.into(),
+            position: self.pos,
+        }
+    }
+
+    /// The name after a `#` or `.`; `missing` is the error when there is none
+    fn parse_name_after(&mut self, missing: &str) -> Result<String, SelectorParseError> {
+        self.advance();
+        let name = self.parse_identifier()?;
+        if name.is_empty() {
+            return Err(self.error(missing));
+        }
+        Ok(name)
     }
 
     fn parse_selector(&mut self) -> Result<Selector, SelectorParseError> {
@@ -146,10 +158,7 @@ impl<'a> SelectorParser<'a> {
             let part = self.parse_selector_part()?;
 
             if part.is_empty() && combinator.is_some() {
-                return Err(SelectorParseError {
-                    message: "Expected selector after combinator".to_string(),
-                    position: self.pos,
-                });
+                return Err(self.error("Expected selector after combinator"));
             }
 
             if part.is_empty() {
@@ -158,28 +167,14 @@ impl<'a> SelectorParser<'a> {
                 // in CSS, instead of matching as the part before it
                 // (`Text<'_>`, `Dock<'_>.a`; #1637)
                 if let Some(ch) = self.peek().filter(|&ch| ch != ',') {
-                    return Err(SelectorParseError {
-                        message: format!("Unexpected '{ch}' in selector"),
-                        position: self.pos,
-                    });
+                    return Err(self.error(format!("Unexpected '{ch}' in selector")));
                 }
                 break;
             }
 
-            // Add combinator to previous part
-            if let Some(comb) = combinator {
-                if let Some(last) = parts.last_mut() {
-                    let (_, ref mut prev_comb) = last;
-                    *prev_comb = Some(comb);
-                }
-            } else if !parts.is_empty() {
-                // Default to descendant combinator
-                if let Some(last) = parts.last_mut() {
-                    let (_, ref mut prev_comb) = last;
-                    if prev_comb.is_none() {
-                        *prev_comb = Some(Combinator::Descendant);
-                    }
-                }
+            // Join it to the part before; whitespace alone is a descendant
+            if let Some((_, prev)) = parts.last_mut() {
+                *prev = Some(combinator.unwrap_or(Combinator::Descendant));
             }
 
             parts.push((part, None));
@@ -216,36 +211,15 @@ impl<'a> SelectorParser<'a> {
                 // else it is invalid, as in CSS (`.a*`, `[a]Button`, `*Button`)
                 Some('*') => {
                     if !part.is_empty() {
-                        return Err(SelectorParseError {
-                            message: "'*' must start a compound selector".to_string(),
-                            position: self.pos,
-                        });
+                        return Err(self.error("'*' must start a compound selector"));
                     }
                     self.advance();
                     part.universal = true;
                 }
-                Some('#') => {
-                    self.advance();
-                    let id = self.parse_identifier()?;
-                    if id.is_empty() {
-                        return Err(SelectorParseError {
-                            message: "Expected ID after #".to_string(),
-                            position: self.pos,
-                        });
-                    }
-                    part.id = Some(id);
-                }
-                Some('.') => {
-                    self.advance();
-                    let class = self.parse_identifier()?;
-                    if class.is_empty() {
-                        return Err(SelectorParseError {
-                            message: "Expected class name after .".to_string(),
-                            position: self.pos,
-                        });
-                    }
-                    part.classes.push(class);
-                }
+                Some('#') => part.id = Some(self.parse_name_after("Expected ID after #")?),
+                Some('.') => part
+                    .classes
+                    .push(self.parse_name_after("Expected class name after .")?),
                 Some(':') => {
                     self.advance();
                     let pseudo = self.parse_pseudo_class()?;
@@ -258,10 +232,7 @@ impl<'a> SelectorParser<'a> {
                 }
                 Some(ch) if ch.is_alphanumeric() || ch == '_' => {
                     if !part.is_empty() {
-                        return Err(SelectorParseError {
-                            message: "A type name must start a compound selector".to_string(),
-                            position: self.pos,
-                        });
+                        return Err(self.error("A type name must start a compound selector"));
                     }
                     let elem = self.parse_identifier()?;
                     part.element = Some(elem);
@@ -296,54 +267,39 @@ impl<'a> SelectorParser<'a> {
                 let n = self.parse_nth_argument()?;
                 PseudoClass::NthLastChild(n)
             }
-            "not" => {
-                // Simple :not() - only supports single pseudo-class for now
-                if self.peek() == Some('(') {
-                    self.advance();
-                    self.skip_whitespace();
-                    if self.peek() == Some(':') {
-                        self.advance();
-                        let inner = self.parse_pseudo_class()?;
-                        self.skip_whitespace();
-                        // Unclosed, the selector is invalid (#1645)
-                        if self.peek() != Some(')') {
-                            return Err(SelectorParseError {
-                                message: "Expected ) to close :not(".to_string(),
-                                position: self.pos,
-                            });
-                        }
-                        self.advance();
-                        PseudoClass::Not(Box::new(inner))
-                    } else {
-                        return Err(SelectorParseError {
-                            message: "Expected pseudo-class in :not()".to_string(),
-                            position: self.pos,
-                        });
-                    }
-                } else {
-                    return Err(SelectorParseError {
-                        message: "Expected ( after :not".to_string(),
-                        position: self.pos,
-                    });
-                }
-            }
+            "not" => PseudoClass::Not(Box::new(self.parse_not_argument()?)),
             _ => {
-                return Err(SelectorParseError {
-                    message: format!("Unknown pseudo-class: {}", name),
-                    position: self.pos,
-                });
+                return Err(self.error(format!("Unknown pseudo-class: {}", name)));
             }
         };
 
         Ok(pseudo)
     }
 
+    /// The `(:pseudo)` after `:not`: one pseudo-class for now
+    fn parse_not_argument(&mut self) -> Result<PseudoClass, SelectorParseError> {
+        if self.peek() != Some('(') {
+            return Err(self.error("Expected ( after :not"));
+        }
+        self.advance();
+        self.skip_whitespace();
+        if self.peek() != Some(':') {
+            return Err(self.error("Expected pseudo-class in :not()"));
+        }
+        self.advance();
+        let inner = self.parse_pseudo_class()?;
+        self.skip_whitespace();
+        // Unclosed, the selector is invalid (#1645)
+        if self.peek() != Some(')') {
+            return Err(self.error("Expected ) to close :not("));
+        }
+        self.advance();
+        Ok(inner)
+    }
+
     fn parse_nth_argument(&mut self) -> Result<NthExpr, SelectorParseError> {
         if self.peek() != Some('(') {
-            return Err(SelectorParseError {
-                message: "Expected ( for nth argument".to_string(),
-                position: self.pos,
-            });
+            return Err(self.error("Expected ( for nth argument"));
         }
         self.advance();
         self.skip_whitespace();
@@ -366,10 +322,7 @@ impl<'a> SelectorParser<'a> {
         let content = content.trim();
 
         if self.peek() != Some(')') {
-            return Err(SelectorParseError {
-                message: "Expected ) to close the nth argument".to_string(),
-                position: self.pos,
-            });
+            return Err(self.error("Expected ) to close the nth argument"));
         }
         self.advance();
 
@@ -432,10 +385,7 @@ impl<'a> SelectorParser<'a> {
         let name = self.parse_identifier()?;
 
         if name.is_empty() {
-            return Err(SelectorParseError {
-                message: "Expected attribute name".to_string(),
-                position: self.pos,
-            });
+            return Err(self.error("Expected attribute name"));
         }
 
         self.skip_whitespace();
@@ -461,10 +411,7 @@ impl<'a> SelectorParser<'a> {
         };
 
         if self.peek() != Some(']') {
-            return Err(SelectorParseError {
-                message: "Expected ] to close the attribute selector".to_string(),
-                position: self.pos,
-            });
+            return Err(self.error("Expected ] to close the attribute selector"));
         }
         self.advance();
 
@@ -477,76 +424,25 @@ impl<'a> SelectorParser<'a> {
     }
 
     fn parse_attribute_op(&mut self) -> Result<AttributeOp, SelectorParseError> {
-        match self.peek() {
+        let op = match self.peek() {
             Some('=') => {
                 self.advance();
-                Ok(AttributeOp::Equals)
+                return Ok(AttributeOp::Equals);
             }
-            Some('~') => {
-                self.advance();
-                if self.peek() == Some('=') {
-                    self.advance();
-                    Ok(AttributeOp::ContainsWord)
-                } else {
-                    Err(SelectorParseError {
-                        message: "Expected = after ~".to_string(),
-                        position: self.pos,
-                    })
-                }
-            }
-            Some('|') => {
-                self.advance();
-                if self.peek() == Some('=') {
-                    self.advance();
-                    Ok(AttributeOp::StartsWithWord)
-                } else {
-                    Err(SelectorParseError {
-                        message: "Expected = after |".to_string(),
-                        position: self.pos,
-                    })
-                }
-            }
-            Some('^') => {
-                self.advance();
-                if self.peek() == Some('=') {
-                    self.advance();
-                    Ok(AttributeOp::StartsWith)
-                } else {
-                    Err(SelectorParseError {
-                        message: "Expected = after ^".to_string(),
-                        position: self.pos,
-                    })
-                }
-            }
-            Some('$') => {
-                self.advance();
-                if self.peek() == Some('=') {
-                    self.advance();
-                    Ok(AttributeOp::EndsWith)
-                } else {
-                    Err(SelectorParseError {
-                        message: "Expected = after $".to_string(),
-                        position: self.pos,
-                    })
-                }
-            }
-            Some('*') => {
-                self.advance();
-                if self.peek() == Some('=') {
-                    self.advance();
-                    Ok(AttributeOp::Contains)
-                } else {
-                    Err(SelectorParseError {
-                        message: "Expected = after *".to_string(),
-                        position: self.pos,
-                    })
-                }
-            }
-            _ => Err(SelectorParseError {
-                message: "Expected attribute operator".to_string(),
-                position: self.pos,
-            }),
+            Some('~') => AttributeOp::ContainsWord,
+            Some('|') => AttributeOp::StartsWithWord,
+            Some('^') => AttributeOp::StartsWith,
+            Some('$') => AttributeOp::EndsWith,
+            Some('*') => AttributeOp::Contains,
+            _ => return Err(self.error("Expected attribute operator")),
+        };
+        // Every other operator is its character and `=`
+        let prefix = self.advance().unwrap_or_default();
+        if self.peek() != Some('=') {
+            return Err(self.error(format!("Expected = after {prefix}")));
         }
+        self.advance();
+        Ok(op)
     }
 
     fn parse_attribute_value(&mut self) -> Result<String, SelectorParseError> {
@@ -571,10 +467,7 @@ impl<'a> SelectorParser<'a> {
             self.advance();
         }
         if !closed {
-            return Err(SelectorParseError {
-                message: "Unclosed quote in attribute value".to_string(),
-                position: self.pos,
-            });
+            return Err(self.error("Unclosed quote in attribute value"));
         }
 
         Ok(value)

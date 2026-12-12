@@ -7,7 +7,7 @@ use super::super::selector::{PseudoClass, Selector};
 use super::super::DomId;
 use super::specificity::Specificity;
 use crate::style::{apply_declaration, Rule, Style, StyleSheet};
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashMap, VecDeque};
 
 // Import StyleMerge trait for merge() method
 use super::merge::StyleMerge;
@@ -169,11 +169,9 @@ impl SelectorIndex {
                 by_id.entry(id.clone()).or_default().push(idx);
             } else if let Some(ref element) = target.element {
                 by_element.entry(element.clone()).or_default().push(idx);
-            } else if !target.classes.is_empty() {
+            } else if let Some(first_class) = target.classes.first() {
                 // Index by first class for simplicity
-                if let Some(first_class) = target.classes.first() {
-                    by_class.entry(first_class.clone()).or_default().push(idx);
-                }
+                by_class.entry(first_class.clone()).or_default().push(idx);
             } else {
                 // Universal selector or pseudo-class only
                 universal.push(idx);
@@ -188,51 +186,25 @@ impl SelectorIndex {
         }
     }
 
-    /// Get candidate selector indices for a node
+    /// The selectors that can match `node`: the universal ones, then those
+    /// indexed under its id, its type and each of its classes. Each selector
+    /// sits under one key and a node's classes are distinct, so none comes
+    /// twice.
     fn get_candidates(&self, node: &DomNode) -> Vec<usize> {
-        let mut candidates = Vec::new();
-        let mut seen = HashSet::new();
-
-        // Always include universal selectors
-        for &idx in &self.universal {
-            if seen.insert(idx) {
-                candidates.push(idx);
-            }
-        }
-
-        // Check by id (highest priority)
-        if let Some(id) = node.element_id() {
-            if let Some(indices) = self.by_id.get(id) {
-                for &idx in indices {
-                    if seen.insert(idx) {
-                        candidates.push(idx);
-                    }
-                }
-            }
-        }
-
-        // Check by element
-        let element = node.widget_type();
-        if let Some(indices) = self.by_element.get(element) {
-            for &idx in indices {
-                if seen.insert(idx) {
-                    candidates.push(idx);
-                }
-            }
-        }
-
-        // Check by class (add all matching classes)
-        for class in &node.meta.classes {
-            if let Some(indices) = self.by_class.get(class) {
-                for &idx in indices {
-                    if seen.insert(idx) {
-                        candidates.push(idx);
-                    }
-                }
-            }
-        }
-
-        candidates
+        let by_id = node.element_id().and_then(|id| self.by_id.get(id));
+        let by_element = self.by_element.get(node.widget_type());
+        let by_class = node
+            .meta
+            .classes
+            .iter()
+            .filter_map(|class| self.by_class.get(class));
+        self.universal
+            .iter()
+            .chain(by_id.into_iter().flatten())
+            .chain(by_element.into_iter().flatten())
+            .chain(by_class.flatten())
+            .copied()
+            .collect()
     }
 }
 
@@ -282,6 +254,21 @@ where
         (a, b, c, rule_idx)
     });
     (matched, dynamic)
+}
+
+/// The selector at `idx`, its rule and its specificity
+fn matched_rule<'s>(
+    selectors: &'s [(Selector, usize)],
+    stylesheet: &'s StyleSheet,
+    idx: usize,
+) -> MatchedRule<'s> {
+    let (selector, rule_idx) = &selectors[idx];
+    let (a, b, c) = selector.specificity();
+    MatchedRule {
+        selector,
+        rule: &stylesheet.rules[*rule_idx],
+        specificity: Specificity::new(a, b, c, *rule_idx),
+    }
 }
 
 /// The style `rules` give a node: the parent's inherited values (or the
@@ -427,20 +414,10 @@ impl<'a> StyleResolver<'a> {
         // Check cache first (fast path)
         // Only use cache if we have an entry for this node
         if let Some(cached) = self.match_cache.get(node_id) {
-            // Reconstruct MatchedRule structs from cached selector indices
-            // O(k) where k = number of matched rules (usually small)
             return cached
                 .selector_indices
                 .iter()
-                .map(|&idx| {
-                    let (selector, rule_idx) = &self.selectors[idx];
-                    let (a, b, c) = selector.specificity();
-                    MatchedRule {
-                        selector,
-                        rule: &self.stylesheet.rules[*rule_idx],
-                        specificity: Specificity::new(a, b, c, *rule_idx),
-                    }
-                })
+                .map(|&idx| matched_rule(&self.selectors, self.stylesheet, idx))
                 .collect();
         }
 
@@ -455,18 +432,9 @@ impl<'a> StyleResolver<'a> {
                 .insert(node_id, CachedMatchedRules { selector_indices });
         }
 
-        // Reconstruct MatchedRule structs for return
         matched
             .into_iter()
-            .map(|(idx, rule_idx)| {
-                let (selector, _) = &self.selectors[idx];
-                let (a, b, c) = selector.specificity();
-                MatchedRule {
-                    selector,
-                    rule: &self.stylesheet.rules[rule_idx],
-                    specificity: Specificity::new(a, b, c, rule_idx),
-                }
-            })
+            .map(|(idx, _)| matched_rule(&self.selectors, self.stylesheet, idx))
             .collect()
     }
 
