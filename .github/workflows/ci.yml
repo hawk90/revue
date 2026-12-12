@@ -48,6 +48,7 @@ jobs:
               - 'examples/**'
               - 'scripts/public-api.sh'
               - 'scripts/public-api-removed.py'
+              - 'scripts/public-api-format.py'
               - 'scripts/mutants.sh'
               - '.github/workflows/ci.yml'
             # A crate the root `cargo` jobs above never build: revue-cli (a
@@ -419,6 +420,8 @@ jobs:
           cargo install cargo-public-api --locked --version "$(sed -n 's/^TOOL_VERSION=//p' scripts/public-api.sh)"
       - name: The snapshot is the current API
         run: scripts/public-api.sh
+      - name: The snapshot form decodes back to the tool's output
+        run: python3 scripts/public-api-format.py --self-test
       - name: The removal check tells a re-export from a removal
         run: python3 scripts/public-api-removed.py --self-test
       - name: No line removed unless the title says breaking

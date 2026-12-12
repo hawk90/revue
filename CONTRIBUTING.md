@@ -171,8 +171,11 @@ The Mutants jobs also run on PRs but only report (see below).
 
 ### Public API Snapshot
 
-`tests/public-api.txt` lists every public item, as `cargo public-api` prints it.
-CI fails when it is not the current API:
+`tests/public-api.txt` lists every public item, as `cargo public-api` prints it
+but shorter: a type's methods, fields and variants are indented under it without
+the type path, and its auto traits share one line (`auto revue::widget::Button:
+Send Sync ...`). `scripts/public-api-format.py decode` gives back the tool's exact
+lines. CI fails when the snapshot is not the current API:
 
 ```bash
 # once: the pinned nightly and tool (versions at the top of the script)
