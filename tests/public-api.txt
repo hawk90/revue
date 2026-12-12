@@ -3456,18 +3456,10 @@ pub struct revue::event::gesture::recognizer::GestureRecognizer
 impl revue::runtime::event::gesture::GestureRecognizer
   pub fn cancel_gesture(&mut self)
   pub fn check_long_press(&mut self) -> core::option::Option<revue::runtime::event::gesture::Gesture>
-  pub fn clear_handlers(&mut self)
   pub fn config(&self) -> &revue::runtime::event::gesture::GestureConfig
   pub fn handle_mouse_event(&mut self, &revue::runtime::event::MouseEvent) -> core::option::Option<revue::runtime::event::gesture::Gesture>
   pub fn is_enabled(&self) -> bool
   pub fn new() -> Self
-  pub fn on_double_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_drag<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::DragGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_gesture<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::Gesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_long_press<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::LongPressGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_pinch<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::PinchGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_swipe<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::SwipeGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
   pub fn reset(&mut self)
   pub fn set_config(&mut self, revue::runtime::event::gesture::GestureConfig)
   pub fn set_drag_threshold(&mut self, u16)
@@ -3475,6 +3467,15 @@ impl revue::runtime::event::gesture::GestureRecognizer
   pub fn set_long_press_duration(&mut self, core::time::Duration)
   pub fn set_swipe_threshold(&mut self, u16)
   pub fn with_config(revue::runtime::event::gesture::GestureConfig) -> Self
+impl revue::runtime::event::gesture::GestureRecognizer
+  pub fn clear_handlers(&mut self)
+  pub fn on_double_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_drag<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::DragGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_gesture<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::Gesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_long_press<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::LongPressGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_pinch<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::PinchGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_swipe<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::SwipeGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
 impl core::default::Default for revue::runtime::event::gesture::GestureRecognizer
   pub fn default() -> Self
 auto revue::runtime::event::gesture::GestureRecognizer: Freeze Send Sync Unpin UnsafeUnpin !RefUnwindSafe !UnwindSafe
@@ -3752,18 +3753,10 @@ pub struct revue::event::gesture::GestureRecognizer
 impl revue::runtime::event::gesture::GestureRecognizer
   pub fn cancel_gesture(&mut self)
   pub fn check_long_press(&mut self) -> core::option::Option<revue::runtime::event::gesture::Gesture>
-  pub fn clear_handlers(&mut self)
   pub fn config(&self) -> &revue::runtime::event::gesture::GestureConfig
   pub fn handle_mouse_event(&mut self, &revue::runtime::event::MouseEvent) -> core::option::Option<revue::runtime::event::gesture::Gesture>
   pub fn is_enabled(&self) -> bool
   pub fn new() -> Self
-  pub fn on_double_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_drag<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::DragGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_gesture<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::Gesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_long_press<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::LongPressGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_pinch<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::PinchGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_swipe<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::SwipeGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
   pub fn reset(&mut self)
   pub fn set_config(&mut self, revue::runtime::event::gesture::GestureConfig)
   pub fn set_drag_threshold(&mut self, u16)
@@ -3771,6 +3764,15 @@ impl revue::runtime::event::gesture::GestureRecognizer
   pub fn set_long_press_duration(&mut self, core::time::Duration)
   pub fn set_swipe_threshold(&mut self, u16)
   pub fn with_config(revue::runtime::event::gesture::GestureConfig) -> Self
+impl revue::runtime::event::gesture::GestureRecognizer
+  pub fn clear_handlers(&mut self)
+  pub fn on_double_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_drag<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::DragGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_gesture<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::Gesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_long_press<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::LongPressGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_pinch<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::PinchGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_swipe<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::SwipeGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
 impl core::default::Default for revue::runtime::event::gesture::GestureRecognizer
   pub fn default() -> Self
 auto revue::runtime::event::gesture::GestureRecognizer: Freeze Send Sync Unpin UnsafeUnpin !RefUnwindSafe !UnwindSafe
@@ -4752,18 +4754,10 @@ pub struct revue::event::GestureRecognizer
 impl revue::runtime::event::gesture::GestureRecognizer
   pub fn cancel_gesture(&mut self)
   pub fn check_long_press(&mut self) -> core::option::Option<revue::runtime::event::gesture::Gesture>
-  pub fn clear_handlers(&mut self)
   pub fn config(&self) -> &revue::runtime::event::gesture::GestureConfig
   pub fn handle_mouse_event(&mut self, &revue::runtime::event::MouseEvent) -> core::option::Option<revue::runtime::event::gesture::Gesture>
   pub fn is_enabled(&self) -> bool
   pub fn new() -> Self
-  pub fn on_double_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_drag<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::DragGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_gesture<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::Gesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_long_press<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::LongPressGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_pinch<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::PinchGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_swipe<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::SwipeGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
   pub fn reset(&mut self)
   pub fn set_config(&mut self, revue::runtime::event::gesture::GestureConfig)
   pub fn set_drag_threshold(&mut self, u16)
@@ -4771,6 +4765,15 @@ impl revue::runtime::event::gesture::GestureRecognizer
   pub fn set_long_press_duration(&mut self, core::time::Duration)
   pub fn set_swipe_threshold(&mut self, u16)
   pub fn with_config(revue::runtime::event::gesture::GestureConfig) -> Self
+impl revue::runtime::event::gesture::GestureRecognizer
+  pub fn clear_handlers(&mut self)
+  pub fn on_double_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_drag<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::DragGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_gesture<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::Gesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_long_press<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::LongPressGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_pinch<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::PinchGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_swipe<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::SwipeGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
 impl core::default::Default for revue::runtime::event::gesture::GestureRecognizer
   pub fn default() -> Self
 auto revue::runtime::event::gesture::GestureRecognizer: Freeze Send Sync Unpin UnsafeUnpin !RefUnwindSafe !UnwindSafe
@@ -19215,18 +19218,10 @@ pub struct revue::runtime::event::gesture::recognizer::GestureRecognizer
 impl revue::runtime::event::gesture::GestureRecognizer
   pub fn cancel_gesture(&mut self)
   pub fn check_long_press(&mut self) -> core::option::Option<revue::runtime::event::gesture::Gesture>
-  pub fn clear_handlers(&mut self)
   pub fn config(&self) -> &revue::runtime::event::gesture::GestureConfig
   pub fn handle_mouse_event(&mut self, &revue::runtime::event::MouseEvent) -> core::option::Option<revue::runtime::event::gesture::Gesture>
   pub fn is_enabled(&self) -> bool
   pub fn new() -> Self
-  pub fn on_double_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_drag<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::DragGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_gesture<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::Gesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_long_press<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::LongPressGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_pinch<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::PinchGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_swipe<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::SwipeGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
   pub fn reset(&mut self)
   pub fn set_config(&mut self, revue::runtime::event::gesture::GestureConfig)
   pub fn set_drag_threshold(&mut self, u16)
@@ -19234,6 +19229,15 @@ impl revue::runtime::event::gesture::GestureRecognizer
   pub fn set_long_press_duration(&mut self, core::time::Duration)
   pub fn set_swipe_threshold(&mut self, u16)
   pub fn with_config(revue::runtime::event::gesture::GestureConfig) -> Self
+impl revue::runtime::event::gesture::GestureRecognizer
+  pub fn clear_handlers(&mut self)
+  pub fn on_double_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_drag<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::DragGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_gesture<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::Gesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_long_press<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::LongPressGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_pinch<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::PinchGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_swipe<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::SwipeGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
 impl core::default::Default for revue::runtime::event::gesture::GestureRecognizer
   pub fn default() -> Self
 auto revue::runtime::event::gesture::GestureRecognizer: Freeze Send Sync Unpin UnsafeUnpin !RefUnwindSafe !UnwindSafe
@@ -19511,18 +19515,10 @@ pub struct revue::runtime::event::gesture::GestureRecognizer
 impl revue::runtime::event::gesture::GestureRecognizer
   pub fn cancel_gesture(&mut self)
   pub fn check_long_press(&mut self) -> core::option::Option<revue::runtime::event::gesture::Gesture>
-  pub fn clear_handlers(&mut self)
   pub fn config(&self) -> &revue::runtime::event::gesture::GestureConfig
   pub fn handle_mouse_event(&mut self, &revue::runtime::event::MouseEvent) -> core::option::Option<revue::runtime::event::gesture::Gesture>
   pub fn is_enabled(&self) -> bool
   pub fn new() -> Self
-  pub fn on_double_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_drag<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::DragGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_gesture<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::Gesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_long_press<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::LongPressGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_pinch<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::PinchGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_swipe<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::SwipeGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
   pub fn reset(&mut self)
   pub fn set_config(&mut self, revue::runtime::event::gesture::GestureConfig)
   pub fn set_drag_threshold(&mut self, u16)
@@ -19530,6 +19526,15 @@ impl revue::runtime::event::gesture::GestureRecognizer
   pub fn set_long_press_duration(&mut self, core::time::Duration)
   pub fn set_swipe_threshold(&mut self, u16)
   pub fn with_config(revue::runtime::event::gesture::GestureConfig) -> Self
+impl revue::runtime::event::gesture::GestureRecognizer
+  pub fn clear_handlers(&mut self)
+  pub fn on_double_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_drag<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::DragGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_gesture<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::Gesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_long_press<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::LongPressGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_pinch<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::PinchGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_swipe<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::SwipeGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
 impl core::default::Default for revue::runtime::event::gesture::GestureRecognizer
   pub fn default() -> Self
 auto revue::runtime::event::gesture::GestureRecognizer: Freeze Send Sync Unpin UnsafeUnpin !RefUnwindSafe !UnwindSafe
@@ -20511,18 +20516,10 @@ pub struct revue::runtime::event::GestureRecognizer
 impl revue::runtime::event::gesture::GestureRecognizer
   pub fn cancel_gesture(&mut self)
   pub fn check_long_press(&mut self) -> core::option::Option<revue::runtime::event::gesture::Gesture>
-  pub fn clear_handlers(&mut self)
   pub fn config(&self) -> &revue::runtime::event::gesture::GestureConfig
   pub fn handle_mouse_event(&mut self, &revue::runtime::event::MouseEvent) -> core::option::Option<revue::runtime::event::gesture::Gesture>
   pub fn is_enabled(&self) -> bool
   pub fn new() -> Self
-  pub fn on_double_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_drag<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::DragGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_gesture<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::Gesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_long_press<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::LongPressGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_pinch<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::PinchGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_swipe<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::SwipeGesture) + core::marker::Send + core::marker::Sync + 'static
-  pub fn on_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
   pub fn reset(&mut self)
   pub fn set_config(&mut self, revue::runtime::event::gesture::GestureConfig)
   pub fn set_drag_threshold(&mut self, u16)
@@ -20530,6 +20527,15 @@ impl revue::runtime::event::gesture::GestureRecognizer
   pub fn set_long_press_duration(&mut self, core::time::Duration)
   pub fn set_swipe_threshold(&mut self, u16)
   pub fn with_config(revue::runtime::event::gesture::GestureConfig) -> Self
+impl revue::runtime::event::gesture::GestureRecognizer
+  pub fn clear_handlers(&mut self)
+  pub fn on_double_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_drag<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::DragGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_gesture<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::Gesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_long_press<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::LongPressGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_pinch<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::PinchGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_swipe<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::SwipeGesture) + core::marker::Send + core::marker::Sync + 'static
+  pub fn on_tap<F>(&mut self, F) where F: core::ops::function::Fn(&revue::runtime::event::gesture::TapGesture) + core::marker::Send + core::marker::Sync + 'static
 impl core::default::Default for revue::runtime::event::gesture::GestureRecognizer
   pub fn default() -> Self
 auto revue::runtime::event::gesture::GestureRecognizer: Freeze Send Sync Unpin UnsafeUnpin !RefUnwindSafe !UnwindSafe
