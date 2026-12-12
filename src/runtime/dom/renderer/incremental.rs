@@ -362,3 +362,140 @@ pub(crate) fn reconcile_children_from_metas(
     }
     new_child_ids
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::style::{parse_css, Color};
+    use crate::widget::RenderContext;
+
+    /// A keyed leaf addressed by its element id, with an optional class
+    struct Leaf {
+        name: &'static str,
+        classes: Vec<String>,
+    }
+
+    impl Leaf {
+        fn boxed(name: &'static str) -> Box<dyn View> {
+            Box::new(Self {
+                name,
+                classes: Vec::new(),
+            })
+        }
+
+        fn boxed_with_class(name: &'static str, class: &str) -> Box<dyn View> {
+            Box::new(Self {
+                name,
+                classes: vec![class.to_string()],
+            })
+        }
+    }
+
+    impl View for Leaf {
+        fn render(&self, _ctx: &mut RenderContext) {}
+        fn widget_type(&self) -> &'static str {
+            "Leaf"
+        }
+        fn id(&self) -> Option<&str> {
+            Some(self.name)
+        }
+        fn classes(&self) -> &[String] {
+            &self.classes
+        }
+        fn key(&self) -> Option<WidgetKey> {
+            Some(WidgetKey::from(self.name))
+        }
+    }
+
+    /// A node whose children come from `View::children`
+    struct Group {
+        name: &'static str,
+        children: Vec<Box<dyn View>>,
+    }
+
+    impl View for Group {
+        fn render(&self, _ctx: &mut RenderContext) {}
+        fn widget_type(&self) -> &'static str {
+            "Group"
+        }
+        fn id(&self) -> Option<&str> {
+            Some(self.name)
+        }
+        fn key(&self) -> Option<WidgetKey> {
+            Some(WidgetKey::from(self.name))
+        }
+        fn children(&self) -> &[Box<dyn View>] {
+            &self.children
+        }
+    }
+
+    fn group(children: Vec<Box<dyn View>>) -> Group {
+        Group {
+            name: "root",
+            children,
+        }
+    }
+
+    fn node_id(renderer: &DomRenderer, name: &str) -> Option<DomId> {
+        renderer.query_one(&format!("#{name}")).map(|n| n.id)
+    }
+
+    #[test]
+    fn a_reorder_alone_is_a_structural_change() {
+        let mut renderer = DomRenderer::new();
+        renderer.build(&group(vec![Leaf::boxed("a"), Leaf::boxed("b")]));
+        renderer.take_structure_dirty();
+
+        renderer.build(&group(vec![Leaf::boxed("a"), Leaf::boxed("b")]));
+        assert!(!renderer.take_structure_dirty(), "nothing moved");
+
+        renderer.build(&group(vec![Leaf::boxed("b"), Leaf::boxed("a")]));
+        assert!(renderer.take_structure_dirty(), "the order changed");
+    }
+
+    #[test]
+    fn a_reorder_restyles_a_child_whose_previous_sibling_changed() {
+        let sheet = parse_css(".x + Leaf { color: red; }").unwrap();
+        let mut renderer = DomRenderer::with_stylesheet(sheet);
+        let color_of_b = |renderer: &DomRenderer| {
+            let id = node_id(renderer, "b")?;
+            renderer.computed_style(id).map(|s| s.visual.color)
+        };
+
+        renderer.build(&group(vec![
+            Leaf::boxed_with_class("a", "x"),
+            Leaf::boxed("b"),
+            Leaf::boxed("c"),
+        ]));
+        renderer.compute_styles_with_inheritance();
+        assert_eq!(color_of_b(&renderer), Some(Color::RED));
+
+        // `b` keeps its place, but `.x` no longer comes right before it
+        renderer.build(&group(vec![
+            Leaf::boxed("c"),
+            Leaf::boxed("b"),
+            Leaf::boxed_with_class("a", "x"),
+        ]));
+        renderer.compute_styles_with_inheritance();
+        assert_ne!(color_of_b(&renderer), Some(Color::RED));
+    }
+
+    #[test]
+    fn removing_a_subtree_drops_the_styles_below_it() {
+        let mut renderer = DomRenderer::new();
+        let nested = || -> Box<dyn View> {
+            Box::new(Group {
+                name: "mid",
+                children: vec![Leaf::boxed("deep")],
+            })
+        };
+        renderer.build(&group(vec![nested()]));
+        renderer.compute_styles_with_inheritance();
+        let deep = node_id(&renderer, "deep").unwrap();
+        assert!(renderer.computed_style(deep).is_some());
+
+        renderer.build(&group(Vec::new()));
+        assert!(node_id(&renderer, "deep").is_none());
+        assert!(renderer.computed_style(deep).is_none());
+    }
+}
