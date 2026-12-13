@@ -35,7 +35,7 @@ jobs:
           shared-key: "security"
       # `rustsec/audit-check` runs on Node 20, which GitHub is retiring, and
       # the action has no Node 24 release. Install the binary and run it.
-      - uses: taiki-e/install-action@079104ed6fd218b24e5c27bd0b68b06901c350af # cargo-audit
+      - uses: taiki-e/install-action@d5571feaf0c8ff6854640432b6470e113fcd17d1 # cargo-audit
       - run: cargo audit
 
   deny:
