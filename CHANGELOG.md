@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.20.0](https://github.com/hawk90/revue/compare/v3.19.0...v3.20.0) (2026-12-11)
+
+
+### Features
+
+* **dom:** copy checked and selected from widget meta so :checked and :selected match ([#1825](https://github.com/hawk90/revue/issues/1825)) ([59da03f](https://github.com/hawk90/revue/commit/59da03f99aa4a954888db0e680bd04dffdaa8f0a)), closes [#1757](https://github.com/hawk90/revue/issues/1757)
+* **testing:** add AsyncPilot::run_with and Pilot::run_async_with whose future borrows the pilot ([#1788](https://github.com/hawk90/revue/issues/1788)) ([4c01724](https://github.com/hawk90/revue/commit/4c01724dd4075fb2c76dd831ea6d0488cd2d7969)), closes [#1744](https://github.com/hawk90/revue/issues/1744)
+
+
+### Bug Fixes
+
+* **animation:** time iterations from a fixed start, and let groups drive their animations ([#1912](https://github.com/hawk90/revue/issues/1912)) ([1f8f559](https://github.com/hawk90/revue/commit/1f8f5592b9a86316ba0c7ef27ecf1baf898cedad)), closes [#1889](https://github.com/hawk90/revue/issues/1889) [#1890](https://github.com/hawk90/revue/issues/1890) [#1891](https://github.com/hawk90/revue/issues/1891) [#1894](https://github.com/hawk90/revue/issues/1894)
+* cycle_theme follows set_theme, profiler keeps the open frame, devtools docs match the flag ([#1773](https://github.com/hawk90/revue/issues/1773)) ([fc446f1](https://github.com/hawk90/revue/commit/fc446f17dc289de14f434e2a175b6beb9e836aee))
+* **dom:** a repeated element id keeps every node, and get_by_id finds the first ([#1918](https://github.com/hawk90/revue/issues/1918)) ([150a502](https://github.com/hawk90/revue/commit/150a5028c43b745a75615e812f2722e48dcda58f)), closes [#1902](https://github.com/hawk90/revue/issues/1902)
+* **dom:** match attribute selectors the same way for every attribute ([#1917](https://github.com/hawk90/revue/issues/1917)) ([6e269cf](https://github.com/hawk90/revue/commit/6e269cf8c5b794f827af10d54a9e1d23acb47fd6)), closes [#1898](https://github.com/hawk90/revue/issues/1898) [#1899](https://github.com/hawk90/revue/issues/1899) [#1900](https://github.com/hawk90/revue/issues/1900)
+* **dom:** reject unclosed brackets and nth arguments, and glued type selectors ([#1914](https://github.com/hawk90/revue/issues/1914)) ([7d0d9d3](https://github.com/hawk90/revue/commit/7d0d9d324b014da79c69d6ac533927892fdef73c)), closes [#1901](https://github.com/hawk90/revue/issues/1901) [#1906](https://github.com/hawk90/revue/issues/1906)
+* every built-in animation follows reduced motion, also once it is running ([#1830](https://github.com/hawk90/revue/issues/1830)) ([773b5bc](https://github.com/hawk90/revue/commit/773b5bc30b762af37412d13876ca5a354fa6c46a)), closes [#1760](https://github.com/hawk90/revue/issues/1760)
+* gradient box fill and directions, nested ui! children and lowercase text! colors ([#1823](https://github.com/hawk90/revue/issues/1823)) ([22848c4](https://github.com/hawk90/revue/commit/22848c4d45c63d5e625a5b36c1e5da133831e18f))
+* **grid:** items end at their last track instead of covering the gap after it ([#1832](https://github.com/hawk90/revue/issues/1832)) ([30ee467](https://github.com/hawk90/revue/commit/30ee467bd884dcbeea59b79f75e4a6d683ba82bc)), closes [#881](https://github.com/hawk90/revue/issues/881)
+* **render:** the terminal writes a hyperlink or escape-sequence cell again only when it changed ([#1831](https://github.com/hawk90/revue/issues/1831)) ([1ad4d96](https://github.com/hawk90/revue/commit/1ad4d96d947e6b7566ee2a8ee00020fafef37be5)), closes [#1761](https://github.com/hawk90/revue/issues/1761)
+* **style:** drop values that do not parse, keep comments and color alpha ([#1908](https://github.com/hawk90/revue/issues/1908)) ([9bd34da](https://github.com/hawk90/revue/commit/9bd34da2ca31ab914842e61cb132fce1f0d8b1ea)), closes [#1884](https://github.com/hawk90/revue/issues/1884) [#1885](https://github.com/hawk90/revue/issues/1885) [#1886](https://github.com/hawk90/revue/issues/1886) [#1893](https://github.com/hawk90/revue/issues/1893)
+* **style:** high-contrast themes paint the focused widget in the focus color ([#1827](https://github.com/hawk90/revue/issues/1827)) ([1c13b55](https://github.com/hawk90/revue/commit/1c13b55de93731657c9e04d2ae4de548c1f6137a)), closes [#1758](https://github.com/hawk90/revue/issues/1758)
+* **style:** keep every property the child sets in with_inheritance ([#1909](https://github.com/hawk90/revue/issues/1909)) ([7d23f3c](https://github.com/hawk90/revue/commit/7d23f3c5a0f4196b803a85b51f8cf70ffac30f0a)), closes [#1887](https://github.com/hawk90/revue/issues/1887)
+* **testing:** append CI step summaries, real WCAG contrast and deterministic focus order in A11yTestRunner ([#1772](https://github.com/hawk90/revue/issues/1772)) ([f86335c](https://github.com/hawk90/revue/commit/f86335c48207cd3f4d685518893dcfa50c5b3c19))
+* **text:** deprecate CharWidthTable and its TerminalType, which rendering never reads ([#1829](https://github.com/hawk90/revue/issues/1829)) ([d69b919](https://github.com/hawk90/revue/commit/d69b919047452dfcad849adc431fb2de583a3718)), closes [#1759](https://github.com/hawk90/revue/issues/1759)
+* **theme:** cycling into the other kind starts at its first theme ([#1913](https://github.com/hawk90/revue/issues/1913)) ([ea1644c](https://github.com/hawk90/revue/commit/ea1644ca14b5e3541a69f7f92a4b1cb0aeff76ee)), closes [#1892](https://github.com/hawk90/revue/issues/1892)
+
 ## [3.19.0](https://github.com/hawk90/revue/compare/v3.18.0...v3.19.0) (2026-12-07)
 
 
