@@ -207,7 +207,11 @@ impl GestureRecognizer {
             // End drag. Handlers saw it start, so they see it end, even when
             // it turns out to have been a swipe: a terminal that reports motion
             // passes every swipe through the drag threshold on its way.
-            let drag = self.drag_gesture(button, GestureState::Ended);
+            // The end lasts as long as the swipe check below measured
+            let drag = DragGesture {
+                duration: elapsed,
+                ..self.drag_gesture(button, GestureState::Ended)
+            };
             let drag = self.emit(&self.drag_handlers, drag, Gesture::Drag);
             match self.swipe_to(x, y, elapsed, button) {
                 Some(swipe) => Some(self.emit(&self.swipe_handlers, swipe, Gesture::Swipe)),
