@@ -319,3 +319,41 @@ fn test_empty_handler_dispatch() {
 }
 
 // =============================================================================
+
+#[test]
+fn a_handler_of_any_one_kind_makes_it_not_empty() {
+    let mut simple = EventHandler::new();
+    simple.on(|_| true);
+    assert!(!simple.is_empty());
+
+    let mut bubble = EventHandler::new();
+    bubble.on_bubble(|_, _| true);
+    assert!(!bubble.is_empty());
+
+    let mut capture = EventHandler::new();
+    capture.on_capture(|_, _| true);
+    assert!(!capture.is_empty());
+}
+
+#[test]
+fn removing_an_unknown_id_removes_nothing_whatever_is_registered() {
+    let mut handler = EventHandler::new();
+    let gone = handler.on_capture(|_, _| true);
+    assert!(handler.remove(gone));
+    handler.on_bubble(|_, _| true);
+    handler.on(|_| true);
+    handler.on(|_| true);
+
+    assert!(!handler.remove(gone));
+    assert_eq!(handler.handler_count(), 3);
+}
+
+#[test]
+fn removing_a_capture_handler_beside_a_simple_one_counts_both_lists() {
+    let mut handler = EventHandler::new();
+    let capture = handler.on_capture(|_, _| true);
+    handler.on(|_| true);
+
+    assert!(handler.remove(capture));
+    assert_eq!(handler.handler_count(), 1);
+}

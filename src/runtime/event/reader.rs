@@ -311,6 +311,10 @@ mod tests {
             (KeyCode::PageDown, Key::PageDown),
             (KeyCode::F(1), Key::F(1)),
             (KeyCode::F(12), Key::F(12)),
+            (KeyCode::Delete, Key::Delete),
+            (KeyCode::Insert, Key::Insert),
+            (KeyCode::Null, Key::Null),
+            (KeyCode::CapsLock, Key::Unknown),
         ];
 
         for (ct_code, expected_key) in keys {

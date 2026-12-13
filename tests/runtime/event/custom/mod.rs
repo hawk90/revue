@@ -1,8 +1,8 @@
 //! Custom event tests
 
 use revue::event::{
-    AppEvent, CustomEvent, CustomEventBus, EventDispatcher, EventMeta, EventPriority,
-    EventResponse, HandlerOptions, NavigateEvent,
+    AppEvent, CustomEvent, CustomEventBus, DispatchPhase, EventDispatcher, EventMeta,
+    EventPriority, EventResponse, HandlerOptions, NavigateEvent,
 };
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, RwLock};
@@ -284,8 +284,16 @@ fn test_event_response() {
     assert!(!EventResponse::Handled.should_stop());
 
     assert!(EventResponse::Cancel.should_cancel());
+    assert!(!EventResponse::Cancel.should_stop());
     assert!(EventResponse::StopAndCancel.should_stop());
     assert!(EventResponse::StopAndCancel.should_cancel());
+    for r in [
+        EventResponse::Handled,
+        EventResponse::Ignored,
+        EventResponse::StopPropagation,
+    ] {
+        assert!(!r.should_cancel(), "{r:?}");
+    }
 }
 
 #[test]
@@ -379,4 +387,151 @@ fn a_handler_can_register_and_remove_handlers_while_dispatched() {
     // The second dispatch ran `first` once more (adding a handler) and then
     // the remover took `first` out: 2 + 1 (remover) + 1 (added) - 1 (first).
     assert_eq!(after_off, 3);
+}
+
+struct OtherEvent;
+
+impl CustomEvent for OtherEvent {
+    fn event_type() -> &'static str {
+        "other"
+    }
+}
+
+/// A handler that records `name` and the phase it ran in, then answers `response`
+fn recorder(
+    log: &Arc<RwLock<Vec<(&'static str, DispatchPhase)>>>,
+    name: &'static str,
+    response: EventResponse,
+) -> impl Fn(&TestEvent, &mut EventMeta) -> EventResponse + Send + Sync + 'static {
+    let log = Arc::clone(log);
+    move |_, meta| {
+        log.write().unwrap().push((name, meta.phase));
+        response
+    }
+}
+
+#[test]
+fn capture_handlers_run_first_in_the_capture_phase() {
+    let log = Arc::new(RwLock::new(Vec::new()));
+    let mut d = EventDispatcher::new();
+    d.on::<TestEvent>(recorder(&log, "target", EventResponse::Handled));
+    d.on_with_options::<TestEvent>(
+        recorder(&log, "capture", EventResponse::Handled),
+        HandlerOptions::new().capture(true),
+    );
+
+    let result = d.dispatch(TestEvent { value: 0 });
+    assert_eq!(
+        *log.read().unwrap(),
+        [
+            ("capture", DispatchPhase::Capture),
+            ("target", DispatchPhase::Target)
+        ]
+    );
+    assert_eq!(result.handler_count, 2);
+    assert!(!result.cancelled);
+    assert!(!result.propagation_stopped);
+}
+
+#[test]
+fn a_capture_handler_that_stops_keeps_every_later_handler_out() {
+    let log = Arc::new(RwLock::new(Vec::new()));
+    let mut d = EventDispatcher::new();
+    let capture = HandlerOptions::new().capture(true);
+    d.on_with_options::<TestEvent>(
+        recorder(&log, "stops", EventResponse::StopPropagation),
+        capture.clone(),
+    );
+    d.on_with_options::<TestEvent>(recorder(&log, "capture", EventResponse::Handled), capture);
+    d.on::<TestEvent>(recorder(&log, "target", EventResponse::Handled));
+
+    let result = d.dispatch(TestEvent { value: 0 });
+    assert_eq!(*log.read().unwrap(), [("stops", DispatchPhase::Capture)]);
+    assert_eq!(result.handler_count, 1);
+    assert!(result.propagation_stopped);
+}
+
+#[test]
+fn a_capture_handler_can_cancel_and_let_the_rest_run() {
+    let log = Arc::new(RwLock::new(Vec::new()));
+    let mut d = EventDispatcher::new();
+    d.on_with_options::<TestEvent>(
+        recorder(&log, "cancels", EventResponse::Cancel),
+        HandlerOptions::new().capture(true),
+    );
+    d.on::<TestEvent>(recorder(&log, "target", EventResponse::Handled));
+
+    let result = d.dispatch(TestEvent { value: 0 });
+    assert_eq!(log.read().unwrap().len(), 2);
+    assert!(result.cancelled);
+    assert!(!result.propagation_stopped);
+}
+
+#[test]
+fn an_immediate_stop_in_a_capture_handler_ends_the_capture_phase() {
+    let log = Arc::new(RwLock::new(Vec::new()));
+    let mut d = EventDispatcher::new();
+    let capture = HandlerOptions::new().capture(true);
+    let first = recorder(&log, "first", EventResponse::Handled);
+    d.on_with_options::<TestEvent>(
+        move |e, meta| {
+            meta.stop_immediate_propagation();
+            first(e, meta)
+        },
+        capture.clone(),
+    );
+    d.on_with_options::<TestEvent>(recorder(&log, "second", EventResponse::Handled), capture);
+
+    d.dispatch(TestEvent { value: 0 });
+    assert_eq!(*log.read().unwrap(), [("first", DispatchPhase::Capture)]);
+}
+
+#[test]
+fn a_once_capture_handler_runs_once_and_leaves_the_others() {
+    let log = Arc::new(RwLock::new(Vec::new()));
+    let mut d = EventDispatcher::new();
+    d.on_with_options::<TestEvent>(
+        recorder(&log, "once", EventResponse::Handled),
+        HandlerOptions::new().capture(true).once(true),
+    );
+    d.on::<TestEvent>(recorder(&log, "always", EventResponse::Handled));
+
+    d.dispatch(TestEvent { value: 0 });
+    d.dispatch(TestEvent { value: 0 });
+    let names: Vec<_> = log.read().unwrap().iter().map(|(n, _)| *n).collect();
+    assert_eq!(names, ["once", "always", "always"]);
+    assert_eq!(d.handler_count::<TestEvent>(), 1);
+}
+
+#[test]
+fn off_all_removes_one_event_types_handlers_only() {
+    let mut d = EventDispatcher::new();
+    d.on::<TestEvent>(|_, _| EventResponse::Handled);
+    d.on::<TestEvent>(|_, _| EventResponse::Handled);
+    d.on::<OtherEvent>(|_, _| EventResponse::Handled);
+
+    d.off_all::<TestEvent>();
+    assert!(!d.has_handlers::<TestEvent>());
+    assert_eq!(d.dispatch(TestEvent { value: 0 }).handler_count, 0);
+    assert_eq!(d.handler_count::<OtherEvent>(), 1);
+}
+
+#[test]
+fn a_bus_handler_registered_with_options_can_be_removed() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let seen = Arc::clone(&calls);
+    let mut bus = CustomEventBus::new();
+    let id = bus.on_with_options::<TestEvent>(
+        move |_, _| {
+            seen.fetch_add(1, Ordering::SeqCst);
+            EventResponse::Handled
+        },
+        HandlerOptions::new(),
+    );
+
+    bus.emit(TestEvent { value: 0 });
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    bus.off(id);
+    bus.emit(TestEvent { value: 0 });
+    assert_eq!(calls.load(Ordering::SeqCst), 1, "removed");
 }

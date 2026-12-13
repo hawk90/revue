@@ -523,6 +523,15 @@ mod tests {
 
         let event = KeyEvent::new(Key::Tab);
         assert!(!event.is_shift_tab());
+
+        // Shift on any other key is not Shift+Tab
+        let event = KeyEvent {
+            key: Key::Enter,
+            ctrl: false,
+            alt: false,
+            shift: true,
+        };
+        assert!(!event.is_shift_tab());
     }
 
     #[test]
