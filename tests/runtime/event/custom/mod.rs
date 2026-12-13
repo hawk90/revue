@@ -529,7 +529,9 @@ fn a_bus_handler_registered_with_options_can_be_removed() {
         HandlerOptions::new(),
     );
 
+    bus.emit(TestEvent { value: 0 });
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
     bus.off(id);
     bus.emit(TestEvent { value: 0 });
-    assert_eq!(calls.load(Ordering::SeqCst), 0);
+    assert_eq!(calls.load(Ordering::SeqCst), 1, "removed");
 }
