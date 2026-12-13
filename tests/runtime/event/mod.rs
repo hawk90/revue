@@ -1,6 +1,7 @@
 //! Event module tests
 
 mod click;
+mod click_detector;
 mod custom;
 mod drag;
 mod focus;
