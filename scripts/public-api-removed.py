@@ -17,9 +17,14 @@ signatures that use it print, and nothing breaks (#1445).
 Nor is a removed impl of a nightly-only auto trait (`Freeze`,
 `UnsafeUnpin`): stable code cannot name them, so a type that gains
 interior mutability and stops being `Freeze` breaks nobody (#1516).
+
+Nor is a removed line that the diff adds back unchanged elsewhere: a
+split impl block or a moved item prints the same line in another hunk
+(#1948). Each added copy forgives one removed copy.
 """
 import re
 import sys
+from collections import Counter
 
 # Auto traits that exist only on nightly: an impl of one, or of its negation
 UNSTABLE_AUTO_TRAIT = re.compile(
@@ -69,6 +74,16 @@ def real_removals(old_lines, diff_lines):
             removed.append(line[1:])
         elif line.startswith("+"):
             added.append(line[1:])
+
+    # A line added back unchanged moved and was not removed
+    left = Counter(removed) & Counter(added)
+    kept = []
+    for line in removed:
+        if left[line]:
+            left[line] -= 1
+        else:
+            kept.append(line)
+    removed = kept
 
     # A removed line: its unnameable paths may become any path with the
     # same last segment; every other path must stay as it was
@@ -139,6 +154,20 @@ SELF_TEST_CASES = [
         True,
     ),
     ("item removed", ["-pub struct revue::widget::Bar"], True),
+    (
+        "line moved to another hunk",
+        ["-pub fn revue::widget::Foo::c(&self) -> u8", "+pub fn revue::widget::Foo::c(&self) -> u8"],
+        False,
+    ),
+    (
+        "one of two copies removed",
+        [
+            "-pub fn revue::widget::Foo::c(&self) -> u8",
+            "-pub fn revue::widget::Foo::c(&self) -> u8",
+            "+pub fn revue::widget::Foo::c(&self) -> u8",
+        ],
+        True,
+    ),
     ("only additions", ["+pub fn revue::widget::Foo::e(&self)"], False),
     (
         "a nightly-only auto trait flipped",
