@@ -275,6 +275,12 @@ fn parse_root_variables_str(
             break;
         }
 
+        // An empty declaration: nothing to read
+        if bytes[pos] == b';' {
+            pos += 1;
+            continue;
+        }
+
         // Variable name starts with --
         if !bytes[pos..].starts_with(b"--") {
             return Err(make_error(
@@ -286,14 +292,18 @@ fn parse_root_variables_str(
             .suggest("use '--variable-name: value;' format"));
         }
 
-        // Read variable name (ASCII only, safe to use byte indexing)
+        // Read variable name, up to a space, a comment or the ':'
         let start = pos;
-        while pos < bytes.len() && bytes[pos] != b':' && !bytes[pos].is_ascii_whitespace() {
+        while pos < bytes.len()
+            && bytes[pos] != b':'
+            && !bytes[pos].is_ascii_whitespace()
+            && !bytes[pos..].starts_with(b"/*")
+        {
             pos += 1;
         }
         let name = css[start..pos].to_string();
 
-        pos = skip_whitespace_bytes(bytes, pos);
+        pos = skip_whitespace_and_comments_bytes(bytes, pos);
 
         // Expect ':'
         if pos >= bytes.len() || bytes[pos] != b':' {
@@ -307,14 +317,8 @@ fn parse_root_variables_str(
         }
         pos += 1;
 
-        pos = skip_whitespace_bytes(bytes, pos);
-
-        // Read value until ';' or '}'
-        let start = pos;
-        while pos < bytes.len() && bytes[pos] != b';' && bytes[pos] != b'}' {
-            pos += 1;
-        }
-        let value = css[start..pos].trim().to_string();
+        let (value, new_pos) = scan_value(css, pos);
+        pos = new_pos;
 
         sheet.variables.insert(name, value);
 
@@ -362,51 +366,36 @@ fn parse_declarations_str(
             break;
         }
 
-        // Read property name
-        let start = pos;
-        while pos < bytes.len() && bytes[pos] != b':' && bytes[pos] != b'}' {
-            pos += 1;
+        // Read property name, up to its ':'. A comment counts for a space.
+        let mut property = String::new();
+        let mut start = pos;
+        while pos < bytes.len() && !matches!(bytes[pos], b':' | b';' | b'}') {
+            if bytes[pos..].starts_with(b"/*") {
+                property.push_str(&css[start..pos]);
+                property.push(' ');
+                pos = skip_comment(css, pos);
+                start = pos;
+            } else {
+                pos += 1;
+            }
         }
-        let property = css[start..pos].trim().to_string();
+        property.push_str(&css[start..pos]);
+        let property = property.trim().to_string();
 
         if pos >= bytes.len() || bytes[pos] == b'}' {
             break;
         }
 
-        // Skip ':'
-        pos += 1;
-        pos = skip_whitespace_bytes(bytes, pos);
-
-        // Read value until ';' or '}'. A comment counts for a space, as in CSS,
-        // and nothing inside one ends the value.
-        let mut value = String::new();
-        let mut start = pos;
-        let mut paren_depth: i32 = 0;
-        let mut quote = None;
-        while pos < bytes.len() {
-            match (quote, bytes[pos]) {
-                // A string ends at its quote, or at the line end if it is broken
-                (Some(open), c) if c == open || c == b'\n' => quote = None,
-                (Some(_), _) => {}
-                (None, c @ (b'"' | b'\'')) => quote = Some(c),
-                (None, b'/') if bytes.get(pos + 1) == Some(&b'*') => {
-                    value.push_str(&css[start..pos]);
-                    value.push(' ');
-                    pos = css[pos + 2..]
-                        .find("*/")
-                        .map_or(bytes.len(), |end| pos + 2 + end + 2);
-                    start = pos;
-                    continue;
-                }
-                (None, b'(') => paren_depth += 1,
-                (None, b')') => paren_depth = paren_depth.saturating_sub(1),
-                (None, b';' | b'}') if paren_depth == 0 => break,
-                _ => {}
-            }
+        // No ':' before the ';': an invalid (or empty) declaration, which CSS
+        // drops up to its ';' (#1984)
+        if bytes[pos] == b';' {
             pos += 1;
+            continue;
         }
-        value.push_str(&css[start..pos]);
-        let value = without_important(value.trim()).to_string();
+
+        // The value, after the ':'
+        let (value, new_pos) = scan_value(css, pos + 1);
+        pos = new_pos;
 
         if !property.is_empty() {
             declarations.push(Declaration { property, value });
@@ -418,6 +407,51 @@ fn parse_declarations_str(
     }
 
     Ok((declarations, pos))
+}
+
+/// The position after the `/* ... */` comment that starts at `pos`; the
+/// end of the input when it is never closed
+fn skip_comment(css: &str, pos: usize) -> usize {
+    css[pos + 2..]
+        .find("*/")
+        .map_or(css.len(), |end| pos + 2 + end + 2)
+}
+
+/// Read a declaration value from `pos` up to the `;` or `}` that ends it;
+/// returns it trimmed, without a trailing `!important`, and the position of
+/// that `;` or `}` (or the end of the input)
+///
+/// A comment counts for a space, as in CSS, and nothing inside one, a
+/// string or parentheses ends the value. A stray `)` is part of the value
+/// and closes nothing.
+fn scan_value(css: &str, mut pos: usize) -> (String, usize) {
+    let bytes = css.as_bytes();
+    let mut value = String::new();
+    let mut start = pos;
+    let mut paren_depth = 0_usize;
+    let mut quote = None;
+    while pos < bytes.len() {
+        match (quote, bytes[pos]) {
+            // A string ends at its quote, or at the line end if it is broken
+            (Some(open), c) if c == open || c == b'\n' => quote = None,
+            (Some(_), _) => {}
+            (None, c @ (b'"' | b'\'')) => quote = Some(c),
+            (None, b'/') if bytes.get(pos + 1) == Some(&b'*') => {
+                value.push_str(&css[start..pos]);
+                value.push(' ');
+                pos = skip_comment(css, pos);
+                start = pos;
+                continue;
+            }
+            (None, b'(') => paren_depth += 1,
+            (None, b')') => paren_depth = paren_depth.saturating_sub(1),
+            (None, b';' | b'}') if paren_depth == 0 => break,
+            _ => {}
+        }
+        pos += 1;
+    }
+    value.push_str(&css[start..pos]);
+    (without_important(value.trim()).to_string(), pos)
 }
 
 /// `value` without a trailing `!important` (`!` and `important` in any ASCII

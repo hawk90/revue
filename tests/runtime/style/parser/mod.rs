@@ -9,6 +9,7 @@ use revue::testing::MockTime;
 use serial_test::serial;
 use std::time::Duration;
 
+mod properties;
 mod values;
 
 #[test]
@@ -1158,4 +1159,112 @@ fn test_apply_important_declaration_applies() {
     // A value that is only the flag is invalid and keeps the earlier value
     let style = apply_to(&Style::default(), "color: blue; color: !important;");
     assert_eq!(style.visual.color, Color::BLUE);
+}
+
+// =====================================================
+// Declarations CSS recovers from (#1984)
+// =====================================================
+
+/// The (property, value) pairs of the first rule of `css`
+fn declarations(css: &str) -> Vec<(String, String)> {
+    parse_css(css).unwrap().rules[0]
+        .declarations
+        .iter()
+        .map(|d| (d.property.clone(), d.value.clone()))
+        .collect()
+}
+
+fn pairs(expected: &[(&str, &str)]) -> Vec<(String, String)> {
+    expected
+        .iter()
+        .map(|(p, v)| (p.to_string(), v.to_string()))
+        .collect()
+}
+
+#[test]
+fn test_parse_empty_and_invalid_declarations_are_skipped_up_to_their_semicolon() {
+    for (css, expected) in [
+        (
+            ".a { width: 1;; color: red }",
+            &[("width", "1"), ("color", "red")][..],
+        ),
+        (".a { ;width: 1 }", &[("width", "1")][..]),
+        (".a { ; ; }", &[][..]),
+        (".a { color red; width: 5 }", &[("width", "5")][..]),
+        (".a { color red }", &[][..]),
+        (
+            ".a { width: 1; color red; height: 2; }",
+            &[("width", "1"), ("height", "2")][..],
+        ),
+    ] {
+        assert_eq!(declarations(css), pairs(expected), "{css}");
+    }
+}
+
+#[test]
+fn test_parse_comment_in_a_property_name_counts_as_a_space() {
+    for (css, expected) in [
+        (".a { color/*x*/: red }", &[("color", "red")][..]),
+        (".a { /*x*/color /*y*/ : red }", &[("color", "red")][..]),
+        // A `:` or `;` inside the comment does not end the name
+        (".a { color/* a: b; */: red }", &[("color", "red")][..]),
+        // Between two letters it splits the name, which is then unknown
+        (".a { co/**/lor: red }", &[("co lor", "red")][..]),
+    ] {
+        assert_eq!(declarations(css), pairs(expected), "{css}");
+    }
+    let style = apply_to(&Style::default(), "color/*x*/: red;");
+    assert_eq!(style.visual.color, Color::RED);
+}
+
+#[test]
+fn test_parse_stray_close_paren_does_not_swallow_the_rest() {
+    let sheet = parse_css(".a { color: red); } .b { color: blue; }").unwrap();
+    let selectors: Vec<&str> = sheet.rules.iter().map(|r| r.selector.as_str()).collect();
+    assert_eq!(selectors, [".a", ".b"]);
+    assert_eq!(sheet.rules[0].declarations[0].value, "red)");
+    assert_eq!(sheet.rules[1].declarations[0].value, "blue");
+    // Two stray, then a balanced pair: the `;` inside it still stays
+    assert_eq!(
+        declarations(".a { x: a)) f(b; c); y: 1 }"),
+        pairs(&[("x", "a)) f(b; c)"), ("y", "1")])
+    );
+    let style = parse_css(".a { width: 3); } .b { color: blue; }")
+        .unwrap()
+        .apply(".b", &Style::default());
+    assert_eq!(style.visual.color, Color::BLUE);
+}
+
+#[test]
+fn test_root_values_skip_comments_and_keep_quotes_and_parentheses() {
+    let sheet = parse_css(
+        r#":root {
+            --c: red /* brand */;
+            --d: /* lead */ blue;
+            --f: "a;b";
+            --g: f(a; b) x;
+            --h: rgb(1, 2, 3) !important;
+            --i/*x*/: 4;
+            --j: 5;;
+            ;--k: 6;
+        }
+        .t { color: var(--c); background: var(--d); }
+        .u { color: var(--h); }"#,
+    )
+    .unwrap();
+    let var = |name: &str| sheet.variable(name).map(str::to_string);
+    assert_eq!(var("--c").as_deref(), Some("red"));
+    assert_eq!(var("--d").as_deref(), Some("blue"));
+    assert_eq!(var("--f").as_deref(), Some("\"a;b\""));
+    assert_eq!(var("--g").as_deref(), Some("f(a; b) x"));
+    assert_eq!(var("--h").as_deref(), Some("rgb(1, 2, 3)"));
+    assert_eq!(var("--i").as_deref(), Some("4"));
+    assert_eq!(var("--j").as_deref(), Some("5"));
+    assert_eq!(var("--k").as_deref(), Some("6"));
+    assert_eq!(sheet.variables.len(), 8);
+    let style = sheet.apply(".t", &Style::default());
+    assert_eq!(style.visual.color, Color::RED);
+    assert_eq!(style.visual.background, Color::BLUE);
+    let style = sheet.apply(".u", &Style::default());
+    assert_eq!(style.visual.color, Color::rgb(1, 2, 3));
 }
