@@ -145,8 +145,8 @@ impl ClickDetector {
     /// # Click Detection Logic
     ///
     /// - **Single click**: Detected after timeout with no subsequent click
-    /// - **Double click**: Two clicks within threshold time and distance
-    /// - **Triple click**: Three clicks within threshold time and distance
+    /// - **Double click**: Two clicks less than the threshold apart, within the distance
+    /// - **Triple click**: Three clicks, each less than the threshold after the last, within the distance
     ///
     /// # Returns
     ///
@@ -158,8 +158,9 @@ impl ClickDetector {
         let now = crate::utils::clock::now();
 
         if let Some((last_time, last_x, last_y)) = self.last_click {
-            // Check if within time threshold
-            if now.duration_since(last_time) > self.double_click_threshold {
+            // The window is half-open, [0, threshold): at the threshold it
+            // has closed, as `check_timeout` and `time_until_timeout` agree
+            if now.duration_since(last_time) >= self.double_click_threshold {
                 // Too much time elapsed, start new sequence
                 self.click_count = 1;
                 self.last_click = Some((now, x, y));
@@ -212,7 +213,7 @@ impl ClickDetector {
     pub fn check_timeout(&mut self) -> Option<ClickType> {
         if self.click_count == 1 {
             if let Some((last_time, _, _)) = self.last_click {
-                if crate::utils::clock::since(last_time) > self.double_click_threshold {
+                if crate::utils::clock::since(last_time) >= self.double_click_threshold {
                     // Timeout expired, emit single click
                     let result = Some(ClickType::Single);
                     self.reset();

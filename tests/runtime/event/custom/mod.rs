@@ -578,3 +578,100 @@ mod order {
         }
     }
 }
+
+// A `once` handler is out of the table before it runs (#1964)
+
+#[test]
+fn a_once_handler_that_redispatches_its_event_runs_once() {
+    // It used to see itself in the nested dispatch and recurse until the
+    // stack overflowed. Run it on a thread so a regression fails, not aborts.
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::Builder::new()
+        .stack_size(8 << 20)
+        .spawn(move || {
+            let calls = Arc::new(AtomicUsize::new(0));
+            let mut d = EventDispatcher::new();
+            let inner = d.clone();
+            let c = Arc::clone(&calls);
+            d.once::<TestEvent>(move |e, _| {
+                // Stop a regression after a few levels instead of overflowing
+                if c.fetch_add(1, Ordering::SeqCst) < 3 {
+                    inner.dispatch(TestEvent { value: e.value + 1 });
+                }
+                EventResponse::Handled
+            });
+            let result = d.dispatch(TestEvent { value: 0 });
+            let _ = tx.send((
+                calls.load(Ordering::SeqCst),
+                result.handler_count,
+                d.handler_count::<TestEvent>(),
+            ));
+        })
+        .unwrap();
+    let (calls, ran, left) = rx
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .expect("dispatch hung");
+    assert_eq!(calls, 1);
+    assert_eq!(ran, 1);
+    assert_eq!(left, 0);
+}
+
+#[test]
+fn a_handler_removed_by_an_earlier_one_does_not_run() {
+    let log = Arc::new(RwLock::new(Vec::new()));
+    let mut d = EventDispatcher::new();
+    let remover = std::sync::Mutex::new(d.clone());
+    let later = Arc::new(std::sync::Mutex::new(None));
+    let l = Arc::clone(&later);
+    let log1 = Arc::clone(&log);
+    d.on_with_options::<TestEvent>(
+        move |_, _| {
+            log1.write().unwrap().push("first");
+            if let Some(id) = l.lock().unwrap().take() {
+                remover.lock().unwrap().off(id);
+            }
+            EventResponse::Handled
+        },
+        HandlerOptions::new().priority(EventPriority::High),
+    );
+    let log2 = Arc::clone(&log);
+    let id = d.on::<TestEvent>(move |_, _| {
+        log2.write().unwrap().push("removed");
+        EventResponse::Handled
+    });
+    *later.lock().unwrap() = Some(id);
+
+    let result = d.dispatch(TestEvent { value: 0 });
+    assert_eq!(*log.read().unwrap(), ["first"]);
+    assert_eq!(result.handler_count, 1);
+    assert_eq!(d.handler_count::<TestEvent>(), 1);
+}
+
+#[test]
+fn threads_dispatching_together_run_a_once_handler_once() {
+    for _ in 0..50 {
+        let calls = Arc::new(AtomicUsize::new(0));
+        let mut d = EventDispatcher::new();
+        let c = Arc::clone(&calls);
+        d.once::<TestEvent>(move |_, _| {
+            c.fetch_add(1, Ordering::SeqCst);
+            // Hold the handler open so the threads overlap inside it
+            std::thread::sleep(std::time::Duration::from_millis(2));
+            EventResponse::Handled
+        });
+        let start = Arc::new(std::sync::Barrier::new(4));
+        let threads: Vec<_> = (0..4)
+            .map(|_| {
+                let d = d.clone();
+                let start = Arc::clone(&start);
+                std::thread::spawn(move || {
+                    start.wait();
+                    d.dispatch(TestEvent { value: 0 }).handler_count
+                })
+            })
+            .collect();
+        let ran: usize = threads.into_iter().map(|t| t.join().unwrap()).sum();
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        assert_eq!(ran, 1);
+    }
+}

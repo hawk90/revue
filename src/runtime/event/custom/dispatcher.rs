@@ -14,7 +14,6 @@ pub struct EventDispatcher {
     /// Handlers indexed by event TypeId for O(1) lookup
     /// Each TypeId maps to a list of handlers sorted by priority
     handlers: Arc<RwLock<HashMap<TypeId, Vec<HandlerEntry>>>>,
-    pending_removals: Arc<RwLock<Vec<CustomHandlerId>>>,
 }
 
 impl EventDispatcher {
@@ -22,7 +21,6 @@ impl EventDispatcher {
     pub fn new() -> Self {
         Self {
             handlers: Arc::new(RwLock::new(HashMap::new())),
-            pending_removals: Arc::new(RwLock::new(Vec::new())),
         }
     }
 
@@ -113,7 +111,6 @@ impl EventDispatcher {
     pub fn dispatch_envelope<E: CustomEvent>(&self, envelope: EventEnvelope<E>) -> DispatchResult {
         let EventEnvelope { event, mut meta } = envelope;
         let type_id = TypeId::of::<E>();
-        let mut handlers_to_remove = Vec::new();
         let mut handler_count = 0;
 
         // Take a snapshot of this type's handlers (O(1) lookup by TypeId) and
@@ -141,12 +138,11 @@ impl EventDispatcher {
         // Process capture phase handlers first
         for entry in type_handlers.iter().filter(|h| h.options.capture) {
             meta.phase = DispatchPhase::Capture;
+            if !self.claim(type_id, entry) {
+                continue;
+            }
             let response = (entry.handler)(&event, &mut meta);
             handler_count += 1;
-
-            if entry.options.once {
-                handlers_to_remove.push(entry.id);
-            }
 
             if response.should_cancel() {
                 meta.cancel();
@@ -163,12 +159,11 @@ impl EventDispatcher {
         if !meta.is_propagation_stopped() {
             for entry in type_handlers.iter().filter(|h| !h.options.capture) {
                 meta.phase = DispatchPhase::Target;
+                if !self.claim(type_id, entry) {
+                    continue;
+                }
                 let response = (entry.handler)(&event, &mut meta);
                 handler_count += 1;
-
-                if entry.options.once {
-                    handlers_to_remove.push(entry.id);
-                }
 
                 if response.should_cancel() {
                     meta.cancel();
@@ -181,16 +176,6 @@ impl EventDispatcher {
                 }
             }
         }
-
-        // Remove one-time handlers
-        if !handlers_to_remove.is_empty() {
-            if let Ok(mut pending) = self.pending_removals.write() {
-                pending.extend(handlers_to_remove);
-            }
-        }
-
-        // Clean up pending removals
-        self.cleanup_handlers();
 
         DispatchResult {
             event_id: meta.id,
@@ -219,25 +204,28 @@ impl EventDispatcher {
             .unwrap_or(0)
     }
 
-    fn cleanup_handlers(&self) {
-        let pending = {
-            let mut pending = match self.pending_removals.write() {
-                Ok(p) => p,
-                Err(_) => return,
-            };
-            std::mem::take(&mut *pending)
+    /// Whether a handler from the dispatch's snapshot may run now: only if
+    /// it is still registered (an earlier handler may have removed it), and a
+    /// `once` handler is taken out before it runs, so no other dispatch,
+    /// nested in it or on another thread, runs it again (#1964). The lock is
+    /// released before the handler is called.
+    fn claim(&self, type_id: TypeId, entry: &HandlerEntry) -> bool {
+        let Ok(mut handlers) = self.handlers.write() else {
+            return false;
         };
-
-        if !pending.is_empty() {
-            if let Ok(mut handlers) = self.handlers.write() {
-                // Remove pending handler IDs from all type lists
-                for type_handlers in handlers.values_mut() {
-                    type_handlers.retain(|h| !pending.contains(&h.id));
-                }
-                // Clean up empty type lists
-                handlers.retain(|_, list| !list.is_empty());
+        let Some(list) = handlers.get_mut(&type_id) else {
+            return false;
+        };
+        let Some(at) = list.iter().position(|h| h.id == entry.id) else {
+            return false;
+        };
+        if entry.options.once {
+            list.remove(at);
+            if list.is_empty() {
+                handlers.remove(&type_id);
             }
         }
+        true
     }
 }
 
@@ -251,7 +239,6 @@ impl Clone for EventDispatcher {
     fn clone(&self) -> Self {
         Self {
             handlers: Arc::clone(&self.handlers),
-            pending_removals: Arc::clone(&self.pending_removals),
         }
     }
 }
