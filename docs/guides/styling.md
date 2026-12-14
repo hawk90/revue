@@ -125,6 +125,10 @@ vstack()
 
 ## CSS Properties
 
+As in CSS, property names, keywords, units and function names are ASCII
+case-insensitive (`COLOR: RGB(1, 2, 3)` is `color: rgb(1, 2, 3)`); custom
+property names (`--brand`) and `@keyframes` names are not.
+
 ### Colors
 
 ```css

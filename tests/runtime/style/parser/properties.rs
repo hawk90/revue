@@ -303,3 +303,27 @@ proptest! {
         prop_assert_eq!(color(h + 360 * k), color(h));
     }
 }
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(500))]
+
+    /// `rgb(r, g, b)` in any letter case is `Color::rgb(r, g, b)` (#1990)
+    #[test]
+    fn rgb_in_any_case(r: u8, g: u8, b: u8, upper in prop::array::uniform4(any::<bool>())) {
+        use revue::style::{Color, Style};
+        let name: String = "rgba"
+            .chars()
+            .zip(upper)
+            .map(|(c, up)| if up { c.to_ascii_uppercase() } else { c })
+            .collect();
+        // `rgb` with the first three letters, `rgba` with all four
+        for name in [&name[..3], name.as_str()] {
+            let color = parse_css(&format!(".a {{ color: {name}({r}, {g}, {b}); }}"))
+                .unwrap()
+                .apply(".a", &Style::default())
+                .visual
+                .color;
+            prop_assert_eq!(color, Color::rgb(r, g, b), "{}", name);
+        }
+    }
+}

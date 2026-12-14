@@ -11,6 +11,7 @@ use crate::style::{
     AlignItems, AlignSelf, BorderStyle, Display, FlexDirection, FlexWrap, FontWeight,
     JustifyContent, Overflow, Position, TextAlign, TextDecoration,
 };
+use std::borrow::Cow;
 use std::collections::HashMap;
 
 /// Apply a declaration to a style
@@ -22,6 +23,13 @@ pub fn apply_declaration(
 ) {
     // Variables first, so a shorthand parses the substituted tokens.
     let value = substitute_vars(value, vars);
+    // Property names and everything these properties take - keywords,
+    // units, function names, hex digits, color names - are ASCII
+    // case-insensitive, as in CSS (#1990). (Variable names are not: they
+    // are substituted already.)
+    let property = ascii_lowercase(property);
+    let property = property.as_ref();
+    let value = ascii_lowercase(value.as_ref());
     let value = value.as_ref();
 
     // Try each category of properties
@@ -38,6 +46,15 @@ pub fn apply_declaration(
         return;
     }
     apply_visual(style, property, value);
+}
+
+/// `s` in ASCII lowercase, borrowed when it already is
+fn ascii_lowercase(s: &str) -> Cow<'_, str> {
+    if s.bytes().any(|b| b.is_ascii_uppercase()) {
+        Cow::Owned(s.to_ascii_lowercase())
+    } else {
+        Cow::Borrowed(s)
+    }
 }
 
 /// The keyword values of each property, with the CSS aliases that mean the same

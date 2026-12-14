@@ -78,13 +78,13 @@ pub fn parse(css: &str) -> Result<StyleSheet, ParseError> {
         }
 
         // Check for CSS variable definition (in :root)
-        if bytes[pos..].starts_with(b":root") {
+        if starts_with_ignore_case(&bytes[pos..], b":root") {
             pos = parse_root_variables_str(css, pos, &mut sheet)?;
             continue;
         }
 
         // Check for @keyframes definition
-        if bytes[pos..].starts_with(b"@keyframes") {
+        if starts_with_ignore_case(&bytes[pos..], b"@keyframes") {
             if sheet.keyframes.len() >= MAX_KEYFRAMES {
                 return Err(limit_error(
                     css,
@@ -192,6 +192,14 @@ fn parse_rule(
         },
         pos,
     ))
+}
+
+/// Whether `bytes` starts with `prefix` in any ASCII case: at-rule names and
+/// pseudo-classes are case-insensitive, as in CSS (#1990)
+fn starts_with_ignore_case(bytes: &[u8], prefix: &[u8]) -> bool {
+    bytes
+        .get(..prefix.len())
+        .is_some_and(|start| start.eq_ignore_ascii_case(prefix))
 }
 
 /// Skip ASCII whitespace using byte slice (no allocation)
@@ -381,7 +389,14 @@ fn parse_declarations_str(
             }
         }
         property.push_str(&css[start..pos]);
-        let property = property.trim().to_string();
+        // A property name is ASCII case-insensitive; a custom property's
+        // (`--name`) is not (#1990)
+        let property = property.trim();
+        let property = if property.starts_with("--") {
+            property.to_string()
+        } else {
+            property.to_ascii_lowercase()
+        };
 
         if pos >= bytes.len() || bytes[pos] == b'}' {
             break;
@@ -634,8 +649,8 @@ fn parse_keyframe_selector(css: &str, mut pos: usize) -> Result<(u8, usize), Par
 
     let selector = css[start..pos].trim();
     let percent = match selector {
-        "from" => 0,
-        "to" => 100,
+        s if s.eq_ignore_ascii_case("from") => 0,
+        s if s.eq_ignore_ascii_case("to") => 100,
         s if s.ends_with('%') => {
             let num_str = &s[..s.len() - 1];
             num_str

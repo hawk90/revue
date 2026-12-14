@@ -31,6 +31,9 @@ fn parse_animation_shorthand(value: &str) -> CssAnimationProperties {
     let mut found_duration = false;
 
     for part in crate::style::transition::split_outside_parens(value, char::is_whitespace) {
+        // Keywords and units in any ASCII case; the name stays as written
+        let name = part;
+        let part = &part.to_ascii_lowercase();
         // Try parsing as duration
         if let Some(dur) = crate::style::transition::parse_duration(part) {
             if !found_duration {
@@ -68,7 +71,7 @@ fn parse_animation_shorthand(value: &str) -> CssAnimationProperties {
 
         // Otherwise treat as animation name (first unrecognized token)
         if props.name.is_none() {
-            props.name = Some(part.to_string());
+            props.name = Some(name.to_string());
         }
     }
 
@@ -159,9 +162,12 @@ fn collect_animation_properties(
         .into_iter()
         .flat_map(|rule| &rule.declarations)
     {
-        let value = decl.value.as_str();
+        // Keywords and units in any ASCII case (#1990); the name stays as
+        // written
+        let lowercase = decl.value.to_ascii_lowercase();
+        let value = lowercase.as_str();
         match decl.property.as_str() {
-            "animation" => props = parse_animation_shorthand(value),
+            "animation" => props = parse_animation_shorthand(&decl.value),
             "animation-name" => props.name = Some(decl.value.clone()),
             "animation-duration" => props.duration = parse_duration(value),
             "animation-timing-function" => props.easing = crate::style::Easing::parse(value),

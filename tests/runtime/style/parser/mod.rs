@@ -1383,3 +1383,143 @@ fn test_root_values_skip_comments_and_keep_quotes_and_parentheses() {
     let style = sheet.apply(".u", &Style::default());
     assert_eq!(style.visual.color, Color::rgb(1, 2, 3));
 }
+
+// =====================================================
+// ASCII case-insensitive names and keywords (#1990)
+// =====================================================
+
+#[test]
+fn test_property_names_are_case_insensitive() {
+    let sheet = parse_css(".a { COLOR: red; Width: 5; --Mine: 1; }").unwrap();
+    let names: Vec<&str> = sheet.rules[0]
+        .declarations
+        .iter()
+        .map(|d| d.property.as_str())
+        .collect();
+    // Custom property names stay as written: they are case-sensitive
+    assert_eq!(names, ["color", "width", "--Mine"]);
+    let style = apply_to(
+        &Style::default(),
+        "COLOR: red; Background-Color: blue; DISPLAY: grid; Margin-Top: 2;",
+    );
+    assert_eq!(style.visual.color, Color::RED);
+    assert_eq!(style.visual.background, Color::BLUE);
+    assert_eq!(style.layout.display, Display::Grid);
+    assert_eq!(style.spacing.margin.top, 2);
+    // apply_declaration called directly
+    let mut style = Style::default();
+    revue::style::apply_declaration(&mut style, "COLOR", "red", &Default::default());
+    assert_eq!(style.visual.color, Color::RED);
+}
+
+#[test]
+fn test_keywords_units_and_functions_are_case_insensitive() {
+    use revue::style::{GridPlacement, TextDecoration};
+    let style = apply_to(
+        &Style::default(),
+        "display: GRID; position: Absolute; justify-content: SPACE-BETWEEN; \
+         border: SOLID Red; text-align: CENTER; font-weight: BOLD; \
+         overflow: HIDDEN; visibility: HIDDEN; text-decoration: UNDERLINE Wavy; \
+         width: 10PX; height: AUTO; min-width: 50%; max-width: CALC(100% - 2PX); \
+         grid-template-columns: 1FR REPEAT(2, 2FR) MINMAX(1PX, AUTO); \
+         grid-template-rows: NONE; grid-column: SPAN 2; grid-row: AUTO / 3; \
+         padding: 1PX 2Px; color: RGB(1, 2, 3); background: HSLA(120, 100%, 50%, 1);",
+    );
+    assert_eq!(style.layout.display, Display::Grid);
+    assert_eq!(style.layout.position, Position::Absolute);
+    assert_eq!(style.layout.justify_content, JustifyContent::SpaceBetween);
+    assert_eq!(style.visual.border_style, Some(BorderStyle::Solid));
+    assert_eq!(style.visual.border_color, Color::RED);
+    assert_eq!(style.visual.text_align, TextAlign::Center);
+    assert_eq!(style.visual.font_weight, FontWeight::Bold);
+    assert_eq!(style.visual.overflow, Overflow::Hidden);
+    assert!(!style.visual.visible);
+    assert_eq!(
+        style.visual.text_decoration,
+        TextDecoration {
+            underline: true,
+            line_through: false
+        }
+    );
+    assert_eq!(style.sizing.width, Size::Fixed(10));
+    assert_eq!(style.sizing.height, Size::Auto);
+    assert_eq!(style.sizing.min_width, Size::Percent(50.0));
+    assert_eq!(style.sizing.max_width, Size::Fixed(78));
+    assert_eq!(
+        style.layout.grid_template_columns.tracks,
+        [
+            GridTrack::Fr(1.0),
+            GridTrack::Fr(2.0),
+            GridTrack::Fr(2.0),
+            GridTrack::Auto
+        ]
+    );
+    assert!(style.layout.grid_template_rows.tracks.is_empty());
+    assert_eq!(style.layout.grid_column, GridPlacement::span(2));
+    assert_eq!(style.layout.grid_row, GridPlacement::from_to(0, 3));
+    assert_eq!(style.spacing.padding, Spacing::new(1, 2, 1, 2));
+    assert_eq!(style.visual.color, Color::rgb(1, 2, 3));
+    assert_eq!(style.visual.background, Color::GREEN);
+}
+
+#[test]
+fn test_var_function_name_is_case_insensitive_but_variable_names_are_not() {
+    let sheet = parse_css(
+        ":root { --Brand: red; --brand: blue; } \
+         .a { color: VAR(--Brand); background: Var(--brand); } \
+         .b { color: var(--BRAND, #00ff00); }",
+    )
+    .unwrap();
+    let style = sheet.apply(".a", &Style::default());
+    assert_eq!(style.visual.color, Color::RED);
+    assert_eq!(style.visual.background, Color::BLUE);
+    let style = sheet.apply(".b", &Style::default());
+    assert_eq!(style.visual.color, Color::GREEN);
+}
+
+#[test]
+fn test_at_rules_root_and_keyframe_selectors_are_case_insensitive() {
+    let sheet = parse_css(
+        ":ROOT { --c: red; } \
+         @KEYFRAMES Pulse { FROM { opacity: 0; } To { opacity: 1; } }",
+    )
+    .unwrap();
+    assert_eq!(sheet.variable("--c"), Some("red"));
+    // The animation name stays as written
+    let def = sheet.keyframes_definition("Pulse").unwrap();
+    let percents: Vec<u8> = def.keyframes.iter().map(|k| k.percent).collect();
+    assert_eq!(percents, [0, 100]);
+}
+
+#[test]
+fn test_animation_keywords_are_case_insensitive_but_the_name_is_not() {
+    let css = "@keyframes Fade { from { opacity: 0; } to { opacity: 1; } } \
+               .a { ANIMATION: Fade 2S LINEAR INFINITE ALTERNATE BOTH; } \
+               .b { animation-name: Fade; ANIMATION-DURATION: 4S; \
+                    Animation-Direction: REVERSE; animation-fill-mode: FORWARDS; \
+                    animation-iteration-count: INFINITE; } \
+               .c { animation: fade 1s; }";
+    let sheet = parse_css(css).unwrap();
+    let a = sheet.animation(".a").unwrap();
+    assert_eq!(a.name(), "Fade");
+    assert_eq!(a.duration, Duration::from_secs(2));
+    assert_eq!(a.direction, AnimationDirection::Alternate);
+    assert_eq!(a.fill_mode, AnimationFillMode::Both);
+    assert_eq!(a.iterations, 0);
+    let b = sheet.animation(".b").unwrap();
+    assert_eq!(b.duration, Duration::from_secs(4));
+    assert_eq!(b.direction, AnimationDirection::Reverse);
+    assert_eq!(b.fill_mode, AnimationFillMode::Forwards);
+    assert_eq!(b.iterations, 0);
+    // `fade` is not `Fade`
+    assert!(sheet.animation(".c").is_none());
+}
+
+#[test]
+fn test_named_colors_fold_ascii_only() {
+    let style = apply_to(&Style::default(), "color: KHAKI;");
+    assert_eq!(style.visual.color, Color::rgb(240, 230, 140));
+    // A Kelvin sign is not a K
+    let style = apply_to(&Style::default(), "color: blue; color: \u{212A}haki;");
+    assert_eq!(style.visual.color, Color::BLUE);
+}

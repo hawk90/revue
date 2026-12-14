@@ -50,7 +50,7 @@ struct Resolver<'v> {
 /// always has. So is a whole value whose expansion grows past
 /// [`MAX_VAR_WORK`].
 pub(super) fn substitute_vars<'v>(value: &'v str, vars: &HashMap<String, String>) -> Cow<'v, str> {
-    if value.contains("var(") {
+    if find_var(value).is_some() {
         let mut resolver = Resolver {
             vars,
             resolved: HashMap::new(),
@@ -79,7 +79,7 @@ impl<'v> Resolver<'v> {
     fn substitute(&mut self, value: &str, depth: usize) -> Result<Option<String>, Exhausted> {
         let mut out = String::with_capacity(value.len());
         let mut rest = value;
-        while let Some(start) = rest.find("var(") {
+        while let Some(start) = find_var(rest) {
             out.push_str(&rest[..start]);
             let args = &rest[start + "var(".len()..];
             let Some(close) = top_level(args, ')') else {
@@ -144,6 +144,14 @@ impl<'v> Resolver<'v> {
         self.resolved.insert(key, resolved.clone());
         Ok(resolved)
     }
+}
+
+/// Byte index of the first `var(` in `s`, in any ASCII case: function
+/// names are case-insensitive, as in CSS (#1990)
+fn find_var(s: &str) -> Option<usize> {
+    s.as_bytes()
+        .windows("var(".len())
+        .position(|window| window.eq_ignore_ascii_case(b"var("))
 }
 
 /// Byte index of the first `target` in `s` outside any parentheses `s`

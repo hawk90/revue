@@ -104,11 +104,14 @@ pub fn parse_color(value: &str) -> Option<Color> {
     None
 }
 
-/// The arguments of `name(...)` for one of `names`
+/// The arguments of `name(...)` for one of `names`, in any ASCII case
 fn function_args<'a>(value: &'a str, names: &[&str]) -> Option<&'a str> {
     let (name, rest) = value.split_once('(')?;
     let inner = rest.strip_suffix(')')?;
-    names.contains(&name).then_some(inner)
+    names
+        .iter()
+        .any(|known| known.eq_ignore_ascii_case(name))
+        .then_some(inner)
 }
 
 /// The alpha after the color channels: none is opaque, one is a number from
@@ -171,9 +174,10 @@ fn hue_to_rgb(p: f32, q: f32, mut t: f32) -> f32 {
     p
 }
 
-/// Parse CSS named colors
+/// Parse CSS named colors, in any ASCII case (only ASCII: the Kelvin sign
+/// is no `k`)
 fn parse_named_color(value: &str) -> Option<Color> {
-    match value.to_lowercase().as_str() {
+    match value.to_ascii_lowercase().as_str() {
         // Basic colors
         "white" => Some(Color::WHITE),
         "black" => Some(Color::BLACK),
@@ -613,5 +617,32 @@ mod hex_tests {
         assert_eq!(parse_color("#€"), None);
         assert_eq!(parse_color("#é1"), None);
         assert_eq!(parse_color("#+fffff"), None);
+    }
+}
+
+#[cfg(test)]
+mod case_tests {
+    use super::parse_color;
+    use crate::style::Color;
+
+    /// parse_color is also called outside the stylesheet (rich text markup),
+    /// on values nothing has lowercased (#1990)
+    #[test]
+    fn color_functions_match_in_any_ascii_case() {
+        assert_eq!(parse_color("RGB(1, 2, 3)"), Some(Color::rgb(1, 2, 3)));
+        assert_eq!(
+            parse_color("Rgba(1, 2, 3, 0)"),
+            Some(Color::rgba(1, 2, 3, 0))
+        );
+        assert_eq!(
+            parse_color("HSL(0, 100%, 50%)"),
+            Some(Color::rgb(255, 0, 0))
+        );
+        assert_eq!(
+            parse_color("hSlA(0, 100%, 50%, 1)"),
+            Some(Color::rgb(255, 0, 0))
+        );
+        assert_eq!(parse_color("RED"), Some(Color::RED));
+        assert_eq!(parse_color("\u{212A}haki"), None);
     }
 }
