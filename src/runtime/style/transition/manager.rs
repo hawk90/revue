@@ -175,7 +175,8 @@ impl TransitionManager {
     /// Start a transition for a specific element
     ///
     /// Associates the transition with an element ID for partial rendering.
-    /// If reduced motion is preferred, no transition is added.
+    /// A running transition of the same property on that element is dropped
+    /// first. If reduced motion is preferred, no transition is added.
     pub fn start_for_node(
         &mut self,
         element_id: impl Into<String>,
@@ -184,21 +185,28 @@ impl TransitionManager {
         to: f32,
         transition: &Transition,
     ) {
+        let element_id = element_id.into();
+        let property = property.into();
+
+        // Remove existing transition for this property, as `start` does,
+        // also when reduced motion adds none
+        if let Some(transitions) = self.node_transitions.get_mut(&element_id) {
+            transitions.retain(|t| t.property != property);
+            if transitions.is_empty() {
+                self.node_transitions.remove(&element_id);
+            }
+        }
+
         // Skip animation entirely if reduced motion is preferred
         if should_skip_animation() {
             return;
         }
 
-        let element_id = element_id.into();
-        let property = property.into();
-
-        let transitions = self.node_transitions.entry(element_id).or_default();
-
-        // Remove existing transition for this property
-        transitions.retain(|t| t.property != property);
-
         // Add new transition
-        transitions.push(ActiveTransition::new(&property, from, to, transition));
+        self.node_transitions
+            .entry(element_id)
+            .or_default()
+            .push(ActiveTransition::new(&property, from, to, transition));
     }
 
     /// Update all node-aware transitions

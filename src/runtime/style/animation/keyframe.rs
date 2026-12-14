@@ -287,10 +287,10 @@ impl KeyframeAnimation {
     }
 
     /// Get current progress (0.0 to 1.0) through the current iteration
+    ///
+    /// Once reduced motion ended it, this is where [`get`](Self::get) reads:
+    /// 1.0 with a forwards fill, 0.0 without.
     pub fn progress(&self) -> f32 {
-        if self.playback.start.is_none() {
-            return 0.0;
-        }
         self.position().1
     }
 
