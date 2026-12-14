@@ -370,3 +370,105 @@ fn nord_muted_text_is_a_nord_color() {
     assert_eq!(nord.colors.text_muted, Color::rgb(0x61, 0x6e, 0x88));
     assert_eq!(nord.colors.text, themes::nord::SNOW_STORM_0);
 }
+
+/// The body of a CSS string with its quotes, unescaped as CSS does: `\` and
+/// up to six hex digits, then one optional space, is that code point; `\`
+/// and any other character is the character.
+fn css_unquote(value: &str) -> String {
+    let body = value
+        .strip_prefix('"')
+        .and_then(|v| v.strip_suffix('"'))
+        .unwrap_or_else(|| panic!("not a string: {value}"));
+    let mut out = String::new();
+    let mut chars = body.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        let mut hex = String::new();
+        while hex.len() < 6 && chars.peek().is_some_and(|c| c.is_ascii_hexdigit()) {
+            hex.push(chars.next().unwrap());
+        }
+        if hex.is_empty() {
+            out.extend(chars.next());
+        } else {
+            out.push(char::from_u32(u32::from_str_radix(&hex, 16).unwrap()).unwrap());
+            if chars.peek() == Some(&' ') {
+                chars.next();
+            }
+        }
+    }
+    out
+}
+
+/// #1975: a name with a quote, a backslash, a newline or the characters
+/// that end a declaration or a rule stays one string value
+#[test]
+fn theme_to_css_variables_escapes_the_name() {
+    use revue::style::{parse_css, theme_to_css_variables, Themes};
+
+    for name in [
+        "say \"hi\"",
+        "back\\slash",
+        "two\nlines",
+        "x\"; } .evil { color: red; } :root { --theme-bg: #000; --a: \"",
+        "tab\tand\u{7f}del",
+        "end\\",
+        "plain name; with {braces}",
+        "",
+    ] {
+        let mut theme = Themes::nord();
+        theme.name = name.to_string();
+        let css = theme_to_css_variables(&theme);
+        let sheet = parse_css(&css).unwrap_or_else(|e| panic!("{name:?}: {e}"));
+        let got = sheet.variable("--theme-name").unwrap();
+        assert_eq!(css_unquote(got), name, "{css}");
+        // Nothing got out of the string: no rule, and the colors as written
+        assert!(sheet.rules.is_empty(), "{name:?}");
+        assert_eq!(
+            sheet.variable("--theme-bg"),
+            Some(hex(theme.colors.background).as_str()),
+            "{name:?}"
+        );
+    }
+    // A NUL becomes U+FFFD, as CSS reads it
+    let mut theme = Themes::nord();
+    theme.name = "a\0b".to_string();
+    let sheet = parse_css(&theme_to_css_variables(&theme)).unwrap();
+    assert_eq!(
+        css_unquote(sheet.variable("--theme-name").unwrap()),
+        "a\u{FFFD}b"
+    );
+}
+
+/// #1975: a color that is not opaque keeps its alpha; an opaque one stays
+/// `#rrggbb`
+#[test]
+fn theme_to_css_variables_keeps_the_alpha() {
+    use revue::style::{parse_css, theme_to_css_variables, Style, Themes};
+
+    for alpha in 0..=u8::MAX {
+        let mut theme = Themes::nord();
+        theme.colors.selection = Color::rgba(10, 20, 30, alpha);
+        let css = theme_to_css_variables(&theme) + " .x { background: var(--theme-selection); }";
+        let sheet = parse_css(&css).unwrap();
+        let value = sheet.variable("--theme-selection").unwrap();
+        let style = sheet.apply(".x", &Style::default());
+        assert_eq!(
+            style.visual.background,
+            Color::rgba(10, 20, 30, alpha),
+            "{alpha}: {value}"
+        );
+        if alpha == 255 {
+            assert_eq!(value, "#0a141e");
+        }
+    }
+    let mut theme = Themes::nord();
+    theme.colors.selection = Color::TRANSPARENT;
+    let css = theme_to_css_variables(&theme);
+    assert!(
+        css.contains("--theme-selection: rgba(0, 0, 0, 0);"),
+        "{css}"
+    );
+}

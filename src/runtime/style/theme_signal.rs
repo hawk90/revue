@@ -277,7 +277,9 @@ pub fn get_theme(id: &str) -> Option<Theme> {
 /// Generate CSS variables for a theme
 ///
 /// Returns a CSS string with `:root` variables that can be merged
-/// into a stylesheet for theming support.
+/// into a stylesheet for theming support. Colors are `#rrggbb`, or
+/// `rgba(r, g, b, a)` when not opaque; the name is a CSS string, with `"`,
+/// `\`, `;`, `{`, `}` and control characters escaped (`\22 `).
 ///
 /// # Example
 ///
@@ -298,8 +300,32 @@ pub fn get_theme(id: &str) -> Option<Theme> {
 pub fn theme_to_css_variables(theme: &Theme) -> String {
     use crate::style::Color;
 
+    // `#rrggbb` when opaque; `rgba()` keeps the alpha otherwise, with three
+    // places, which round back to the same byte
     fn color_to_css(color: &Color) -> String {
-        format!("#{:02x}{:02x}{:02x}", color.r, color.g, color.b)
+        if color.a == u8::MAX {
+            format!("#{:02x}{:02x}{:02x}", color.r, color.g, color.b)
+        } else {
+            let alpha = (f32::from(color.a) / 255.0 * 1000.0).round() / 1000.0;
+            format!("rgba({}, {}, {}, {alpha})", color.r, color.g, color.b)
+        }
+    }
+
+    // A CSS string body: `"`, `\` and control characters as hex escapes
+    // (`\22 `), so no character of the name ends the string. `;`, `{` and
+    // `}` too: the `:root` parser ends a variable at them even in a string
+    fn css_string(text: &str) -> String {
+        let mut out = String::with_capacity(text.len());
+        for c in text.chars() {
+            match c {
+                '\0' => out.push('\u{FFFD}'),
+                '"' | '\\' | ';' | '{' | '}' | '\u{1}'..='\u{1f}' | '\u{7f}' => {
+                    out.push_str(&format!("\\{:x} ", u32::from(c)));
+                }
+                c => out.push(c),
+            }
+        }
+        out
     }
 
     format!(
@@ -321,7 +347,7 @@ pub fn theme_to_css_variables(theme: &Theme) -> String {
   --theme-error: {};
   --theme-info: {};
 }}"#,
-        theme.name,
+        css_string(&theme.name),
         color_to_css(&theme.colors.background),
         color_to_css(&theme.colors.surface),
         color_to_css(&theme.colors.text),
