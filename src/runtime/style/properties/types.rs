@@ -106,11 +106,11 @@ impl GridPlacement {
         }
     }
 
-    /// Span a number of tracks
+    /// Span a number of tracks; a count below 1 is auto placement
     pub fn span(count: i16) -> Self {
         Self {
             start: 0,
-            end: -count,
+            end: -count.max(0),
         } // Negative end means span
     }
 
@@ -483,6 +483,17 @@ mod tests {
         assert_eq!(GridPlacement::line(5), GridPlacement { start: 5, end: 0 });
         // A negative end means a span
         assert_eq!(GridPlacement::span(3), GridPlacement { start: 0, end: -3 });
+        assert_eq!(
+            GridPlacement::span(i16::MAX),
+            GridPlacement {
+                start: 0,
+                end: -i16::MAX
+            }
+        );
+        // A span below 1 is none: the item takes one track, as with auto (#1986)
+        for count in [0, -1, -3, i16::MIN] {
+            assert_eq!(GridPlacement::span(count), GridPlacement::auto(), "{count}");
+        }
         assert_eq!(
             GridPlacement::from_to(2, 5),
             GridPlacement { start: 2, end: 5 }

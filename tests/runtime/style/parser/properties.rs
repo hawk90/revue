@@ -142,3 +142,44 @@ proptest! {
         }
     }
 }
+
+/// Any `i16`, weighted toward the small values and the extremes
+fn line() -> impl Strategy<Value = i16> {
+    prop_oneof![
+        any::<i16>(),
+        -3..4_i16,
+        Just(i16::MIN),
+        Just(i16::MIN + 1),
+        Just(i16::MAX),
+    ]
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(500))]
+
+    /// Any `i16` pair, in each placement form, parses without a panic and
+    /// never gives a negative start, a span below 1 or a span of `i16::MIN`
+    /// (the layout's extremes are tested in src/runtime/layout/grid.rs; #1986)
+    #[test]
+    fn grid_placement_never_panics(a in line(), b in line()) {
+        use revue::style::Style;
+        for value in [
+            format!("{a}"),
+            format!("span {a}"),
+            format!("{a} / {b}"),
+            format!("{a} / span {b}"),
+            format!("auto / {b}"),
+        ] {
+            let sheet =
+                parse_css(&format!(".c {{ grid-column: {value}; grid-row: {value}; }}")).unwrap();
+            let style = sheet.apply(".c", &Style::default());
+            for placement in [style.layout.grid_column, style.layout.grid_row] {
+                prop_assert!(placement.start >= 0, "{value}: {placement:?}");
+                prop_assert!(placement.end > i16::MIN, "{value}: {placement:?}");
+                if value.contains("span") && placement != Default::default() {
+                    prop_assert!(placement.end < 0, "{value}: {placement:?}");
+                }
+            }
+        }
+    }
+}

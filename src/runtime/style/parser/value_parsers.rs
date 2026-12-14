@@ -397,6 +397,10 @@ fn parse_grid_track(value: &str) -> Option<GridTrack> {
 }
 
 /// Parse grid placement like "1", "1 / 3", "span 2" or "auto"; `None` when it is not one
+///
+/// A line is a positive number and a span a positive count, as in CSS. A
+/// negative line, which CSS counts from the end, is rejected too: the
+/// placement cannot hold one, since a negative end means a span (#1986).
 pub fn parse_grid_placement(value: &str) -> Option<GridPlacement> {
     let value = value.trim();
 
@@ -405,14 +409,16 @@ pub fn parse_grid_placement(value: &str) -> Option<GridPlacement> {
         let start = parse_grid_line(start)?;
         let end = end.trim();
         if let Some(span) = end.strip_prefix("span") {
-            let n: i16 = span.trim().parse().ok()?;
-            return Some(GridPlacement { start, end: -n });
+            return Some(GridPlacement {
+                start,
+                end: -parse_grid_span(span)?,
+            });
         }
         return Some(GridPlacement::from_to(start, parse_grid_line(end)?));
     }
 
     if let Some(span) = value.strip_prefix("span") {
-        return span.trim().parse().ok().map(GridPlacement::span);
+        return parse_grid_span(span).map(GridPlacement::span);
     }
 
     match parse_grid_line(value)? {
@@ -421,12 +427,17 @@ pub fn parse_grid_placement(value: &str) -> Option<GridPlacement> {
     }
 }
 
-/// One side of a grid placement: a line number, or `auto` as 0
+/// One side of a grid placement: a line number from 1, or `auto` as 0
 fn parse_grid_line(value: &str) -> Option<i16> {
     match value.trim() {
         "auto" => Some(0),
-        line => line.parse().ok(),
+        line => line.parse().ok().filter(|&line: &i16| line > 0),
     }
+}
+
+/// The count after `span`: at least 1
+fn parse_grid_span(value: &str) -> Option<i16> {
+    value.trim().parse().ok().filter(|&count: &i16| count > 0)
 }
 
 /// Parse spacing values with shorthand support

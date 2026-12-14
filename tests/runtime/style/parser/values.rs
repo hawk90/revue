@@ -660,6 +660,21 @@ fn grid_placements() {
     assert_eq!(column("auto"), GridPlacement::auto());
     assert_eq!(column("auto / 3"), GridPlacement::from_to(0, 3));
     assert_eq!(column("2 / auto"), GridPlacement::from_to(2, 0));
+    // The extremes on the valid side
+    assert_eq!(column("span 1"), GridPlacement::span(1));
+    assert_eq!(column("span 32767"), GridPlacement::span(32767));
+    assert_eq!(
+        column("1 / span 32767"),
+        GridPlacement {
+            start: 1,
+            end: -32767
+        }
+    );
+    assert_eq!(
+        column("32767 / 32767"),
+        GridPlacement::from_to(32767, 32767)
+    );
+    assert_eq!(column("1"), GridPlacement::line(1));
 }
 
 #[test]
@@ -672,6 +687,25 @@ fn a_placement_that_does_not_parse_is_dropped() {
         "2 / x",
         "first",
         "",
+        // A span must be positive (#1986)
+        "span 0",
+        "span -3",
+        "span -32768",
+        "1 / span 0",
+        "1 / span -3",
+        "1 / span -32768",
+        // Line 0 does not exist
+        "0",
+        "0 / 2",
+        "1 / 0",
+        // Negative lines count from the end in CSS; the placement cannot
+        // hold one, since a negative end means a span (#1986)
+        "-1",
+        "-32768",
+        "1 / -1",
+        "1 / -32768",
+        "-1 / 2",
+        "-1 / span 2",
     ] {
         let style = applied(&format!("grid-column: 5; grid-column: {value};"));
         assert_eq!(style.layout.grid_column, GridPlacement::line(5), "{value}");
