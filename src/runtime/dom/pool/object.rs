@@ -196,53 +196,23 @@ mod tests {
     use std::sync::Arc;
 
     #[test]
-    fn test_object_pool_basic() {
-        let pool: ObjectPool<Vec<u8>> = ObjectPool::new(|| Vec::with_capacity(64));
-
-        // First acquire creates new
-        let mut v1 = pool.acquire();
-        assert!(v1.capacity() >= 64);
-        v1.push(1);
-        v1.push(2);
-
-        // Release back to pool
-        pool.release(v1);
-        assert_eq!(pool.size(), 1);
-
-        // Second acquire reuses
-        let v2 = pool.acquire();
-        assert!(v2.capacity() >= 64);
-        // Note: contents are NOT cleared by default - caller should clear if needed
-        assert_eq!(pool.size(), 0);
-
-        let stats = pool.stats();
-        assert_eq!(stats.acquires, 2);
-        assert_eq!(stats.misses, 1);
-        assert_eq!(stats.hits, 1);
-    }
-
-    #[test]
-    fn test_object_pool_max_size() {
-        let pool: ObjectPool<u32> = ObjectPool::with_capacity(|| 0, 2);
-
-        pool.release(1);
-        pool.release(2);
-        pool.release(3); // Should be discarded
-
-        assert_eq!(pool.size(), 2);
-        assert_eq!(pool.stats().discards, 1);
-    }
-
-    #[test]
     fn test_object_pool_prewarm() {
         let pool: ObjectPool<String> = ObjectPool::with_capacity(|| String::with_capacity(32), 10);
         pool.prewarm(5);
 
         assert_eq!(pool.size(), 5);
+        // Pre-warming is not an acquire or a release
+        assert_eq!(pool.stats().acquires, 0);
 
-        // Acquiring should use pre-warmed objects
-        let _ = pool.acquire();
+        // Acquiring uses a pre-warmed object: a hit, not a miss
+        let s = pool.acquire();
+        assert!(s.capacity() >= 32);
         assert_eq!(pool.size(), 4);
+        assert_eq!((pool.stats().hits, pool.stats().misses), (1, 0));
+
+        // Topping up stops at the capacity
+        pool.prewarm(50);
+        assert_eq!(pool.size(), 10);
     }
 
     #[test]
@@ -256,6 +226,7 @@ mod tests {
         } // Dropped, returned to pool
 
         assert_eq!(pool.size(), 1);
+        assert_eq!(pool.stats().releases, 1);
     }
 
     #[test]
@@ -270,6 +241,7 @@ mod tests {
 
         assert_eq!(s, "hello");
         assert_eq!(pool.size(), 0); // Not returned to pool
+        assert_eq!(pool.stats().releases, 0);
     }
 
     #[test]

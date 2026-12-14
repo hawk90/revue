@@ -61,97 +61,74 @@ pub(crate) fn build_children_internal(
 mod tests {
     use super::*;
 
-    fn create_test_renderer() -> DomRenderer {
-        DomRenderer::with_stylesheet(crate::style::StyleSheet::new())
+    fn renderer() -> DomRenderer {
+        DomRenderer::with_stylesheet(
+            crate::style::parse_css("child { padding: 1; } other { padding: 2; }").unwrap(),
+        )
+    }
+
+    /// The widget types of the root's children, in order
+    fn child_types(renderer: &DomRenderer) -> Vec<String> {
+        let root = renderer.tree.root().unwrap();
+        root.children
+            .iter()
+            .map(|id| {
+                let child = renderer.tree.get(*id).unwrap();
+                assert_eq!(child.parent, Some(root.id));
+                child.widget_type().to_string()
+            })
+            .collect()
     }
 
     #[test]
-    fn test_invalidate() {
-        let mut renderer = create_test_renderer();
-        // Add some data to verify it's cleared
-        renderer
-            .styles
-            .insert(crate::dom::DomId::new(1), crate::style::Style::default());
+    fn build_tree_makes_the_root_and_its_children_in_order() {
+        let mut renderer = renderer();
 
-        renderer.invalidate();
+        renderer.build_tree(WidgetMeta::new("root"), vec![]);
+        assert_eq!(renderer.tree.len(), 1);
+        assert_eq!(renderer.tree.root().unwrap().widget_type(), "root");
+        assert!(child_types(&renderer).is_empty());
 
-        assert!(renderer.tree.is_empty());
-        assert!(renderer.styles.is_empty());
-    }
-
-    #[test]
-    fn test_build_tree() {
-        let mut renderer = create_test_renderer();
-        let root_meta = WidgetMeta::new("root");
-        let child1_meta = WidgetMeta::new("child1");
-        let child2_meta = WidgetMeta::new("child2");
-
-        renderer.build_tree(root_meta, vec![child1_meta, child2_meta]);
-
-        assert!(!renderer.tree.is_empty());
-        // Tree should have root + 2 children = 3 nodes
+        renderer.build_tree(
+            WidgetMeta::new("root"),
+            vec![WidgetMeta::new("child1"), WidgetMeta::new("child2")],
+        );
         assert_eq!(renderer.tree.len(), 3);
+        assert_eq!(child_types(&renderer), ["child1", "child2"]);
     }
 
     #[test]
-    fn test_build_tree_clears_previous_state() {
-        let mut renderer = create_test_renderer();
-        let root_meta = WidgetMeta::new("root");
+    fn build_tree_replaces_the_previous_tree_and_its_styles() {
+        let mut renderer = renderer();
+        renderer.build_tree(WidgetMeta::new("root"), vec![WidgetMeta::new("child")]);
+        renderer.compute_styles_with_inheritance();
+        assert_eq!(renderer.styles.len(), 2);
 
-        // First build
-        renderer.build_tree(root_meta.clone(), vec![]);
-        assert_eq!(renderer.tree.len(), 1);
-
-        // Add some style data
-        use crate::dom::DomId;
-        renderer
-            .styles
-            .insert(DomId::new(1), crate::style::Style::default());
-
-        // Second build should clear previous state
-        let child_meta = WidgetMeta::new("child");
-        renderer.build_tree(root_meta, vec![child_meta]);
+        renderer.build_tree(WidgetMeta::new("root"), vec![WidgetMeta::new("other")]);
 
         assert_eq!(renderer.tree.len(), 2);
+        assert_eq!(child_types(&renderer), ["other"]);
         assert!(renderer.styles.is_empty());
+        // Styled again from scratch, by the new tree's rules
+        renderer.compute_styles_with_inheritance();
+        let other = renderer.tree.root().unwrap().children[0];
+        assert_eq!(
+            renderer.computed_style(other).unwrap().spacing.padding,
+            crate::style::Spacing::all(2)
+        );
     }
 
     #[test]
-    fn test_build_tree_empty_children() {
-        let mut renderer = create_test_renderer();
-        let root_meta = WidgetMeta::new("root");
-
-        renderer.build_tree(root_meta, vec![]);
-
-        assert_eq!(renderer.tree.len(), 1);
-    }
-
-    #[test]
-    fn test_build_tree_single_child() {
-        let mut renderer = create_test_renderer();
-        let root_meta = WidgetMeta::new("root");
-        let child_meta = WidgetMeta::new("child");
-
-        renderer.build_tree(root_meta, vec![child_meta]);
-
-        assert_eq!(renderer.tree.len(), 2);
-    }
-
-    #[test]
-    fn test_invalidate_clears_styles() {
-        let mut renderer = create_test_renderer();
-        use crate::dom::DomId;
-
-        renderer
-            .styles
-            .insert(DomId::new(1), crate::style::Style::default());
-        renderer
-            .styles
-            .insert(DomId::new(2), crate::style::Style::default());
+    fn invalidate_drops_the_tree_and_its_styles() {
+        let mut renderer = renderer();
+        renderer.build_tree(WidgetMeta::new("root"), vec![WidgetMeta::new("child")]);
+        renderer.compute_styles_with_inheritance();
         assert_eq!(renderer.styles.len(), 2);
 
         renderer.invalidate();
 
+        assert!(renderer.tree.is_empty());
+        assert!(renderer.tree.root_id().is_none());
         assert!(renderer.styles.is_empty());
     }
 }

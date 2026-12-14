@@ -137,6 +137,13 @@ fn a_string_pool_hands_out_one_copy_per_string() {
     assert_eq!(pool.len(), 1);
     assert_eq!(counts(pool.stats()), (2, 1, 1, 0, 0));
 
+    // A different string is a copy of its own
+    let other = pool.intern("label");
+    assert!(!std::sync::Arc::ptr_eq(&first, &other));
+    assert_eq!(&*other, "label");
+    assert_eq!(pool.len(), 2);
+    assert_eq!(counts(pool.stats()), (3, 1, 2, 0, 0));
+
     pool.clear();
     assert!(pool.is_empty());
     assert!(!pool.contains("button"));

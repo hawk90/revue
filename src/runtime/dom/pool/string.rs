@@ -121,23 +121,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_string_pool_basic() {
-        let pool = StringPool::new();
-
-        let s1 = pool.intern("hello");
-        let s2 = pool.intern("hello");
-        let s3 = pool.intern("world");
-
-        // Same string should return same Arc
-        assert!(Arc::ptr_eq(&s1, &s2));
-        assert!(!Arc::ptr_eq(&s1, &s3));
-
-        assert_eq!(pool.len(), 2);
-        assert_eq!(pool.stats().hits, 1);
-        assert_eq!(pool.stats().misses, 2);
-    }
-
-    #[test]
     fn test_sync_string_pool() {
         use std::thread;
 
@@ -158,7 +141,13 @@ mod tests {
             h.join().unwrap();
         }
 
+        // 40 different strings from 4 threads: each one interned once
         let stats = pool.stats();
-        assert_eq!(stats.acquires, 40);
+        assert_eq!((stats.acquires, stats.hits, stats.misses), (40, 0, 40));
+        assert!(Arc::ptr_eq(
+            &pool.intern("string-3-9"),
+            &pool.intern("string-3-9")
+        ));
+        assert_eq!(pool.stats().hits, 2);
     }
 }
