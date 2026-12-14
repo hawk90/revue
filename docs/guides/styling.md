@@ -289,8 +289,11 @@ Define reusable values:
 
 `var()` works anywhere in a value, so shorthands take it too:
 `border: rounded var(--accent)`, `margin: var(--gap-y) var(--gap-x)`. A
-variable's value and a fallback may themselves use `var()`. An undefined
-variable with no fallback makes the declaration do nothing.
+variable's value and a fallback may themselves use `var()`. A variable that
+is part of a cycle (`--a: var(--b); --b: var(--a)`), or whose value uses an
+undefined variable with no fallback, is invalid, and `var()` takes its
+fallback just as for an undefined one. An invalid variable with no fallback
+makes the declaration do nothing.
 
 ## Pseudo-Classes
 

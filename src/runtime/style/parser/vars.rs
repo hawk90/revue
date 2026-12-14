@@ -20,16 +20,22 @@ const MAX_VAR_WORK: usize = 1 << 20;
 struct Exhausted;
 
 /// One value's substitution: the variables, what each has resolved to so
-/// far, and the ones being resolved now. A variable is resolved once and
-/// reused, as CSS computes a custom property's value once with its `var()`s
-/// substituted; one that refers back to itself is a cycle and stays as
-/// written. Without this, every reference expanded its variable again, and
-/// a cycle with two references per step did 2^16 resolutions before the
-/// depth limit stopped it, in every declaration (found by fuzzing, #1158).
+/// far, and the ones being resolved now, outermost first. A variable is
+/// resolved once and reused, as CSS computes a custom property's value once
+/// with its `var()`s substituted. Without this, every reference expanded its
+/// variable again, and a cycle with two references per step did 2^16
+/// resolutions before the depth limit stopped it, in every declaration
+/// (found by fuzzing, #1158).
+///
+/// A variable is invalid - its `var()`s take their fallbacks - when it is
+/// part of a cycle (fallbacks count: they are references too), or when its
+/// value uses an invalid variable with no fallback (CSS Variables 1,
+/// sections 2.3 and 3; #1985).
 struct Resolver<'v> {
     vars: &'v HashMap<String, String>,
     resolved: HashMap<&'v str, Option<String>>,
-    resolving: HashSet<&'v str>,
+    resolving: Vec<&'v str>,
+    in_cycle: HashSet<&'v str>,
     budget: usize,
 }
 
@@ -38,21 +44,23 @@ struct Resolver<'v> {
 /// Wherever it appears, not only as the whole value, so `border: rounded
 /// var(--accent)` and `margin: var(--y) var(--x)` reach their shorthand
 /// parsers as plain tokens. A variable's own value and a fallback may use
-/// `var()` in turn. A reference that resolves to nothing - undefined with no
-/// fallback, or part of a cycle - is left as written, so the value fails to
-/// parse and the declaration does nothing, as it always has. So is a whole
-/// value whose expansion grows past [`MAX_VAR_WORK`].
+/// `var()` in turn. A value with a reference that resolves to nothing - an
+/// invalid variable with no fallback, or no valid fallback - is left as
+/// written, so it fails to parse and the declaration does nothing, as it
+/// always has. So is a whole value whose expansion grows past
+/// [`MAX_VAR_WORK`].
 pub(super) fn substitute_vars<'v>(value: &'v str, vars: &HashMap<String, String>) -> Cow<'v, str> {
     if value.contains("var(") {
         let mut resolver = Resolver {
             vars,
             resolved: HashMap::new(),
-            resolving: HashSet::new(),
+            resolving: Vec::new(),
+            in_cycle: HashSet::new(),
             budget: MAX_VAR_WORK,
         };
         match resolver.substitute(value, 0) {
-            Ok(substituted) => Cow::Owned(substituted),
-            Err(Exhausted) => Cow::Borrowed(value),
+            Ok(Some(substituted)) => Cow::Owned(substituted),
+            Ok(None) | Err(Exhausted) => Cow::Borrowed(value),
         }
     } else {
         Cow::Borrowed(value)
@@ -66,7 +74,9 @@ fn spend(budget: &mut usize, cost: usize) -> Result<(), Exhausted> {
 }
 
 impl<'v> Resolver<'v> {
-    fn substitute(&mut self, value: &str, depth: usize) -> Result<String, Exhausted> {
+    /// `value` with every `var()` substituted; `None` when one of them
+    /// resolves to nothing
+    fn substitute(&mut self, value: &str, depth: usize) -> Result<Option<String>, Exhausted> {
         let mut out = String::with_capacity(value.len());
         let mut rest = value;
         while let Some(start) = rest.find("var(") {
@@ -75,20 +85,17 @@ impl<'v> Resolver<'v> {
             let Some(close) = top_level(args, ')') else {
                 // Unbalanced: nothing to substitute.
                 out.push_str(&rest[start..]);
-                return Ok(out);
+                return Ok(Some(out));
             };
-            let reference = &rest[start..start + "var(".len() + close + 1];
-            match self.resolve_var(&args[..close], depth)? {
-                Some(resolved) => {
-                    spend(&mut self.budget, resolved.len())?;
-                    out.push_str(&resolved);
-                }
-                None => out.push_str(reference),
-            }
+            let Some(resolved) = self.resolve_var(&args[..close], depth)? else {
+                return Ok(None);
+            };
+            spend(&mut self.budget, resolved.len())?;
+            out.push_str(&resolved);
             rest = &args[close + 1..];
         }
         out.push_str(rest);
-        Ok(out)
+        Ok(Some(out))
     }
 
     /// The value of one `var()` reference, given what is inside its
@@ -107,14 +114,14 @@ impl<'v> Resolver<'v> {
         match fallback {
             Some(fallback) => {
                 spend(&mut self.budget, fallback.len() + 1)?;
-                self.substitute(fallback, depth + 1).map(Some)
+                self.substitute(fallback, depth + 1)
             }
             None => Ok(None),
         }
     }
 
     /// Variable `name` with its own `var()`s substituted, worked out once:
-    /// `None` when it is not defined or is part of a cycle
+    /// `None` when it is not defined or is invalid
     fn variable(&mut self, name: &str, depth: usize) -> Result<Option<String>, Exhausted> {
         let Some((key, raw)) = self.vars.get_key_value(name) else {
             return Ok(None);
@@ -123,15 +130,19 @@ impl<'v> Resolver<'v> {
         if let Some(resolved) = self.resolved.get(key) {
             return Ok(resolved.clone());
         }
-        if !self.resolving.insert(key) {
-            // It refers back to itself
+        if let Some(at) = self.resolving.iter().position(|&open| open == key) {
+            // It refers back to itself: every variable from it down to here
+            // is part of the cycle
+            self.in_cycle.extend(&self.resolving[at..]);
             return Ok(None);
         }
+        self.resolving.push(key);
         spend(&mut self.budget, raw.len() + 1)?;
         let resolved = self.substitute(raw, depth + 1)?;
-        self.resolving.remove(key);
-        self.resolved.insert(key, Some(resolved.clone()));
-        Ok(Some(resolved))
+        self.resolving.pop();
+        let resolved = resolved.filter(|_| !self.in_cycle.contains(key));
+        self.resolved.insert(key, resolved.clone());
+        Ok(resolved)
     }
 }
 

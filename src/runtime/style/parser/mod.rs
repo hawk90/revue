@@ -210,6 +210,51 @@ mod tests {
         assert_eq!(style.visual.color, Style::default().visual.color);
     }
 
+    /// A variable in a cycle, or one whose value uses an undefined variable
+    /// with no fallback, is invalid, and `var()` takes its fallback (CSS
+    /// Variables 1, sections 2.3 and 3; #1985)
+    #[test]
+    fn test_var_fallback_for_an_invalid_variable() {
+        for root in [
+            // A two-variable cycle, and a variable that refers to itself
+            "--a: var(--b); --b: var(--a);",
+            "--a: var(--a);",
+            // A cycle through a fallback is still a cycle
+            "--a: var(--b); --b: var(--a, blue);",
+            "--a: var(--b, blue); --b: var(--a);",
+            // An undefined variable with no fallback, alone and among others
+            "--a: var(--nope);",
+            "--a: 1 var(--nope);",
+            "--a: var(--b); --b: var(--nope);",
+            // Its fallback is invalid too
+            "--a: var(--nope, var(--nope2));",
+        ] {
+            let css = format!(
+                ":root {{ {root} }} .t {{ color: var(--a, red); }} .u {{ color: var(--b, red); }}"
+            );
+            let sheet = parse(&css).unwrap();
+            let style = sheet.apply(".t", &Style::default());
+            assert_eq!(style.visual.color, Color::RED, "{root}");
+            if root.contains("--b:") {
+                let style = sheet.apply(".u", &Style::default());
+                assert_eq!(style.visual.color, Color::RED, "{root} (--b)");
+            }
+        }
+    }
+
+    /// A variable that only refers to an invalid one, through a fallback it
+    /// takes, is valid: it is not part of the cycle
+    #[test]
+    fn test_var_outside_a_cycle_uses_its_fallback() {
+        let css = r#"
+        :root { --a: var(--b); --b: var(--a); --c: var(--a, #00ff00); }
+        .t { color: var(--c, red); }
+        "#;
+        let sheet = parse(css).unwrap();
+        let style = sheet.apply(".t", &Style::default());
+        assert_eq!(style.visual.color, Color::GREEN);
+    }
+
     #[test]
     fn test_var_fallback_named_color() {
         let css = ".text { color: var(--undefined, orange); }";

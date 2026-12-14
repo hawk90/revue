@@ -124,11 +124,13 @@ items:
     acceptance:
       - var(--missing, fallback) uses fallback
       - nested var() fallback chain
+      - a cyclic variable, or one using an undefined variable, takes the fallback
     evidence:
       - src/runtime/style/parser/vars.rs::resolve_var
       - tests/e2e/scenarios.rs::test_css_variable_fallback_chain
       - src/runtime/style/parser/mod.rs::test_var_fallback_inside_shorthand
       - src/runtime/style/parser/mod.rs::test_var_fallback_that_is_a_var
+      - src/runtime/style/parser/mod.rs::test_var_fallback_for_an_invalid_variable
     source:
       - FEATURES.md §1 CSS Styling / CSS Variables with Fallback
   - id: CSS-008
