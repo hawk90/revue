@@ -59,6 +59,9 @@ impl Stagger {
     }
 
     /// Get delay for item at index
+    ///
+    /// An eased delay below 0 or NaN counts as 0, and a delay too large for
+    /// a `Duration` gives `Duration::MAX`.
     pub fn delay_for(&self, index: usize) -> Duration {
         if self.count == 0 {
             return self.start_delay;
@@ -75,16 +78,20 @@ impl Stagger {
             None => base_delay,
         };
 
-        self.start_delay + Duration::from_secs_f64(adjusted)
+        // An easing that dips below 0 or gives NaN is no delay, and a delay
+        // past what a `Duration` holds saturates, rather than a panic
+        let spread = Duration::try_from_secs_f64(adjusted.max(0.0)).unwrap_or(Duration::MAX);
+        self.start_delay.saturating_add(spread)
     }
 
-    /// Get total duration for all items
+    /// Get total duration for all items: `Duration::MAX` when it is longer
+    /// than a `Duration` holds
     pub fn total_duration(&self, item_duration: Duration) -> Duration {
         if self.count == 0 {
             return Duration::ZERO;
         }
 
-        self.delay_for(self.count - 1) + item_duration
+        self.delay_for(self.count - 1).saturating_add(item_duration)
     }
 
     /// Create animations for each item

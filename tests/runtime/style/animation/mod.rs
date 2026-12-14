@@ -266,6 +266,76 @@ fn test_stagger_with_easing_spreads_the_total_delay_along_the_curve() {
     }
 }
 
+/// An easing that dips below 0 gives no delay rather than a panic (#1971)
+#[test]
+fn test_stagger_with_a_negative_eased_delay_is_zero() {
+    let stagger = Stagger::new(3, Duration::from_millis(100))
+        .start_delay(Duration::from_millis(30))
+        .easing(|t| t - 0.5);
+    // t = 0 and 0.5 give -0.5 and 0: no delay past the start delay
+    assert_eq!(stagger.delay_for(0), Duration::from_millis(30));
+    assert_eq!(stagger.delay_for(1), Duration::from_millis(30));
+    // t = 1 gives 0.5 of the 200 ms spread
+    assert_eq!(stagger.delay_for(2), Duration::from_millis(130));
+}
+
+#[test]
+fn test_stagger_with_a_nan_eased_delay_is_zero() {
+    let stagger = Stagger::new(3, Duration::from_millis(100))
+        .start_delay(Duration::from_millis(30))
+        .easing(|_| f32::NAN);
+    assert_eq!(stagger.delay_for(1), Duration::from_millis(30));
+    let endless = Stagger::new(3, Duration::from_millis(100)).easing(|_| f32::INFINITY);
+    assert_eq!(endless.delay_for(1), Duration::MAX);
+    let below = Stagger::new(3, Duration::from_millis(100)).easing(|_| f32::NEG_INFINITY);
+    assert_eq!(below.delay_for(1), Duration::ZERO);
+}
+
+#[test]
+fn test_stagger_delay_too_large_for_a_duration_saturates() {
+    let stagger = Stagger::new(3, Duration::MAX);
+    assert_eq!(stagger.delay_for(0), Duration::ZERO);
+    assert_eq!(stagger.delay_for(2), Duration::MAX);
+    assert_eq!(
+        stagger.total_duration(Duration::from_secs(1)),
+        Duration::MAX
+    );
+    // The start delay adds to the largest delay without overflowing
+    let started = Stagger::new(3, Duration::MAX).start_delay(Duration::from_secs(1));
+    assert_eq!(started.delay_for(2), Duration::MAX);
+    assert_eq!(started.delay_for(0), Duration::from_secs(1));
+}
+
+proptest::proptest! {
+    /// Whatever the easing gives, `delay_for` and `total_duration` give a
+    /// duration: at least the start delay, and never a panic
+    #[test]
+    fn stagger_delay_never_panics(
+        eased in proptest::num::f32::ANY,
+        count in 0usize..10,
+        index in 0usize..12,
+        delay_ms in proptest::prop_oneof![0u64..1_000, proptest::strategy::Just(u64::MAX)],
+        start_ms in proptest::prop_oneof![0u64..1_000, proptest::strategy::Just(u64::MAX)],
+    ) {
+        // An `fn` easing cannot capture `eased`, so it goes through a thread
+        // local
+        thread_local!(static EASED: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) });
+        EASED.with(|e| e.set(eased));
+        let stagger = Stagger::new(count, Duration::from_millis(delay_ms))
+            .start_delay(Duration::from_millis(start_ms))
+            .easing(|_| EASED.with(|e| e.get()));
+        let got = stagger.delay_for(index);
+        proptest::prop_assert!(got >= Duration::from_millis(start_ms));
+        let item = Duration::from_millis(delay_ms);
+        let total = stagger.total_duration(item);
+        if count > 0 {
+            proptest::prop_assert!(total >= item);
+        } else {
+            proptest::prop_assert_eq!(total, Duration::ZERO);
+        }
+    }
+}
+
 #[test]
 fn test_group_total_duration_counts_delays_and_iterations() {
     // a: 20 ms delay, then 3 runs of 100 ms; b: 2 runs of 150 ms
