@@ -349,13 +349,12 @@ impl RichParseError {
             ));
 
             // Pointer line
-            let pointer_offset = self.location.column.saturating_sub(1);
             let pointer_len = self.location.length.max(1);
             output.push_str(&format!(
                 "  {:>width$} {} {}{}{}{}",
                 "",
                 "|",
-                " ".repeat(pointer_offset),
+                caret_padding(lines[line_idx], self.location.column),
                 self.severity.color(),
                 "^".repeat(pointer_len),
                 reset,
@@ -429,11 +428,10 @@ impl RichParseError {
         if line_idx < lines.len() {
             output.push_str(&format!("  {} | {}\n", self.location.line, lines[line_idx]));
 
-            let pointer_offset = self.location.column.saturating_sub(1);
             let pointer_len = self.location.length.max(1);
             output.push_str(&format!(
                 "    | {}{}\n",
-                " ".repeat(pointer_offset),
+                caret_padding(lines[line_idx], self.location.column),
                 "^".repeat(pointer_len)
             ));
         }
@@ -455,6 +453,27 @@ impl RichParseError {
     }
 }
 
+/// What to print before the caret so it lands under `column` (1-based, in
+/// chars) of `line`: a tab stays a tab, and any other char takes as many
+/// spaces as it takes columns, two for a wide one, none for a combining
+/// mark (#1989)
+fn caret_padding(line: &str, column: usize) -> String {
+    let before = column.saturating_sub(1);
+    let mut padding = String::new();
+    let mut chars = 0;
+    for c in line.chars().take(before) {
+        chars += 1;
+        if c == '\t' {
+            padding.push('\t');
+        } else {
+            padding.extend(std::iter::repeat_n(' ', crate::utils::char_width(c)));
+        }
+    }
+    // A column past the line's end (at its line break)
+    padding.extend(std::iter::repeat_n(' ', before - chars));
+    padding
+}
+
 impl std::error::Error for RichParseError {}
 
 impl fmt::Display for RichParseError {
@@ -472,12 +491,20 @@ impl fmt::Display for RichParseError {
 // =============================================================================
 
 /// Collection of parse errors for error recovery
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct ParseErrors {
     /// Collected errors
     errors: Vec<RichParseError>,
     /// Maximum errors before giving up
     max_errors: usize,
+}
+
+/// The same as [`ParseErrors::new`]: room for ten errors (a derived
+/// `Default` had room for none, so it was full while empty, #1989)
+impl Default for ParseErrors {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl ParseErrors {

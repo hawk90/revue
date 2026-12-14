@@ -44,7 +44,7 @@ const MAX_CSS_SIZE: usize = MAX_CSS_FILE_SIZE as usize;
 /// Maximum number of rules to prevent excessive memory usage
 const MAX_RULES: usize = 10_000;
 /// Maximum number of total declarations across all rules
-const MAX_DECLARATIONS: usize = 10_000; // Lowered for testing
+const MAX_DECLARATIONS: usize = 10_000;
 /// Maximum number of @keyframes definitions
 const MAX_KEYFRAMES: usize = 100;
 /// Maximum number of keyframe blocks per @keyframes
@@ -71,17 +71,6 @@ pub fn parse(css: &str) -> Result<StyleSheet, ParseError> {
     let mut total_declarations = 0;
 
     while pos < bytes.len() {
-        // Check rule limit
-        if sheet.rules.len() >= MAX_RULES {
-            return Err(limit_error(
-                css,
-                pos,
-                "CSS rules",
-                sheet.rules.len(),
-                MAX_RULES,
-                SIMPLIFY,
-            ));
-        }
         // Skip whitespace and comments
         pos = skip_whitespace_and_comments_bytes(bytes, pos);
         if pos >= bytes.len() {
@@ -113,6 +102,18 @@ pub fn parse(css: &str) -> Result<StyleSheet, ParseError> {
         let (rule, new_pos) = parse_rule(css, pos, &mut total_declarations)?;
         pos = new_pos;
         sheet.rules.push(rule);
+        // Counted once the rule is read, as declarations are: what follows
+        // the last rule is no rule (#1989)
+        if sheet.rules.len() > MAX_RULES {
+            return Err(limit_error(
+                css,
+                pos,
+                "CSS rules",
+                sheet.rules.len(),
+                MAX_RULES,
+                SIMPLIFY,
+            ));
+        }
     }
 
     Ok(sheet)
@@ -692,19 +693,23 @@ mod tests {
 
     #[test]
     fn test_css_rules_limit() {
-        let rules = |n: usize| -> String {
-            (0..n)
-                .map(|i| format!(".class{i} {{ color: red; }}"))
-                .collect()
-        };
+        // Empty rules, so the declaration limit (also 10,000) stays out of it
+        let rules = |n: usize| -> String { (0..n).map(|i| format!(".class{i} {{ }}")).collect() };
         assert_eq!(parse(&rules(10_000)).unwrap().rules.len(), 10_000);
+        // What follows the last rule is no rule (#1989)
+        for tail in ["\n", "  /* end */\n", ":root { --a: 1; }"] {
+            let css = rules(10_000) + tail;
+            assert_eq!(parse(&css).unwrap().rules.len(), 10_000, "{tail:?}");
+        }
 
-        let err = parse(&rules(10_001)).unwrap_err();
-        assert_eq!(err.code, ErrorCode::InvalidValue);
-        assert_eq!(
-            err.message,
-            "Too many CSS rules: 10000 (max: 10000). Consider simplifying your styles."
-        );
+        for tail in ["", "\n"] {
+            let err = parse(&(rules(10_001) + tail)).unwrap_err();
+            assert_eq!(err.code, ErrorCode::InvalidValue);
+            assert_eq!(
+                err.message,
+                "Too many CSS rules: 10001 (max: 10000). Consider simplifying your styles."
+            );
+        }
     }
 
     #[test]

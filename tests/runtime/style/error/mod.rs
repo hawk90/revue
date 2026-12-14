@@ -290,6 +290,8 @@ fn test_parse_errors_new_and_default_are_empty() {
     assert!(ParseErrors::new().is_empty());
     assert_eq!(ParseErrors::new().len(), 0);
     assert!(ParseErrors::default().is_empty());
+    // Default is new(): room for ten errors, not none (#1989)
+    assert!(!ParseErrors::default().is_full());
 }
 
 #[test]
@@ -642,4 +644,53 @@ fn test_parse_error_display_and_pretty_print() {
     assert!(pretty.contains("expected '}'"), "{pretty:?}");
     assert!(pretty.contains("line 2, column 3"), "{pretty:?}");
     assert!(pretty.contains("  x: 1;"), "{pretty:?}");
+}
+
+// =============================================================================
+// The caret under wide characters and tabs (#1989)
+// =============================================================================
+
+/// The caret line of `plain_text` for an error at byte `offset` of `source`,
+/// one char long
+fn caret_line(source: &str, offset: usize) -> String {
+    let location = SourceLocation::from_offset(source, offset);
+    let error = RichParseError::new(ErrorCode::InvalidValue, "x", location);
+    error.plain_text(source).lines().nth(3).unwrap().to_string()
+}
+
+#[test]
+fn test_caret_lands_under_the_error_after_wide_chars_and_tabs() {
+    for (source, offset, caret) in [
+        // ASCII: one space per char
+        ("a: b", 3, "    |    ^"),
+        // A CJK char and an emoji take two columns each
+        ("中: b", 5, "    |     ^"),
+        ("😀😀: b", 10, "    |       ^"),
+        // A combining mark takes none
+        ("e\u{301}: b", 5, "    |    ^"),
+        // A tab stays a tab, so the caret follows the line however it is drawn
+        ("\t\tx: b", 5, "    | \t\t   ^"),
+        ("a\tb", 2, "    |  \t^"),
+        // On a later line, only that line counts
+        ("中中\n中x", 10, "    |   ^"),
+    ] {
+        assert_eq!(caret_line(source, offset), caret, "{source:?}");
+    }
+}
+
+#[test]
+fn test_pretty_print_caret_after_a_wide_char() {
+    let source = "中 { x }";
+    let error = RichParseError::new(
+        ErrorCode::InvalidValue,
+        "bad",
+        SourceLocation::from_offset(source, 6),
+    );
+    let caret = error
+        .pretty_print(source)
+        .lines()
+        .nth(3)
+        .unwrap()
+        .to_string();
+    assert_eq!(caret, format!("      |      {RED}^{RESET}"));
 }
