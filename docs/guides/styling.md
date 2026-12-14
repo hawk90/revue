@@ -253,6 +253,7 @@ time yet. Builders cover what they would do:
 | `z-index`, `position`, `top`/`right`/`bottom`/`left` | `Positioned`, `Layers` |
 | `transition`, `animation` | `revue::style::TransitionManager` driven from your own code |
 | alpha in `rgba()`, `hsla()` | kept in the style, but a cell has no alpha and paints the color opaque; `transparent` reads as unset, so the widget's own color shows |
+| `!important` | the declaration applies, but as a normal one: it does not win over a more specific rule ([#1997](https://github.com/hawk90/revue/issues/1997)) |
 
 `:checked` matches a ticked `Checkbox` and a `Switch` that is on, and
 `:selected` matches a `Tag` marked selected. Rows a widget draws inside itself

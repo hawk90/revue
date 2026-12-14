@@ -1116,3 +1116,46 @@ fn test_parse_a_semicolon_inside_parentheses_stays_in_the_value() {
     assert_eq!(declarations[1].property, "y");
     assert_eq!(declarations[1].value, "1");
 }
+
+// =====================================================
+// !important (#1983)
+// =====================================================
+
+#[test]
+fn test_parse_important_is_taken_off_the_value() {
+    for (declaration, value) in [
+        ("color: red !important", "red"),
+        ("color: red!important", "red"),
+        ("color: red ! important", "red"),
+        ("color: red !IMPORTANT", "red"),
+        ("color: red !Important ", "red"),
+        ("color: red /* c */ !important /* d */", "red"),
+        ("margin: 1 2 !important", "1 2"),
+        // Only a trailing `!important` is the flag
+        ("x: a !important b", "a !important b"),
+        ("x: !importantly", "!importantly"),
+        ("x: important", "important"),
+        ("x: \"!important\"", "\"!important\""),
+        // Nothing before it: an empty value
+        ("x: !important", ""),
+    ] {
+        let sheet = parse_css(&format!(".a {{ {declaration}; }}")).unwrap();
+        let declarations = &sheet.rules[0].declarations;
+        assert_eq!(declarations.len(), 1, "{declaration}");
+        assert_eq!(declarations[0].value, value, "{declaration}");
+    }
+}
+
+#[test]
+fn test_apply_important_declaration_applies() {
+    let style = apply_to(
+        &Style::default(),
+        "color: red !important; width: 5 !important; display: grid!important;",
+    );
+    assert_eq!(style.visual.color, Color::RED);
+    assert_eq!(style.sizing.width, Size::Fixed(5));
+    assert_eq!(style.layout.display, Display::Grid);
+    // A value that is only the flag is invalid and keeps the earlier value
+    let style = apply_to(&Style::default(), "color: blue; color: !important;");
+    assert_eq!(style.visual.color, Color::BLUE);
+}

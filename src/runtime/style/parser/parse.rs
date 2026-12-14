@@ -406,7 +406,7 @@ fn parse_declarations_str(
             pos += 1;
         }
         value.push_str(&css[start..pos]);
-        let value = value.trim().to_string();
+        let value = without_important(value.trim()).to_string();
 
         if !property.is_empty() {
             declarations.push(Declaration { property, value });
@@ -418,6 +418,34 @@ fn parse_declarations_str(
     }
 
     Ok((declarations, pos))
+}
+
+/// `value` without a trailing `!important` (`!` and `important` in any ASCII
+/// case, spaces allowed between them), trimmed
+///
+/// The declaration then applies as a normal one: the cascade has no
+/// important layer yet (#1997), but without this every value parser
+/// rejected the flag and the declaration did nothing (#1983).
+fn without_important(value: &str) -> &str {
+    let Some(rest) = value
+        .len()
+        .checked_sub("important".len())
+        .filter(|&at| value.is_char_boundary(at))
+        .filter(|&at| value[at..].eq_ignore_ascii_case("important"))
+        .map(|at| value[..at].trim_end())
+    else {
+        return value;
+    };
+    match rest.strip_suffix('!') {
+        Some(rest) => {
+            #[cfg(debug_assertions)]
+            eprintln!(
+                "[revue css] warning: '!important' is not supported yet; '{value}' applies as a normal declaration"
+            );
+            rest.trim_end()
+        }
+        None => value,
+    }
 }
 
 /// Parse a @keyframes block
