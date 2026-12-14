@@ -926,3 +926,117 @@ fn test_animation_completes_when_every_tween_has() {
     }
     assert!(anim.is_completed());
 }
+
+// =============================================================================
+// Keyframes that set only some properties (#1969)
+// =============================================================================
+
+#[test]
+fn test_keyframe_interpolates_a_property_only_between_frames_that_set_it() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut a = KeyframeAnimation::new("partial")
+        .duration(ms(100))
+        .keyframe(0, |k| k.set("opacity", 0.0).set("x", 0.0))
+        .keyframe(50, |k| k.set("opacity", 1.0))
+        .keyframe(100, |k| k.set("x", 100.0));
+    a.start();
+    time.advance_ms(25);
+    assert_near(a.get("x"), 25.0);
+    assert_near(a.get("opacity"), 0.5);
+    time.advance_ms(25);
+    assert_near(a.get("x"), 50.0);
+    assert_near(a.get("opacity"), 1.0);
+    time.advance_ms(25);
+    assert_near(a.get("x"), 75.0);
+    // Past the last frame that sets it, a property holds that frame's value
+    assert_near(a.get("opacity"), 1.0);
+}
+
+#[test]
+fn test_keyframe_holds_a_property_before_the_first_frame_that_sets_it() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut a = KeyframeAnimation::new("late")
+        .duration(ms(100))
+        .keyframe(0, |k| k.set("x", 0.0))
+        .keyframe(40, |k| k.set("y", 7.0))
+        .keyframe(100, |k| k.set("x", 100.0).set("y", 9.0));
+    a.start();
+    time.advance_ms(20);
+    assert_near(a.get("y"), 7.0);
+    time.advance_ms(50);
+    assert_near(a.get("y"), 8.0);
+    // A property no keyframe sets still gives 0
+    assert_eq!(a.get("z"), 0.0);
+}
+
+#[test]
+fn test_keyframes_at_the_same_percent_merge_with_the_later_winning() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut a = KeyframeAnimation::new("dup")
+        .duration(ms(100))
+        .keyframe(0, |k| k.set("x", 0.0).set("y", 0.0))
+        .keyframe(50, |k| k.set("x", 10.0).set("y", 1.0))
+        .keyframe(50, |k| k.set("y", 5.0))
+        .keyframe(100, |k| k.set("x", 20.0).set("y", 15.0));
+    a.start();
+    time.advance_ms(25);
+    assert_near(a.get("x"), 5.0);
+    assert_near(a.get("y"), 2.5);
+    time.advance_ms(25);
+    assert_near(a.get("x"), 10.0);
+    assert_near(a.get("y"), 5.0);
+    time.advance_ms(25);
+    assert_near(a.get("x"), 15.0);
+    assert_near(a.get("y"), 10.0);
+}
+
+proptest::proptest! {
+    /// Under a linear easing, each property stays between the smallest and
+    /// largest value a keyframe sets for it, whatever the percents
+    /// (duplicates included) and whichever properties each frame sets.
+    #[test]
+    fn keyframe_values_stay_within_the_values_set(
+        frames in proptest::collection::vec(
+            (0u8..=100, proptest::option::of(-100.0f32..100.0), proptest::option::of(-100.0f32..100.0)),
+            1..6,
+        ),
+        at in 0u64..=100,
+    ) {
+        let time = MockTime::new();
+        let _clock = time.install();
+        let mut a = KeyframeAnimation::new("random").duration(ms(100));
+        for &(percent, x, y) in &frames {
+            a = a.keyframe(percent, |mut k| {
+                if let Some(x) = x {
+                    k = k.set("x", x);
+                }
+                if let Some(y) = y {
+                    k = k.set("y", y);
+                }
+                k
+            });
+        }
+        a.start();
+        time.advance_ms(at);
+        for (name, pick) in [("x", 1usize), ("y", 2)] {
+            let set: Vec<f32> = frames
+                .iter()
+                .filter_map(|f| if pick == 1 { f.1 } else { f.2 })
+                .collect();
+            let got = a.get(name);
+            if set.is_empty() {
+                proptest::prop_assert_eq!(got, 0.0);
+            } else {
+                let lo = set.iter().copied().fold(f32::INFINITY, f32::min);
+                let hi = set.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+                proptest::prop_assert!(
+                    got >= lo - 1e-3 && got <= hi + 1e-3,
+                    "{} = {} at {}% is outside {}..={}", name, got, at, lo, hi
+                );
+            }
+        }
+    }
+}

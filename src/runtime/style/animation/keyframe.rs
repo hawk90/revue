@@ -362,7 +362,10 @@ impl KeyframeAnimation {
     ///
     /// Before the start and during the delay this is the frame the first
     /// iteration starts on, and after the end the frame the last one ends on,
-    /// whatever the fill mode. A property no keyframe sets gives 0. To leave
+    /// whatever the fill mode. Each property is interpolated between the
+    /// keyframes that set it, and holds the first or last of them outside
+    /// those; keyframes at the same percent merge, the later one winning.
+    /// A property no keyframe sets gives 0. To leave
     /// the property at its own value where CSS would, use
     /// [`get_if_in_effect`](Self::get_if_in_effect).
     pub fn get(&mut self, property: &str) -> f32 {
@@ -396,34 +399,37 @@ impl KeyframeAnimation {
         directed * 100.0
     }
 
-    /// `property` at `percent`, between the keyframes on either side. The
-    /// keyframes must not be empty
+    /// `property` at `percent`, between the keyframes on either side that
+    /// set it, as in CSS. Of keyframes at the same percent the later one
+    /// wins. Before the first keyframe that sets it and after the last, the
+    /// property holds that keyframe's value; a property no keyframe sets
+    /// gives 0
     fn value_at(&self, property: &str, percent: f32) -> f32 {
-        let mut prev_kf = &self.keyframes[0];
-        let mut next_kf = &self.keyframes[self.keyframes.len() - 1];
-
+        let mut prev: Option<(f32, f32)> = None;
+        let mut next: Option<(f32, f32)> = None;
         for kf in &self.keyframes {
-            if (kf.percent as f32) <= percent {
-                prev_kf = kf;
+            let Some(value) = kf.get(property) else {
+                continue;
+            };
+            let at = kf.percent as f32;
+            if at <= percent {
+                prev = Some((at, value));
             }
-            if (kf.percent as f32) >= percent {
-                next_kf = kf;
-                break;
+            // The keyframes are sorted, so the first percent past `percent`
+            // is the next one; a later keyframe at that percent replaces it
+            if at >= percent && next.is_none_or(|(next_at, _)| next_at == at) {
+                next = Some((at, value));
             }
         }
 
-        // Get values from keyframes
-        let prev_val = prev_kf.get(property).unwrap_or(0.0);
-        let next_val = next_kf.get(property).unwrap_or(prev_val);
-
-        // Interpolate
-        if prev_kf.percent == next_kf.percent {
-            return prev_val;
+        match (prev, next) {
+            (Some((prev_at, prev_val)), Some((next_at, next_val))) if next_at > prev_at => {
+                let local_t = (percent - prev_at) / (next_at - prev_at);
+                prev_val + (next_val - prev_val) * local_t
+            }
+            (Some((_, value)), _) | (None, Some((_, value))) => value,
+            (None, None) => 0.0,
         }
-
-        let local_t =
-            (percent - prev_kf.percent as f32) / (next_kf.percent as f32 - prev_kf.percent as f32);
-        prev_val + (next_val - prev_val) * local_t
     }
 
     /// The value for a property while the animation applies to it, as in
