@@ -183,3 +183,90 @@ proptest! {
         }
     }
 }
+
+/// Every property `apply_declaration` knows, with a valid value that differs
+/// from the default
+const VALID: &[(&str, &str)] = &[
+    ("display", "grid"),
+    ("position", "absolute"),
+    ("flex-direction", "column"),
+    ("justify-content", "center"),
+    ("align-items", "center"),
+    ("align-self", "center"),
+    ("flex-wrap", "wrap"),
+    ("flex-grow", "2"),
+    ("flex", "3"),
+    ("order", "4"),
+    ("gap", "1"),
+    ("column-gap", "2"),
+    ("row-gap", "3"),
+    ("grid-template-columns", "1fr 2fr"),
+    ("grid-template-rows", "1fr 2fr"),
+    ("grid-column", "1 / 3"),
+    ("grid-row", "span 2"),
+    ("top", "1"),
+    ("right", "2"),
+    ("bottom", "3"),
+    ("left", "4"),
+    ("z-index", "5"),
+    ("padding", "1 2"),
+    ("margin", "1 2 3"),
+    ("padding-top", "1"),
+    ("padding-right", "2"),
+    ("padding-bottom", "3"),
+    ("padding-left", "4"),
+    ("margin-top", "1"),
+    ("margin-right", "2"),
+    ("margin-bottom", "3"),
+    ("margin-left", "4"),
+    ("width", "10"),
+    ("height", "50%"),
+    ("min-width", "1"),
+    ("max-width", "20"),
+    ("min-height", "1"),
+    ("max-height", "calc(50% + 1)"),
+    ("border-style", "solid"),
+    ("border", "rounded red"),
+    ("border-color", "red"),
+    ("color", "red"),
+    ("background", "blue"),
+    ("background-color", "blue"),
+    ("opacity", "0.5"),
+    ("visible", "false"),
+    ("visibility", "hidden"),
+    ("text-align", "center"),
+    ("font-weight", "bold"),
+    ("text-decoration", "underline"),
+    ("text-decoration-line", "line-through"),
+    ("overflow", "hidden"),
+    ("overflow-x", "scroll"),
+    ("overflow-y", "auto"),
+];
+
+/// Values no property takes
+const INVALID: &[&str] = &["bogus", "var(--nope)", "#zz", "-", "\"x\"", "!"];
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(500))]
+
+    /// For every property, an invalid value after a valid one keeps the
+    /// valid one (#1987)
+    #[test]
+    fn an_invalid_value_keeps_the_valid_one(
+        property in 0..VALID.len(),
+        invalid in 0..INVALID.len(),
+    ) {
+        use revue::style::Style;
+        let (property, valid) = VALID[property];
+        let invalid = INVALID[invalid];
+        let apply = |declarations: &str| {
+            parse_css(&format!(".a {{ {declarations} }}"))
+                .unwrap()
+                .apply(".a", &Style::default())
+        };
+        let expected = apply(&format!("{property}: {valid};"));
+        prop_assert_ne!(&expected, &Style::default(), "{}: {}", property, valid);
+        let got = apply(&format!("{property}: {valid}; {property}: {invalid};"));
+        prop_assert_eq!(got, expected, "{}: {}", property, invalid);
+    }
+}

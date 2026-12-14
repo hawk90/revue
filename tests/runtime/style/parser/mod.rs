@@ -658,13 +658,124 @@ fn test_apply_visibility_values() {
     for (value, visible) in [
         ("hidden", false),
         ("false", false),
+        // Outside a table, collapse means hidden (#1987)
+        ("collapse", false),
         ("visible", true),
         ("true", true),
     ] {
+        for property in ["visibility", "visible"] {
+            let mut base = Style::default();
+            base.visual.visible = !visible;
+            let style = apply_to(&base, &format!("{property}: {value};"));
+            assert_eq!(style.visual.visible, visible, "{property}: {value}");
+        }
+    }
+}
+
+/// An invalid value keeps the earlier one, whichever it was (#1987)
+#[test]
+fn test_apply_invalid_visibility_keeps_the_earlier_value() {
+    for value in ["bogus", "var(--nope)", "", "hidden visible", "0", "1"] {
+        for visible in [false, true] {
+            let mut base = Style::default();
+            base.visual.visible = visible;
+            let style = apply_to(&base, &format!("visibility: {value};"));
+            assert_eq!(style.visual.visible, visible, "visibility: {value}");
+        }
+    }
+}
+
+#[test]
+fn test_apply_text_decoration_values() {
+    use revue::style::TextDecoration;
+    const NONE: TextDecoration = TextDecoration {
+        underline: false,
+        line_through: false,
+    };
+    const UNDER: TextDecoration = TextDecoration {
+        underline: true,
+        line_through: false,
+    };
+    const THROUGH: TextDecoration = TextDecoration {
+        underline: false,
+        line_through: true,
+    };
+    const BOTH: TextDecoration = TextDecoration {
+        underline: true,
+        line_through: true,
+    };
+    // Each over a base it differs from, so one that set nothing fails
+    for (value, expected) in [
+        ("underline", UNDER),
+        ("line-through", THROUGH),
+        ("line-through underline", BOTH),
+        ("none", NONE),
+        // overline and blink are valid lines revue cannot draw: they still
+        // replace the earlier lines, as in CSS
+        ("overline", NONE),
+        ("blink", NONE),
+        ("underline overline", UNDER),
+    ] {
+        for property in ["text-decoration", "text-decoration-line"] {
+            for base_decoration in [NONE, BOTH] {
+                if base_decoration == expected {
+                    continue;
+                }
+                let mut base = Style::default();
+                base.visual.text_decoration = base_decoration;
+                let style = apply_to(&base, &format!("{property}: {value};"));
+                assert_eq!(
+                    style.visual.text_decoration, expected,
+                    "{property}: {value}"
+                );
+            }
+        }
+    }
+    // The shorthand also takes a style, a color and a thickness
+    for value in [
+        "underline red",
+        "wavy underline",
+        "underline dotted #fff 1",
+        "underline auto",
+        "from-font underline",
+    ] {
+        let style = apply_to(&Style::default(), &format!("text-decoration: {value};"));
+        assert_eq!(style.visual.text_decoration, UNDER, "{value}");
+    }
+    // No line, or `none`: no lines
+    for value in ["none red", "red", "wavy"] {
         let mut base = Style::default();
-        base.visual.visible = !visible;
-        let style = apply_to(&base, &format!("visibility: {value};"));
-        assert_eq!(style.visual.visible, visible, "visibility: {value}");
+        base.visual.text_decoration = BOTH;
+        let style = apply_to(&base, &format!("text-decoration: {value};"));
+        assert_eq!(style.visual.text_decoration, NONE, "{value}");
+    }
+}
+
+/// An invalid value keeps the earlier one (#1987)
+#[test]
+fn test_apply_invalid_text_decoration_keeps_the_earlier_value() {
+    use revue::style::TextDecoration;
+    let both = TextDecoration {
+        underline: true,
+        line_through: true,
+    };
+    for (property, value) in [
+        ("text-decoration", "bogus"),
+        ("text-decoration", "underline bogus"),
+        ("text-decoration", "none underline"),
+        ("text-decoration", "underline none"),
+        ("text-decoration", "none none"),
+        ("text-decoration-line", ""),
+        ("text-decoration", "var(--nope)"),
+        ("text-decoration", ""),
+        ("text-decoration-line", "underline red"),
+        ("text-decoration-line", "wavy"),
+        ("text-decoration-line", "bogus"),
+    ] {
+        let mut base = Style::default();
+        base.visual.text_decoration = both;
+        let style = apply_to(&base, &format!("{property}: {value};"));
+        assert_eq!(style.visual.text_decoration, both, "{property}: {value}");
     }
 }
 

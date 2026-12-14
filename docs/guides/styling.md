@@ -158,9 +158,14 @@ Read by `Text`:
     font-weight: bold;              /* bold, normal */
     text-decoration: underline;     /* underline, line-through, none */
     text-align: center;             /* left, center, right */
-    visibility: hidden;             /* visible, hidden */
+    visibility: hidden;             /* visible, hidden, collapse (= hidden) */
 }
 ```
+
+`text-decoration` also takes `overline` and `blink`, which are not drawn, and
+a style, color and thickness, which are ignored. A value that does not parse
+(`visibility: bogus`, `text-decoration: underline bogus`) is ignored and the
+earlier value stays, as for every other property.
 
 A builder `.align(..)` wins over `text-align`. `font-weight` and
 `text-decoration` can only turn a flag on: a stylesheet cannot un-bold a

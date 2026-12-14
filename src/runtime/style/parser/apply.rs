@@ -111,6 +111,14 @@ const FONT_WEIGHT: &[(&str, FontWeight)] = &[
     ("normal", FontWeight::Normal),
     ("400", FontWeight::Normal),
 ];
+/// `visible` and `visibility`; outside a table `collapse` is `hidden`
+const VISIBILITY: &[(&str, bool)] = &[
+    ("visible", true),
+    ("true", true),
+    ("hidden", false),
+    ("false", false),
+    ("collapse", false),
+];
 const OVERFLOW: &[(&str, Overflow)] = &[
     ("visible", Overflow::Visible),
     ("hidden", Overflow::Hidden),
@@ -273,12 +281,17 @@ fn apply_visual(style: &mut Style, property: &str, value: &str) {
             &mut visual.opacity,
             value.parse::<f32>().ok().map(|v| v.clamp(0.0, 1.0)),
         ),
-        "visible" | "visibility" => visual.visible = value != "hidden" && value != "false",
+        "visible" | "visibility" => set(&mut visual.visible, keyword(VISIBILITY, value)),
         "text-align" => set(&mut visual.text_align, keyword(TEXT_ALIGN, value)),
         "font-weight" => set(&mut visual.font_weight, keyword(FONT_WEIGHT, value)),
-        "text-decoration" | "text-decoration-line" => {
-            visual.text_decoration = parse_text_decoration(value);
-        }
+        "text-decoration" => set(
+            &mut visual.text_decoration,
+            parse_text_decoration(value, true),
+        ),
+        "text-decoration-line" => set(
+            &mut visual.text_decoration,
+            parse_text_decoration(value, false),
+        ),
         "overflow" | "overflow-x" | "overflow-y" => {
             set(&mut visual.overflow, keyword(OVERFLOW, value));
         }
@@ -286,16 +299,42 @@ fn apply_visual(style: &mut Style, property: &str, value: &str) {
     }
 }
 
-/// `underline` and `line-through` in any order; `none` clears both
-fn parse_text_decoration(value: &str) -> TextDecoration {
+/// A `text-decoration-line`: `none`, or `underline`, `line-through`,
+/// `overline` and `blink` in any order (the last two are valid but not
+/// drawn). With `shorthand`, the `text-decoration` shorthand, which also
+/// takes a style, a color and a thickness (read and ignored). `None` when
+/// any part is none of these, or `none` comes with a line, so an invalid
+/// value keeps the earlier one, as in CSS (#1987).
+fn parse_text_decoration(value: &str, shorthand: bool) -> Option<TextDecoration> {
     let mut decoration = TextDecoration::default();
+    let (mut lines, mut none, mut other) = (false, false, false);
     for part in value.split_whitespace() {
         match part {
             "underline" => decoration.underline = true,
             "line-through" => decoration.line_through = true,
-            "none" => return TextDecoration::default(),
-            _ => {}
+            "overline" | "blink" => {}
+            "none" if !none => {
+                none = true;
+                continue;
+            }
+            "solid" | "double" | "dotted" | "dashed" | "wavy" | "auto" | "from-font"
+                if shorthand =>
+            {
+                other = true;
+                continue;
+            }
+            _ if shorthand && (parse_color(part).is_some() || parse_length(part).is_some()) => {
+                other = true;
+                continue;
+            }
+            _ => return None,
         }
+        lines = true;
     }
-    decoration
+    // `none` with a line is invalid; a shorthand without a line sets none
+    match (lines, none) {
+        (true, true) => None,
+        (false, false) if !other => None,
+        _ => Some(decoration),
+    }
 }
