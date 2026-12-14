@@ -551,43 +551,103 @@ fn picker_cases(cases: &mut Vec<Case>) {
 #[cfg(feature = "hot-reload")]
 fn watch_cases(cases: &mut Vec<Case>) {
     use revue::core::app::{HotReload, HotReloadConfig, HotReloadEvent};
+    use std::time::Instant;
 
-    fn watcher(dir: &Path, debounce: Duration) -> HotReload {
+    // The backend's events can come late by any amount: on macOS,
+    // `fseventsd` was 3-20 s behind and more while it ran at full CPU, also
+    // with nothing else running (#1946). So no case decides by time. After
+    // each step it writes a marker file and waits for the marker's event:
+    // the backend reports changes in order, so once the marker is in, every
+    // event of the step is in too, and a missing one is a real failure. A
+    // marker that does not come by the deadline means the backend is too
+    // slow to judge: the case says so and passes, and CI (inotify, events
+    // in milliseconds) still judges it.
+    const WATCH_WAIT: Duration = Duration::from_secs(10);
+    // The hang limit stays above the waits, so a slow backend is told apart
+    // from a watcher that hangs.
+    const WATCH_LIMIT: Duration = Duration::from_secs(20);
+
+    fn names(e: &HotReloadEvent, file: &Path) -> bool {
+        let path = match e {
+            HotReloadEvent::StylesheetChanged(p)
+            | HotReloadEvent::FileCreated(p)
+            | HotReloadEvent::FileDeleted(p) => p,
+            HotReloadEvent::Error(_) => return false,
+        };
+        path.file_name() == file.file_name()
+    }
+
+    /// Why a case could not judge: the backend did not deliver in time.
+    fn too_slow(case: &str) -> Option<String> {
+        eprintln!("{case}: not judged, the file-watch backend delivered nothing in {WATCH_WAIT:?} (#1946)");
+        None
+    }
+
+    /// Write a new marker file in `dir` and return every event polled until
+    /// the marker's own arrives, plus whatever `poll` hands out during
+    /// `linger` after it (a debounced repeat comes out once its window has
+    /// passed). `None` if the marker did not arrive by the deadline.
+    fn settle(
+        hr: &mut HotReload,
+        dir: &Path,
+        deadline: Instant,
+        linger: Duration,
+    ) -> Option<Vec<HotReloadEvent>> {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        // A new name each time, so the debounce never holds a marker back
+        let marker = dir.join(format!("settle-{}", NEXT.fetch_add(1, Ordering::Relaxed)));
+        fs::write(&marker, "").unwrap();
+
+        let mut seen = Vec::new();
+        let arrived = super::eventually(deadline.saturating_duration_since(Instant::now()), || {
+            while let Some(e) = hr.poll() {
+                if names(&e, &marker) {
+                    return true;
+                }
+                seen.push(e);
+            }
+            false
+        });
+        if !arrived {
+            return None;
+        }
+        let end = Instant::now() + linger;
+        while Instant::now() < end {
+            while let Some(e) = hr.poll() {
+                seen.push(e);
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        while let Some(e) = hr.poll() {
+            seen.push(e);
+        }
+        Some(seen)
+    }
+
+    /// A watcher on `dir` whose stream is live (a first marker got through),
+    /// or `None` if the backend is too slow to tell.
+    fn watcher(dir: &Path, debounce: Duration, deadline: Instant) -> Option<HotReload> {
         let mut hr = HotReload::with_config(HotReloadConfig {
             debounce,
             recursive: false,
         })
         .expect("watcher");
         hr.watch(dir).expect("watch dir");
-        // Let the backend settle before the first change.
-        std::thread::sleep(Duration::from_millis(200));
-        while hr.poll().is_some() {}
-        hr
+        settle(&mut hr, dir, deadline, debounce)?;
+        Some(hr)
     }
 
-    /// Poll until an event naming `file` arrives, for at most `limit`.
-    fn event_for(hr: &mut HotReload, file: &Path, limit: Duration) -> Option<HotReloadEvent> {
-        let name = file.file_name().unwrap().to_owned();
-        let mut found = None;
-        super::eventually(limit, || {
-            while let Some(e) = hr.poll() {
-                let p = match &e {
-                    HotReloadEvent::StylesheetChanged(p)
-                    | HotReloadEvent::FileCreated(p)
-                    | HotReloadEvent::FileDeleted(p) => p.clone(),
-                    HotReloadEvent::Error(_) => continue,
-                };
-                if p.file_name() == Some(&name) {
-                    found = Some(e);
-                    return true;
-                }
-            }
-            false
-        });
-        found
+    /// An event for `file` that is not its deletion.
+    fn changed(events: &[HotReloadEvent], file: &Path) -> bool {
+        events
+            .iter()
+            .any(|e| names(e, file) && !matches!(e, HotReloadEvent::FileDeleted(_)))
     }
 
-    cases.push(Case::new("watch missing", LIMIT, || {
+    const DEBOUNCE: Duration = Duration::from_millis(10);
+
+    cases.push(Case::new("watch missing", WATCH_LIMIT, || {
         let dir = scratch();
         let mut hr = HotReload::new().expect("watcher");
         match hr.watch(dir.path().join("missing.css")) {
@@ -596,46 +656,63 @@ fn watch_cases(cases: &mut Vec<Case>) {
         }
     }));
 
-    cases.push(Case::new("watch deleted", LIMIT, || {
+    cases.push(Case::new("watch deleted", WATCH_LIMIT, || {
+        let case = "watch deleted";
+        let deadline = Instant::now() + WATCH_WAIT;
         let dir = scratch();
         let file = dir.path().join("a.css");
         fs::write(&file, ".a{}").unwrap();
-        let mut hr = watcher(dir.path(), Duration::from_millis(10));
+        let Some(mut hr) = watcher(dir.path(), DEBOUNCE, deadline) else {
+            return too_slow(case);
+        };
+        // Whether the delete itself is reported is not checked here; its
+        // events are out of the way before the file comes back.
         fs::remove_file(&file).unwrap();
-        let _ = event_for(&mut hr, &file, Duration::from_secs(3));
+        if settle(&mut hr, dir.path(), deadline, DEBOUNCE).is_none() {
+            return too_slow(case);
+        }
         // The watcher keeps working: the file coming back is seen.
         fs::write(&file, ".b{}").unwrap();
-        if event_for(&mut hr, &file, Duration::from_secs(3)).is_none() {
-            return Some("after a delete, re-creating the file raised no event".into());
-        }
-        None
+        let Some(events) = settle(&mut hr, dir.path(), deadline, DEBOUNCE) else {
+            return too_slow(case);
+        };
+        (!changed(&events, &file))
+            .then(|| "after a delete, re-creating the file raised no event".into())
     }));
 
-    cases.push(Case::new("watch renamed-over", LIMIT, || {
+    cases.push(Case::new("watch renamed-over", WATCH_LIMIT, || {
+        let case = "watch renamed-over";
+        let deadline = Instant::now() + WATCH_WAIT;
         let dir = scratch();
         let file = dir.path().join("a.css");
         fs::write(&file, ".a{}").unwrap();
-        let mut hr = watcher(dir.path(), Duration::from_millis(10));
+        let Some(mut hr) = watcher(dir.path(), DEBOUNCE, deadline) else {
+            return too_slow(case);
+        };
         let tmp = dir.path().join("a.css.tmp");
         fs::write(&tmp, ".b{}").unwrap();
         fs::rename(&tmp, &file).unwrap();
-        if event_for(&mut hr, &file, Duration::from_secs(3)).is_none() {
-            return Some("a file replaced by a rename raised no event for it".into());
-        }
-        None
+        let Some(events) = settle(&mut hr, dir.path(), deadline, DEBOUNCE) else {
+            return too_slow(case);
+        };
+        (!changed(&events, &file))
+            .then(|| "a file replaced by a rename raised no event for it".into())
     }));
 
-    cases.push(Case::new("watch dir-removed", LIMIT, || {
+    cases.push(Case::new("watch dir-removed", WATCH_LIMIT, || {
+        let deadline = Instant::now() + WATCH_WAIT;
         let dir = scratch();
         let sub = dir.path().join("styles");
         fs::create_dir(&sub).unwrap();
         fs::write(sub.join("a.css"), ".a{}").unwrap();
-        let mut hr = watcher(&sub, Duration::from_millis(10));
+        let Some(mut hr) = watcher(&sub, DEBOUNCE, deadline) else {
+            return too_slow("watch dir-removed");
+        };
         if fs::remove_dir_all(&sub).is_err() {
             // Windows refuses to remove a directory that is being watched.
             return None;
         }
-        let start = std::time::Instant::now();
+        let start = Instant::now();
         while start.elapsed() < Duration::from_millis(500) {
             let _ = hr.poll();
             let _ = hr.css_changed();
@@ -646,25 +723,38 @@ fn watch_cases(cases: &mut Vec<Case>) {
         None
     }));
 
-    cases.push(Case::new("watch rapid-saves", LIMIT, || {
+    cases.push(Case::new("watch rapid-saves", WATCH_LIMIT, || {
         // Two saves inside one debounce window: the second must still be
         // reported once the window has passed, or a reload reads the first
-        // save and the last one is never applied.
+        // save and the last one is never applied. `poll`'s hold-back itself
+        // is unit-tested in `hot_reload`; this runs it on the real backend.
+        let case = "watch rapid-saves";
+        const WINDOW: Duration = Duration::from_millis(1500);
+        let deadline = Instant::now() + WATCH_WAIT;
         let dir = scratch();
         let file = dir.path().join("a.css");
         fs::write(&file, ".a{}").unwrap();
-        let mut hr = watcher(dir.path(), Duration::from_millis(1500));
+        let Some(mut hr) = watcher(dir.path(), WINDOW, deadline) else {
+            return too_slow(case);
+        };
+        // The first save, settled: every one of its events is in, and the
+        // first of them opened the window.
         fs::write(&file, ".a{color:red}").unwrap();
-        event_for(&mut hr, &file, Duration::from_secs(3))?;
-        // Let the backend deliver every event of the first save, then save
-        // again inside the window.
-        std::thread::sleep(Duration::from_millis(300));
-        while hr.poll().is_some() {}
-        fs::write(&file, ".a{color:blue}").unwrap();
-        if event_for(&mut hr, &file, Duration::from_secs(5)).is_none() {
-            return Some("a save inside the debounce window was dropped, never reported".into());
+        let Some(first) = settle(&mut hr, dir.path(), deadline, Duration::ZERO) else {
+            return too_slow(case);
+        };
+        if !changed(&first, &file) {
+            return Some("the first save raised no event".into());
         }
-        None
+        // The second save. Its events are all from it, and whether they come
+        // inside the window (held back) or after it (not repeats), one must
+        // be reported by the time the window has passed.
+        fs::write(&file, ".a{color:blue}").unwrap();
+        let Some(second) = settle(&mut hr, dir.path(), deadline, WINDOW) else {
+            return too_slow(case);
+        };
+        (!changed(&second, &file))
+            .then(|| "a save inside the debounce window was dropped, never reported".into())
     }));
 
     cases.push(Case::new("watch app-missing-dir", LIMIT, || {
