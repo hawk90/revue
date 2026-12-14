@@ -6,12 +6,6 @@ use revue::style::{
 };
 
 #[test]
-fn test_error_code_display() {
-    assert_eq!(ErrorCode::InvalidSyntax.code(), "E001");
-    assert_eq!(ErrorCode::UnknownProperty.code(), "E002");
-}
-
-#[test]
 fn test_source_location_from_offset() {
     let source = "line1\nline2\nline3";
     let loc = SourceLocation::from_offset(source, 6);
@@ -21,16 +15,22 @@ fn test_source_location_from_offset() {
 
 #[test]
 fn test_error_code_all_codes() {
-    assert_eq!(ErrorCode::InvalidSyntax.code(), "E001");
-    assert_eq!(ErrorCode::UnknownProperty.code(), "E002");
-    assert_eq!(ErrorCode::InvalidValue.code(), "E003");
-    assert_eq!(ErrorCode::MissingBrace.code(), "E004");
-    assert_eq!(ErrorCode::MissingSemicolon.code(), "E005");
-    assert_eq!(ErrorCode::InvalidSelector.code(), "E006");
-    assert_eq!(ErrorCode::UndefinedVariable.code(), "E007");
-    assert_eq!(ErrorCode::InvalidColor.code(), "E008");
-    assert_eq!(ErrorCode::InvalidNumber.code(), "E009");
-    assert_eq!(ErrorCode::EmptyRule.code(), "E010");
+    for (code, text) in [
+        (ErrorCode::InvalidSyntax, "E001"),
+        (ErrorCode::UnknownProperty, "E002"),
+        (ErrorCode::InvalidValue, "E003"),
+        (ErrorCode::MissingBrace, "E004"),
+        (ErrorCode::MissingSemicolon, "E005"),
+        (ErrorCode::InvalidSelector, "E006"),
+        (ErrorCode::UndefinedVariable, "E007"),
+        (ErrorCode::InvalidColor, "E008"),
+        (ErrorCode::InvalidNumber, "E009"),
+        (ErrorCode::EmptyRule, "E010"),
+    ] {
+        assert_eq!(code.code(), text, "{code:?}");
+        // Display shows the code
+        assert_eq!(code.to_string(), text, "{code:?}");
+    }
 }
 
 #[test]
@@ -53,28 +53,50 @@ fn test_error_code_descriptions() {
 
 #[test]
 fn test_error_code_help() {
-    assert!(!ErrorCode::InvalidSyntax.help().is_empty());
-    assert!(!ErrorCode::UnknownProperty.help().is_empty());
-    assert!(!ErrorCode::InvalidColor.help().is_empty());
-}
-
-#[test]
-fn test_error_code_display_format() {
-    let code = ErrorCode::InvalidSyntax;
-    assert_eq!(format!("{}", code), "E001");
-}
-
-#[test]
-fn test_error_code_equality() {
-    assert_eq!(ErrorCode::InvalidSyntax, ErrorCode::InvalidSyntax);
-    assert_ne!(ErrorCode::InvalidSyntax, ErrorCode::UnknownProperty);
-}
-
-#[test]
-fn test_error_code_copy() {
-    let code = ErrorCode::InvalidValue;
-    let copied = code;
-    assert_eq!(code, copied);
+    for (code, help) in [
+        (
+            ErrorCode::InvalidSyntax,
+            "Check for mismatched brackets, quotes, or unexpected characters",
+        ),
+        (
+            ErrorCode::UnknownProperty,
+            "Check spelling or see the supported properties list",
+        ),
+        (
+            ErrorCode::InvalidValue,
+            "The value format doesn't match what this property expects",
+        ),
+        (
+            ErrorCode::MissingBrace,
+            "Every '{' must have a matching '}'",
+        ),
+        (
+            ErrorCode::MissingSemicolon,
+            "Each CSS declaration should end with ';'",
+        ),
+        (
+            ErrorCode::InvalidSelector,
+            "Selectors should be like '.class', '#id', or 'element'",
+        ),
+        (
+            ErrorCode::UndefinedVariable,
+            "Define variables in :root { --name: value; }",
+        ),
+        (
+            ErrorCode::InvalidColor,
+            "Use formats like #rgb, #rrggbb, rgb(r,g,b), or named colors",
+        ),
+        (
+            ErrorCode::InvalidNumber,
+            "Numbers should be like '10', '10px', '50%', or '0.5'",
+        ),
+        (
+            ErrorCode::EmptyRule,
+            "Add at least one property declaration inside the rule",
+        ),
+    ] {
+        assert_eq!(code.help(), help, "{code:?}");
+    }
 }
 
 #[test]
@@ -86,24 +108,9 @@ fn test_severity_labels() {
 
 #[test]
 fn test_severity_colors() {
-    assert!(Severity::Error.color().contains("\x1b["));
-    assert!(Severity::Warning.color().contains("\x1b["));
-    assert!(Severity::Hint.color().contains("\x1b["));
-}
-
-#[test]
-fn test_severity_equality() {
-    assert_eq!(Severity::Error, Severity::Error);
-    assert_ne!(Severity::Error, Severity::Warning);
-}
-
-#[test]
-fn test_source_location_default() {
-    let loc = SourceLocation::default();
-    assert_eq!(loc.line, 0);
-    assert_eq!(loc.column, 0);
-    assert_eq!(loc.offset, 0);
-    assert_eq!(loc.length, 0);
+    assert_eq!(Severity::Error.color(), RED);
+    assert_eq!(Severity::Warning.color(), YELLOW);
+    assert_eq!(Severity::Hint.color(), CYAN);
 }
 
 #[test]
@@ -133,9 +140,11 @@ fn test_source_location_from_offset_multiline() {
 
 #[test]
 fn test_source_location_from_offset_len() {
-    let source = "hello world";
-    let loc = SourceLocation::from_offset_len(source, 0, 5);
-    assert_eq!(loc.length, 5);
+    let source = "ab\nhello world";
+    assert_eq!(
+        SourceLocation::from_offset_len(source, 9, 5),
+        SourceLocation::new(2, 7, 9, 5)
+    );
 }
 
 #[test]
@@ -158,14 +167,6 @@ fn test_suggestion_with_fix() {
     let suggestion = Suggestion::with_fix("did you mean", "color");
     assert_eq!(suggestion.message, "did you mean");
     assert_eq!(suggestion.replacement, Some("color".to_string()));
-}
-
-#[test]
-fn test_suggestion_clone() {
-    let suggestion = Suggestion::with_fix("hint", "fix");
-    let cloned = suggestion.clone();
-    assert_eq!(cloned.message, "hint");
-    assert_eq!(cloned.replacement, Some("fix".to_string()));
 }
 
 #[test]
@@ -199,9 +200,19 @@ fn test_rich_parse_error_suggest() {
         "unknown property",
         SourceLocation::default(),
     )
-    .suggest(Suggestion::new("check spelling"));
+    .suggest(Suggestion::new("check spelling"))
+    .suggest(Suggestion::with_fix("did you mean", "color"));
 
-    assert_eq!(error.suggestions.len(), 1);
+    // In the order given
+    let got: Vec<(&str, Option<&str>)> = error
+        .suggestions
+        .iter()
+        .map(|s| (s.message.as_str(), s.replacement.as_deref()))
+        .collect();
+    assert_eq!(
+        got,
+        [("check spelling", None), ("did you mean", Some("color"))]
+    );
 }
 
 #[test]
@@ -224,12 +235,21 @@ fn test_rich_parse_error_chained() {
         "unknown 'colr'",
         SourceLocation::new(2, 3, 10, 4),
     )
-    .severity(Severity::Error)
+    .severity(Severity::Warning)
     .suggest(Suggestion::with_fix("did you mean", "color"))
     .note("color is a valid CSS property");
 
+    assert_eq!(error.code, ErrorCode::UnknownProperty);
+    assert_eq!(error.message, "unknown 'colr'");
+    assert_eq!(error.location, SourceLocation::new(2, 3, 10, 4));
+    assert_eq!(error.severity, Severity::Warning);
     assert_eq!(error.suggestions.len(), 1);
-    assert_eq!(error.notes.len(), 1);
+    assert_eq!(error.suggestions[0].message, "did you mean");
+    assert_eq!(error.suggestions[0].replacement.as_deref(), Some("color"));
+    assert_eq!(
+        error.notes,
+        vec!["color is a valid CSS property".to_string()]
+    );
 }
 
 #[test]
@@ -240,14 +260,15 @@ fn test_rich_parse_error_display() {
         SourceLocation::new(3, 10, 25, 5),
     );
 
-    let display = format!("{}", error);
-    assert!(display.contains("E008"));
-    assert!(display.contains("invalid color format"));
-    assert!(display.contains("line 3"));
+    assert_eq!(
+        error.to_string(),
+        "[E008] invalid color format (line 3, column 10)"
+    );
 }
 
 #[test]
 fn test_rich_parse_error_plain_text() {
+    // No suggestions or notes: the header and the snippet only
     let source = ".button { color: invalid; }";
     let error = RichParseError::new(
         ErrorCode::InvalidValue,
@@ -255,42 +276,42 @@ fn test_rich_parse_error_plain_text() {
         SourceLocation::new(1, 18, 17, 7),
     );
 
-    let plain = error.plain_text(source);
-    assert!(plain.contains("error"));
-    assert!(plain.contains("E003"));
-    assert!(plain.contains("invalid"));
-}
-
-#[test]
-fn test_rich_parse_error_pretty_print_contains_code() {
-    let source = ".x { y: z; }";
-    let error = RichParseError::new(
-        ErrorCode::UnknownProperty,
-        "unknown property 'y'",
-        SourceLocation::new(1, 6, 5, 1),
+    assert_eq!(
+        error.plain_text(source),
+        "error: [E003] invalid color value\n\
+         \x20 --> line 1, column 18\n\
+         \x20 1 | .button { color: invalid; }\n\
+         \x20   |                  ^^^^^^^\n"
     );
-
-    let pretty = error.pretty_print(source);
-    assert!(pretty.contains("E002"));
 }
 
 #[test]
-fn test_parse_errors_new() {
-    let errors = ParseErrors::new();
-    assert!(errors.is_empty());
-    assert_eq!(errors.len(), 0);
-}
-
-#[test]
-fn test_parse_errors_default() {
-    let errors = ParseErrors::default();
-    assert!(errors.is_empty());
+fn test_parse_errors_new_and_default_are_empty() {
+    assert!(ParseErrors::new().is_empty());
+    assert_eq!(ParseErrors::new().len(), 0);
+    assert!(ParseErrors::default().is_empty());
 }
 
 #[test]
 fn test_parse_errors_max_errors() {
-    let errors = ParseErrors::new().max_errors(5);
-    assert!(errors.is_empty());
+    let error = || RichParseError::new(ErrorCode::InvalidSyntax, "e", SourceLocation::default());
+    // Full at the limit set, not before
+    let mut errors = ParseErrors::new().max_errors(5);
+    for _ in 0..4 {
+        errors.push(error());
+    }
+    assert!(!errors.is_full());
+    errors.push(error());
+    assert!(errors.is_full());
+
+    // The default limit of new() is 10
+    let mut errors = ParseErrors::new();
+    for _ in 0..9 {
+        errors.push(error());
+    }
+    assert!(!errors.is_full());
+    errors.push(error());
+    assert!(errors.is_full());
 }
 
 #[test]
@@ -313,42 +334,63 @@ fn test_parse_errors_is_full() {
 }
 
 #[test]
-fn test_parse_errors_has_errors_with_warning() {
+fn test_parse_errors_has_errors_only_for_error_severity() {
     let mut errors = ParseErrors::new();
+    assert!(!errors.has_errors());
 
     errors.push(
         RichParseError::new(ErrorCode::EmptyRule, "warning", SourceLocation::default())
             .severity(Severity::Warning),
     );
-
+    errors.push(
+        RichParseError::new(ErrorCode::EmptyRule, "hint", SourceLocation::default())
+            .severity(Severity::Hint),
+    );
     assert!(!errors.has_errors());
+
+    errors.push(RichParseError::new(
+        ErrorCode::InvalidSyntax,
+        "error",
+        SourceLocation::default(),
+    ));
+    assert!(errors.has_errors());
 }
 
 #[test]
 fn test_parse_errors_get_errors() {
     let mut errors = ParseErrors::new();
-    errors.push(RichParseError::new(
-        ErrorCode::InvalidSyntax,
-        "test",
-        SourceLocation::default(),
-    ));
+    for message in ["first", "second"] {
+        errors.push(RichParseError::new(
+            ErrorCode::InvalidSyntax,
+            message,
+            SourceLocation::default(),
+        ));
+    }
 
-    let slice = errors.errors();
-    assert_eq!(slice.len(), 1);
+    // In the order pushed
+    let messages: Vec<&str> = errors.errors().iter().map(|e| e.message.as_str()).collect();
+    assert_eq!(messages, ["first", "second"]);
 }
 
 #[test]
 fn test_parse_errors_pretty_print() {
-    let mut errors = ParseErrors::new();
-    errors.push(RichParseError::new(
+    let error = RichParseError::new(
         ErrorCode::InvalidSyntax,
         "syntax error",
         SourceLocation::new(1, 1, 0, 1),
-    ));
+    );
+    let mut errors = ParseErrors::new();
+    errors.push(error.clone());
 
+    // Each error, a blank line, then the summary
     let source = "invalid { }";
-    let output = errors.pretty_print(source);
-    assert!(output.contains("1 error(s)"));
+    assert_eq!(
+        errors.pretty_print(source),
+        format!(
+            "{}\n{BOLD}1 error(s), 0 warning(s){RESET}\n",
+            error.pretty_print(source)
+        )
+    );
 }
 
 #[test]

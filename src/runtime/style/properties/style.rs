@@ -312,439 +312,100 @@ fn take_if_set<T: PartialEq + Clone>(result: &mut T, own: &T, unset: &T) {
 mod tests {
     use super::*;
 
-    // Layout accessor tests
+    /// Every accessor returns its own field: each field holds a value no
+    /// other field of the same type holds, so an accessor that read a
+    /// neighbor (top for bottom, columns for rows) fails.
+    /// Inheritance is tested in tests/runtime/style/{properties,computed}.rs.
     #[test]
-    fn test_style_display_accessor() {
+    fn each_accessor_reads_its_own_field() {
         let mut style = Style::default();
         style.layout.display = Display::Grid;
-        assert_eq!(style.display(), Display::Grid);
-    }
-
-    #[test]
-    fn test_style_position_accessor() {
-        let mut style = Style::default();
         style.layout.position = Position::Absolute;
-        assert_eq!(style.position(), Position::Absolute);
-    }
-
-    #[test]
-    fn test_style_flex_direction_accessor() {
-        let mut style = Style::default();
         style.layout.flex_direction = FlexDirection::Column;
-        assert_eq!(style.flex_direction(), FlexDirection::Column);
-    }
-
-    #[test]
-    fn test_style_justify_content_accessor() {
-        let mut style = Style::default();
-        style.layout.justify_content = JustifyContent::Center;
-        assert_eq!(style.justify_content(), JustifyContent::Center);
-    }
-
-    #[test]
-    fn test_style_align_items_accessor() {
-        let mut style = Style::default();
-        style.layout.align_items = AlignItems::Stretch;
-        assert_eq!(style.align_items(), AlignItems::Stretch);
-    }
-
-    #[test]
-    fn test_style_gap_accessor() {
-        let mut style = Style::default();
-        style.layout.gap = Some(10);
-        assert_eq!(style.gap(), Some(10));
-    }
-
-    #[test]
-    fn test_style_column_gap_accessor() {
-        let mut style = Style::default();
-        style.layout.column_gap = Some(5);
-        assert_eq!(style.column_gap(), Some(5));
-    }
-
-    #[test]
-    fn test_style_row_gap_accessor() {
-        let mut style = Style::default();
-        style.layout.row_gap = Some(5);
-        assert_eq!(style.row_gap(), Some(5));
-    }
-
-    #[test]
-    fn test_style_grid_template_columns_accessor() {
-        let mut style = Style::default();
-        let template = GridTemplate::fr(&[1.0, 2.0]);
-        style.layout.grid_template_columns = template.clone();
-        assert_eq!(style.grid_template_columns(), &template);
-    }
-
-    #[test]
-    fn test_style_grid_template_rows_accessor() {
-        let mut style = Style::default();
-        let template = GridTemplate::fr(&[1.0, 2.0]);
-        style.layout.grid_template_rows = template.clone();
-        assert_eq!(style.grid_template_rows(), &template);
-    }
-
-    #[test]
-    fn test_style_grid_column_accessor() {
-        let mut style = Style::default();
+        style.layout.justify_content = JustifyContent::SpaceBetween;
+        style.layout.align_items = AlignItems::End;
+        style.layout.gap = Some(1);
+        style.layout.column_gap = Some(2);
+        style.layout.row_gap = Some(3);
+        let columns = GridTemplate::fr(&[1.0, 2.0]);
+        let rows = GridTemplate::fr(&[3.0]);
+        style.layout.grid_template_columns = columns.clone();
+        style.layout.grid_template_rows = rows.clone();
         style.layout.grid_column = GridPlacement::span(2);
-        assert_eq!(style.grid_column(), GridPlacement::span(2));
-    }
-
-    #[test]
-    fn test_style_grid_row_accessor() {
-        let mut style = Style::default();
-        style.layout.grid_row = GridPlacement::span(2);
-        assert_eq!(style.grid_row(), GridPlacement::span(2));
-    }
-
-    // Spacing accessor tests
-    #[test]
-    fn test_style_padding_accessor() {
-        let mut style = Style::default();
-        style.spacing.padding = Spacing::all(10);
-        assert_eq!(style.padding(), Spacing::all(10));
-    }
-
-    #[test]
-    fn test_style_margin_accessor() {
-        let mut style = Style::default();
-        style.spacing.margin = Spacing::all(10);
-        assert_eq!(style.margin(), Spacing::all(10));
-    }
-
-    #[test]
-    fn test_style_top_accessor() {
-        let mut style = Style::default();
-        style.spacing.top = Some(10);
-        assert_eq!(style.top(), Some(10));
-    }
-
-    #[test]
-    fn test_style_right_accessor() {
-        let mut style = Style::default();
-        style.spacing.right = Some(10);
-        assert_eq!(style.right(), Some(10));
-    }
-
-    #[test]
-    fn test_style_bottom_accessor() {
-        let mut style = Style::default();
-        style.spacing.bottom = Some(10);
-        assert_eq!(style.bottom(), Some(10));
-    }
-
-    #[test]
-    fn test_style_left_accessor() {
-        let mut style = Style::default();
-        style.spacing.left = Some(10);
-        assert_eq!(style.left(), Some(10));
-    }
-
-    // Sizing accessor tests
-    #[test]
-    fn test_style_width_accessor() {
-        let mut style = Style::default();
-        style.sizing.width = Size::Fixed(100);
-        assert_eq!(style.width(), Size::Fixed(100));
-    }
-
-    #[test]
-    fn test_style_height_accessor() {
-        let mut style = Style::default();
-        style.sizing.height = Size::Fixed(100);
-        assert_eq!(style.height(), Size::Fixed(100));
-    }
-
-    #[test]
-    fn test_style_min_width_accessor() {
-        let mut style = Style::default();
-        style.sizing.min_width = Size::Fixed(50);
-        assert_eq!(style.min_width(), Size::Fixed(50));
-    }
-
-    #[test]
-    fn test_style_max_width_accessor() {
-        let mut style = Style::default();
-        style.sizing.max_width = Size::Fixed(200);
-        assert_eq!(style.max_width(), Size::Fixed(200));
-    }
-
-    #[test]
-    fn test_style_min_height_accessor() {
-        let mut style = Style::default();
-        style.sizing.min_height = Size::Fixed(50);
-        assert_eq!(style.min_height(), Size::Fixed(50));
-    }
-
-    #[test]
-    fn test_style_max_height_accessor() {
-        let mut style = Style::default();
-        style.sizing.max_height = Size::Fixed(200);
-        assert_eq!(style.max_height(), Size::Fixed(200));
-    }
-
-    // Visual accessor tests
-    #[test]
-    fn test_style_border_style_accessor() {
-        let mut style = Style::default();
-        style.visual.border_style = Some(BorderStyle::Solid);
-        assert_eq!(style.border_style(), Some(BorderStyle::Solid));
-    }
-
-    #[test]
-    fn test_style_border_color_accessor() {
-        let mut style = Style::default();
+        style.layout.grid_row = GridPlacement::line(4);
+        style.layout.flex_wrap = FlexWrap::WrapReverse;
+        style.layout.align_self = AlignSelf::Center;
+        style.layout.order = -3;
+        style.spacing.padding = Spacing::all(4);
+        style.spacing.margin = Spacing::all(5);
+        style.spacing.top = Some(6);
+        style.spacing.right = Some(7);
+        style.spacing.bottom = Some(8);
+        style.spacing.left = Some(9);
+        style.sizing.width = Size::Fixed(10);
+        style.sizing.height = Size::Fixed(11);
+        style.sizing.min_width = Size::Fixed(12);
+        style.sizing.max_width = Size::Fixed(13);
+        style.sizing.min_height = Size::Fixed(14);
+        style.sizing.max_height = Size::Fixed(15);
+        style.visual.border_style = Some(BorderStyle::Double);
         style.visual.border_color = Color::RED;
-        assert_eq!(style.border_color(), Color::RED);
-    }
-
-    #[test]
-    fn test_style_color_accessor() {
-        let mut style = Style::default();
-        style.visual.color = Color::BLUE;
-        assert_eq!(style.color(), Color::BLUE);
-    }
-
-    #[test]
-    fn test_style_background_accessor() {
-        let mut style = Style::default();
-        style.visual.background = Color::WHITE;
-        assert_eq!(style.background(), Color::WHITE);
-    }
-
-    #[test]
-    fn test_style_opacity_accessor() {
-        let mut style = Style::default();
+        style.visual.color = Color::GREEN;
+        style.visual.background = Color::BLUE;
         style.visual.opacity = 0.5;
-        assert_eq!(style.opacity(), 0.5);
-    }
-
-    #[test]
-    fn test_style_visible_accessor() {
-        let mut style = Style::default();
         style.visual.visible = false;
+        style.visual.z_index = -7;
+        style.visual.text_align = TextAlign::Right;
+        style.visual.font_weight = FontWeight::Bold;
+        style.visual.text_decoration = TextDecoration {
+            underline: true,
+            line_through: false,
+        };
+        style.visual.overflow = Overflow::Scroll;
+
+        assert_eq!(style.display(), Display::Grid);
+        assert_eq!(style.position(), Position::Absolute);
+        assert_eq!(style.flex_direction(), FlexDirection::Column);
+        assert_eq!(style.justify_content(), JustifyContent::SpaceBetween);
+        assert_eq!(style.align_items(), AlignItems::End);
+        assert_eq!(style.gap(), Some(1));
+        assert_eq!(style.column_gap(), Some(2));
+        assert_eq!(style.row_gap(), Some(3));
+        assert_eq!(style.grid_template_columns(), &columns);
+        assert_eq!(style.grid_template_rows(), &rows);
+        assert_eq!(style.grid_column(), GridPlacement::span(2));
+        assert_eq!(style.grid_row(), GridPlacement::line(4));
+        assert_eq!(style.flex_wrap(), FlexWrap::WrapReverse);
+        assert_eq!(style.align_self(), AlignSelf::Center);
+        assert_eq!(style.order(), -3);
+        assert_eq!(style.padding(), Spacing::all(4));
+        assert_eq!(style.margin(), Spacing::all(5));
+        assert_eq!(style.top(), Some(6));
+        assert_eq!(style.right(), Some(7));
+        assert_eq!(style.bottom(), Some(8));
+        assert_eq!(style.left(), Some(9));
+        assert_eq!(style.width(), Size::Fixed(10));
+        assert_eq!(style.height(), Size::Fixed(11));
+        assert_eq!(style.min_width(), Size::Fixed(12));
+        assert_eq!(style.max_width(), Size::Fixed(13));
+        assert_eq!(style.min_height(), Size::Fixed(14));
+        assert_eq!(style.max_height(), Size::Fixed(15));
+        assert_eq!(style.border_style(), Some(BorderStyle::Double));
+        assert_eq!(style.border_color(), Color::RED);
+        assert_eq!(style.color(), Color::GREEN);
+        assert_eq!(style.background(), Color::BLUE);
+        assert_eq!(style.opacity(), 0.5);
         assert!(!style.visible());
-    }
-
-    #[test]
-    fn test_style_z_index_accessor() {
-        let mut style = Style::default();
-        style.visual.z_index = 10;
-        assert_eq!(style.z_index(), 10);
-    }
-
-    // Inheritance tests
-    #[test]
-    fn test_style_inherit_creates_new_style() {
-        let parent = Style::default();
-        let child = Style::inherit(&parent);
-        // Child should be a new style
-        assert_eq!(child.layout.display, Display::default());
-        assert_eq!(child.spacing.padding, Spacing::default());
-    }
-
-    #[test]
-    fn test_style_inherit_copies_inherited_properties() {
-        let mut parent = Style::default();
-        parent.visual.color = Color::RED;
-        parent.visual.opacity = 0.5;
-        parent.visual.visible = false;
-
-        let child = Style::inherit(&parent);
-        assert_eq!(child.visual.color, Color::RED);
-        assert_eq!(child.visual.opacity, 0.5);
-        assert!(!child.visual.visible);
-    }
-
-    #[test]
-    fn test_style_inherit_resets_non_inherited() {
-        let mut parent = Style::default();
-        parent.layout.gap = Some(10);
-        parent.layout.display = Display::Grid;
-        parent.spacing.padding = Spacing::all(5);
-
-        let child = Style::inherit(&parent);
-        assert_eq!(child.layout.gap, None);
-        assert_eq!(child.layout.display, Display::default());
-        assert_eq!(child.spacing.padding, Spacing::default());
-    }
-
-    #[test]
-    fn test_style_with_inheritance_merges_styles() {
-        let mut parent = Style::default();
-        parent.visual.color = Color::RED;
-
-        let mut child = Style::default();
-        child.layout.gap = Some(10);
-
-        let result = child.with_inheritance(&parent);
-        assert_eq!(result.visual.color, Color::RED);
-        assert_eq!(result.layout.gap, Some(10));
-    }
-
-    #[test]
-    fn test_style_with_inheritance_child_overrides_parent() {
-        let mut parent = Style::default();
-        parent.visual.color = Color::RED;
-
-        let mut child = Style::default();
-        child.visual.color = Color::BLUE;
-
-        let result = child.with_inheritance(&parent);
-        assert_eq!(result.visual.color, Color::BLUE);
-    }
-
-    #[test]
-    fn test_style_with_inheritance_default_child_uses_parent() {
-        let mut parent = Style::default();
-        parent.visual.color = Color::RED;
-
-        let child = Style::default();
-
-        let result = child.with_inheritance(&parent);
-        assert_eq!(result.visual.color, Color::RED);
-    }
-
-    #[test]
-    fn test_style_with_inheritance_layout_not_inherited() {
-        let mut parent = Style::default();
-        parent.layout.gap = Some(10);
-        parent.layout.display = Display::Grid;
-
-        let child = Style::default();
-        let result = child.with_inheritance(&parent);
-        assert_eq!(result.layout.gap, None);
-        assert_eq!(result.layout.display, Display::default());
-    }
-
-    #[test]
-    fn test_style_with_inheritance_explicit_layout_preserved() {
-        let mut parent = Style::default();
-        parent.layout.gap = Some(10);
-
-        let mut child = Style::default();
-        child.layout.gap = Some(20);
-
-        let result = child.with_inheritance(&parent);
-        assert_eq!(result.layout.gap, Some(20));
-    }
-
-    #[test]
-    fn test_style_with_inheritance_opacity_inherited() {
-        let mut parent = Style::default();
-        parent.visual.opacity = 0.5;
-
-        let child = Style::default();
-        let result = child.with_inheritance(&parent);
-        assert_eq!(result.visual.opacity, 0.5);
-    }
-
-    #[test]
-    fn test_style_with_inheritance_opacity_override() {
-        let mut parent = Style::default();
-        parent.visual.opacity = 0.5;
-
-        let mut child = Style::default();
-        child.visual.opacity = 0.8;
-
-        let result = child.with_inheritance(&parent);
-        assert_eq!(result.visual.opacity, 0.8);
-    }
-
-    #[test]
-    fn test_style_with_inheritance_visible_inherited() {
-        let mut parent = Style::default();
-        parent.visual.visible = false;
-
-        let child = Style::default();
-        let result = child.with_inheritance(&parent);
-        assert!(!result.visual.visible);
-    }
-
-    #[test]
-    fn test_style_with_inheritance_visible_override() {
-        let mut parent = Style::default();
-        parent.visual.visible = true; // Parent is visible
-
-        let mut child = Style::default();
-        child.visual.visible = false; // Child explicitly sets to hidden (not default)
-
-        let result = child.with_inheritance(&parent);
-        assert!(!result.visual.visible); // Child's non-default value should override
-    }
-
-    #[test]
-    fn test_style_with_inheritance_spacing_not_inherited() {
-        let mut parent = Style::default();
-        parent.spacing.padding = Spacing::all(10);
-        parent.spacing.margin = Spacing::all(5);
-
-        let child = Style::default();
-        let result = child.with_inheritance(&parent);
-        assert_eq!(result.spacing.padding, Spacing::default());
-        assert_eq!(result.spacing.margin, Spacing::default());
-    }
-
-    #[test]
-    fn test_style_with_inheritance_sizing_not_inherited() {
-        let mut parent = Style::default();
-        parent.sizing.width = Size::Fixed(100);
-        parent.sizing.height = Size::Fixed(50);
-
-        let child = Style::default();
-        let result = child.with_inheritance(&parent);
-        assert_eq!(result.sizing.width, Size::default());
-        assert_eq!(result.sizing.height, Size::default());
-    }
-
-    #[test]
-    fn test_style_with_inheritance_background_not_inherited() {
-        let mut parent = Style::default();
-        parent.visual.background = Color::RED;
-
-        let child = Style::default();
-        let result = child.with_inheritance(&parent);
-        assert_eq!(result.visual.background, Color::default());
-    }
-
-    #[test]
-    fn test_style_with_inheritance_background_explicit() {
-        let mut parent = Style::default();
-        parent.visual.background = Color::RED;
-
-        let mut child = Style::default();
-        child.visual.background = Color::BLUE;
-
-        let result = child.with_inheritance(&parent);
-        assert_eq!(result.visual.background, Color::BLUE);
-    }
-
-    #[test]
-    fn test_style_default() {
-        let style = Style::default();
-        assert_eq!(style.layout.display, Display::default());
-        assert_eq!(style.spacing.padding, Spacing::default());
-        assert_eq!(style.sizing.width, Size::default());
-        assert_eq!(style.visual.border_style, None);
-    }
-
-    #[test]
-    fn test_style_clone() {
-        let mut style = Style::default();
-        style.layout.gap = Some(10);
-        style.visual.color = Color::RED;
-
-        let cloned = style.clone();
-        assert_eq!(cloned.layout.gap, Some(10));
-        assert_eq!(cloned.visual.color, Color::RED);
-    }
-
-    #[test]
-    fn test_style_debug() {
-        let style = Style::default();
-        let debug_str = format!("{:?}", style);
-        assert!(debug_str.contains("Style"));
+        assert_eq!(style.z_index(), -7);
+        assert_eq!(style.text_align(), TextAlign::Right);
+        assert_eq!(style.font_weight(), FontWeight::Bold);
+        assert_eq!(
+            style.text_decoration(),
+            TextDecoration {
+                underline: true,
+                line_through: false,
+            }
+        );
+        assert_eq!(style.overflow(), Overflow::Scroll);
     }
 }

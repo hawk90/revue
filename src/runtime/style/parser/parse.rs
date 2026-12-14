@@ -608,67 +608,71 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_parse_normal_css() {
-        let css = r#"
-            .button {
-                background: blue;
-                color: white;
-            }
-        "#;
-        assert!(parse(css).is_ok());
-    }
-
-    #[test]
     fn test_css_size_limit() {
-        // Create CSS that exceeds 1MB
-        let mut large_css = String::new();
-        large_css.push_str(".test { content: ");
-        for _ in 0..1_200_000 {
-            large_css.push('x');
-        }
-        large_css.push_str("; }");
+        let max = MAX_CSS_FILE_SIZE as usize;
+        // One byte under the limit with the rule around it still parses
+        let rule = |len: usize| format!(".t {{ c: {}; }}", "x".repeat(len - 11));
+        let at_limit = rule(max);
+        assert_eq!(at_limit.len(), max);
+        assert_eq!(parse(&at_limit).unwrap().rules.len(), 1);
 
-        let result = parse(&large_css);
-        assert!(result.is_err());
-        let err = result.unwrap_err();
-        assert!(err.message.contains("too large"));
+        let over = rule(max + 1);
+        let err = parse(&over).unwrap_err();
+        assert_eq!(err.code, ErrorCode::InvalidValue);
+        assert_eq!(
+            err.message,
+            format!(
+                "CSS input too large: {} bytes (max: {max} bytes). Consider splitting into multiple files.",
+                max + 1
+            )
+        );
     }
 
     #[test]
     fn test_css_rules_limit() {
-        // Create CSS with many rules
-        let mut css = String::new();
-        for i in 0..10_001 {
-            css.push_str(&format!(".class{} {{ color: red; }}", i));
-        }
+        let rules = |n: usize| -> String {
+            (0..n)
+                .map(|i| format!(".class{i} {{ color: red; }}"))
+                .collect()
+        };
+        assert_eq!(parse(&rules(10_000)).unwrap().rules.len(), 10_000);
 
-        let result = parse(&css);
-        assert!(result.is_err());
-        let err = result.unwrap_err();
-        assert!(err.message.contains("Too many CSS rules"));
+        let err = parse(&rules(10_001)).unwrap_err();
+        assert_eq!(err.code, ErrorCode::InvalidValue);
+        assert_eq!(
+            err.message,
+            "Too many CSS rules: 10000 (max: 10000). Consider simplifying your styles."
+        );
     }
 
     #[test]
     fn test_css_declarations_limit() {
-        // Create CSS with many declarations (exceeds 10,000 limit)
-        let mut css = String::new();
-        for rule in 0..2 {
-            css.push_str(&format!(".rule{} {{ ", rule));
-            for i in 0..5_001 {
-                css.push_str(&format!("prop{}: val{}; ", i, i));
-            }
-            css.push_str("} ");
-        }
+        // Two rules with this many declarations each
+        let rules = |first: usize, second: usize| -> String {
+            [first, second]
+                .iter()
+                .enumerate()
+                .map(|(rule, &count)| {
+                    let body: String = (0..count).map(|i| format!("p{i}: v; ")).collect();
+                    format!(".rule{rule} {{ {body}}} ")
+                })
+                .collect()
+        };
+        // The limit counts declarations across rules: 10,000 in all parse
+        let sheet = parse(&rules(5_000, 5_000)).unwrap();
+        assert_eq!(sheet.rules[0].declarations.len(), 5_000);
+        assert_eq!(sheet.rules[1].declarations.len(), 5_000);
 
-        let result = parse(&css);
-        assert!(result.is_err());
-        let err = result.unwrap_err();
-        assert!(err.message.contains("CSS declarations") || err.message.contains("declarations"));
+        let err = parse(&rules(5_000, 5_001)).unwrap_err();
+        assert_eq!(err.code, ErrorCode::InvalidValue);
+        assert_eq!(
+            err.message,
+            "Too many CSS declarations: 10001 (max: 10000). Consider simplifying your styles."
+        );
     }
 
     #[test]
     fn test_css_within_limits() {
-        // CSS within all limits should parse fine
         let mut css = String::new();
         for i in 0..100 {
             css.push_str(&format!(".class{} {{ ", i));
@@ -678,58 +682,65 @@ mod tests {
             css.push('}');
         }
 
-        assert!(parse(&css).is_ok());
+        let sheet = parse(&css).unwrap();
+        assert_eq!(sheet.rules.len(), 100);
+        assert_eq!(sheet.rules[99].selector, ".class99");
+        assert!(sheet.rules.iter().all(|r| r.declarations.len() == 10));
     }
 
     // Security tests for comment parsing
     #[test]
     fn test_css_normal_comments() {
-        // Normal comments should work fine
         let css = r#"
         /* This is a normal comment */
         .box { width: 100; }
         /* Another comment */
         .text { color: red; }
         "#;
-        assert!(parse(css).is_ok());
+        let sheet = parse(css).unwrap();
+        let selectors: Vec<&str> = sheet.rules.iter().map(|r| r.selector.as_str()).collect();
+        assert_eq!(selectors, [".box", ".text"]);
     }
 
     #[test]
     fn test_css_multiline_comment() {
-        // Multi-line comments should work
         let css = r#"
         /* This is a
-           multi-line
+           multi-line .hidden { width: 1; }
            comment */
         .box { width: 100; }
         "#;
-        assert!(parse(css).is_ok());
+        let sheet = parse(css).unwrap();
+        assert_eq!(sheet.rules.len(), 1);
+        assert_eq!(sheet.rules[0].selector, ".box");
     }
 
     #[test]
-    fn test_css_nested_comments_wont_hang() {
-        // CSS doesn't support nested comments - this should parse but not hang
+    fn test_css_nested_comments_end_at_the_first_close() {
+        // CSS comments do not nest: the first `*/` ends the comment, and the
+        // rest up to `{` is the selector
         let css = "/* outer /* inner */ comment */ .box { width: 100; }";
-        // The parser will handle this as: /* outer /* inner */ then "comment */" as text
-        // It won't hang or crash
-        let _ = parse(css);
+        let sheet = parse(css).unwrap();
+        assert_eq!(sheet.rules.len(), 1);
+        assert_eq!(sheet.rules[0].selector, "comment */ .box");
     }
 
     #[test]
-    fn test_css_unterminated_comment_is_safe() {
-        // Unterminated comment should not cause infinite loop
-        let css = "/* This comment is never closed .box { width: 100; }";
-        // The scanner should handle this safely without infinite loop
-        let result = parse(css);
-        // Should either error or parse what it can, but never hang
-        assert!(result.is_ok() || result.is_err());
+    fn test_css_unterminated_comment_runs_to_the_end() {
+        // As in CSS, an unterminated comment swallows the rest of the input
+        let css = ".a { width: 1; } /* This comment is never closed .box { width: 100; }";
+        let sheet = parse(css).unwrap();
+        assert_eq!(sheet.rules.len(), 1);
+        assert_eq!(sheet.rules[0].selector, ".a");
     }
 
     #[test]
     fn test_css_comment_after_property() {
-        // Comment after property value
-        let css = ".box { width: 100; /* comment after */ }";
-        assert!(parse(css).is_ok());
+        let sheet = parse(".box { width: 100; /* comment after */ }").unwrap();
+        let declarations = &sheet.rules[0].declarations;
+        assert_eq!(declarations.len(), 1);
+        assert_eq!(declarations[0].property, "width");
+        assert_eq!(declarations[0].value, "100");
     }
 
     #[test]
@@ -798,73 +809,12 @@ mod tests {
 
     #[test]
     fn test_css_empty_comment() {
-        // Empty comment should work
-        let css = "/**/ .box { width: 100; }";
-        assert!(parse(css).is_ok());
+        let sheet = parse("/**/ .box { width: 100; }").unwrap();
+        assert_eq!(sheet.rules.len(), 1);
+        assert_eq!(sheet.rules[0].selector, ".box");
     }
 
-    // @keyframes parsing tests
-    #[test]
-    fn test_keyframes_from_to() {
-        let css = r#"
-            @keyframes fadeIn {
-                from { opacity: 0; }
-                to { opacity: 1; }
-            }
-        "#;
-        let sheet = parse(css).unwrap();
-        assert!(sheet.keyframes.contains_key("fadeIn"));
-        let def = &sheet.keyframes["fadeIn"];
-        assert_eq!(def.keyframes.len(), 2);
-        assert_eq!(def.keyframes[0].percent, 0);
-        assert_eq!(def.keyframes[1].percent, 100);
-    }
-
-    #[test]
-    fn test_keyframes_percentages() {
-        let css = r#"
-            @keyframes slide {
-                0% { x: 0; }
-                50% { x: 50; }
-                100% { x: 100; }
-            }
-        "#;
-        let sheet = parse(css).unwrap();
-        let def = &sheet.keyframes["slide"];
-        assert_eq!(def.keyframes.len(), 3);
-        assert_eq!(def.keyframes[0].percent, 0);
-        assert_eq!(def.keyframes[1].percent, 50);
-        assert_eq!(def.keyframes[2].percent, 100);
-    }
-
-    #[test]
-    fn test_keyframes_empty_body() {
-        let css = "@keyframes empty {}";
-        let sheet = parse(css).unwrap();
-        assert_eq!(sheet.keyframes["empty"].keyframes.len(), 0);
-    }
-
-    #[test]
-    fn test_keyframes_missing_name_error() {
-        let css = "@keyframes { from { opacity: 0; } }";
-        assert!(parse(css).is_err());
-    }
-
-    #[test]
-    fn test_keyframes_with_regular_rules() {
-        let css = r#"
-            .btn { color: red; }
-            @keyframes fadeIn {
-                from { opacity: 0; }
-                to { opacity: 1; }
-            }
-            .text { color: blue; }
-        "#;
-        let sheet = parse(css).unwrap();
-        assert_eq!(sheet.rules.len(), 2);
-        assert!(sheet.keyframes.contains_key("fadeIn"));
-    }
-
+    // @keyframes parsing is tested in tests/runtime/style/parser/mod.rs
     #[test]
     fn test_keyframes_invalid_selector() {
         let css = r#"
@@ -872,6 +822,11 @@ mod tests {
                 invalid { opacity: 0; }
             }
         "#;
-        assert!(parse(css).is_err());
+        let err = parse(css).unwrap_err();
+        assert_eq!(err.code, ErrorCode::InvalidSyntax);
+        assert_eq!(
+            err.message,
+            "invalid keyframe selector 'invalid': expected 'from', 'to', or 'N%'"
+        );
     }
 }

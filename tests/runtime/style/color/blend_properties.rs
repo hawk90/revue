@@ -6,8 +6,6 @@ use revue::style::Color;
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(100))]
 
-    /// Test that unit parsing handles edge cases
-
     /// Test that color blending is commutative at 0.5
     #[test]
     fn test_color_blending_commutative(
@@ -47,9 +45,9 @@ proptest! {
         prop_assert_eq!(color1.blend(color2, 1.0), color2);
     }
 
-    /// Test that color darkening is idempotent for same amount
+    /// Darkening twice by an amount equals darkening once by double it
     #[test]
-    fn test_color_darken_idempotent(r in 0u8.., g in 0u8.., b in 0u8.., amount in 0u8..) {
+    fn test_color_darken_twice_equals_darken_by_double(r in 0u8.., g in 0u8.., b in 0u8.., amount in 0u8..) {
         let color = Color::rgb(r, g, b);
         let darkened_once = color.darken(amount);
         let darkened_twice = darkened_once.darken(amount);
@@ -64,14 +62,14 @@ proptest! {
     fn test_color_lighten_monotonic(r in 0u8.., g in 0u8.., b in 0u8.., amount1 in 0u8.., amount2 in 0u8..) {
         let color = Color::rgb(r, g, b);
 
-        let lighten1 = color.lighten(amount1);
-        let lighten2 = color.lighten(amount2);
+        // Order the amounts so no case is skipped
+        let (less, more) = (amount1.min(amount2), amount1.max(amount2));
+        let lighten1 = color.lighten(less);
+        let lighten2 = color.lighten(more);
 
-        if amount1 <= amount2 {
-            prop_assert!(lighten1.r <= lighten2.r);
-            prop_assert!(lighten1.g <= lighten2.g);
-            prop_assert!(lighten1.b <= lighten2.b);
-        }
+        prop_assert!(lighten1.r <= lighten2.r);
+        prop_assert!(lighten1.g <= lighten2.g);
+        prop_assert!(lighten1.b <= lighten2.b);
     }
 
     /// Test that color darkening is monotonic
@@ -79,13 +77,13 @@ proptest! {
     fn test_color_darken_monotonic(r in 0u8.., g in 0u8.., b in 0u8.., amount1 in 0u8.., amount2 in 0u8..) {
         let color = Color::rgb(r, g, b);
 
-        let darken1 = color.darken(amount1);
-        let darken2 = color.darken(amount2);
+        // Order the amounts so no case is skipped
+        let (less, more) = (amount1.min(amount2), amount1.max(amount2));
+        let darken1 = color.darken(less);
+        let darken2 = color.darken(more);
 
-        if amount1 <= amount2 {
-            prop_assert!(darken1.r >= darken2.r);
-            prop_assert!(darken1.g >= darken2.g);
-            prop_assert!(darken1.b >= darken2.b);
-        }
+        prop_assert!(darken1.r >= darken2.r);
+        prop_assert!(darken1.g >= darken2.g);
+        prop_assert!(darken1.b >= darken2.b);
     }
 }

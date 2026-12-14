@@ -2,6 +2,7 @@
 
 use revue::style::{parse_css, Easing, KeyframeAnimation, Transition, Transitions};
 use revue::testing::MockTime;
+use serial_test::serial;
 use std::time::Duration;
 
 const BEZIER: Easing = Easing::CubicBezier(0.1, 0.7, 1.0, 0.1);
@@ -128,7 +129,8 @@ fn animation(declarations: &str) -> Option<KeyframeAnimation> {
     parse_css(&css).unwrap().animation(".a")
 }
 
-/// Opacity at this share of a 1000ms animation.
+/// Opacity at this share of a 1000ms animation. Tests that call it are
+/// serial: reduced motion, a global, would finish the animation at once.
 fn opacity_at(declarations: &str, millis: u64) -> f32 {
     let time = MockTime::new();
     let _clock = time.install();
@@ -145,6 +147,7 @@ fn fast_start() -> f32 {
 }
 
 #[test]
+#[serial]
 fn the_timing_function_runs_the_curve_it_names() {
     let got = opacity_at(
         "animation-name: fade; animation-duration: 1s; \
@@ -155,12 +158,14 @@ fn the_timing_function_runs_the_curve_it_names() {
 }
 
 #[test]
+#[serial]
 fn the_shorthand_runs_the_curve_it_names() {
     let got = opacity_at("animation: fade 1s cubic-bezier(0, 1, 0, 1);", 100);
     close(got, fast_start());
 }
 
 #[test]
+#[serial]
 fn an_overshooting_curve_stays_within_the_keyframes() {
     let css = "animation: fade 1s cubic-bezier(0.3, -1, 0.7, 2);";
     assert_eq!(opacity_at(css, 150), 0.0);
@@ -204,6 +209,7 @@ fn a_keyframe_selector_list_gives_each_stop_the_block() {
 }
 
 #[test]
+#[serial]
 fn a_list_runs_in_time_order_whatever_order_it_is_written_in() {
     let css = "@keyframes p { 0%, 100% { opacity: 1; } 50% { opacity: 0; } } \
                .a { animation: p 1s linear; }";

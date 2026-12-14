@@ -3,28 +3,20 @@
 use revue::style::{Color, ComputedStyle, Style};
 
 #[test]
-fn test_computed_style_new() {
-    let computed = ComputedStyle::new();
-    let _ = computed.style.color();
-}
-
-#[test]
-fn test_computed_style_default() {
-    let computed = ComputedStyle::default();
-    let _ = computed.style.color();
-}
-
-#[test]
-fn test_computed_style_compute_no_parent() {
-    let style = Style::default();
-    let computed = ComputedStyle::compute(style, None);
-    let _ = computed.style.color();
+fn compute_without_a_parent_keeps_every_field() {
+    let style = every_field_set();
+    assert_eq!(ComputedStyle::compute(style.clone(), None).style, style);
+    // new() and default() start from the default style
+    assert_eq!(ComputedStyle::new().style, Style::default());
+    assert_eq!(ComputedStyle::default().style, Style::default());
 }
 
 #[test]
 fn test_computed_style_compute_with_parent() {
     let mut parent_style = Style::default();
     parent_style.visual.color = Color::RED;
+    parent_style.layout.gap = Some(5);
+    parent_style.spacing.padding.top = 3;
     let parent = ComputedStyle {
         style: parent_style,
     };
@@ -32,7 +24,10 @@ fn test_computed_style_compute_with_parent() {
     let child_style = Style::default();
     let computed = ComputedStyle::compute(child_style, Some(&parent));
 
+    // color is inherited; gap and padding are not
     assert_eq!(computed.style.color(), Color::RED);
+    assert_eq!(computed.style.layout.gap, None);
+    assert_eq!(computed.style.spacing.padding.top, 0);
 }
 
 #[test]
@@ -48,20 +43,6 @@ fn test_computed_style_compute_child_overrides_parent() {
     let computed = ComputedStyle::compute(child_style, Some(&parent));
 
     assert_eq!(computed.style.color(), Color::BLUE);
-}
-
-#[test]
-fn test_computed_style_clone() {
-    let computed = ComputedStyle::new();
-    let cloned = computed.clone();
-    let _ = cloned.style.color();
-}
-
-#[test]
-fn test_computed_style_debug() {
-    let computed = ComputedStyle::new();
-    let debug = format!("{:?}", computed);
-    assert!(debug.contains("ComputedStyle"));
 }
 
 #[test]

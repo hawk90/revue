@@ -230,7 +230,8 @@ fn build_animation(
 
 #[cfg(test)]
 mod tests {
-    use std::time::{Duration, Instant};
+    use crate::testing::MockTime;
+    use serial_test::serial;
 
     /// `opacity` a quarter of the way through a 1s fade with `timing`
     fn opacity_at_a_quarter(timing: &str) -> f32 {
@@ -239,12 +240,17 @@ mod tests {
              .a {{ animation: fade 1s {timing}; }}"
         );
         let sheet = crate::style::parse_css(&css).unwrap();
+        let time = MockTime::new();
+        let _clock = time.install();
         let mut anim = sheet.animation(".a").unwrap();
-        anim.start_at(Instant::now() - Duration::from_millis(250));
+        anim.start();
+        time.advance_ms(250);
         anim.get("opacity")
     }
 
+    /// Serial: reduced motion, a global, would finish the animation at once
     #[test]
+    #[serial]
     fn a_css_animation_without_a_timing_function_runs_ease() {
         let close = |a: f32, b: f32| (a - b).abs() < 0.03;
         let ease = opacity_at_a_quarter("");

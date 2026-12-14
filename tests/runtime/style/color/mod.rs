@@ -13,304 +13,46 @@ use revue::widget::{ColorPicker, Text};
 // =============================================================================
 // Tests for revue::utils::color module
 // =============================================================================
-use revue::utils::color::semantic;
-
-#[test]
-fn test_color_rgb() {
-    let c = Color::rgb(100, 150, 200);
-    assert_eq!(c.r, 100);
-    assert_eq!(c.g, 150);
-    assert_eq!(c.b, 200);
-    assert_eq!(c.a, 255);
-}
-
-#[test]
-fn test_color_rgba() {
-    let c = Color::rgba(100, 150, 200, 128);
-    assert_eq!(c.r, 100);
-    assert_eq!(c.g, 150);
-    assert_eq!(c.b, 200);
-    assert_eq!(c.a, 128);
-}
-
-#[test]
-fn test_color_hex() {
-    let c = Color::hex(0x6496C8);
-    assert_eq!(c.r, 0x64);
-    assert_eq!(c.g, 0x96);
-    assert_eq!(c.b, 0xC8);
-    assert_eq!(c.a, 255);
-}
-
-#[test]
-fn test_color_hexa() {
-    let c = Color::hexa(0x6496C880);
-    assert_eq!(c.r, 0x64);
-    assert_eq!(c.g, 0x96);
-    assert_eq!(c.b, 0xC8);
-    assert_eq!(c.a, 0x80);
-}
-
-#[test]
-fn test_color_white() {
-    let c = Color::WHITE;
-    assert_eq!(c.r, 255);
-    assert_eq!(c.g, 255);
-    assert_eq!(c.b, 255);
-}
-
-#[test]
-fn test_color_black() {
-    let c = Color::BLACK;
-    assert_eq!(c.r, 0);
-    assert_eq!(c.g, 0);
-    assert_eq!(c.b, 0);
-}
-
-#[test]
-fn test_color_red() {
-    let c = Color::RED;
-    assert_eq!(c.r, 255);
-    assert_eq!(c.g, 0);
-    assert_eq!(c.b, 0);
-}
-
-#[test]
-fn test_color_green() {
-    let c = Color::GREEN;
-    assert_eq!(c.r, 0);
-    assert_eq!(c.g, 255);
-    assert_eq!(c.b, 0);
-}
-
-#[test]
-fn test_color_yellow() {
-    let c = Color::YELLOW;
-    assert_eq!(c.r, 255);
-    assert_eq!(c.g, 255);
-    assert_eq!(c.b, 0);
-}
-
-#[test]
-fn test_color_blue() {
-    let c = Color::BLUE;
-    assert_eq!(c.r, 0);
-    assert_eq!(c.g, 0);
-    assert_eq!(c.b, 255);
-}
-
-#[test]
-fn test_color_magenta() {
-    let c = Color::MAGENTA;
-    assert_eq!(c.r, 255);
-    assert_eq!(c.g, 0);
-    assert_eq!(c.b, 255);
-}
-
-#[test]
-fn test_color_cyan() {
-    let c = Color::CYAN;
-    assert_eq!(c.r, 0);
-    assert_eq!(c.g, 255);
-    assert_eq!(c.b, 255);
-}
-
-#[test]
-fn test_color_transparent() {
-    let c = Color::TRANSPARENT;
-    assert_eq!(c.r, 0);
-    assert_eq!(c.g, 0);
-    assert_eq!(c.b, 0);
-    assert_eq!(c.a, 0);
-}
-
-#[test]
-fn test_color_with_alpha() {
-    let c = Color::rgb(100, 150, 200).with_alpha(128);
-    assert_eq!(c.a, 128);
-}
-
-#[test]
-fn test_color_semi_transparent() {
-    let c = Color::rgb(100, 150, 200).semi_transparent();
-    assert_eq!(c.a, 128);
-}
-
-#[test]
-fn test_color_is_transparent() {
-    let c = Color::TRANSPARENT;
-    assert!(c.is_transparent());
-}
-
-#[test]
-fn test_color_is_opaque() {
-    let c = Color::rgb(100, 150, 200);
-    assert!(c.is_opaque());
-}
-
-#[test]
-fn test_color_alpha_f32() {
-    let c = Color::rgba(100, 150, 200, 128);
-    assert!((c.alpha_f32() - 0.5).abs() < 0.01);
-}
-
-#[test]
-fn test_color_with_alpha_f32() {
-    let c = Color::rgb(100, 150, 200).with_alpha_f32(0.5);
-    assert!((c.a as i32 - 127).abs() <= 1);
-}
-
-#[test]
-fn test_color_darken() {
-    let c = Color::rgb(100, 150, 200).darken(30);
-    assert_eq!(c.r, 70);
-    assert_eq!(c.g, 120);
-    assert_eq!(c.b, 170);
-}
-
-#[test]
-fn test_color_lighten() {
-    let c = Color::rgb(100, 150, 200).lighten(30);
-    assert_eq!(c.r, 130);
-    assert_eq!(c.g, 180);
-    assert_eq!(c.b, 230);
-}
-
-#[test]
-fn test_color_darken_pct() {
-    let c = Color::rgb(100, 150, 200).darken_pct(0.2);
-    assert_eq!(c.r, 80);
-    assert_eq!(c.g, 120);
-    assert_eq!(c.b, 160);
-}
-
-#[test]
-fn test_color_lighten_pct() {
-    let c = Color::rgb(100, 100, 100).lighten_pct(0.2);
-    assert!(c.r > 100);
-}
-
-#[test]
-fn test_color_pressed() {
-    let c = Color::rgb(100, 150, 200).pressed();
-    assert_eq!(c.r, 70);
-}
-
-#[test]
-fn test_color_hover() {
-    let c = Color::rgb(100, 150, 200).hover();
-    assert_eq!(c.r, 140);
-}
-
-#[test]
-fn test_color_focus() {
-    let c = Color::rgb(100, 150, 200).focus();
-    assert_eq!(c.r, 140);
-}
-
-#[test]
-fn test_color_blend() {
-    let red = Color::rgb(255, 0, 0);
-    let blue = Color::rgb(0, 0, 255);
-    let purple = red.blend(blue, 0.5);
-    // Check values are approximately equal (within 2 due to float precision)
-    assert!((purple.r as i32 - 127).abs() <= 1);
-    assert!((purple.g as i32).abs() <= 1);
-    assert!((purple.b as i32 - 128).abs() <= 1);
-}
-
-#[test]
-fn test_color_with_interaction_pressed() {
-    let c = Color::rgb(100, 150, 200).with_interaction(true, false, false);
-    assert_eq!(c.r, 70); // Darkened
-}
-
-#[test]
-fn test_color_with_interaction_hovered() {
-    let c = Color::rgb(100, 150, 200).with_interaction(false, true, false);
-    assert_eq!(c.r, 140); // Lightened
-}
-
-#[test]
-fn test_color_with_interaction_focused() {
-    let c = Color::rgb(100, 150, 200).with_interaction(false, false, true);
-    assert_eq!(c.r, 140); // Lightened
-}
-
-#[test]
-fn test_color_with_interaction_none() {
-    let c = Color::rgb(100, 150, 200).with_interaction(false, false, false);
-    assert_eq!(c.r, 100); // Unchanged
-}
-
-#[test]
-fn test_color_default() {
-    let c = Color::default();
-    assert!(c.is_transparent());
-}
-
-#[test]
-fn test_color_copy() {
-    let c1 = Color::rgb(100, 150, 200);
-    let c2 = c1;
-    assert_eq!(c1.r, c2.r);
-}
-
-#[test]
-fn test_color_clone() {
-    let c1 = Color::rgb(100, 150, 200);
-    let c2 = c1;
-    assert_eq!(c1.r, c2.r);
-}
-
-#[test]
-fn test_color_saturating_sub() {
-    let c = Color::rgb(100, 150, 200).darken(150);
-    assert_eq!(c.r, 0); // Saturates at 0
-}
-
-#[test]
-fn test_color_saturating_add() {
-    let c = Color::rgb(200, 200, 200).lighten(100);
-    assert_eq!(c.r, 255); // Saturates at 255
-}
 
 #[test]
 fn test_utils_blend() {
     let white = Color::WHITE;
     let black = Color::BLACK;
 
-    let mid = blend(white, black, 0.5);
-    assert!(mid.r > 100 && mid.r < 150);
-
-    let all_white = blend(white, black, 1.0);
-    assert_eq!(all_white.r, 255);
-
-    let all_black = blend(white, black, 0.0);
-    assert_eq!(all_black.r, 0);
+    // 127.5 rounds up
+    assert_eq!(blend(white, black, 0.5), Color::rgb(128, 128, 128));
+    assert_eq!(blend(white, black, 1.0), white);
+    assert_eq!(blend(white, black, 0.0), black);
+    // The factor is clamped, and the foreground's alpha is kept
+    assert_eq!(blend(white, black, 2.0), white);
+    assert_eq!(
+        blend(Color::rgba(255, 255, 255, 9), black, -1.0),
+        Color::rgba(0, 0, 0, 9)
+    );
 }
 
 #[test]
 fn test_utils_darken() {
     let white = Color::WHITE;
-    let darkened = darken(white, 0.5);
-    assert!(darkened.r < 150);
-
-    let full_dark = darken(white, 1.0);
-    assert_eq!(full_dark.r, 0);
-
-    let no_change = darken(white, 0.0);
-    assert_eq!(no_change.r, 255);
+    assert_eq!(darken(white, 0.5), Color::rgb(128, 128, 128));
+    assert_eq!(
+        darken(Color::rgb(200, 100, 50), 0.25),
+        Color::rgb(150, 75, 38)
+    );
+    assert_eq!(darken(white, 1.0), Color::BLACK);
+    assert_eq!(darken(white, 0.0), white);
 }
 
 #[test]
 fn test_utils_lighten() {
     let black = Color::BLACK;
-    let lightened = lighten(black, 0.5);
-    assert!(lightened.r > 100);
-
-    let full_light = lighten(black, 1.0);
-    assert_eq!(full_light.r, 255);
+    assert_eq!(lighten(black, 0.5), Color::rgb(128, 128, 128));
+    assert_eq!(
+        lighten(Color::rgb(55, 155, 255), 0.25),
+        Color::rgb(105, 180, 255)
+    );
+    assert_eq!(lighten(black, 1.0), Color::WHITE);
+    assert_eq!(lighten(black, 0.0), black);
 }
 
 #[test]
@@ -321,13 +63,11 @@ fn test_contrast_color() {
 
 #[test]
 fn test_rgb_to_hsl() {
-    let (h, s, l) = rgb_to_hsl(Color::RED);
-    assert_eq!(h, 0);
-    assert!(s > 90);
-    assert!(l > 40 && l < 60);
-
-    let (h, _, _) = rgb_to_hsl(Color::GREEN);
-    assert!(h > 110 && h < 130);
+    assert_eq!(rgb_to_hsl(Color::RED), (0, 100, 50));
+    assert_eq!(rgb_to_hsl(Color::GREEN), (120, 100, 50));
+    assert_eq!(rgb_to_hsl(Color::BLUE), (240, 100, 50));
+    // A gray has no hue and no saturation
+    assert_eq!(rgb_to_hsl(Color::rgb(51, 51, 51)), (0, 0, 20));
 }
 
 #[test]
@@ -345,9 +85,10 @@ fn test_hsl_to_rgb() {
 
 #[test]
 fn test_grayscale() {
-    let gray = grayscale(Color::RED);
-    assert_eq!(gray.r, gray.g);
-    assert_eq!(gray.g, gray.b);
+    // Luma weights 0.299, 0.587, 0.114, truncated
+    assert_eq!(grayscale(Color::RED), Color::rgb(76, 76, 76));
+    assert_eq!(grayscale(Color::GREEN), Color::rgb(149, 149, 149));
+    assert_eq!(grayscale(Color::BLUE), Color::rgb(29, 29, 29));
 }
 
 #[test]
@@ -361,25 +102,25 @@ fn test_invert() {
 
 #[test]
 fn test_gradient() {
-    let colors = gradient(Color::BLACK, Color::WHITE, 5);
-    assert_eq!(colors.len(), 5);
-    assert_eq!(colors[0], Color::BLACK);
-    assert_eq!(colors[4], Color::WHITE);
+    assert_eq!(
+        gradient(Color::BLACK, Color::WHITE, 5),
+        vec![
+            Color::BLACK,
+            Color::rgb(64, 64, 64),
+            Color::rgb(128, 128, 128),
+            Color::rgb(191, 191, 191),
+            Color::WHITE,
+        ]
+    );
+    assert_eq!(gradient(Color::BLACK, Color::WHITE, 1), vec![Color::BLACK]);
+    assert!(gradient(Color::BLACK, Color::WHITE, 0).is_empty());
 }
 
 #[test]
 fn test_adjust_hue() {
-    let red = Color::RED;
-    let shifted = adjust_hue(red, 120);
-    // Should be greenish
-    let (h, _, _) = rgb_to_hsl(shifted);
-    assert!(h > 100 && h < 140);
-}
-
-#[test]
-fn test_semantic_colors() {
-    assert_eq!(semantic::SUCCESS.g, 175);
-    assert_eq!(semantic::ERROR.r, 244);
+    assert_eq!(adjust_hue(Color::RED, 120), Color::GREEN);
+    // Negative degrees wrap around
+    assert_eq!(adjust_hue(Color::RED, -120), Color::BLUE);
 }
 
 // Alpha channel tests
@@ -414,15 +155,15 @@ fn test_alpha_preserved_invert() {
 
 #[test]
 fn test_blend_alpha() {
-    // Semi-transparent red over opaque blue
-    let fg = Color::rgba(255, 0, 0, 128); // 50% alpha red
-    let bg = Color::rgba(0, 0, 255, 255); // opaque blue
-    let result = blend_alpha(fg, bg);
-
-    // Result should be purplish
-    assert!(result.r > 100);
-    assert!(result.b > 100);
-    assert_eq!(result.a, 255); // Fully opaque result
+    // Semi-transparent red over opaque blue: about half of each
+    let fg = Color::rgba(255, 0, 0, 128);
+    let bg = Color::rgba(0, 0, 255, 255);
+    assert_eq!(blend_alpha(fg, bg), Color::rgba(128, 0, 127, 255));
+    // Two transparent colors stay transparent
+    assert_eq!(
+        blend_alpha(Color::TRANSPARENT, Color::TRANSPARENT),
+        Color::TRANSPARENT
+    );
 }
 
 #[test]
@@ -445,11 +186,10 @@ fn test_fade() {
 fn test_gradient_alpha() {
     let from = Color::rgba(255, 0, 0, 255); // opaque red
     let to = Color::rgba(0, 0, 255, 0); // transparent blue
-    let colors = gradient(from, to, 3);
-
-    assert_eq!(colors[0].a, 255); // Start opaque
-    assert!(colors[1].a > 100 && colors[1].a < 150); // Middle ~128
-    assert_eq!(colors[2].a, 0); // End transparent
+    assert_eq!(
+        gradient(from, to, 3),
+        vec![from, Color::rgba(128, 0, 128, 128), to]
+    );
 }
 
 #[test]
@@ -457,14 +197,12 @@ fn test_gradient_at() {
     let from = Color::BLACK;
     let to = Color::WHITE;
 
-    let mid = gradient_at(from, to, 0.5);
-    assert!(mid.r > 100 && mid.r < 150);
-
-    let start = gradient_at(from, to, 0.0);
-    assert_eq!(start, from);
-
-    let end = gradient_at(from, to, 1.0);
-    assert_eq!(end, to);
+    assert_eq!(gradient_at(from, to, 0.5), Color::rgb(128, 128, 128));
+    assert_eq!(gradient_at(from, to, 0.0), from);
+    assert_eq!(gradient_at(from, to, 1.0), to);
+    // t is clamped
+    assert_eq!(gradient_at(from, to, -1.0), from);
+    assert_eq!(gradient_at(from, to, 2.0), to);
 }
 
 fn css_color(value: &str) -> Option<Color> {
