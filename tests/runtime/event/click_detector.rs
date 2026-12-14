@@ -136,3 +136,31 @@ fn the_distance_is_from_the_previous_click() {
     assert_eq!(d.handle_click(2, 0), Some(ClickType::Double));
     assert_eq!(d.handle_click(4, 0), Some(ClickType::Triple));
 }
+
+/// At exactly the threshold the window has closed, for all three checks:
+/// nothing is left to wait for, the single click is out, and a click there
+/// starts a new sequence (#1963).
+#[test]
+fn at_exactly_the_threshold_the_window_has_closed() {
+    let time = MockTime::new();
+    let _clock = time.install();
+
+    let mut d = ClickDetector::with_threshold(ms(100));
+    d.handle_click(0, 0);
+    time.advance_ms(100);
+    assert_eq!(d.time_until_timeout(), None);
+    assert_eq!(d.check_timeout(), Some(ClickType::Single));
+
+    let mut d = ClickDetector::with_threshold(ms(100));
+    d.handle_click(0, 0);
+    time.advance_ms(100);
+    assert_eq!(d.handle_click(0, 0), None);
+    assert_eq!(d.click_count(), 1);
+
+    // One tick earlier the window is still open
+    let mut d = ClickDetector::with_threshold(ms(100));
+    d.handle_click(0, 0);
+    time.advance_ms(99);
+    assert_eq!(d.check_timeout(), None);
+    assert_eq!(d.handle_click(0, 0), Some(ClickType::Double));
+}

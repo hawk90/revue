@@ -202,24 +202,30 @@ fn a_message_times_out_on_the_mock() {
     assert!(!m.has_message());
 }
 
+/// The double-click window is half-open, `[0, threshold)`, as a message's
+/// lifetime is above (#1963).
 #[test]
 fn double_clicks_use_the_mock() {
     let time = MockTime::new();
     let _clock = time.install();
     let mut d = ClickDetector::with_threshold(MS(100));
     assert_eq!(d.handle_click(1, 1), None);
-    time.advance_ms(100);
+    time.advance_ms(99);
     assert_eq!(
         d.handle_click(1, 1),
         Some(ClickType::Double),
-        "at the limit"
+        "just inside the limit"
     );
     d.reset();
     assert_eq!(d.handle_click(1, 1), None);
-    time.advance_ms(100);
-    assert_eq!(d.check_timeout(), None, "at the limit it can still double");
+    time.advance_ms(99);
+    assert_eq!(
+        d.check_timeout(),
+        None,
+        "just inside the limit it can still double"
+    );
     time.advance_ms(1);
-    assert_eq!(d.check_timeout(), Some(ClickType::Single));
+    assert_eq!(d.check_timeout(), Some(ClickType::Single), "at the limit");
 }
 
 #[test]
