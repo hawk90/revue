@@ -1040,3 +1040,44 @@ proptest::proptest! {
         }
     }
 }
+
+#[test]
+fn test_sequential_group_started_again_runs_every_animation_again() {
+    // #1970: the later animations were still completed from the first run,
+    // so a restart played only the first one
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut g = AnimationGroup::sequential()
+        .with_animation(x_anim())
+        .with_animation(x_anim().delay(ms(20)))
+        .with_animation(x_anim());
+    assert_eq!(g.total_duration(), ms(320));
+    g.start();
+    time.advance_ms(320);
+    g.update();
+    assert!(g.is_completed());
+
+    g.start();
+    let states = |g: &mut AnimationGroup| -> Vec<AnimationState> {
+        g.animations_mut().iter().map(|a| a.state()).collect()
+    };
+    use AnimationState::{Completed, Pending, Running};
+    assert_eq!(states(&mut g), [Running, Pending, Pending]);
+    assert!(!g.is_completed());
+
+    time.advance_ms(150);
+    g.update();
+    assert_eq!(states(&mut g), [Completed, Running, Pending]);
+    // 50 ms after the first ended: the delay of 20 and 30 ms into the run
+    assert_near(g.animations_mut()[1].get("x"), 30.0);
+
+    time.advance_ms(169);
+    g.update();
+    assert_eq!(states(&mut g), [Completed, Completed, Running]);
+    assert!(!g.is_completed());
+
+    time.advance_ms(1);
+    g.update();
+    assert_eq!(states(&mut g), [Completed, Completed, Completed]);
+    assert!(g.is_completed());
+}
