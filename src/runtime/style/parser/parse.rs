@@ -1,5 +1,7 @@
 //! CSS parser for TUI styling
 
+use std::borrow::Cow;
+
 use crate::constants::MAX_CSS_FILE_SIZE;
 use crate::style::{Declaration, ErrorCode, ParseError, Rule, StyleSheet};
 
@@ -376,19 +378,18 @@ fn parse_declarations_str(
         }
 
         // Read property name, up to its ':'. A comment counts for a space.
-        let mut property = String::new();
+        let mut folded = None;
         let mut start = pos;
         while pos < bytes.len() && !matches!(bytes[pos], b':' | b';' | b'}') {
-            if bytes[pos..].starts_with(b"/*") {
-                property.push_str(&css[start..pos]);
-                property.push(' ');
+            if bytes[pos] == b'/' && bytes.get(pos + 1) == Some(&b'*') {
+                fold_comment(&mut folded, &css[start..pos]);
                 pos = skip_comment(css, pos);
                 start = pos;
             } else {
                 pos += 1;
             }
         }
-        property.push_str(&css[start..pos]);
+        let property = folded_text(folded, &css[start..pos]);
         // A property name is ASCII case-insensitive; a custom property's
         // (`--name`) is not (#1990)
         let property = property.trim();
@@ -433,6 +434,27 @@ fn skip_comment(css: &str, pos: usize) -> usize {
         .map_or(css.len(), |end| pos + 2 + end + 2)
 }
 
+/// Add `before`, the text up to a comment, and a space for the comment to
+/// `folded`, the text read so far; the buffer is made at the first comment,
+/// so text without one is never copied here
+fn fold_comment(folded: &mut Option<String>, before: &str) {
+    let text = folded.get_or_insert_with(String::new);
+    text.push_str(before);
+    text.push(' ');
+}
+
+/// The text read: `rest` alone when there was no comment, borrowed from the
+/// input, or `folded` and `rest`
+fn folded_text(folded: Option<String>, rest: &str) -> Cow<'_, str> {
+    match folded {
+        Some(mut text) => {
+            text.push_str(rest);
+            Cow::Owned(text)
+        }
+        None => Cow::Borrowed(rest),
+    }
+}
+
 /// Read a declaration value from `pos` up to the `;` or `}` that ends it;
 /// returns it trimmed, without a trailing `!important`, and the position of
 /// that `;` or `}` (or the end of the input)
@@ -442,7 +464,7 @@ fn skip_comment(css: &str, pos: usize) -> usize {
 /// and closes nothing.
 fn scan_value(css: &str, mut pos: usize) -> (String, usize) {
     let bytes = css.as_bytes();
-    let mut value = String::new();
+    let mut folded = None;
     let mut start = pos;
     let mut paren_depth = 0_usize;
     let mut quote = None;
@@ -453,8 +475,7 @@ fn scan_value(css: &str, mut pos: usize) -> (String, usize) {
             (Some(_), _) => {}
             (None, c @ (b'"' | b'\'')) => quote = Some(c),
             (None, b'/') if bytes.get(pos + 1) == Some(&b'*') => {
-                value.push_str(&css[start..pos]);
-                value.push(' ');
+                fold_comment(&mut folded, &css[start..pos]);
                 pos = skip_comment(css, pos);
                 start = pos;
                 continue;
@@ -466,7 +487,7 @@ fn scan_value(css: &str, mut pos: usize) -> (String, usize) {
         }
         pos += 1;
     }
-    value.push_str(&css[start..pos]);
+    let value = folded_text(folded, &css[start..pos]);
     (without_important(value.trim()).to_string(), pos)
 }
 
