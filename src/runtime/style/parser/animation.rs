@@ -1,5 +1,6 @@
 //! CSS animation declarations resolved against `@keyframes`
 
+use super::value_parsers::parse_number;
 use crate::style::{AnimationDirection, AnimationFillMode};
 
 /// `animation-iteration-count`
@@ -104,20 +105,21 @@ fn parse_fill_mode(value: &str) -> Option<AnimationFillMode> {
     }
 }
 
-/// Convert a CSS value to f32 for keyframe interpolation
+/// Convert a CSS value to f32 for keyframe interpolation; `None` when it is
+/// not a finite number, with or without `px` or `%`
 fn css_value_to_f32(value: &str) -> Option<f32> {
     let value = value.trim();
     // Direct number
-    if let Ok(v) = value.parse::<f32>() {
+    if let Some(v) = parse_number(value) {
         return Some(v);
     }
     // px values
     if let Some(num) = value.strip_suffix("px") {
-        return num.trim().parse::<f32>().ok();
+        return parse_number(num.trim());
     }
     // percentage
     if let Some(num) = value.strip_suffix('%') {
-        return num.trim().parse::<f32>().ok().map(|v| v / 100.0);
+        return parse_number(num.trim()).map(|v| v / 100.0);
     }
     None
 }

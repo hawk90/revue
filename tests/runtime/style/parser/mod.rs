@@ -520,7 +520,7 @@ fn test_animation_shorthand_none_alone_resolves_nothing() {
 fn test_animation_keyframe_values_accept_px_and_percent_and_skip_others() {
     let css = r#"
         @keyframes move {
-            from { x: 10px; y: 50%; w: 2.5; c: red; h: px; }
+            from { x: 10px; y: 50%; w: 2.5; c: red; h: px; n: NaN; i: inf; j: 1e400px; k: -infinity%; }
             to { x: 0; }
         }
         .box { animation: move 1s backwards; }
@@ -533,6 +533,10 @@ fn test_animation_keyframe_values_accept_px_and_percent_and_skip_others() {
     // Values that are not numbers are left out of the keyframe
     assert_eq!(anim.get("c"), 0.0);
     assert_eq!(anim.get("h"), 0.0);
+    // So are numbers that are not finite (#1988)
+    for property in ["n", "i", "j", "k"] {
+        assert_eq!(anim.get(property), 0.0, "{property}");
+    }
 }
 
 // =====================================================

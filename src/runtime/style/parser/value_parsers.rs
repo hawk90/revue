@@ -21,13 +21,22 @@ fn parse_cells<T: std::str::FromStr>(value: &str) -> Option<T> {
     }
 }
 
-/// Parse a size value (e.g., "auto", "100", "100px", "50%"); `None` when it is not one
+/// A finite number: Rust's `f32` parsing also takes `NaN`, `inf` and
+/// `1e400` (infinite), which CSS has no value for (#1988)
+pub(super) fn parse_number(value: &str) -> Option<f32> {
+    value.parse::<f32>().ok().filter(|n| n.is_finite())
+}
+
+/// Parse a size value (e.g., "auto", "100", "100px", "50%"); `None` when it
+/// is not one, a negative percentage included
 pub fn parse_size(value: &str) -> Option<Size> {
     let value = value.trim();
     if value == "auto" {
         Some(Size::Auto)
     } else if let Some(stripped) = value.strip_suffix('%') {
-        stripped.trim().parse().ok().map(Size::Percent)
+        parse_number(stripped.trim())
+            .filter(|&percent| percent >= 0.0)
+            .map(Size::Percent)
     } else {
         parse_length(value).map(Size::Fixed)
     }
@@ -82,9 +91,11 @@ pub fn parse_color(value: &str) -> Option<Color> {
     if let Some(inner) = function_args(value, &["hsl", "hsla"]) {
         let parts: Vec<&str> = inner.split(',').collect();
         if let [h, s, l, alpha @ ..] = parts.as_slice() {
-            let h: f32 = h.trim().parse().ok()?;
-            let s: f32 = s.trim().trim_end_matches('%').parse().ok()?;
-            let l: f32 = l.trim().trim_end_matches('%').parse().ok()?;
+            // The hue goes round the circle; saturation and lightness are
+            // clamped to 0..=100%, as in CSS
+            let h = parse_number(h.trim())?.rem_euclid(360.0);
+            let s = parse_number(s.trim().trim_end_matches('%'))?.clamp(0.0, 100.0);
+            let l = parse_number(l.trim().trim_end_matches('%'))?.clamp(0.0, 100.0);
             let (r, g, b) = hsl_to_rgb(h, s / 100.0, l / 100.0);
             return Some(Color::rgba(r, g, b, parse_alpha(alpha)?));
         }
@@ -109,12 +120,9 @@ fn parse_alpha(rest: &[&str]) -> Option<u8> {
         _ => return None,
     };
     let fraction = match alpha.strip_suffix('%') {
-        Some(percent) => percent.trim().parse::<f32>().ok()? / 100.0,
-        None => alpha.parse::<f32>().ok()?,
+        Some(percent) => parse_number(percent.trim())? / 100.0,
+        None => parse_number(alpha)?,
     };
-    if fraction.is_nan() {
-        return None;
-    }
     Some((fraction.clamp(0.0, 1.0) * 255.0).round() as u8)
 }
 
@@ -374,7 +382,7 @@ fn parse_grid_track(value: &str) -> Option<GridTrack> {
 
     // Check for fr unit (e.g., "1fr", "2.5fr")
     if let Some(stripped) = value.strip_suffix("fr") {
-        if let Ok(fr_val) = stripped.trim().parse::<f32>() {
+        if let Some(fr_val) = parse_number(stripped.trim()) {
             if fr_val > 0.0 {
                 return Some(GridTrack::Fr(fr_val));
             }
@@ -556,11 +564,11 @@ pub fn parse_calc(value: &str) -> Option<CalcExpr> {
             Some(CalcExpr::Sub(Box::new(left), Box::new(right)))
         }
         '*' => {
-            let scalar: f32 = right_trimmed.parse().ok()?;
+            let scalar = parse_number(right_trimmed)?;
             Some(CalcExpr::Mul(Box::new(left), scalar))
         }
         '/' => {
-            let scalar: f32 = right_trimmed.parse().ok()?;
+            let scalar = parse_number(right_trimmed)?;
             Some(CalcExpr::Div(Box::new(left), scalar))
         }
         _ => None,
@@ -584,8 +592,7 @@ fn find_operator(expr: &str) -> Option<(&str, char, &str)> {
 fn parse_calc_operand(value: &str) -> Option<CalcExpr> {
     let value = value.trim();
     if let Some(pct) = value.strip_suffix('%') {
-        let v: f32 = pct.trim().parse().ok()?;
-        Some(CalcExpr::Percent(v))
+        Some(CalcExpr::Percent(parse_number(pct.trim())?))
     } else if let Some(px) = value.strip_suffix("px") {
         let v: u16 = px.trim().parse().ok()?;
         Some(CalcExpr::Fixed(v))

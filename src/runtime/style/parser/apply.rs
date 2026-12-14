@@ -3,7 +3,7 @@
 use super::vars::substitute_vars;
 use crate::style::parser::parse_spacing;
 use crate::style::parser::value_parsers::{
-    parse_calc, parse_color, parse_grid_placement, parse_grid_template, parse_length,
+    parse_calc, parse_color, parse_grid_placement, parse_grid_template, parse_length, parse_number,
     parse_signed_length, parse_size,
 };
 use crate::style::Style;
@@ -171,7 +171,7 @@ fn apply_display_layout(style: &mut Style, property: &str, value: &str) -> bool 
 
 /// A flex grow factor: a number, never below 0
 fn parse_flex_grow(value: &str) -> Option<f32> {
-    value.parse::<f32>().ok().map(|v| v.max(0.0))
+    parse_number(value).map(|v| v.max(0.0))
 }
 
 /// Apply CSS Grid properties; false when `property` is not one of them
@@ -279,7 +279,7 @@ fn apply_visual(style: &mut Style, property: &str, value: &str) {
         "background" | "background-color" => set(&mut visual.background, parse_color(value)),
         "opacity" => set(
             &mut visual.opacity,
-            value.parse::<f32>().ok().map(|v| v.clamp(0.0, 1.0)),
+            parse_number(value).map(|v| v.clamp(0.0, 1.0)),
         ),
         "visible" | "visibility" => set(&mut visual.visible, keyword(VISIBILITY, value)),
         "text-align" => set(&mut visual.text_align, keyword(TEXT_ALIGN, value)),

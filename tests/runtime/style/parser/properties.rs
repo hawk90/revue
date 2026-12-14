@@ -244,7 +244,17 @@ const VALID: &[(&str, &str)] = &[
 ];
 
 /// Values no property takes
-const INVALID: &[&str] = &["bogus", "var(--nope)", "#zz", "-", "\"x\"", "!"];
+const INVALID: &[&str] = &[
+    "bogus",
+    "var(--nope)",
+    "#zz",
+    "-",
+    "\"x\"",
+    "!",
+    "NaN",
+    "inf",
+    "-1e400",
+];
 
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(500))]
@@ -268,5 +278,28 @@ proptest! {
         prop_assert_ne!(&expected, &Style::default(), "{}: {}", property, valid);
         let got = apply(&format!("{property}: {valid}; {property}: {invalid};"));
         prop_assert_eq!(got, expected, "{}: {}", property, invalid);
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(500))]
+
+    /// `hsl(h + 360k, s, l)` is `hsl(h, s, l)` (#1988)
+    #[test]
+    fn hsl_hue_wraps_every_turn(
+        h in 0..360_i32,
+        k in -20..20_i32,
+        s in 0..=100_u8,
+        l in 0..=100_u8,
+    ) {
+        use revue::style::Style;
+        let color = |hue: i32| {
+            parse_css(&format!(".a {{ color: hsl({hue}, {s}%, {l}%); }}"))
+                .unwrap()
+                .apply(".a", &Style::default())
+                .visual
+                .color
+        };
+        prop_assert_eq!(color(h + 360 * k), color(h));
     }
 }
