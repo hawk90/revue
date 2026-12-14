@@ -10,68 +10,79 @@ fn test_easing_linear() {
 }
 
 #[test]
-fn test_easing_ease_in() {
-    assert_eq!(easing::ease_in(0.0), 0.0);
-    assert_eq!(easing::ease_in(1.0), 1.0);
-    assert!(easing::ease_in(0.5) < 0.5);
+fn test_easing_quadratic_curves() {
+    check_curve(
+        "ease_in",
+        easing::ease_in,
+        &[(0.0, 0.0), (0.3, 0.09), (0.5, 0.25), (1.0, 1.0)],
+    );
+    check_curve(
+        "ease_out",
+        easing::ease_out,
+        &[(0.0, 0.0), (0.3, 0.51), (0.5, 0.75), (1.0, 1.0)],
+    );
+    // 2t^2 up to the middle, then the mirror image
+    check_curve(
+        "ease_in_out",
+        easing::ease_in_out,
+        &[
+            (0.0, 0.0),
+            (0.25, 0.125),
+            (0.5, 0.5),
+            (0.75, 0.875),
+            (1.0, 1.0),
+        ],
+    );
 }
 
 #[test]
-fn test_easing_ease_out() {
-    assert_eq!(easing::ease_out(0.0), 0.0);
-    assert_eq!(easing::ease_out(1.0), 1.0);
-    assert!(easing::ease_out(0.5) > 0.5);
+fn test_easing_cubic_curves() {
+    check_curve(
+        "ease_in_cubic",
+        easing::ease_in_cubic,
+        &[(0.0, 0.0), (0.5, 0.125), (1.0, 1.0)],
+    );
+    check_curve(
+        "ease_out_cubic",
+        easing::ease_out_cubic,
+        &[(0.0, 0.0), (0.5, 0.875), (1.0, 1.0)],
+    );
+    // 4t^3 up to the middle, then the mirror image
+    check_curve(
+        "ease_in_out_cubic",
+        easing::ease_in_out_cubic,
+        &[
+            (0.0, 0.0),
+            (0.25, 0.0625),
+            (0.5, 0.5),
+            (0.75, 0.9375),
+            (1.0, 1.0),
+        ],
+    );
 }
 
 #[test]
-fn test_easing_ease_in_out() {
-    assert_eq!(easing::ease_in_out(0.0), 0.0);
-    assert_eq!(easing::ease_in_out(1.0), 1.0);
-    assert_eq!(easing::ease_in_out(0.5), 0.5);
-}
-
-#[test]
-fn test_easing_ease_in_cubic() {
-    assert_eq!(easing::ease_in_cubic(0.0), 0.0);
-    assert_eq!(easing::ease_in_cubic(1.0), 1.0);
-    assert!(easing::ease_in_cubic(0.5) < 0.5);
-}
-
-#[test]
-fn test_easing_ease_out_cubic() {
-    assert_eq!(easing::ease_out_cubic(0.0), 0.0);
-    assert_eq!(easing::ease_out_cubic(1.0), 1.0);
-    assert!(easing::ease_out_cubic(0.5) > 0.5);
-}
-
-#[test]
-fn test_easing_ease_in_out_cubic() {
-    assert_eq!(easing::ease_in_out_cubic(0.0), 0.0);
-    assert_eq!(easing::ease_in_out_cubic(1.0), 1.0);
-    assert_eq!(easing::ease_in_out_cubic(0.5), 0.5);
-}
-
-#[test]
-fn test_easing_bounce_out() {
+fn test_easing_bounce_out_ends() {
     assert_eq!(easing::bounce_out(0.0), 0.0);
-    assert!((easing::bounce_out(1.0) - 1.0).abs() < 0.001);
-    assert!(easing::bounce_out(0.5) > 0.0);
+    assert!((easing::bounce_out(1.0) - 1.0).abs() < 1e-6);
 }
 
 #[test]
-fn test_easing_elastic_out() {
+fn test_easing_elastic_out_ends() {
     assert_eq!(easing::elastic_out(0.0), 0.0);
     assert_eq!(easing::elastic_out(1.0), 1.0);
-    assert!(easing::elastic_out(0.5) > 0.0);
 }
 
 #[test]
-fn test_easing_back_out() {
-    assert_eq!(easing::back_out(0.0), 0.0);
-    assert!((easing::back_out(1.0) - 1.0).abs() < 0.001);
-    assert!(easing::back_out(0.5) > 0.0);
+fn test_easing_back_out_overshoots_then_ends_at_one() {
+    check_curve(
+        "back_out",
+        easing::back_out,
+        &[(0.0, 0.0), (0.5, 1.0876975), (1.0, 1.0)],
+    );
 }
 
+/// `spring_out` is left out until #1968 makes it a curve that starts at 0
 #[test]
 fn test_all_easing_bounds() {
     for i in 0..=10 {
@@ -133,19 +144,10 @@ fn elastic_out_oscillates_with_its_decay_and_period() {
     );
 }
 
+/// The curve between the ends is not pinned: it jumps to about 1.7 just
+/// after 0 (#1968), and the fix changes every value in between.
 #[test]
-fn spring_out_oscillates_with_its_decay_and_frequency() {
+fn spring_out_starts_at_zero_and_ends_at_one() {
     assert_eq!(easing::spring_out(0.0), 0.0);
     assert_eq!(easing::spring_out(1.0), 1.0);
-    check_curve(
-        "spring_out",
-        easing::spring_out,
-        &[
-            (0.1, 0.64349),
-            (0.3, 0.787791),
-            (0.62, 0.955749),
-            (0.8, 0.982581),
-            (0.97, 0.992917),
-        ],
-    );
 }

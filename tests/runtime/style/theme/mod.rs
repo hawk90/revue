@@ -3,102 +3,41 @@
 use revue::style::{
     cycle_theme, get_theme, register_theme, set_theme, set_theme_by_id, shared_theme, theme_ids,
     theme_manager, toggle_theme, use_theme, Color, Palette, SharedTheme, Theme, ThemeColors,
-    ThemeManager, ThemeVariant, Themes,
+    ThemeManager, Themes,
 };
 use serial_test::serial;
 
-#[test]
-fn test_theme_dark() {
-    let theme = Theme::dark();
-    assert_eq!(theme.name, "Dark");
-    assert!(theme.is_dark());
-    assert!(!theme.is_light());
-}
-
-#[test]
-fn test_theme_light() {
-    let theme = Theme::light();
-    assert_eq!(theme.name, "Light");
-    assert!(theme.is_light());
-    assert!(!theme.is_dark());
-}
-
-#[test]
-fn test_theme_high_contrast() {
-    let theme = Theme::high_contrast();
-    assert_eq!(theme.name, "High Contrast");
-    assert_eq!(theme.variant, ThemeVariant::HighContrast);
-}
-
-#[test]
-fn test_theme_builder() {
-    let theme = Theme::custom("My Theme")
-        .variant(ThemeVariant::Dark)
-        .primary(Color::RED)
-        .build();
-
-    assert_eq!(theme.name, "My Theme");
-    assert_eq!(theme.palette.primary, Color::RED);
-}
-
-#[test]
-fn test_palette_dark() {
-    let palette = Palette::dark();
-    assert_ne!(palette.primary, Color::BLACK);
-}
-
-#[test]
-fn test_palette_light() {
-    let palette = Palette::light();
-    assert_ne!(palette.primary, Color::BLACK);
-}
-
-#[test]
-fn test_theme_colors_dark() {
-    let colors = ThemeColors::dark();
-    assert_ne!(colors.background, Color::WHITE);
-}
-
-#[test]
-fn test_theme_colors_light() {
-    let colors = ThemeColors::light();
-    assert_ne!(colors.text, Color::WHITE);
-}
-
-#[test]
-fn test_themes_dracula() {
-    let theme = Themes::dracula();
-    assert_eq!(theme.name, "Dracula");
-}
-
-#[test]
-fn test_themes_nord() {
-    let theme = Themes::nord();
-    assert_eq!(theme.name, "Nord");
-}
-
-#[test]
-fn test_themes_monokai() {
-    let theme = Themes::monokai();
-    assert_eq!(theme.name, "Monokai");
-}
-
-#[test]
-fn test_themes_solarized() {
-    let dark = Themes::solarized_dark();
-    let light = Themes::solarized_light();
-
-    assert!(dark.is_dark());
-    assert!(light.is_light());
-}
+/// The eight built-in themes, in id order
+const BUILTIN_IDS: [&str; 8] = [
+    "dark",
+    "dracula",
+    "high_contrast",
+    "light",
+    "monokai",
+    "nord",
+    "solarized_dark",
+    "solarized_light",
+];
 
 #[test]
 fn test_theme_manager_new() {
     let manager = ThemeManager::new();
     assert_eq!(manager.current_id(), "dark");
-    assert!(manager.has_theme("dark"));
-    assert!(manager.has_theme("light"));
-    assert!(manager.has_theme("dracula"));
+    assert_eq!(manager.current(), &Theme::dark());
+    assert_eq!(manager.theme_ids(), BUILTIN_IDS);
+    assert_eq!(manager.len(), 8);
+    assert!(!manager.is_empty());
+    assert_eq!(manager.themes().count(), 8);
+    for (id, theme) in [
+        ("light", Theme::light()),
+        ("high_contrast", Theme::high_contrast()),
+        ("dracula", Themes::dracula()),
+        ("solarized_light", Themes::solarized_light()),
+    ] {
+        assert_eq!(manager.get(id), Some(&theme), "{id}");
+    }
+    assert_eq!(manager.get("nonexistent"), None);
+    assert!(!manager.has_theme("nonexistent"));
 }
 
 #[test]
@@ -150,18 +89,6 @@ fn test_theme_manager_set_invalid() {
 }
 
 #[test]
-fn test_theme_manager_toggle() {
-    let mut manager = ThemeManager::new();
-    assert!(manager.current().is_dark());
-
-    manager.toggle_dark_light();
-    assert!(manager.current().is_light());
-
-    manager.toggle_dark_light();
-    assert!(manager.current().is_dark());
-}
-
-#[test]
 fn test_theme_manager_register() {
     let mut manager = ThemeManager::new();
     let custom = Theme::custom("Custom").primary(Color::MAGENTA).build();
@@ -175,8 +102,10 @@ fn test_theme_manager_register() {
 #[test]
 fn test_theme_manager_unregister() {
     let mut manager = ThemeManager::new();
-    assert!(manager.unregister("dracula").is_some());
+    assert_eq!(manager.unregister("dracula"), Some(Themes::dracula()));
     assert!(!manager.has_theme("dracula"));
+    assert_eq!(manager.unregister("dracula"), None);
+    assert_eq!(manager.len(), 7);
 }
 
 #[test]
@@ -187,46 +116,16 @@ fn test_theme_manager_unregister_current() {
 }
 
 #[test]
-fn test_theme_manager_cycle() {
-    let mut manager = ThemeManager::new();
-    let initial = manager.current_id().to_string();
-
-    manager.cycle();
-    let after_cycle = manager.current_id().to_string();
-
-    assert_ne!(initial, after_cycle);
-}
-
-#[test]
-fn test_theme_manager_len() {
-    let manager = ThemeManager::new();
-    assert_eq!(manager.len(), 8);
-    assert!(!manager.is_empty());
-}
-
-#[test]
 fn test_theme_manager_with_theme() {
     let manager = ThemeManager::with_theme("dracula");
     assert_eq!(manager.current_id(), "dracula");
 }
 
 #[test]
-fn test_shared_theme() {
-    let shared = SharedTheme::new();
-    assert_eq!(shared.current_id(), "dark");
-
-    shared.set_theme("light");
-    assert_eq!(shared.current_id(), "light");
-}
-
-#[test]
 fn test_shared_theme_cycles_registers_and_lists_its_themes() {
     let shared = SharedTheme::new();
     let ids = shared.theme_ids();
-    assert_eq!(ids.len(), 8);
-    for id in ["dark", "light", "dracula", "nord"] {
-        assert!(ids.iter().any(|i| i == id), "{id} in {ids:?}");
-    }
+    assert_eq!(ids, BUILTIN_IDS);
 
     // cycle moves to the next id in that list
     let at = ids.iter().position(|i| *i == shared.current_id()).unwrap();
@@ -257,18 +156,10 @@ fn test_each_palette_and_color_set_is_its_own() {
 }
 
 #[test]
-fn test_shared_theme_toggle() {
-    let shared = SharedTheme::new();
-    assert!(shared.current().is_dark());
-
-    shared.toggle_dark_light();
-    assert!(shared.current().is_light());
-}
-
-#[test]
 fn test_theme_manager_helper() {
     let manager = theme_manager();
-    assert!(!manager.is_empty());
+    assert_eq!(manager.current_id(), "dark");
+    assert_eq!(manager.theme_ids(), BUILTIN_IDS);
 }
 
 #[test]

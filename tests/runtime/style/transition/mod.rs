@@ -16,20 +16,13 @@ fn test_transition_easing_linear() {
     assert_eq!(Easing::Linear.apply(1.0), 1.0);
 }
 
+/// The quadratic variants (not the CSS keywords, which parse to curves)
 #[test]
-fn test_transition_easing_ease_in() {
-    let e = Easing::EaseIn;
-    assert_eq!(e.apply(0.0), 0.0);
-    assert!(e.apply(0.5) < 0.5);
-    assert_eq!(e.apply(1.0), 1.0);
-}
-
-#[test]
-fn test_transition_easing_ease_out() {
-    let e = Easing::EaseOut;
-    assert_eq!(e.apply(0.0), 0.0);
-    assert!(e.apply(0.5) > 0.5);
-    assert_eq!(e.apply(1.0), 1.0);
+fn test_transition_easing_ease_in_and_out_are_quadratic() {
+    for (t, ease_in, ease_out) in [(0.0, 0.0, 0.0), (0.5, 0.25, 0.75), (1.0, 1.0, 1.0)] {
+        assert_eq!(Easing::EaseIn.apply(t), ease_in, "ease-in({t})");
+        assert_eq!(Easing::EaseOut.apply(t), ease_out, "ease-out({t})");
+    }
 }
 
 #[test]
@@ -90,14 +83,16 @@ fn test_transitions_parse() {
 fn test_active_transition() {
     let t = Transition::new("opacity", Duration::from_secs(1));
     let mut active = ActiveTransition::new("opacity", 0.0, 1.0, &t);
-
+    // No delay: started at once
+    assert!(active.started);
     assert_eq!(active.current(), 0.0);
+    assert!(!active.is_complete());
 
-    active.update(Duration::from_millis(500));
-    let mid = active.current();
-    assert!(mid > 0.0 && mid < 1.0);
+    // Transition::new eases in and out: 2t^2 at a quarter of the time
+    active.update(Duration::from_millis(250));
+    assert!((active.current() - 0.125).abs() < 1e-6);
 
-    active.update(Duration::from_millis(500));
+    active.update(Duration::from_millis(750));
     assert_eq!(active.current(), 1.0);
     assert!(active.is_complete());
 }
@@ -105,12 +100,21 @@ fn test_active_transition() {
 #[test]
 fn test_transition_manager() {
     let mut manager = TransitionManager::new();
+    assert!(!manager.has_active());
     let t = Transition::new("opacity", Duration::from_secs(1));
 
     manager.start("opacity", 0.0, 1.0, &t);
     assert!(manager.has_active());
 
-    manager.update(Duration::from_secs(2));
+    // Just short of the end it still runs
+    manager.update(Duration::from_millis(999));
+    assert!(manager.has_active());
+    manager.update(Duration::from_millis(1));
+    assert!(!manager.has_active());
+    assert_eq!(manager.get("opacity"), None);
+
+    manager.start("opacity", 0.0, 1.0, &t);
+    manager.clear();
     assert!(!manager.has_active());
 }
 
@@ -123,6 +127,10 @@ fn test_lerp() {
     assert_eq!(lerp_u8(200, 100, 0.25), 175);
     assert_eq!(lerp_f32(10.0, 20.0, 0.25), 12.5);
     assert_eq!(lerp_f32(20.0, 10.0, 0.25), 17.5);
+    // u8 rounds half away from zero, and reaches both ends
+    assert_eq!(lerp_u8(0, 255, 0.5), 128);
+    assert_eq!(lerp_u8(0, 255, 0.0), 0);
+    assert_eq!(lerp_u8(0, 255, 1.0), 255);
 }
 
 #[test]
@@ -147,14 +155,19 @@ fn test_node_transition_update() {
 
     manager.start_for_node("btn1", "opacity", 0.0, 1.0, &t);
 
-    manager.update_nodes(Duration::from_millis(500));
+    manager.update_nodes(Duration::from_millis(250));
 
+    // Ease-in-out: 2t^2 at a quarter of the time
     let value = manager.get_for_node("btn1", "opacity").unwrap();
-    assert!(value > 0.0 && value < 1.0);
+    assert!((value - 0.125).abs() < 1e-6, "{value}");
+    assert_eq!(manager.get_for_node("btn2", "opacity"), None);
+    assert_eq!(manager.get_for_node("btn1", "scale"), None);
 
-    manager.update_nodes(Duration::from_millis(600));
+    manager.update_nodes(Duration::from_millis(750));
 
     assert!(!manager.node_has_active("btn1"));
+    assert!(!manager.has_active());
+    assert_eq!(manager.active_node_ids().count(), 0);
 }
 
 #[test]
@@ -170,10 +183,15 @@ fn test_multiple_node_transitions() {
     assert!(manager.node_has_active("btn1"));
     assert!(manager.node_has_active("btn2"));
 
+    manager.update_nodes(Duration::from_millis(250));
     let values = manager.current_values_for_node("btn1");
     assert_eq!(values.len(), 2);
-    assert!(values.contains_key("opacity"));
-    assert!(values.contains_key("scale"));
+    // 1/4 and 1/2 of their times, eased in and out
+    assert!((values["opacity"] - 0.125).abs() < 1e-6);
+    assert!((values["scale"] - 1.25).abs() < 1e-6);
+    // btn2 runs the other way
+    assert!((manager.get_for_node("btn2", "opacity").unwrap() - 0.875).abs() < 1e-6);
+    assert!(manager.current_values_for_node("btn3").is_empty());
 }
 
 #[test]
@@ -231,23 +249,24 @@ fn test_active_transition_waits_for_its_delay() {
     let t = Transition::new("opacity", Duration::from_millis(100))
         .delay(Duration::from_millis(50))
         .easing(Easing::Linear);
-    let mut active = ActiveTransition::new("opacity", 0.0, 10.0, &t);
+    let mut active = ActiveTransition::new("opacity", 5.0, 15.0, &t);
     assert!(!active.started);
+    assert_eq!(active.current(), 5.0);
 
     active.update(Duration::from_millis(40));
     assert!(!active.started);
-    assert_eq!(active.current(), 0.0);
+    assert_eq!(active.current(), 5.0);
     assert!(!active.is_complete());
 
     // The time past the delay counts toward the transition
     active.update(Duration::from_millis(30));
     assert!(active.started);
     assert_eq!(active.elapsed, Duration::from_millis(20));
-    assert!((active.current() - 2.0).abs() < 1e-4);
+    assert!((active.current() - 7.0).abs() < 1e-4);
     assert!(!active.is_complete());
 
     active.update(Duration::from_millis(80));
-    assert_eq!(active.current(), 10.0);
+    assert_eq!(active.current(), 15.0);
     assert!(active.is_complete());
 }
 
@@ -307,6 +326,10 @@ fn test_manager_runs_each_property_from_its_own_start() {
     assert!((manager.get("x").unwrap() - 45.0).abs() < 1e-5);
     assert!((manager.get("opacity").unwrap() - 0.5).abs() < 1e-5);
     assert_eq!(manager.active_properties().count(), 2);
+    let values = manager.current_values();
+    assert_eq!(values.len(), 2);
+    assert!((values["opacity"] - 0.5).abs() < 1e-5);
+    assert!((values["x"] - 45.0).abs() < 1e-5);
 }
 
 #[test]
