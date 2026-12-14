@@ -357,3 +357,53 @@ fn removing_a_capture_handler_beside_a_simple_one_counts_both_lists() {
     assert!(handler.remove(capture));
     assert_eq!(handler.handler_count(), 1);
 }
+
+#[test]
+fn a_simple_handler_that_handles_keeps_the_later_ones_and_both_phases_out() {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    let called = Rc::new(RefCell::new(Vec::new()));
+    let mut handler = EventHandler::new();
+    let c = called.clone();
+    handler.on(move |_| {
+        c.borrow_mut().push("simple 1");
+        true
+    });
+    let c = called.clone();
+    handler.on(move |_| {
+        c.borrow_mut().push("simple 2");
+        true
+    });
+    let c = called.clone();
+    handler.on_capture(move |_, _| {
+        c.borrow_mut().push("capture");
+        true
+    });
+    let c = called.clone();
+    handler.on_bubble(move |_, _| {
+        c.borrow_mut().push("bubble");
+        true
+    });
+
+    assert!(handler.dispatch(&Event::Key(KeyEvent::new(Key::Enter))));
+    assert_eq!(*called.borrow(), ["simple 1"]);
+}
+
+/// A phase handler that returns `false` leaves the event unhandled even
+/// when it stops propagation.
+#[test]
+fn stopping_without_handling_leaves_the_event_unhandled() {
+    let mut handler = EventHandler::new();
+    handler.on_capture(|_, ctx| {
+        ctx.stop_propagation();
+        false
+    });
+    handler.on_bubble(|_, _| true);
+
+    let event = Event::Key(KeyEvent::new(Key::Enter));
+    let ctx = handler.dispatch_with_context(&event);
+    assert!(ctx.is_propagation_stopped());
+    assert!(!ctx.is_handled());
+    assert!(!handler.dispatch(&event));
+}
