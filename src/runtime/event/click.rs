@@ -182,19 +182,15 @@ impl ClickDetector {
             self.click_count += 1;
             self.last_click = Some((now, x, y));
 
+            // The count never passes 3: a triple click sets it back to 0, so
+            // the next click inside the window is 1, a new sequence
             match self.click_count {
-                1 => None,
                 2 => Some(ClickType::Double),
                 3 => {
-                    // Reset after triple click
                     self.click_count = 0;
                     Some(ClickType::Triple)
                 }
-                _ => {
-                    // More than 3 clicks, reset and treat as single
-                    self.click_count = 1;
-                    None
-                }
+                _ => None,
             }
         } else {
             // First click

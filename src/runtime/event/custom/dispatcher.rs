@@ -111,7 +111,6 @@ impl EventDispatcher {
     pub fn dispatch_envelope<E: CustomEvent>(&self, envelope: EventEnvelope<E>) -> DispatchResult {
         let EventEnvelope { event, mut meta } = envelope;
         let type_id = TypeId::of::<E>();
-        let mut handler_count = 0;
 
         // Take a snapshot of this type's handlers (O(1) lookup by TypeId) and
         // release the lock before calling them: a handler may register or
@@ -135,46 +134,13 @@ impl EventDispatcher {
             };
         }
 
-        // Process capture phase handlers first
-        for entry in type_handlers.iter().filter(|h| h.options.capture) {
-            meta.phase = DispatchPhase::Capture;
-            if !self.claim(type_id, entry) {
-                continue;
-            }
-            let response = (entry.handler)(&event, &mut meta);
-            handler_count += 1;
-
-            if response.should_cancel() {
-                meta.cancel();
-            }
-            if response.should_stop() {
-                meta.stop_propagation();
-            }
-            if meta.is_propagation_stopped() || meta.is_immediate_propagation_stopped() {
-                break;
-            }
-        }
-
-        // Process target/bubble phase handlers
+        let (capture, target): (Vec<_>, Vec<_>) =
+            type_handlers.iter().partition(|h| h.options.capture);
+        let mut handler_count =
+            self.run_phase(type_id, &capture, DispatchPhase::Capture, &event, &mut meta);
         if !meta.is_propagation_stopped() {
-            for entry in type_handlers.iter().filter(|h| !h.options.capture) {
-                meta.phase = DispatchPhase::Target;
-                if !self.claim(type_id, entry) {
-                    continue;
-                }
-                let response = (entry.handler)(&event, &mut meta);
-                handler_count += 1;
-
-                if response.should_cancel() {
-                    meta.cancel();
-                }
-                if response.should_stop() {
-                    meta.stop_propagation();
-                }
-                if meta.is_propagation_stopped() || meta.is_immediate_propagation_stopped() {
-                    break;
-                }
-            }
+            handler_count +=
+                self.run_phase(type_id, &target, DispatchPhase::Target, &event, &mut meta);
         }
 
         DispatchResult {
@@ -202,6 +168,39 @@ impl EventDispatcher {
             .read()
             .map(|h| h.get(&type_id).map_or(0, |list| list.len()))
             .unwrap_or(0)
+    }
+
+    /// Run one phase's handlers in order, until one stops propagation, and
+    /// return how many ran.
+    fn run_phase<E: CustomEvent>(
+        &self,
+        type_id: TypeId,
+        entries: &[&HandlerEntry],
+        phase: DispatchPhase,
+        event: &E,
+        meta: &mut EventMeta,
+    ) -> usize {
+        let mut ran = 0;
+        for entry in entries {
+            meta.phase = phase;
+            if !self.claim(type_id, entry) {
+                continue;
+            }
+            let response = (entry.handler)(event, meta);
+            ran += 1;
+
+            if response.should_cancel() {
+                meta.cancel();
+            }
+            if response.should_stop() {
+                meta.stop_propagation();
+            }
+            // `stop_immediate_propagation` sets this flag too
+            if meta.is_propagation_stopped() {
+                break;
+            }
+        }
+        ran
     }
 
     /// Whether a handler from the dispatch's snapshot may run now: only if
