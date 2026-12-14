@@ -83,20 +83,17 @@ pub fn back_out(t: f32) -> f32 {
 
 /// Spring ease out (elastic oscillation)
 ///
-/// Simulates a spring-like oscillation that settles at the target value.
-/// Uses damped harmonic motion with smooth decay.
+/// Simulates a spring that leaves 0 smoothly, overshoots and settles at the
+/// target value: damped harmonic motion, `1 − e^(−5t)·cos(12πt)`, scaled so
+/// it ends exactly at 1.
 pub fn spring_out(t: f32) -> f32 {
-    if t == 0.0 {
-        0.0
-    } else if t == 1.0 {
-        1.0
-    } else {
-        // Spring parameters: frequency and damping
-        let frequency = 6.0; // Higher = more oscillations
-        let damping = 0.5; // Lower = more bounce
+    // Spring parameters: frequency and damping
+    let frequency = 6.0; // Higher = more oscillations
+    let damping = 5.0; // Lower = more bounce
 
-        let decay = (-damping * t * 10.0).exp();
-        let phase = frequency * t * 2.0 * std::f32::consts::PI;
-        1.0 + decay * (phase).sin()
-    }
+    let omega = frequency * 2.0 * std::f32::consts::PI;
+    let spring = |t: f32| 1.0 - (-damping * t).exp() * (omega * t).cos();
+    // Divided by its value at 1 (`1 − e^(−5)`, as `cos(12π) = 1`), so the
+    // end is 1 with no step
+    spring(t) / spring(1.0)
 }

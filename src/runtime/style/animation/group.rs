@@ -80,7 +80,12 @@ impl AnimationGroup {
                 }
             }
             GroupMode::Sequential => {
-                // Start only the first animation; others will be started as they complete
+                // Start only the first animation; others will be started as
+                // they complete. Each is reset first: `update` chains only a
+                // pending one, and a restart finds them completed
+                for anim in &mut self.animations {
+                    anim.reset();
+                }
                 if let Some(first) = self.animations.first_mut() {
                     first.start();
                 }

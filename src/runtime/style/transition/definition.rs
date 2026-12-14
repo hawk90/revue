@@ -175,20 +175,24 @@ impl Transition {
     }
 
     /// Parse from CSS string like "opacity 0.3s ease-in-out"
+    ///
+    /// As in CSS, the parts come in any order (`0.3s ease-in opacity`): the
+    /// first time is the duration and the second the delay, a timing
+    /// function is the easing, and the first other word is the property.
+    /// Without one the property is `all`.
     pub fn parse(s: &str) -> Option<Self> {
         let parts = split_outside_parens(s, char::is_whitespace);
         if parts.is_empty() {
             return None;
         }
 
-        let property = parts[0].to_string();
+        let mut property = None;
         let mut duration = Duration::from_millis(300);
         let mut delay = Duration::ZERO;
         let mut easing = CSS_EASE;
-        // As in CSS, the first time is the duration and the second the delay
         let mut duration_seen = false;
 
-        for part in parts.iter().skip(1) {
+        for part in parts {
             if let Some(dur) = parse_duration(part) {
                 if duration_seen {
                     delay = dur;
@@ -198,11 +202,13 @@ impl Transition {
                 }
             } else if let Some(e) = Easing::parse(part) {
                 easing = e;
+            } else if property.is_none() {
+                property = Some(part.to_string());
             }
         }
 
         Some(Self {
-            property,
+            property: property.unwrap_or_else(|| "all".to_string()),
             duration,
             delay,
             easing,
@@ -267,14 +273,27 @@ impl Transitions {
 }
 
 /// Parse duration from CSS string like "0.3s" or "300ms"
+///
+/// As in CSS, the number may have a fraction or an exponent (`1.5ms`,
+/// `1e3ms`) and the unit is case-insensitive (`0.3S`).
 pub(crate) fn parse_duration(s: &str) -> Option<Duration> {
-    let s = s.trim();
+    let s = s.trim().to_ascii_lowercase();
 
+    // Negative, NaN, infinite or too large is no duration rather than a
+    // panic in `from_secs_f64`.
     if let Some(ms) = s.strip_suffix("ms") {
-        ms.parse::<u64>().ok().map(Duration::from_millis)
+        // Whole milliseconds exactly, up to `u64::MAX`; others through
+        // seconds, divided back down in whole nanoseconds
+        ms.parse::<u64>()
+            .ok()
+            .map(Duration::from_millis)
+            .or_else(|| {
+                ms.parse::<f64>()
+                    .ok()
+                    .and_then(|ms| Duration::try_from_secs_f64(ms).ok())
+                    .map(|thousand_times| thousand_times / 1000)
+            })
     } else if let Some(secs) = s.strip_suffix('s') {
-        // Negative, NaN, infinite or too large is no duration - as `-1ms`
-        // already is - rather than a panic in `from_secs_f64`.
         secs.parse::<f64>()
             .ok()
             .and_then(|secs| Duration::try_from_secs_f64(secs).ok())

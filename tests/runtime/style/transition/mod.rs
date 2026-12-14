@@ -338,3 +338,121 @@ fn test_transition_parse_of_nothing_is_none() {
     assert!(Transition::parse("   ").is_none());
     assert!(Transitions::parse(" , ").is_empty());
 }
+
+/// #1972: any `<number>` of milliseconds, and units in any case, as in CSS
+#[test]
+fn test_transition_parse_takes_fractional_ms_and_any_unit_case() {
+    let ms = Duration::from_millis;
+    for (value, want) in [
+        ("1.5ms", Duration::from_micros(1500)),
+        ("1e3ms", ms(1000)),
+        ("0.5ms", Duration::from_micros(500)),
+        (".25MS", Duration::from_micros(250)),
+        ("0.3S", ms(300)),
+        ("250Ms", ms(250)),
+        ("18446744073709551615ms", ms(u64::MAX)),
+    ] {
+        let t = Transition::parse(&format!("opacity {value}")).unwrap();
+        assert_eq!(t.duration, want, "{value}");
+    }
+    // Still no duration: negative, NaN, infinite, too large, no unit
+    for value in ["-1.5ms", "NaNms", "infms", "1e400ms", "1.5", "1.5m"] {
+        let t = Transition::parse(&format!("opacity {value}")).unwrap();
+        assert_eq!(t.duration, ms(300), "{value}");
+        assert_eq!(t.property, "opacity", "{value}");
+    }
+}
+
+/// #1972: the parts of a CSS `transition` come in any order, and without a
+/// property it is `all`
+#[test]
+fn test_transition_parse_takes_its_parts_in_any_order() {
+    let ms = Duration::from_millis;
+    let t = Transition::parse("0.3s opacity").unwrap();
+    assert_eq!((t.property.as_str(), t.duration), ("opacity", ms(300)));
+
+    let t = Transition::parse("0.5s").unwrap();
+    assert_eq!((t.property.as_str(), t.duration), ("all", ms(500)));
+
+    let t = Transition::parse("ease-in opacity 1s").unwrap();
+    assert_eq!(t.property, "opacity");
+    assert_eq!(t.duration, ms(1000));
+    assert_eq!(t.easing, EASE_IN);
+
+    let t = Transition::parse("200ms ease-out 50ms color").unwrap();
+    assert_eq!(t.property, "color");
+    assert_eq!((t.duration, t.delay), (ms(200), ms(50)));
+    assert_eq!(t.easing, EASE_OUT);
+
+    // Only a timing function: every property, with the default times
+    let t = Transition::parse("linear").unwrap();
+    assert_eq!(t.property, "all");
+    assert_eq!((t.duration, t.delay), (ms(300), Duration::ZERO));
+    assert_eq!(t.easing, Easing::Linear);
+
+    let ts = Transitions::parse("1s, 0.2s opacity");
+    let got: Vec<(&str, Duration)> = ts
+        .items
+        .iter()
+        .map(|t| (t.property.as_str(), t.duration))
+        .collect();
+    assert_eq!(got, [("all", ms(1000)), ("opacity", ms(200))]);
+}
+
+proptest::proptest! {
+    /// Property, duration, delay and timing function in any order CSS
+    /// allows (the duration always before the delay) parse to the same
+    /// transition
+    #[test]
+    fn transition_parts_parse_in_any_order(
+        property in proptest::option::of("[a-z][a-z-]{0,10}"),
+        duration_ms in proptest::option::of(0u64..10_000),
+        delay_ms in 0u64..10_000,
+        easing in proptest::option::of(proptest::sample::select(vec![
+            ("linear", Easing::Linear),
+            ("ease-in", EASE_IN),
+            ("ease-out", EASE_OUT),
+            ("cubic-bezier(0.1, 0.2, 0.3, 1.5)", Easing::CubicBezier(0.1, 0.2, 0.3, 1.5)),
+        ])),
+        in_seconds in proptest::bool::ANY,
+        easing_slot in 0usize..3,
+        property_slot in 0usize..4,
+    ) {
+        // A property may not be a keyword the other parts use
+        if let Some(p) = &property {
+            proptest::prop_assume!(Easing::parse(p).is_none() && !p.starts_with("ease"));
+        }
+        let time = |ms: u64| {
+            if in_seconds {
+                format!("{}s", ms as f64 / 1000.0)
+            } else {
+                format!("{ms}ms")
+            }
+        };
+        // The duration before the delay, with the easing and then the
+        // property put in anywhere
+        let mut others: Vec<String> = Vec::new();
+        if let Some(d) = duration_ms {
+            others.push(time(d));
+            others.push(time(delay_ms));
+        }
+        if let Some((name, _)) = easing {
+            others.insert(easing_slot.min(others.len()), name.to_string());
+        }
+        if let Some(p) = &property {
+            others.insert(property_slot.min(others.len()), p.clone());
+        }
+        let text = others.join(" ");
+        if text.is_empty() {
+            proptest::prop_assert!(Transition::parse(&text).is_none());
+        } else {
+            let t = Transition::parse(&text).unwrap();
+            proptest::prop_assert_eq!(t.property.as_str(), property.as_deref().unwrap_or("all"), "{}", text);
+            proptest::prop_assert_eq!(t.duration, Duration::from_millis(duration_ms.unwrap_or(300)), "{}", text);
+            let want_delay = if duration_ms.is_some() { Duration::from_millis(delay_ms) } else { Duration::ZERO };
+            proptest::prop_assert_eq!(t.delay, want_delay, "{}", text);
+            let want_easing = easing.map_or(Easing::CubicBezier(0.25, 0.1, 0.25, 1.0), |(_, e)| e);
+            proptest::prop_assert_eq!(t.easing, want_easing, "{}", text);
+        }
+    }
+}

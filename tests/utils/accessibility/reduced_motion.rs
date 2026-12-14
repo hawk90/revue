@@ -153,6 +153,47 @@ fn a_keyframe_animation_ended_by_reduced_motion_applies_only_with_a_forwards_fil
     }
 }
 
+/// #1973: `progress` agrees with `get` once reduced motion ended the
+/// animation: at its end with a forwards fill, at its start without
+#[test]
+#[serial]
+fn a_keyframe_animation_ended_by_reduced_motion_reports_the_progress_it_shows() {
+    use revue::style::AnimationFillMode;
+    let _motion = Motion::reduced();
+    for (fill, progress, opacity) in [
+        (AnimationFillMode::None, 0.0, 0.0),
+        (AnimationFillMode::Backwards, 0.0, 0.0),
+        (AnimationFillMode::Forwards, 1.0, 1.0),
+        (AnimationFillMode::Both, 1.0, 1.0),
+    ] {
+        let mut anim = KeyframeAnimation::new("fade")
+            .keyframe(0, |kf| kf.set("opacity", 0.0))
+            .keyframe(100, |kf| kf.set("opacity", 1.0))
+            .duration(LONG)
+            .fill_mode(fill);
+        assert_eq!(anim.progress(), 0.0, "{fill:?} before start");
+        anim.start();
+        assert!(anim.is_completed(), "{fill:?}");
+        assert_eq!(anim.progress(), progress, "{fill:?}");
+        assert_eq!(anim.get("opacity"), opacity, "{fill:?}");
+    }
+}
+
+#[test]
+#[serial]
+fn a_running_keyframe_animation_stopped_by_reduced_motion_reports_its_end() {
+    let _motion = Motion::full();
+    let mut fade = KeyframeAnimation::new("fade")
+        .keyframe(0, |kf| kf.set("opacity", 0.0))
+        .keyframe(100, |kf| kf.set("opacity", 1.0))
+        .duration(LONG)
+        .fill_mode(revue::style::AnimationFillMode::Forwards);
+    fade.start();
+    set_reduced_motion(true);
+    assert_eq!(fade.get("opacity"), 1.0);
+    assert_eq!(fade.progress(), 1.0);
+}
+
 #[test]
 #[serial]
 fn an_endless_blink_keyframe_rests_on() {
@@ -450,6 +491,34 @@ fn css_transitions_started_with_reduced_motion_never_run() {
     manager.start_for_node("btn", "opacity", 0.0, 1.0, &slow);
     assert_eq!(manager.get_for_node("btn", "opacity"), None);
     assert!(!manager.has_active());
+}
+
+/// #1973: starting a node's transition again under reduced motion drops the
+/// running one at once, as `start` does, not on the next `update_nodes`
+#[test]
+#[serial]
+fn a_node_transition_started_again_with_reduced_motion_drops_the_running_one() {
+    let _motion = Motion::full();
+    let slow = CssTransition::new("opacity", Duration::from_secs(1));
+    let mut manager = TransitionManager::new();
+    manager.start_for_node("btn", "opacity", 0.0, 1.0, &slow);
+    manager.start_for_node("btn", "width", 0.0, 10.0, &slow);
+    manager.start_for_node("card", "opacity", 0.0, 1.0, &slow);
+    assert_eq!(manager.get_for_node("btn", "opacity"), Some(0.0));
+
+    set_reduced_motion(true);
+    manager.start_for_node("btn", "opacity", 0.0, 1.0, &slow);
+    assert_eq!(manager.get_for_node("btn", "opacity"), None);
+    // The node's other properties and other nodes keep running
+    assert_eq!(manager.get_for_node("btn", "width"), Some(0.0));
+    assert_eq!(manager.get_for_node("card", "opacity"), Some(0.0));
+    assert!(manager.node_has_active("btn"));
+
+    // Its last property gone, the node is no longer listed as active
+    manager.start_for_node("btn", "width", 0.0, 10.0, &slow);
+    assert!(!manager.node_has_active("btn"));
+    let ids: Vec<&str> = manager.active_node_ids().collect();
+    assert_eq!(ids, ["card"]);
 }
 
 #[test]
