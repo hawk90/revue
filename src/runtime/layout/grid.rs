@@ -239,25 +239,23 @@ fn get_placement(
         index / num_cols
     };
 
-    // Calculate spans
-    let col_span = if grid.column.end < 0 {
-        // Negative end means span
-        (-grid.column.end) as usize
-    } else if grid.column.end > grid.column.start {
-        (grid.column.end - grid.column.start) as usize
-    } else {
-        1
-    };
-
-    let row_span = if grid.row.end < 0 {
-        (-grid.row.end) as usize
-    } else if grid.row.end > grid.row.start {
-        (grid.row.end - grid.row.start) as usize
-    } else {
-        1
-    };
+    let col_span = track_span(grid.column);
+    let row_span = track_span(grid.row);
 
     (col, row, col_span.max(1), row_span.max(1))
+}
+
+/// How many tracks a placement spans; in `i32`/`u16` so that no `i16`
+/// overflows (a span of `i16::MIN` or `i16::MAX - i16::MIN`, #1986)
+fn track_span(placement: crate::style::GridPlacement) -> usize {
+    if placement.end < 0 {
+        // Negative end means span
+        usize::from(placement.end.unsigned_abs())
+    } else if placement.end > placement.start {
+        (i32::from(placement.end) - i32::from(placement.start)) as usize
+    } else {
+        1
+    }
 }
 
 #[cfg(test)]
@@ -295,6 +293,45 @@ mod tests {
         tree.set_root(1);
 
         (tree, 1, child_ids)
+    }
+
+    /// Placements built in code reach the layout without the parser's
+    /// checks: the extremes of `i16` must not overflow (#1986)
+    #[test]
+    fn test_grid_extreme_placements_do_not_panic() {
+        use crate::style::GridPlacement;
+        for (start, end) in [
+            (1, i16::MIN),
+            (0, i16::MIN),
+            (i16::MIN, i16::MAX),
+            (i16::MAX, i16::MIN),
+            (i16::MIN, i16::MIN),
+            (i16::MAX, i16::MAX),
+            (-1, -1),
+        ] {
+            let (mut tree, parent_id, child_ids) = setup_grid_tree(
+                vec![GridTrack::Fr(1.0), GridTrack::Fr(1.0)],
+                vec![GridTrack::Fr(1.0)],
+                1,
+            );
+            let placement = GridPlacement::from_to(start, end);
+            let child = tree.get_mut(child_ids[0]).unwrap();
+            child.grid.column = placement;
+            child.grid.row = placement;
+            compute_grid(&mut tree, parent_id, 100, 50);
+            let computed = tree.get(child_ids[0]).unwrap().computed;
+            assert!(computed.x + computed.width <= 100, "{start} / {end}");
+        }
+        // A span of i16::MIN tracks still spans the whole grid
+        let (mut tree, parent_id, child_ids) = setup_grid_tree(
+            vec![GridTrack::Fr(1.0), GridTrack::Fr(1.0)],
+            vec![GridTrack::Fr(1.0)],
+            1,
+        );
+        tree.get_mut(child_ids[0]).unwrap().grid.column = GridPlacement::from_to(1, i16::MIN);
+        compute_grid(&mut tree, parent_id, 100, 50);
+        let computed = tree.get(child_ids[0]).unwrap().computed;
+        assert_eq!((computed.x, computed.width), (0, 100));
     }
 
     #[test]

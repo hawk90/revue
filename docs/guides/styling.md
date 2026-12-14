@@ -125,6 +125,10 @@ vstack()
 
 ## CSS Properties
 
+As in CSS, property names, keywords, units and function names are ASCII
+case-insensitive (`COLOR: RGB(1, 2, 3)` is `color: rgb(1, 2, 3)`); custom
+property names (`--brand`) and `@keyframes` names are not.
+
 ### Colors
 
 ```css
@@ -158,9 +162,14 @@ Read by `Text`:
     font-weight: bold;              /* bold, normal */
     text-decoration: underline;     /* underline, line-through, none */
     text-align: center;             /* left, center, right */
-    visibility: hidden;             /* visible, hidden */
+    visibility: hidden;             /* visible, hidden, collapse (= hidden) */
 }
 ```
+
+`text-decoration` also takes `overline` and `blink`, which are not drawn, and
+a style, color and thickness, which are ignored. A value that does not parse
+(`visibility: bogus`, `text-decoration: underline bogus`) is ignored and the
+earlier value stays, as for every other property.
 
 A builder `.align(..)` wins over `text-align`. `font-weight` and
 `text-decoration` can only turn a flag on: a stylesheet cannot un-bold a
@@ -253,6 +262,7 @@ time yet. Builders cover what they would do:
 | `z-index`, `position`, `top`/`right`/`bottom`/`left` | `Positioned`, `Layers` |
 | `transition`, `animation` | `revue::style::TransitionManager` driven from your own code |
 | alpha in `rgba()`, `hsla()` | kept in the style, but a cell has no alpha and paints the color opaque; `transparent` reads as unset, so the widget's own color shows |
+| `!important` | the declaration applies, but as a normal one: it does not win over a more specific rule ([#1997](https://github.com/hawk90/revue/issues/1997)) |
 
 `:checked` matches a ticked `Checkbox` and a `Switch` that is on, and
 `:selected` matches a `Tag` marked selected. Rows a widget draws inside itself
@@ -288,8 +298,11 @@ Define reusable values:
 
 `var()` works anywhere in a value, so shorthands take it too:
 `border: rounded var(--accent)`, `margin: var(--gap-y) var(--gap-x)`. A
-variable's value and a fallback may themselves use `var()`. An undefined
-variable with no fallback makes the declaration do nothing.
+variable's value and a fallback may themselves use `var()`. A variable that
+is part of a cycle (`--a: var(--b); --b: var(--a)`), or whose value uses an
+undefined variable with no fallback, is invalid, and `var()` takes its
+fallback just as for an undefined one. An invalid variable with no fallback
+makes the declaration do nothing.
 
 ## Pseudo-Classes
 

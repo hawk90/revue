@@ -660,6 +660,21 @@ fn grid_placements() {
     assert_eq!(column("auto"), GridPlacement::auto());
     assert_eq!(column("auto / 3"), GridPlacement::from_to(0, 3));
     assert_eq!(column("2 / auto"), GridPlacement::from_to(2, 0));
+    // The extremes on the valid side
+    assert_eq!(column("span 1"), GridPlacement::span(1));
+    assert_eq!(column("span 32767"), GridPlacement::span(32767));
+    assert_eq!(
+        column("1 / span 32767"),
+        GridPlacement {
+            start: 1,
+            end: -32767
+        }
+    );
+    assert_eq!(
+        column("32767 / 32767"),
+        GridPlacement::from_to(32767, 32767)
+    );
+    assert_eq!(column("1"), GridPlacement::line(1));
 }
 
 #[test]
@@ -672,6 +687,25 @@ fn a_placement_that_does_not_parse_is_dropped() {
         "2 / x",
         "first",
         "",
+        // A span must be positive (#1986)
+        "span 0",
+        "span -3",
+        "span -32768",
+        "1 / span 0",
+        "1 / span -3",
+        "1 / span -32768",
+        // Line 0 does not exist
+        "0",
+        "0 / 2",
+        "1 / 0",
+        // Negative lines count from the end in CSS; the placement cannot
+        // hold one, since a negative end means a span (#1986)
+        "-1",
+        "-32768",
+        "1 / -1",
+        "1 / -32768",
+        "-1 / 2",
+        "-1 / span 2",
     ] {
         let style = applied(&format!("grid-column: 5; grid-column: {value};"));
         assert_eq!(style.layout.grid_column, GridPlacement::line(5), "{value}");
@@ -739,4 +773,98 @@ fn a_size_that_does_not_parse_is_dropped() {
         sheet.apply(".a", &Style::default()).sizing.width,
         Size::Fixed(10)
     );
+}
+
+// ---------------------------------------------------------------------------
+// Hue modulo 360, numbers that are not finite, negative percentages (#1988)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn hsl_hue_is_taken_modulo_360() {
+    for (hue, expected) in [
+        ("360", Color::rgb(255, 0, 0)),
+        ("720", Color::rgb(255, 0, 0)),
+        ("-360", Color::rgb(255, 0, 0)),
+        ("-720", Color::rgb(255, 0, 0)),
+        ("480", Color::rgb(0, 255, 0)),
+        ("-400", Color::rgb(255, 0, 170)),
+        ("-40", Color::rgb(255, 0, 170)),
+        ("3600.5", color("hsl(0.5, 100%, 50%)")),
+    ] {
+        assert_eq!(color(&format!("hsl({hue}, 100%, 50%)")), expected, "{hue}");
+    }
+}
+
+#[test]
+fn hsl_saturation_and_lightness_are_clamped() {
+    assert_eq!(color("hsl(0, 150%, 50%)"), Color::rgb(255, 0, 0));
+    assert_eq!(color("hsl(0, -20%, 50%)"), Color::rgb(128, 128, 128));
+    assert_eq!(color("hsl(0, 100%, 200%)"), Color::rgb(255, 255, 255));
+    assert_eq!(color("hsl(0, 100%, -10%)"), Color::rgb(0, 0, 0));
+}
+
+#[test]
+fn colors_with_numbers_that_are_not_finite_are_dropped() {
+    for value in [
+        "hsl(NaN, 100%, 50%)",
+        "hsl(inf, 100%, 50%)",
+        "hsl(-infinity, 100%, 50%)",
+        "hsl(1e400, 100%, 50%)",
+        "hsl(0, NaN%, 50%)",
+        "hsl(0, 100%, inf%)",
+        "hsla(0, 100%, 50%, inf)",
+        "rgba(1, 2, 3, inf)",
+        "rgba(1, 2, 3, -inf)",
+        "rgba(1, 2, 3, NaN%)",
+        "rgba(1, 2, 3, 1e400%)",
+    ] {
+        assert_eq!(color(value), UNSET, "{value}");
+    }
+}
+
+#[test]
+fn numbers_that_are_not_finite_keep_the_earlier_value() {
+    for value in ["NaN", "inf", "-inf", "infinity", "1e400", "-1e400"] {
+        let style = applied(&format!("opacity: 0.5; opacity: {value};"));
+        assert_eq!(style.visual.opacity, 0.5, "opacity: {value}");
+        let style = applied(&format!("flex-grow: 2; flex-grow: {value};"));
+        assert_eq!(style.layout.flex_grow, 2.0, "flex-grow: {value}");
+        let style = applied(&format!("flex: 2; flex: {value};"));
+        assert_eq!(style.layout.flex_grow, 2.0, "flex: {value}");
+        assert_eq!(
+            columns_over_7px(&format!("{value}fr")),
+            vec![GridTrack::Fixed(7)],
+            "{value}fr"
+        );
+        assert_eq!(width(&format!("{value}%")), Size::Auto, "{value}%");
+        assert_eq!(
+            width(&format!("calc({value}% - 2)")),
+            Size::Auto,
+            "calc {value}%"
+        );
+        assert_eq!(
+            width(&format!("calc(10 * {value})")),
+            Size::Auto,
+            "calc * {value}"
+        );
+        assert_eq!(
+            width(&format!("calc(10 / {value})")),
+            Size::Auto,
+            "calc / {value}"
+        );
+    }
+    // The finite extremes still parse
+    assert_eq!(applied("opacity: 1e30;").visual.opacity, 1.0);
+    assert_eq!(applied("opacity: -1e30;").visual.opacity, 0.0);
+    assert_eq!(applied("flex-grow: 1e30;").layout.flex_grow, 1e30);
+}
+
+#[test]
+fn a_negative_percentage_size_is_dropped() {
+    for value in ["-50%", "-0.5%", "-1e30%"] {
+        assert_eq!(width(value), Size::Auto, "{value}");
+    }
+    assert_eq!(width("0%"), Size::Percent(0.0));
+    assert_eq!(width("-0%"), Size::Percent(0.0));
+    assert_eq!(width("150%"), Size::Percent(150.0));
 }

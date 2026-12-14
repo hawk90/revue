@@ -9,6 +9,7 @@ use revue::testing::MockTime;
 use serial_test::serial;
 use std::time::Duration;
 
+mod properties;
 mod values;
 
 #[test]
@@ -519,7 +520,7 @@ fn test_animation_shorthand_none_alone_resolves_nothing() {
 fn test_animation_keyframe_values_accept_px_and_percent_and_skip_others() {
     let css = r#"
         @keyframes move {
-            from { x: 10px; y: 50%; w: 2.5; c: red; h: px; }
+            from { x: 10px; y: 50%; w: 2.5; c: red; h: px; n: NaN; i: inf; j: 1e400px; k: -infinity%; }
             to { x: 0; }
         }
         .box { animation: move 1s backwards; }
@@ -532,6 +533,10 @@ fn test_animation_keyframe_values_accept_px_and_percent_and_skip_others() {
     // Values that are not numbers are left out of the keyframe
     assert_eq!(anim.get("c"), 0.0);
     assert_eq!(anim.get("h"), 0.0);
+    // So are numbers that are not finite (#1988)
+    for property in ["n", "i", "j", "k"] {
+        assert_eq!(anim.get(property), 0.0, "{property}");
+    }
 }
 
 // =====================================================
@@ -657,13 +662,124 @@ fn test_apply_visibility_values() {
     for (value, visible) in [
         ("hidden", false),
         ("false", false),
+        // Outside a table, collapse means hidden (#1987)
+        ("collapse", false),
         ("visible", true),
         ("true", true),
     ] {
+        for property in ["visibility", "visible"] {
+            let mut base = Style::default();
+            base.visual.visible = !visible;
+            let style = apply_to(&base, &format!("{property}: {value};"));
+            assert_eq!(style.visual.visible, visible, "{property}: {value}");
+        }
+    }
+}
+
+/// An invalid value keeps the earlier one, whichever it was (#1987)
+#[test]
+fn test_apply_invalid_visibility_keeps_the_earlier_value() {
+    for value in ["bogus", "var(--nope)", "", "hidden visible", "0", "1"] {
+        for visible in [false, true] {
+            let mut base = Style::default();
+            base.visual.visible = visible;
+            let style = apply_to(&base, &format!("visibility: {value};"));
+            assert_eq!(style.visual.visible, visible, "visibility: {value}");
+        }
+    }
+}
+
+#[test]
+fn test_apply_text_decoration_values() {
+    use revue::style::TextDecoration;
+    const NONE: TextDecoration = TextDecoration {
+        underline: false,
+        line_through: false,
+    };
+    const UNDER: TextDecoration = TextDecoration {
+        underline: true,
+        line_through: false,
+    };
+    const THROUGH: TextDecoration = TextDecoration {
+        underline: false,
+        line_through: true,
+    };
+    const BOTH: TextDecoration = TextDecoration {
+        underline: true,
+        line_through: true,
+    };
+    // Each over a base it differs from, so one that set nothing fails
+    for (value, expected) in [
+        ("underline", UNDER),
+        ("line-through", THROUGH),
+        ("line-through underline", BOTH),
+        ("none", NONE),
+        // overline and blink are valid lines revue cannot draw: they still
+        // replace the earlier lines, as in CSS
+        ("overline", NONE),
+        ("blink", NONE),
+        ("underline overline", UNDER),
+    ] {
+        for property in ["text-decoration", "text-decoration-line"] {
+            for base_decoration in [NONE, BOTH] {
+                if base_decoration == expected {
+                    continue;
+                }
+                let mut base = Style::default();
+                base.visual.text_decoration = base_decoration;
+                let style = apply_to(&base, &format!("{property}: {value};"));
+                assert_eq!(
+                    style.visual.text_decoration, expected,
+                    "{property}: {value}"
+                );
+            }
+        }
+    }
+    // The shorthand also takes a style, a color and a thickness
+    for value in [
+        "underline red",
+        "wavy underline",
+        "underline dotted #fff 1",
+        "underline auto",
+        "from-font underline",
+    ] {
+        let style = apply_to(&Style::default(), &format!("text-decoration: {value};"));
+        assert_eq!(style.visual.text_decoration, UNDER, "{value}");
+    }
+    // No line, or `none`: no lines
+    for value in ["none red", "red", "wavy"] {
         let mut base = Style::default();
-        base.visual.visible = !visible;
-        let style = apply_to(&base, &format!("visibility: {value};"));
-        assert_eq!(style.visual.visible, visible, "visibility: {value}");
+        base.visual.text_decoration = BOTH;
+        let style = apply_to(&base, &format!("text-decoration: {value};"));
+        assert_eq!(style.visual.text_decoration, NONE, "{value}");
+    }
+}
+
+/// An invalid value keeps the earlier one (#1987)
+#[test]
+fn test_apply_invalid_text_decoration_keeps_the_earlier_value() {
+    use revue::style::TextDecoration;
+    let both = TextDecoration {
+        underline: true,
+        line_through: true,
+    };
+    for (property, value) in [
+        ("text-decoration", "bogus"),
+        ("text-decoration", "underline bogus"),
+        ("text-decoration", "none underline"),
+        ("text-decoration", "underline none"),
+        ("text-decoration", "none none"),
+        ("text-decoration-line", ""),
+        ("text-decoration", "var(--nope)"),
+        ("text-decoration", ""),
+        ("text-decoration-line", "underline red"),
+        ("text-decoration-line", "wavy"),
+        ("text-decoration-line", "bogus"),
+    ] {
+        let mut base = Style::default();
+        base.visual.text_decoration = both;
+        let style = apply_to(&base, &format!("{property}: {value};"));
+        assert_eq!(style.visual.text_decoration, both, "{property}: {value}");
     }
 }
 
@@ -1115,4 +1231,295 @@ fn test_parse_a_semicolon_inside_parentheses_stays_in_the_value() {
     assert_eq!(declarations[0].value, "f(a; b)");
     assert_eq!(declarations[1].property, "y");
     assert_eq!(declarations[1].value, "1");
+}
+
+// =====================================================
+// !important (#1983)
+// =====================================================
+
+#[test]
+fn test_parse_important_is_taken_off_the_value() {
+    for (declaration, value) in [
+        ("color: red !important", "red"),
+        ("color: red!important", "red"),
+        ("color: red ! important", "red"),
+        ("color: red !IMPORTANT", "red"),
+        ("color: red !Important ", "red"),
+        ("color: red /* c */ !important /* d */", "red"),
+        ("margin: 1 2 !important", "1 2"),
+        // Only a trailing `!important` is the flag
+        ("x: a !important b", "a !important b"),
+        ("x: !importantly", "!importantly"),
+        ("x: important", "important"),
+        ("x: \"!important\"", "\"!important\""),
+        // Nothing before it: an empty value
+        ("x: !important", ""),
+    ] {
+        let sheet = parse_css(&format!(".a {{ {declaration}; }}")).unwrap();
+        let declarations = &sheet.rules[0].declarations;
+        assert_eq!(declarations.len(), 1, "{declaration}");
+        assert_eq!(declarations[0].value, value, "{declaration}");
+    }
+}
+
+#[test]
+fn test_apply_important_declaration_applies() {
+    let style = apply_to(
+        &Style::default(),
+        "color: red !important; width: 5 !important; display: grid!important;",
+    );
+    assert_eq!(style.visual.color, Color::RED);
+    assert_eq!(style.sizing.width, Size::Fixed(5));
+    assert_eq!(style.layout.display, Display::Grid);
+    // A value that is only the flag is invalid and keeps the earlier value
+    let style = apply_to(&Style::default(), "color: blue; color: !important;");
+    assert_eq!(style.visual.color, Color::BLUE);
+}
+
+// =====================================================
+// Declarations CSS recovers from (#1984)
+// =====================================================
+
+/// The (property, value) pairs of the first rule of `css`
+fn declarations(css: &str) -> Vec<(String, String)> {
+    parse_css(css).unwrap().rules[0]
+        .declarations
+        .iter()
+        .map(|d| (d.property.clone(), d.value.clone()))
+        .collect()
+}
+
+fn pairs(expected: &[(&str, &str)]) -> Vec<(String, String)> {
+    expected
+        .iter()
+        .map(|(p, v)| (p.to_string(), v.to_string()))
+        .collect()
+}
+
+#[test]
+fn test_parse_empty_and_invalid_declarations_are_skipped_up_to_their_semicolon() {
+    for (css, expected) in [
+        (
+            ".a { width: 1;; color: red }",
+            &[("width", "1"), ("color", "red")][..],
+        ),
+        (".a { ;width: 1 }", &[("width", "1")][..]),
+        (".a { ; ; }", &[][..]),
+        (".a { color red; width: 5 }", &[("width", "5")][..]),
+        (".a { color red }", &[][..]),
+        (
+            ".a { width: 1; color red; height: 2; }",
+            &[("width", "1"), ("height", "2")][..],
+        ),
+    ] {
+        assert_eq!(declarations(css), pairs(expected), "{css}");
+    }
+}
+
+#[test]
+fn test_parse_comment_in_a_property_name_counts_as_a_space() {
+    for (css, expected) in [
+        (".a { color/*x*/: red }", &[("color", "red")][..]),
+        (".a { /*x*/color /*y*/ : red }", &[("color", "red")][..]),
+        // A `:` or `;` inside the comment does not end the name
+        (".a { color/* a: b; */: red }", &[("color", "red")][..]),
+        // Between two letters it splits the name, which is then unknown
+        (".a { co/**/lor: red }", &[("co lor", "red")][..]),
+    ] {
+        assert_eq!(declarations(css), pairs(expected), "{css}");
+    }
+    let style = apply_to(&Style::default(), "color/*x*/: red;");
+    assert_eq!(style.visual.color, Color::RED);
+}
+
+#[test]
+fn test_parse_stray_close_paren_does_not_swallow_the_rest() {
+    let sheet = parse_css(".a { color: red); } .b { color: blue; }").unwrap();
+    let selectors: Vec<&str> = sheet.rules.iter().map(|r| r.selector.as_str()).collect();
+    assert_eq!(selectors, [".a", ".b"]);
+    assert_eq!(sheet.rules[0].declarations[0].value, "red)");
+    assert_eq!(sheet.rules[1].declarations[0].value, "blue");
+    // Two stray, then a balanced pair: the `;` inside it still stays
+    assert_eq!(
+        declarations(".a { x: a)) f(b; c); y: 1 }"),
+        pairs(&[("x", "a)) f(b; c)"), ("y", "1")])
+    );
+    let style = parse_css(".a { width: 3); } .b { color: blue; }")
+        .unwrap()
+        .apply(".b", &Style::default());
+    assert_eq!(style.visual.color, Color::BLUE);
+}
+
+#[test]
+fn test_root_values_skip_comments_and_keep_quotes_and_parentheses() {
+    let sheet = parse_css(
+        r#":root {
+            --c: red /* brand */;
+            --d: /* lead */ blue;
+            --f: "a;b";
+            --g: f(a; b) x;
+            --h: rgb(1, 2, 3) !important;
+            --i/*x*/: 4;
+            --j: 5;;
+            ;--k: 6;
+        }
+        .t { color: var(--c); background: var(--d); }
+        .u { color: var(--h); }"#,
+    )
+    .unwrap();
+    let var = |name: &str| sheet.variable(name).map(str::to_string);
+    assert_eq!(var("--c").as_deref(), Some("red"));
+    assert_eq!(var("--d").as_deref(), Some("blue"));
+    assert_eq!(var("--f").as_deref(), Some("\"a;b\""));
+    assert_eq!(var("--g").as_deref(), Some("f(a; b) x"));
+    assert_eq!(var("--h").as_deref(), Some("rgb(1, 2, 3)"));
+    assert_eq!(var("--i").as_deref(), Some("4"));
+    assert_eq!(var("--j").as_deref(), Some("5"));
+    assert_eq!(var("--k").as_deref(), Some("6"));
+    assert_eq!(sheet.variables.len(), 8);
+    let style = sheet.apply(".t", &Style::default());
+    assert_eq!(style.visual.color, Color::RED);
+    assert_eq!(style.visual.background, Color::BLUE);
+    let style = sheet.apply(".u", &Style::default());
+    assert_eq!(style.visual.color, Color::rgb(1, 2, 3));
+}
+
+// =====================================================
+// ASCII case-insensitive names and keywords (#1990)
+// =====================================================
+
+#[test]
+fn test_property_names_are_case_insensitive() {
+    let sheet = parse_css(".a { COLOR: red; Width: 5; --Mine: 1; }").unwrap();
+    let names: Vec<&str> = sheet.rules[0]
+        .declarations
+        .iter()
+        .map(|d| d.property.as_str())
+        .collect();
+    // Custom property names stay as written: they are case-sensitive
+    assert_eq!(names, ["color", "width", "--Mine"]);
+    let style = apply_to(
+        &Style::default(),
+        "COLOR: red; Background-Color: blue; DISPLAY: grid; Margin-Top: 2;",
+    );
+    assert_eq!(style.visual.color, Color::RED);
+    assert_eq!(style.visual.background, Color::BLUE);
+    assert_eq!(style.layout.display, Display::Grid);
+    assert_eq!(style.spacing.margin.top, 2);
+    // apply_declaration called directly
+    let mut style = Style::default();
+    revue::style::apply_declaration(&mut style, "COLOR", "red", &Default::default());
+    assert_eq!(style.visual.color, Color::RED);
+}
+
+#[test]
+fn test_keywords_units_and_functions_are_case_insensitive() {
+    use revue::style::{GridPlacement, TextDecoration};
+    let style = apply_to(
+        &Style::default(),
+        "display: GRID; position: Absolute; justify-content: SPACE-BETWEEN; \
+         border: SOLID Red; text-align: CENTER; font-weight: BOLD; \
+         overflow: HIDDEN; visibility: HIDDEN; text-decoration: UNDERLINE Wavy; \
+         width: 10PX; height: AUTO; min-width: 50%; max-width: CALC(100% - 2PX); \
+         grid-template-columns: 1FR REPEAT(2, 2FR) MINMAX(1PX, AUTO); \
+         grid-template-rows: NONE; grid-column: SPAN 2; grid-row: AUTO / 3; \
+         padding: 1PX 2Px; color: RGB(1, 2, 3); background: HSLA(120, 100%, 50%, 1);",
+    );
+    assert_eq!(style.layout.display, Display::Grid);
+    assert_eq!(style.layout.position, Position::Absolute);
+    assert_eq!(style.layout.justify_content, JustifyContent::SpaceBetween);
+    assert_eq!(style.visual.border_style, Some(BorderStyle::Solid));
+    assert_eq!(style.visual.border_color, Color::RED);
+    assert_eq!(style.visual.text_align, TextAlign::Center);
+    assert_eq!(style.visual.font_weight, FontWeight::Bold);
+    assert_eq!(style.visual.overflow, Overflow::Hidden);
+    assert!(!style.visual.visible);
+    assert_eq!(
+        style.visual.text_decoration,
+        TextDecoration {
+            underline: true,
+            line_through: false
+        }
+    );
+    assert_eq!(style.sizing.width, Size::Fixed(10));
+    assert_eq!(style.sizing.height, Size::Auto);
+    assert_eq!(style.sizing.min_width, Size::Percent(50.0));
+    assert_eq!(style.sizing.max_width, Size::Fixed(78));
+    assert_eq!(
+        style.layout.grid_template_columns.tracks,
+        [
+            GridTrack::Fr(1.0),
+            GridTrack::Fr(2.0),
+            GridTrack::Fr(2.0),
+            GridTrack::Auto
+        ]
+    );
+    assert!(style.layout.grid_template_rows.tracks.is_empty());
+    assert_eq!(style.layout.grid_column, GridPlacement::span(2));
+    assert_eq!(style.layout.grid_row, GridPlacement::from_to(0, 3));
+    assert_eq!(style.spacing.padding, Spacing::new(1, 2, 1, 2));
+    assert_eq!(style.visual.color, Color::rgb(1, 2, 3));
+    assert_eq!(style.visual.background, Color::GREEN);
+}
+
+#[test]
+fn test_var_function_name_is_case_insensitive_but_variable_names_are_not() {
+    let sheet = parse_css(
+        ":root { --Brand: red; --brand: blue; } \
+         .a { color: VAR(--Brand); background: Var(--brand); } \
+         .b { color: var(--BRAND, #00ff00); }",
+    )
+    .unwrap();
+    let style = sheet.apply(".a", &Style::default());
+    assert_eq!(style.visual.color, Color::RED);
+    assert_eq!(style.visual.background, Color::BLUE);
+    let style = sheet.apply(".b", &Style::default());
+    assert_eq!(style.visual.color, Color::GREEN);
+}
+
+#[test]
+fn test_at_rules_root_and_keyframe_selectors_are_case_insensitive() {
+    let sheet = parse_css(
+        ":ROOT { --c: red; } \
+         @KEYFRAMES Pulse { FROM { opacity: 0; } To { opacity: 1; } }",
+    )
+    .unwrap();
+    assert_eq!(sheet.variable("--c"), Some("red"));
+    // The animation name stays as written
+    let def = sheet.keyframes_definition("Pulse").unwrap();
+    let percents: Vec<u8> = def.keyframes.iter().map(|k| k.percent).collect();
+    assert_eq!(percents, [0, 100]);
+}
+
+#[test]
+fn test_animation_keywords_are_case_insensitive_but_the_name_is_not() {
+    let css = "@keyframes Fade { from { opacity: 0; } to { opacity: 1; } } \
+               .a { ANIMATION: Fade 2S LINEAR INFINITE ALTERNATE BOTH; } \
+               .b { animation-name: Fade; ANIMATION-DURATION: 4S; \
+                    Animation-Direction: REVERSE; animation-fill-mode: FORWARDS; \
+                    animation-iteration-count: INFINITE; } \
+               .c { animation: fade 1s; }";
+    let sheet = parse_css(css).unwrap();
+    let a = sheet.animation(".a").unwrap();
+    assert_eq!(a.name(), "Fade");
+    assert_eq!(a.duration, Duration::from_secs(2));
+    assert_eq!(a.direction, AnimationDirection::Alternate);
+    assert_eq!(a.fill_mode, AnimationFillMode::Both);
+    assert_eq!(a.iterations, 0);
+    let b = sheet.animation(".b").unwrap();
+    assert_eq!(b.duration, Duration::from_secs(4));
+    assert_eq!(b.direction, AnimationDirection::Reverse);
+    assert_eq!(b.fill_mode, AnimationFillMode::Forwards);
+    assert_eq!(b.iterations, 0);
+    // `fade` is not `Fade`
+    assert!(sheet.animation(".c").is_none());
+}
+
+#[test]
+fn test_named_colors_fold_ascii_only() {
+    let style = apply_to(&Style::default(), "color: KHAKI;");
+    assert_eq!(style.visual.color, Color::rgb(240, 230, 140));
+    // A Kelvin sign is not a K
+    let style = apply_to(&Style::default(), "color: blue; color: \u{212A}haki;");
+    assert_eq!(style.visual.color, Color::BLUE);
 }

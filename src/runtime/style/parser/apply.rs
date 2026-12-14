@@ -3,7 +3,7 @@
 use super::vars::substitute_vars;
 use crate::style::parser::parse_spacing;
 use crate::style::parser::value_parsers::{
-    parse_calc, parse_color, parse_grid_placement, parse_grid_template, parse_length,
+    parse_calc, parse_color, parse_grid_placement, parse_grid_template, parse_length, parse_number,
     parse_signed_length, parse_size,
 };
 use crate::style::Style;
@@ -11,6 +11,7 @@ use crate::style::{
     AlignItems, AlignSelf, BorderStyle, Display, FlexDirection, FlexWrap, FontWeight,
     JustifyContent, Overflow, Position, TextAlign, TextDecoration,
 };
+use std::borrow::Cow;
 use std::collections::HashMap;
 
 /// Apply a declaration to a style
@@ -22,6 +23,13 @@ pub fn apply_declaration(
 ) {
     // Variables first, so a shorthand parses the substituted tokens.
     let value = substitute_vars(value, vars);
+    // Property names and everything these properties take - keywords,
+    // units, function names, hex digits, color names - are ASCII
+    // case-insensitive, as in CSS (#1990). (Variable names are not: they
+    // are substituted already.)
+    let property = ascii_lowercase(property);
+    let property = property.as_ref();
+    let value = ascii_lowercase(value.as_ref());
     let value = value.as_ref();
 
     // Try each category of properties
@@ -38,6 +46,15 @@ pub fn apply_declaration(
         return;
     }
     apply_visual(style, property, value);
+}
+
+/// `s` in ASCII lowercase, borrowed when it already is
+fn ascii_lowercase(s: &str) -> Cow<'_, str> {
+    if s.bytes().any(|b| b.is_ascii_uppercase()) {
+        Cow::Owned(s.to_ascii_lowercase())
+    } else {
+        Cow::Borrowed(s)
+    }
 }
 
 /// The keyword values of each property, with the CSS aliases that mean the same
@@ -111,6 +128,14 @@ const FONT_WEIGHT: &[(&str, FontWeight)] = &[
     ("normal", FontWeight::Normal),
     ("400", FontWeight::Normal),
 ];
+/// `visible` and `visibility`; outside a table `collapse` is `hidden`
+const VISIBILITY: &[(&str, bool)] = &[
+    ("visible", true),
+    ("true", true),
+    ("hidden", false),
+    ("false", false),
+    ("collapse", false),
+];
 const OVERFLOW: &[(&str, Overflow)] = &[
     ("visible", Overflow::Visible),
     ("hidden", Overflow::Hidden),
@@ -163,7 +188,7 @@ fn apply_display_layout(style: &mut Style, property: &str, value: &str) -> bool 
 
 /// A flex grow factor: a number, never below 0
 fn parse_flex_grow(value: &str) -> Option<f32> {
-    value.parse::<f32>().ok().map(|v| v.max(0.0))
+    parse_number(value).map(|v| v.max(0.0))
 }
 
 /// Apply CSS Grid properties; false when `property` is not one of them
@@ -271,14 +296,19 @@ fn apply_visual(style: &mut Style, property: &str, value: &str) {
         "background" | "background-color" => set(&mut visual.background, parse_color(value)),
         "opacity" => set(
             &mut visual.opacity,
-            value.parse::<f32>().ok().map(|v| v.clamp(0.0, 1.0)),
+            parse_number(value).map(|v| v.clamp(0.0, 1.0)),
         ),
-        "visible" | "visibility" => visual.visible = value != "hidden" && value != "false",
+        "visible" | "visibility" => set(&mut visual.visible, keyword(VISIBILITY, value)),
         "text-align" => set(&mut visual.text_align, keyword(TEXT_ALIGN, value)),
         "font-weight" => set(&mut visual.font_weight, keyword(FONT_WEIGHT, value)),
-        "text-decoration" | "text-decoration-line" => {
-            visual.text_decoration = parse_text_decoration(value);
-        }
+        "text-decoration" => set(
+            &mut visual.text_decoration,
+            parse_text_decoration(value, true),
+        ),
+        "text-decoration-line" => set(
+            &mut visual.text_decoration,
+            parse_text_decoration(value, false),
+        ),
         "overflow" | "overflow-x" | "overflow-y" => {
             set(&mut visual.overflow, keyword(OVERFLOW, value));
         }
@@ -286,16 +316,42 @@ fn apply_visual(style: &mut Style, property: &str, value: &str) {
     }
 }
 
-/// `underline` and `line-through` in any order; `none` clears both
-fn parse_text_decoration(value: &str) -> TextDecoration {
+/// A `text-decoration-line`: `none`, or `underline`, `line-through`,
+/// `overline` and `blink` in any order (the last two are valid but not
+/// drawn). With `shorthand`, the `text-decoration` shorthand, which also
+/// takes a style, a color and a thickness (read and ignored). `None` when
+/// any part is none of these, or `none` comes with a line, so an invalid
+/// value keeps the earlier one, as in CSS (#1987).
+fn parse_text_decoration(value: &str, shorthand: bool) -> Option<TextDecoration> {
     let mut decoration = TextDecoration::default();
+    let (mut lines, mut none, mut other) = (false, false, false);
     for part in value.split_whitespace() {
         match part {
             "underline" => decoration.underline = true,
             "line-through" => decoration.line_through = true,
-            "none" => return TextDecoration::default(),
-            _ => {}
+            "overline" | "blink" => {}
+            "none" if !none => {
+                none = true;
+                continue;
+            }
+            "solid" | "double" | "dotted" | "dashed" | "wavy" | "auto" | "from-font"
+                if shorthand =>
+            {
+                other = true;
+                continue;
+            }
+            _ if shorthand && (parse_color(part).is_some() || parse_length(part).is_some()) => {
+                other = true;
+                continue;
+            }
+            _ => return None,
         }
+        lines = true;
     }
-    decoration
+    // `none` with a line is invalid; a shorthand without a line sets none
+    match (lines, none) {
+        (true, true) => None,
+        (false, false) if !other => None,
+        _ => Some(decoration),
+    }
 }

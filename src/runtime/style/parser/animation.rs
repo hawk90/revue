@@ -1,5 +1,6 @@
 //! CSS animation declarations resolved against `@keyframes`
 
+use super::value_parsers::parse_number;
 use crate::style::{AnimationDirection, AnimationFillMode};
 
 /// `animation-iteration-count`
@@ -30,6 +31,9 @@ fn parse_animation_shorthand(value: &str) -> CssAnimationProperties {
     let mut found_duration = false;
 
     for part in crate::style::transition::split_outside_parens(value, char::is_whitespace) {
+        // Keywords and units in any ASCII case; the name stays as written
+        let name = part;
+        let part = &part.to_ascii_lowercase();
         // Try parsing as duration
         if let Some(dur) = crate::style::transition::parse_duration(part) {
             if !found_duration {
@@ -67,7 +71,7 @@ fn parse_animation_shorthand(value: &str) -> CssAnimationProperties {
 
         // Otherwise treat as animation name (first unrecognized token)
         if props.name.is_none() {
-            props.name = Some(part.to_string());
+            props.name = Some(name.to_string());
         }
     }
 
@@ -104,20 +108,21 @@ fn parse_fill_mode(value: &str) -> Option<AnimationFillMode> {
     }
 }
 
-/// Convert a CSS value to f32 for keyframe interpolation
+/// Convert a CSS value to f32 for keyframe interpolation; `None` when it is
+/// not a finite number, with or without `px` or `%`
 fn css_value_to_f32(value: &str) -> Option<f32> {
     let value = value.trim();
     // Direct number
-    if let Ok(v) = value.parse::<f32>() {
+    if let Some(v) = parse_number(value) {
         return Some(v);
     }
     // px values
     if let Some(num) = value.strip_suffix("px") {
-        return num.trim().parse::<f32>().ok();
+        return parse_number(num.trim());
     }
     // percentage
     if let Some(num) = value.strip_suffix('%') {
-        return num.trim().parse::<f32>().ok().map(|v| v / 100.0);
+        return parse_number(num.trim()).map(|v| v / 100.0);
     }
     None
 }
@@ -157,9 +162,12 @@ fn collect_animation_properties(
         .into_iter()
         .flat_map(|rule| &rule.declarations)
     {
-        let value = decl.value.as_str();
+        // Keywords and units in any ASCII case (#1990); the name stays as
+        // written
+        let lowercase = decl.value.to_ascii_lowercase();
+        let value = lowercase.as_str();
         match decl.property.as_str() {
-            "animation" => props = parse_animation_shorthand(value),
+            "animation" => props = parse_animation_shorthand(&decl.value),
             "animation-name" => props.name = Some(decl.value.clone()),
             "animation-duration" => props.duration = parse_duration(value),
             "animation-timing-function" => props.easing = crate::style::Easing::parse(value),

@@ -21,13 +21,22 @@ fn parse_cells<T: std::str::FromStr>(value: &str) -> Option<T> {
     }
 }
 
-/// Parse a size value (e.g., "auto", "100", "100px", "50%"); `None` when it is not one
+/// A finite number: Rust's `f32` parsing also takes `NaN`, `inf` and
+/// `1e400` (infinite), which CSS has no value for (#1988)
+pub(super) fn parse_number(value: &str) -> Option<f32> {
+    value.parse::<f32>().ok().filter(|n| n.is_finite())
+}
+
+/// Parse a size value (e.g., "auto", "100", "100px", "50%"); `None` when it
+/// is not one, a negative percentage included
 pub fn parse_size(value: &str) -> Option<Size> {
     let value = value.trim();
     if value == "auto" {
         Some(Size::Auto)
     } else if let Some(stripped) = value.strip_suffix('%') {
-        stripped.trim().parse().ok().map(Size::Percent)
+        parse_number(stripped.trim())
+            .filter(|&percent| percent >= 0.0)
+            .map(Size::Percent)
     } else {
         parse_length(value).map(Size::Fixed)
     }
@@ -82,9 +91,11 @@ pub fn parse_color(value: &str) -> Option<Color> {
     if let Some(inner) = function_args(value, &["hsl", "hsla"]) {
         let parts: Vec<&str> = inner.split(',').collect();
         if let [h, s, l, alpha @ ..] = parts.as_slice() {
-            let h: f32 = h.trim().parse().ok()?;
-            let s: f32 = s.trim().trim_end_matches('%').parse().ok()?;
-            let l: f32 = l.trim().trim_end_matches('%').parse().ok()?;
+            // The hue goes round the circle; saturation and lightness are
+            // clamped to 0..=100%, as in CSS
+            let h = parse_number(h.trim())?.rem_euclid(360.0);
+            let s = parse_number(s.trim().trim_end_matches('%'))?.clamp(0.0, 100.0);
+            let l = parse_number(l.trim().trim_end_matches('%'))?.clamp(0.0, 100.0);
             let (r, g, b) = hsl_to_rgb(h, s / 100.0, l / 100.0);
             return Some(Color::rgba(r, g, b, parse_alpha(alpha)?));
         }
@@ -93,11 +104,14 @@ pub fn parse_color(value: &str) -> Option<Color> {
     None
 }
 
-/// The arguments of `name(...)` for one of `names`
+/// The arguments of `name(...)` for one of `names`, in any ASCII case
 fn function_args<'a>(value: &'a str, names: &[&str]) -> Option<&'a str> {
     let (name, rest) = value.split_once('(')?;
     let inner = rest.strip_suffix(')')?;
-    names.contains(&name).then_some(inner)
+    names
+        .iter()
+        .any(|known| known.eq_ignore_ascii_case(name))
+        .then_some(inner)
 }
 
 /// The alpha after the color channels: none is opaque, one is a number from
@@ -109,12 +123,9 @@ fn parse_alpha(rest: &[&str]) -> Option<u8> {
         _ => return None,
     };
     let fraction = match alpha.strip_suffix('%') {
-        Some(percent) => percent.trim().parse::<f32>().ok()? / 100.0,
-        None => alpha.parse::<f32>().ok()?,
+        Some(percent) => parse_number(percent.trim())? / 100.0,
+        None => parse_number(alpha)?,
     };
-    if fraction.is_nan() {
-        return None;
-    }
     Some((fraction.clamp(0.0, 1.0) * 255.0).round() as u8)
 }
 
@@ -163,9 +174,10 @@ fn hue_to_rgb(p: f32, q: f32, mut t: f32) -> f32 {
     p
 }
 
-/// Parse CSS named colors
+/// Parse CSS named colors, in any ASCII case (only ASCII: the Kelvin sign
+/// is no `k`)
 fn parse_named_color(value: &str) -> Option<Color> {
-    match value.to_lowercase().as_str() {
+    match value.to_ascii_lowercase().as_str() {
         // Basic colors
         "white" => Some(Color::WHITE),
         "black" => Some(Color::BLACK),
@@ -374,7 +386,7 @@ fn parse_grid_track(value: &str) -> Option<GridTrack> {
 
     // Check for fr unit (e.g., "1fr", "2.5fr")
     if let Some(stripped) = value.strip_suffix("fr") {
-        if let Ok(fr_val) = stripped.trim().parse::<f32>() {
+        if let Some(fr_val) = parse_number(stripped.trim()) {
             if fr_val > 0.0 {
                 return Some(GridTrack::Fr(fr_val));
             }
@@ -397,6 +409,10 @@ fn parse_grid_track(value: &str) -> Option<GridTrack> {
 }
 
 /// Parse grid placement like "1", "1 / 3", "span 2" or "auto"; `None` when it is not one
+///
+/// A line is a positive number and a span a positive count, as in CSS. A
+/// negative line, which CSS counts from the end, is rejected too: the
+/// placement cannot hold one, since a negative end means a span (#1986).
 pub fn parse_grid_placement(value: &str) -> Option<GridPlacement> {
     let value = value.trim();
 
@@ -405,14 +421,16 @@ pub fn parse_grid_placement(value: &str) -> Option<GridPlacement> {
         let start = parse_grid_line(start)?;
         let end = end.trim();
         if let Some(span) = end.strip_prefix("span") {
-            let n: i16 = span.trim().parse().ok()?;
-            return Some(GridPlacement { start, end: -n });
+            return Some(GridPlacement {
+                start,
+                end: -parse_grid_span(span)?,
+            });
         }
         return Some(GridPlacement::from_to(start, parse_grid_line(end)?));
     }
 
     if let Some(span) = value.strip_prefix("span") {
-        return span.trim().parse().ok().map(GridPlacement::span);
+        return parse_grid_span(span).map(GridPlacement::span);
     }
 
     match parse_grid_line(value)? {
@@ -421,12 +439,17 @@ pub fn parse_grid_placement(value: &str) -> Option<GridPlacement> {
     }
 }
 
-/// One side of a grid placement: a line number, or `auto` as 0
+/// One side of a grid placement: a line number from 1, or `auto` as 0
 fn parse_grid_line(value: &str) -> Option<i16> {
     match value.trim() {
         "auto" => Some(0),
-        line => line.parse().ok(),
+        line => line.parse().ok().filter(|&line: &i16| line > 0),
     }
+}
+
+/// The count after `span`: at least 1
+fn parse_grid_span(value: &str) -> Option<i16> {
+    value.trim().parse().ok().filter(|&count: &i16| count > 0)
 }
 
 /// Parse spacing values with shorthand support
@@ -545,11 +568,11 @@ pub fn parse_calc(value: &str) -> Option<CalcExpr> {
             Some(CalcExpr::Sub(Box::new(left), Box::new(right)))
         }
         '*' => {
-            let scalar: f32 = right_trimmed.parse().ok()?;
+            let scalar = parse_number(right_trimmed)?;
             Some(CalcExpr::Mul(Box::new(left), scalar))
         }
         '/' => {
-            let scalar: f32 = right_trimmed.parse().ok()?;
+            let scalar = parse_number(right_trimmed)?;
             Some(CalcExpr::Div(Box::new(left), scalar))
         }
         _ => None,
@@ -573,8 +596,7 @@ fn find_operator(expr: &str) -> Option<(&str, char, &str)> {
 fn parse_calc_operand(value: &str) -> Option<CalcExpr> {
     let value = value.trim();
     if let Some(pct) = value.strip_suffix('%') {
-        let v: f32 = pct.trim().parse().ok()?;
-        Some(CalcExpr::Percent(v))
+        Some(CalcExpr::Percent(parse_number(pct.trim())?))
     } else if let Some(px) = value.strip_suffix("px") {
         let v: u16 = px.trim().parse().ok()?;
         Some(CalcExpr::Fixed(v))
@@ -595,5 +617,32 @@ mod hex_tests {
         assert_eq!(parse_color("#€"), None);
         assert_eq!(parse_color("#é1"), None);
         assert_eq!(parse_color("#+fffff"), None);
+    }
+}
+
+#[cfg(test)]
+mod case_tests {
+    use super::parse_color;
+    use crate::style::Color;
+
+    /// parse_color is also called outside the stylesheet (rich text markup),
+    /// on values nothing has lowercased (#1990)
+    #[test]
+    fn color_functions_match_in_any_ascii_case() {
+        assert_eq!(parse_color("RGB(1, 2, 3)"), Some(Color::rgb(1, 2, 3)));
+        assert_eq!(
+            parse_color("Rgba(1, 2, 3, 0)"),
+            Some(Color::rgba(1, 2, 3, 0))
+        );
+        assert_eq!(
+            parse_color("HSL(0, 100%, 50%)"),
+            Some(Color::rgb(255, 0, 0))
+        );
+        assert_eq!(
+            parse_color("hSlA(0, 100%, 50%, 1)"),
+            Some(Color::rgb(255, 0, 0))
+        );
+        assert_eq!(parse_color("RED"), Some(Color::RED));
+        assert_eq!(parse_color("\u{212A}haki"), None);
     }
 }

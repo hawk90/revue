@@ -47,7 +47,7 @@ impl Easing {
     /// `cubic-bezier(0.25, 0.1, 0.25, 1)`, `ease-in` `(0.42, 0, 1, 1)`,
     /// `ease-out` `(0, 0, 0.58, 1)` and `ease-in-out` `(0.42, 0, 0.58, 1)`.
     pub fn parse(s: &str) -> Option<Self> {
-        match s.trim().to_lowercase().as_str() {
+        match s.trim().to_ascii_lowercase().as_str() {
             "linear" => Some(Easing::Linear),
             "ease" => Some(CSS_EASE),
             "ease-in" => Some(Easing::CubicBezier(0.42, 0.0, 1.0, 1.0)),
