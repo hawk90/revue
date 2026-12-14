@@ -535,3 +535,46 @@ fn a_bus_handler_registered_with_options_can_be_removed() {
     bus.emit(TestEvent { value: 0 });
     assert_eq!(calls.load(Ordering::SeqCst), 1, "removed");
 }
+
+mod order {
+    use super::*;
+    use proptest::prelude::*;
+
+    const PRIORITIES: [EventPriority; 4] = [
+        EventPriority::Low,
+        EventPriority::Normal,
+        EventPriority::High,
+        EventPriority::Critical,
+    ];
+
+    proptest! {
+        /// Whatever mix of priorities and phases is registered, in whatever
+        /// order: capture handlers run before the others, each group from the
+        /// highest priority down, and equal priorities in registration order.
+        #[test]
+        fn handlers_run_by_phase_then_priority_then_registration(
+            handlers in prop::collection::vec((0usize..4, any::<bool>()), 0..12)
+        ) {
+            let log = Arc::new(RwLock::new(Vec::new()));
+            let mut d = EventDispatcher::new();
+            for (i, &(p, capture)) in handlers.iter().enumerate() {
+                let log = Arc::clone(&log);
+                d.on_with_options::<TestEvent>(
+                    move |_, _| {
+                        log.write().unwrap().push(i);
+                        EventResponse::Handled
+                    },
+                    HandlerOptions::new().priority(PRIORITIES[p]).capture(capture),
+                );
+            }
+
+            let result = d.dispatch(TestEvent { value: 0 });
+
+            let mut expected: Vec<usize> = (0..handlers.len()).collect();
+            // A stable sort keeps registration order among equals
+            expected.sort_by_key(|&i| (!handlers[i].1, std::cmp::Reverse(handlers[i].0)));
+            prop_assert_eq!(&*log.read().unwrap(), &expected);
+            prop_assert_eq!(result.handler_count, handlers.len());
+        }
+    }
+}

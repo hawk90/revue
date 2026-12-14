@@ -2,66 +2,35 @@
 
 use revue::event::{Key, KeyBinding, KeyMap};
 
+/// Every variant is its own key: no two compare equal.
 #[test]
-fn test_key_char() {
-    let key = Key::Char('a');
-    assert_eq!(key, Key::Char('a'));
-}
-
-#[test]
-fn test_key_enter() {
-    let key = Key::Enter;
-    assert_eq!(key, Key::Enter);
-}
-
-#[test]
-fn test_key_escape() {
-    let key = Key::Escape;
-    assert_eq!(key, Key::Escape);
-}
-
-#[test]
-fn test_key_tab() {
-    let key = Key::Tab;
-    assert_eq!(key, Key::Tab);
-}
-
-#[test]
-fn test_key_backtab() {
-    let key = Key::BackTab;
-    assert_eq!(key, Key::BackTab);
-}
-
-#[test]
-fn test_key_backspace() {
-    let key = Key::Backspace;
-    assert_eq!(key, Key::Backspace);
-}
-
-#[test]
-fn test_key_delete() {
-    let key = Key::Delete;
-    assert_eq!(key, Key::Delete);
-}
-
-#[test]
-fn test_key_arrows() {
-    assert_eq!(Key::Up, Key::Up);
-    assert_eq!(Key::Down, Key::Down);
-    assert_eq!(Key::Left, Key::Left);
-    assert_eq!(Key::Right, Key::Right);
-}
-
-#[test]
-fn test_key_home_end() {
-    assert_eq!(Key::Home, Key::Home);
-    assert_eq!(Key::End, Key::End);
-}
-
-#[test]
-fn test_key_page_up_down() {
-    assert_eq!(Key::PageUp, Key::PageUp);
-    assert_eq!(Key::PageDown, Key::PageDown);
+fn every_key_variant_differs_from_every_other() {
+    let keys = [
+        Key::Char('a'),
+        Key::Enter,
+        Key::Escape,
+        Key::Tab,
+        Key::BackTab,
+        Key::Backspace,
+        Key::Delete,
+        Key::Up,
+        Key::Down,
+        Key::Left,
+        Key::Right,
+        Key::Home,
+        Key::End,
+        Key::PageUp,
+        Key::PageDown,
+        Key::F(1),
+        Key::Insert,
+        Key::Null,
+        Key::Unknown,
+    ];
+    for (i, a) in keys.iter().enumerate() {
+        for (j, b) in keys.iter().enumerate() {
+            assert_eq!(a == b, i == j, "{a:?} vs {b:?}");
+        }
+    }
 }
 
 #[test]
@@ -74,32 +43,10 @@ fn test_key_function() {
 }
 
 #[test]
-fn test_key_insert() {
-    assert_eq!(Key::Insert, Key::Insert);
-}
-
-#[test]
-fn test_key_null() {
-    assert_eq!(Key::Null, Key::Null);
-}
-
-#[test]
-fn test_key_unknown() {
-    assert_eq!(Key::Unknown, Key::Unknown);
-}
-
-#[test]
 fn test_key_equality() {
     assert_eq!(Key::Char('a'), Key::Char('a'));
     assert_ne!(Key::Char('a'), Key::Char('b'));
     assert_ne!(Key::Char('a'), Key::Enter);
-}
-
-#[test]
-fn test_key_clone() {
-    let key = Key::Char('x');
-    let cloned = key;
-    assert_eq!(key, cloned);
 }
 
 #[test]
@@ -138,66 +85,6 @@ fn test_key_alt() {
 }
 
 #[test]
-fn test_keybinding_creation() {
-    let binding = KeyBinding {
-        key: Key::Enter,
-        ctrl: false,
-        alt: false,
-        shift: false,
-    };
-    assert_eq!(binding.key, Key::Enter);
-    assert!(!binding.ctrl);
-    assert!(!binding.alt);
-    assert!(!binding.shift);
-}
-
-#[test]
-fn test_keybinding_with_ctrl() {
-    let binding = KeyBinding {
-        key: Key::Char('s'),
-        ctrl: true,
-        alt: false,
-        shift: false,
-    };
-    assert!(binding.ctrl);
-}
-
-#[test]
-fn test_keybinding_with_alt() {
-    let binding = KeyBinding {
-        key: Key::Char('f'),
-        ctrl: false,
-        alt: true,
-        shift: false,
-    };
-    assert!(binding.alt);
-}
-
-#[test]
-fn test_keybinding_with_shift() {
-    let binding = KeyBinding {
-        key: Key::Tab,
-        ctrl: false,
-        alt: false,
-        shift: true,
-    };
-    assert!(binding.shift);
-}
-
-#[test]
-fn test_keybinding_with_multiple_modifiers() {
-    let binding = KeyBinding {
-        key: Key::Char('k'),
-        ctrl: true,
-        alt: true,
-        shift: true,
-    };
-    assert!(binding.ctrl);
-    assert!(binding.alt);
-    assert!(binding.shift);
-}
-
-#[test]
 fn test_keybinding_equality() {
     let b1 = KeyBinding {
         key: Key::Char('a'),
@@ -219,18 +106,6 @@ fn test_keybinding_equality() {
     };
     assert_eq!(b1, b2);
     assert_ne!(b1, b3);
-}
-
-#[test]
-fn test_keybinding_clone() {
-    let binding = KeyBinding {
-        key: Key::Escape,
-        ctrl: false,
-        alt: true,
-        shift: false,
-    };
-    let cloned = binding.clone();
-    assert_eq!(binding, cloned);
 }
 
 #[test]
@@ -270,13 +145,6 @@ fn test_keymap_new() {
 fn test_keymap_default() {
     let map: KeyMap<TestAction> = KeyMap::default();
     assert!(map.get(&Key::ctrl('s')).is_none());
-}
-
-#[test]
-fn test_keymap_bind() {
-    let mut map = KeyMap::new();
-    map.bind(Key::ctrl('s'), TestAction::Save);
-    assert!(map.get(&Key::ctrl('s')).is_some());
 }
 
 #[test]
@@ -392,3 +260,73 @@ fn test_keymap_with_integer_action() {
 }
 
 // =============================================================================
+
+/// Each modifier is part of the key: flipping any one of them reaches a
+/// different entry, and the plain key keeps its own.
+#[test]
+fn each_modifier_on_its_own_makes_a_separate_binding() {
+    let plain = KeyBinding {
+        key: Key::Char('k'),
+        ctrl: false,
+        alt: false,
+        shift: false,
+    };
+    let flips: [fn(&mut KeyBinding); 3] = [|b| b.ctrl = true, |b| b.alt = true, |b| b.shift = true];
+
+    let mut map = KeyMap::new();
+    map.bind(plain.clone(), 0);
+    for (i, flip) in flips.iter().enumerate() {
+        let mut b = plain.clone();
+        flip(&mut b);
+        map.bind(b, i + 1);
+    }
+
+    assert_eq!(map.get(&plain), Some(&0));
+    for (i, flip) in flips.iter().enumerate() {
+        let mut b = plain.clone();
+        flip(&mut b);
+        assert_eq!(map.get(&b), Some(&(i + 1)), "{b:?}");
+    }
+}
+
+/// Shift+Tab arrives as `BackTab`, with or without the shift flag depending
+/// on the terminal: both spellings are one binding, whichever was bound.
+#[test]
+fn backtab_with_or_without_shift_is_one_binding() {
+    let backtab = |shift| KeyBinding {
+        key: Key::BackTab,
+        ctrl: false,
+        alt: false,
+        shift,
+    };
+    for (bound, asked) in [(true, false), (false, true), (true, true), (false, false)] {
+        let mut map = KeyMap::new();
+        map.bind(backtab(bound), "prev");
+        assert_eq!(
+            map.get(&backtab(asked)),
+            Some(&"prev"),
+            "bound {bound}, asked {asked}"
+        );
+    }
+
+    // Shift still counts for every other key
+    let mut map = KeyMap::new();
+    map.bind(
+        KeyBinding {
+            key: Key::Tab,
+            ctrl: false,
+            alt: false,
+            shift: true,
+        },
+        "prev",
+    );
+    assert_eq!(
+        map.get(&KeyBinding {
+            key: Key::Tab,
+            ctrl: false,
+            alt: false,
+            shift: false,
+        }),
+        None
+    );
+}

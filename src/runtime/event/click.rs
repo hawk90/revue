@@ -242,9 +242,12 @@ impl ClickDetector {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testing::MockTime;
 
     #[test]
     fn test_single_click() {
+        let time = MockTime::new();
+        let _clock = time.install();
         let mut detector = ClickDetector::new();
 
         // First click returns None (waiting for potential double click)
@@ -252,60 +255,54 @@ mod tests {
         assert_eq!(detector.click_count(), 1);
 
         // After timeout, should detect single click
-        std::thread::sleep(detector.double_click_threshold + Duration::from_millis(50));
+        time.advance(detector.double_click_threshold + Duration::from_millis(50));
         assert_eq!(detector.check_timeout(), Some(ClickType::Single));
     }
 
     #[test]
     fn test_double_click() {
+        let time = MockTime::new();
+        let _clock = time.install();
         let mut detector = ClickDetector::new();
 
-        // First click
         assert_eq!(detector.handle_click(10, 10), None);
-
-        // Second click quickly
-        std::thread::sleep(Duration::from_millis(100));
+        time.advance_ms(100);
         assert_eq!(detector.handle_click(10, 10), Some(ClickType::Double));
     }
 
     #[test]
     fn test_triple_click() {
+        let time = MockTime::new();
+        let _clock = time.install();
         let mut detector = ClickDetector::new();
 
-        // First click
         assert_eq!(detector.handle_click(10, 10), None);
-
-        // Second click quickly
-        std::thread::sleep(Duration::from_millis(100));
+        time.advance_ms(100);
         assert_eq!(detector.handle_click(10, 10), Some(ClickType::Double));
-
-        // Third click quickly
-        std::thread::sleep(Duration::from_millis(100));
+        time.advance_ms(100);
         assert_eq!(detector.handle_click(10, 10), Some(ClickType::Triple));
     }
 
     #[test]
     fn test_click_timeout_between_clicks() {
+        let time = MockTime::new();
+        let _clock = time.install();
         let mut detector = ClickDetector::with_threshold(Duration::from_millis(200));
 
-        // First click
         assert_eq!(detector.handle_click(10, 10), None);
-
-        // Wait too long
-        std::thread::sleep(Duration::from_millis(250));
-
-        // Second click should start new sequence
+        // Wait too long: the second click starts a new sequence
+        time.advance_ms(250);
         assert_eq!(detector.handle_click(10, 10), None);
         assert_eq!(detector.click_count(), 1);
     }
 
     #[test]
     fn test_click_distance_limit() {
+        let time = MockTime::new();
+        let _clock = time.install();
         let mut detector = ClickDetector::with_max_distance(3);
 
-        // First click
         assert_eq!(detector.handle_click(10, 10), None);
-
         // Second click too far away
         assert_eq!(detector.handle_click(20, 20), None);
         assert_eq!(detector.click_count(), 1);
@@ -313,6 +310,8 @@ mod tests {
 
     #[test]
     fn test_reset() {
+        let time = MockTime::new();
+        let _clock = time.install();
         let mut detector = ClickDetector::new();
 
         detector.handle_click(10, 10);
@@ -330,20 +329,24 @@ mod tests {
         assert_eq!(ClickType::Triple.count(), 3);
     }
 
+    /// After a triple click the next click starts a new sequence, which then
+    /// counts up again.
     #[test]
     fn test_four_clicks_resets() {
+        let time = MockTime::new();
+        let _clock = time.install();
         let mut detector = ClickDetector::new();
 
-        // Three clicks
         detector.handle_click(10, 10);
-        std::thread::sleep(Duration::from_millis(50));
+        time.advance_ms(50);
         detector.handle_click(10, 10);
-        std::thread::sleep(Duration::from_millis(50));
+        time.advance_ms(50);
         assert_eq!(detector.handle_click(10, 10), Some(ClickType::Triple));
 
-        // Fourth click should reset and not return anything
-        std::thread::sleep(Duration::from_millis(50));
+        time.advance_ms(50);
         assert_eq!(detector.handle_click(10, 10), None);
         assert_eq!(detector.click_count(), 1);
+        time.advance_ms(50);
+        assert_eq!(detector.handle_click(10, 10), Some(ClickType::Double));
     }
 }
