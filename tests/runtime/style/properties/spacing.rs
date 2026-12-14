@@ -36,19 +36,4 @@ proptest! {
         prop_assert_eq!(spacing.left, value);
     }
 
-    /// Test that spacing values are non-negative
-    #[test]
-    fn test_spacing_non_negative(val1 in 0u16.., val2 in 0u16.., val3 in 0u16.., val4 in 0u16..) {
-        let spacing = Spacing {
-            top: val1,
-            right: val2,
-            bottom: val3,
-            left: val4,
-        };
-
-        prop_assert!(spacing.top <= spacing.top.saturating_add(1));
-        prop_assert!(spacing.right <= spacing.right.saturating_add(1));
-        prop_assert!(spacing.bottom <= spacing.bottom.saturating_add(1));
-        prop_assert!(spacing.left <= spacing.left.saturating_add(1));
-    }
 }

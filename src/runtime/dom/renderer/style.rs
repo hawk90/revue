@@ -162,12 +162,37 @@ impl DomRenderer {
 mod tests {
     use super::*;
 
+    /// The root sets an inherited `color` and a non-inherited `gap`; the
+    /// child sets only `padding`
+    const CSS: &str = "root { color: #ff0000; gap: 2; } child { padding: 1; }";
+
     fn create_test_renderer_with_nodes() -> DomRenderer {
-        let mut renderer = DomRenderer::with_stylesheet(crate::style::StyleSheet::new());
+        let mut renderer = DomRenderer::with_stylesheet(crate::style::parse_css(CSS).unwrap());
         let root_meta = crate::dom::WidgetMeta::new("root");
         let child_meta = crate::dom::WidgetMeta::new("child");
         renderer.build_tree(root_meta, vec![child_meta]);
         renderer
+    }
+
+    fn root_and_child(renderer: &DomRenderer) -> (DomId, DomId) {
+        let root = renderer.tree.root().unwrap();
+        (root.id, root.children[0])
+    }
+
+    const RED: crate::style::Color = crate::style::Color::rgb(255, 0, 0);
+
+    /// Every node is in the cache, with what the rules and the parent give it
+    fn assert_every_node_styled_with_inheritance(renderer: &DomRenderer) {
+        let (root, child) = root_and_child(renderer);
+        assert_eq!(renderer.styles.len(), 2);
+        let root_style = renderer.computed_style(root).unwrap();
+        assert_eq!(root_style.visual.color, RED);
+        assert_eq!(root_style.layout.gap, Some(2));
+        let child_style = renderer.computed_style(child).unwrap();
+        assert_eq!(child_style.spacing.padding, crate::style::Spacing::all(1));
+        // Color is inherited, gap is not
+        assert_eq!(child_style.visual.color, RED);
+        assert_eq!(child_style.layout.gap, Style::default().layout.gap);
     }
 
     #[test]
@@ -209,8 +234,8 @@ mod tests {
 
         renderer.compute_styles();
 
-        // Should compute styles for all nodes
-        assert!(!renderer.styles.is_empty());
+        // The same inherited styles as compute_styles_with_inheritance (#1937)
+        assert_every_node_styled_with_inheritance(&renderer);
     }
 
     #[test]
@@ -220,16 +245,18 @@ mod tests {
 
         renderer.compute_styles_with_inheritance();
 
-        // Should compute styles for all nodes
-        assert!(!renderer.styles.is_empty());
+        assert_every_node_styled_with_inheritance(&renderer);
     }
 
     #[test]
     fn style_for_leaves_the_style_cache_alone() {
         let mut renderer = create_test_renderer_with_nodes();
-        let root_id = renderer.tree.root_id().unwrap();
+        let (_, child) = root_and_child(&renderer);
 
-        assert!(renderer.style_for(root_id).is_some());
+        // The rules only: the child's padding, not the root's color
+        let style = renderer.style_for(child).unwrap();
+        assert_eq!(style.spacing.padding, crate::style::Spacing::all(1));
+        assert_eq!(style.visual.color, Style::default().visual.color);
         assert!(renderer.styles.is_empty());
     }
 
@@ -261,31 +288,33 @@ mod tests {
         let mut renderer = create_test_renderer_with_nodes();
         let root_id = renderer.tree.root_id().unwrap();
 
-        // First call
-        let style1 = renderer.style_for_with_inheritance(root_id);
-        assert!(style1.is_some());
+        let style1 = renderer.style_for_with_inheritance(root_id).unwrap();
+        assert_eq!(style1.layout.gap, Some(2));
 
-        // Second call should return cached result
-        let style2 = renderer.style_for_with_inheritance(root_id);
-        assert!(style2.is_some());
+        // Swap the rules behind the renderer's back: a cached answer does not
+        // see them
+        renderer.stylesheet = crate::style::parse_css("root { gap: 5; }").unwrap();
+        renderer.cached_selectors = None;
+        let style2 = renderer.style_for_with_inheritance(root_id).unwrap();
+        assert_eq!(style2.layout.gap, Some(2));
 
-        // Both should be the same style
-        assert_eq!(style1.unwrap().layout.gap, style2.unwrap().layout.gap);
+        // Dropping the cache entry recomputes with the new rules
+        renderer.styles.clear();
+        let style3 = renderer.style_for_with_inheritance(root_id).unwrap();
+        assert_eq!(style3.layout.gap, Some(5));
     }
 
     #[test]
     fn test_style_for_with_inheritance_computes_parent_first() {
         let mut renderer = create_test_renderer_with_nodes();
-        let root_id = renderer.tree.root_id().unwrap();
+        let (root_id, child_id) = root_and_child(&renderer);
 
-        // Computing child style should also compute parent style
-        let children: Vec<crate::dom::DomId> = renderer.tree.nodes().map(|n| n.id).collect();
-        let child_id = children.into_iter().find(|id| id != &root_id).unwrap();
+        // Computing child style also computes the parent's, and inherits it
+        let child_style = renderer.style_for_with_inheritance(child_id).unwrap();
+        assert_eq!(child_style.visual.color, RED);
+        assert_eq!(child_style.spacing.padding, crate::style::Spacing::all(1));
 
-        let child_style = renderer.style_for_with_inheritance(child_id);
-        assert!(child_style.is_some());
-
-        // Parent style should also be cached
-        assert!(renderer.styles.contains_key(&root_id));
+        // Parent style is cached too
+        assert_eq!(renderer.computed_style(root_id).unwrap().visual.color, RED);
     }
 }

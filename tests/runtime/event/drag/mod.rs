@@ -43,17 +43,6 @@ fn test_drag_data_custom() {
 }
 
 #[test]
-fn test_drag_state() {
-    assert!(!DragState::Idle.is_active());
-    assert!(DragState::Dragging.is_active());
-    assert!(DragState::OverTarget.is_active());
-    assert!(!DragState::Dropped.is_active());
-
-    assert!(!DragState::Dragging.is_over_target());
-    assert!(DragState::OverTarget.is_over_target());
-}
-
-#[test]
 fn test_drag_context_basic() {
     let mut ctx = DragContext::new();
     assert!(!ctx.is_dragging());

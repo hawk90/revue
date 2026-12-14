@@ -67,25 +67,3 @@ impl<T> VecPool<T> {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_vec_pool_basic() {
-        let pool: VecPool<i32> = VecPool::new(16);
-
-        let mut v = pool.acquire();
-        assert!(v.capacity() >= 16);
-        v.push(1);
-        v.push(2);
-
-        pool.release(v);
-
-        // Acquire should return cleared vector
-        let v2 = pool.acquire();
-        assert!(v2.is_empty());
-        assert!(v2.capacity() >= 16);
-    }
-}

@@ -13,6 +13,26 @@ fn test_specificity_ordering() {
     assert!(class_spec < id_spec);
 }
 
+/// The counts compare in order, not as a sum: one id beats any number of
+/// classes and types, one class any number of types, whatever the source order
+#[test]
+fn higher_counts_never_make_up_for_a_lower_one_on_a_more_important_level() {
+    let one_id = Specificity::new(1, 0, 0, 0);
+    assert!(Specificity::new(0, 100, 100, 99) < one_id);
+    assert!(Specificity::new(0, usize::MAX, usize::MAX, usize::MAX) < one_id);
+
+    let one_class = Specificity::new(0, 1, 0, 0);
+    assert!(Specificity::new(0, 0, 100, 99) < one_class);
+    assert!(Specificity::new(0, 0, usize::MAX, usize::MAX) < one_class);
+
+    let one_type = Specificity::new(0, 0, 1, 0);
+    assert!(Specificity::new(0, 0, 0, usize::MAX) < one_type);
+
+    // A lower level only counts when the higher ones tie
+    assert!(Specificity::new(1, 0, 5, 0) < Specificity::new(1, 1, 0, 0));
+    assert!(Specificity::new(1, 1, 0, 9) < Specificity::new(1, 1, 1, 0));
+}
+
 #[test]
 fn test_specificity_same_level() {
     // More of same type wins
@@ -45,46 +65,6 @@ fn test_specificity_important() {
     let important_class = Specificity::new(0, 1, 0, 0).important();
 
     assert!(normal_id < important_class);
-}
-
-#[test]
-fn test_specificity_default() {
-    let spec = Specificity::default();
-    assert_eq!(spec.ids, 0);
-    assert_eq!(spec.classes, 0);
-    assert_eq!(spec.types, 0);
-    assert!(!spec.inline);
-    assert!(!spec.important);
-}
-
-#[test]
-fn test_specificity_partial_ord() {
-    let a = Specificity::new(1, 0, 0, 0);
-    let b = Specificity::new(0, 1, 0, 0);
-    assert!(a.partial_cmp(&b) == Some(std::cmp::Ordering::Greater));
-}
-
-#[test]
-fn test_specificity_debug() {
-    let spec = Specificity::new(1, 2, 3, 4);
-    let debug = format!("{:?}", spec);
-    assert!(debug.contains("Specificity"));
-}
-
-#[test]
-fn test_specificity_clone() {
-    let spec = Specificity::new(1, 2, 3, 4);
-    let cloned = spec;
-    assert_eq!(spec.ids, cloned.ids);
-    assert_eq!(spec.classes, cloned.classes);
-    assert_eq!(spec.types, cloned.types);
-}
-
-#[test]
-fn test_specificity_eq() {
-    let a = Specificity::new(1, 2, 3, 0);
-    let b = Specificity::new(1, 2, 3, 0);
-    assert_eq!(a, b);
 }
 
 #[test]

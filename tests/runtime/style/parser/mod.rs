@@ -2,9 +2,11 @@
 
 use revue::style::{
     parse_css, AlignItems, AlignSelf, AnimationDirection, AnimationFillMode, BorderStyle, Color,
-    Display, FlexDirection, FontWeight, JustifyContent, Overflow, Position, Size, Spacing, Style,
-    TextAlign,
+    Display, FlexDirection, FlexWrap, FontWeight, GridTrack, JustifyContent, Overflow, Position,
+    Size, Spacing, Style, TextAlign,
 };
+use revue::testing::MockTime;
+use serial_test::serial;
 use std::time::Duration;
 
 mod values;
@@ -33,7 +35,16 @@ fn test_parse_multiple_declarations() {
     let css = ".box { width: 100; height: 50; padding: 4; }";
     let sheet = parse_css(css).unwrap();
 
-    assert_eq!(sheet.rules[0].declarations.len(), 3);
+    // In source order
+    let pairs: Vec<(&str, &str)> = sheet.rules[0]
+        .declarations
+        .iter()
+        .map(|d| (d.property.as_str(), d.value.as_str()))
+        .collect();
+    assert_eq!(
+        pairs,
+        [("width", "100"), ("height", "50"), ("padding", "4")]
+    );
 }
 
 #[test]
@@ -77,7 +88,7 @@ fn test_parse_comments() {
 fn test_apply_stylesheet() {
     let css = r#"
         .container {
-            display: flex;
+            display: block;
             flex-direction: column;
             width: 200;
             padding: 10;
@@ -86,7 +97,8 @@ fn test_apply_stylesheet() {
     let sheet = parse_css(css).unwrap();
     let style = sheet.apply(".container", &Style::default());
 
-    assert_eq!(style.layout.display, Display::Flex);
+    // Every expected value differs from the default
+    assert_eq!(style.layout.display, Display::Block);
     assert_eq!(style.layout.flex_direction, FlexDirection::Column);
     assert_eq!(style.sizing.width, Size::Fixed(200));
     assert_eq!(style.spacing.padding, Spacing::all(10));
@@ -119,9 +131,14 @@ fn test_apply_grid_properties() {
     let style = sheet.apply(".grid", &Style::default());
 
     assert_eq!(style.layout.display, Display::Grid);
-    // Grid template parsing is now implemented
-    assert_eq!(style.layout.grid_template_columns.tracks.len(), 2);
-    assert_eq!(style.layout.grid_template_rows.tracks.len(), 2);
+    assert_eq!(
+        style.layout.grid_template_columns.tracks,
+        vec![GridTrack::Fr(1.0), GridTrack::Fr(2.0)]
+    );
+    assert_eq!(
+        style.layout.grid_template_rows.tracks,
+        vec![GridTrack::Auto, GridTrack::Fixed(100)]
+    );
 }
 
 #[test]
@@ -361,7 +378,9 @@ fn test_animation_no_animation_property_returns_none() {
 // StyleSheet::animation() resolution tests
 // =====================================================
 
+/// Serial: reduced motion, a global, would finish the animation at once
 #[test]
+#[serial]
 fn test_stylesheet_animation_builds_keyframes() {
     let css = r#"
         @keyframes fadeSlide {
@@ -370,15 +389,24 @@ fn test_stylesheet_animation_builds_keyframes() {
             100% { opacity: 1; x: 0; }
         }
         .animated {
-            animation: fadeSlide 500ms ease-out;
+            animation: fadeSlide 500ms linear;
         }
     "#;
     let sheet = parse_css(css).unwrap();
+    let time = MockTime::new();
+    let _clock = time.install();
     let mut anim = sheet.animation(".animated").unwrap();
 
     anim.start();
-    // Animation should start (or complete instantly if reduced motion)
-    assert!(anim.is_running() || anim.is_completed());
+    // Each property follows its own stops: halfway to 50%, at 50%, at the end
+    let mut at = |millis: u64| {
+        time.advance_ms(millis);
+        (anim.get("opacity"), anim.get("x"))
+    };
+    assert_eq!(at(0), (0.0, -20.0));
+    assert_eq!(at(125), (0.5, -5.0));
+    assert_eq!(at(125), (1.0, 10.0));
+    assert_eq!(at(250), (1.0, 0.0));
 }
 
 #[test]
@@ -838,6 +866,25 @@ fn check_keywords<T: PartialEq + std::fmt::Debug + Copy>(
 
 #[test]
 fn test_apply_each_layout_keyword_overrides_an_earlier_value() {
+    check_keywords(
+        "display",
+        &[
+            ("flex", Display::Flex),
+            ("block", Display::Block),
+            ("grid", Display::Grid),
+            ("none", Display::None),
+        ],
+        |s| s.layout.display,
+    );
+    check_keywords(
+        "flex-wrap",
+        &[
+            ("nowrap", FlexWrap::NoWrap),
+            ("wrap", FlexWrap::Wrap),
+            ("wrap-reverse", FlexWrap::WrapReverse),
+        ],
+        |s| s.layout.flex_wrap,
+    );
     check_keywords(
         "position",
         &[

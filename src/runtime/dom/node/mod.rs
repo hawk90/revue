@@ -155,38 +155,9 @@ mod tests {
         assert!(!meta.has_class("small"));
     }
 
-    #[test]
-    fn test_node_state() {
-        let mut state = NodeState::new().focused(true).disabled(false);
-        state.update_position(0, 3);
-
-        assert!(state.focused);
-        assert!(!state.disabled);
-        assert!(state.first_child);
-        assert!(!state.last_child);
-        assert!(!state.only_child);
-    }
-
-    #[test]
-    fn test_dom_node() {
-        let meta = WidgetMeta::new("Button").class("primary");
-        let node = DomNode::new(DomId::new(1), meta);
-
-        assert_eq!(node.widget_type(), "Button");
-        assert!(node.has_class("primary"));
-    }
-
     // =========================================================================
     // WidgetMeta tests
     // =========================================================================
-
-    #[test]
-    fn test_widget_meta_default() {
-        let meta = WidgetMeta::default();
-        assert!(meta.widget_type.is_empty());
-        assert!(meta.id.is_none());
-        assert!(meta.classes.is_empty());
-    }
 
     #[test]
     fn test_widget_meta_new() {
@@ -197,26 +168,12 @@ mod tests {
     }
 
     #[test]
-    fn test_widget_meta_id() {
-        let meta = WidgetMeta::new("Button").id("submit-btn");
-        assert_eq!(meta.id, Some("submit-btn".to_string()));
-    }
-
-    #[test]
-    fn test_widget_meta_class() {
-        let meta = WidgetMeta::new("Button").class("primary");
-        assert!(meta.has_class("primary"));
-        assert!(!meta.has_class("secondary"));
-    }
-
-    #[test]
     fn test_widget_meta_classes_iterator() {
         let meta = WidgetMeta::new("Button").classes(vec!["primary", "large", "rounded"]);
 
-        assert!(meta.has_class("primary"));
-        assert!(meta.has_class("large"));
-        assert!(meta.has_class("rounded"));
-        assert_eq!(meta.classes.len(), 3);
+        let mut classes: Vec<&str> = meta.classes.iter().map(String::as_str).collect();
+        classes.sort_unstable();
+        assert_eq!(classes, ["large", "primary", "rounded"]);
     }
 
     #[test]
@@ -227,75 +184,43 @@ mod tests {
         assert_eq!(meta.classes.len(), 1);
     }
 
-    #[test]
-    fn test_widget_meta_clone() {
-        let meta = WidgetMeta::new("Button").id("btn").class("primary");
-        let cloned = meta.clone();
-
-        assert_eq!(cloned.widget_type, "Button");
-        assert_eq!(cloned.id, Some("btn".to_string()));
-        assert!(cloned.has_class("primary"));
-    }
-
     // =========================================================================
     // NodeState tests
     // =========================================================================
 
-    #[test]
-    fn test_node_state_default() {
-        let state = NodeState::default();
-        assert!(!state.focused);
-        assert!(!state.hovered);
-        assert!(!state.disabled);
-        assert!(!state.selected);
-        assert!(!state.checked);
-        assert!(!state.active);
-        assert!(!state.empty);
-        assert!(!state.dirty);
-        assert!(!state.first_child);
-        assert!(!state.last_child);
-        assert!(!state.only_child);
-        assert_eq!(state.child_index, 0);
-        assert_eq!(state.sibling_count, 0);
+    /// focused, hovered, disabled, selected, checked, active, dirty
+    fn flags(state: &NodeState) -> [bool; 7] {
+        [
+            state.focused,
+            state.hovered,
+            state.disabled,
+            state.selected,
+            state.checked,
+            state.active,
+            state.dirty,
+        ]
     }
 
     #[test]
-    fn test_node_state_focused() {
-        let state = NodeState::new().focused(true);
-        assert!(state.focused);
-
-        let state = state.focused(false);
-        assert!(!state.focused);
-    }
-
-    #[test]
-    fn test_node_state_hovered() {
-        let state = NodeState::new().hovered(true);
-        assert!(state.hovered);
-    }
-
-    #[test]
-    fn test_node_state_disabled() {
-        let state = NodeState::new().disabled(true);
-        assert!(state.disabled);
-    }
-
-    #[test]
-    fn test_node_state_selected() {
-        let state = NodeState::new().selected(true);
-        assert!(state.selected);
-    }
-
-    #[test]
-    fn test_node_state_checked() {
-        let state = NodeState::new().checked(true);
-        assert!(state.checked);
-    }
-
-    #[test]
-    fn test_node_state_dirty() {
-        let state = NodeState::new().dirty(true);
-        assert!(state.dirty);
+    fn each_node_state_setter_sets_its_own_flag_only() {
+        assert_eq!(flags(&NodeState::new()), [false; 7]);
+        let setters: [fn(NodeState, bool) -> NodeState; 7] = [
+            NodeState::focused,
+            NodeState::hovered,
+            NodeState::disabled,
+            NodeState::selected,
+            NodeState::checked,
+            NodeState::active,
+            NodeState::dirty,
+        ];
+        for (i, set) in setters.iter().enumerate() {
+            let on = set(NodeState::new(), true);
+            let mut expected = [false; 7];
+            expected[i] = true;
+            assert_eq!(flags(&on), expected, "setter {i}");
+            // And clears it again
+            assert_eq!(flags(&set(on, false)), [false; 7], "setter {i}");
+        }
     }
 
     #[test]
@@ -341,15 +266,6 @@ mod tests {
         assert!(!state.only_child);
     }
 
-    #[test]
-    fn test_node_state_clone() {
-        let state = NodeState::new().focused(true).disabled(true);
-        let cloned = state.clone();
-
-        assert!(cloned.focused);
-        assert!(cloned.disabled);
-    }
-
     // =========================================================================
     // DomId tests
     // =========================================================================
@@ -358,40 +274,6 @@ mod tests {
     fn test_dom_id_new() {
         let id = DomId::new(42);
         assert_eq!(id.inner(), 42);
-    }
-
-    #[test]
-    fn test_dom_id_inner() {
-        let id = DomId(100);
-        assert_eq!(id.inner(), 100);
-    }
-
-    #[test]
-    fn test_dom_id_equality() {
-        let id1 = DomId::new(1);
-        let id2 = DomId::new(1);
-        let id3 = DomId::new(2);
-
-        assert_eq!(id1, id2);
-        assert_ne!(id1, id3);
-    }
-
-    #[test]
-    fn test_dom_id_hash() {
-        use std::collections::HashSet;
-        let mut set = HashSet::new();
-        set.insert(DomId::new(1));
-        set.insert(DomId::new(2));
-        set.insert(DomId::new(1)); // Duplicate
-
-        assert_eq!(set.len(), 2);
-    }
-
-    #[test]
-    fn test_dom_id_copy() {
-        let id1 = DomId::new(42);
-        let id2 = id1; // Copy
-        assert_eq!(id1, id2);
     }
 
     // =========================================================================
@@ -440,10 +322,9 @@ mod tests {
         let meta = WidgetMeta::new("Button").class("primary").class("large");
         let node = DomNode::new(DomId::new(1), meta);
 
-        let classes: Vec<&str> = node.classes().collect();
-        assert_eq!(classes.len(), 2);
-        assert!(classes.contains(&"primary"));
-        assert!(classes.contains(&"large"));
+        let mut classes: Vec<&str> = node.classes().collect();
+        classes.sort_unstable();
+        assert_eq!(classes, ["large", "primary"]);
     }
 
     #[test]
@@ -452,8 +333,10 @@ mod tests {
         let mut node = DomNode::new(DomId::new(1), meta);
 
         assert!(node.inline_style.is_none());
-        node.set_inline_style(Style::default());
-        assert!(node.inline_style.is_some());
+        let mut style = Style::default();
+        style.visual.opacity = 0.5;
+        node.set_inline_style(style);
+        assert_eq!(node.inline_style.as_ref().unwrap().visual.opacity, 0.5);
     }
 
     #[test]
@@ -495,7 +378,25 @@ mod tests {
         node.add_child(DomId::new(2));
         node.remove_child(DomId::new(99)); // Non-existent
 
-        assert_eq!(node.child_count(), 1);
+        assert_eq!(node.children, vec![DomId::new(2)]);
+    }
+
+    #[test]
+    fn a_default_node_matches_no_state_pseudo_class() {
+        use crate::dom::PseudoClass;
+
+        let node = DomNode::new(DomId::new(1), WidgetMeta::new("Button"));
+        for pseudo in [
+            PseudoClass::Focus,
+            PseudoClass::Hover,
+            PseudoClass::Active,
+            PseudoClass::Disabled,
+            PseudoClass::Checked,
+            PseudoClass::Selected,
+            PseudoClass::Empty,
+        ] {
+            assert!(!node.matches_pseudo(&pseudo), "{pseudo}");
+        }
     }
 
     #[test]
@@ -634,6 +535,7 @@ mod tests {
 
         // Not disabled (node is enabled by default)
         assert!(node.matches_pseudo(&PseudoClass::Not(Box::new(PseudoClass::Disabled))));
+        assert!(!node.matches_pseudo(&PseudoClass::Not(Box::new(PseudoClass::Enabled))));
     }
 
     #[test]
@@ -656,20 +558,5 @@ mod tests {
         node.state.active = true;
 
         assert!(node.matches_pseudo(&PseudoClass::Active));
-    }
-
-    #[test]
-    fn test_dom_node_clone() {
-        let meta = WidgetMeta::new("Button").id("btn").class("primary");
-        let mut node = DomNode::new(DomId::new(1), meta);
-        node.add_child(DomId::new(2));
-
-        let cloned = node.clone();
-
-        assert_eq!(cloned.id, node.id);
-        assert_eq!(cloned.widget_type(), "Button");
-        assert_eq!(cloned.element_id(), Some("btn"));
-        assert!(cloned.has_class("primary"));
-        assert_eq!(cloned.child_count(), 1);
     }
 }

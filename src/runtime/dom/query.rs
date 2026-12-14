@@ -858,18 +858,18 @@ mod tests {
     #[test]
     fn test_query_one() {
         let tree = create_test_tree();
+        let id_of = |selector: &str| tree.query_one(selector).and_then(|n| n.element_id());
 
-        let node = tree.query_one("Button");
-        assert!(node.is_some());
-
-        let node = tree.query_one("#nav-home");
-        assert!(node.is_some());
-
-        let node = tree.query_one(".primary");
-        assert!(node.is_some());
-
-        let node = tree.query_one("#nonexistent");
-        assert!(node.is_none());
+        // Two Buttons: the first in document order
+        assert_eq!(id_of("Button"), Some("nav-home"));
+        assert_eq!(id_of("#nav-settings"), Some("nav-settings"));
+        assert_eq!(id_of(".primary"), Some("nav-home"));
+        assert_eq!(id_of(".sidebar"), None); // found, but it has no id
+        assert_eq!(
+            tree.query_one(".sidebar").map(|n| n.widget_type()),
+            Some("Container")
+        );
+        assert!(tree.query_one("#nonexistent").is_none());
     }
 
     #[test]
@@ -919,17 +919,20 @@ mod tests {
         assert_eq!(results.len(), 2);
         assert!(!results.is_empty());
 
-        // Test first()
-        let first = results.first();
-        assert!(first.is_some());
-
-        // Test all()
-        let all = results.all();
-        assert_eq!(all.len(), 2);
-
-        // Test iter()
-        let count = results.iter().count();
-        assert_eq!(count, 2);
+        fn ids(nodes: Vec<&DomNode>) -> Vec<&str> {
+            nodes.iter().filter_map(|n| n.element_id()).collect()
+        }
+        // first(), all(), iter() and into_iter() agree, in document order
+        assert_eq!(
+            results.first().and_then(|n| n.element_id()),
+            Some("nav-home")
+        );
+        assert_eq!(ids(results.all().to_vec()), ["nav-home", "nav-settings"]);
+        assert_eq!(ids(results.iter().collect()), ["nav-home", "nav-settings"]);
+        assert_eq!(
+            ids(results.into_iter().collect()),
+            ["nav-home", "nav-settings"]
+        );
 
         // Test empty result
         let empty = tree.query_all("NonExistent");
@@ -942,23 +945,24 @@ mod tests {
     fn test_dom_tree_basic_methods() {
         let mut tree = create_test_tree();
 
-        // Test get() and get_mut()
         let root_id = tree.root_id().unwrap();
-        assert!(tree.get(root_id).is_some());
-        assert!(tree.get_mut(root_id).is_some());
+        assert_eq!(tree.root().map(|n| n.id), Some(root_id));
+        assert_eq!(tree.get(root_id).unwrap().widget_type(), "App");
 
-        // Test root()
-        let root = tree.root();
-        assert!(root.is_some());
-        assert_eq!(root.unwrap().widget_type(), "App");
+        // get_mut() changes the node get() returns
+        tree.get_mut(root_id).unwrap().state.disabled = true;
+        assert!(tree.get(root_id).unwrap().state.disabled);
 
-        // Test len() and is_empty()
+        // 1 root + 1 sidebar + 2 buttons + 1 content + 2 cards
+        assert_eq!(tree.len(), 7);
+        assert_eq!(tree.nodes().count(), 7);
         assert!(!tree.is_empty());
-        assert!(!tree.is_empty());
 
-        // Test nodes() iterator
-        let count = tree.nodes().count();
-        assert_eq!(count, 7); // 1 root + 1 sidebar + 2 buttons + 1 content + 2 cards
+        let empty = DomTree::new();
+        assert_eq!(empty.len(), 0);
+        assert!(empty.is_empty());
+        assert!(empty.root().is_none());
+        assert!(empty.root_id().is_none());
     }
 
     #[test]
@@ -978,27 +982,56 @@ mod tests {
         assert!(tree.get(button_id).unwrap().state.focused);
         assert!(!tree.get(root_id).unwrap().state.focused);
 
-        // Test set_hovered()
-        tree.set_hovered(Some(button_id));
-        assert!(tree.get(button_id).unwrap().state.hovered);
+        // Focus moves: one node has it at a time
+        let settings_id = tree.get_by_id("nav-settings").unwrap().id;
+        tree.set_focused(Some(settings_id));
+        let focused: Vec<DomId> = tree
+            .nodes()
+            .filter(|n| n.state.focused)
+            .map(|n| n.id)
+            .collect();
+        assert_eq!(focused, [settings_id]);
 
         // Clear focus
         tree.set_focused(None);
-        assert!(!tree.get(button_id).unwrap().state.focused);
+        assert!(tree.nodes().all(|n| !n.state.focused));
+
+        // Hover marks the node and every ancestor, nothing else
+        let hovered = |tree: &DomTree| -> HashSet<DomId> {
+            tree.nodes()
+                .filter(|n| n.state.hovered)
+                .map(|n| n.id)
+                .collect()
+        };
+        let sidebar = tree.get_by_class("sidebar").first().unwrap().id;
+        let content = tree.get_by_class("content").first().unwrap().id;
+        let card = tree.get_by_class("featured").first().unwrap().id;
+        tree.set_hovered(Some(button_id));
+        assert_eq!(hovered(&tree), HashSet::from([root_id, sidebar, button_id]));
+        // Hovering another node drops the old chain
+        tree.set_hovered(Some(card));
+        assert_eq!(hovered(&tree), HashSet::from([root_id, content, card]));
+        tree.set_hovered(None);
+        assert!(tree.nodes().all(|n| !n.state.hovered));
     }
 
     #[test]
     fn test_dom_tree_dirty_nodes() {
         let mut tree = create_test_tree();
 
-        // Initially all nodes are dirty (just created)
-        let dirty = tree.get_dirty_nodes();
-        assert!(!dirty.is_empty());
+        // Initially every node is dirty (just created)
+        let dirty: HashSet<DomId> = tree.get_dirty_nodes().into_iter().collect();
+        let all: HashSet<DomId> = tree.nodes().map(|n| n.id).collect();
+        assert_eq!(dirty, all);
 
         // Clear dirty flags
         tree.clear_dirty_flags();
-        let dirty = tree.get_dirty_nodes();
-        assert!(dirty.is_empty());
+        assert!(tree.get_dirty_nodes().is_empty());
+
+        // Only the nodes whose flag is set are reported
+        let button = tree.get_by_id("nav-home").unwrap().id;
+        tree.get_mut(button).unwrap().state.dirty = true;
+        assert_eq!(tree.get_dirty_nodes(), [button]);
     }
 
     #[test]
@@ -1010,13 +1043,13 @@ mod tests {
         let container = tree.add_child(root, WidgetMeta::new("Container").id("container"));
         let _button = tree.add_child(container, WidgetMeta::new("Button").id("btn"));
 
-        // Descendant selector (space)
-        let result = tree.query_one("Container Button");
-        assert!(result.is_some());
+        let id_of = |selector: &str| tree.query_one(selector).and_then(|n| n.element_id());
+        // Descendant selector (space), across one level or two
+        assert_eq!(id_of("Container Button"), Some("btn"));
+        assert_eq!(id_of("App Button"), Some("btn"));
 
         // Child selector (>)
-        let result = tree.query_one("Container > Button");
-        assert!(result.is_some());
+        assert_eq!(id_of("Container > Button"), Some("btn"));
 
         // Should not match non-direct child
         let result = tree.query_one("App > Button");
@@ -1144,12 +1177,18 @@ mod tests {
     fn test_remove_node() {
         let mut tree = create_test_tree();
 
-        // Remove a child by ID
-        let content_id = tree.get_by_type("Container").first().unwrap().id;
-        tree.remove(content_id);
+        // The sidebar and its two buttons go; the root no longer lists it
+        let sidebar = tree.get_by_class("sidebar").first().unwrap().id;
+        let home = tree.get_by_id("nav-home").unwrap().id;
+        tree.remove(sidebar);
 
-        // Verify removed
-        assert!(tree.get(content_id).is_none());
+        assert!(tree.get(sidebar).is_none());
+        assert!(tree.get(home).is_none());
+        assert_eq!(tree.len(), 4);
+        assert!(tree.get_by_id("nav-home").is_none());
+        assert!(tree.query_all("Button").is_empty());
+        let content = tree.get_by_class("content").first().unwrap().id;
+        assert_eq!(tree.root().unwrap().children, [content]);
     }
 
     #[test]

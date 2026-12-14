@@ -22,183 +22,18 @@ mod value_parser_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::style::{
-        AlignSelf, BorderStyle, Color, Display, FlexDirection, FlexWrap, FontWeight, Overflow,
-        Position, Size, Spacing, Style, TextAlign, VisualStyle,
-    };
+    use crate::style::{BorderStyle, Color, Spacing, Style, TextDecoration};
 
-    #[test]
-    fn test_parse_empty() {
-        let sheet = parse("").unwrap();
-        assert!(sheet.rules.is_empty());
-        assert!(sheet.variables.is_empty());
-    }
+    // Parsing, keywords, colors and grid templates are tested in
+    // tests/runtime/style/parser/; these cover shorthands, text-decoration
+    // and var() substitution.
 
-    #[test]
-    fn test_parse_simple_rule() {
-        let css = ".button { color: red; }";
-        let sheet = parse(css).unwrap();
-
-        assert_eq!(sheet.rules.len(), 1);
-        assert_eq!(sheet.rules[0].selector, ".button");
-        assert_eq!(sheet.rules[0].declarations.len(), 1);
-        assert_eq!(sheet.rules[0].declarations[0].property, "color");
-        assert_eq!(sheet.rules[0].declarations[0].value, "red");
-    }
-
-    #[test]
-    fn test_parse_multiple_declarations() {
-        let css = ".box { width: 100; height: 50; padding: 4; }";
-        let sheet = parse(css).unwrap();
-
-        assert_eq!(sheet.rules[0].declarations.len(), 3);
-    }
-
-    #[test]
-    fn test_parse_css_variables() {
-        let css = r#"
-        :root {
-            --primary: #ff0000;
-            --spacing: 8;
-        }
-        .button { color: var(--primary); }
-    "#;
-        let sheet = parse(css).unwrap();
-
-        assert_eq!(
-            sheet.variables.get("--primary"),
-            Some(&"#ff0000".to_string())
-        );
-        assert_eq!(sheet.variables.get("--spacing"), Some(&"8".to_string()));
-        assert_eq!(sheet.rules.len(), 1);
-    }
-
-    #[test]
-    fn test_parse_comments() {
-        let css = r#"
-        /* This is a comment */
-        .box {
-            /* Another comment */
-            width: 100;
-        }
-    "#;
-        let sheet = parse(css).unwrap();
-        assert_eq!(sheet.rules.len(), 1);
-        assert_eq!(sheet.rules[0].declarations.len(), 1);
-    }
-
-    #[test]
-    fn test_apply_stylesheet() {
-        let css = r#"
-        .container {
-            display: flex;
-            flex-direction: column;
-            width: 200;
-            padding: 10;
-        }
-    "#;
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".container", &Style::default());
-
-        assert_eq!(style.layout.display, Display::Flex);
-        assert_eq!(style.layout.flex_direction, FlexDirection::Column);
-        assert_eq!(style.sizing.width, Size::Fixed(200));
-        assert_eq!(style.spacing.padding, Spacing::all(10));
-    }
-
-    #[test]
-    fn test_apply_color_hex() {
-        let css = ".text { color: #ff0000; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".text", &Style::default());
-        assert_eq!(style.visual.color, Color::RED);
-    }
-
-    #[test]
-    fn test_apply_color_rgb() {
-        let css = ".text { color: rgb(255, 0, 0); }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".text", &Style::default());
-        assert_eq!(style.visual.color, Color::RED);
-    }
-
-    #[test]
-    fn test_apply_color_named() {
-        let css = ".text { color: red; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".text", &Style::default());
-        assert_eq!(style.visual.color, Color::RED);
-    }
-
-    #[test]
-    fn test_apply_size() {
-        let css = ".box { width: 100; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".box", &Style::default());
-        assert_eq!(style.sizing.width, Size::Fixed(100));
-    }
-
-    #[test]
-    fn test_apply_with_variables() {
-        let css = r#"
-        :root {
-            --primary: #ff0000;
-        }
-        .text { color: var(--primary); }
-    "#;
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".text", &Style::default());
-
-        assert_eq!(style.visual.color, Color::RED);
-    }
-
-    #[test]
-    fn test_apply_grid_properties() {
-        let css = r#"
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 2fr;
-            grid-template-rows: auto 100px;
-        }
-    "#;
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".grid", &Style::default());
-
-        assert_eq!(style.layout.display, Display::Grid);
-        // Note: Current simplified implementation returns empty templates
-        // assert_eq!(style.layout.grid_template_columns.tracks.len(), 2);
-        // assert_eq!(style.layout.grid_template_rows.tracks.len(), 2);
-    }
-
-    #[test]
-    fn test_apply_position_properties() {
-        let css = r#"
-        .modal {
-            position: absolute;
-            top: 10;
-            left: 20;
-            z-index: 100;
-        }
-    "#;
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".modal", &Style::default());
-
-        assert_eq!(style.layout.position, Position::Absolute);
-        assert_eq!(style.spacing.top, Some(10));
-        assert_eq!(style.spacing.left, Some(20));
-        assert_eq!(style.visual.z_index, 100);
-    }
-
-    // Border shorthand tests
     #[test]
     fn test_border_shorthand_style_only() {
         let css = ".box { border: solid; }";
         let sheet = parse(css).unwrap();
         let style = sheet.apply(".box", &Style::default());
-        assert_eq!(
-            style.visual.border_style,
-            Some(crate::style::BorderStyle::Solid)
-        );
+        assert_eq!(style.visual.border_style, Some(BorderStyle::Solid));
     }
 
     #[test]
@@ -206,10 +41,7 @@ mod tests {
         let css = ".box { border: dashed red; }";
         let sheet = parse(css).unwrap();
         let style = sheet.apply(".box", &Style::default());
-        assert_eq!(
-            style.visual.border_style,
-            Some(crate::style::BorderStyle::Dashed)
-        );
+        assert_eq!(style.visual.border_style, Some(BorderStyle::Dashed));
         assert_eq!(style.visual.border_color, Color::RED);
     }
 
@@ -218,100 +50,19 @@ mod tests {
         let css = ".box { border: #00ff00 solid; }";
         let sheet = parse(css).unwrap();
         let style = sheet.apply(".box", &Style::default());
-        assert_eq!(
-            style.visual.border_style,
-            Some(crate::style::BorderStyle::Solid)
-        );
+        assert_eq!(style.visual.border_style, Some(BorderStyle::Solid));
         assert_eq!(style.visual.border_color, Color::GREEN);
     }
 
-    // Flex shorthand tests
     #[test]
     fn test_flex_shorthand() {
-        let css = ".item { flex: 2; }";
+        let css = ".item { flex: 2; } .rest { flex: 3 1 auto; }";
         let sheet = parse(css).unwrap();
         let style = sheet.apply(".item", &Style::default());
         assert_eq!(style.layout.flex_grow, 2.0);
-    }
-
-    #[test]
-    fn test_flex_wrap() {
-        let css = ".container { flex-wrap: wrap; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".container", &Style::default());
-        assert_eq!(style.layout.flex_wrap, FlexWrap::Wrap);
-    }
-
-    #[test]
-    fn test_flex_wrap_reverse() {
-        let css = ".container { flex-wrap: wrap-reverse; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".container", &Style::default());
-        assert_eq!(style.layout.flex_wrap, FlexWrap::WrapReverse);
-    }
-
-    #[test]
-    fn test_align_self() {
-        let css = ".item { align-self: center; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".item", &Style::default());
-        assert_eq!(style.layout.align_self, AlignSelf::Center);
-    }
-
-    #[test]
-    fn test_align_self_stretch() {
-        let css = ".item { align-self: stretch; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".item", &Style::default());
-        assert_eq!(style.layout.align_self, AlignSelf::Stretch);
-    }
-
-    #[test]
-    fn test_order() {
-        let css = ".item { order: -1; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".item", &Style::default());
-        assert_eq!(style.layout.order, -1);
-    }
-
-    #[test]
-    fn test_gap_property() {
-        let css = ".container { gap: 8; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".container", &Style::default());
-        assert_eq!(style.layout.gap, Some(8));
-    }
-
-    #[test]
-    fn test_apply_text_align() {
-        let css = ".centered { text-align: center; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".centered", &Style::default());
-        assert_eq!(style.visual.text_align, TextAlign::Center);
-    }
-
-    #[test]
-    fn test_apply_text_align_right() {
-        let css = ".right { text-align: right; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".right", &Style::default());
-        assert_eq!(style.visual.text_align, TextAlign::Right);
-    }
-
-    #[test]
-    fn test_apply_font_weight_bold() {
-        let css = ".bold { font-weight: bold; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".bold", &Style::default());
-        assert_eq!(style.visual.font_weight, FontWeight::Bold);
-    }
-
-    #[test]
-    fn test_apply_font_weight_700() {
-        let css = ".bold { font-weight: 700; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".bold", &Style::default());
-        assert_eq!(style.visual.font_weight, FontWeight::Bold);
+        // Only the first value, the grow factor, is read
+        let style = sheet.apply(".rest", &Style::default());
+        assert_eq!(style.layout.flex_grow, 3.0);
     }
 
     #[test]
@@ -345,38 +96,16 @@ mod tests {
     fn test_apply_text_decoration_none() {
         let css = ".plain { text-decoration: none; }";
         let sheet = parse(css).unwrap();
-        let style = sheet.apply(".plain", &Style::default());
-        assert!(!style.visual.text_decoration.underline);
-        assert!(!style.visual.text_decoration.line_through);
-    }
-
-    #[test]
-    fn test_text_align_inherited() {
-        let parent = Style {
-            visual: VisualStyle {
-                text_align: TextAlign::Center,
-                ..Default::default()
-            },
-            ..Default::default()
+        // Over a base with both lines, so a `none` that did nothing would fail
+        let mut base = Style::default();
+        base.visual.text_decoration = TextDecoration {
+            underline: true,
+            line_through: true,
         };
-        let child = Style::inherit(&parent);
-        assert_eq!(child.visual.text_align, TextAlign::Center);
+        let style = sheet.apply(".plain", &base);
+        assert_eq!(style.visual.text_decoration, TextDecoration::default());
     }
 
-    #[test]
-    fn test_font_weight_inherited() {
-        let parent = Style {
-            visual: VisualStyle {
-                font_weight: FontWeight::Bold,
-                ..Default::default()
-            },
-            ..Default::default()
-        };
-        let child = Style::inherit(&parent);
-        assert_eq!(child.visual.font_weight, FontWeight::Bold);
-    }
-
-    // var() fallback tests
     #[test]
     fn test_var_with_fallback() {
         let css = ".text { color: var(--missing, #00ff00); }";
@@ -395,8 +124,6 @@ mod tests {
         let style = sheet.apply(".text", &Style::default());
         assert_eq!(style.visual.color, Color::RED);
     }
-
-    // var() inside multi-token values
 
     #[test]
     fn test_var_inside_border_shorthand() {
@@ -489,117 +216,5 @@ mod tests {
         let sheet = parse(css).unwrap();
         let style = sheet.apply(".text", &Style::default());
         assert_eq!(style.visual.color, Color::rgb(255, 165, 0));
-    }
-
-    // HSL color tests
-    #[test]
-    fn test_parse_hsl_red() {
-        let css = ".text { color: hsl(0, 100%, 50%); }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".text", &Style::default());
-        assert_eq!(style.visual.color, Color::rgb(255, 0, 0));
-    }
-
-    #[test]
-    fn test_parse_hsl_green() {
-        let css = ".text { color: hsl(120, 100%, 50%); }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".text", &Style::default());
-        assert_eq!(style.visual.color, Color::rgb(0, 255, 0));
-    }
-
-    #[test]
-    fn test_parse_hsl_blue() {
-        let css = ".text { color: hsl(240, 100%, 50%); }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".text", &Style::default());
-        assert_eq!(style.visual.color, Color::rgb(0, 0, 255));
-    }
-
-    #[test]
-    fn test_parse_hsl_gray() {
-        let css = ".text { color: hsl(0, 0%, 50%); }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".text", &Style::default());
-        assert_eq!(style.visual.color, Color::rgb(128, 128, 128));
-    }
-
-    // Named color tests
-    #[test]
-    fn test_named_color_orange() {
-        let css = ".text { color: orange; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".text", &Style::default());
-        assert_eq!(style.visual.color, Color::rgb(255, 165, 0));
-    }
-
-    #[test]
-    fn test_named_color_rebeccapurple() {
-        let css = ".text { color: rebeccapurple; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".text", &Style::default());
-        assert_eq!(style.visual.color, Color::rgb(102, 51, 153));
-    }
-
-    #[test]
-    fn test_named_color_teal() {
-        let css = ".text { color: teal; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".text", &Style::default());
-        assert_eq!(style.visual.color, Color::rgb(0, 128, 128));
-    }
-
-    #[test]
-    fn test_named_color_transparent() {
-        let css = ".text { color: transparent; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".text", &Style::default());
-        assert_eq!(style.visual.color, Color::TRANSPARENT);
-    }
-
-    #[test]
-    fn test_named_color_aqua_is_cyan() {
-        let css = ".text { color: aqua; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".text", &Style::default());
-        assert_eq!(style.visual.color, Color::CYAN);
-    }
-
-    #[test]
-    fn test_overflow_hidden() {
-        let css = ".box { overflow: hidden; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".box", &Style::default());
-        assert_eq!(style.visual.overflow, Overflow::Hidden);
-    }
-
-    #[test]
-    fn test_overflow_scroll() {
-        let css = ".box { overflow: scroll; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".box", &Style::default());
-        assert_eq!(style.visual.overflow, Overflow::Scroll);
-    }
-
-    #[test]
-    fn test_overflow_auto() {
-        let css = ".box { overflow: auto; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".box", &Style::default());
-        assert_eq!(style.visual.overflow, Overflow::Auto);
-    }
-
-    #[test]
-    fn test_overflow_visible() {
-        let css = ".box { overflow: visible; }";
-        let sheet = parse(css).unwrap();
-        let style = sheet.apply(".box", &Style::default());
-        assert_eq!(style.visual.overflow, Overflow::Visible);
-    }
-
-    #[test]
-    fn test_overflow_default() {
-        let style = Style::default();
-        assert_eq!(style.visual.overflow, Overflow::Visible);
     }
 }

@@ -108,13 +108,6 @@ mod tests {
         assert_eq!(not.to_string(), ":not(:disabled)");
     }
 
-    #[test]
-    fn test_pseudo_class_clone() {
-        let p = PseudoClass::Focus;
-        let cloned = p.clone();
-        assert_eq!(p, cloned);
-    }
-
     // SelectorPart tests
     #[test]
     fn test_selector_part_new() {
@@ -160,7 +153,10 @@ mod tests {
         let part = SelectorPart::element("Button")
             .with_class("primary")
             .with_class("large");
-        assert_eq!(part.classes.len(), 2);
+        assert_eq!(
+            part.classes,
+            vec!["primary".to_string(), "large".to_string()]
+        );
     }
 
     #[test]
@@ -280,18 +276,10 @@ mod tests {
             message: "test error".to_string(),
             position: 5,
         };
-        let msg = err.to_string();
-        assert!(msg.contains("5"));
-        assert!(msg.contains("test error"));
-    }
-
-    #[test]
-    fn test_selector_parse_error_is_error() {
-        let err: Box<dyn std::error::Error> = Box::new(SelectorParseError {
-            message: "test".to_string(),
-            position: 0,
-        });
-        assert!(err.to_string().contains("test"));
+        assert_eq!(err.to_string(), "Selector parse error at 5: test error");
+        // The same text through `dyn Error`
+        let err: Box<dyn std::error::Error> = Box::new(err);
+        assert_eq!(err.to_string(), "Selector parse error at 5: test error");
     }
 
     // Parser tests
@@ -326,8 +314,10 @@ mod tests {
         let part = &sel.parts[0].0;
         assert_eq!(part.element, Some("Button".to_string()));
         assert_eq!(part.id, Some("submit".to_string()));
-        assert!(part.classes.contains(&"primary".to_string()));
-        assert!(part.classes.contains(&"large".to_string()));
+        assert_eq!(
+            part.classes,
+            vec!["primary".to_string(), "large".to_string()]
+        );
     }
 
     #[test]
@@ -551,7 +541,8 @@ mod tests {
     #[test]
     fn test_parse_multiple_selectors() {
         let sels = parse_selectors("Button, Input, .primary").unwrap();
-        assert_eq!(sels.len(), 3);
+        let printed: Vec<String> = sels.iter().map(ToString::to_string).collect();
+        assert_eq!(printed, ["Button", "Input", ".primary"]);
     }
 
     #[test]
@@ -587,10 +578,15 @@ mod tests {
 
     #[test]
     fn test_selector_display() {
-        let sel = parse_selector(".sidebar > Button").unwrap();
-        let display = sel.to_string();
-        assert!(display.contains("sidebar"));
-        assert!(display.contains("Button"));
+        for css in [
+            ".sidebar > Button",
+            ".sidebar Button",
+            "Label + Input",
+            "Label ~ Input",
+            "Box > .a:focus Button#x",
+        ] {
+            assert_eq!(parse_selector(css).unwrap().to_string(), css);
+        }
     }
 
     // Identifier length limit tests (DoS prevention)
@@ -637,8 +633,11 @@ mod tests {
     fn test_parse_error_attribute_name_too_long() {
         // Create a 257-character attribute name
         let long_attr = "d".repeat(257);
-        let result = parse_selector(&format!("[{}]", long_attr));
-        assert!(result.is_err());
+        let err = parse_selector(&format!("[{}]", long_attr)).unwrap_err();
+        assert!(err.message.contains("Identifier exceeds maximum length"));
+        // At the limit the name is accepted
+        let sel = parse_selector(&format!("[{}]", "d".repeat(256))).unwrap();
+        assert_eq!(sel.parts[0].0.attributes[0].name.len(), 256);
     }
 
     // NthExpr An+B tests

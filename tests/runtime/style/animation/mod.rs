@@ -5,30 +5,24 @@ mod presets;
 mod timing;
 
 use revue::style::{
-    AnimationDirection, AnimationFillMode, AnimationGroup, AnimationState, CssKeyframe,
-    KeyframeAnimation, Stagger, Tween,
+    Animation, AnimationDirection, AnimationFillMode, AnimationGroup, AnimationState, CssKeyframe,
+    GroupMode, KeyframeAnimation, Stagger, Tween,
 };
 use std::time::Duration;
 
 #[test]
-fn test_animation_state_eq() {
-    assert_eq!(AnimationState::Pending, AnimationState::Pending);
-    assert_eq!(AnimationState::Running, AnimationState::Running);
-    assert_eq!(AnimationState::Paused, AnimationState::Paused);
-    assert_eq!(AnimationState::Completed, AnimationState::Completed);
-}
-
-#[test]
-fn test_animation_state_clone() {
-    let state = AnimationState::Running;
-    let copied = state;
-    assert_eq!(state, copied);
-}
-
-#[test]
-fn test_tween_new() {
-    let tween = Tween::new(0.0, 100.0, Duration::from_secs(1));
+fn test_tween_new_and_default() {
+    let tween = Tween::new(5.0, 100.0, Duration::from_secs(1));
     assert_eq!(tween.state(), AnimationState::Pending);
+    assert_eq!((tween.from, tween.to), (5.0, 100.0));
+    assert_eq!(tween.duration, Duration::from_secs(1));
+    assert_eq!(tween.delay, Duration::ZERO);
+    assert_eq!(tween.repeat, 0);
+    assert!(!tween.reverse);
+
+    let tween = Tween::default();
+    assert_eq!((tween.from, tween.to), (0.0, 1.0));
+    assert_eq!(tween.duration, Duration::from_millis(300));
 }
 
 #[test]
@@ -83,9 +77,9 @@ fn test_tween_reset() {
 }
 
 #[test]
-fn test_tween_value_pending() {
-    let mut tween = Tween::new(0.0, 100.0, Duration::from_secs(1));
-    assert_eq!(tween.value(), 0.0);
+fn test_tween_value_pending_is_from() {
+    let mut tween = Tween::new(10.0, 100.0, Duration::from_secs(1));
+    assert_eq!(tween.value(), 10.0);
 }
 
 #[test]
@@ -95,24 +89,32 @@ fn test_tween_progress_pending() {
 }
 
 #[test]
-fn test_tween_is_completed() {
-    let tween = Tween::new(0.0, 100.0, Duration::from_millis(1));
-    assert!(!tween.is_completed());
-}
-
-#[test]
 fn test_keyframe_animation_new() {
     let anim = KeyframeAnimation::new("test");
     assert_eq!(anim.name(), "test");
     assert_eq!(anim.state(), AnimationState::Pending);
+    assert_eq!(anim.duration, Duration::from_millis(300));
+    assert_eq!(anim.delay, Duration::ZERO);
+    assert_eq!(anim.iterations, 1);
+    assert_eq!(anim.direction, AnimationDirection::Normal);
+    assert_eq!(anim.fill_mode, AnimationFillMode::None);
 }
 
 #[test]
-fn test_keyframe_animation_keyframe() {
-    let anim = KeyframeAnimation::new("test")
-        .keyframe(0, |kf| kf.set("opacity", 0.0))
-        .keyframe(100, |kf| kf.set("opacity", 1.0));
-    assert!(!anim.is_running());
+fn test_keyframe_animation_infinite_is_zero_iterations() {
+    let anim = KeyframeAnimation::new("test").iterations(3).infinite();
+    assert_eq!(anim.iterations, 0);
+}
+
+#[test]
+fn test_keyframe_animation_before_start_shows_the_first_keyframe() {
+    // Added out of order: the 0% frame is still the first
+    let mut anim = KeyframeAnimation::new("test")
+        .keyframe(100, |kf| kf.set("opacity", 1.0))
+        .keyframe(0, |kf| kf.set("opacity", 0.2));
+    assert_eq!(anim.get("opacity"), 0.2);
+    // No keyframes at all: 0
+    assert_eq!(KeyframeAnimation::new("empty").get("opacity"), 0.0);
 }
 
 #[test]
@@ -146,28 +148,9 @@ fn test_animation_direction_default() {
 }
 
 #[test]
-fn test_animation_direction_variants() {
-    assert_eq!(AnimationDirection::Normal, AnimationDirection::Normal);
-    assert_eq!(AnimationDirection::Reverse, AnimationDirection::Reverse);
-    assert_eq!(AnimationDirection::Alternate, AnimationDirection::Alternate);
-    assert_eq!(
-        AnimationDirection::AlternateReverse,
-        AnimationDirection::AlternateReverse
-    );
-}
-
-#[test]
 fn test_animation_fill_mode_default() {
     let fill = AnimationFillMode::default();
     assert_eq!(fill, AnimationFillMode::None);
-}
-
-#[test]
-fn test_animation_fill_mode_variants() {
-    assert_eq!(AnimationFillMode::None, AnimationFillMode::None);
-    assert_eq!(AnimationFillMode::Forwards, AnimationFillMode::Forwards);
-    assert_eq!(AnimationFillMode::Backwards, AnimationFillMode::Backwards);
-    assert_eq!(AnimationFillMode::Both, AnimationFillMode::Both);
 }
 
 #[test]
@@ -212,6 +195,60 @@ fn test_stagger() {
     assert_eq!(stagger.delay_for(0), Duration::ZERO);
     assert_eq!(stagger.delay_for(1), Duration::from_millis(50));
     assert_eq!(stagger.delay_for(4), Duration::from_millis(200));
+    // The last delay, then the item itself
+    assert_eq!(
+        stagger.total_duration(Duration::from_millis(100)),
+        Duration::from_millis(300)
+    );
+}
+
+#[test]
+fn test_stagger_start_delay_comes_before_every_item() {
+    let stagger =
+        Stagger::new(3, Duration::from_millis(100)).start_delay(Duration::from_millis(50));
+    assert_eq!(stagger.delay_for(0), Duration::from_millis(50));
+    assert_eq!(stagger.delay_for(1), Duration::from_millis(150));
+    assert_eq!(stagger.delay_for(2), Duration::from_millis(250));
+    assert_eq!(
+        stagger.total_duration(Duration::from_millis(100)),
+        Duration::from_millis(350)
+    );
+}
+
+#[test]
+fn test_stagger_with_no_or_one_item() {
+    // No items: only the start delay, and nothing to run
+    let none = Stagger::new(0, Duration::from_millis(50)).start_delay(Duration::from_millis(30));
+    assert_eq!(none.delay_for(0), Duration::from_millis(30));
+    assert_eq!(
+        none.total_duration(Duration::from_millis(100)),
+        Duration::ZERO
+    );
+    assert!(none.apply(|_| KeyframeAnimation::new("x")).is_empty());
+
+    // One item starts at once, with an easing too
+    let one = Stagger::new(1, Duration::from_millis(50)).easing(revue::style::easing::ease_out);
+    assert_eq!(one.delay_for(0), Duration::ZERO);
+    assert_eq!(
+        one.total_duration(Duration::from_millis(100)),
+        Duration::from_millis(100)
+    );
+}
+
+#[test]
+fn test_stagger_apply_sets_each_delay() {
+    let stagger = Stagger::new(3, Duration::from_millis(50)).start_delay(Duration::from_millis(10));
+    let animations = stagger
+        .apply(|i| KeyframeAnimation::new(format!("anim-{i}")).delay(Duration::from_secs(9)));
+    let got: Vec<(&str, Duration)> = animations.iter().map(|a| (a.name(), a.delay)).collect();
+    assert_eq!(
+        got,
+        [
+            ("anim-0", Duration::from_millis(10)),
+            ("anim-1", Duration::from_millis(60)),
+            ("anim-2", Duration::from_millis(110)),
+        ]
+    );
 }
 
 #[test]
@@ -292,19 +329,30 @@ fn test_group_total_duration_with_an_endless_animation_is_max() {
 }
 
 #[test]
-fn test_animation_group_parallel() {
-    let group = AnimationGroup::parallel()
-        .with_animation(KeyframeAnimation::new("a").duration(Duration::from_millis(100)))
-        .with_animation(KeyframeAnimation::new("b").duration(Duration::from_millis(200)));
-
-    assert_eq!(group.total_duration(), Duration::from_millis(200));
+fn test_group_mode_default_is_parallel() {
+    assert_eq!(GroupMode::default(), GroupMode::Parallel);
 }
 
 #[test]
-fn test_animation_group_sequential() {
-    let group = AnimationGroup::sequential()
-        .with_animation(KeyframeAnimation::new("a").duration(Duration::from_millis(100)))
-        .with_animation(KeyframeAnimation::new("b").duration(Duration::from_millis(200)));
+fn test_animation_drives_every_tween() {
+    use AnimationState::{Paused, Pending, Running};
+    let tween = || Tween::new(0.0, 1.0, Duration::from_secs(1));
+    let mut anim = Animation::new("pair").tween(tween()).tween(tween());
+    assert_eq!(anim.name, "pair");
+    let states = |a: &Animation| a.tweens.iter().map(Tween::state).collect::<Vec<_>>();
 
-    assert_eq!(group.total_duration(), Duration::from_millis(300));
+    anim.start();
+    assert_eq!(states(&anim), [Running, Running]);
+    anim.pause();
+    assert_eq!(states(&anim), [Paused, Paused]);
+    anim.resume();
+    assert_eq!(states(&anim), [Running, Running]);
+    anim.reset();
+    assert_eq!(states(&anim), [Pending, Pending]);
+    assert!(!anim.is_completed());
+}
+
+#[test]
+fn test_animation_without_tweens_is_completed() {
+    assert!(Animation::new("empty").is_completed());
 }

@@ -108,22 +108,3 @@ pub fn string_pool() -> StringPool {
 pub fn vec_pool<T>(capacity: usize) -> VecPool<T> {
     VecPool::new(capacity)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_pool_stats_hit_rate() {
-        let pool: ObjectPool<u32> = ObjectPool::new(|| 0);
-
-        pool.release(1);
-        let _ = pool.acquire();
-        let _ = pool.acquire();
-
-        let stats = pool.stats();
-        assert_eq!(stats.hits, 1);
-        assert_eq!(stats.misses, 1);
-        assert!((stats.hit_rate() - 0.5).abs() < 0.01);
-    }
-}

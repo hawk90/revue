@@ -40,67 +40,66 @@ impl DomRenderer {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::dom::WidgetMeta;
+    use crate::style::{parse_css, Spacing};
 
-    #[test]
-    fn test_with_stylesheet() {
-        let stylesheet = StyleSheet::new();
-        let renderer = DomRenderer::with_stylesheet(stylesheet);
-        assert!(renderer.tree().is_empty());
-        assert!(renderer.styles.is_empty());
-        assert!(renderer.cached_selectors.is_none());
-    }
-
-    #[test]
-    fn test_set_stylesheet() {
-        let mut renderer = DomRenderer::with_stylesheet(StyleSheet::new());
-        let new_stylesheet = StyleSheet::new();
-
-        renderer.set_stylesheet(new_stylesheet);
-
-        // Caches should be invalidated
-        assert!(renderer.styles.is_empty());
-        assert!(renderer.cached_selectors.is_none());
-    }
-
-    #[test]
-    fn test_stylesheet_mut() {
-        let mut renderer = DomRenderer::with_stylesheet(StyleSheet::new());
-
-        {
-            let _sheet = renderer.stylesheet_mut();
-            // Caches should be invalidated after getting mutable access
-            assert!(renderer.styles.is_empty());
-            assert!(renderer.cached_selectors.is_none());
-        }
-    }
-
-    #[test]
-    fn test_invalidate_styles() {
-        let mut renderer = DomRenderer::with_stylesheet(StyleSheet::new());
-        use crate::dom::DomId;
-        let dom_id = DomId::new(1);
+    /// A renderer whose one node is styled, so both caches are full
+    fn styled(css: &str) -> DomRenderer {
+        let mut renderer = DomRenderer::with_stylesheet(parse_css(css).unwrap());
+        renderer.build_tree(WidgetMeta::new("Button"), vec![]);
+        renderer.compute_styles_with_inheritance();
+        assert!(renderer.cached_selectors.is_some());
+        assert_eq!(renderer.styles.len(), 1);
         renderer
-            .styles
-            .insert(dom_id, crate::style::Style::default());
-        renderer.cached_selectors = Some(crate::dom::cascade::CompiledSelectors::new(
-            &renderer.stylesheet,
-        ));
+    }
+
+    /// The root's padding, computed again from the current stylesheet
+    fn padding(renderer: &mut DomRenderer) -> Spacing {
+        let root = renderer.tree().root_id().unwrap();
+        renderer.compute_styles_with_inheritance();
+        renderer.computed_style(root).unwrap().spacing.padding
+    }
+
+    fn assert_caches_empty(renderer: &DomRenderer) {
+        assert!(renderer.styles.is_empty());
+        assert!(renderer.cached_selectors.is_none());
+    }
+
+    #[test]
+    fn with_stylesheet_styles_with_that_stylesheet() {
+        let mut renderer = styled("Button { padding: 1; }");
+        assert_eq!(padding(&mut renderer), Spacing::all(1));
+    }
+
+    #[test]
+    fn set_stylesheet_drops_both_caches_and_styles_with_the_new_rules() {
+        let mut renderer = styled("Button { padding: 1; }");
+
+        renderer.set_stylesheet(parse_css("Button { padding: 2; }").unwrap());
+
+        assert_caches_empty(&renderer);
+        assert_eq!(padding(&mut renderer), Spacing::all(2));
+    }
+
+    #[test]
+    fn stylesheet_mut_drops_both_caches_and_styles_with_the_edited_rules() {
+        let mut renderer = styled("Button { padding: 1; }");
+
+        // Dropped on access, before any edit
+        let sheet = renderer.stylesheet_mut();
+        sheet.rules[0].declarations[0].value = "3".to_string();
+
+        assert_caches_empty(&renderer);
+        assert_eq!(padding(&mut renderer), Spacing::all(3));
+    }
+
+    #[test]
+    fn invalidate_styles_drops_both_caches_and_keeps_the_rules() {
+        let mut renderer = styled("Button { padding: 1; }");
 
         renderer.invalidate_styles();
 
-        assert!(renderer.styles.is_empty());
-        assert!(renderer.cached_selectors.is_none());
-    }
-
-    #[test]
-    fn test_stylesheet_mut_invalidates_on_access() {
-        let mut renderer = DomRenderer::with_stylesheet(StyleSheet::new());
-        renderer.cached_selectors = Some(crate::dom::cascade::CompiledSelectors::new(
-            &renderer.stylesheet,
-        ));
-
-        // Accessing stylesheet_mut should invalidate cached selectors
-        let _sheet = renderer.stylesheet_mut();
-        assert!(renderer.cached_selectors.is_none());
+        assert_caches_empty(&renderer);
+        assert_eq!(padding(&mut renderer), Spacing::all(1));
     }
 }

@@ -120,27 +120,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_dom_renderer_tree() {
-        // Can't directly create DomRenderer since new_internal is pub(crate)
-        // But we can test the public API through other constructors
-        let renderer = DomRenderer::with_stylesheet(crate::style::StyleSheet::new());
-        let tree = renderer.tree();
-        assert!(tree.is_empty());
+    fn tree_mut_changes_the_tree_that_tree_returns() {
+        let mut renderer = DomRenderer::with_stylesheet(StyleSheet::new());
+        assert!(renderer.tree().is_empty());
+
+        let root = renderer
+            .tree_mut()
+            .create_root(crate::dom::WidgetMeta::new("App"));
+
+        assert_eq!(renderer.tree().root_id(), Some(root));
+        assert_eq!(renderer.tree().len(), 1);
     }
 
     #[test]
-    fn test_dom_renderer_tree_mut() {
-        let mut renderer = DomRenderer::with_stylesheet(crate::style::StyleSheet::new());
-        let tree = renderer.tree_mut();
-        assert!(tree.is_empty());
-    }
-
-    #[test]
-    fn test_dom_renderer_tree_and_tree_mut_different() {
-        let mut renderer = DomRenderer::with_stylesheet(crate::style::StyleSheet::new());
-        let tree_ref = renderer.tree() as *const DomTree;
-        let tree_mut = renderer.tree_mut() as *const DomTree;
-        // Both should point to the same tree
-        assert_eq!(tree_ref, tree_mut);
+    fn take_structure_dirty_reports_the_flag_once() {
+        let mut renderer = DomRenderer::with_stylesheet(StyleSheet::new());
+        assert!(!renderer.take_structure_dirty());
+        renderer.structure_dirty = true;
+        assert!(renderer.take_structure_dirty());
+        assert!(!renderer.take_structure_dirty());
     }
 }

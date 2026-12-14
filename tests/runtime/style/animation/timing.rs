@@ -335,6 +335,40 @@ fn test_choreographer_staggered_set_starts_and_completes() {
 }
 
 #[test]
+fn test_choreographer_runs_a_named_group_to_its_end() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut c = Choreographer::new();
+    c.add_group(
+        "g",
+        AnimationGroup::sequential()
+            .with_animation(x_anim())
+            .with_animation(x_anim()),
+    );
+    assert!(!c.is_completed("g"));
+    c.start("g");
+    time.advance_ms(150);
+    c.update();
+    assert!(!c.is_completed("g"));
+    time.advance_ms(50);
+    c.update();
+    assert!(c.is_completed("g"));
+}
+
+#[test]
+fn test_choreographer_staggered_set_shows_its_first_frame_before_start() {
+    let mut c = Choreographer::new();
+    c.add_staggered("rows", 2, ms(50), |_| {
+        KeyframeAnimation::new("x")
+            .keyframe(0, |k| k.set("x", 10.0))
+            .keyframe(100, |k| k.set("x", 100.0))
+    });
+    assert_eq!(c.get_staggered("rows", 0, "x"), 10.0);
+    assert_eq!(c.get_staggered("rows", 1, "x"), 10.0);
+    assert!(!c.is_completed("rows"));
+}
+
+#[test]
 fn test_choreographer_starts_and_updates_a_named_group() {
     let time = MockTime::new();
     let _clock = time.install();
@@ -782,6 +816,93 @@ fn test_tween_presets_use_their_own_curve_and_duration() {
         assert_eq!(tween.value(), 1.0, "{name}");
         assert!(tween.is_completed(), "{name}");
     }
+}
+
+#[test]
+fn test_tween_presets_run_between_their_own_ends() {
+    use revue::style::{easing, Animations};
+    let time = MockTime::new();
+    let _clock = time.install();
+    for (name, mut tween, from, to, curve) in [
+        (
+            "fade_out",
+            Animations::fade_out(ms(100)),
+            1.0,
+            0.0,
+            easing::ease_in as fn(f32) -> f32,
+        ),
+        (
+            "slide_in_left",
+            Animations::slide_in_left(30.0, ms(100)),
+            -30.0,
+            0.0,
+            easing::ease_out_cubic,
+        ),
+        (
+            "slide_in_right",
+            Animations::slide_in_right(30.0, ms(100)),
+            30.0,
+            0.0,
+            easing::ease_out_cubic,
+        ),
+    ] {
+        assert_eq!(tween.value(), from, "{name} before start");
+        tween.start();
+        time.advance_ms(40);
+        let want = from + (to - from) * curve(0.4);
+        assert_near(tween.value(), want);
+        time.advance_ms(60);
+        assert_eq!(tween.value(), to, "{name}");
+        assert!(tween.is_completed(), "{name}");
+    }
+}
+
+#[test]
+fn test_pulse_goes_up_and_back_without_end() {
+    use revue::style::{easing, Animations};
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut pulse = Animations::pulse(ms(100));
+    pulse.start();
+    time.advance_ms(40);
+    assert_near(pulse.value(), 1.0 + 0.2 * easing::ease_in_out(0.4));
+    // The second run comes back from 1.2
+    time.advance_ms(100);
+    assert_near(pulse.value(), 1.2 - 0.2 * easing::ease_in_out(0.4));
+    // Still going a long time later
+    time.advance_ms(1_000_000);
+    pulse.value();
+    assert!(pulse.is_running());
+}
+
+#[test]
+fn test_tween_easing_shapes_the_value() {
+    use revue::style::easing;
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut linear = Tween::new(0.0, 100.0, ms(100));
+    let mut eased = Tween::new(0.0, 100.0, ms(100)).easing(easing::ease_in);
+    linear.start();
+    eased.start();
+    time.advance_ms(50);
+    assert_near(linear.value(), 50.0);
+    assert_near(eased.value(), 25.0);
+}
+
+#[test]
+fn test_keyframe_easing_and_cubic_bezier_shape_the_value() {
+    use revue::style::easing;
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut eased = x_anim().easing(easing::ease_in);
+    // CSS ease-in: 0.3154 of the way at half the time
+    let mut bezier = x_anim().cubic_bezier(0.42, 0.0, 1.0, 1.0);
+    eased.start();
+    bezier.start();
+    time.advance_ms(50);
+    assert_near(eased.get("x"), 25.0);
+    let got = bezier.get("x");
+    assert!((got - 31.5357).abs() < 1e-2, "{got}");
 }
 
 #[test]

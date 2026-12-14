@@ -1,27 +1,9 @@
-//! Tests for the CSS value parsers: colors, sizes, grid templates and
-//! placements, and spacing shorthands
+//! Tests for the CSS value parsers: sizes, grid templates and placements,
+//! and spacing shorthands. Colors are tested through `apply` in
+//! tests/runtime/style/parser/values.rs
 
 use super::*;
-use crate::style::{Color, GridTrack, Size, Style};
-
-#[test]
-fn test_parse_color_hex() {
-    assert_eq!(parse_color("#ff0000"), Some(Color::RED));
-    assert_eq!(parse_color("#00ff00"), Some(Color::GREEN));
-    assert_eq!(parse_color("#f00"), Some(Color::RED));
-}
-
-#[test]
-fn test_parse_color_rgb() {
-    assert_eq!(parse_color("rgb(255, 0, 0)"), Some(Color::RED));
-    assert_eq!(parse_color("rgb(0, 255, 0)"), Some(Color::GREEN));
-}
-
-#[test]
-fn test_parse_color_named() {
-    assert_eq!(parse_color("red"), Some(Color::RED));
-    assert_eq!(parse_color("WHITE"), Some(Color::WHITE));
-}
+use crate::style::{GridTrack, Size, Style};
 
 #[test]
 fn test_parse_size() {
@@ -33,19 +15,18 @@ fn test_parse_size() {
 
 #[test]
 fn test_parse_grid_template() {
-    let template = parse_grid_template("1fr 2fr 1fr").unwrap();
-    assert_eq!(template.tracks.len(), 3);
-    assert!(matches!(template.tracks[0], GridTrack::Fr(v) if (v - 1.0).abs() < 0.01));
-    assert!(matches!(template.tracks[1], GridTrack::Fr(v) if (v - 2.0).abs() < 0.01));
+    assert_eq!(
+        parse_grid_template("1fr 2fr 1fr").unwrap().tracks,
+        vec![GridTrack::Fr(1.0), GridTrack::Fr(2.0), GridTrack::Fr(1.0)]
+    );
 }
 
 #[test]
 fn test_parse_grid_template_mixed() {
-    let template = parse_grid_template("100px auto 1fr").unwrap();
-    assert_eq!(template.tracks.len(), 3);
-    assert!(matches!(template.tracks[0], GridTrack::Fixed(100)));
-    assert!(matches!(template.tracks[1], GridTrack::Auto));
-    assert!(matches!(template.tracks[2], GridTrack::Fr(_)));
+    assert_eq!(
+        parse_grid_template("100px auto 1fr").unwrap().tracks,
+        vec![GridTrack::Fixed(100), GridTrack::Auto, GridTrack::Fr(1.0)]
+    );
 }
 
 #[test]
@@ -71,55 +52,64 @@ fn test_parse_grid_placement_range() {
 
 #[test]
 fn test_parse_grid_template_repeat() {
-    // Test repeat() function parsing with byte-slicing
-    let template = parse_grid_template("repeat(3, 1fr)").unwrap();
-    assert_eq!(template.tracks.len(), 3);
-    assert!(matches!(template.tracks[0], GridTrack::Fr(v) if (v - 1.0).abs() < 0.01));
-    assert!(matches!(template.tracks[1], GridTrack::Fr(v) if (v - 1.0).abs() < 0.01));
-    assert!(matches!(template.tracks[2], GridTrack::Fr(v) if (v - 1.0).abs() < 0.01));
+    assert_eq!(
+        parse_grid_template("repeat(3, 1fr)").unwrap().tracks,
+        vec![GridTrack::Fr(1.0); 3]
+    );
 }
 
 #[test]
 fn test_parse_grid_template_repeat_fixed() {
-    // Test repeat() with fixed values
-    let template = parse_grid_template("repeat(2, 100px)").unwrap();
-    assert_eq!(template.tracks.len(), 2);
-    assert!(matches!(template.tracks[0], GridTrack::Fixed(100)));
-    assert!(matches!(template.tracks[1], GridTrack::Fixed(100)));
+    assert_eq!(
+        parse_grid_template("repeat(2, 100px)").unwrap().tracks,
+        vec![GridTrack::Fixed(100); 2]
+    );
 }
 
 #[test]
 fn test_parse_grid_template_minmax() {
-    // Test minmax() function parsing with byte-slicing
-    let template = parse_grid_template("minmax(100px, 1fr)").unwrap();
-    assert_eq!(template.tracks.len(), 1);
-    // Currently uses max value (simplified implementation)
-    assert!(matches!(template.tracks[0], GridTrack::Fr(_)));
+    // minmax(min, max) becomes its max track (#1942)
+    assert_eq!(
+        parse_grid_template("minmax(100px, 2fr)").unwrap().tracks,
+        vec![GridTrack::Fr(2.0)]
+    );
+    assert_eq!(
+        parse_grid_template("minmax(1fr, 30px)").unwrap().tracks,
+        vec![GridTrack::Fixed(30)]
+    );
 }
 
 #[test]
 fn test_parse_grid_template_repeat_with_minmax() {
-    // Test nested repeat() with minmax()
-    let template = parse_grid_template("repeat(2, minmax(50px, 1fr))").unwrap();
-    assert_eq!(template.tracks.len(), 2);
+    assert_eq!(
+        parse_grid_template("repeat(2, minmax(50px, 3fr))")
+            .unwrap()
+            .tracks,
+        vec![GridTrack::Fr(3.0); 2]
+    );
 }
 
 #[test]
 fn test_parse_grid_template_complex() {
-    // Test complex grid template with mixed values
-    let template = parse_grid_template("100px repeat(2, 1fr) auto").unwrap();
-    assert_eq!(template.tracks.len(), 4);
-    assert!(matches!(template.tracks[0], GridTrack::Fixed(100)));
-    assert!(matches!(template.tracks[1], GridTrack::Fr(_)));
-    assert!(matches!(template.tracks[2], GridTrack::Fr(_)));
-    assert!(matches!(template.tracks[3], GridTrack::Auto));
+    assert_eq!(
+        parse_grid_template("100px repeat(2, 1fr) auto")
+            .unwrap()
+            .tracks,
+        vec![
+            GridTrack::Fixed(100),
+            GridTrack::Fr(1.0),
+            GridTrack::Fr(1.0),
+            GridTrack::Auto
+        ]
+    );
 }
 
 #[test]
 fn test_parse_grid_template_whitespace() {
-    // Test that whitespace is handled correctly
-    let template = parse_grid_template("  1fr   2fr   ").unwrap();
-    assert_eq!(template.tracks.len(), 2);
+    assert_eq!(
+        parse_grid_template("  1fr   2fr   ").unwrap().tracks,
+        vec![GridTrack::Fr(1.0), GridTrack::Fr(2.0)]
+    );
 }
 
 #[test]

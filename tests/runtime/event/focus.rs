@@ -4,12 +4,6 @@ use revue::event::{Direction, FocusManager, FocusTrap, FocusTrapConfig};
 use revue::layout::Rect;
 
 #[test]
-fn test_focus_manager_new() {
-    let fm = FocusManager::new();
-    assert!(fm.current().is_none());
-}
-
-#[test]
 fn test_focus_register() {
     let mut fm = FocusManager::new();
     fm.register(1);
@@ -92,7 +86,7 @@ fn test_blur() {
     let mut fm = FocusManager::new();
     fm.register(1);
     fm.next();
-    assert!(fm.current().is_some());
+    assert_eq!(fm.current(), Some(1));
 
     fm.blur();
     assert!(fm.current().is_none());
@@ -361,26 +355,6 @@ fn test_push_pop_trap() {
     assert_eq!(fm.trap_depth(), 0);
 }
 
-#[test]
-fn test_trap_depth() {
-    let mut fm = FocusManager::new();
-    fm.register(1);
-
-    assert_eq!(fm.trap_depth(), 0);
-
-    fm.push_trap(100, &[1]);
-    assert_eq!(fm.trap_depth(), 1);
-
-    fm.push_trap(200, &[1]);
-    assert_eq!(fm.trap_depth(), 2);
-
-    fm.pop_trap();
-    assert_eq!(fm.trap_depth(), 1);
-
-    fm.pop_trap();
-    assert_eq!(fm.trap_depth(), 0);
-}
-
 // FocusTrap Helper Tests
 
 #[test]
@@ -497,14 +471,6 @@ fn test_nested_focus_traps_keep_their_own_loop_setting() {
 }
 
 #[test]
-fn test_focus_trap_config() {
-    let config = FocusTrapConfig::default();
-    assert!(config.restore_on_release);
-    assert!(config.loop_focus);
-    assert!(config.initial_focus.is_none());
-}
-
-#[test]
 fn test_focus_trap_without_restore_keeps_focus_on_release() {
     let mut fm = FocusManager::new();
     fm.register(1);
@@ -550,26 +516,19 @@ fn test_focus_prev_with_empty_widgets() {
     assert!(fm.current().is_none());
 }
 
-/// Test navigation with empty trapped list
+/// A trap with nothing added traps nothing: Tab and Shift+Tab go over every
+/// widget and wrap.
 #[test]
-fn test_focus_nav_with_empty_trap() {
+fn an_empty_trap_lets_shift_tab_wrap_over_every_widget() {
     let mut fm = FocusManager::new();
     fm.register(1);
     fm.register(2);
-
-    // Create an empty trap
     fm.trap_focus(100);
-    // Don't add any widgets to trap
 
-    assert!(fm.is_trapped());
-
-    // These should not panic even with empty trapped list
     fm.next();
+    assert_eq!(fm.current(), Some(1));
     fm.prev();
-
-    // When trap is active but empty, it falls back to all widgets
-    // So navigation will work with non-empty widget list
-    // Just verify it doesn't panic
+    assert_eq!(fm.current(), Some(2));
     assert!(fm.is_trapped());
 }
 
@@ -666,17 +625,19 @@ fn test_trap_with_single_child() {
 }
 
 #[test]
-fn test_push_trap_with_empty_children() {
+fn pushing_a_trap_with_no_children_keeps_focus_and_every_widget() {
     let mut fm = FocusManager::new();
     fm.register(1);
+    fm.register(2);
     fm.focus(1);
 
-    // Push trap with no children
     fm.push_trap(100, &[]);
-
-    // Current focus should be cleared (no children to focus)
-    // Should not panic
     assert_eq!(fm.trap_depth(), 1);
+    assert_eq!(fm.trap_container(), Some(100));
+    assert_eq!(fm.current(), Some(1), "no child to move focus to");
+
+    fm.next();
+    assert_eq!(fm.current(), Some(2), "nothing trapped, so 2 is reachable");
 }
 
 #[test]
@@ -887,12 +848,10 @@ fn test_focus_trap_with_large_container_id() {
 fn test_focus_nonexistent_widget() {
     let mut fm = FocusManager::new();
     fm.register(1);
+    fm.focus(1);
 
-    // Try to focus on non-existent widget
     fm.focus(999);
-
-    // Should not crash, focus should remain unchanged or None
-    assert!(fm.current().is_none());
+    assert_eq!(fm.current(), Some(1), "focus stays where it was");
 }
 
 #[test]
@@ -934,22 +893,24 @@ fn test_2d_nav_with_boundary_positions() {
     assert_eq!(fm.current(), Some(4));
 }
 
+/// Widgets at the same spot are in no direction from each other.
 #[test]
 fn test_2d_nav_with_same_positions() {
     let mut fm = FocusManager::new();
-
-    // Multiple widgets at same position
     fm.register_with_position(1, 10, 10);
     fm.register_with_position(2, 10, 10);
     fm.register_with_position(3, 10, 10);
-
     fm.focus(1);
 
-    // Navigation should handle duplicate positions
-    // May find one of the other widgets or return false
-    let result = fm.move_focus(Direction::Right);
-    // Just verify it doesn't panic
-    let _ = result;
+    for direction in [
+        Direction::Up,
+        Direction::Down,
+        Direction::Left,
+        Direction::Right,
+    ] {
+        assert!(!fm.move_focus(direction), "{direction:?}");
+    }
+    assert_eq!(fm.current(), Some(1));
 }
 
 // ==================== Rapid Navigation Tests ====================
@@ -961,16 +922,17 @@ fn test_rapid_next_prev() {
     fm.register(2);
     fm.register(3);
 
-    // Rapid navigation should not cause issues
+    // The first Tab lands on 1 and 99 more go round 33 times
     for _ in 0..100 {
         fm.next();
     }
-    assert!(fm.current().is_some());
+    assert_eq!(fm.current(), Some(1));
 
+    // 100 Shift+Tabs from 1 is 33 rounds and one more step back
     for _ in 0..100 {
         fm.prev();
     }
-    assert!(fm.current().is_some());
+    assert_eq!(fm.current(), Some(3));
 }
 
 #[test]
@@ -1024,11 +986,10 @@ fn test_unregister_during_navigation() {
     // Unregister current widget
     fm.unregister(2);
 
-    // Next should work
+    // Focus moved on to 3, the last widget, so Tab wraps to 1
+    assert_eq!(fm.current(), Some(3));
     fm.next();
-    // Should move to another widget or stay
-    let current = fm.current();
-    assert!(current.is_some() && current != Some(2));
+    assert_eq!(fm.current(), Some(1));
 }
 
 // ==================== Default Implementation ====================
@@ -1037,10 +998,12 @@ fn test_unregister_during_navigation() {
 fn test_focus_manager_default() {
     let mut fm = FocusManager::default();
     assert!(fm.current().is_none());
-    // Should not panic on any operations
-    fm.next();
+    fm.register(1);
+    fm.register(2);
     fm.prev();
-    assert!(fm.current().is_none());
+    assert_eq!(fm.current(), Some(2));
+    fm.next();
+    assert_eq!(fm.current(), Some(1), "wraps like a new manager");
 }
 
 #[test]

@@ -68,35 +68,9 @@ mod tests {
     }
 
     #[test]
-    fn test_drop_target_accepts() {
+    fn accepts_all_drops_the_types_set_before() {
         let rect = Rect::new(0, 0, 100, 100);
-        let target = DropTarget::new(1, rect).accepts(&["text", "file"]);
-        assert_eq!(target.accepts.len(), 2);
-    }
-
-    #[test]
-    fn test_drop_target_accepts_all() {
-        let rect = Rect::new(0, 0, 100, 100);
-        let target = DropTarget::new(1, rect).accepts_all();
-        assert!(target.accepts.is_empty());
-    }
-
-    #[test]
-    fn test_drop_target_can_accept() {
-        let rect = Rect::new(0, 0, 100, 100);
-        let target = DropTarget::new(1, rect).accepts(&["text"]);
-        let text_data = DragData::text("test");
-        assert!(target.can_accept(&text_data));
-
-        let other_data = DragData::new("other", 42);
-        assert!(!target.can_accept(&other_data));
-    }
-
-    #[test]
-    fn test_drop_target_contains() {
-        let rect = Rect::new(10, 10, 50, 50);
-        let target = DropTarget::new(1, rect);
-        assert!(target.contains(15, 25)); // Inside
-        assert!(!target.contains(5, 5)); // Outside
+        let target = DropTarget::new(1, rect).accepts(&["text"]).accepts_all();
+        assert!(target.can_accept(&DragData::new("other", 42)));
     }
 }

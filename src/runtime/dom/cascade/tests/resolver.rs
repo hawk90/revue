@@ -94,8 +94,9 @@ fn test_resolver_match_by_id() {
     let get_node = |_: DomId| -> Option<&DomNode> { None };
 
     let matches = resolver.match_node(&node, get_node);
-    // Should match Button and #submit
-    assert_eq!(matches.len(), 2);
+    let selectors: Vec<&str> = matches.iter().map(|m| m.rule.selector.as_str()).collect();
+    // The type rule and the id rule, the id one last (it wins)
+    assert_eq!(selectors, ["Button", "#submit"]);
 }
 
 #[test]
@@ -135,7 +136,7 @@ fn test_resolver_no_match() {
 }
 
 #[test]
-fn test_compute_style_basic() {
+fn compute_style_applies_only_the_matching_rules() {
     let stylesheet = create_test_stylesheet();
     let mut resolver = StyleResolver::new(&stylesheet);
 
@@ -143,28 +144,43 @@ fn test_compute_style_basic() {
     let get_node = |_: DomId| -> Option<&DomNode> { None };
 
     let style = resolver.compute_style(&node, get_node);
-    // Verify style is computed (at minimum it's a default style)
-    let _ = style; // Style was computed successfully
+    // `Button { padding: 1 }` applies
+    assert_eq!(style.spacing.padding, crate::style::Spacing::all(1));
+    // `.primary` and `#submit` do not match a plain Button
+    let default = crate::style::Style::default();
+    assert_eq!(style.visual.background, default.visual.background);
+    assert_eq!(style.sizing.width, default.sizing.width);
 }
 
 #[test]
-fn test_with_cached_selectors() {
+fn with_cached_selectors_matches_with_the_given_selectors_not_a_reparse() {
     let stylesheet = create_test_stylesheet();
-    let mut resolver1 = StyleResolver::new(&stylesheet);
+    let node = DomNode::new(
+        DomId::new(1),
+        WidgetMeta::new("Button").class("primary").id("submit"),
+    );
+    fn matched(resolver: &mut StyleResolver<'_>, node: &DomNode) -> Vec<String> {
+        resolver
+            .match_node(node, |_| None)
+            .iter()
+            .map(|m| m.rule.selector.clone())
+            .collect()
+    }
 
-    // Get cached selectors
-    let cached = resolver1.selectors.clone();
+    // All the parsed selectors: the same answer as a fresh resolver
+    let cached = StyleResolver::new(&stylesheet).selectors;
+    let mut all = StyleResolver::with_cached_selectors(&stylesheet, &cached);
+    assert_eq!(matched(&mut all, &node), ["Button", ".primary", "#submit"]);
 
-    // Create new resolver with cached selectors (pass reference)
-    let mut resolver2 = StyleResolver::with_cached_selectors(&stylesheet, &cached);
-
-    let node = create_button_node(1);
-    let get_node = |_: DomId| -> Option<&DomNode> { None };
-
-    // Both should produce same results
-    let matches1 = resolver1.match_node(&node, get_node);
-    let matches2 = resolver2.match_node(&node, get_node);
-    assert_eq!(matches1.len(), matches2.len());
+    // Only the `#submit` selector: only its rule matches, though the
+    // stylesheet has all three
+    let only_id: Vec<_> = cached
+        .iter()
+        .filter(|(_, rule)| *rule == 2)
+        .cloned()
+        .collect();
+    let mut one = StyleResolver::with_cached_selectors(&stylesheet, &only_id);
+    assert_eq!(matched(&mut one, &node), ["#submit"]);
 }
 
 #[test]
@@ -203,6 +219,7 @@ fn test_universal_selector() {
 
     let matches = resolver.match_node(&node, get_node);
     assert_eq!(matches.len(), 1);
+    assert_eq!(matches[0].rule.selector, "*");
 }
 
 #[test]
@@ -259,43 +276,28 @@ fn inline_position_z_index_and_text_align_beat_a_rule() {
 }
 
 #[test]
-fn test_compute_style_with_parent() {
-    use crate::style::Color;
+fn compute_style_with_parent_inherits_only_inherited_properties() {
+    use crate::style::{Color, Spacing, Style};
 
-    let stylesheet = StyleSheet {
-        rules: vec![],
-        variables: std::collections::HashMap::new(),
-        keyframes: std::collections::HashMap::new(),
-    };
+    let stylesheet = crate::style::parse_css("Text { margin: 2; }").unwrap();
     let mut resolver = StyleResolver::new(&stylesheet);
 
     let dom_id = DomId::new(1);
     let node = DomNode::new(dom_id, WidgetMeta::new("Text"));
     let get_node = |_: DomId| -> Option<&DomNode> { None };
 
-    // Parent with color
-    let mut parent_style = crate::style::Style::default();
+    let mut parent_style = Style::default();
     parent_style.visual.color = Color::hex(0xff0000);
+    parent_style.spacing.padding = Spacing::all(3);
 
     let style = resolver.compute_style_with_parent(&node, Some(&parent_style), get_node);
-    // Color should be inherited
+    // Color is inherited, padding is not, and the node's own rule applies
     assert_eq!(style.visual.color, Color::hex(0xff0000));
-}
+    assert_eq!(style.spacing.padding, Style::default().spacing.padding);
+    assert_eq!(style.spacing.margin, Spacing::all(2));
 
-#[test]
-fn test_compute_style_with_parent_none() {
-    let stylesheet = StyleSheet {
-        rules: vec![],
-        variables: std::collections::HashMap::new(),
-        keyframes: std::collections::HashMap::new(),
-    };
-    let mut resolver = StyleResolver::new(&stylesheet);
-
-    let dom_id = DomId::new(1);
-    let node = DomNode::new(dom_id, WidgetMeta::new("Text"));
-    let get_node = |_: DomId| -> Option<&DomNode> { None };
-
+    // With no parent the color is the default, and the rule still applies
     let style = resolver.compute_style_with_parent(&node, None, get_node);
-    // Should be default style
-    assert!(style.visual.visible);
+    assert_eq!(style.visual.color, Style::default().visual.color);
+    assert_eq!(style.spacing.margin, Spacing::all(2));
 }

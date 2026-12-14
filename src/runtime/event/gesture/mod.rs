@@ -15,17 +15,6 @@ mod tests {
     use crate::event::MouseButton;
     use std::time::Duration;
 
-    // Test that SwipeDirection variants exist and can be compared
-    #[test]
-    fn test_swipe_direction_variants() {
-        // Can't test private calculate_swipe_direction function
-        // Just verify the type exists
-        let _ = SwipeDirection::Up;
-        let _ = SwipeDirection::Down;
-        let _ = SwipeDirection::Left;
-        let _ = SwipeDirection::Right;
-    }
-
     #[test]
     fn test_swipe_direction_is_vertical() {
         assert!(SwipeDirection::Up.is_vertical());
@@ -175,31 +164,37 @@ mod tests {
     }
 
     #[test]
+    fn test_drag_gesture_deltas_going_back() {
+        let gesture = DragGesture {
+            start_x: 20,
+            start_y: 20,
+            current_x: 10,
+            current_y: 10,
+            prev_x: 15,
+            prev_y: 15,
+            total_distance: 14.14,
+            duration: Duration::from_millis(100),
+            button: MouseButton::Left,
+            state: GestureState::Active,
+        };
+        assert_eq!((gesture.delta_x(), gesture.delta_y()), (-5, -5));
+        assert_eq!(
+            (gesture.total_delta_x(), gesture.total_delta_y()),
+            (-10, -10)
+        );
+    }
+
+    #[test]
     fn test_gesture_state_default() {
         assert_eq!(GestureState::default(), GestureState::Idle);
-    }
-
-    #[test]
-    fn test_gesture_state_variants() {
-        let _ = GestureState::Idle;
-        let _ = GestureState::Possible;
-        let _ = GestureState::Active;
-        let _ = GestureState::Ended;
-        let _ = GestureState::Cancelled;
-    }
-
-    #[test]
-    fn test_pinch_direction_variants() {
-        let _ = PinchDirection::In;
-        let _ = PinchDirection::Out;
-        assert_eq!(PinchDirection::In, PinchDirection::In);
-        assert_ne!(PinchDirection::In, PinchDirection::Out);
     }
 
     #[test]
     fn test_gesture_config_default() {
         let config = GestureConfig::default();
         assert_eq!(config.swipe_threshold, 3);
+        assert_eq!(config.swipe_max_duration, Duration::from_millis(300));
+        assert_eq!(config.swipe_min_velocity, 10.0);
         assert_eq!(config.long_press_duration, Duration::from_millis(500));
         assert_eq!(config.drag_threshold, 2);
         assert_eq!(config.pinch_scale_per_scroll, 0.1);
@@ -226,71 +221,6 @@ mod tests {
         assert_eq!(state.last_tap_y, 0);
         assert!(state.last_tap_button.is_none());
         assert_eq!(state.pinch_scale, 1.0);
-    }
-
-    #[test]
-    fn test_gesture_enum_variants() {
-        // Test that all Gesture variants can be constructed
-        let swipe_gesture = SwipeGesture {
-            direction: SwipeDirection::Up,
-            start_x: 0,
-            start_y: 0,
-            end_x: 0,
-            end_y: 10,
-            distance: 10.0,
-            velocity: 50.0,
-            duration: Duration::from_millis(200),
-            button: MouseButton::Left,
-        };
-
-        let long_press_gesture = LongPressGesture {
-            x: 10,
-            y: 20,
-            duration: Duration::from_millis(600),
-            button: MouseButton::Left,
-        };
-
-        let drag_gesture = DragGesture {
-            start_x: 0,
-            start_y: 0,
-            current_x: 10,
-            current_y: 10,
-            prev_x: 5,
-            prev_y: 5,
-            total_distance: 14.14,
-            duration: Duration::from_millis(100),
-            button: MouseButton::Left,
-            state: GestureState::Active,
-        };
-
-        let pinch_gesture = PinchGesture {
-            direction: PinchDirection::Out,
-            x: 50,
-            y: 50,
-            scale: 1.2,
-            cumulative_scale: 1.5,
-        };
-
-        let tap_gesture = TapGesture {
-            x: 10,
-            y: 20,
-            button: MouseButton::Left,
-            count: 1,
-        };
-
-        let double_tap_gesture = TapGesture {
-            x: 10,
-            y: 20,
-            button: MouseButton::Left,
-            count: 2,
-        };
-
-        let _ = Gesture::Swipe(swipe_gesture);
-        let _ = Gesture::LongPress(long_press_gesture);
-        let _ = Gesture::Drag(drag_gesture);
-        let _ = Gesture::Pinch(pinch_gesture);
-        let _ = Gesture::Tap(tap_gesture);
-        let _ = Gesture::DoubleTap(double_tap_gesture);
     }
 }
 

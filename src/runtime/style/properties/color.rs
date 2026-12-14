@@ -471,11 +471,8 @@ mod tests {
 
     #[test]
     fn test_color_darken_pct() {
-        let color = ColorType::rgb(100, 100, 100);
-        let darker = color.darken_pct(0.2);
-        assert_eq!(darker.r, 80);
-        assert_eq!(darker.g, 80);
-        assert_eq!(darker.b, 80);
+        let color = ColorType::rgb(100, 150, 200);
+        assert_eq!(color.darken_pct(0.2), ColorType::rgb(80, 120, 160));
     }
 
     #[test]
@@ -589,6 +586,7 @@ mod tests {
         let color = ColorType::rgb(100, 150, 200);
         let result = color.with_interaction(false, true, false);
         assert_eq!(result, color.hover());
+        assert_eq!(color.with_interaction(false, true, true), color.hover());
     }
 
     #[test]
@@ -613,15 +611,6 @@ mod tests {
     }
 
     #[test]
-    fn test_color_default_impl() {
-        let color = ColorType::default();
-        assert_eq!(color.r, 0);
-        assert_eq!(color.g, 0);
-        assert_eq!(color.b, 0);
-        assert_eq!(color.a, 0);
-    }
-
-    #[test]
     fn test_color_preserves_alpha_on_darken() {
         let color = ColorType::rgba(100, 150, 200, 128);
         let darker = color.darken(30);
@@ -633,6 +622,14 @@ mod tests {
         let color = ColorType::rgba(100, 150, 200, 128);
         let lighter = color.lighten(30);
         assert_eq!(lighter.a, 128);
+    }
+
+    #[test]
+    fn test_color_preserves_alpha_on_interaction() {
+        let color = ColorType::rgba(100, 150, 200, 128);
+        assert_eq!(color.pressed().a, 128);
+        assert_eq!(color.hover().a, 128);
+        assert_eq!(color.focus().a, 128);
     }
 
     #[test]
