@@ -51,19 +51,3 @@ pub use target::DropTarget;
 
 /// Unique identifier for drag sources and drop targets
 pub type DragId = u64;
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    // =========================================================================
-    // DragId tests
-    // =========================================================================
-
-    #[test]
-    fn test_drag_id_type() {
-        let id1: DragId = 1;
-        let id2: DragId = 2;
-        assert_ne!(id1, id2);
-    }
-}

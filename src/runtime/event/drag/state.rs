@@ -77,28 +77,4 @@ mod tests {
         assert!(!DragState::Dragging.is_over_target());
         assert!(DragState::OverTarget.is_over_target());
     }
-
-    #[test]
-    fn test_drag_state_copy() {
-        let state = DragState::Dragging;
-        let copied = state;
-        assert_eq!(state, copied);
-    }
-
-    // =========================================================================
-    // DropResult tests
-    // =========================================================================
-
-    #[test]
-    fn test_drop_result_variants() {
-        let _ = DropResult::Accepted;
-        let _ = DropResult::Rejected;
-        let _ = DropResult::Cancelled;
-    }
-
-    #[test]
-    fn test_drop_result_equality() {
-        assert_eq!(DropResult::Accepted, DropResult::Accepted);
-        assert_ne!(DropResult::Accepted, DropResult::Rejected);
-    }
 }

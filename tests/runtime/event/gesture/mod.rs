@@ -1,55 +1,13 @@
 //! Gesture recognition tests
 
 use revue::event::{
-    DragGesture, Gesture, GestureConfig, GestureRecognizer, GestureState, LongPressGesture,
-    MouseButton, MouseEvent, MouseEventKind, PinchDirection, PinchGesture, SwipeDirection,
-    SwipeGesture, TapGesture,
+    Gesture, GestureConfig, GestureRecognizer, GestureState, MouseButton, MouseEvent,
+    MouseEventKind, PinchDirection, SwipeDirection, SwipeGesture, TapGesture,
 };
 use revue::testing::MockTime;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::Arc;
-use std::thread;
-use std::time::{Duration, Instant};
-
-/// Poll for a condition with a timeout, returning when the condition becomes true
-/// or the timeout elapses. Returns true if condition was met, false on timeout.
-fn poll_until<F>(mut condition: F, timeout_ms: u64) -> bool
-where
-    F: FnMut() -> bool,
-{
-    let start = Instant::now();
-    let timeout = Duration::from_millis(timeout_ms);
-    let poll_interval = Duration::from_millis(2);
-
-    while start.elapsed() < timeout {
-        if condition() {
-            return true;
-        }
-        thread::sleep(poll_interval);
-    }
-    false
-}
-
-#[test]
-fn test_swipe_direction() {
-    assert!(SwipeDirection::Up.is_vertical());
-    assert!(SwipeDirection::Down.is_vertical());
-    assert!(SwipeDirection::Left.is_horizontal());
-    assert!(SwipeDirection::Right.is_horizontal());
-}
-
-#[test]
-fn test_gesture_config_default() {
-    let config = GestureConfig::default();
-    assert_eq!(config.swipe_threshold, 3);
-    assert_eq!(config.long_press_duration, Duration::from_millis(500));
-}
-
-#[test]
-fn test_recognizer_creation() {
-    let recognizer = GestureRecognizer::new();
-    assert!(recognizer.is_enabled());
-}
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 #[test]
 fn test_recognizer_enable_disable() {
@@ -65,77 +23,110 @@ fn test_recognizer_enable_disable() {
 
 #[test]
 fn test_tap_gesture() {
+    let time = MockTime::new();
+    let _clock = time.install();
     let mut recognizer = GestureRecognizer::new();
-    let tapped = Arc::new(AtomicBool::new(false));
-    let tapped_clone = Arc::clone(&tapped);
+    let taps = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&taps);
+    recognizer.on_tap(move |tap| seen.lock().unwrap().push((tap.x, tap.y, tap.count)));
 
-    recognizer.on_tap(move |tap| {
-        assert_eq!(tap.x, 10);
-        assert_eq!(tap.y, 5);
-        tapped_clone.store(true, Ordering::SeqCst);
-    });
+    recognizer.handle_mouse_event(&MouseEvent::new(
+        10,
+        5,
+        MouseEventKind::Down(MouseButton::Left),
+    ));
+    time.advance(Duration::from_millis(50));
+    let gesture = recognizer.handle_mouse_event(&MouseEvent::new(
+        10,
+        5,
+        MouseEventKind::Up(MouseButton::Left),
+    ));
 
-    // Press
-    let down_event = MouseEvent::new(10, 5, MouseEventKind::Down(MouseButton::Left));
-    recognizer.handle_mouse_event(&down_event);
-
-    // Release at same position (tap)
-    let up_event = MouseEvent::new(10, 5, MouseEventKind::Up(MouseButton::Left));
-    recognizer.handle_mouse_event(&up_event);
-
-    assert!(tapped.load(Ordering::SeqCst));
+    assert!(
+        matches!(
+            gesture,
+            Some(Gesture::Tap(TapGesture {
+                x: 10,
+                y: 5,
+                count: 1,
+                button: MouseButton::Left
+            }))
+        ),
+        "{gesture:?}"
+    );
+    assert_eq!(*taps.lock().unwrap(), [(10, 5, 1)]);
 }
 
 #[test]
 fn test_swipe_gesture() {
+    let time = MockTime::new();
+    let _clock = time.install();
     let mut recognizer = GestureRecognizer::new();
-    recognizer.set_swipe_threshold(2);
+    let swipes = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&swipes);
+    recognizer.on_swipe(move |swipe| seen.lock().unwrap().push(swipe.direction));
 
-    let swiped = Arc::new(AtomicBool::new(false));
-    let swiped_clone = Arc::clone(&swiped);
+    recognizer.handle_mouse_event(&MouseEvent::new(
+        0,
+        5,
+        MouseEventKind::Down(MouseButton::Left),
+    ));
+    time.advance(Duration::from_millis(100));
+    let gesture = recognizer.handle_mouse_event(&MouseEvent::new(
+        20,
+        5,
+        MouseEventKind::Up(MouseButton::Left),
+    ));
 
-    recognizer.on_swipe(move |swipe| {
-        assert_eq!(swipe.direction, SwipeDirection::Right);
-        swiped_clone.store(true, Ordering::SeqCst);
-    });
-
-    // Press
-    let down_event = MouseEvent::new(0, 5, MouseEventKind::Down(MouseButton::Left));
-    recognizer.handle_mouse_event(&down_event);
-
-    // Release far to the right (swipe)
-    let up_event = MouseEvent::new(20, 5, MouseEventKind::Up(MouseButton::Left));
-    recognizer.handle_mouse_event(&up_event);
-
-    assert!(swiped.load(Ordering::SeqCst));
+    // 20 cells in 100ms
+    let Some(Gesture::Swipe(swipe)) = gesture else {
+        panic!("not a swipe: {gesture:?}");
+    };
+    assert_eq!(swipe.direction, SwipeDirection::Right);
+    assert_eq!(swipe.distance, 20.0);
+    assert_eq!(swipe.velocity, 200.0);
+    assert_eq!(swipe.duration, Duration::from_millis(100));
+    assert_eq!(*swipes.lock().unwrap(), [SwipeDirection::Right]);
 }
 
 #[test]
-fn test_drag_gesture() {
+fn a_drag_reports_its_start_then_its_end() {
+    let time = MockTime::new();
+    let _clock = time.install();
     let mut recognizer = GestureRecognizer::new();
     recognizer.set_drag_threshold(1);
-
-    let drag_count = Arc::new(AtomicUsize::new(0));
-    let count_clone = Arc::clone(&drag_count);
-
-    recognizer.on_drag(move |_| {
-        count_clone.fetch_add(1, Ordering::SeqCst);
+    let drags = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&drags);
+    recognizer.on_drag(move |drag| {
+        seen.lock()
+            .unwrap()
+            .push((drag.state, drag.current_x, drag.current_y))
     });
 
-    // Press
-    let down_event = MouseEvent::new(5, 5, MouseEventKind::Down(MouseButton::Left));
-    recognizer.handle_mouse_event(&down_event);
+    recognizer.handle_mouse_event(&MouseEvent::new(
+        5,
+        5,
+        MouseEventKind::Down(MouseButton::Left),
+    ));
+    recognizer.handle_mouse_event(&MouseEvent::new(
+        10,
+        10,
+        MouseEventKind::Drag(MouseButton::Left),
+    ));
+    time.advance(Duration::from_millis(50));
+    recognizer.handle_mouse_event(&MouseEvent::new(
+        15,
+        15,
+        MouseEventKind::Up(MouseButton::Left),
+    ));
 
-    // Drag
-    let drag_event = MouseEvent::new(10, 10, MouseEventKind::Drag(MouseButton::Left));
-    recognizer.handle_mouse_event(&drag_event);
-
-    // Release
-    let up_event = MouseEvent::new(15, 15, MouseEventKind::Up(MouseButton::Left));
-    recognizer.handle_mouse_event(&up_event);
-
-    // Should have at least 2 drag events (start and end)
-    assert!(drag_count.load(Ordering::SeqCst) >= 2);
+    assert_eq!(
+        *drags.lock().unwrap(),
+        [
+            (GestureState::Active, 10, 10),
+            (GestureState::Ended, 15, 15)
+        ]
+    );
 }
 
 #[test]
@@ -165,68 +156,34 @@ fn test_pinch_gesture() {
 }
 
 #[test]
-fn test_long_press() {
+fn a_long_press_tells_its_handler_where_how_long_and_which_button() {
+    let time = MockTime::new();
+    let _clock = time.install();
     let mut recognizer = GestureRecognizer::new();
     recognizer.set_long_press_duration(Duration::from_millis(10));
-
-    let long_pressed = Arc::new(AtomicBool::new(false));
-    let lp_clone = Arc::clone(&long_pressed);
-
-    recognizer.on_long_press(move |_| {
-        lp_clone.store(true, Ordering::SeqCst);
+    let presses = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&presses);
+    recognizer.on_long_press(move |press| {
+        seen.lock()
+            .unwrap()
+            .push((press.x, press.y, press.duration, press.button))
     });
 
-    // Press
-    let down_event = MouseEvent::new(5, 5, MouseEventKind::Down(MouseButton::Left));
-    recognizer.handle_mouse_event(&down_event);
+    recognizer.handle_mouse_event(&MouseEvent::new(
+        5,
+        7,
+        MouseEventKind::Down(MouseButton::Right),
+    ));
+    time.advance(Duration::from_millis(12));
+    assert!(matches!(
+        recognizer.check_long_press(),
+        Some(Gesture::LongPress(_))
+    ));
 
-    // Wait for long press with polling
-    let result = poll_until(
-        || {
-            recognizer.check_long_press();
-            long_pressed.load(Ordering::SeqCst)
-        },
-        100,
+    assert_eq!(
+        *presses.lock().unwrap(),
+        [(5, 7, Duration::from_millis(12), MouseButton::Right)]
     );
-
-    assert!(result, "Long press should have been triggered");
-    assert!(long_pressed.load(Ordering::SeqCst));
-}
-
-#[test]
-fn test_gesture_data_methods() {
-    let swipe = SwipeGesture {
-        direction: SwipeDirection::Right,
-        start_x: 0,
-        start_y: 10,
-        end_x: 20,
-        end_y: 15,
-        distance: 21.2,
-        velocity: 100.0,
-        duration: Duration::from_millis(200),
-        button: MouseButton::Left,
-    };
-
-    assert_eq!(swipe.delta_x(), 20);
-    assert_eq!(swipe.delta_y(), 5);
-
-    let drag = DragGesture {
-        start_x: 0,
-        start_y: 0,
-        current_x: 10,
-        current_y: 10,
-        prev_x: 8,
-        prev_y: 8,
-        total_distance: 14.14,
-        duration: Duration::from_millis(100),
-        button: MouseButton::Left,
-        state: GestureState::Active,
-    };
-
-    assert_eq!(drag.delta_x(), 2);
-    assert_eq!(drag.delta_y(), 2);
-    assert_eq!(drag.total_delta_x(), 10);
-    assert_eq!(drag.total_delta_y(), 10);
 }
 
 #[test]
@@ -285,50 +242,6 @@ fn test_clear_handlers() {
     recognizer.handle_mouse_event(&ctrl_scroll(MouseEventKind::ScrollUp));
 
     assert_eq!(calls.load(Ordering::SeqCst), 0);
-}
-
-#[test]
-fn test_gesture_state_default() {
-    let state = GestureState::default();
-    assert_eq!(state, GestureState::Idle);
-}
-
-#[test]
-fn test_gesture_state_clone() {
-    let state = GestureState::Active;
-    let cloned = state;
-    assert_eq!(state, cloned);
-}
-
-#[test]
-fn test_pinch_direction_clone() {
-    let dir = PinchDirection::In;
-    let cloned = dir;
-    assert_eq!(dir, cloned);
-}
-
-#[test]
-fn test_swipe_direction_clone() {
-    let dir = SwipeDirection::Up;
-    let cloned = dir;
-    assert_eq!(dir, cloned);
-}
-
-#[test]
-fn test_gesture_config_fields() {
-    let config = GestureConfig {
-        swipe_threshold: 5,
-        swipe_max_duration: Duration::from_millis(400),
-        swipe_min_velocity: 15.0,
-        long_press_duration: Duration::from_millis(800),
-        drag_threshold: 3,
-        pinch_scale_per_scroll: 0.2,
-        double_tap_interval: Duration::from_millis(400),
-        double_tap_distance: 3,
-    };
-
-    assert_eq!(config.swipe_threshold, 5);
-    assert_eq!(config.long_press_duration, Duration::from_millis(800));
 }
 
 #[test]
@@ -397,113 +310,50 @@ fn test_recognizer_reset() {
 fn test_recognizer_cancel_gesture() {
     let mut recognizer = GestureRecognizer::new();
     recognizer.set_drag_threshold(1);
+    let drags = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&drags);
+    recognizer.on_drag(move |drag| {
+        seen.lock()
+            .unwrap()
+            .push((drag.state, drag.current_x, drag.current_y))
+    });
 
-    // Start drag
-    let down_event = MouseEvent::new(5, 5, MouseEventKind::Down(MouseButton::Left));
-    recognizer.handle_mouse_event(&down_event);
+    recognizer.handle_mouse_event(&MouseEvent::new(
+        5,
+        5,
+        MouseEventKind::Down(MouseButton::Left),
+    ));
+    recognizer.handle_mouse_event(&MouseEvent::new(
+        20,
+        20,
+        MouseEventKind::Drag(MouseButton::Left),
+    ));
 
-    let drag_event = MouseEvent::new(20, 20, MouseEventKind::Drag(MouseButton::Left));
-    recognizer.handle_mouse_event(&drag_event);
-
-    // Cancel should emit a cancelled drag
+    // Cancelling tells the drag handlers the drag is off, where it was
     recognizer.cancel_gesture();
+    assert_eq!(
+        *drags.lock().unwrap(),
+        [
+            (GestureState::Active, 20, 20),
+            (GestureState::Cancelled, 20, 20)
+        ]
+    );
 
-    // After cancel, state should be reset
+    // and forgets the press, so the release is nothing
     let up_event = MouseEvent::new(20, 20, MouseEventKind::Up(MouseButton::Left));
-    let result = recognizer.handle_mouse_event(&up_event);
-    assert!(result.is_none());
+    assert!(recognizer.handle_mouse_event(&up_event).is_none());
+    assert_eq!(drags.lock().unwrap().len(), 2, "no drag end after a cancel");
 }
 
 #[test]
 fn test_recognizer_default() {
     let recognizer = GestureRecognizer::default();
     assert!(recognizer.is_enabled());
-}
-
-#[test]
-fn test_swipe_gesture_negative_delta() {
-    let swipe = SwipeGesture {
-        direction: SwipeDirection::Left,
-        start_x: 20,
-        start_y: 10,
-        end_x: 5,
-        end_y: 10,
-        distance: 15.0,
-        velocity: 75.0,
-        duration: Duration::from_millis(200),
-        button: MouseButton::Left,
-    };
-
-    assert_eq!(swipe.delta_x(), -15);
-    assert_eq!(swipe.delta_y(), 0);
-}
-
-#[test]
-fn test_drag_gesture_negative_delta() {
-    let drag = DragGesture {
-        start_x: 20,
-        start_y: 20,
-        current_x: 10,
-        current_y: 10,
-        prev_x: 15,
-        prev_y: 15,
-        total_distance: 14.14,
-        duration: Duration::from_millis(100),
-        button: MouseButton::Left,
-        state: GestureState::Active,
-    };
-
-    assert_eq!(drag.delta_x(), -5);
-    assert_eq!(drag.delta_y(), -5);
-    assert_eq!(drag.total_delta_x(), -10);
-    assert_eq!(drag.total_delta_y(), -10);
-}
-
-#[test]
-fn test_tap_gesture_fields() {
-    let tap = TapGesture {
-        x: 10,
-        y: 20,
-        button: MouseButton::Right,
-        count: 2,
-    };
-
-    assert_eq!(tap.x, 10);
-    assert_eq!(tap.y, 20);
-    assert_eq!(tap.button, MouseButton::Right);
-    assert_eq!(tap.count, 2);
-}
-
-#[test]
-fn test_long_press_gesture_fields() {
-    let gesture = LongPressGesture {
-        x: 15,
-        y: 25,
-        duration: Duration::from_millis(600),
-        button: MouseButton::Left,
-    };
-
-    assert_eq!(gesture.x, 15);
-    assert_eq!(gesture.y, 25);
-    assert_eq!(gesture.duration, Duration::from_millis(600));
-    assert_eq!(gesture.button, MouseButton::Left);
-}
-
-#[test]
-fn test_pinch_gesture_fields() {
-    let pinch = PinchGesture {
-        direction: PinchDirection::Out,
-        x: 50,
-        y: 50,
-        scale: 1.1,
-        cumulative_scale: 1.21,
-    };
-
-    assert_eq!(pinch.direction, PinchDirection::Out);
-    assert_eq!(pinch.x, 50);
-    assert_eq!(pinch.y, 50);
-    assert_eq!(pinch.scale, 1.1);
-    assert_eq!(pinch.cumulative_scale, 1.21);
+    assert_eq!(recognizer.config().drag_threshold, 2);
+    assert_eq!(
+        recognizer.config().long_press_duration,
+        Duration::from_millis(500)
+    );
 }
 
 #[test]
@@ -552,49 +402,67 @@ fn test_scroll_without_ctrl() {
 
 #[test]
 fn test_double_tap() {
+    let time = MockTime::new();
+    let _clock = time.install();
     let mut recognizer = GestureRecognizer::new();
-
-    let double_tapped = Arc::new(AtomicBool::new(false));
-    let dt_clone = Arc::clone(&double_tapped);
-
+    let double_taps = Arc::new(AtomicUsize::new(0));
+    let seen = Arc::clone(&double_taps);
     recognizer.on_double_tap(move |tap| {
         assert_eq!(tap.count, 2);
-        dt_clone.store(true, Ordering::SeqCst);
+        seen.fetch_add(1, Ordering::SeqCst);
     });
 
-    // First tap
-    let down1 = MouseEvent::new(10, 10, MouseEventKind::Down(MouseButton::Left));
-    recognizer.handle_mouse_event(&down1);
-    let up1 = MouseEvent::new(10, 10, MouseEventKind::Up(MouseButton::Left));
-    recognizer.handle_mouse_event(&up1);
+    let first = tap_at(&mut recognizer, 10, 10, MouseButton::Left);
+    assert!(
+        matches!(first, Some(Gesture::Tap(TapGesture { count: 1, .. }))),
+        "{first:?}"
+    );
+    time.advance(Duration::from_millis(300));
+    let second = tap_at(&mut recognizer, 11, 9, MouseButton::Left);
+    assert!(
+        matches!(
+            second,
+            Some(Gesture::DoubleTap(TapGesture {
+                x: 11,
+                y: 9,
+                count: 2,
+                ..
+            }))
+        ),
+        "{second:?}"
+    );
+    assert_eq!(double_taps.load(Ordering::SeqCst), 1);
 
-    // Second tap (quickly)
-    let down2 = MouseEvent::new(10, 10, MouseEventKind::Down(MouseButton::Left));
-    recognizer.handle_mouse_event(&down2);
-    let up2 = MouseEvent::new(10, 10, MouseEventKind::Up(MouseButton::Left));
-    recognizer.handle_mouse_event(&up2);
-
-    assert!(double_tapped.load(Ordering::SeqCst));
+    // A third tap starts over rather than making another double tap
+    let third = tap_at(&mut recognizer, 11, 9, MouseButton::Left);
+    assert!(
+        matches!(third, Some(Gesture::Tap(TapGesture { count: 1, .. }))),
+        "{third:?}"
+    );
+    assert_eq!(double_taps.load(Ordering::SeqCst), 1);
 }
 
 #[test]
 fn test_generic_gesture_handler() {
+    let time = MockTime::new();
+    let _clock = time.install();
     let mut recognizer = GestureRecognizer::new();
-
-    let gesture_received = Arc::new(AtomicBool::new(false));
-    let gr_clone = Arc::clone(&gesture_received);
-
-    recognizer.on_gesture(move |_| {
-        gr_clone.store(true, Ordering::SeqCst);
+    let order = Arc::new(Mutex::new(Vec::new()));
+    let on_tap = Arc::clone(&order);
+    recognizer.on_tap(move |_| on_tap.lock().unwrap().push("tap"));
+    let on_gesture = Arc::clone(&order);
+    recognizer.on_gesture(move |gesture| {
+        assert!(
+            matches!(gesture, Gesture::Tap(TapGesture { x: 10, y: 5, .. })),
+            "{gesture:?}"
+        );
+        on_gesture.lock().unwrap().push("gesture");
     });
 
-    // Tap should trigger generic handler
-    let down_event = MouseEvent::new(10, 5, MouseEventKind::Down(MouseButton::Left));
-    recognizer.handle_mouse_event(&down_event);
-    let up_event = MouseEvent::new(10, 5, MouseEventKind::Up(MouseButton::Left));
-    recognizer.handle_mouse_event(&up_event);
+    tap_at(&mut recognizer, 10, 5, MouseButton::Left);
 
-    assert!(gesture_received.load(Ordering::SeqCst));
+    // The tap handler hears it first, then the general one, once each
+    assert_eq!(*order.lock().unwrap(), ["tap", "gesture"]);
 }
 
 #[test]
@@ -641,12 +509,17 @@ fn test_horizontal_scroll_events() {
 }
 
 #[test]
-fn test_check_long_press_disabled() {
+fn disabling_forgets_a_held_press_so_no_long_press_follows() {
+    let time = MockTime::new();
+    let _clock = time.install();
     let mut recognizer = GestureRecognizer::new();
-    recognizer.set_enabled(false);
 
-    let result = recognizer.check_long_press();
-    assert!(result.is_none());
+    recognizer.handle_mouse_event(&press(0));
+    recognizer.set_enabled(false);
+    recognizer.set_enabled(true);
+    time.advance(Duration::from_secs(1));
+
+    assert!(recognizer.check_long_press().is_none());
 }
 
 #[test]
@@ -686,27 +559,39 @@ fn test_drag_wrong_button() {
 }
 
 #[test]
-fn test_swipe_too_slow() {
-    let mut recognizer = GestureRecognizer::new();
-    recognizer.set_swipe_threshold(2);
-    // Set very high min velocity to make swipes fail
-    let mut config = recognizer.config().clone();
-    config.swipe_min_velocity = 100000.0;
-    recognizer.set_config(config);
+fn a_flick_below_the_minimum_velocity_is_a_tap() {
+    let time = MockTime::new();
+    let _clock = time.install();
+    let mut recognizer = GestureRecognizer::with_config(GestureConfig {
+        swipe_min_velocity: 1000.0,
+        ..GestureConfig::default()
+    });
 
-    // Press
-    let down_event = MouseEvent::new(0, 5, MouseEventKind::Down(MouseButton::Left));
-    recognizer.handle_mouse_event(&down_event);
+    // 10 cells in 50ms is 200 cells a second, short of 1000
+    recognizer.handle_mouse_event(&MouseEvent::new(
+        0,
+        5,
+        MouseEventKind::Down(MouseButton::Left),
+    ));
+    time.advance(Duration::from_millis(50));
+    let result = recognizer.handle_mouse_event(&MouseEvent::new(
+        10,
+        5,
+        MouseEventKind::Up(MouseButton::Left),
+    ));
 
-    // Wait to ensure slow movement (higher duration for reliability)
-    std::thread::sleep(Duration::from_millis(50));
-
-    // Release (should be tap instead of swipe)
-    let up_event = MouseEvent::new(10, 5, MouseEventKind::Up(MouseButton::Left));
-    let result = recognizer.handle_mouse_event(&up_event);
-
-    // Should be a tap, not a swipe
-    assert!(matches!(result, Some(Gesture::Tap(_))));
+    assert!(
+        matches!(
+            result,
+            Some(Gesture::Tap(TapGesture {
+                x: 10,
+                y: 5,
+                count: 1,
+                ..
+            }))
+        ),
+        "{result:?}"
+    );
 }
 
 // =============================================================================

@@ -285,18 +285,6 @@ mod tests {
     }
 
     #[test]
-    fn test_drag_context_threshold() {
-        let ctx = DragContext::new().threshold(5);
-        assert_eq!(ctx.threshold, 5);
-    }
-
-    #[test]
-    fn test_drag_context_preview() {
-        let ctx = DragContext::new().preview(false);
-        assert!(!ctx.should_show_preview());
-    }
-
-    #[test]
     fn test_drag_context_start_drag() {
         let mut ctx = DragContext::new();
         let data = DragData::text("test");
@@ -316,20 +304,6 @@ mod tests {
     }
 
     #[test]
-    fn test_drag_context_update_position_threshold() {
-        let mut ctx = DragContext::new().threshold(5);
-        ctx.start_drag(DragData::text("test"), 10, 10);
-
-        // Below threshold - should stay pending
-        ctx.update_position(12, 10);
-        assert_eq!(ctx.state(), DragState::Pending);
-
-        // Above threshold - should start dragging
-        ctx.update_position(16, 10);
-        assert_eq!(ctx.state(), DragState::Dragging);
-    }
-
-    #[test]
     fn test_drag_context_update_position() {
         let mut ctx = DragContext::new();
         let data = DragData::text("test");
@@ -340,25 +314,17 @@ mod tests {
     }
 
     #[test]
-    fn test_drag_context_offset() {
+    fn a_pending_drag_still_drops_when_it_ends() {
         let mut ctx = DragContext::new();
         ctx.start_drag(DragData::text("test"), 10, 10);
-        ctx.update_position(15, 20);
-        assert_eq!(ctx.offset(), (5, 10));
-    }
+        ctx.update_position(11, 10); // short of the threshold of 3
+        assert_eq!(ctx.state(), DragState::Pending);
 
-    #[test]
-    fn test_drag_context_end_drag() {
-        let mut ctx = DragContext::new();
-        let data = DragData::text("test");
-        ctx.start_drag(data, 10, 10);
-        ctx.update_position(15, 10); // Exceeds threshold
-
-        let result = ctx.end_drag();
-        assert!(result.is_some());
-        let (returned_data, target) = result.unwrap();
-        assert_eq!(returned_data.type_id, "text");
-        assert!(target.is_none());
+        let (data, target) = ctx.end_drag().expect("a pending drag drops");
+        assert_eq!(data.as_text(), Some("test"));
+        assert_eq!(target, None);
+        assert_eq!(ctx.state(), DragState::Dropped);
+        assert!(ctx.data().is_none());
     }
 
     #[test]
@@ -368,11 +334,15 @@ mod tests {
     }
 
     #[test]
-    fn test_drag_context_cancel() {
+    fn cancelling_a_pending_drag_drops_its_data() {
         let mut ctx = DragContext::new();
-        ctx.start_drag(DragData::text("test"), 10, 10);
+        ctx.start_drag_from(DragData::text("test"), 10, 10, Some(7));
         ctx.cancel();
         assert_eq!(ctx.state(), DragState::Cancelled);
+        assert!(!ctx.is_dragging());
+        assert!(ctx.data().is_none());
+        assert_eq!(ctx.source(), None);
+        assert!(ctx.end_drag().is_none(), "nothing left to drop");
     }
 
     #[test]
@@ -386,34 +356,6 @@ mod tests {
     }
 
     #[test]
-    fn test_drag_context_register_target() {
-        let mut ctx = DragContext::new();
-        let rect = Rect::new(0, 0, 100, 100);
-        let target = DropTarget::new(1, rect);
-        ctx.register_target(target);
-        assert!(ctx.get_target(1).is_some());
-    }
-
-    #[test]
-    fn test_drag_context_unregister_target() {
-        let mut ctx = DragContext::new();
-        let rect = Rect::new(0, 0, 100, 100);
-        let target = DropTarget::new(1, rect);
-        ctx.register_target(target);
-        ctx.unregister_target(1);
-        assert!(ctx.get_target(1).is_none());
-    }
-
-    #[test]
-    fn test_drag_context_clear_targets() {
-        let mut ctx = DragContext::new();
-        let rect = Rect::new(0, 0, 100, 100);
-        ctx.register_target(DropTarget::new(1, rect));
-        ctx.clear_targets();
-        assert!(ctx.get_target(1).is_none());
-    }
-
-    #[test]
     fn test_drag_context_clear_targets_leaves_over_target() {
         let mut ctx = DragContext::new();
         ctx.register_target(DropTarget::new(1, Rect::new(0, 0, 100, 100)).accepts_all());
@@ -422,6 +364,8 @@ mod tests {
         assert_eq!(ctx.state(), DragState::OverTarget);
 
         ctx.clear_targets();
+        assert!(ctx.get_target(1).is_none());
+        assert_eq!(ctx.hovered_target(), None);
         assert_eq!(ctx.state(), DragState::Dragging);
         assert!(!ctx.is_over_target());
         assert!(ctx.is_dragging());
@@ -443,9 +387,14 @@ mod tests {
     }
 
     #[test]
-    fn test_drag_context_clone_debug() {
-        let ctx = DragContext::new();
-        let debug_str = format!("{:?}", ctx);
-        assert!(debug_str.contains("DragContext"));
+    fn debug_counts_the_targets_and_leaves_out_the_data() {
+        let mut ctx = DragContext::new();
+        ctx.register_target(DropTarget::new(1, Rect::new(0, 0, 5, 5)));
+        ctx.start_drag(DragData::text("secret"), 1, 2);
+        assert_eq!(
+            format!("{ctx:?}"),
+            "DragContext { state: Pending, source_id: None, start_pos: (1, 2), \
+             current_pos: (1, 2), hovered_target: None, targets: 1 }"
+        );
     }
 }

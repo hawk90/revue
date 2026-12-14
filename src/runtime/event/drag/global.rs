@@ -97,9 +97,8 @@ pub fn is_dragging() -> bool {
 mod tests {
     use super::*;
 
-    // =========================================================================
-    // Global drag context functions tests
-    // =========================================================================
+    // The functions on the global context run start to end in
+    // tests/runtime/event/drag (serial there, since they share it).
 
     #[test]
     fn test_global_drag_context_singleton() {
@@ -107,42 +106,5 @@ mod tests {
         let ctx2 = drag_context();
         // Should return the same instance
         assert!(std::sync::Arc::ptr_eq(&ctx1, &ctx2));
-    }
-
-    #[test]
-    fn test_start_drag_function() {
-        // Just verify it doesn't panic - actual behavior depends on global state
-        let data = DragData::text("test");
-        let result = start_drag(data, 10, 20);
-        // Result depends on whether lock was acquired
-        let _ = result;
-    }
-
-    #[test]
-    fn test_update_drag_position_function() {
-        let result = update_drag_position(15, 20);
-        // Result depends on whether lock was acquired
-        let _ = result;
-    }
-
-    #[test]
-    fn test_end_drag_function() {
-        let result = end_drag();
-        // Result depends on whether there was an active drag
-        let _ = result;
-    }
-
-    #[test]
-    fn test_cancel_drag_function() {
-        let result = cancel_drag();
-        // Result depends on whether lock was acquired
-        let _ = result;
-    }
-
-    #[test]
-    fn test_is_dragging_function() {
-        let result = is_dragging();
-        // Should not panic, returns false if not dragging
-        let _ = result;
     }
 }

@@ -413,34 +413,17 @@ impl Default for ImeState {
 mod validation_tests {
     use super::*;
 
+    // The limit is in bytes. A string has no more characters than bytes, so
+    // the byte check is the one that refuses; these tests pick inputs whose
+    // byte and character counts sit on different sides of the limit.
+
     #[test]
-    fn test_update_composition_rejects_excessive_byte_length() {
+    fn an_update_one_byte_over_the_limit_is_refused() {
         let mut ime = ImeState::new();
         ime.start_composition();
 
-        // Create a string that exceeds MAX_COMPOSITION_LENGTH in bytes
-        // but not necessarily in chars (e.g., multi-byte UTF-8)
-        let long_text = "あ".repeat(MAX_COMPOSITION_LENGTH + 1); // Each 'あ' is 3 bytes
+        ime.update_composition(&"a".repeat(MAX_COMPOSITION_LENGTH + 1), 0);
 
-        ime.update_composition(&long_text, 0);
-
-        // Should not update - text should remain empty
-        assert_eq!(ime.composing_text(), "");
-        assert!(!ime.is_composing() || ime.composing_text().is_empty());
-    }
-
-    #[test]
-    fn test_update_composition_rejects_excessive_char_count() {
-        let mut ime = ImeState::new();
-        ime.start_composition();
-
-        // Create a string with exactly MAX_COMPOSITION_LENGTH + 1 ASCII chars
-        // (ASCII is 1 byte per char, so both byte and char counts exceed limit)
-        let long_text = "a".repeat(MAX_COMPOSITION_LENGTH + 1);
-
-        ime.update_composition(&long_text, 0);
-
-        // Should not update - text should remain empty
         assert_eq!(ime.composing_text(), "");
     }
 
@@ -449,98 +432,65 @@ mod validation_tests {
         let mut ime = ImeState::new();
         ime.start_composition();
 
-        // Create a string exactly at the limit
         let text = "a".repeat(MAX_COMPOSITION_LENGTH);
-
         ime.update_composition(&text, MAX_COMPOSITION_LENGTH);
 
-        // Should update successfully
-        assert_eq!(ime.composing_text().len(), MAX_COMPOSITION_LENGTH);
+        assert_eq!(ime.composing_text(), text);
         assert_eq!(ime.cursor(), MAX_COMPOSITION_LENGTH);
     }
 
     #[test]
-    fn test_update_composition_validates_before_allocation() {
+    fn the_limit_counts_bytes_not_characters() {
         let mut ime = ImeState::new();
         ime.start_composition();
 
-        // This test verifies that validation happens BEFORE allocation
-        // by checking that attempting to set an excessively long string
-        // doesn't result in that string being stored
+        // 2,500 four-byte emoji are exactly 10,000 bytes
+        let at_limit = "😀".repeat(MAX_COMPOSITION_LENGTH / 4);
+        ime.update_composition(&at_limit, 0);
+        assert_eq!(ime.composing_text(), at_limit);
 
-        let original_text = "test";
-        ime.composing_text = original_text.to_string();
+        // One more is 10,004 bytes but only 2,501 characters
+        ime.update_composition(&"😀".repeat(MAX_COMPOSITION_LENGTH / 4 + 1), 0);
+        assert_eq!(ime.composing_text(), at_limit);
 
-        // Try to update with excessively long text
-        let long_text = "x".repeat(MAX_COMPOSITION_LENGTH * 2);
-        ime.update_composition(&long_text, 0);
-
-        // Text should remain unchanged (no allocation happened for the long text)
-        assert_eq!(ime.composing_text(), original_text);
+        // 2,501 of "aあ" are 10,004 bytes but only 5,002 characters
+        ime.update_composition(&"aあ".repeat(2_501), 0);
+        assert_eq!(ime.composing_text(), at_limit);
     }
 
     #[test]
-    fn test_update_composition_unicode_char_count() {
+    fn a_refused_update_keeps_the_text_and_cursor_before_it() {
         let mut ime = ImeState::new();
-        ime.start_composition();
+        ime.update_composition("test", 2);
 
-        // Test with emoji and other multi-byte Unicode characters
-        // Each emoji can be multiple chars (grapheme clusters)
-        let emoji_text = "😀".repeat(MAX_COMPOSITION_LENGTH + 1);
+        ime.update_composition(&"x".repeat(MAX_COMPOSITION_LENGTH * 2), 0);
 
-        ime.update_composition(&emoji_text, 0);
-
-        // Should reject even though byte length might vary
-        assert_eq!(ime.composing_text(), "");
+        assert_eq!(ime.composing_text(), "test");
+        assert_eq!(ime.cursor(), 2);
+        assert_eq!(ime.state(), CompositionState::Composing);
     }
 
     #[test]
-    fn test_update_composition_mixed_width_unicode() {
+    fn an_empty_update_clears_the_text() {
         let mut ime = ImeState::new();
-        ime.start_composition();
+        ime.update_composition("ka", 2);
 
-        // Mix of ASCII (1 byte/char) and CJK (3 bytes/char)
-        let mixed_text = "aあ".repeat(MAX_COMPOSITION_LENGTH / 2 + 1);
-
-        ime.update_composition(&mixed_text, 0);
-
-        // Should reject - exceeds limit in both bytes and chars
-        assert_eq!(ime.composing_text(), "");
-    }
-
-    #[test]
-    fn test_update_composition_empty_text_always_accepted() {
-        let mut ime = ImeState::new();
-        ime.start_composition();
-
-        // Empty text should always be accepted
         ime.update_composition("", 0);
 
         assert_eq!(ime.composing_text(), "");
         assert_eq!(ime.cursor(), 0);
+        assert!(ime.is_composing());
     }
 
     #[test]
-    fn test_update_composition_short_text_accepted() {
+    fn the_cursor_is_clamped_to_the_character_count() {
         let mut ime = ImeState::new();
         ime.start_composition();
 
-        // Normal short text should be accepted
-        ime.update_composition("こんにちは", 5);
+        // Five characters in fifteen bytes
+        ime.update_composition("こんにちは", 100);
 
         assert_eq!(ime.composing_text(), "こんにちは");
         assert_eq!(ime.cursor(), 5);
-    }
-
-    #[test]
-    fn test_update_composition_cursor_clamped_to_char_count() {
-        let mut ime = ImeState::new();
-        ime.start_composition();
-
-        // Cursor position beyond char count should be clamped
-        ime.update_composition("Hello", 100);
-
-        assert_eq!(ime.composing_text(), "Hello");
-        assert_eq!(ime.cursor(), 5); // Clamped to actual char count
     }
 }

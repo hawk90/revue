@@ -107,14 +107,6 @@ mod tests {
     }
 
     #[test]
-    fn test_drag_data_text() {
-        let data = DragData::text("Hello");
-        assert_eq!(data.type_id, "text");
-        assert_eq!(data.as_text(), Some("Hello"));
-        assert_eq!(data.display_label(), "Hello");
-    }
-
-    #[test]
     fn test_drag_data_file() {
         let data = DragData::file("/path/to/file.txt");
         assert_eq!(data.type_id, "file");
@@ -122,17 +114,11 @@ mod tests {
     }
 
     #[test]
-    fn test_drag_data_list_item() {
-        let data = DragData::list_item(5, "Item 5");
-        assert_eq!(data.type_id, "list_item");
-        assert_eq!(data.as_list_index(), Some(5));
-    }
-
-    #[test]
     fn test_drag_data_tree_node() {
         let data = DragData::tree_node("node123", "Label");
         assert_eq!(data.type_id, "tree_node");
         assert_eq!(data.as_text(), Some("node123"));
+        assert_eq!(data.display_label(), "Label");
     }
 
     #[test]
@@ -151,7 +137,7 @@ mod tests {
     #[test]
     fn test_drag_data_get() {
         let data = DragData::new("custom", 42i32);
-        assert!(data.get::<i32>().is_some());
+        assert_eq!(data.get::<i32>(), Some(&42));
         assert!(data.get::<String>().is_none());
     }
 }

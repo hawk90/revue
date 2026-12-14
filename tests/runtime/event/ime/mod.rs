@@ -174,19 +174,25 @@ fn test_cursor_movement() {
 
 #[test]
 fn test_ime_callback() {
-    let mut ime = ImeState::new();
-    let event_count = Arc::new(AtomicUsize::new(0));
-    let count_clone = Arc::clone(&event_count);
-
-    ime.on_composition(move |_| {
-        count_clone.fetch_add(1, Ordering::SeqCst);
-    });
+    let (mut ime, events) = recording();
 
     ime.start_composition();
     ime.update_composition("a", 1);
     ime.commit("A");
 
-    assert_eq!(event_count.load(Ordering::SeqCst), 3); // start, update, end
+    assert_eq!(
+        *events.lock().unwrap(),
+        [
+            CompositionEvent::Start,
+            CompositionEvent::Update {
+                text: "a".into(),
+                cursor: 1
+            },
+            CompositionEvent::End {
+                text: Some("A".into())
+            },
+        ]
+    );
 }
 
 #[test]
