@@ -365,7 +365,6 @@ mod tests {
         }
 
         assert!(result.is_some());
-        // Should get result from first task
         assert_eq!(result.unwrap().result, Ok(1));
     }
 

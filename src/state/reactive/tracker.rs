@@ -466,7 +466,6 @@ mod tests {
         // Stop tracking
         tracker.stop_tracking();
 
-        // Verify dependency was registered
         assert_eq!(tracker.dependent_count(signal_id), 1);
 
         // Notify and check callback was invoked

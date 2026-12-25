@@ -570,7 +570,7 @@ mod tests {
         let dir2 = dir1;
         assert_eq!(dir1, dir2);
 
-        // Verify LocaleId is just String
+        // `LocaleId` is a `String`
         let id: LocaleId = "en".to_string();
         assert_eq!(id, "en");
     }

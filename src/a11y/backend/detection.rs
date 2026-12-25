@@ -66,7 +66,6 @@ pub(crate) fn is_atspi_available() -> bool {
             }
         }
 
-        // Check for Orca
         if let Ok(output) = Command::new("pgrep").arg("-x").arg("orca").output() {
             return output.status.success();
         }

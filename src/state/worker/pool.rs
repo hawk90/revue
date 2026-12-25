@@ -400,7 +400,6 @@ mod tests {
         let pool = WorkerPool::new(1);
         pool.shutdown();
 
-        // Should fail to submit after shutdown
         assert!(!pool.submit(|| {}));
     }
 

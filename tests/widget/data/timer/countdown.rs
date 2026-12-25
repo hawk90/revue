@@ -487,7 +487,7 @@ fn test_timer_auto_restart() {
     timer.start();
     timer.update();
 
-    // Should restart immediately when completing
+    // Restarts at once when it completes
     assert_eq!(timer.state(), TimerState::Running);
     assert!(!timer.is_completed());
 }

@@ -496,7 +496,7 @@ mod tests {
         let config = DevToolsConfig::default();
 
         debugger.render_content(&mut buffer, area, &config);
-        // Should render header and state entry
+        // Only that it does not panic: what is drawn is not checked
     }
 
     #[test]
@@ -515,7 +515,7 @@ mod tests {
         let config = DevToolsConfig::default();
 
         debugger.render_content(&mut buffer, area, &config);
-        // Should render with selection highlighting and details
+        // Only that it does not panic: what is drawn is not checked
     }
 
     #[test]
@@ -531,7 +531,7 @@ mod tests {
         let config = DevToolsConfig::default();
 
         debugger.render_content(&mut buffer, area, &config);
-        // Should render starting from scrolled position
+        // Only that it does not panic: what is drawn is not checked
     }
 
     #[test]
@@ -546,7 +546,7 @@ mod tests {
         let config = DevToolsConfig::default();
 
         debugger.render_content(&mut buffer, area, &config);
-        // Should only fit a few entries in small area
+        // Only that it does not panic: what is drawn is not checked
     }
 
     #[test]
@@ -653,7 +653,6 @@ mod tests {
         let mut debugger = StateDebugger::new();
         debugger.add(StateEntry::new("a", StateValue::Int(1)));
 
-        // Should not panic or add new state
         debugger.update("b", StateValue::Int(2));
         assert_eq!(debugger.states.len(), 1);
     }

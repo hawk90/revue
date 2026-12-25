@@ -18,7 +18,7 @@ use revue::widget::ValidationState;
 mod edit;
 mod view;
 
-// Constructor and Builder Tests (생성자 및 빌더 테스트)
+// Constructor and Builder Tests
 
 #[test]
 fn test_masked_input_new() {
@@ -291,7 +291,7 @@ fn test_masked_input_builder_chain() {
     assert_eq!(input.get_value(), "test");
 }
 
-// Value Management Tests (값 관리 테스트)
+// Value Management Tests
 
 #[test]
 fn test_masked_input_get_value() {
@@ -359,7 +359,7 @@ fn test_masked_input_clear_empty() {
     assert_eq!(input.get_value(), "");
 }
 
-// Character Insertion Tests (문자 삽입 테스트)
+// Character Insertion Tests
 
 #[test]
 fn test_masked_input_insert_char() {
@@ -428,7 +428,7 @@ fn test_masked_input_insert_after_max_length() {
     assert_eq!(input.get_value(), "abc");
 }
 
-// Deletion Tests (삭제 테스트)
+// Deletion Tests
 
 #[test]
 fn test_masked_input_delete_backward() {
@@ -565,7 +565,7 @@ fn test_masked_input_delete_forward_empty() {
     assert_eq!(input.get_value(), "");
 }
 
-// Cursor Movement Tests (커서 이동 테스트)
+// Cursor Movement Tests
 
 #[test]
 fn test_masked_input_move_left() {
@@ -665,7 +665,7 @@ fn test_masked_input_move_right_at_end() {
     assert_eq!(input.get_cursor(), 5);
 }
 
-// Mask Style Tests (마스크 스타일 테스트)
+// Mask Style Tests
 
 #[test]
 fn test_masked_input_mask_style_full() {
@@ -703,7 +703,7 @@ fn test_masked_input_mask_style_peek() {
     assert_eq!(input.get_value(), "test");
 }
 
-// Reveal Toggle Tests (표시 전환 테스트)
+// Reveal Toggle Tests
 
 #[test]
 fn test_masked_input_toggle_reveal_allowed() {
@@ -741,7 +741,7 @@ fn test_masked_input_multiple_toggles() {
     assert_eq!(input.get_value(), "test");
 }
 
-// Password Strength Tests (비밀번호 강도 테스트)
+// Password Strength Tests
 
 #[test]
 fn test_masked_input_password_strength_very_weak() {
@@ -838,7 +838,7 @@ fn test_masked_input_password_strength_max_4() {
     assert_eq!(input.password_strength(), 4);
 }
 
-// Validation Tests (검증 테스트)
+// Validation Tests
 
 #[test]
 fn test_masked_input_validate_success() {
@@ -885,7 +885,7 @@ fn test_masked_input_validate_zero_min_length() {
     assert!(input.validate());
 }
 
-// Update Tests (업데이트 테스트)
+// Update Tests
 
 #[test]
 fn test_masked_input_update() {
@@ -923,7 +923,7 @@ fn test_masked_input_update_with_value() {
     assert_eq!(input.get_value(), "test");
 }
 
-// Render Tests (렌더링 테스트)
+// Render Tests
 
 #[test]
 fn test_masked_input_render_basic() {
@@ -1128,7 +1128,7 @@ fn test_masked_input_render_all_options() {
     assert_eq!(view::row(&buffer, 3), "");
 }
 
-// CSS/Styling Tests (CSS/스타일 테스트)
+// CSS/Styling Tests
 
 #[test]
 fn test_masked_input_css_id() {
@@ -1214,7 +1214,7 @@ fn test_masked_input_multiple_classes() {
     assert_eq!(classes.len(), 4);
 }
 
-// Edge Cases (엣지 케이스 테스트)
+// Edge Cases
 
 #[test]
 fn test_masked_input_empty_value_operations() {
@@ -1427,7 +1427,7 @@ fn test_masked_input_whitespace() {
     assert_eq!(input.get_value(), "   ");
 }
 
-// Meta and Debug Tests (메타 및 디버그 테스트)
+// Meta and Debug Tests
 
 #[test]
 fn test_masked_input_meta() {
@@ -1541,7 +1541,7 @@ fn test_masked_input_meta_empty() {
     assert_eq!(meta.id, None);
 }
 
-// Key handling (키 처리)
+// Key handling
 
 #[test]
 fn test_masked_input_handle_key_types_and_edits() {

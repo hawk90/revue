@@ -126,7 +126,6 @@ impl Collapsible {
             self.render_content_line(ctx, y, line, area.width, content_width);
         }
 
-        // Draw bottom border
         if self.show_border {
             let bottom_y = content_start_y + lines_to_show.min(self.content.len()) as u16;
             if bottom_y < area.height {

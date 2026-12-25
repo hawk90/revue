@@ -2,7 +2,7 @@
 //!
 //! Shared rendering utilities for title, legend, grid, and axis labels.
 
-// Allow dead code for utility functions that are not yet used but available for future use
+// Some of these helpers have no caller
 #![allow(dead_code)]
 
 mod axes;

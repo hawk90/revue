@@ -128,12 +128,10 @@ mod tests {
         let picker = super::picker::ComponentPicker::new();
         let mut nodes = std::collections::HashMap::new();
 
-        // Create a parent node
         let mut parent = WidgetNode::new(0, "Parent");
         parent.rect = Rect::new(0, 0, 100, 100);
         nodes.insert(0, parent);
 
-        // Create a child node inside parent
         let mut child = WidgetNode::new(1, "Child");
         child.rect = Rect::new(10, 10, 50, 50);
         child.parent = Some(0);
@@ -228,7 +226,6 @@ mod tests {
     fn test_inspector_picker_click() {
         let mut inspector = Inspector::new();
 
-        // Add a node with a rect
         let id = inspector.add_root("Button");
         if let Some(node) = inspector.get_mut(id) {
             node.rect = Rect::new(0, 0, 50, 20);

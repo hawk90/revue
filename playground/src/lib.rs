@@ -156,7 +156,6 @@ impl Terminal {
             }
         }
 
-        // Draw cursor
         if self.cursor_visible {
             let cx = self.cursor_x as f64 * self.cell_width;
             let cy = self.cursor_y as f64 * self.cell_height;

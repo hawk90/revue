@@ -2,7 +2,7 @@
 //!
 //! Common statistical calculations used by Histogram and BoxPlot widgets.
 
-// Allow dead code for utility functions that are not yet used but available for future use
+// Some of these helpers have no caller
 #![allow(dead_code)]
 
 /// Filter non-finite values from data

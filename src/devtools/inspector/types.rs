@@ -304,7 +304,7 @@ mod tests {
         let mut node_with_parent = node;
         node_with_parent.parent = Some(999); // Non-existent parent
         nodes.insert(1, node_with_parent);
-        // Should handle missing parent gracefully
+        // A missing parent still counts as one level
         assert_eq!(nodes[&1].depth(&nodes), 1);
     }
 

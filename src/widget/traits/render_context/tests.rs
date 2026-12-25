@@ -461,7 +461,6 @@ fn test_draw_progress_bar_clamp() {
     let mut buffer = test_buffer();
     let mut ctx = RenderContext::new(&mut buffer, test_area());
 
-    // Test progress > 1.0 is clamped
     let config = ProgressBarConfig {
         x: 0,
         y: 0,
@@ -497,7 +496,6 @@ fn test_draw_progress_bar_zero() {
 
     ctx.draw_progress_bar(&config);
 
-    // Should be all empty
     for i in 0..10 {
         assert_eq!(buffer.get(i, 0).unwrap().symbol, '░');
     }
@@ -534,12 +532,10 @@ fn test_draw_progress_bar_labeled() {
 
     ctx.draw_progress_bar_labeled(0, 0, 5, 0.5, color);
 
-    // Should have label " 50%"
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
     assert_eq!(buffer.get(1, 0).unwrap().symbol, '5');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '0');
     assert_eq!(buffer.get(3, 0).unwrap().symbol, '%');
-    // Should have opening bracket
     assert_eq!(buffer.get(4, 0).unwrap().symbol, '[');
     // 50% of 5 width = 2-3 filled
     assert_eq!(buffer.get(6, 0).unwrap().symbol, '█');
@@ -553,7 +549,6 @@ fn test_draw_progress_bar_labeled_zero() {
 
     ctx.draw_progress_bar_labeled(0, 0, 5, 0.0, color);
 
-    // Should have label "  0%"
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '0');
 }
 
@@ -565,7 +560,6 @@ fn test_draw_progress_bar_labeled_full() {
 
     ctx.draw_progress_bar_labeled(0, 0, 5, 1.0, color);
 
-    // Should have label "100%"
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '1');
     assert_eq!(buffer.get(1, 0).unwrap().symbol, '0');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '0');
@@ -580,7 +574,6 @@ fn test_draw_progress_bar_labeled_clamp() {
     // Test that values > 1.0 are clamped
     ctx.draw_progress_bar_labeled(0, 0, 5, 1.5, color);
 
-    // Should show 100%
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '1');
 }
 
@@ -1046,7 +1039,6 @@ fn test_draw_header_line() {
     let parts = &[("Test", text_color)];
     ctx.draw_header_line(0, 0, 10, parts, border);
 
-    // Should have corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╭');
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '╮');
 }
@@ -1062,7 +1054,6 @@ fn test_draw_header_line_multiple_parts() {
     let parts = &[("A", color1), ("B", color2)];
     ctx.draw_header_line(0, 0, 10, parts, border);
 
-    // Should have text drawn
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'A');
     assert_eq!(buffer.get(3, 0).unwrap().symbol, 'B');
 }
@@ -1087,10 +1078,8 @@ fn test_draw_box_titled() {
 
     ctx.draw_box_titled(0, 0, 10, 3, "Title", color);
 
-    // Should have corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╭');
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '╮');
-    // Should have title text
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'T');
     assert_eq!(buffer.get(3, 0).unwrap().symbol, 'i');
 }
@@ -1113,7 +1102,6 @@ fn test_draw_box_titled_single() {
 
     ctx.draw_box_titled_single(0, 0, 10, 3, "Title", color);
 
-    // Should have single-line corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '┐');
 }
@@ -1126,7 +1114,6 @@ fn test_draw_box_titled_double() {
 
     ctx.draw_box_titled_double(0, 0, 10, 3, "Title", color);
 
-    // Should have double-line corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╔');
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '╗');
 }

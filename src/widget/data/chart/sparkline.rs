@@ -240,7 +240,6 @@ impl View for Sparkline {
             x += 1;
         }
 
-        // Render data points
         for &value in data_slice {
             if x >= area.width {
                 break;

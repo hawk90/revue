@@ -50,7 +50,6 @@ impl View for Checkbox {
 
         let check_fg = self.check_color();
 
-        // Render focus indicator
         if self.state.focused && !self.state.disabled {
             let mut cell = Cell::new('>');
             cell.fg = Some(Color::CYAN);

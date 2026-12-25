@@ -177,7 +177,6 @@ impl TestReport {
                     });
             }
 
-            // Set outputs
             ci.set_output("passed", &self.passed().to_string());
             ci.set_output("failed", &self.failed().to_string());
             ci.set_output("total", &self.total().to_string());

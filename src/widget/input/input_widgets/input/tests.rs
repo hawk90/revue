@@ -150,7 +150,6 @@ fn test_input_copy_paste() {
     input.select_chars(0, 5); // Select "hello"
 
     input.copy();
-    // Verify internal clipboard was set
     assert_eq!(input.clipboard, Some("hello".to_string()));
 
     input.clear_selection();
@@ -170,7 +169,6 @@ fn test_input_cut() {
 
     input.cut();
     assert_eq!(input.text(), "world");
-    // Verify internal clipboard was set
     assert_eq!(input.clipboard, Some("hello ".to_string()));
 
     // Paste back using internal clipboard directly
@@ -241,7 +239,6 @@ fn test_input_utf8_emoji() {
     let mut input = Input::new().value("Hello 🎉 World");
     assert_eq!(input.cursor(), 13); // 13 characters, not 16 bytes
 
-    // Move cursor left
     input.handle_key(&Key::Left);
     assert_eq!(input.cursor(), 12);
 

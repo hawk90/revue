@@ -137,11 +137,9 @@ impl TextSizing {
         // Erase-character dance (clears the rendering area)
         // ECH (Erase Character) + disable auto-wrap
         let _ = write!(result, "\x1b[{}X\x1b[?7l", width);
-        // Move down 1 line
         let _ = write!(result, "\x1b[1B");
         // ECH + disable auto-wrap on second line
         let _ = write!(result, "\x1b[{}X\x1b[?7l", width);
-        // Move back up 1 line
         let _ = write!(result, "\x1b[1A");
 
         // Generate OSC 66 sequences for each chunk

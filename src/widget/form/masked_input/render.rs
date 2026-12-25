@@ -136,7 +136,6 @@ impl MaskedInput {
         }
         input_text = flush(input_text, &mut run, run_kind);
 
-        // Add reveal indicator
         if self.allow_reveal {
             let eye = if self.revealing {
                 "👁"

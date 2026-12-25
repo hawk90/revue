@@ -406,7 +406,6 @@ fn test_avatar_render_small_empty_name() {
     let a = avatar("").small();
     a.render(&mut ctx);
 
-    // Should show fallback '?'
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('?'));
 }
 

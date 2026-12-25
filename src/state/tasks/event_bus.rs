@@ -150,22 +150,6 @@ impl EventBus {
     }
 }
 
-// Note: A match_event! macro would be nice but macro_rules limitations
-// make it complex. Users can use regular match statements instead:
-//
-// ```ignore
-// while let Some(event) = bus.poll() {
-//     match event.id {
-//         "mount:complete" => {
-//             if let Some(result) = event.data::<MountResult>() {
-//                 handle_mount(result);
-//             }
-//         }
-//         _ => {}
-//     }
-// }
-// ```
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -225,7 +209,6 @@ mod tests {
         let target = bus.poll_id("target").unwrap();
         assert_eq!(target.data::<i32>(), Some(&2));
 
-        // Should still have 2 events
         assert_eq!(bus.event_count(), 2);
     }
 

@@ -277,7 +277,6 @@ fn test_theme_picker_select_next() {
     picker.select_next();
     assert_eq!(picker.selected_id(), Some("dracula"));
 
-    // Should not go past end
     picker.select_next();
     assert_eq!(picker.selected_id(), Some("dracula"));
 
@@ -303,7 +302,6 @@ fn test_theme_picker_select_prev() {
     picker.select_prev();
     assert_eq!(picker.selected_id(), Some("dark"));
 
-    // Should not go below 0
     picker.select_prev();
     assert_eq!(picker.selected_id(), Some("dark"));
 
@@ -697,7 +695,6 @@ fn test_theme_picker_render_open() {
     }
     assert!(found_arrow, "Should find up arrow when open");
 
-    // Should show top border of dropdown
     let cell = buffer.get(0, 1).unwrap();
     assert_eq!(cell.symbol, '┌');
 }

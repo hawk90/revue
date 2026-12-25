@@ -204,7 +204,6 @@ fn test_recognizer_disabled() {
     let up_event = MouseEvent::new(10, 5, MouseEventKind::Up(MouseButton::Left));
     recognizer.handle_mouse_event(&up_event);
 
-    // Should not have been called because recognizer is disabled
     assert!(!tapped.load(Ordering::SeqCst));
 }
 

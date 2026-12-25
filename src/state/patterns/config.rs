@@ -629,7 +629,6 @@ mod tests {
         let path = result.unwrap();
         assert!(path.exists());
 
-        // Verify contents
         let contents = std::fs::read_to_string(&path).unwrap();
         assert_eq!(contents, "key = \"value\"");
 
@@ -642,7 +641,6 @@ mod tests {
     fn test_write_default_config_exists() {
         let app_name = format!("revue-test-exists-{}", std::process::id());
 
-        // Create first
         let path = write_default_config(&app_name, "test.toml", "first").unwrap();
 
         // Try to create again - should fail

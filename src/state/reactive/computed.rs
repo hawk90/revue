@@ -315,7 +315,6 @@ mod tests {
     #[test]
     fn test_computed_clone_shares_cache() {
         let c1 = Computed::new(|| 42);
-        // Get from first instance
         assert_eq!(c1.get(), 42);
 
         // Clone should share the same cache

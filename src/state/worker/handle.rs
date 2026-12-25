@@ -408,7 +408,6 @@ mod tests {
             "done"
         });
 
-        // Should be running or pending
         assert!(!handle.is_finished());
 
         release.send(()).unwrap();
@@ -518,7 +517,6 @@ mod tests {
             std::hint::spin_loop();
         }
 
-        // Should no longer be running
         assert!(!handle.is_running());
 
         let _result = handle.join();
@@ -796,7 +794,6 @@ mod tests {
             thread::sleep(Duration::from_millis(1));
         }
 
-        // Should be completed now
         assert!(handle.is_finished());
 
         let result = handle.join();

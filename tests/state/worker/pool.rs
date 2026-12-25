@@ -251,7 +251,6 @@ fn test_priority_fifo_same_priority() {
     pool.shutdown();
 
     let result = order.lock().unwrap();
-    // Should maintain FIFO order for same priority
     assert_eq!(*result, vec![0, 1, 2, 3, 4]);
 }
 

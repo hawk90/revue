@@ -69,7 +69,6 @@ impl DragDropDemo {
                 true
             }
             Key::Char('r') => {
-                // Reset demo
                 *self = Self::new();
                 self.status = "Demo reset!".to_string();
                 true

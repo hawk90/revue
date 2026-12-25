@@ -273,7 +273,6 @@ fn test_form_reset_clears_errors() {
     let form = FormState::new().field("name", |f| f.required()).build();
     // Has errors initially (required + empty)
     assert!(!form.get("name").unwrap().errors().is_empty());
-    // Set valid value then reset
     form.set_value("name", "valid");
     form.reset();
     // After reset, empty again = has errors
@@ -433,12 +432,10 @@ fn test_form_state_multiple_fields_validation() {
         .field("confirm", |f| f.matches("password").label("Confirm"))
         .build();
 
-    // Set matching values
     form.set_value("password", "secure123");
     form.set_value("confirm", "secure123");
     assert!(form.is_valid());
 
-    // Set non-matching values
     form.set_value("password", "secure123");
     form.set_value("confirm", "different");
     assert!(!form.is_valid());

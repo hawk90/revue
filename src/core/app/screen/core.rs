@@ -921,7 +921,7 @@ mod tests {
 
         // Should NOT pop because modal is not dismissible even though base is
         let result = manager.handle_key(&key_event);
-        // Result could be Continue or Pass depending on implementation
+        // Only that it does not pop; Continue and Pass both pass
         assert!(!matches!(result, ScreenResult::Pop));
         assert_eq!(manager.depth(), 2);
     }

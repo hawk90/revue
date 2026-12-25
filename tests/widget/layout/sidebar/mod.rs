@@ -739,7 +739,6 @@ fn test_collapse_all() {
 
     sidebar.collapse_all();
     let items = sidebar.visible_items();
-    // Should show only parents
     assert_eq!(items.len(), 2);
 }
 

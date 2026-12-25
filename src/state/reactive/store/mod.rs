@@ -236,7 +236,6 @@ mod tests {
     fn test_store_registry_register() {
         let registry = StoreRegistry::new();
 
-        // Create a mock store
         #[derive(Debug)]
         struct MockStore {
             id: StoreId,

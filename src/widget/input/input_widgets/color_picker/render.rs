@@ -55,7 +55,6 @@ impl View for ColorPicker {
             return;
         }
 
-        // Draw border if set
         if let Some(border_color) = self.border_color {
             render_border(ctx, area, border_color);
         }

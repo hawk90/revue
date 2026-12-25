@@ -97,7 +97,6 @@ fn test_combobox_scroll() {
         cb.select_next();
     }
 
-    // Should have scrolled
     assert!(cb.scroll.offset() > 0);
 }
 

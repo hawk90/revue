@@ -527,7 +527,6 @@ mod tests {
         assert_eq!(child, 1);
         assert_eq!(inspector.nodes.len(), 2);
 
-        // Check parent-child relationship
         let parent = inspector.get(root).unwrap();
         assert_eq!(parent.children.len(), 1);
         assert_eq!(parent.children[0], child);
@@ -743,7 +742,6 @@ mod tests {
     fn test_picker_click() {
         let mut inspector = Inspector::new();
         let result = inspector.picker_click(10, 20);
-        // Should return None when picker is inactive
         assert!(result.is_none());
     }
 

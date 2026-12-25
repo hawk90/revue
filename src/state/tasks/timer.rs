@@ -217,7 +217,6 @@ mod tests {
         let expired = timer.poll_expired();
         assert_eq!(expired, Some("test"));
 
-        // Should be removed after polling
         assert!(!timer.is_active("test"));
     }
 
@@ -231,7 +230,6 @@ mod tests {
         let expired = timer.poll_expired();
         assert_eq!(expired, Some("repeat"));
 
-        // Should still be active (repeating)
         assert!(timer.is_active("repeat"));
     }
 
@@ -377,7 +375,6 @@ mod tests {
         timer.set("test", Duration::from_secs(10));
         timer.set("test", Duration::from_secs(20)); // Overwrite
 
-        // Should still have only 1 timer
         assert_eq!(timer.count(), 1);
     }
 }

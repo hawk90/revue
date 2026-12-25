@@ -1,4 +1,4 @@
-//! Markdown 위젯 테스트
+//! Markdown widget tests
 //! Markdown widget tests
 
 use revue::layout::Rect;
@@ -8,7 +8,7 @@ use revue::utils::syntax::SyntaxTheme;
 use revue::widget::traits::{RenderContext, StyledView, View};
 use revue::widget::Markdown;
 
-// 기본 생성 및 빌더 메서드 테스트
+// Constructor and builder tests
 // Basic creation and builder methods
 
 #[test]
@@ -29,7 +29,7 @@ fn test_markdown_line_count() {
     assert!(md.line_count() >= 2);
 }
 
-// 헤딩(제목) 테스트
+// Heading tests
 // Heading tests
 
 #[test]
@@ -171,7 +171,7 @@ fn test_markdown_task_list_mixed() {
     assert!(md.line_count() >= 3);
 }
 
-// 코드 블록 테스트
+// Code block tests
 // Code block tests
 
 #[test]
@@ -417,7 +417,7 @@ fn test_markdown_figlet_render() {
     // Only that it does not panic
 }
 
-// 목차(Table of Contents) 테스트
+// Table of contents tests
 // Table of Contents tests
 
 #[test]
@@ -646,7 +646,7 @@ fn test_markdown_view_children_default() {
     assert!(View::children(&md).is_empty());
 }
 
-// 엣지 케이스 및 특수 콘텐츠 테스트
+// Edge cases
 // Edge cases and special content
 
 #[test]

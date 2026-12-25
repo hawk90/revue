@@ -172,7 +172,6 @@ impl Timeline {
     ) {
         let color = event.display_color();
 
-        // Draw title
         let title_fg = if is_selected { color } else { self.title_color };
         let title_truncated = truncate_to_width(&event.title, content_width as usize);
         let mut dx: u16 = 0;

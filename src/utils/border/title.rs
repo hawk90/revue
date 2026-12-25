@@ -363,7 +363,6 @@ mod tests {
         render_border(&mut ctx, area, Color::WHITE);
         draw_border_title(&mut ctx, area, &BorderTitle::new("Title").padding(1));
 
-        // Should have space, T, i, t, l, e, space at positions 1-7
         assert_eq!(buffer.get(1, 0).unwrap().symbol, ' ');
         assert_eq!(buffer.get(2, 0).unwrap().symbol, 'T');
         assert_eq!(buffer.get(3, 0).unwrap().symbol, 'i');
@@ -453,7 +452,6 @@ mod tests {
             &BorderTitle::new("Bottom").bottom().padding(1),
         );
 
-        // Should be on bottom border (y = 4)
         assert_eq!(buffer.get(2, 4).unwrap().symbol, 'B');
         assert_eq!(buffer.get(7, 4).unwrap().symbol, 'm');
     }

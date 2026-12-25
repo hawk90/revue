@@ -93,7 +93,6 @@ fn test_braille_grid_set_all_dots_in_cell() {
             grid.set(x, y, Color::WHITE);
         }
     }
-    // Should be 0xFF (all dots set)
     assert_eq!(grid.cells()[0], 0xFF);
 }
 

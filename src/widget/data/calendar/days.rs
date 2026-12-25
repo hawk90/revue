@@ -136,7 +136,6 @@ impl<'a> CalendarRender<'a> {
                     ctx.set(x + i as u16, y, cell);
                 }
 
-                // Draw marker symbol
                 if let Some(m) = marker {
                     if let Some(sym) = m.symbol {
                         let mut cell = Cell::new(sym);

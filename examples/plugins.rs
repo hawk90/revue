@@ -105,7 +105,6 @@ impl Plugin for StatsPlugin {
     }
 
     fn on_init(&mut self, ctx: &mut PluginContext) -> Result<()> {
-        // Initialize our own data
         ctx.set_data("avg_ticks", 0.0f64);
         ctx.set_data("sample_count", 0usize);
         ctx.log("Stats plugin initialized");

@@ -441,7 +441,6 @@ fn test_streamline_varying_length_layers() {
         .layer(StreamLayer::new("L2").data(vec![4.0, 5.0]));
 
     let stacks = s.compute_stacks();
-    // Should handle varying lengths
     assert_eq!(stacks.len(), 2);
     assert_eq!(stacks[0].len(), 3); // Max length
     assert_eq!(stacks[1].len(), 3);
@@ -480,16 +479,13 @@ fn test_streamline_zero_values() {
 
 #[test]
 fn test_streamline_layer_name_types() {
-    // Test with &str
     let l1 = StreamLayer::new("String slice");
     assert_eq!(l1.name, "String slice");
 
-    // Test with String
     let name = String::from("Owned string");
     let l2 = StreamLayer::new(name.clone());
     assert_eq!(l2.name, name);
 
-    // Test with &String
     let name = String::from("Ref to owned");
     let l3 = StreamLayer::new(&name);
     assert_eq!(l3.name, "Ref to owned");

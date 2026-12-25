@@ -238,14 +238,12 @@ mod tests {
         let mut msg = MessageState::with_duration(Duration::from_millis(100));
         msg.set("Test".to_string());
 
-        // Should not timeout immediately
         assert!(!msg.check_timeout());
         assert!(msg.has_message());
 
         // Wait for timeout
         thread::sleep(Duration::from_millis(150));
 
-        // Should timeout and clear
         assert!(msg.check_timeout());
         assert!(!msg.has_message());
     }

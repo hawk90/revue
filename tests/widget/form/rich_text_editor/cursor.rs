@@ -100,7 +100,6 @@ fn test_cursor_move_left() {
     editor.move_left();
     editor.move_left();
     editor.move_left();
-    // Should stop at 0
     assert_eq!(editor.cursor_position(), (0, 0));
 }
 
@@ -111,7 +110,6 @@ fn test_cursor_move_down() {
     assert_eq!(editor.cursor_position(), (1, 0));
     editor.move_down();
     assert_eq!(editor.cursor_position(), (2, 0));
-    // Should stop at last line
     editor.move_down();
     assert_eq!(editor.cursor_position(), (2, 0));
 }
@@ -124,7 +122,6 @@ fn test_cursor_move_up() {
     assert_eq!(editor.cursor_position(), (1, 0));
     editor.move_up();
     assert_eq!(editor.cursor_position(), (0, 0));
-    // Should stop at first line
     editor.move_up();
     assert_eq!(editor.cursor_position(), (0, 0));
 }

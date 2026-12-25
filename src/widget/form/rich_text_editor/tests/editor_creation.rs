@@ -316,7 +316,6 @@ fn test_set_cursor_valid() {
 fn test_set_cursor_out_of_bounds_block() {
     let mut editor = RichTextEditor::new().content("Line 1");
     editor.set_cursor(10, 0);
-    // Should clamp to valid range
     assert!(editor.cursor_position().0 < editor.block_count());
 }
 
@@ -324,7 +323,6 @@ fn test_set_cursor_out_of_bounds_block() {
 fn test_set_cursor_out_of_bounds_col() {
     let mut editor = RichTextEditor::new().content("Short");
     editor.set_cursor(0, 100);
-    // Should clamp to line length
     assert!(editor.cursor_position().1 <= 5); // "Short".len()
 }
 

@@ -152,7 +152,6 @@ impl<'a> BoxPlotRender<'a> {
                 (box_left, box_right)
             };
 
-            // Draw median line
             for x in median_left..=median_right {
                 if x >= self.chart_area.x
                     && x < self.chart_area.x + self.chart_area.width
@@ -172,7 +171,6 @@ impl<'a> BoxPlotRender<'a> {
                 }
             }
 
-            // Draw outliers
             if self.show_outliers {
                 for &outlier in &stats.outliers {
                     let y = self.value_row(outlier);

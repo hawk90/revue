@@ -653,7 +653,6 @@ mod tests {
         picker.focus = RangeFocus::Presets;
         picker.preset_cursor = 1; // Should be Yesterday
         picker.select_date();
-        // Should apply the preset
         assert!(picker.active_preset.is_some());
     }
 
@@ -711,7 +710,6 @@ mod tests {
         picker.presets.clear();
         let original = picker.preset_cursor;
         picker.preset_up();
-        // Should not change
         assert_eq!(picker.preset_cursor, original);
     }
 
@@ -721,7 +719,6 @@ mod tests {
         picker.presets.clear();
         let original = picker.preset_cursor;
         picker.preset_down();
-        // Should not change
         assert_eq!(picker.preset_cursor, original);
     }
 

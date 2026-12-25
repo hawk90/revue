@@ -452,7 +452,6 @@ mod tests {
             plugin.on_tick(&mut ctx, Duration::from_millis(16)).unwrap();
         }
 
-        // Should only keep max_samples
         assert_eq!(plugin.frame_times.len(), 5);
     }
 

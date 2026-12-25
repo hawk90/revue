@@ -203,7 +203,6 @@ Line 3",
         let c = Callout::note("Test content").variant(CalloutVariant::Filled);
         c.render(&mut ctx);
 
-        // Check left accent border
         assert_eq!(buffer.get(0, 0).unwrap().symbol, '┃');
     }
 
@@ -216,7 +215,6 @@ Line 3",
         let c = Callout::tip("Test").variant(CalloutVariant::LeftBorder);
         c.render(&mut ctx);
 
-        // Check left accent border
         assert_eq!(buffer.get(0, 0).unwrap().symbol, '┃');
     }
 
@@ -229,7 +227,6 @@ Line 3",
         let c = Callout::warning("Test").variant(CalloutVariant::Minimal);
         c.render(&mut ctx);
 
-        // Check icon
         assert_eq!(buffer.get(0, 0).unwrap().symbol, '⚠');
     }
 

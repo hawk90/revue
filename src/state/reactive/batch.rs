@@ -616,10 +616,8 @@ mod tests {
             queue_update(move || {
                 executed_clone.store(true, Ordering::SeqCst);
             });
-            // Should not execute yet
             assert!(!executed.load(Ordering::SeqCst));
         });
-        // Should execute after batch ends
         assert!(executed.load(Ordering::SeqCst));
     }
 

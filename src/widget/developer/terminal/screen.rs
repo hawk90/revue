@@ -137,7 +137,6 @@ impl Terminal {
     /// Put one column at the cursor and move it on; on the last column it
     /// stays there with the wrap pending
     fn put_one(&mut self, cell: TermCell) {
-        // Ensure we have enough lines
         while self.cursor_row >= self.lines.len() {
             self.lines
                 .push(TermLine::with_capacity(self.width as usize));
@@ -145,7 +144,6 @@ impl Terminal {
 
         let line = &mut self.lines[self.cursor_row];
 
-        // Ensure line has enough cells
         while line.cells.len() <= self.cursor_col {
             line.cells.push(super::ansi::blank());
         }
@@ -237,7 +235,6 @@ impl Terminal {
         self.width = width;
         self.height = height;
         self.wrap_pending = false;
-        // Add lines if needed
         while self.lines.len() < height as usize {
             self.lines.push(TermLine::with_capacity(width as usize));
         }

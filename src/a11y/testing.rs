@@ -638,14 +638,14 @@ mod tests {
         let runner = A11yTestRunner::new();
         assert_eq!(runner.announcements().len(), 0);
 
-        // Since we can't easily make announcements, test the accessor
+        // The runner records no announcements, so there is nothing to compare
         let _ = runner.announcements();
     }
 
     #[test]
     fn test_a11y_test_runner_clear_announcements() {
         let mut runner = A11yTestRunner::new();
-        // Can't add announcements easily, so just test it doesn't panic
+        // Nothing to clear: only that it does not panic
         runner.clear_announcements();
         assert_eq!(runner.announcements().len(), 0);
     }

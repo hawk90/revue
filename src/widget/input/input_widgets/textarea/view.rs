@@ -184,7 +184,6 @@ impl View for TextArea {
         self.last_viewport_height.set(visible_lines);
         self.last_text_width.set(text_width);
 
-        // Draw background
         if let Some(bg) = self.bg {
             ctx.fill_box_background(bg);
         }

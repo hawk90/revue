@@ -52,7 +52,6 @@ impl CommandPalette {
             score_b.cmp(&score_a)
         });
 
-        // Reset selection
         self.selection.set_len(self.filtered.len());
         self.selection.first();
     }

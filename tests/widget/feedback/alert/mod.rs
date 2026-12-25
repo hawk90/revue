@@ -609,7 +609,6 @@ fn test_alert_render_dismissed() {
     a.dismiss();
     a.render(&mut ctx);
 
-    // Should not render anything
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
 }
 
@@ -1039,7 +1038,6 @@ fn test_alert_key_handling() {
     assert!(a.handle_key(&Key::Char('x')));
     assert!(a.is_dismissed());
 
-    // Reset for next test
     a.reset();
     assert!(!a.is_dismissed());
 

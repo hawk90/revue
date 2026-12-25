@@ -47,7 +47,6 @@ mod comparison;
 mod helpers;
 pub mod types;
 
-// Re-export public API for backward compatibility
 pub use types::{
     CapturedCell, CellDiff, VisualCapture, VisualDiff, VisualTestConfig, VisualTestResult,
 };

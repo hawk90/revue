@@ -35,12 +35,10 @@ impl CodeEditor {
             }
         }
 
-        // Draw line numbers
         if self.show_line_numbers {
             self.draw_line_number(ctx, y, line_idx, columns, is_current_line);
         }
 
-        // Get syntax highlights
         let highlights = self.get_highlights(line);
 
         // Draw text, in columns: a wide glyph takes two cells, a tab up to

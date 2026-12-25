@@ -90,7 +90,7 @@ impl View for Container {
     }
 }
 
-// INV-02: 하나의 focus scope에는 최대 하나의 focused widget만 존재한다
+// INV-02: a focus scope has at most one focused widget
 
 #[test]
 fn inv02_at_most_one_node_is_focused() {
@@ -136,8 +136,8 @@ fn inv02_holds_across_redraws() {
     );
 }
 
-// INV-03: 제거된 widget은 effect, task, timer, focus를 유지하지 않는다
-// (여기서 검증 가능한 범위: 노드와 그 상태가 트리에서 사라진다)
+// INV-03: a removed widget keeps no effect, task, timer or focus
+// (what can be checked here: the node and its state leave the tree)
 
 #[test]
 fn inv03_removed_node_leaves_no_state_behind() {
@@ -179,7 +179,7 @@ fn inv03_removing_the_focused_node_drops_its_focus() {
     );
 }
 
-// INV-06: 변경되지 않은 subtree는 style/layout/paint되지 않는다
+// INV-06: an unchanged subtree gets no style, layout or paint
 
 #[test]
 fn inv06_unchanged_tree_is_not_dirty_after_draw() {
@@ -219,7 +219,7 @@ fn inv06_focus_change_dirties_only_the_nodes_involved() {
     );
 }
 
-// reconcile을 통과한 노드는 DomId를 보존한다
+// A node that survives reconciliation keeps its DomId
 
 #[test]
 fn node_id_survives_an_unchanged_redraw() {
@@ -370,7 +370,7 @@ fn keyless_children_are_identified_by_position_today() {
     );
 }
 
-// INV-05: paint는 layout bounds와 clipping bounds를 벗어나지 않는다
+// INV-05: paint stays inside the layout and clipping bounds
 
 /// A widget that deliberately paints outside its own area in every direction.
 struct Overflowing;
@@ -444,7 +444,7 @@ fn inv05_out_of_bounds_paint_does_not_wrap_onto_the_next_row() {
     }
 }
 
-// INV-07: 외부 입력은 terminal control sequence로 직접 출력되지 않는다
+// INV-07: outside input is never written out as a terminal control sequence
 
 /// A widget whose text content is attacker-controlled.
 struct Untrusted(&'static str);
@@ -548,7 +548,7 @@ fn contains_subslice(haystack: &[u8], needle: &[u8]) -> bool {
     haystack.windows(needle.len()).any(|w| w == needle)
 }
 
-// INV-09: panic 또는 정상 종료 후 terminal state는 복구된다
+// INV-09: the terminal state is restored after a panic or a normal exit
 
 /// `name` as libtest knows it: its path inside the test binary, so the child
 /// runs only this test however the binary nests the module.

@@ -27,7 +27,6 @@ pub fn highlight_yaml(line: &str, theme: &SyntaxTheme) -> Vec<HighlightSpan> {
                 i += 1;
             }
 
-            // Check if followed by :
             if i < len && chars[i] == ':' {
                 spans.push(HighlightSpan::new(start, i, theme.variable));
                 i += 1;

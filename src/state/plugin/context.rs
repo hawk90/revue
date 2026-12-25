@@ -243,10 +243,8 @@ mod tests {
         ctx.set_current_plugin("test");
         ctx.set_data("key", 42i32);
 
-        // Should have data with plugin set
         assert_eq!(ctx.get_data::<i32>("key"), Some(&42));
 
-        // Clear plugin and try to access data
         ctx.clear_current_plugin();
         // Without current plugin, get_data returns None
         assert_eq!(ctx.get_data::<i32>("key"), None);

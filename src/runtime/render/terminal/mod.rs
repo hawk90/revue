@@ -411,7 +411,6 @@ mod tests {
         let dirty_rects = vec![Rect::new(0, 0, 10, 10)];
         let changes = crate::render::diff::diff(&buf1, &buf2, &dirty_rects);
 
-        // Should only find the change at (5, 5), not (15, 15)
         assert_eq!(changes.len(), 1);
         assert_eq!(changes[0].x, 5);
         assert_eq!(changes[0].y, 5);

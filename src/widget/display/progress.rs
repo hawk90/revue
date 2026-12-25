@@ -132,7 +132,6 @@ impl View for Progress {
 
         let filled_width = (bar_width as f32 * self.progress).round() as u16;
 
-        // Draw filled portion
         for x in 0..filled_width {
             if x >= bar_width {
                 break;
@@ -146,7 +145,6 @@ impl View for Progress {
             ctx.set(x, 0, cell);
         }
 
-        // Draw empty portion
         for x in filled_width..bar_width {
             let mut cell = Cell::new(empty_char);
             cell.fg = self.empty_fg;

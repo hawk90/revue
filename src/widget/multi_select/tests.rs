@@ -225,7 +225,6 @@ fn test_multi_select_render() {
 
     select.render(&mut ctx);
 
-    // Should show tag [Apple]
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '[');
 }
 
@@ -242,6 +241,5 @@ fn test_multi_select_render_dropdown() {
 
     select.render(&mut ctx);
 
-    // Should show checkbox on second row
     assert_eq!(buffer.get(0, 1).unwrap().symbol, '[');
 }

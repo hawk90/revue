@@ -664,7 +664,6 @@ mod tests {
         let mut logger = EventLogger::new();
         logger.select_next();
         logger.select_prev();
-        // Should not panic on empty
     }
 
     #[test]

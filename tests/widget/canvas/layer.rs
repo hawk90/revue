@@ -144,7 +144,6 @@ fn test_layer_opacity() {
     layer.set_opacity(0.0);
     assert!((layer.opacity() - 0.0).abs() < 0.001);
 
-    // Test clamping
     layer.set_opacity(2.0);
     assert!((layer.opacity() - 1.0).abs() < 0.001);
 

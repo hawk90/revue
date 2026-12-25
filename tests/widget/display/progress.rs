@@ -613,7 +613,6 @@ fn test_progress_percentage_small_value() {
     let p = Progress::new(0.01).show_percentage(true);
     p.render(&mut ctx);
 
-    // Should show "  1%" at the end
     assert_eq!(buffer.get(13, 0).unwrap().symbol, '1');
     assert_eq!(buffer.get(14, 0).unwrap().symbol, '%');
 }
@@ -627,7 +626,6 @@ fn test_progress_percentage_99() {
     let p = Progress::new(0.99).show_percentage(true);
     p.render(&mut ctx);
 
-    // Should show " 99%" at the end
     assert_eq!(buffer.get(12, 0).unwrap().symbol, '9');
     assert_eq!(buffer.get(13, 0).unwrap().symbol, '9');
     assert_eq!(buffer.get(14, 0).unwrap().symbol, '%');
@@ -642,7 +640,6 @@ fn test_progress_percentage_33() {
     let p = Progress::new(0.33).show_percentage(true);
     p.render(&mut ctx);
 
-    // Should show " 33%" at the end
     assert_eq!(buffer.get(12, 0).unwrap().symbol, '3');
     assert_eq!(buffer.get(13, 0).unwrap().symbol, '3');
     assert_eq!(buffer.get(14, 0).unwrap().symbol, '%');
@@ -657,7 +654,6 @@ fn test_progress_percentage_66() {
     let p = Progress::new(0.66).show_percentage(true);
     p.render(&mut ctx);
 
-    // Should show " 66%" at the end
     assert_eq!(buffer.get(12, 0).unwrap().symbol, '6');
     assert_eq!(buffer.get(13, 0).unwrap().symbol, '6');
     assert_eq!(buffer.get(14, 0).unwrap().symbol, '%');

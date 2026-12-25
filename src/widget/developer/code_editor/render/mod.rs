@@ -155,7 +155,6 @@ impl View for CodeEditor {
             self.draw_line(ctx, y, line_idx, &columns, bracket_match.as_ref());
         }
 
-        // Draw minimap if enabled
         if self.config.show_minimap && minimap_width > 0 {
             self.draw_minimap(ctx, minimap_width, scroll, visible_lines);
         }

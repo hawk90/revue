@@ -265,7 +265,6 @@ mod tests {
             text: "!".into(),
         });
 
-        // Should be merged into one operation
         assert_eq!(history.undo_count(), 1);
 
         let op = history.undo();
@@ -340,7 +339,6 @@ mod tests {
     fn test_grouped_history_groups() {
         let mut history = GroupedUndoHistory::new();
 
-        // Create a group
         history.begin_group();
         history.push(TestOp::Insert {
             pos: 0,
@@ -404,7 +402,6 @@ mod tests {
 
         history.end_group();
 
-        // Should be one group with 2 ops
         let group = history.undo().unwrap();
         assert_eq!(group.len(), 2);
     }

@@ -571,7 +571,6 @@ mod tests {
     fn test_devtools_getters_mut() {
         let mut devtools = DevTools::new();
 
-        // Test mutable getters
         devtools.inspector_mut();
         devtools.state_mut();
         devtools.styles_mut();

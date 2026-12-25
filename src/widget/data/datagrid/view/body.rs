@@ -73,7 +73,6 @@ impl DataGrid {
         let row_bg = self.row_bg(render_idx);
         let lines = self.options.row_height.max(1);
 
-        // Draw row number
         if self.options.show_row_numbers {
             self.render_row_number(
                 ctx,

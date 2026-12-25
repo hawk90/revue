@@ -240,7 +240,6 @@ mod tests {
 
         let mut plugin = DefaultPlugin;
         let mut ctx = PluginContext::new();
-        // Call default on_init implementation
         assert!(plugin.on_init(&mut ctx).is_ok());
     }
 
@@ -255,7 +254,6 @@ mod tests {
 
         let mut plugin = DefaultPlugin;
         let mut ctx = PluginContext::new();
-        // Call default on_mount implementation
         assert!(plugin.on_mount(&mut ctx).is_ok());
     }
 
@@ -270,7 +268,6 @@ mod tests {
 
         let mut plugin = DefaultPlugin;
         let mut ctx = PluginContext::new();
-        // Call default on_tick implementation
         assert!(plugin.on_tick(&mut ctx, Duration::from_millis(16)).is_ok());
     }
 }

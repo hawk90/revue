@@ -277,7 +277,6 @@ fn test_trim_scrollback_private() {
         terminal.writeln(&format!("line {}", i));
     }
 
-    // Should have trimmed some lines
     assert!(terminal.lines.len() <= terminal.height as usize + terminal.max_scrollback);
 }
 
@@ -285,7 +284,6 @@ fn test_trim_scrollback_private() {
 fn test_visible_range_private() {
     let terminal = Terminal::new(80, 24);
     let range = terminal.visible_range();
-    // Should return a valid range
     assert!(range.start <= range.end);
 }
 
