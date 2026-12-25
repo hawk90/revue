@@ -2,9 +2,7 @@
 
 use revue_cli::templates;
 
-// =============================================================================
 // Core project templates
-// =============================================================================
 
 #[test]
 fn cargo_toml_contains_project_name() {
@@ -51,9 +49,7 @@ fn gitignore_not_empty() {
     assert!(content.contains("target"));
 }
 
-// =============================================================================
 // Project type templates
-// =============================================================================
 
 /// The text of `path` in the template called `name`.
 fn template_file(name: &str, path: &str) -> &'static str {
@@ -140,9 +136,7 @@ fn unknown_project_template_has_no_files() {
     assert!(templates::project_files("").is_none());
 }
 
-// =============================================================================
 // Theme templates
-// =============================================================================
 
 #[test]
 fn theme_dracula_valid_css() {
@@ -175,9 +169,7 @@ fn theme_catppuccin_valid_css() {
     assert!(!css.is_empty());
 }
 
-// =============================================================================
 // Component templates
-// =============================================================================
 
 #[test]
 fn component_search_valid() {

@@ -360,9 +360,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // #1057: the fallback, the stylesheet background, the initials and the icon
-// =========================================================================
 
 fn symbols(buffer: &Buffer, y: u16) -> String {
     (0..buffer.width())

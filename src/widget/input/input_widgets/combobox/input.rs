@@ -7,9 +7,7 @@ use crate::event::{Key, KeyEvent};
 use crate::utils::{EditMotion, EditOutcome};
 
 impl Combobox {
-    // ─────────────────────────────────────────────────────────────────────────
     // Input handling
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Insert character at cursor
     pub fn insert_char(&mut self, c: char) {
@@ -111,9 +109,7 @@ impl Combobox {
 }
 
 impl Combobox {
-    // ─────────────────────────────────────────────────────────────────────────
     // Helpers
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Replace the text, with the cursor at its end
     pub(super) fn replace_input(&mut self, text: String) {

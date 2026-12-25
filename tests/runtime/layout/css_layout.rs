@@ -45,9 +45,7 @@ fn harness(css: &str) -> PipelineHarness {
         .css_layout(true)
 }
 
-// ---------------------------------------------------------------------------
 // The properties do something
-// ---------------------------------------------------------------------------
 
 #[test]
 fn display_none_hides_a_widget() {
@@ -161,9 +159,7 @@ fn a_percentage_resolves_against_the_offered_area() {
     assert_eq!(h.screen_text(), "AAAAAAAAAA");
 }
 
-// ---------------------------------------------------------------------------
 // Guards
-// ---------------------------------------------------------------------------
 
 /// On by default since 3.0; turned off, a stylesheet's layout properties
 /// change nothing, as in 2.x.
@@ -285,9 +281,7 @@ fn a_child_that_renders_differently_under_css_does_not_desync_its_siblings() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // gap: the one flow property a container can honor
-// ---------------------------------------------------------------------------
 
 /// `gap` describes flow, so it stays with the container - but the container can
 /// read it, and `Stack` now does. `gap: 0` is the initial value and reads as

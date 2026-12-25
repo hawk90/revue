@@ -10,9 +10,7 @@ fn line(sl: &Sparkline, width: u16) -> String {
     render_rows(sl, width, 1).remove(0)
 }
 
-// =========================================================================
 // Data
-// =========================================================================
 
 #[test]
 fn test_sparkline_new_and_get_data() {
@@ -80,9 +78,7 @@ fn test_sparkline_clone() {
     assert_eq!(line(&sl1, 5), line(&sl2, 5));
 }
 
-// =========================================================================
 // Rendering
-// =========================================================================
 
 #[test]
 fn test_sparkline_render_scales_from_zero() {

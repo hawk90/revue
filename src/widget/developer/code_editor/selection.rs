@@ -1,9 +1,7 @@
 //! Code editor selection
 
 impl super::CodeEditor {
-    // =========================================================================
     // Selection
-    // =========================================================================
 
     /// Start selection mode at the cursor: every move (the move methods,
     /// the moving keys, [`set_cursor`](Self::set_cursor)) extends the

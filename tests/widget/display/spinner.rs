@@ -82,9 +82,7 @@ fn test_spinner_reset() {
     assert_eq!(s.frame(), 0);
 }
 
-// =============================================================================
 // Builder Methods Tests
-// =============================================================================
 
 #[test]
 fn test_spinner_default_trait() {
@@ -140,9 +138,7 @@ fn test_spinner_builder_classes_no_duplicates() {
     assert!(classes.contains(&"other".to_string()));
 }
 
-// =============================================================================
 // Spinner Style Tests
-// =============================================================================
 
 #[test]
 fn test_spinner_style_dots_default() {
@@ -301,9 +297,7 @@ fn test_spinner_style_frames_bounce() {
     }
 }
 
-// =============================================================================
 // StyledView Trait Tests
-// =============================================================================
 
 #[test]
 fn test_spinner_styled_view_set_id() {
@@ -370,9 +364,7 @@ fn test_spinner_styled_view_has_class() {
     assert!(!StyledView::has_class(&s, "absent"));
 }
 
-// =============================================================================
 // View Trait Tests
-// =============================================================================
 
 #[test]
 fn test_spinner_view_widget_type() {
@@ -422,9 +414,7 @@ fn test_spinner_view_children_default() {
     assert!(View::children(&s).is_empty());
 }
 
-// =============================================================================
 // Tick and Progress Tests
-// =============================================================================
 
 #[test]
 fn test_spinner_tick_multiple() {
@@ -492,9 +482,7 @@ fn test_spinner_set_frame_zero() {
     assert_eq!(s.frame(), 0);
 }
 
-// =============================================================================
 // Render Edge Cases Tests
-// =============================================================================
 
 #[test]
 fn test_spinner_render_empty_width() {
@@ -592,9 +580,7 @@ fn test_spinner_render_with_custom_color() {
     assert_eq!(buffer.get(2, 0).unwrap().fg, None);
 }
 
-// =============================================================================
 // SpinnerStyle PartialEq Tests
-// =============================================================================
 
 #[test]
 fn test_spinner_style_eq() {
@@ -608,9 +594,7 @@ fn test_spinner_style_ne() {
     assert_ne!(SpinnerStyle::Circle, SpinnerStyle::Arrow);
 }
 
-// =============================================================================
 // Color Tests
-// =============================================================================
 
 #[test]
 fn test_spinner_rgb_color() {
@@ -649,9 +633,7 @@ fn test_spinner_multiple_fg_calls() {
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::RED));
 }
 
-// =============================================================================
 // Label Edge Cases
-// =============================================================================
 
 #[test]
 fn test_spinner_empty_label() {
@@ -726,9 +708,7 @@ fn test_spinner_label_single_char() {
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'X');
 }
 
-// =============================================================================
 // Frame Wrapping Edge Cases
-// =============================================================================
 
 #[test]
 fn test_spinner_wrap_large_frame() {
@@ -783,9 +763,7 @@ fn test_spinner_multiple_wraps() {
     assert_eq!(s.frame(), 20 % 4);
 }
 
-// =============================================================================
 // State Transition Tests
-// =============================================================================
 
 #[test]
 fn test_spinner_state_transitions() {
@@ -841,9 +819,7 @@ fn test_spinner_style_change_preserves_frame() {
     assert_eq!(s2.frame(), 2);
 }
 
-// =============================================================================
 // Render Multiple Times
-// =============================================================================
 
 #[test]
 fn test_spinner_render_multiple_times_same_position() {
@@ -879,9 +855,7 @@ fn test_spinner_render_at_different_areas() {
     }
 }
 
-// =============================================================================
 // CSS Integration Tests (Extended)
-// =============================================================================
 
 #[test]
 fn test_spinner_multiple_classes() {
@@ -911,9 +885,7 @@ fn test_spinner_class_operations() {
     assert_eq!(View::classes(&s).len(), 1);
 }
 
-// =============================================================================
 // Additional Edge Cases
-// =============================================================================
 
 #[test]
 fn test_spinner_zero_area() {

@@ -100,9 +100,7 @@ fn no_background_rule_leaves_the_terminal_background() {
     assert_eq!(bg(&h, 8, 3), None);
 }
 
-// ---------------------------------------------------------------------------
 // A widget that fills its own box
-// ---------------------------------------------------------------------------
 
 const ZEN: Color = Color::rgb(15, 15, 25);
 

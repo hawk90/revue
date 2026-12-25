@@ -31,9 +31,7 @@ where
 /// of a second to finish.
 const WAIT_MS: u64 = 5000;
 
-// =============================================================================
 // Blocking Tasks Tests
-// =============================================================================
 
 #[test]
 fn test_spawn_blocking_return_types() {
@@ -84,9 +82,7 @@ fn test_spawn_blocking_immediate() {
     assert_eq!(handle.join().unwrap(), 42);
 }
 
-// =============================================================================
 // State Management Tests
-// =============================================================================
 
 #[test]
 fn test_state_transitions() {
@@ -190,9 +186,7 @@ fn test_cancel_before_start() {
     let _ = state;
 }
 
-// =============================================================================
 // Result Retrieval Tests
-// =============================================================================
 
 #[test]
 fn test_try_join_not_ready() {
@@ -271,9 +265,7 @@ fn test_join_panic_result() {
     }
 }
 
-// =============================================================================
 // Async Task Tests (if feature is enabled)
-// =============================================================================
 
 #[cfg(feature = "async")]
 #[test]
@@ -304,9 +296,7 @@ fn test_spawn_async_multiple_await() {
     assert_eq!(result.unwrap(), 3);
 }
 
-// =============================================================================
 // Poll Tests
-// =============================================================================
 
 #[test]
 fn test_poll_returns_state() {
@@ -330,9 +320,7 @@ fn test_poll_returns_state() {
     assert!(completed, "Worker did not complete in time");
 }
 
-// =============================================================================
 // Error Tests
-// =============================================================================
 
 #[test]
 fn test_worker_error_display() {
@@ -359,9 +347,7 @@ fn test_worker_error_clone() {
     assert_eq!(format!("{}", err1), format!("{}", err2));
 }
 
-// =============================================================================
 // Integration Tests
-// =============================================================================
 
 #[test]
 fn test_multiple_handles_concurrent() {

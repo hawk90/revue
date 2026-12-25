@@ -202,7 +202,7 @@ fn measure_answers() {
     assert_eq!(Filler("x").measure(80, 24), None);
 }
 
-// ==================== Widgets that measure ====================
+// Widgets that measure
 //
 // Before these widgets answered `measure`, each one claimed all the space the
 // measured children left, pushing the next sibling to the far edge.
@@ -270,7 +270,7 @@ fn an_alert_and_a_card_take_their_rows() {
     assert_eq!(screen[8], "after");
 }
 
-// ==================== Children that fill the main axis ====================
+// Children that fill the main axis
 //
 // A stretchy widget measures the whole offered width - one row of it - and
 // says so with `View::fills`. In a column that is its one row; in a row it

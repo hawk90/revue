@@ -40,9 +40,7 @@ fn corner(h: &PipelineHarness) -> char {
     h.buffer().get(0, 0).map(|c| c.symbol).unwrap_or(' ')
 }
 
-// ---------------------------------------------------------------------------
 // Card
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_card_draws_a_single_line_border_by_default() {
@@ -113,9 +111,7 @@ fn the_builders_border_color_still_wins_on_a_card() {
     assert_ne!(h.buffer().get(0, 0).and_then(|c| c.fg), Some(RED));
 }
 
-// ---------------------------------------------------------------------------
 // overflow
-// ---------------------------------------------------------------------------
 
 /// A child only escapes its container when it is *given* an area larger than
 /// the container - `set` already refuses to paint outside the area a widget was

@@ -10,9 +10,7 @@ use revue::widget::OptionItem;
 use revue::widget::OptionList;
 use revue::widget::OptionSeparatorStyle as SeparatorStyle;
 
-// ============================================================================
 // Basic OptionList tests
-// ============================================================================
 
 #[test]
 fn test_separators() {
@@ -217,9 +215,7 @@ fn test_disabled_fg_constant() {
     assert_eq!(DISABLED_FG.b, 100);
 }
 
-// ============================================================================
 // SeparatorStyle enum tests
-// ============================================================================
 
 #[test]
 fn test_separator_style_default() {
@@ -255,9 +251,7 @@ fn test_separator_style_debug() {
     assert!(debug_str.contains("Blank"));
 }
 
-// ============================================================================
 // OptionEntry enum tests
-// ============================================================================
 
 #[test]
 fn test_option_entry_clone() {
@@ -277,9 +271,7 @@ fn test_option_entry_debug() {
     assert!(debug_str.contains("Option"));
 }
 
-// ============================================================================
 // OptionList::new tests
-// ============================================================================
 
 #[test]
 fn test_option_list_new_default_values() {
@@ -303,9 +295,7 @@ fn test_option_list_new_default_values() {
     assert!(list.__test_show_icons());
 }
 
-// ============================================================================
 // OptionList builder tests
-// ============================================================================
 
 #[test]
 fn test_option_list_separator_style() {
@@ -422,9 +412,7 @@ fn test_option_list_full_builder_chain() {
     assert_eq!(list.__test_separator_style(), SeparatorStyle::Double);
 }
 
-// ============================================================================
 // OptionList selection tests
-// ============================================================================
 
 #[test]
 fn test_select() {
@@ -477,9 +465,7 @@ fn test_get_selected_value_fallback_to_text() {
     assert_eq!(list.get_selected_value(), Some("Display Only"));
 }
 
-// ============================================================================
 // OptionList highlight tests
-// ============================================================================
 
 #[test]
 fn test_highlight_next_at_end() {
@@ -603,9 +589,7 @@ fn test_get_highlighted_none() {
     assert!(list.get_highlighted().is_none());
 }
 
-// ============================================================================
 // OptionList separator_char tests
-// ============================================================================
 
 #[test]
 fn test_separator_char_line() {
@@ -631,9 +615,7 @@ fn test_separator_char_blank() {
     assert_eq!(list.__test_separator_char(), " ");
 }
 
-// ============================================================================
 // OptionList Default tests
-// ============================================================================
 
 #[test]
 fn test_option_list_default() {
@@ -641,9 +623,7 @@ fn test_option_list_default() {
     assert_eq!(list.option_count(), 0);
 }
 
-// ============================================================================
 // OptionList Clone tests
-// ============================================================================
 
 #[test]
 fn test_option_list_clone() {
@@ -799,9 +779,7 @@ fn test_option_list_not_empty() {
     assert!(list.option_count() > 0);
 }
 
-// ============================================================================
 // The view follows the highlight (#973)
-// ============================================================================
 
 fn screen(list: &OptionList, width: u16, height: u16) -> Vec<String> {
     use revue::layout::Rect;

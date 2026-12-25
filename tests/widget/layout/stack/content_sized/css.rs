@@ -70,9 +70,7 @@ fn draw(css: &str, view: &impl View) -> String {
     h.screen_text()
 }
 
-// ---------------------------------------------------------------------------
 // The box is folded into the content size
-// ---------------------------------------------------------------------------
 
 /// The reported bug: the margin used to inset a one-row area to nothing.
 #[test]
@@ -215,9 +213,7 @@ fn a_row_folds_width_and_horizontal_margins() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // display: none
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_hidden_child_takes_no_space() {
@@ -259,9 +255,7 @@ fn the_sibling_after_a_hidden_child_keeps_its_own_style() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // Precedence and guards
-// ---------------------------------------------------------------------------
 
 /// Builder over stylesheet: `child_sized` decides the slot, CSS `height` does
 /// not move the next sibling.
@@ -376,9 +370,7 @@ fn a_pinned_height_keeps_its_rows_when_the_column_overflows() {
     }
 }
 
-// ---------------------------------------------------------------------------
 // A CSS minimum on a child that fills (#1338)
-// ---------------------------------------------------------------------------
 
 /// Fills what it is given with `#`.
 struct Fills;

@@ -34,9 +34,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         }
     }
 
-    // =========================================================================
     // Key Actions
-    // =========================================================================
 
     /// Press a key
     pub fn press_key(&mut self, key: Key) -> &mut Self {
@@ -117,9 +115,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self.press_ctrl(Key::Char('c'))
     }
 
-    // =========================================================================
     // Mouse Actions
-    // =========================================================================
 
     /// Click at position
     pub fn click(&mut self, x: u16, y: u16) -> &mut Self {
@@ -159,9 +155,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self
     }
 
-    // =========================================================================
     // Timing
-    // =========================================================================
 
     /// Wait for a duration
     pub fn wait(&mut self, duration: Duration) -> &mut Self {
@@ -194,9 +188,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self
     }
 
-    // =========================================================================
     // Assertions
-    // =========================================================================
 
     /// Check if screen contains text
     pub fn screen_contains(&self, text: &str) -> bool {
@@ -259,9 +251,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         );
     }
 
-    // =========================================================================
     // Snapshots
-    // =========================================================================
 
     /// Get current screen as string
     pub fn screen(&self) -> String {
@@ -305,9 +295,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self
     }
 
-    // =========================================================================
     // Query
-    // =========================================================================
 
     /// Find position of text on screen
     pub fn find_text(&self, text: &str) -> Option<(u16, u16)> {
@@ -324,9 +312,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self
     }
 
-    // =========================================================================
     // State
-    // =========================================================================
 
     /// Get action history
     pub fn history(&self) -> &[Action] {
@@ -350,9 +336,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self.app.resize(width, height);
     }
 
-    // =========================================================================
     // Async Support
-    // =========================================================================
 
     /// Wait for a duration (async version)
     pub async fn wait_async(&mut self, duration: Duration) -> &mut Self {

@@ -44,9 +44,7 @@ fn colors(buffer: &Buffer) -> Vec<(char, Option<Color>, bool)> {
         .collect()
 }
 
-// =========================================================================
 // PaginationStyle enum tests
-// =========================================================================
 
 #[test]
 fn test_pagination_style_default() {
@@ -82,9 +80,7 @@ fn test_pagination_style_partial_eq() {
     assert_ne!(PaginationStyle::Full, PaginationStyle::Simple);
 }
 
-// =========================================================================
 // Pagination::new tests
-// =========================================================================
 
 #[test]
 fn test_pagination_new() {
@@ -109,9 +105,7 @@ fn test_pagination_new_single_page() {
     assert_eq!(p.get_current(), 1);
 }
 
-// =========================================================================
 // Pagination builder tests
-// =========================================================================
 
 #[test]
 fn test_pagination_current() {
@@ -230,9 +224,7 @@ fn test_pagination_builder_chain() {
     assert!(p.get_focused());
 }
 
-// =========================================================================
 // Pagination navigation tests
-// =========================================================================
 
 #[test]
 fn test_pagination_navigation() {
@@ -314,9 +306,7 @@ fn test_goto_same_page() {
     assert_eq!(p.get_current(), 5);
 }
 
-// =========================================================================
 // Pagination query tests
-// =========================================================================
 
 #[test]
 fn test_is_first() {
@@ -377,9 +367,7 @@ fn test_set_total_to_one() {
     assert_eq!(p.get_current(), 1); // Clamped to 1
 }
 
-// =========================================================================
 // Pagination render tests
-// =========================================================================
 
 #[test]
 fn test_pagination_render_full() {
@@ -469,9 +457,7 @@ fn test_pagination_render_dots() {
     );
 }
 
-// =========================================================================
 // Pagination Default tests
-// =========================================================================
 
 #[test]
 fn test_pagination_default() {
@@ -480,9 +466,7 @@ fn test_pagination_default() {
     assert_eq!(p.get_current(), 1);
 }
 
-// =========================================================================
 // Helper function tests
-// =========================================================================
 
 #[test]
 fn test_helper_function() {
@@ -502,9 +486,7 @@ fn test_pagination_styles() {
     assert_eq!(p.get_style(), PaginationStyle::Dots);
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 #[test]
 fn test_pagination_single_page_no_nav() {

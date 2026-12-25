@@ -6,9 +6,7 @@ use revue::widget::FormattedSpan;
 use revue::widget::RichTextEditor;
 use revue::widget::TextFormat;
 
-// =========================================================================
 // BlockType enum tests
-// =========================================================================
 
 #[test]
 fn test_block_type_variants_are_distinct() {
@@ -33,9 +31,7 @@ fn test_block_type_variants_are_distinct() {
     }
 }
 
-// =========================================================================
 // FormattedSpan tests
-// =========================================================================
 
 #[test]
 fn test_formatted_span_empty() {
@@ -43,9 +39,7 @@ fn test_formatted_span_empty() {
     assert_eq!(span.text, "");
 }
 
-// =========================================================================
 // Block::paragraph tests
-// =========================================================================
 
 #[test]
 fn test_block_paragraph_empty() {
@@ -62,9 +56,7 @@ fn test_block_paragraph_with_string() {
     assert_eq!(block.text(), "owned string");
 }
 
-// =========================================================================
 // Block::new tests
-// =========================================================================
 
 #[test]
 fn test_block_new_keeps_type_and_starts_empty() {
@@ -80,9 +72,7 @@ fn test_block_new_keeps_type_and_starts_empty() {
     }
 }
 
-// =========================================================================
 // Block::text tests
-// =========================================================================
 
 #[test]
 fn test_block_text_multiple_spans() {
@@ -95,9 +85,7 @@ fn test_block_text_multiple_spans() {
     assert_eq!(block.text(), "Hello world");
 }
 
-// =========================================================================
 // Block::set_text tests
-// =========================================================================
 
 #[test]
 fn test_block_set_text_to_empty() {
@@ -107,9 +95,7 @@ fn test_block_set_text_to_empty() {
     assert!(block.is_empty());
 }
 
-// =========================================================================
 // Block::len tests
-// =========================================================================
 
 #[test]
 fn test_block_len_empty() {
@@ -128,9 +114,7 @@ fn test_block_len_multiple_spans() {
     assert_eq!(block.len(), 8); // "Hi" + " " + "there" = 2 + 1 + 5 = 8
 }
 
-// =========================================================================
 // Block::is_empty tests
-// =========================================================================
 
 #[test]
 fn test_block_is_empty_multiple_empty_spans() {
@@ -139,9 +123,7 @@ fn test_block_is_empty_multiple_empty_spans() {
     assert!(block.is_empty());
 }
 
-// =========================================================================
 // Block::to_markdown tests
-// =========================================================================
 
 #[test]
 fn test_block_to_markdown_heading2() {

@@ -119,9 +119,7 @@ mod tests {
         assert_eq!(screen.id().as_str(), "my_screen");
     }
 
-    // =========================================================================
     // Additional ScreenId and SimpleScreen tests
-    // =========================================================================
 
     #[test]
     fn test_screen_id_new_with_string() {

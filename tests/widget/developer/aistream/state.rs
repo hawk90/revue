@@ -39,9 +39,7 @@ fn symbol(buffer: &Buffer, x: u16, y: u16) -> char {
     buffer.get(x, y).unwrap().symbol
 }
 
-// =========================================================================
 // State-changing method tests
-// =========================================================================
 
 #[test]
 fn test_append() {
@@ -188,9 +186,7 @@ fn test_tick_with_content_no_style() {
     assert_eq!(render_rows(&stream, 5, 1)[0], "Hello");
 }
 
-// =========================================================================
 // Getter method tests
-// =========================================================================
 
 #[test]
 fn test_status() {
@@ -232,9 +228,7 @@ fn test_content_builder() {
     assert_eq!(stream.progress(), 0.0);
 }
 
-// =========================================================================
 // Render tests
-// =========================================================================
 
 #[test]
 fn test_ai_stream_render() {
@@ -301,9 +295,7 @@ fn test_render_clips_to_height() {
     assert_eq!(rows[1].trim_end(), "2");
 }
 
-// =========================================================================
 // Builder chain tests
-// =========================================================================
 
 #[test]
 fn test_builder_colors() {
@@ -361,9 +353,7 @@ fn test_cursor_hidden_once_complete() {
     assert_eq!(render_rows(&stream, 5, 1)[0], "abc  ");
 }
 
-// =========================================================================
 // Helper function tests
-// =========================================================================
 
 #[test]
 fn test_ai_stream_helper() {
@@ -379,9 +369,7 @@ fn test_ai_response_helper() {
     assert_eq!(render_rows(&stream, 11, 1)[0], "Hello World");
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 #[test]
 fn test_append_empty_string() {
@@ -422,9 +410,7 @@ fn test_pause_resume_cycle() {
     assert_eq!(stream.status(), StreamStatus::Paused);
 }
 
-// =========================================================================
 // Typing animation tests
-// =========================================================================
 
 #[test]
 fn test_tick_with_word_style() {

@@ -76,7 +76,7 @@ fn leak(s: String) -> &'static str {
     Box::leak(s.into_boxed_str())
 }
 
-// ─── Tasks ──────────────────────────────────────────────────────────────────
+// Tasks
 
 fn task_cases(cases: &mut Vec<Case>) {
     use revue::tasks::{PooledTaskRunner, TaskRunner};
@@ -306,7 +306,7 @@ fn task_cases(cases: &mut Vec<Case>) {
     }));
 }
 
-// ─── Workers ────────────────────────────────────────────────────────────────
+// Workers
 
 fn worker_cases(cases: &mut Vec<Case>) {
     use revue::worker::{
@@ -554,7 +554,7 @@ fn worker_cases(cases: &mut Vec<Case>) {
     let _ = WorkerMessage::<u32>::Progress(0.0);
 }
 
-// ─── Locks ──────────────────────────────────────────────────────────────────
+// Locks
 
 fn lock_cases(cases: &mut Vec<Case>) {
     use revue::reactive::{signal, signal_vec, Computed};
@@ -616,7 +616,7 @@ fn lock_cases(cases: &mut Vec<Case>) {
     ));
 }
 
-// ─── Reactive ───────────────────────────────────────────────────────────────
+// Reactive
 
 /// Cases that may overflow the stack: run in a child process. Each returns
 /// `None` when the loop ended in the documented panic.
@@ -907,7 +907,7 @@ fn reactive_cases(cases: &mut Vec<Case>) {
     }));
 }
 
-// ─── Plugins ────────────────────────────────────────────────────────────────
+// Plugins
 
 /// What a probe plugin does in a hook.
 #[derive(Clone, Copy, PartialEq)]
@@ -1086,7 +1086,7 @@ fn plugin_cases(cases: &mut Vec<Case>) {
     }
 }
 
-// ─── The layer ──────────────────────────────────────────────────────────────
+// The layer
 
 fn cases() -> Vec<Case> {
     let mut cases = Vec::new();

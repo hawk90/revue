@@ -18,9 +18,7 @@ use revue::widget::traits::RenderContext;
 use revue::widget::View;
 use revue::widget::{Command, CommandPalette};
 
-// =============================================================================
 // Constructor Tests (생성자 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_palette_new() {
@@ -44,9 +42,7 @@ fn test_command_palette_helper() {
     assert!(!palette.is_visible());
 }
 
-// =============================================================================
 // Command Builder Tests (커맨드 빌더 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_new_minimal() {
@@ -93,9 +89,7 @@ fn test_command_builder_chain() {
     assert!(cmd.icon.is_some());
 }
 
-// =============================================================================
 // Builder Methods Tests (빌더 메서드 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_palette_command_builder() {
@@ -266,9 +260,7 @@ fn test_command_palette_full_builder_chain() {
     assert!(palette.selected_command().is_some());
 }
 
-// =============================================================================
 // Visibility Tests (표시 상태 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_palette_show() {
@@ -328,9 +320,7 @@ fn test_command_palette_show_resets_selection() {
     assert_eq!(palette.selected_id(), Some("a"));
 }
 
-// =============================================================================
 // Query Tests (쿼리 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_palette_set_query() {
@@ -368,9 +358,7 @@ fn test_command_palette_clear_query() {
     assert_eq!(palette.get_query(), "");
 }
 
-// =============================================================================
 // Command Filtering Tests (커맨드 필터링 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_filter_empty_query() {
@@ -448,9 +436,7 @@ fn test_command_filter_category() {
     assert_eq!(palette.selected_id(), Some("save"));
 }
 
-// =============================================================================
 // Fuzzy Matching Tests (퍼지 매칭 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_fuzzy_match_label() {
@@ -505,9 +491,7 @@ fn test_command_match_score_pinned_vs_recent() {
     assert!(cmd_pinned.match_score("") > cmd_recent.match_score(""));
 }
 
-// =============================================================================
 // Sorting Tests (정렬 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_filter_sorts_by_score() {
@@ -522,9 +506,7 @@ fn test_command_filter_sorts_by_score() {
     assert_eq!(palette.selected_id(), Some("test_a"));
 }
 
-// =============================================================================
 // Selection Tests (선택 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_palette_select_next() {
@@ -633,9 +615,7 @@ fn test_command_palette_selected_command_after_filter() {
     assert_eq!(palette.selected_id(), Some("open_file"));
 }
 
-// =============================================================================
 // Execute Tests (실행 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_palette_execute() {
@@ -659,9 +639,7 @@ fn test_command_palette_execute_empty() {
     assert!(palette.is_visible());
 }
 
-// =============================================================================
 // Key Handling Tests (키 처리 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_palette_handle_key_escape() {
@@ -791,9 +769,7 @@ fn test_command_palette_handle_key_ignored_when_hidden() {
     assert_eq!(palette.get_query(), "");
 }
 
-// =============================================================================
 // Dynamic Command Management Tests (동적 커맨드 관리 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_palette_add_command() {
@@ -865,9 +841,7 @@ fn test_command_palette_mark_recent_nonexistent() {
     assert!(palette.selected_command().is_some());
 }
 
-// =============================================================================
 // Rendering Tests (렌더링 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_palette_render_hidden() {
@@ -1165,10 +1139,8 @@ fn test_command_palette_render_small_area() {
     );
 }
 
-// =============================================================================
 // Meta and Debug Tests (메타 및 디버그 테스트)
 // Note: CommandPalette does not implement StyledView
-// =============================================================================
 
 #[test]
 fn test_command_palette_meta_type() {
@@ -1177,9 +1149,7 @@ fn test_command_palette_meta_type() {
     assert_eq!(meta.widget_type, "CommandPalette");
 }
 
-// =============================================================================
 // Edge Cases (엣지 케이스 테스트)
-// =============================================================================
 
 #[test]
 fn test_command_palette_empty_command_list() {

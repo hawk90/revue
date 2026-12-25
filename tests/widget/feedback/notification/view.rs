@@ -74,9 +74,7 @@ fn test_center_width() {
     assert_eq!(box_width(&render(&c, 80, 10), (0, 0)), 20, "minimum is 20");
 }
 
-// =========================================================================
 // Placement, sizes and a model of the stacking
-// =========================================================================
 
 #[test]
 fn test_center_zero_areas_and_offset() {

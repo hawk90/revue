@@ -353,9 +353,7 @@ pub enum Error {
 /// ```
 pub type Result<T> = std::result::Result<T, Error>;
 
-// ─────────────────────────────────────────────────────────────────────────
 // Error Handling Guidelines
-// ─────────────────────────────────────────────────────────────────────────
 
 /// # Error Handling Guidelines
 ///

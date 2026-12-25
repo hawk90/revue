@@ -2,9 +2,7 @@
 
 use revue::widget::Command;
 
-// =========================================================================
 // Command::new tests
-// =========================================================================
 
 #[test]
 fn test_command_new() {
@@ -28,9 +26,7 @@ fn test_command_new_with_strings() {
     assert_eq!(cmd.label, "Test Label");
 }
 
-// =========================================================================
 // Builder methods tests
-// =========================================================================
 
 #[test]
 fn test_command_description() {
@@ -94,9 +90,7 @@ fn test_command_builder_chain() {
     assert!(cmd.pinned);
 }
 
-// =========================================================================
 // matches tests
-// =========================================================================
 
 #[test]
 fn test_command_matches_empty_query() {
@@ -140,9 +134,7 @@ fn test_command_matches_category() {
     assert!(cmd.matches("operations"));
 }
 
-// =========================================================================
 // fuzzy_match tests
-// =========================================================================
 
 #[test]
 fn test_fuzzy_match_empty_query() {
@@ -179,9 +171,7 @@ fn test_fuzzy_match_category() {
     assert!(result.is_some());
 }
 
-// =========================================================================
 // match_score tests
-// =========================================================================
 
 #[test]
 fn test_match_score_empty_query_default() {
@@ -237,9 +227,7 @@ fn test_match_score_recent_bonus() {
     assert!(score1 > score2);
 }
 
-// =========================================================================
 // Clone tests
-// =========================================================================
 
 #[test]
 fn test_command_clone() {

@@ -3,9 +3,7 @@
 use revue::style::Color;
 use revue::utils::gradient::{ColorStop, Gradient, InterpolationMode, SpreadMode};
 
-// =========================================================================
 // Default tests
-// =========================================================================
 
 #[test]
 fn test_gradient_default() {
@@ -26,9 +24,7 @@ fn test_gradient_default_spread_mode() {
     assert_eq!(gradient.spread, SpreadMode::Clamp);
 }
 
-// =========================================================================
 // Creation tests
-// =========================================================================
 
 #[test]
 fn test_gradient_new_two_stops() {
@@ -95,9 +91,7 @@ fn test_gradient_from_colors_evenly_spaced() {
     assert_eq!(stops[2].position, 1.0);
 }
 
-// =========================================================================
 // Builder tests
-// =========================================================================
 
 #[test]
 fn test_gradient_interpolation_builder() {
@@ -121,9 +115,7 @@ fn test_gradient_chained_builders() {
     assert_eq!(gradient.spread, SpreadMode::Reflect);
 }
 
-// =========================================================================
 // Stop management tests
-// =========================================================================
 
 #[test]
 fn test_gradient_add_stop() {
@@ -165,9 +157,7 @@ fn test_gradient_stops() {
     assert_eq!(stops.len(), 2);
 }
 
-// =========================================================================
 // Color at position tests
-// =========================================================================
 
 #[test]
 fn test_gradient_at_start() {
@@ -204,9 +194,7 @@ fn test_gradient_at_single_stop() {
     assert_eq!(color, Color::RED);
 }
 
-// =========================================================================
 // Spread mode tests
-// =========================================================================
 
 #[test]
 fn test_gradient_clamp_below_range() {
@@ -238,9 +226,7 @@ fn test_gradient_reflect_mode() {
     // Should reflect - just verify no panic
 }
 
-// =========================================================================
 // Colors generation tests
-// =========================================================================
 
 #[test]
 fn test_gradient_colors_zero_width() {
@@ -263,9 +249,7 @@ fn test_gradient_colors_multiple() {
     assert_eq!(colors.len(), 10);
 }
 
-// =========================================================================
 // Reverse tests
-// =========================================================================
 
 #[test]
 fn test_gradient_reversed() {
@@ -297,9 +281,7 @@ fn test_gradient_reversed_preserves_stop_count() {
     assert_eq!(reversed.len(), 3);
 }
 
-// =========================================================================
 // Clone tests
-// =========================================================================
 
 #[test]
 fn test_gradient_clone() {

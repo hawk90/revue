@@ -14,9 +14,7 @@
 use revue::prelude::*;
 use revue::testing::PipelineHarness;
 
-// ---------------------------------------------------------------------------
 // Fixtures
-// ---------------------------------------------------------------------------
 
 /// Content changes between frames; structure and metadata do not. This is what
 /// a `Signal` update looks like to the pipeline.
@@ -122,9 +120,7 @@ impl View for Parent {
     }
 }
 
-// ---------------------------------------------------------------------------
 // 1. Repaint guarantees
-// ---------------------------------------------------------------------------
 
 /// The screen follows the view, whatever changed.
 ///
@@ -217,9 +213,7 @@ fn an_unchanged_view_writes_nothing() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // 2. Without `dom_from_render` the DOM only contains `View::children()`
-// ---------------------------------------------------------------------------
 
 /// The fix is the default: a view that assembles its tree inside `render` -
 /// which is how every tutorial and example is written - gets a node for each
@@ -258,9 +252,7 @@ fn children_composed_inside_render_get_no_dom_node_without_dom_from_render() {
     assert!(h.node_id("greeting").is_none(), "#greeting resolved");
 }
 
-// ---------------------------------------------------------------------------
 // 3. Computed styles never reach a child widget
-// ---------------------------------------------------------------------------
 
 /// **Pins the 2.x pipeline.** With `dom_from_render(false)`,
 /// `DomRenderer::render` fills `RenderContext::style` for the root view only.
@@ -307,9 +299,7 @@ fn the_root_render_context_does_carry_a_computed_style() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // 4. CSS layout properties have no effect
-// ---------------------------------------------------------------------------
 
 /// **Pins the 2.x pipeline.** The layout engine runs every frame and nothing
 /// reads it.

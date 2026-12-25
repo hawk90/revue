@@ -3,9 +3,7 @@
 use revue::widget::Text;
 use revue::widget::{GridAlign, GridItem, GridPlacement, TrackSize};
 
-// =========================================================================
 // TrackSize enum tests
-// =========================================================================
 
 #[test]
 fn test_track_size_fixed() {
@@ -70,9 +68,7 @@ fn test_track_size_partial_eq() {
     assert_ne!(TrackSize::Fixed(10), TrackSize::Fixed(20));
 }
 
-// =========================================================================
 // GridPlacement struct tests
-// =========================================================================
 
 #[test]
 fn test_grid_placement_default() {
@@ -180,9 +176,7 @@ fn test_grid_placement_debug() {
     assert!(debug_str.contains("GridPlacement"));
 }
 
-// =========================================================================
 // GridItem struct tests
-// =========================================================================
 
 #[test]
 fn test_grid_item_new() {
@@ -277,9 +271,7 @@ fn test_grid_item_builder_chain() {
     assert_eq!(item.placement.row_end, 7);
 }
 
-// =========================================================================
 // GridAlign enum tests
-// =========================================================================
 
 #[test]
 fn test_grid_align_stretch() {
@@ -333,9 +325,7 @@ fn test_grid_align_debug() {
     assert!(debug_str.contains("Center") || debug_str.contains("GridAlign"));
 }
 
-// =========================================================================
 // Integration tests
-// =========================================================================
 
 #[test]
 fn test_grid_placement_complex_area() {

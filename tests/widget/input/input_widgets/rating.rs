@@ -9,9 +9,7 @@ use revue::style::Color;
 use revue::widget::traits::RenderContext;
 use revue::widget::{rating, Rating, RatingSize, RatingStyle, View};
 
-// =============================================================================
 // 생성자 및 빌더 테스트 (Constructor and Builder Tests)
-// =============================================================================
 
 #[test]
 fn test_rating_new() {
@@ -192,9 +190,7 @@ fn test_rating_helper_function() {
     assert_eq!(r.get_value(), 3.0);
 }
 
-// =============================================================================
 // 프리셋 테스트 (Preset Tests)
-// =============================================================================
 
 #[test]
 fn test_rating_five_star_preset() {
@@ -246,9 +242,7 @@ fn test_rating_thumbs_preset() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '👎'); // 초기값 0이므로 빈 상태
 }
 
-// =============================================================================
 // 값 관리 테스트 (Value Management Tests)
-// =============================================================================
 
 #[test]
 fn test_rating_set_value() {
@@ -354,9 +348,7 @@ fn test_rating_increment_decrement_roundtrip() {
     assert_eq!(r.get_value(), 2.5);
 }
 
-// =============================================================================
 // 호버 상태 테스트 (Hover State Tests)
-// =============================================================================
 
 #[test]
 fn test_rating_set_hover_some() {
@@ -420,9 +412,7 @@ fn test_rating_set_hover_clamps_lower() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '☆');
 }
 
-// =============================================================================
 // RatingStyle 테스트 (RatingStyle Tests)
-// =============================================================================
 
 #[test]
 fn test_rating_style_default() {
@@ -431,9 +421,7 @@ fn test_rating_style_default() {
     assert_eq!(style, RatingStyle::Star);
 }
 
-// =============================================================================
 // RatingSize 테스트 (RatingSize Tests)
-// =============================================================================
 
 #[test]
 fn test_rating_size_default() {
@@ -442,9 +430,7 @@ fn test_rating_size_default() {
     assert_eq!(size, RatingSize::Medium);
 }
 
-// =============================================================================
 // 렌더링 테스트 (Rendering Tests)
-// =============================================================================
 
 #[test]
 fn test_rating_render_zero_stars() {
@@ -665,9 +651,7 @@ fn test_rating_render_zero_height() {
     r.render(&mut ctx); // 패닉 없이 완료되어야 함
 }
 
-// =============================================================================
 // 색상 테스트 (Color Tests)
-// =============================================================================
 
 #[test]
 fn test_rating_render_default_colors() {
@@ -733,9 +717,7 @@ fn test_rating_render_hover_color() {
     assert_eq!(cell.fg, Some(Color::GREEN));
 }
 
-// =============================================================================
 // 엣지 케이스 테스트 (Edge Case Tests)
-// =============================================================================
 
 #[test]
 fn test_rating_zero_max_value() {
@@ -884,9 +866,7 @@ fn test_rating_changing_max_value_preserves_lower_value() {
     assert_eq!(r.get_value(), 2.0, "값이 보존되어야 합니다");
 }
 
-// =============================================================================
 // View trait 메서드 테스트 (View Trait Method Tests)
-// =============================================================================
 
 #[test]
 fn test_rating_view_meta() {
@@ -912,9 +892,7 @@ fn test_rating_class_builder() {
     assert!(classes.iter().any(|c| c == "star-rating"));
 }
 
-// =============================================================================
 // 고급 시나리오 테스트 (Advanced Scenario Tests)
-// =============================================================================
 
 #[test]
 fn test_rating_readonly_doesnt_affect_rendering() {
@@ -1015,8 +993,6 @@ fn test_rating_thumbs_rendering() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '👍');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '👎');
 }
-
-// =============================================================================
 
 /// Paint `r` and return its row as text.
 fn rating_row(r: &Rating) -> String {

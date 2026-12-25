@@ -27,9 +27,7 @@ fn rows(buffer: &Buffer) -> Vec<String> {
         .collect()
 }
 
-// =============================================================================
 // Constructor Tests
-// =============================================================================
 
 #[test]
 fn test_list_new() {
@@ -61,9 +59,7 @@ fn test_list_single_item() {
     assert_eq!(list.selected_index(), 0);
 }
 
-// =============================================================================
 // Builder Methods Tests
-// =============================================================================
 
 #[test]
 fn test_list_selected_builder() {
@@ -110,9 +106,7 @@ fn test_list_builder_chain() {
     assert_eq!(list.selected_index(), 2);
 }
 
-// =============================================================================
 // Item Management Tests
-// =============================================================================
 
 #[test]
 fn test_list_items() {
@@ -149,9 +143,7 @@ fn test_list_is_empty_true() {
     assert!(list.is_empty());
 }
 
-// =============================================================================
 // Selection Navigation Tests
-// =============================================================================
 
 #[test]
 fn test_list_select_next() {
@@ -231,9 +223,7 @@ fn test_list_select_prev_empty() {
     assert_eq!(list.selected_index(), 0); // No-op
 }
 
-// =============================================================================
 // Rendering Tests
-// =============================================================================
 
 #[test]
 fn test_list_render_basic() {
@@ -400,9 +390,7 @@ fn test_list_render_zero_width_chars_take_no_column() {
     }
 }
 
-// =============================================================================
 // StyledView/CSS Tests
-// =============================================================================
 
 #[test]
 fn test_list_set_id() {
@@ -473,9 +461,7 @@ fn test_list_duplicate_class_not_added() {
     assert_eq!(classes.len(), 1);
 }
 
-// =============================================================================
 // Generic Type Tests
-// =============================================================================
 
 #[test]
 fn test_list_with_strings() {
@@ -497,9 +483,7 @@ fn test_list_with_tuples() {
     assert_eq!(list.len(), 3);
 }
 
-// =============================================================================
 // Edge Cases
-// =============================================================================
 
 #[test]
 fn test_list_empty_string_items() {
@@ -611,9 +595,7 @@ fn test_list_render_with_none_highlight_colors() {
     assert_eq!(cell.bg, Some(Color::BLUE));
 }
 
-// =============================================================================
 // Meta and View Trait Tests
-// =============================================================================
 
 #[test]
 fn test_list_meta() {
@@ -644,9 +626,7 @@ fn test_list_view_classes() {
     assert_eq!(classes.len(), 2);
 }
 
-// =============================================================================
 // Stress Tests
-// =============================================================================
 
 #[test]
 fn test_list_large_items() {
@@ -667,13 +647,7 @@ fn test_list_rapid_navigation() {
     assert!(list.selected_index() < 100);
 }
 
-// =============================================================================
-// Clone Tests
-// =============================================================================
-
-// =============================================================================
 // RGB/RGBA Color Tests
-// =============================================================================
 
 #[test]
 fn test_list_highlight_rgb() {
@@ -711,9 +685,7 @@ fn test_list_highlight_rgba() {
     assert_eq!(cell.bg, Some(Color::rgba(30, 60, 90, 200)));
 }
 
-// =============================================================================
 // Multiple Render Calls
-// =============================================================================
 
 #[test]
 fn test_list_multiple_renders() {
@@ -757,9 +729,7 @@ fn test_list_render_after_selection_change() {
     assert_eq!(cell.bg, Some(Color::BLUE));
 }
 
-// =============================================================================
 // State Transition Tests
-// =============================================================================
 
 #[test]
 fn test_list_full_selection_cycle() {
@@ -803,9 +773,7 @@ fn test_list_selection_boundaries() {
     assert!(list.selected_index() < 5);
 }
 
-// =============================================================================
 // Selection Edge Cases
-// =============================================================================
 
 #[test]
 fn test_list_selection_last_item() {
@@ -850,9 +818,7 @@ fn test_list_selection_changes_dont_affect_items() {
     assert_eq!(list.items(), original_items);
 }
 
-// =============================================================================
 // Builder CSS Tests
-// =============================================================================
 
 #[test]
 fn test_list_element_id_builder() {
@@ -892,9 +858,7 @@ fn test_list_builder_with_css() {
     assert!(list.has_class("large"));
 }
 
-// =============================================================================
 // Emoji and Special Character Tests
-// =============================================================================
 
 #[test]
 fn test_list_emoji_items() {
@@ -966,9 +930,7 @@ fn test_list_newline_characters() {
     list.render(&mut ctx);
 }
 
-// =============================================================================
 // Single Item List Edge Cases
-// =============================================================================
 
 #[test]
 fn test_list_single_item_navigation() {
@@ -1016,9 +978,7 @@ fn test_list_single_item_with_colors() {
     assert_eq!(cell.bg, Some(Color::GREEN));
 }
 
-// =============================================================================
 // Render Position Tests
-// =============================================================================
 
 #[test]
 fn test_list_render_at_different_offsets() {
@@ -1054,9 +1014,7 @@ fn test_list_render_single_pixel_height() {
     assert_eq!(rows(&render(&list, 10, 1)), vec!["A"]);
 }
 
-// =============================================================================
 // View Trait Tests (Extended)
-// =============================================================================
 
 #[test]
 fn test_list_view_widget_type() {
@@ -1086,8 +1044,6 @@ fn test_list_view_meta_complete() {
     assert!(meta.classes.contains("class1"));
 }
 
-// =============================================================================
-
 mod snapshots {
     use revue::prelude::*;
     use revue::testing::{Pilot, TestApp};
@@ -1113,9 +1069,7 @@ mod snapshots {
     }
 }
 
-// =============================================================================
 // Model: keys and draws at changing heights (#1162)
-// =============================================================================
 
 mod model {
     use super::render;

@@ -3,7 +3,7 @@
 use revue::widget::slides::is_slide_delimiter;
 use revue::widget::{parse_slides, SlideContent, SlideNav};
 
-// ==================== SlideContent Tests ====================
+// SlideContent Tests
 
 #[test]
 fn test_slide_content_new() {
@@ -102,7 +102,7 @@ fn test_slide_content_notes_newline_format() {
     assert!(slide.notes().is_some());
 }
 
-// ==================== parse_slides Tests ====================
+// parse_slides Tests
 
 #[test]
 fn test_parse_slides_single() {
@@ -375,7 +375,7 @@ fn test_parse_slides_links_and_images() {
     assert_eq!(slides.len(), 1);
 }
 
-// ==================== Additional Edge Cases ====================
+// Additional Edge Cases
 
 #[test]
 fn test_parse_slides_with_tables() {
@@ -788,7 +788,7 @@ fn test_parse_slides_content_only_symbols() {
     assert_eq!(slides.len(), 1);
 }
 
-// ==================== SlideNav Tests ====================
+// SlideNav Tests
 
 #[test]
 fn test_slide_nav() {
@@ -930,7 +930,7 @@ fn test_progress() {
     assert!((nav.progress() - 1.0).abs() < 0.01); // 4/4
 }
 
-// ==================== is_slide_delimiter Tests ====================
+// is_slide_delimiter Tests
 
 #[test]
 fn test_is_slide_delimiter_exactly_three() {
@@ -982,7 +982,7 @@ fn test_slide_delimiter_variations() {
     assert!(!is_slide_delimiter("--- text"));
 }
 
-// ==================== Additional Edge Case Tests ====================
+// Additional Edge Case Tests
 
 #[test]
 fn test_slide_content_clone() {

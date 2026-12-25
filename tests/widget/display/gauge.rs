@@ -82,7 +82,7 @@ fn test_gauge_without_thresholds_uses_fill_color() {
     assert_eq!(fill_color(&gauge_at(0.99)), Some(Color::GREEN));
 }
 
-// ==================== Constructor Tests ====================
+// Constructor Tests
 
 #[test]
 fn test_gauge_new() {
@@ -114,7 +114,7 @@ fn test_battery_helper() {
     assert_eq!(g.get_value(), 0.8);
 }
 
-// ==================== Value Tests ====================
+// Value Tests
 
 #[test]
 fn test_gauge_set_get_value() {
@@ -189,7 +189,7 @@ fn test_gauge_value_range_swapped() {
     assert!((g.get_value() - 0.5).abs() < 0.001);
 }
 
-// ==================== Style Tests ====================
+// Style Tests
 
 #[test]
 fn test_gauge_style_default() {
@@ -215,7 +215,7 @@ fn test_gauge_style_builder() {
     // Private field - just verify it compiles
 }
 
-// ==================== LabelPosition Tests ====================
+// LabelPosition Tests
 
 #[test]
 fn test_label_position_default() {
@@ -233,7 +233,7 @@ fn test_label_position_all_variants() {
     let _ = LabelPosition::Below;
 }
 
-// ==================== Builder Tests ====================
+// Builder Tests
 
 #[test]
 fn test_gauge_width() {
@@ -346,7 +346,7 @@ fn test_gauge_builder_chain() {
     // Just verify it compiles
 }
 
-// ==================== Rendering Tests ====================
+// Rendering Tests
 
 #[test]
 fn test_gauge_render_all_styles() {
@@ -394,7 +394,7 @@ fn test_gauge_with_label() {
     // Should render with custom label
 }
 
-// ==================== Edge Case Tests ====================
+// Edge Case Tests
 
 #[test]
 fn test_gauge_zero_percent() {
@@ -621,9 +621,7 @@ fn test_gauge_thresholds_swapped() {
     // Just verify it compiles - thresholds are swapped internally
 }
 
-// =============================================================================
 // CSS Integration Tests
-// =============================================================================
 
 #[test]
 fn test_gauge_element_id() {
@@ -680,9 +678,7 @@ fn test_gauge_view_widget_type() {
     assert_eq!(g.widget_type(), "Gauge");
 }
 
-// =============================================================================
 // Color Tests
-// =============================================================================
 
 #[test]
 fn test_gauge_fill_color_variants() {
@@ -723,9 +719,7 @@ fn test_gauge_empty_color_variants() {
     }
 }
 
-// =============================================================================
 // Label Edge Cases
-// =============================================================================
 
 #[test]
 fn test_gauge_label_emoji() {
@@ -777,9 +771,7 @@ fn test_gauge_label_with_newline() {
     g.render(&mut ctx);
 }
 
-// =============================================================================
 // GaugeStyle Enum Tests
-// =============================================================================
 
 #[test]
 fn test_gauge_style_eq() {
@@ -813,9 +805,7 @@ fn test_gauge_all_styles_unique() {
     }
 }
 
-// =============================================================================
 // LabelPosition Enum Tests
-// =============================================================================
 
 #[test]
 fn test_label_position_eq() {
@@ -847,9 +837,7 @@ fn test_all_label_positions_unique() {
     }
 }
 
-// =============================================================================
 // Render with Offset Tests
-// =============================================================================
 
 #[test]
 fn test_gauge_render_with_offset() {
@@ -880,9 +868,7 @@ fn test_gauge_render_multiple_positions() {
     }
 }
 
-// =============================================================================
 // Multiple Render Calls
-// =============================================================================
 
 #[test]
 fn test_gauge_multiple_renders() {
@@ -928,9 +914,7 @@ fn test_gauge_render_after_value_change() {
     }
 }
 
-// =============================================================================
 // Special Value Tests
-// =============================================================================
 
 #[test]
 fn test_gauge_nan_value() {
@@ -963,9 +947,7 @@ fn test_gauge_very_close_to_one() {
     assert!((g.get_value() - 0.9999).abs() < 0.00001);
 }
 
-// =============================================================================
 // Combination Tests
-// =============================================================================
 
 #[test]
 fn test_gauge_all_colors() {
@@ -1023,9 +1005,7 @@ fn test_gauge_battery_style_all_levels() {
     }
 }
 
-// =============================================================================
 // Width and Height Edge Cases
-// =============================================================================
 
 #[test]
 fn test_gauge_very_large_width() {
@@ -1062,8 +1042,6 @@ fn test_gauge_single_pixel_height() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     g.render(&mut ctx);
 }
-
-// =============================================================================
 
 mod snapshots {
     use revue::prelude::*;

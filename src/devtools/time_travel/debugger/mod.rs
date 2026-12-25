@@ -63,9 +63,7 @@ impl TimeTravelDebugger {
         self
     }
 
-    // -------------------------------------------------------------------------
     // Recording
-    // -------------------------------------------------------------------------
 
     /// Record a new snapshot
     pub fn record(&mut self, snapshot: StateSnapshot) {
@@ -144,9 +142,7 @@ impl TimeTravelDebugger {
         self.next_id = 0;
     }
 
-    // -------------------------------------------------------------------------
     // Navigation
-    // -------------------------------------------------------------------------
 
     /// Get current snapshot
     pub fn current(&self) -> Option<&StateSnapshot> {
@@ -220,9 +216,7 @@ impl TimeTravelDebugger {
         self.is_traveling
     }
 
-    // -------------------------------------------------------------------------
     // Diff
-    // -------------------------------------------------------------------------
 
     /// Get diff between current and previous snapshot
     pub fn current_diff(&self) -> Option<StateDiff> {
@@ -242,9 +236,7 @@ impl TimeTravelDebugger {
         Some(to_snapshot.diff(from_snapshot))
     }
 
-    // -------------------------------------------------------------------------
     // Export/Import
-    // -------------------------------------------------------------------------
 
     /// Export session history as JSON string
     ///
@@ -374,9 +366,7 @@ impl TimeTravelDebugger {
         Ok(count)
     }
 
-    // -------------------------------------------------------------------------
     // View
-    // -------------------------------------------------------------------------
 
     /// Set view mode
     pub fn set_view(&mut self, view: TimeTravelView) {

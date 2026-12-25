@@ -35,9 +35,7 @@ use crate::utils::lock::lock_or_recover;
 use std::cell::RefCell;
 use std::sync::{Arc, Mutex, OnceLock};
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Thread-local Theme Signal
-// ─────────────────────────────────────────────────────────────────────────────
 
 thread_local! {
     /// Thread-local theme signal (Signal uses Rc internally, so not Send+Sync)
@@ -65,9 +63,7 @@ fn get_theme_manager() -> Arc<Mutex<ThemeManager>> {
         .clone()
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Public API
-// ─────────────────────────────────────────────────────────────────────────────
 
 /// Get the current theme as a reactive signal
 ///
@@ -270,9 +266,7 @@ pub fn get_theme(id: &str) -> Option<Theme> {
     guard.get(id).cloned()
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Theme CSS Variables
-// ─────────────────────────────────────────────────────────────────────────────
 
 /// Generate CSS variables for a theme
 ///

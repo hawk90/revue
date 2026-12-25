@@ -33,9 +33,7 @@ fn selected(selection: Option<((usize, usize), (usize, usize))>, line: usize, co
 }
 
 impl CodeEditor {
-    // =========================================================================
     // Rendering Helpers
-    // =========================================================================
 
     /// Get line number width
     #[doc(hidden)]

@@ -59,7 +59,7 @@ fn row(buffer: &Buffer, y: u16) -> String {
 
 const LONG: Duration = Duration::from_secs(60);
 
-// --- style: Tween, keyframes, CSS transitions ---
+// style: Tween, keyframes, CSS transitions
 
 #[test]
 #[serial]
@@ -231,7 +231,7 @@ fn running_css_transitions_end_when_reduced_motion_turns_on() {
     assert!(!manager.has_active());
 }
 
-// --- utils::animation ---
+// utils::animation
 
 #[test]
 #[serial]
@@ -298,7 +298,7 @@ fn a_repeating_sequence_holds_its_first_target() {
     assert_eq!(pulsing.value(), 1.0);
 }
 
-// --- widgets ---
+// widgets
 
 #[test]
 #[serial]

@@ -51,7 +51,7 @@ fn find_in_row(buffer: &Buffer, y: u16, ch: char) -> u16 {
         .unwrap_or_else(|| panic!("{ch:?} not in row {y}: {:?}", row_text(buffer, y)))
 }
 
-// ─── SearchBar ──────────────────────────────────────────────────────────────
+// SearchBar
 
 /// Text starts at column 4, after the border and the icon.
 fn search_bar(text: &str) -> SearchBar {
@@ -113,7 +113,7 @@ fn search_bar_scrolls_by_columns_and_keeps_text_and_cursor_aligned() {
     assert!(is_cont(&buf, 7, 0));
 }
 
-// ─── Autocomplete ───────────────────────────────────────────────────────────
+// Autocomplete
 
 fn autocomplete(value: &str) -> Autocomplete {
     let mut ac = Autocomplete::new().value(value);
@@ -188,7 +188,7 @@ fn autocomplete_dropdown_draws_hangul_labels_in_columns() {
     assert_eq!(row_text(&buf, 1).trim_end(), "서울특별시");
 }
 
-// ─── Form ───────────────────────────────────────────────────────────────────
+// Form
 
 #[test]
 fn form_draws_hangul_label_placeholder_and_value_in_columns() {
@@ -248,7 +248,7 @@ fn form_masks_a_password_one_bullet_per_char() {
     );
 }
 
-// ─── RichTextEditor dialog ──────────────────────────────────────────────────
+// RichTextEditor dialog
 
 #[test]
 fn rich_text_link_dialog_draws_hangul_text_in_columns() {
@@ -287,7 +287,7 @@ fn rich_text_link_dialog_keeps_the_end_of_long_text_in_view() {
     assert!(is_cont(&buf, x - 1, y));
 }
 
-// ─── MaskedInput ────────────────────────────────────────────────────────────
+// MaskedInput
 
 #[test]
 fn masked_input_typing_and_deleting_hangul_moves_by_chars() {

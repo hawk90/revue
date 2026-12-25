@@ -19,9 +19,7 @@
 
 use std::time::Duration;
 
-// =============================================================================
 // File Size Constants
-// =============================================================================
 
 /// One kilobyte in bytes (1024 bytes)
 pub const KB: u64 = 1024;
@@ -71,9 +69,7 @@ pub const MAX_TASK_QUEUE_SIZE: usize = 1000;
 /// whole stylesheet is already capped at [`MAX_CSS_FILE_SIZE`].
 pub const MAX_COMMENT_LENGTH: usize = 100 * KB as usize;
 
-// =============================================================================
 // Frame Rate Constants
-// =============================================================================
 
 /// Duration for ~60 FPS frame rate (16.67ms rounded to 16ms)
 ///
@@ -85,9 +81,7 @@ pub const FRAME_DURATION_60FPS: Duration = Duration::from_millis(16);
 /// Used for less demanding applications or when battery life is a concern.
 pub const FRAME_DURATION_30FPS: Duration = Duration::from_millis(33);
 
-// =============================================================================
 // Animation Duration Constants
-// =============================================================================
 
 /// Default animation duration (300ms)
 ///
@@ -110,9 +104,7 @@ pub const ANIMATION_SLOW_DURATION: Duration = Duration::from_millis(500);
 /// Used for complex choreographed animations or loading sequences.
 pub const ANIMATION_VERY_SLOW_DURATION: Duration = Duration::from_millis(1000);
 
-// =============================================================================
 // Debounce / Throttle Constants
-// =============================================================================
 
 /// Default debounce duration (100ms)
 ///
@@ -129,9 +121,7 @@ pub const DEBOUNCE_SEARCH: Duration = Duration::from_millis(150);
 /// Debounce for file watcher events (hot reload).
 pub const DEBOUNCE_FILE_SYSTEM: Duration = Duration::from_millis(100);
 
-// =============================================================================
 // Tick / Poll Constants
-// =============================================================================
 
 /// Default tick rate (50ms)
 ///
@@ -143,9 +133,7 @@ pub const TICK_RATE_DEFAULT: Duration = Duration::from_millis(50);
 /// Non-blocking poll for checking event availability.
 pub const POLL_IMMEDIATE: Duration = Duration::from_millis(0);
 
-// =============================================================================
 // Screen Transition Constants
-// =============================================================================
 
 /// Screen transition duration (200ms)
 ///
@@ -157,18 +145,14 @@ pub const POLL_IMMEDIATE: Duration = Duration::from_millis(0);
 )]
 pub const SCREEN_TRANSITION_DURATION: Duration = Duration::from_millis(200);
 
-// =============================================================================
 // Stagger / Delay Constants
-// =============================================================================
 
 /// Default stagger delay (50ms)
 ///
 /// Delay between animated items in a staggered animation sequence.
 pub const STAGGER_DELAY_DEFAULT: Duration = Duration::from_millis(50);
 
-// =============================================================================
 // Message / Toast Constants
-// =============================================================================
 
 /// Default message display duration (3 seconds)
 ///
@@ -185,9 +169,7 @@ pub const MESSAGE_QUICK_DURATION: Duration = Duration::from_secs(2);
 /// Longer duration for important messages that need more reading time.
 pub const MESSAGE_LONG_DURATION: Duration = Duration::from_secs(5);
 
-// =============================================================================
 // Test / Debug Constants
-// =============================================================================
 
 /// Test sleep duration (10ms)
 ///
@@ -204,9 +186,7 @@ pub const TEST_SLEEP_MEDIUM: Duration = Duration::from_millis(50);
 /// Longer sleep for tests that need to wait for multiple operations.
 pub const TEST_SLEEP_LONG: Duration = Duration::from_millis(100);
 
-// =============================================================================
 // Profiler Constants
-// =============================================================================
 
 /// Profiler report interval (5 seconds)
 ///

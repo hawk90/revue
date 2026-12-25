@@ -6,9 +6,7 @@ use revue::style::Color;
 use revue::widget::traits::RenderContext;
 use revue::widget::{diff, diff_viewer, DiffColors, DiffMode, DiffViewer, View};
 
-// ─────────────────────────────────────────────────────────────────────────
 // Constructor Tests (생성자 테스트)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_diff_viewer_new() {
@@ -37,9 +35,7 @@ fn test_diff_helper_function() {
     assert!(viewer.change_count() > 0);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Builder Method Tests (빌더 메서드 테스트)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_diff_left_builder() {
@@ -194,9 +190,7 @@ fn test_diff_colors_github() {
     viewer.render(&mut ctx);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Content Comparison Tests (내용 비교 테스트)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_diff_equal_content() {
@@ -303,9 +297,7 @@ fn test_diff_trailing_newlines() {
     assert!(viewer.change_count() > 0);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Rendering Tests (렌더링 테스트)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_diff_render_split_mode() {
@@ -399,9 +391,7 @@ fn test_diff_render_empty_viewer() {
     viewer.render(&mut ctx);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Scrolling Tests (스크롤 테스트)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_diff_scroll_down() {
@@ -622,9 +612,7 @@ fn test_diff_split_line_numbers_cut_at_the_half() {
     assert_eq!(rows[4], "    │1000");
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Modified lines and changed words (#1202)
-// ─────────────────────────────────────────────────────────────────────────
 
 /// A run of cells: the text, then its foreground and background
 type Run<'a> = (&'a str, Option<Color>, Option<Color>);
@@ -1213,9 +1201,7 @@ fn test_diff_scroll_counts_the_rows_of_a_pair() {
     assert_eq!(screen_rows(&viewer, 20, 2), [" a", "~Hello WorldRust"]);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Edge Cases Tests (엣지 케이스 테스트)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_diff_identical_multiline() {
@@ -1313,9 +1299,7 @@ fn test_diff_repeated_content() {
     assert!(viewer.change_count() > 0);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // DiffColors Tests (DiffColors 테스트)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_diff_colors_default() {
@@ -1364,9 +1348,7 @@ fn test_diff_mode_inequality() {
     assert_ne!(DiffMode::Split, DiffMode::Inline);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Rendering with Custom Colors Tests (사용자 정의 색상 렌더링 테스트)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_diff_render_github_theme() {
@@ -1398,9 +1380,7 @@ fn test_diff_render_high_contrast_theme() {
     viewer.render(&mut ctx);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Line Count and Change Count Tests (줄 수 및 변경 수 테스트)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_diff_line_count_empty() {
@@ -1441,9 +1421,7 @@ fn test_diff_change_count_with_removals() {
     assert!(viewer.change_count() >= 2);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Code-like Diff Tests (코드와 유사한 diff 테스트)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_diff_rust_code() {
@@ -1481,9 +1459,7 @@ fn test_diff_list_like_content() {
     assert!(viewer.change_count() > 0);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Performance and Stress Tests (성능 및 스트레스 테스트)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_diff_large_content_performance() {
@@ -1513,9 +1489,7 @@ fn test_diff_large_content_with_changes() {
     assert_eq!(viewer.line_count(), 101);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Chaining Builder Methods Tests (체이닝 빌더 메서드 테스트)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_diff_chained_builders() {
@@ -1548,9 +1522,7 @@ fn test_diff_chained_with_compare() {
     viewer.render(&mut ctx);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Multi-byte and UTF-8 Tests (멀티바이트 및 UTF-8 테스트)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_diff_emoji_content() {

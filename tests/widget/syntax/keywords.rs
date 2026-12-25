@@ -5,9 +5,7 @@ use revue::widget::syntax::keywords::{
     is_sql_keyword,
 };
 
-// ============================================================
 // is_rust_keyword
-// ============================================================
 
 #[test]
 fn rust_keyword_fn() {
@@ -55,9 +53,7 @@ fn rust_not_keyword() {
     assert!(!is_rust_keyword(""));
 }
 
-// ============================================================
 // is_python_keyword
-// ============================================================
 
 #[test]
 fn python_keyword_def_class_import() {
@@ -94,9 +90,7 @@ fn python_not_keyword() {
     assert!(!is_python_keyword(""));
 }
 
-// ============================================================
 // is_javascript_keyword
-// ============================================================
 
 #[test]
 fn javascript_keyword_function_const_let_var() {
@@ -133,9 +127,7 @@ fn javascript_not_keyword() {
     assert!(!is_javascript_keyword(""));
 }
 
-// ============================================================
 // is_shell_keyword
-// ============================================================
 
 #[test]
 fn shell_keyword_if_then_fi() {
@@ -179,9 +171,7 @@ fn shell_not_keyword() {
     assert!(!is_shell_keyword(""));
 }
 
-// ============================================================
 // is_sql_keyword
-// ============================================================
 
 #[test]
 fn sql_keyword_select_from_where() {
@@ -220,9 +210,7 @@ fn sql_not_keyword() {
     assert!(!is_sql_keyword(""));
 }
 
-// ============================================================
 // is_go_keyword
-// ============================================================
 
 #[test]
 fn go_keyword_func_package_import() {

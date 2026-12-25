@@ -422,9 +422,7 @@ mod tests {
         assert!(read_capped(&dir.path().join("missing"), 5).is_err());
     }
 
-    // =========================================================================
     // Module Export Tests
-    // =========================================================================
     //
     // This test module verifies that all publicly exported types and functions
     // from the utils module are accessible and compile correctly.

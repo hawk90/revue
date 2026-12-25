@@ -121,9 +121,7 @@ fn test_render_empty_group_draws_nothing() {
     assert!(cell.bg.is_none());
 }
 
-// ============================================================================
 // TransitionGroup Widget Tests
-// ============================================================================
 
 #[test]
 fn test_transition_group_new_vec() {

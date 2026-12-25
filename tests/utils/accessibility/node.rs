@@ -2,9 +2,7 @@
 
 use revue::utils::accessibility::{AccessibleNode, AccessibleState, Role};
 
-// =========================================================================
 // AccessibleNode::new() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_new() {
@@ -26,9 +24,7 @@ fn test_accessible_node_new_generates_id() {
     assert!(!node.id.is_empty());
 }
 
-// =========================================================================
 // AccessibleNode::with_id() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_with_id_str() {
@@ -43,9 +39,7 @@ fn test_accessible_node_with_id_string() {
     assert_eq!(node.id, "my-id");
 }
 
-// =========================================================================
 // AccessibleNode::label() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_label_str() {
@@ -59,9 +53,7 @@ fn test_accessible_node_label_string() {
     assert_eq!(node.label, Some("Cancel".to_string()));
 }
 
-// =========================================================================
 // AccessibleNode::description() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_description_str() {
@@ -75,9 +67,7 @@ fn test_accessible_node_description_string() {
     assert_eq!(node.description, Some("Click to activate".to_string()));
 }
 
-// =========================================================================
 // AccessibleNode::shortcut() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_shortcut_str() {
@@ -91,9 +81,7 @@ fn test_accessible_node_shortcut_string() {
     assert_eq!(node.shortcut, Some("Alt+S".to_string()));
 }
 
-// =========================================================================
 // AccessibleNode::state() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_state() {
@@ -102,9 +90,7 @@ fn test_accessible_node_state() {
     assert!(node.state.disabled);
 }
 
-// =========================================================================
 // AccessibleNode::property() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_property() {
@@ -120,9 +106,7 @@ fn test_accessible_node_property_multiple() {
     assert_eq!(node.properties.len(), 2);
 }
 
-// =========================================================================
 // AccessibleNode::child() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_child() {
@@ -138,9 +122,7 @@ fn test_accessible_node_child_multiple() {
     assert_eq!(node.children.len(), 2);
 }
 
-// =========================================================================
 // AccessibleNode::parent() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_parent_str() {
@@ -154,9 +136,7 @@ fn test_accessible_node_parent_string() {
     assert_eq!(node.parent, Some("parent-id".to_string()));
 }
 
-// =========================================================================
 // AccessibleNode::accessible_name() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_accessible_name_with_label() {
@@ -170,9 +150,7 @@ fn test_accessible_node_accessible_name_without_label() {
     assert_eq!(node.accessible_name(), "button");
 }
 
-// =========================================================================
 // AccessibleNode::is_focusable() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_is_focusable_interactive() {
@@ -200,9 +178,7 @@ fn test_accessible_node_not_focusable_hidden() {
     assert!(!node.is_focusable());
 }
 
-// =========================================================================
 // AccessibleNode::describe() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_describe_role_only() {
@@ -299,9 +275,7 @@ fn test_accessible_node_describe_comprehensive() {
     );
 }
 
-// =========================================================================
 // AccessibleNode builder chain tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_builder_chain() {
@@ -323,9 +297,7 @@ fn test_accessible_node_builder_chain() {
     assert_eq!(node.parent, Some("parent1".to_string()));
 }
 
-// =========================================================================
 // AccessibleNode clone tests
-// =========================================================================
 
 #[test]
 fn test_accessible_node_clone() {

@@ -5,9 +5,7 @@
 use revue::worker::{WorkerChannel, WorkerCommand, WorkerMessage};
 use std::thread;
 
-// =============================================================================
 // Message Tests
-// =============================================================================
 
 #[test]
 fn test_message_progress_clamp() {
@@ -49,9 +47,7 @@ fn test_message_all_variants() {
     let _ = WorkerMessage::<()>::Custom("custom".to_string());
 }
 
-// =============================================================================
 // Channel Communication Tests
-// =============================================================================
 
 #[test]
 fn test_channel_capacity_limit() {
@@ -122,9 +118,7 @@ fn test_channel_split_behavior() {
     assert_eq!(receiver2.message_count(), 1);
 }
 
-// =============================================================================
 // WorkerSender Tests
-// =============================================================================
 
 #[test]
 fn test_sender_all_methods() {
@@ -190,9 +184,7 @@ fn test_sender_clone_independent() {
     assert_eq!(channel.message_count(), 2);
 }
 
-// =============================================================================
 // WorkerReceiver Tests
-// =============================================================================
 
 #[test]
 fn test_receiver_recv_all() {
@@ -276,9 +268,7 @@ fn test_receiver_clone() {
     assert_eq!(receiver2.message_count(), 1);
 }
 
-// =============================================================================
 // WorkerCommand Tests
-// =============================================================================
 
 #[test]
 fn test_command_all_variants() {
@@ -307,9 +297,7 @@ fn test_command_custom_content() {
     assert!(matches!(cmd, WorkerCommand::Custom(s) if s == "my-command"));
 }
 
-// =============================================================================
 // Integration Tests
-// =============================================================================
 
 #[test]
 fn test_bidirectional_communication() {

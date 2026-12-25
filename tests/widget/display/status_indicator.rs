@@ -126,9 +126,7 @@ fn the_frame_does_nothing_unless_pulsing() {
     assert_eq!(rendered_dot(&StatusIndicator::online().frame(6)), '●');
 }
 
-// =========================================================================
 // #1204: the Large dot's pulse, the label and the badge's size
-// =========================================================================
 
 mod sizes {
     use revue::layout::Rect;
@@ -204,9 +202,7 @@ mod sizes {
     }
 }
 
-// =========================================================================
 // #1528: a label set on the default dot style is drawn
-// =========================================================================
 
 mod labels {
     use revue::layout::Rect;
@@ -382,10 +378,8 @@ mod labels {
     }
 }
 
-// =========================================================================
 // #1589: the label text of each style, cell by cell (the text loops moved to
 // the shared RenderContext text helpers)
-// =========================================================================
 
 mod label_text {
     use revue::layout::Rect;

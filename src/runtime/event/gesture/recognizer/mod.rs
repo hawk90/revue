@@ -62,9 +62,7 @@ impl GestureRecognizer {
         }
     }
 
-    // -------------------------------------------------------------------------
     // Configuration
-    // -------------------------------------------------------------------------
 
     /// Set the configuration
     pub fn set_config(&mut self, config: GestureConfig) {
@@ -104,9 +102,7 @@ impl GestureRecognizer {
         self.enabled
     }
 
-    // -------------------------------------------------------------------------
     // Event Processing
-    // -------------------------------------------------------------------------
 
     /// Process a mouse event and detect gestures
     pub fn handle_mouse_event(&mut self, event: &MouseEvent) -> Option<Gesture> {
@@ -170,9 +166,7 @@ impl GestureRecognizer {
         self.state = TrackingState::default();
     }
 
-    // -------------------------------------------------------------------------
     // Internal Event Handlers
-    // -------------------------------------------------------------------------
 
     fn handle_button_down(&mut self, x: u16, y: u16, button: MouseButton) -> Option<Gesture> {
         self.state.button_down = Some(button);
@@ -340,9 +334,7 @@ impl GestureRecognizer {
         None
     }
 
-    // -------------------------------------------------------------------------
     // Helpers
-    // -------------------------------------------------------------------------
 
     fn calculate_swipe_direction(
         start_x: u16,

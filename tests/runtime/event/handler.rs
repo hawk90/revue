@@ -318,8 +318,6 @@ fn test_empty_handler_dispatch() {
     assert!(!ctx.is_handled());
 }
 
-// =============================================================================
-
 #[test]
 fn a_handler_of_any_one_kind_makes_it_not_empty() {
     let mut simple = EventHandler::new();

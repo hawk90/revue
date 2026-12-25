@@ -9,9 +9,7 @@ mod view;
 
 use revue::widget::data::tree::{tree, tree_node, Tree, TreeNode};
 
-// =========================================================================
 // Basic creation and builder tests
-// =========================================================================
 
 #[test]
 fn test_tree_new() {
@@ -43,9 +41,7 @@ fn test_tree_helper() {
     assert_eq!(t.selected_label(), Some("Test"));
 }
 
-// =========================================================================
 // TreeNode tests
-// =========================================================================
 
 #[test]
 fn test_tree_node() {
@@ -77,9 +73,7 @@ fn test_tree_node_expanded_builder() {
     assert!(node.expanded);
 }
 
-// =========================================================================
 // Navigation tests
-// =========================================================================
 
 #[test]
 fn test_tree_navigation() {
@@ -111,9 +105,7 @@ fn test_tree_navigation() {
     assert_eq!(t.selected_index(), 2);
 }
 
-// =========================================================================
 // Expand/collapse tests
-// =========================================================================
 
 #[test]
 fn test_tree_expand_collapse() {
@@ -186,9 +178,7 @@ fn test_tree_expand_leaf_node() {
     assert_eq!(t.visible_count(), 1);
 }
 
-// =========================================================================
 // Query and selection tests
-// =========================================================================
 
 #[test]
 fn test_tree_selected_label() {
@@ -203,9 +193,7 @@ fn test_tree_selected_label_none() {
     assert!(t.selected_label().is_none());
 }
 
-// =========================================================================
 // Key handling tests
-// =========================================================================
 
 #[test]
 fn test_tree_handle_key() {
@@ -356,9 +344,7 @@ fn test_tree_handle_key_unhandled() {
     assert!(!t.handle_key(&Key::Tab));
 }
 
-// =========================================================================
 // Search functionality tests
-// =========================================================================
 
 #[test]
 fn test_tree_searchable() {
@@ -535,9 +521,7 @@ fn test_tree_next_prev_match_empty() {
     assert!(!t.prev_match());
 }
 
-// =========================================================================
 // Non-selectable nodes
-// =========================================================================
 
 /// "Fruits" (header, not selectable) > Apple, "Pending" (not selectable),
 /// Banana; then "Veg" (header, not selectable) > Carrot.

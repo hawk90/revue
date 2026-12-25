@@ -347,9 +347,7 @@ fn the_minimum_holds_when_the_runtime_styles_the_tree() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // A widget's own minimum, which its `render` puts back (#1347)
-// ---------------------------------------------------------------------------
 
 /// Records where it was drawn.
 #[derive(Clone)]

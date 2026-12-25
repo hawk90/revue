@@ -269,9 +269,7 @@ mod tests {
         assert_ne!(PickerMode::Active, PickerMode::Hovering);
     }
 
-    // =========================================================================
     // Additional inspector types tests
-    // =========================================================================
 
     #[test]
     fn test_widget_node_clone() {

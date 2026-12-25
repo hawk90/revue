@@ -148,9 +148,7 @@ impl DragContext {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // State queries
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Get current state
     pub fn state(&self) -> DragState {
@@ -200,9 +198,7 @@ impl DragContext {
         self.show_preview && self.state == DragState::Dragging
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Drop target management
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Register a drop target
     pub fn register_target(&mut self, target: DropTarget) {
@@ -264,9 +260,7 @@ mod tests {
     use super::*;
     use crate::layout::Rect;
 
-    // =========================================================================
     // DragContext tests
-    // =========================================================================
 
     #[test]
     fn test_drag_context_new() {

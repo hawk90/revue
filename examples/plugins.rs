@@ -18,9 +18,7 @@ fn cols(text: &str) -> u16 {
     display_width(text) as u16
 }
 
-// =============================================================================
 // Custom Plugin: Counter Plugin
-// =============================================================================
 
 /// A plugin that counts ticks and stores data in PluginContext
 struct CounterPlugin {
@@ -76,9 +74,7 @@ impl Plugin for CounterPlugin {
     }
 }
 
-// =============================================================================
 // Custom Plugin: Stats Plugin (reads data from Counter Plugin)
-// =============================================================================
 
 /// A plugin that reads data from other plugins and computes statistics
 struct StatsPlugin {
@@ -141,9 +137,7 @@ impl Plugin for StatsPlugin {
     }
 }
 
-// =============================================================================
 // Custom Plugin: Theme Plugin (contributes styles)
-// =============================================================================
 
 /// A plugin that contributes custom CSS styles
 struct ThemePlugin {
@@ -189,9 +183,7 @@ impl Plugin for ThemePlugin {
     }
 }
 
-// =============================================================================
 // App View
-// =============================================================================
 
 struct PluginDemoApp {
     show_help: bool,
@@ -368,9 +360,7 @@ impl PluginDemoApp {
     }
 }
 
-// =============================================================================
 // Main
-// =============================================================================
 
 pub fn main() -> Result<()> {
     println!("🔌 Plugin System Example");

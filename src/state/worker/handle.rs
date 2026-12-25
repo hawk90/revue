@@ -723,9 +723,7 @@ mod tests {
         assert!(result2.is_none());
     }
 
-    // =============================================================================
     // Security: Polling Executor Tests (Raw Waker Code Path)
-    // =============================================================================
 
     #[test]
     #[cfg(not(feature = "async"))]

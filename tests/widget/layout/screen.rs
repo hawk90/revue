@@ -12,9 +12,7 @@ use revue::render::Buffer;
 use revue::widget::traits::{RenderContext, StyledView, View};
 use revue::widget::{screen, screen_stack, Screen, ScreenStack, ScreenTransition};
 
-// =============================================================================
 // Constructor Tests - 생성자 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_new() {
@@ -40,9 +38,7 @@ fn test_screen_helper() {
     assert_eq!(s.title, "dashboard");
 }
 
-// =============================================================================
 // Builder Method Tests - 빌더 메서드 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_title_builder() {
@@ -92,9 +88,7 @@ fn test_screen_builder_chain() {
     assert_eq!(s.get_data("user_id"), Some(&"456".to_string()));
 }
 
-// =============================================================================
 // ScreenStack Constructor Tests - ScreenStack 생성자 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_new() {
@@ -119,9 +113,7 @@ fn test_screen_stack_helper() {
     assert_eq!(stack.depth(), 0);
 }
 
-// =============================================================================
 // ScreenStack Builder Tests - ScreenStack 빌더 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_transition_builder() {
@@ -189,9 +181,7 @@ fn test_screen_stack_register_multiple() {
     stack.render(&mut ctx);
 }
 
-// =============================================================================
 // Push/Pop Tests - 푸시/팝 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_push_single() {
@@ -264,9 +254,7 @@ fn test_screen_stack_pop_empty() {
     assert_eq!(stack.depth(), 0);
 }
 
-// =============================================================================
 // Pop To Tests - 특정 스크린까지 팝 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_pop_to() {
@@ -333,9 +321,7 @@ fn test_screen_stack_pop_to_root_single_screen() {
     assert_eq!(stack.depth(), 1);
 }
 
-// =============================================================================
 // Replace Tests - 스크린 교체 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_replace() {
@@ -362,9 +348,7 @@ fn test_screen_stack_replace_single() {
     assert_eq!(stack.current().unwrap().id, "new");
 }
 
-// =============================================================================
 // Query Tests - 쿼리 메서드 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_current() {
@@ -450,9 +434,7 @@ fn test_screen_stack_can_go_back() {
     assert!(!stack.can_go_back());
 }
 
-// =============================================================================
 // Navigation Tests - 내비게이션 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_go_back() {
@@ -494,9 +476,7 @@ fn test_screen_stack_go_back_multiple() {
     assert_eq!(stack.current().unwrap().id, "home");
 }
 
-// =============================================================================
 // Key Handling Tests - 키 입력 처리 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_handle_key_escape() {
@@ -542,9 +522,7 @@ fn test_screen_stack_handle_key_empty_stack() {
     assert!(!handled);
 }
 
-// =============================================================================
 // Transition Tests - 전환 애니메이션 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_update_transition() {
@@ -618,9 +596,7 @@ fn test_screen_stack_no_transition_with_none() {
     stack.render(&mut ctx);
 }
 
-// =============================================================================
 // Modal Screen Tests - 모달 스크린 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_modal_hides_below() {
@@ -668,9 +644,7 @@ fn test_screen_stack_normal_after_modal() {
     stack.render(&mut ctx);
 }
 
-// =============================================================================
 // Render Tests - 렌더링 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_render_empty() {
@@ -735,9 +709,7 @@ fn test_screen_stack_render_multiple_screens() {
     stack.render(&mut ctx);
 }
 
-// =============================================================================
 // History Tests - 히스토리 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_history_on_push() {
@@ -765,9 +737,7 @@ fn test_screen_stack_max_history() {
     assert!(stack.can_go_back());
 }
 
-// =============================================================================
 // View Trait Tests - View 트레이트 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_widget_type() {
@@ -817,9 +787,7 @@ fn test_screen_stack_view_meta() {
     assert!(meta.classes.contains("test-class"));
 }
 
-// =============================================================================
 // StyledView Trait Tests - StyledView 트레이트 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_styled_view_set_id() {
@@ -856,9 +824,7 @@ fn test_screen_stack_styled_view_toggle_class() {
     assert!(!StyledView::has_class(&stack, "test"));
 }
 
-// =============================================================================
 // Builder Props Tests - 빌더 속성 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_stack_builder_element_id() {
@@ -881,9 +847,7 @@ fn test_screen_stack_builder_classes() {
     assert!(stack.has_class("third"));
 }
 
-// =============================================================================
 // ScreenTransition Enum Tests - ScreenTransition 열거형 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_transition_default() {
@@ -925,9 +889,7 @@ fn test_screen_transition_all_variants() {
     }
 }
 
-// =============================================================================
 // Edge Cases - 엣지 케이스 테스트
-// =============================================================================
 
 #[test]
 fn test_screen_with_empty_id() {

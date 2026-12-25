@@ -30,9 +30,7 @@ fn harness(css: &str) -> PipelineHarness {
     PipelineHarness::with_css(css, 20, 8).incremental_dom(true)
 }
 
-// ---------------------------------------------------------------------------
 // 1. The layout tree mirrors the DOM tree
-// ---------------------------------------------------------------------------
 
 /// The guarantee that was broken: `App::build_layout_tree` created each node
 /// before its children existed, and `LayoutEngine::create_node_with_children`
@@ -118,9 +116,7 @@ fn a_css_layout_property_reaches_the_engine() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // 2. What the engine computes still reaches nobody
-// ---------------------------------------------------------------------------
 
 /// **Pins a bug.** A widget's own layout intent - `vstack()`'s direction, its
 /// `gap`, its per-child sizes - lives in Rust builder state and never reaches

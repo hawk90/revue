@@ -514,9 +514,7 @@ mod tests {
         assert!(wrapped.is_empty() || wrapped[0].is_empty());
     }
 
-    // =============================================================================
     // Edge Case Tests
-    // =============================================================================
 
     #[test]
     fn test_wrap_unicode_emoji() {
@@ -678,9 +676,7 @@ mod tests {
         assert_eq!(wrapper.overflow, Overflow::Clip);
     }
 
-    // =============================================================================
     // Security: Edge Case Tests for Overflow Protection
-    // =============================================================================
 
     #[test]
     fn test_ellipsis_middle_width_0() {

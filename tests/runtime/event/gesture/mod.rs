@@ -594,11 +594,7 @@ fn a_flick_below_the_minimum_velocity_is_a_tap() {
     );
 }
 
-// =============================================================================
-
-// =============================================================================
 // Swipes on a terminal that reports motion (#870)
-// =============================================================================
 
 fn press(x: u16) -> MouseEvent {
     MouseEvent::new(x, 5, MouseEventKind::Down(MouseButton::Left))
@@ -745,9 +741,7 @@ fn a_stroke_in_motion_ends_where_it_was_released_not_where_it_last_moved() {
     assert_eq!(swipes.load(Ordering::SeqCst), 1);
 }
 
-// =============================================================================
 // Exact values: distances, thresholds, directions, scales
-// =============================================================================
 
 fn at(x: u16, y: u16, kind: MouseEventKind) -> MouseEvent {
     MouseEvent::new(x, y, kind)

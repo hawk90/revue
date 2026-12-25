@@ -3,9 +3,7 @@
 use revue::widget::data::tree::Tree;
 use revue::widget::data::tree::TreeNode;
 
-// =========================================================================
 // Getter method tests
-// =========================================================================
 
 #[test]
 fn test_tree_query_after_set() {
@@ -69,9 +67,7 @@ fn test_tree_current_match_index_with_matches() {
     assert_eq!(tree.current_match_index(), 2);
 }
 
-// =========================================================================
 // Setter method tests
-// =========================================================================
 
 #[test]
 fn test_tree_set_query_updates_matches() {
@@ -125,9 +121,7 @@ fn test_tree_set_query_with_string() {
     assert_eq!(tree.query(), "test");
 }
 
-// =========================================================================
 // State-changing method tests
-// =========================================================================
 
 #[test]
 fn test_tree_clear_query() {
@@ -195,9 +189,7 @@ fn test_tree_update_matches_resets_current_match() {
     assert_eq!(tree.current_match_index(), 1); // Reset to first
 }
 
-// =========================================================================
 // Navigation method tests
-// =========================================================================
 
 #[test]
 fn test_tree_next_match_single() {
@@ -307,9 +299,7 @@ fn test_tree_prev_match_wraps() {
     assert_eq!(tree.current_match_index(), 2); // Wrapped to last
 }
 
-// =========================================================================
 // Match checking tests
-// =========================================================================
 
 #[test]
 fn test_tree_is_match_true() {
@@ -331,9 +321,7 @@ fn test_tree_is_match_no_query() {
     assert!(!tree.is_match(0));
 }
 
-// =========================================================================
 // Fuzzy match tests
-// =========================================================================
 
 #[test]
 fn test_tree_get_match_with_query() {
@@ -380,9 +368,7 @@ fn test_tree_get_match_case_sensitive() {
     assert!(tree.get_match("HELLO WORLD").is_some());
 }
 
-// =========================================================================
 // Expanded node search tests
-// =========================================================================
 
 #[test]
 fn test_tree_search_collapsed_children() {
@@ -450,9 +436,7 @@ fn test_tree_search_deeply_nested() {
     assert_eq!(tree.match_count(), 1);
 }
 
-// =========================================================================
 // Search with multiple root nodes
-// =========================================================================
 
 #[test]
 fn test_tree_search_multiple_roots_with_children() {
@@ -474,9 +458,7 @@ fn test_tree_search_multiple_roots_with_children() {
     assert_eq!(tree.match_count(), 2);
 }
 
-// =========================================================================
 // Search query edge cases
-// =========================================================================
 
 #[test]
 fn test_tree_set_query_special_chars() {
@@ -518,9 +500,7 @@ fn test_tree_set_query_whitespace() {
     assert_eq!(tree.match_count(), 1);
 }
 
-// =========================================================================
 // Match tracking tests
-// =========================================================================
 
 #[test]
 fn test_tree_current_match_increments() {

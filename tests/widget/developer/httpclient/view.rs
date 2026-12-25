@@ -72,9 +72,7 @@ fn with(resp: HttpResponse, view: ResponseView) -> HttpClient {
     client
 }
 
-// =========================================================================
 // Placement and the size gate
-// =========================================================================
 
 #[test]
 fn test_http_client_zero_areas_and_offset() {
@@ -115,9 +113,7 @@ fn test_http_client_draws_nothing_below_forty_by_ten() {
     assert_eq!(row(&buffer, 4), "body");
 }
 
-// =========================================================================
 // URL bar
-// =========================================================================
 
 #[test]
 fn test_http_client_method_badge_per_method() {
@@ -192,9 +188,7 @@ fn test_http_client_separator_spans_the_width() {
     }
 }
 
-// =========================================================================
 // Row 2: placeholder, error, status line
-// =========================================================================
 
 #[test]
 fn test_http_client_error_row_is_red_and_wins_over_an_older_response() {
@@ -228,9 +222,7 @@ fn test_http_client_status_line_text_and_color_per_class() {
     }
 }
 
-// =========================================================================
 // Tabs and content
-// =========================================================================
 
 #[test]
 fn test_http_client_tab_bar_marks_the_active_view() {
@@ -359,9 +351,7 @@ fn test_http_client_wide_header_key_moves_the_colon() {
     assert_eq!(cell(&buffer, 4, 4).symbol, '값');
 }
 
-// =========================================================================
 // Models
-// =========================================================================
 
 fn method() -> impl Strategy<Value = HttpMethod> {
     prop::sample::select(METHODS.to_vec())

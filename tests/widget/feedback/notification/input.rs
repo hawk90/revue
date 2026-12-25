@@ -160,9 +160,7 @@ fn test_non_dismissible_survives_the_dismiss_keys() {
     assert_eq!(center.count(), 0);
 }
 
-// =========================================================================
 // A model of the queue, the selection and the keys
-// =========================================================================
 
 #[derive(Clone, Debug)]
 enum Op {

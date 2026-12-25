@@ -2,9 +2,7 @@
 
 use revue::widget::{BreadcrumbItem, SeparatorStyle};
 
-// =============================================================================
 // BreadcrumbItem Constructor Tests
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_item_new() {
@@ -20,9 +18,7 @@ fn test_breadcrumb_item_from_string() {
     assert_eq!(item.label, "Documents");
 }
 
-// =============================================================================
 // BreadcrumbItem Builder Methods Tests
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_item_icon() {
@@ -46,9 +42,7 @@ fn test_breadcrumb_item_builder_chain() {
     assert!(item.clickable);
 }
 
-// =============================================================================
 // SeparatorStyle Tests
-// =============================================================================
 
 #[test]
 fn test_separator_style_default() {
@@ -77,9 +71,7 @@ fn test_separator_style_debug() {
     assert!(debug_str.contains("Chevron"));
 }
 
-// =============================================================================
 // BreadcrumbItem edge cases
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_item_empty_label() {
@@ -96,9 +88,7 @@ fn test_breadcrumb_item_builder_chain_not_clickable() {
     assert!(!item.clickable);
 }
 
-// =============================================================================
 // BreadcrumbItem Clone and Debug Tests
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_item_clone() {

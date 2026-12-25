@@ -7,7 +7,7 @@ use revue::style::Color;
 use revue::widget::traits::RenderContext;
 use revue::widget::{RadioGroup, RadioLayout, RadioStyle, View};
 
-// ==================== Constructor Tests ====================
+// Constructor Tests
 
 #[test]
 fn test_radio_group_new() {
@@ -43,7 +43,7 @@ fn test_radio_group_default() {
     // Private field - just verify it compiles
 }
 
-// ==================== Selection Tests ====================
+// Selection Tests
 
 #[test]
 fn test_radio_group_selection() {
@@ -123,7 +123,7 @@ fn test_radio_group_disabled_selection() {
     assert_eq!(rg.selected_index(), 0); // Should not change
 }
 
-// ==================== Builder Tests ====================
+// Builder Tests
 
 #[test]
 fn test_radio_group_focused_builder() {
@@ -211,7 +211,7 @@ fn test_radio_group_builder_chain() {
     assert!(!rg.is_disabled());
 }
 
-// ==================== Style Tests ====================
+// Style Tests
 
 #[test]
 fn test_radio_style_default() {
@@ -251,7 +251,7 @@ fn test_radio_style_all_variants() {
     let _ = RadioStyle::Diamond;
 }
 
-// ==================== Layout Tests ====================
+// Layout Tests
 
 #[test]
 fn test_radio_layout_default() {
@@ -271,7 +271,7 @@ fn test_radio_layout_horizontal() {
     assert_eq!(layout, RadioLayout::Horizontal);
 }
 
-// ==================== Key Handling Tests ====================
+// Key Handling Tests
 
 #[test]
 fn test_radio_group_handle_key_up() {
@@ -387,7 +387,7 @@ fn test_radio_group_vertical_keys_horizontal_ignored() {
     assert!(rg.handle_key(&Key::Down));
 }
 
-// ==================== Rendering Tests ====================
+// Rendering Tests
 
 #[test]
 fn test_radio_group_render() {
@@ -499,7 +499,7 @@ fn test_radio_group_render_brackets_style() {
     // Should render with brackets
 }
 
-// ==================== Edge Cases ====================
+// Edge Cases
 
 #[test]
 fn test_radio_group_selected_value_empty() {
@@ -546,7 +546,7 @@ fn test_radio_group_empty_string_option() {
     assert_eq!(rg.selected_value(), Some(""));
 }
 
-// ==================== Helper Function Tests ====================
+// Helper Function Tests
 
 #[test]
 fn test_radio_group_helper() {

@@ -50,9 +50,7 @@ pub(crate) fn block_lines(shown: &str) -> Vec<String> {
         .collect()
 }
 
-// =========================================================================
 // Digits creation tests
-// =========================================================================
 
 #[test]
 fn test_digits_new() {
@@ -145,9 +143,7 @@ fn test_helper_functions() {
     assert_eq!(t.format_value(), "01:30");
 }
 
-// =========================================================================
 // Thousands separator and format_value tests (public API)
-// =========================================================================
 
 #[test]
 fn test_add_thousands_separator_small_number() {
@@ -197,9 +193,7 @@ fn test_thousands_separator_exact_thousands() {
     assert_eq!(d.format_value(), "1,000,000");
 }
 
-// =========================================================================
 // format_value edge cases (public API)
-// =========================================================================
 
 #[test]
 fn test_format_value_empty() {
@@ -239,9 +233,7 @@ fn test_format_value_leading_zeros_with_separator() {
     assert_eq!(result, "000,123");
 }
 
-// =========================================================================
 // render_lines with different styles (public API)
-// =========================================================================
 
 #[test]
 fn test_render_lines_thin_style() {
@@ -276,9 +268,7 @@ fn test_render_lines_unknown_chars_use_space() {
     assert!(lines[0].contains("   "));
 }
 
-// =========================================================================
 // Builder setter tests (public API)
-// =========================================================================
 
 #[test]
 fn test_from_int() {
@@ -344,9 +334,7 @@ fn test_leading_zeros_off_renders_blank_columns() {
     assert!(zeros[0].starts_with("███"));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Constructor tests - 생성자 테스트
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_digits_new_with_integer() {
@@ -397,9 +385,7 @@ fn test_digits_from_float_rounding() {
     assert_eq!(lines.len(), 5);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Time and clock methods - 시간 및 시계 메서드 테스트
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_digits_time_single_digits() {
@@ -466,9 +452,7 @@ fn test_digits_timer_large_value() {
     assert_eq!(d.format_value(), "24:00:00");
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Builder methods - 빌더 메서드 테스트
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_digits_style_block() {
@@ -518,9 +502,7 @@ fn test_digits_style_default() {
     assert_eq!(height, 5); // 기본값은 Block (높이 5)
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Dimension methods - 차원 메서드 테스트
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_digits_height_default_styles() {
@@ -550,9 +532,7 @@ fn test_digits_digit_width_braille() {
     assert_eq!(Digits::new(0).style(DigitStyle::Braille).digit_width(), 2);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Render lines tests - 렌더링 라인 테스트
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_digits_render_lines_single_digit() {
@@ -619,9 +599,7 @@ fn test_digits_render_lines_with_separator_formatted() {
     assert!(lines[0].contains(' '));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Helper function tests - 헬퍼 함수 테스트
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_helper_digits() {
@@ -646,9 +624,7 @@ fn test_helper_clock() {
     assert_eq!(c.render_lines(), Digits::clock(9, 41).render_lines());
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Edge cases - 엣지 케이스 테스트
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_digits_zero_value() {
@@ -767,9 +743,7 @@ fn test_digits_multiple_special_chars() {
     assert_eq!(d.render_lines(), block_lines("-12.34"));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // StyledView and CSS integration tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_digits_element_id() {
@@ -1054,9 +1028,7 @@ fn test_digits_braille_style_characters() {
     assert_eq!(lines, ["⣰⣆ ", "⡇⢸ ", "⡇⢸ ", "⠈⠉ "]);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Rendering - 렌더링 테스트
-// ─────────────────────────────────────────────────────────────────────────
 
 fn render_in(d: &Digits, buffer: &mut Buffer, area: Rect) {
     let mut ctx = RenderContext::new(buffer, area);

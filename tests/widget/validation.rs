@@ -8,7 +8,7 @@ use revue::widget::validation::ValidationError;
 use revue::widget::validation::ValidationResult;
 use std::fmt::Display;
 
-// ==================== ValidationError Tests ====================
+// ValidationError Tests
 
 #[test]
 fn test_validation_error_new() {
@@ -163,7 +163,7 @@ fn test_validation_error_partial_eq() {
     assert_ne!(err1, err3);
 }
 
-// ==================== Validatable Trait Tests ====================
+// Validatable Trait Tests
 
 struct TestValidatable {
     value: String,
@@ -215,7 +215,7 @@ fn test_validatable_trait_failure_custom() {
     assert!(v.validate().is_err());
 }
 
-// ==================== Validators::require Tests ====================
+// Validators::require Tests
 
 #[test]
 fn test_validator_require_empty_string() {
@@ -254,7 +254,7 @@ fn test_validator_require_various_field_names() {
     assert_eq!(result2.unwrap_err().message, "Password is required");
 }
 
-// ==================== Validators::min_length Test ====================
+// Validators::min_length Test
 
 #[test]
 fn test_validator_min_length_too_short() {
@@ -296,7 +296,7 @@ fn test_validators_length_counts_characters_not_bytes() {
     assert!(validators::min_length("가나다", 4, "Field").is_err());
 }
 
-// ==================== Validators::max_length Tests ====================
+// Validators::max_length Tests
 
 #[test]
 fn test_validator_max_length_too_long() {
@@ -328,7 +328,7 @@ fn test_validator_max_length_various_thresholds() {
     assert!(validators::max_length("abcd", 10, "Field").is_ok());
 }
 
-// ==================== Validators::email Tests ====================
+// Validators::email Tests
 
 #[test]
 fn test_validator_email_valid() {
@@ -378,7 +378,7 @@ fn test_validator_email_multiple_at() {
     assert!(validators::email("test@user@example.com").is_ok());
 }
 
-// ==================== Validators::range Tests ====================
+// Validators::range Tests
 
 #[test]
 fn test_validator_range_within_bounds() {
@@ -424,7 +424,7 @@ fn test_validator_range_various_field_names() {
     assert!(result2.is_err());
 }
 
-// ==================== Validators::custom Tests ====================
+// Validators::custom Tests
 
 #[test]
 fn test_validator_custom_predicate_passes() {
@@ -481,7 +481,7 @@ fn test_validator_custom_complex_predicate() {
     assert!(result2.is_err());
 }
 
-// ==================== Validators::pattern Tests ====================
+// Validators::pattern Tests
 
 #[test]
 fn test_validator_pattern_contains() {
@@ -514,7 +514,7 @@ fn test_validator_pattern_empty_pattern() {
     assert!(validators::pattern("test", "", "Field").is_ok());
 }
 
-// ==================== Edge Cases and Error Handling ====================
+// Edge Cases and Error Handling
 
 #[test]
 fn test_validation_result_type_alias_ok() {
@@ -611,7 +611,7 @@ fn test_validation_error_debug_format() {
     assert!(debug_str.contains("REQUIRED"));
 }
 
-// ==================== Integration Scenario Tests ====================
+// Integration Scenario Tests
 
 #[test]
 fn test_form_validation_scenario() {
@@ -698,9 +698,7 @@ fn test_validation_error_display_for_user_messages() {
     assert!(messages[3].contains("between 1 and 120"));
 }
 
-// ============================================================
 // ValidationError — new()
-// ============================================================
 
 #[test]
 fn validation_error_new_custom() {
@@ -715,9 +713,7 @@ fn validation_error_new_from_string() {
     assert_eq!(err.message, "owned message");
 }
 
-// ============================================================
 // ValidationError — factory methods
-// ============================================================
 
 #[test]
 fn validation_error_required() {
@@ -761,9 +757,7 @@ fn validation_error_email() {
     assert_eq!(err.code, "EMAIL");
 }
 
-// ============================================================
 // ValidationError — Display and Error traits
-// ============================================================
 
 #[test]
 fn validation_error_display() {
@@ -777,9 +771,7 @@ fn validation_error_is_std_error() {
     let _: &dyn std::error::Error = &err;
 }
 
-// ============================================================
 // validators::require
-// ============================================================
 
 #[test]
 fn require_empty_returns_err() {
@@ -801,9 +793,7 @@ fn require_whitespace_only_returns_ok() {
     assert!(result.is_ok());
 }
 
-// ============================================================
 // validators::min_length
-// ============================================================
 
 #[test]
 fn min_length_below_minimum_returns_err() {
@@ -830,9 +820,7 @@ fn min_length_empty_with_zero_min_returns_ok() {
     assert!(result.is_ok());
 }
 
-// ============================================================
 // validators::max_length
-// ============================================================
 
 #[test]
 fn max_length_above_maximum_returns_err() {
@@ -853,9 +841,7 @@ fn max_length_below_maximum_returns_ok() {
     assert!(result.is_ok());
 }
 
-// ============================================================
 // validators::email
-// ============================================================
 
 #[test]
 fn email_valid_returns_ok() {
@@ -888,9 +874,7 @@ fn email_at_and_dot_present_returns_ok() {
     assert!(result.is_ok());
 }
 
-// ============================================================
 // validators::range
-// ============================================================
 
 #[test]
 fn range_below_min_returns_err() {
@@ -929,9 +913,7 @@ fn range_with_floats() {
     assert!(result.is_ok());
 }
 
-// ============================================================
 // validators::pattern
-// ============================================================
 
 #[test]
 fn pattern_match_returns_ok() {
@@ -952,9 +934,7 @@ fn pattern_empty_pattern_always_matches() {
     assert!(result.is_ok());
 }
 
-// ============================================================
 // validators::custom
-// ============================================================
 
 #[test]
 fn custom_predicate_true_returns_ok() {
@@ -987,9 +967,7 @@ fn custom_with_string_validation() {
     assert!(result.is_ok());
 }
 
-// ============================================================
 // Validatable trait
-// ============================================================
 
 /// Marker type to satisfy `Validatable::Error` bound (requires std::error::Error).
 /// The trait signature uses `ValidationResult<Self::Error>` = `Result<Self::Error, ValidationError>`,
@@ -1059,9 +1037,7 @@ fn validatable_is_valid_delegates_to_validate() {
     assert!(!invalid.is_valid());
 }
 
-// ============================================================
 // ValidationError — clone
-// ============================================================
 
 #[test]
 fn validation_error_clone() {
@@ -1070,9 +1046,7 @@ fn validation_error_clone() {
     assert_eq!(err, cloned);
 }
 
-// ============================================================
 // ValidationError — equality
-// ============================================================
 
 #[test]
 fn validation_error_eq() {

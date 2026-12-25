@@ -60,9 +60,7 @@ impl FocusManager {
         self.saved_focus
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Nested Focus Traps (for nested modals/dialogs)
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Push a new focus trap (supports nesting)
     pub fn push_trap(&mut self, container_id: WidgetId, children: &[WidgetId]) {

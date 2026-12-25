@@ -34,9 +34,7 @@ fn blank(buffer: &Buffer) -> bool {
     })
 }
 
-// =============================================================================
 // Constructor Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_new() {
@@ -59,9 +57,7 @@ fn test_collapsible_helper() {
     assert_eq!(c.height(), 1);
 }
 
-// =============================================================================
 // Builder Methods Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_content() {
@@ -298,9 +294,7 @@ fn test_collapsible_builder_chain() {
     assert_eq!(buffer.get(0, 1).unwrap().fg, Some(Color::GREEN));
 }
 
-// =============================================================================
 // Toggle Methods Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_toggle() {
@@ -378,9 +372,7 @@ fn test_collapsible_set_expanded_same_value() {
     assert!(c.is_expanded());
 }
 
-// =============================================================================
 // Height Query Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_height_collapsed() {
@@ -436,9 +428,7 @@ fn test_collapsible_height_many_lines() {
     assert_eq!(c.height(), 22);
 }
 
-// =============================================================================
 // Key Handling Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_handle_key_enter() {
@@ -548,9 +538,7 @@ fn test_collapsible_handle_key_multiple_toggles() {
     }
 }
 
-// =============================================================================
 // Render Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_render_collapsed() {
@@ -792,9 +780,7 @@ fn test_collapsible_render_empty_content() {
     assert_eq!(row(&buffer, 2), "");
 }
 
-// =============================================================================
 // CSS/Styling Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_css_id() {
@@ -881,9 +867,7 @@ fn test_collapsible_duplicate_class_not_added() {
     assert!(classes.contains(&"test".to_string()));
 }
 
-// =============================================================================
 // Meta and Debug Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_meta() {
@@ -899,9 +883,7 @@ fn test_collapsible_meta() {
     assert!(meta.classes.contains("info"));
 }
 
-// =============================================================================
 // Integration Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_full_expand_collapse_cycle() {
@@ -973,9 +955,7 @@ fn test_collapsible_builder_with_all_options() {
     assert!(c.has_class("test-widget"));
 }
 
-// =============================================================================
 // Edge Cases
-// =============================================================================
 
 #[test]
 fn test_collapsible_empty_title() {
@@ -1084,7 +1064,5 @@ fn test_collapsible_render_expanded_icon() {
     c2.render(&mut ctx2);
     assert_eq!(buffer2.get(0, 0).unwrap().symbol, '-');
 }
-
-// =============================================================================
 
 mod view;

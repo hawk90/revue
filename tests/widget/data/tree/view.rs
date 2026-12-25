@@ -34,9 +34,7 @@ fn parent_with(children: Vec<TreeNode>) -> Tree {
     Tree::new().node(TreeNode::new("Parent").expanded(true).children(children))
 }
 
-// =========================================================================
 // Area size
-// =========================================================================
 
 #[test]
 fn test_tree_render_minimum_size() {
@@ -70,9 +68,7 @@ fn test_tree_render_zero_height() {
     }
 }
 
-// =========================================================================
 // Node rendering
-// =========================================================================
 
 #[test]
 fn test_tree_render_leaf_node_indicator() {
@@ -112,9 +108,7 @@ fn test_tree_render_label_truncation() {
     assert_eq!(row(&buffer, 0), " VeryLongL");
 }
 
-// =========================================================================
 // Tree structure
-// =========================================================================
 
 #[test]
 fn test_tree_render_single_child() {
@@ -182,9 +176,7 @@ fn test_tree_render_multiple_roots() {
     assert_eq!(row(&buffer, 2), " Root 3");
 }
 
-// =========================================================================
 // Selection
-// =========================================================================
 
 #[test]
 fn test_tree_render_selected_node() {
@@ -221,9 +213,7 @@ fn test_tree_render_selected_colors() {
     assert_eq!(cell.bg, Some(Color::GREEN));
 }
 
-// =========================================================================
 // Colors
-// =========================================================================
 
 #[test]
 fn test_tree_render_custom_fg() {
@@ -246,9 +236,7 @@ fn test_tree_render_custom_bg() {
     assert_eq!(buffer.get(1, 1).unwrap().bg, Some(Color::BLACK));
 }
 
-// =========================================================================
 // Indent
-// =========================================================================
 
 #[test]
 fn test_tree_render_default_indent() {
@@ -280,9 +268,7 @@ fn test_tree_render_zero_indent_uses_one_column() {
     assert_eq!(row(&buffer, 1), " └─ Child");
 }
 
-// =========================================================================
 // Connectors
-// =========================================================================
 
 #[test]
 fn test_tree_render_lines_single_child() {
@@ -300,9 +286,7 @@ fn test_tree_render_lines_multiple_children() {
     assert_eq!(buffer.get(2, 2).unwrap().symbol, '└');
 }
 
-// =========================================================================
 // Search highlight
-// =========================================================================
 
 #[test]
 fn test_tree_render_with_highlight() {
@@ -339,9 +323,7 @@ fn test_tree_render_no_highlight_when_no_query() {
     }
 }
 
-// =========================================================================
 // Clipping
-// =========================================================================
 
 #[test]
 fn test_tree_render_clips_to_area_height() {
@@ -365,9 +347,7 @@ fn test_tree_render_clips_to_area_width() {
     assert_eq!(row(&buffer, 0), " VeryVeryL");
 }
 
-// =========================================================================
 // Edge cases
-// =========================================================================
 
 #[test]
 fn test_tree_render_empty_tree() {
@@ -436,9 +416,7 @@ fn test_tree_render_many_siblings() {
     assert_eq!(row(&buffer, 15), "  └─ Child 14");
 }
 
-// =========================================================================
 // Edges
-// =========================================================================
 
 /// A wide character that would cross the area edge is left out whole.
 #[test]
@@ -466,9 +444,7 @@ fn test_tree_render_highlight_at_both_ends() {
     assert_eq!(lit(&tree), [1]);
 }
 
-// =========================================================================
 // Cross-module
-// =========================================================================
 
 /// Inside a vstack with a sibling, through the stylesheet and DOM path:
 /// unselected rows take `color` and `background`, the selected row keeps

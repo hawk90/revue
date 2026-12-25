@@ -54,9 +54,7 @@ fn untouched(buffer: &Buffer, width: u16) -> bool {
     })
 }
 
-// =========================================================================
 // Phases without animations
-// =========================================================================
 
 #[test]
 fn test_hide_without_leave_animation_goes_straight_to_hidden() {
@@ -91,9 +89,7 @@ fn test_update_without_animation_changes_nothing() {
     assert!(t.is_visible());
 }
 
-// =========================================================================
 // Phases with animations
-// =========================================================================
 
 #[test]
 fn test_hide_with_leave_animation_stays_visible_while_leaving() {
@@ -184,9 +180,7 @@ fn test_toggle_during_leave_reverses_it() {
     assert!(t.is_visible());
 }
 
-// =========================================================================
 // Rendering
-// =========================================================================
 
 #[test]
 fn test_render_visible_draws_content() {
@@ -279,9 +273,7 @@ fn test_render_mid_animation_is_dimmed() {
     assert!(buffer.get(0, 0).unwrap().modifier.contains(Modifier::DIM));
 }
 
-// ============================================================================
 // Transition Widget Tests
-// ============================================================================
 
 #[test]
 fn test_transition_new() {

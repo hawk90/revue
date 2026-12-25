@@ -443,9 +443,7 @@ mod tests {
         assert!(!snap.config.snapshot_dir.as_os_str().is_empty());
     }
 
-    // =========================================================================
     // Additional snapshot tests
-    // =========================================================================
 
     #[test]
     fn test_snapshot_config_snapshot_dir_builder() {

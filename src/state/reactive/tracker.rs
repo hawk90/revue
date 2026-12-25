@@ -39,9 +39,7 @@ use std::sync::Arc;
 /// (e.g., Signal A updates Signal B which updates Signal A).
 const MAX_NOTIFY_DEPTH: usize = 100;
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Subscriber Types
-// ─────────────────────────────────────────────────────────────────────────────
 
 /// Unique identifier for a subscriber (effect or computed)
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -92,9 +90,7 @@ impl Subscriber {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Dependency Tracker
-// ─────────────────────────────────────────────────────────────────────────────
 
 /// Thread-local dependency tracker for automatic subscription management
 pub struct DependencyTracker {
@@ -222,9 +218,7 @@ impl Default for DependencyTracker {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Thread-Local Tracker Instance
-// ─────────────────────────────────────────────────────────────────────────────
 
 thread_local! {
     static TRACKER: RefCell<DependencyTracker> = RefCell::new(DependencyTracker::new());
@@ -371,9 +365,7 @@ pub(crate) fn mark_immediate(subscriber_id: SubscriberId) {
     });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Deferred notification (batch)
-// ─────────────────────────────────────────────────────────────────────────────
 
 thread_local! {
     /// Effects to run when the outermost batch ends, each once, in the order
@@ -447,9 +439,7 @@ pub fn is_tracking() -> bool {
     with_tracker(|t| t.is_tracking())
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
 mod tests {

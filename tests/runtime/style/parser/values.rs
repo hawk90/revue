@@ -7,9 +7,7 @@ use std::time::Duration;
 
 const BEZIER: Easing = Easing::CubicBezier(0.1, 0.7, 1.0, 0.1);
 
-// ---------------------------------------------------------------------------
 // Transitions
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_cubic_bezier_stays_in_one_piece_in_a_transition() {
@@ -58,9 +56,7 @@ fn a_single_transition_parses_a_bezier_with_spaces() {
     assert_eq!(one.duration, Duration::from_secs(1));
 }
 
-// ---------------------------------------------------------------------------
 // The curve
-// ---------------------------------------------------------------------------
 
 fn close(got: f32, want: f32) {
     assert!((got - want).abs() < 0.001, "{got} is not {want}");
@@ -117,9 +113,7 @@ fn a_bezier_with_x_outside_the_range_is_invalid_and_y_is_not() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // Animations
-// ---------------------------------------------------------------------------
 
 /// The animation of `.a` given these declarations and a `fade` from 0 to 1.
 fn animation(declarations: &str) -> Option<KeyframeAnimation> {
@@ -192,9 +186,7 @@ fn a_count_of_zero_runs_nothing_and_infinite_runs_forever() {
     assert_eq!(animation("animation: fade 1s 3;").unwrap().iterations, 3);
 }
 
-// ---------------------------------------------------------------------------
 // Keyframe selector lists
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_keyframe_selector_list_gives_each_stop_the_block() {
@@ -242,9 +234,7 @@ fn a_keyframe_list_with_a_bad_or_missing_stop_is_an_error() {
     assert!(parse_css("@keyframes p { 0%, { opacity: 1; } }").is_err());
 }
 
-// ---------------------------------------------------------------------------
 // Comments in values
-// ---------------------------------------------------------------------------
 
 fn value(css: &str, property: &str) -> String {
     let sheet = parse_css(css).unwrap();
@@ -321,9 +311,7 @@ fn a_long_comment_keeps_the_rules_after_it() {
     assert_eq!(value(&css, "width"), "3");
 }
 
-// ---------------------------------------------------------------------------
 // Grid tracks
-// ---------------------------------------------------------------------------
 
 fn tracks(template: &str) -> usize {
     let css = format!(".a {{ grid-template-columns: {template}; }}");
@@ -351,9 +339,7 @@ fn many_repeats_do_not_expand_past_the_limit() {
     assert_eq!(tracks(&template), 10_000);
 }
 
-// ---------------------------------------------------------------------------
 // Colors, grid tracks and placements: the rarely taken paths (#1861)
-// ---------------------------------------------------------------------------
 
 use revue::style::{Color, GridPlacement, GridTrack, Size, Style};
 
@@ -775,9 +761,7 @@ fn a_size_that_does_not_parse_is_dropped() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // Hue modulo 360, numbers that are not finite, negative percentages (#1988)
-// ---------------------------------------------------------------------------
 
 #[test]
 fn hsl_hue_is_taken_modulo_360() {

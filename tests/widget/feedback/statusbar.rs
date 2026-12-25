@@ -244,9 +244,7 @@ fn test_status_bar_draws_the_separator_between_sections() {
     assert!(text.ends_with("C|D"), "right sections: {text:?}");
 }
 
-// =============================================================================
 // Constructor Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_new() {
@@ -280,9 +278,7 @@ fn test_statusbar_helper() {
     assert!(buffer.get(0, 23).is_some());
 }
 
-// =============================================================================
 // Builder Methods - Position Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_header_position() {
@@ -350,9 +346,7 @@ fn test_helper_footer() {
     assert!(buffer.get(0, 23).is_some());
 }
 
-// =============================================================================
 // Builder Methods - Section Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_left_section() {
@@ -487,9 +481,7 @@ fn test_statusbar_multiple_right_sections() {
     assert!(buffer.get(79, 23).is_some());
 }
 
-// =============================================================================
 // Builder Methods - Color Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_bg() {
@@ -528,9 +520,7 @@ fn test_statusbar_both_colors() {
     assert_eq!(cell.fg, Some(Color::WHITE));
 }
 
-// =============================================================================
 // Builder Methods - Key Hints Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_key() {
@@ -569,9 +559,7 @@ fn test_statusbar_keys_vec() {
     assert!(buffer.get(0, 22).is_some());
 }
 
-// =============================================================================
 // Builder Methods - Separator and Height Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_separator() {
@@ -624,9 +612,7 @@ fn test_statusbar_height_large() {
     assert!(buffer.get(0, 19).is_some());
 }
 
-// =============================================================================
 // StatusSection Tests
-// =============================================================================
 
 #[test]
 fn test_section_new() {
@@ -701,9 +687,7 @@ fn test_section_builder_chain() {
     assert_eq!(section.priority, 3);
 }
 
-// =============================================================================
 // KeyHint Tests
-// =============================================================================
 
 #[test]
 fn test_key_hint_new() {
@@ -719,9 +703,7 @@ fn test_key_hint_helper() {
     assert_eq!(hint.description, "Save");
 }
 
-// =============================================================================
 // Update Methods Tests
-// =============================================================================
 
 #[test]
 fn test_update_left() {
@@ -845,9 +827,7 @@ fn test_update_right_invalid_index() {
     assert!(found);
 }
 
-// =============================================================================
 // Clear Method Tests
-// =============================================================================
 
 #[test]
 fn test_clear() {
@@ -868,9 +848,7 @@ fn test_clear() {
     assert!(buffer.get(0, 23).is_some());
 }
 
-// =============================================================================
 // Render Tests - Basic
-// =============================================================================
 
 #[test]
 fn test_statusbar_render_basic() {
@@ -1017,9 +995,7 @@ fn test_statusbar_render_min_width() {
     assert_eq!(cell.unwrap().symbol, ' ');
 }
 
-// =============================================================================
 // Render Tests - Multiple Sections
-// =============================================================================
 
 #[test]
 fn test_statusbar_render_multiple_left() {
@@ -1066,9 +1042,7 @@ fn test_statusbar_render_all_alignments() {
     assert!(cell_right.is_some());
 }
 
-// =============================================================================
 // Render Tests - Key Hints
-// =============================================================================
 
 #[test]
 fn test_statusbar_render_key_hints_two_row() {
@@ -1106,9 +1080,7 @@ fn test_statusbar_render_key_hints_inline() {
     assert!(cell.is_some());
 }
 
-// =============================================================================
 // Render Tests - Edge Cases
-// =============================================================================
 
 #[test]
 fn test_statusbar_render_zero_width() {
@@ -1211,9 +1183,7 @@ fn test_statusbar_render_height_greater_than_area() {
     assert!(cell.is_some());
 }
 
-// =============================================================================
 // StyledView and CSS Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_css_id() {
@@ -1383,9 +1353,7 @@ fn test_statusbar_inline_override_css() {
     assert_eq!(cell.bg, Some(Color::YELLOW));
 }
 
-// =============================================================================
 // Meta Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_meta() {
@@ -1401,9 +1369,7 @@ fn test_statusbar_meta() {
     assert!(meta.classes.contains("dark"));
 }
 
-// =============================================================================
 // Complex Layout Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_complex_layout() {
@@ -1461,9 +1427,7 @@ fn test_statusbar_full_builder_chain() {
     assert!(bar.has_class("complex"));
 }
 
-// =============================================================================
 // Clone Tests
-// =============================================================================
 
 #[test]
 fn test_status_section_clone() {
@@ -1493,9 +1457,7 @@ fn test_key_hint_clone() {
     assert_eq!(hint1.description, hint2.description);
 }
 
-// =============================================================================
 // Priority: what a narrow bar keeps
-// =============================================================================
 
 /// The bar's one row at `width` columns.
 fn bar_row(bar: &StatusBar, width: u16) -> String {

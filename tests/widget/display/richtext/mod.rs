@@ -18,9 +18,7 @@ fn draw(rt: &RichText, width: u16) -> Buffer {
     buffer
 }
 
-// =============================================================================
 // Markup Parsing Edge Cases Tests
-// =============================================================================
 
 #[test]
 fn test_markup_unclosed_tag() {
@@ -129,9 +127,7 @@ fn test_markup_empty_string() {
     assert!(rt.is_empty());
 }
 
-// =============================================================================
 // Color Markup Tests
-// =============================================================================
 
 #[test]
 fn test_markup_all_standard_colors() {
@@ -182,9 +178,7 @@ fn test_markup_combined_colors() {
     assert_eq!((cell.fg, cell.bg), (Some(Color::RED), Some(Color::BLUE)));
 }
 
-// =============================================================================
 // Link Markup Tests
-// =============================================================================
 
 #[test]
 fn test_markup_link_with_formatting() {
@@ -221,9 +215,7 @@ fn test_markup_link_special_chars() {
     );
 }
 
-// =============================================================================
 // Span Width Tests
-// =============================================================================
 
 #[test]
 fn test_span_width_wide_chars() {
@@ -271,9 +263,7 @@ fn test_span_width_tabs() {
     assert_eq!(Span::new("a\tb").width(), 2);
 }
 
-// =============================================================================
 // Rendering Tests
-// =============================================================================
 
 #[test]
 fn test_render_hyperlink_registration() {
@@ -380,9 +370,7 @@ fn test_render_truncation() {
     assert_eq!(row(&buffer, 1, 12), "");
 }
 
-// =============================================================================
 // RichText Builder Tests
-// =============================================================================
 
 #[test]
 fn test_rich_text_builder_chain() {
@@ -445,9 +433,7 @@ fn test_rich_text_plain() {
     assert_eq!(rt.width(), 10);
 }
 
-// =============================================================================
 // Newline Tests
-// =============================================================================
 
 fn row(buffer: &Buffer, y: u16, width: u16) -> String {
     (0..width)
@@ -565,9 +551,7 @@ fn test_rich_text_width_is_widest_line() {
     assert_eq!(rt.width(), 5);
 }
 
-// =============================================================================
 // Style Tests
-// =============================================================================
 
 #[test]
 fn test_style_all_modifiers() {
@@ -598,9 +582,7 @@ fn test_style_all_preset_colors() {
     assert_eq!(Style::white().fg, Some(Color::WHITE));
 }
 
-// =============================================================================
 // Span Tests
-// =============================================================================
 
 #[test]
 fn test_span_styled() {
@@ -640,9 +622,7 @@ fn test_span_clone() {
     assert_eq!(span1.style.bold, span2.style.bold);
 }
 
-// =============================================================================
 // Helper Functions Tests
-// =============================================================================
 
 #[test]
 fn test_rich_text_helper() {
@@ -830,9 +810,7 @@ fn test_rich_text_span_method() {
     assert_eq!(rt.len(), 1);
 }
 
-// =============================================================================
 // Style Clone Tests
-// =============================================================================
 
 #[test]
 fn test_style_clone() {
@@ -856,9 +834,7 @@ fn test_span_clone_independent() {
     assert_eq!(span2.text, "Test!");
 }
 
-// =============================================================================
 // RGB/RGBA Color Tests
-// =============================================================================
 
 #[test]
 fn test_style_rgb_color() {
@@ -903,9 +879,7 @@ fn test_render_rgb_colors() {
     );
 }
 
-// =============================================================================
 // Multiple Render Calls
-// =============================================================================
 
 #[test]
 fn test_rich_text_multiple_renders() {
@@ -946,9 +920,7 @@ fn test_rich_text_render_after_append() {
     assert_eq!(rt.width(), 12);
 }
 
-// =============================================================================
 // CSS Integration Tests
-// =============================================================================
 
 #[test]
 fn test_rich_text_element_id() {
@@ -1008,9 +980,7 @@ fn test_rich_text_view_children() {
     assert!(View::children(&rt).is_empty());
 }
 
-// =============================================================================
 // Additional Rendering Edge Cases
-// =============================================================================
 
 #[test]
 fn test_render_single_char() {
@@ -1111,9 +1081,7 @@ fn test_render_tabs_in_text() {
     assert_eq!(rt.measure(20, 20), Some((10, 1)));
 }
 
-// =============================================================================
 // Modifier Combination Tests
-// =============================================================================
 
 #[test]
 fn test_style_bold_italic() {
@@ -1161,9 +1129,7 @@ fn test_style_all_modifiers_render() {
     assert!(cell.modifier.contains(Modifier::REVERSE));
 }
 
-// =============================================================================
 // Link Tests
-// =============================================================================
 
 #[test]
 fn test_link_with_style() {
@@ -1201,9 +1167,7 @@ fn test_render_multiple_links() {
     assert!(buffer.get(7, 0).unwrap().hyperlink_id.is_some());
 }
 
-// =============================================================================
 // Width Tests
-// =============================================================================
 
 #[test]
 fn test_width_empty() {
@@ -1247,9 +1211,7 @@ fn test_width_mixed_content() {
     assert_eq!(rt.width(), 6);
 }
 
-// =============================================================================
 // Span Edge Cases
-// =============================================================================
 
 #[test]
 fn test_span_empty_text() {
@@ -1284,9 +1246,7 @@ fn test_span_special_chars() {
     assert_eq!(span.width(), 9);
 }
 
-// =============================================================================
 // RichText Builder Chain Tests
-// =============================================================================
 
 #[test]
 fn test_rich_text_complex_chain() {
@@ -1315,9 +1275,7 @@ fn test_rich_text_all_builder_methods() {
     assert_eq!(rt.id(), Some("test"));
 }
 
-// =============================================================================
 // Markup Parser Edge Cases
-// =============================================================================
 
 #[test]
 fn test_markup_emoji_in_text() {
@@ -1385,9 +1343,7 @@ fn test_markup_numeric_colors() {
     assert_eq!(row(&draw(&rt, 12), 0, 12), "Hex Color");
 }
 
-// =============================================================================
 // Style Preset Tests
-// =============================================================================
 
 #[test]
 fn test_style_preset_bold() {
@@ -1418,8 +1374,6 @@ fn test_style_preset_strikethrough() {
 fn test_style_preset_reverse() {
     assert!(Style::new().reverse().reverse);
 }
-
-// =============================================================================
 
 // Closing tags, brackets that are not tags, and background and hex colors
 // (#1069, #1203, #1276)

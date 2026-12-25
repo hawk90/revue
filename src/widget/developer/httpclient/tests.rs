@@ -100,9 +100,7 @@ fn test_method_colors() {
     assert_ne!(HttpMethod::DELETE.color(), HttpMethod::PUT.color());
 }
 
-// ==========================================================================
 // ContentType tests
-// ==========================================================================
 
 #[test]
 fn test_content_type_from_header_json() {
@@ -158,9 +156,7 @@ fn test_content_type_from_header_binary() {
     );
 }
 
-// ==========================================================================
 // HttpResponse tests
-// ==========================================================================
 
 #[test]
 fn test_response_is_success() {
@@ -251,9 +247,7 @@ fn test_response_formatted_body_text() {
     assert_eq!(formatted, "Hello, World!");
 }
 
-// ==========================================================================
 // JSON formatting tests
-// ==========================================================================
 
 #[test]
 fn test_format_json_simple_object() {
@@ -301,9 +295,7 @@ fn test_format_json_empty_returns_none() {
     assert!(result.is_none());
 }
 
-// ==========================================================================
 // RequestBuilder tests
-// ==========================================================================
 
 #[test]
 fn test_request_builder_get() {
@@ -430,9 +422,7 @@ fn test_request_builder_basic_auth() {
     assert!(auth.starts_with("Basic "));
 }
 
-// ==========================================================================
 // base64 encoding tests
-// ==========================================================================
 
 #[test]
 fn test_base64_encode_simple() {
@@ -448,9 +438,7 @@ fn test_base64_encode_credentials() {
     assert_eq!(encoded, "dXNlcjpwYXNz");
 }
 
-// ==========================================================================
 // MockHttpBackend tests
-// ==========================================================================
 
 #[test]
 fn test_mock_backend_default_response() {
@@ -545,9 +533,7 @@ fn test_mock_backend_most_recent_match() {
     assert!(response.body.contains("second"));
 }
 
-// ==========================================================================
 // HttpMethod tests
-// ==========================================================================
 
 #[test]
 fn test_http_method_names() {

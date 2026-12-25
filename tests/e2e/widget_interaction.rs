@@ -6,9 +6,7 @@
 use revue::event::{Key, KeyEvent};
 use revue::widget::{select, textarea, Select};
 
-// =============================================================================
 // Focus Guard Tests — only focused widget should process events
-// =============================================================================
 
 #[test]
 fn test_two_inputs_only_focused_responds() {
@@ -58,9 +56,7 @@ fn test_select_focused_accepts_keys() {
     assert!(s.is_open(), "focused select should open on Enter");
 }
 
-// =============================================================================
 // Select Focus Loss Auto-Close Tests
-// =============================================================================
 
 #[test]
 fn test_select_closes_on_focus_loss() {
@@ -78,9 +74,7 @@ fn test_select_closes_on_focus_loss() {
     assert_eq!(s.query(), "", "should clear query on focus loss");
 }
 
-// =============================================================================
 // Select Edge Cases
-// =============================================================================
 
 #[test]
 fn test_select_selected_before_options() {
@@ -114,9 +108,7 @@ fn test_select_empty_options_no_panic() {
     assert!(s.is_empty());
 }
 
-// =============================================================================
 // TextArea Edge Cases
-// =============================================================================
 
 #[test]
 fn test_textarea_editor_preset() {
@@ -172,9 +164,7 @@ fn test_textarea_insert_then_backspace_all() {
     assert_eq!(ta.get_content(), "");
 }
 
-// =============================================================================
 // Combobox Edge Cases
-// =============================================================================
 
 #[test]
 fn test_combobox_get_value() {
@@ -183,9 +173,7 @@ fn test_combobox_get_value() {
     assert_eq!(c.get_value(), "");
 }
 
-// =============================================================================
 // Input Control Character Filtering
-// =============================================================================
 
 #[test]
 fn test_input_rejects_control_chars() {
@@ -217,9 +205,7 @@ fn test_input_set_value_strips_control_chars() {
     assert!(input.get_value().contains("World"));
 }
 
-// =============================================================================
 // DataGrid Filter + Selection Interaction
-// =============================================================================
 
 #[test]
 fn test_datagrid_navigate_after_filter() {
@@ -246,9 +232,7 @@ fn test_datagrid_navigate_after_filter() {
     assert_eq!(grid.selected_row, 0);
 }
 
-// =============================================================================
 // Rendering with Zero/Tiny Areas
-// =============================================================================
 
 #[test]
 fn test_select_render_1x1() {

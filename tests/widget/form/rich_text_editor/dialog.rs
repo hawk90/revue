@@ -475,9 +475,7 @@ fn test_render_dialog_horizontal_border() {
     );
 }
 
-// =========================================================================
 // #1077: the dialog's text stays inside its border; an empty field shows
-// =========================================================================
 
 fn screen_1077(editor: &RichTextEditor, w: u16, h: u16) -> Buffer {
     let mut buffer = Buffer::new(w, h);

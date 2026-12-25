@@ -250,8 +250,6 @@ fn test_ime_config() {
     assert_eq!(ime.config().max_candidates, 7);
 }
 
-// =============================================================================
-
 /// A disabled IME takes no composition input at all: no text, no events, and
 /// it stays `Idle` - `update_composition` used to store the text and emit an
 /// `Update` while the state stayed `Idle`.
@@ -294,9 +292,7 @@ fn an_over_long_update_does_not_start_a_composition() {
     assert_eq!(events.load(Ordering::SeqCst), 0);
 }
 
-// =============================================================================
 // Events, limits and edges
-// =============================================================================
 
 /// An IME that records every event it emits.
 fn recording() -> (ImeState, Arc<Mutex<Vec<CompositionEvent>>>) {

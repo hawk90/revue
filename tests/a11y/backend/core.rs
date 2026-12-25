@@ -3,9 +3,7 @@
 use revue::a11y::{BackendType, ScreenReaderBackend, ScreenReaderConfig};
 use revue::utils::accessibility::Priority;
 
-// =========================================================================
 // ScreenReaderBackend construction tests
-// =========================================================================
 
 #[test]
 fn test_screen_reader_backend_new() {
@@ -39,9 +37,7 @@ fn test_screen_reader_backend_with_config() {
     assert_eq!(backend.backend_type(), BackendType::None);
 }
 
-// =========================================================================
 // ScreenReaderBackend availability tests
-// =========================================================================
 
 #[test]
 fn test_screen_reader_backend_is_available() {
@@ -57,9 +53,7 @@ fn test_screen_reader_backend_active_screen_reader() {
     assert!(backend.active_screen_reader().is_none());
 }
 
-// =========================================================================
 // ScreenReaderBackend announcement tests
-// =========================================================================
 
 #[test]
 fn test_screen_reader_backend_announce() {
@@ -82,9 +76,7 @@ fn test_screen_reader_backend_announce_focus() {
     backend.announce_focus("Button", "button");
 }
 
-// =========================================================================
 // ScreenReaderBackend control tests
-// =========================================================================
 
 #[test]
 fn test_screen_reader_backend_stop() {

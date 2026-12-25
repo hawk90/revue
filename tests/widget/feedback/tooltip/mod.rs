@@ -79,9 +79,7 @@ fn assert_box(buffer: &Buffer, (x, y, w, h): (u16, u16, u16, u16)) {
     assert_eq!(box_cells(buffer), (w * h) as usize);
 }
 
-// =========================================================================
 // Enums
-// =========================================================================
 
 #[test]
 fn test_tooltip_enum_defaults() {
@@ -130,9 +128,7 @@ fn test_tooltip_enum_variants_are_distinct() {
     }
 }
 
-// =========================================================================
 // Builder and getters
-// =========================================================================
 
 #[test]
 fn test_tooltip_new() {
@@ -233,9 +229,7 @@ fn test_tooltip_default() {
     assert_eq!(new.get_max_width(), t.get_max_width());
 }
 
-// =========================================================================
 // Drawn glyphs
-// =========================================================================
 
 #[test]
 fn test_tooltip_arrow_points_at_anchor() {
@@ -317,9 +311,7 @@ fn test_tooltip_border_glyphs_by_style() {
     assert_eq!(top_left(TooltipStyle::Rounded), '╭');
 }
 
-// =============================================================================
 // Visibility and State Tests
-// =============================================================================
 
 #[test]
 fn test_tooltip_visibility() {
@@ -379,9 +371,7 @@ fn test_tooltip_reset_delay_on_show() {
     assert!(t.is_visible());
 }
 
-// =============================================================================
 // Builder Methods Tests
-// =============================================================================
 
 #[test]
 fn test_tooltip_builder_text() {
@@ -532,9 +522,7 @@ fn test_tooltip_builder_chain() {
     t.render(&mut ctx);
 }
 
-// =============================================================================
 // Preset Constructors Tests
-// =============================================================================
 
 #[test]
 fn test_tooltip_new_plain() {
@@ -582,9 +570,7 @@ fn test_tooltip_success_preset() {
     success.render(&mut ctx);
 }
 
-// =============================================================================
 // Position Calculation Tests
-// =============================================================================
 
 #[test]
 fn test_tooltip_calculate_position_top() {
@@ -689,9 +675,7 @@ fn test_tooltip_calculate_position_edge_bottom_right() {
     assert_eq!(symbol(&buffer, 19, 18), '▼');
 }
 
-// =============================================================================
 // Text Wrapping Tests
-// =============================================================================
 
 #[test]
 fn test_tooltip_wrap_text_short() {
@@ -747,9 +731,7 @@ fn test_tooltip_wrap_text_zero_max_width() {
     assert_eq!(cols(&buffer, y + 1, x..x + 5), "word ");
 }
 
-// =============================================================================
 // Dimension Calculation Tests
-// =============================================================================
 
 #[test]
 fn test_tooltip_calculate_dimensions_plain() {
@@ -802,9 +784,7 @@ fn test_tooltip_calculate_dimensions_multiline() {
     assert_eq!(box_cells(&render(&t)), 10 * 5);
 }
 
-// =============================================================================
 // Render Tests - Styles and Arrows
-// =============================================================================
 
 #[test]
 fn test_tooltip_render_all_styles() {
@@ -1010,9 +990,7 @@ fn test_tooltip_render_all_positions() {
     }
 }
 
-// =============================================================================
 // Edge Cases Tests
-// =============================================================================
 
 #[test]
 fn test_tooltip_empty_text() {
@@ -1146,9 +1124,7 @@ fn test_tooltip_default_trait() {
     assert!(box_cells(&a) > 0);
 }
 
-// =============================================================================
 // Mutator Tests
-// =============================================================================
 
 #[test]
 fn test_tooltip_show_hide_toggle() {
@@ -1183,9 +1159,7 @@ fn test_tooltip_tick_beyond_delay() {
     assert!(t.is_visible());
 }
 
-// =============================================================================
 // Helper Function Tests
-// =============================================================================
 
 #[test]
 fn test_tooltip_helper_with_builder() {
@@ -1204,9 +1178,7 @@ fn test_tooltip_helper_with_builder() {
     );
 }
 
-// =============================================================================
 // View Trait Tests
-// =============================================================================
 
 #[test]
 fn test_tooltip_meta() {
@@ -1254,9 +1226,7 @@ fn test_tooltip_styled_view() {
     assert!(!t.has_class("selected"));
 }
 
-// =============================================================================
 // Render Buffer Verification Tests
-// =============================================================================
 
 #[test]
 fn test_tooltip_render_creates_content() {
@@ -1381,9 +1351,7 @@ fn test_tooltip_render_arrow_visible() {
     assert!(found_content);
 }
 
-// =============================================================================
 // Combinations Tests
-// =============================================================================
 
 #[test]
 fn test_tooltip_all_positions_with_all_styles() {
@@ -1488,8 +1456,6 @@ fn test_tooltip_custom_colors_with_all_styles() {
         assert!(n > 0, "{style:?}");
     }
 }
-
-// =============================================================================
 
 mod snapshots {
     use revue::prelude::*;

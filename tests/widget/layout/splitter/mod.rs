@@ -311,9 +311,7 @@ fn test_splitter_multiple_panes_builder() {
     assert_eq!(ids, vec!["left", "middle", "right"]);
 }
 
-// =========================================================================
 // Korean (Hangul) Unicode Boundary Tests
-// =========================================================================
 
 #[test]
 fn test_hsplit_areas_with_korean_text() {

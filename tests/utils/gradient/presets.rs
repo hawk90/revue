@@ -3,9 +3,7 @@
 use revue::style::Color;
 use revue::utils::gradient::presets::*;
 
-// =========================================================================
 // Rainbow preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_rainbow() {
@@ -30,9 +28,7 @@ fn test_preset_rainbow_ends_violet() {
     assert_eq!(color, Color::rgb(148, 0, 211));
 }
 
-// =========================================================================
 // Sunset preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_sunset() {
@@ -56,9 +52,7 @@ fn test_preset_sunset_ends_gold() {
     assert_eq!(color, Color::rgb(255, 206, 84));
 }
 
-// =========================================================================
 // Ocean preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_ocean() {
@@ -82,9 +76,7 @@ fn test_preset_ocean_ends_light_blue() {
     assert_eq!(color, Color::rgb(127, 219, 255));
 }
 
-// =========================================================================
 // Forest preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_forest() {
@@ -108,9 +100,7 @@ fn test_preset_forest_ends_light_green() {
     assert_eq!(color, Color::rgb(144, 190, 109));
 }
 
-// =========================================================================
 // Fire preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_fire() {
@@ -134,9 +124,7 @@ fn test_preset_fire_ends_yellow() {
     assert_eq!(color, Color::rgb(255, 255, 0));
 }
 
-// =========================================================================
 // Ice preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_ice() {
@@ -160,9 +148,7 @@ fn test_preset_ice_ends_dark() {
     assert_eq!(color, Color::rgb(100, 150, 255));
 }
 
-// =========================================================================
 // Purple haze preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_purple_haze() {
@@ -186,9 +172,7 @@ fn test_preset_purple_haze_ends_pink() {
     assert_eq!(color, Color::rgb(255, 102, 196));
 }
 
-// =========================================================================
 // Grayscale preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_grayscale() {
@@ -221,9 +205,7 @@ fn test_preset_grayscale_middle_gray() {
     assert_eq!(color.g, color.b);
 }
 
-// =========================================================================
 // Heat map preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_heat_map() {
@@ -247,9 +229,7 @@ fn test_preset_heat_map_ends_hot() {
     assert_eq!(color, Color::rgb(255, 0, 0));
 }
 
-// =========================================================================
 // Viridis preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_viridis() {
@@ -273,9 +253,7 @@ fn test_preset_viridis_ends_yellow() {
     assert_eq!(color, Color::rgb(253, 231, 37));
 }
 
-// =========================================================================
 // Plasma preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_plasma() {
@@ -299,9 +277,7 @@ fn test_preset_plasma_ends_yellow() {
     assert_eq!(color, Color::rgb(240, 249, 33));
 }
 
-// =========================================================================
 // Matrix preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_matrix() {
@@ -340,9 +316,7 @@ fn test_preset_matrix_all_green() {
     assert_eq!(color3.b, 0);
 }
 
-// =========================================================================
 // Dracula preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_dracula() {
@@ -366,9 +340,7 @@ fn test_preset_dracula_ends_purple() {
     assert_eq!(color, Color::rgb(189, 147, 249));
 }
 
-// =========================================================================
 // Nord preset tests
-// =========================================================================
 
 #[test]
 fn test_preset_nord() {

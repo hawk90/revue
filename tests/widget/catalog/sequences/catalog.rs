@@ -129,7 +129,7 @@ fn e(name: &'static str, build: fn() -> Box<dyn Subject>) -> Entry {
     Entry { name, build }
 }
 
-// ─── Invariant helpers ──────────────────────────────────────────────────────
+// Invariant helpers
 
 /// `index` points at an item, or is 0 when there are none.
 fn index_in(what: &str, index: usize, len: usize) -> Result<(), String> {
@@ -173,7 +173,7 @@ fn all(results: impl IntoIterator<Item = Result<(), String>>) -> Result<(), Stri
     results.into_iter().collect()
 }
 
-// ─── Key routing helpers ────────────────────────────────────────────────────
+// Key routing helpers
 
 /// A key the way a list-like app handler maps it to navigation.
 enum Nav {
@@ -291,7 +291,7 @@ fn date_ok(what: &str, d: Date) -> Result<(), String> {
     }
 }
 
-// ─── The catalog ────────────────────────────────────────────────────────────
+// The catalog
 
 pub fn catalog() -> Vec<Entry> {
     vec![

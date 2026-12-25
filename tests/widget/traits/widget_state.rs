@@ -3,9 +3,7 @@
 use revue::style::Color;
 use revue::widget::traits::{WidgetProps, WidgetState, DISABLED_BG, DISABLED_FG};
 
-// =========================================================================
 // WidgetProps tests
-// =========================================================================
 
 #[test]
 fn test_widget_props_new() {
@@ -57,9 +55,7 @@ fn test_widget_props_classes_vec() {
     assert_eq!(vec.len(), 2);
 }
 
-// =========================================================================
 // WidgetState tests
-// =========================================================================
 
 #[test]
 fn test_widget_state_new() {

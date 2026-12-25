@@ -293,10 +293,8 @@ fn the_selected_theme_stays_in_view() {
     assert!(shown.contains('▶'), "only Dark and Light are drawn");
 }
 
-// =========================================================================
 // #1097: a stable list, the header and box within their width, view meta,
 // Tab wrapping, unknown ids
-// =========================================================================
 
 use revue::event::{Key, KeyEvent};
 use revue::style::theme_ids;

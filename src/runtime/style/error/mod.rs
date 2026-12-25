@@ -26,9 +26,7 @@ pub use suggest::{suggest_property, KNOWN_PROPERTIES};
 
 use std::fmt;
 
-// =============================================================================
 // Error Code
-// =============================================================================
 
 /// CSS error codes for documentation lookup
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -113,9 +111,7 @@ impl fmt::Display for ErrorCode {
     }
 }
 
-// =============================================================================
 // Error Severity
-// =============================================================================
 
 /// Error severity level
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -148,9 +144,7 @@ impl Severity {
     }
 }
 
-// =============================================================================
 // Source Location
-// =============================================================================
 
 /// Source code location
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -209,9 +203,7 @@ impl SourceLocation {
     }
 }
 
-// =============================================================================
 // Suggestion
-// =============================================================================
 
 /// A suggestion for fixing an error
 #[derive(Debug, Clone)]
@@ -240,9 +232,7 @@ impl Suggestion {
     }
 }
 
-// =============================================================================
 // Rich Parse Error
-// =============================================================================
 
 /// Rich CSS parsing error with context
 #[derive(Debug, Clone)]
@@ -486,9 +476,7 @@ impl fmt::Display for RichParseError {
     }
 }
 
-// =============================================================================
 // Error Collection
-// =============================================================================
 
 /// Collection of parse errors for error recovery
 #[derive(Debug)]

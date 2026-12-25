@@ -12,9 +12,7 @@ fn clamp_day(date: &mut Date) {
 }
 
 impl RangePicker {
-    // =========================================================================
     // Navigation
-    // =========================================================================
 
     /// Move to next focus area
     pub(crate) fn next_focus(&mut self) {
@@ -249,9 +247,7 @@ impl RangePicker {
         }
     }
 
-    // =========================================================================
     // Key handling
-    // =========================================================================
 
     /// Handle key input
     pub fn handle_key(&mut self, key: &Key) -> bool {
@@ -342,9 +338,7 @@ mod tests {
     use super::*;
     use crate::widget::data::calendar::Date;
 
-    // =========================================================================
     // Focus navigation tests
-    // =========================================================================
 
     #[test]
     fn test_next_focus_start_to_end() {
@@ -414,9 +408,7 @@ mod tests {
         assert_eq!(picker.focus, RangeFocus::End);
     }
 
-    // =========================================================================
     // Day movement tests - Start focus
-    // =========================================================================
 
     #[test]
     fn test_move_day_left_start_focus() {
@@ -509,9 +501,7 @@ mod tests {
         assert_eq!(picker.start.date.month, 2);
     }
 
-    // =========================================================================
     // Day movement tests - End focus
-    // =========================================================================
 
     #[test]
     fn test_move_day_left_end_focus() {
@@ -533,9 +523,7 @@ mod tests {
         assert_eq!(picker.end_cursor_day, 21);
     }
 
-    // =========================================================================
     // Month navigation tests
-    // =========================================================================
 
     #[test]
     fn test_prev_month_start_focus() {
@@ -584,9 +572,7 @@ mod tests {
         assert_eq!(picker.start_cursor_day, 29);
     }
 
-    // =========================================================================
     // Year navigation tests
-    // =========================================================================
 
     #[test]
     fn test_prev_year_start_focus() {
@@ -633,9 +619,7 @@ mod tests {
         assert_eq!(picker.start_cursor_day, 28);
     }
 
-    // =========================================================================
     // Date selection tests
-    // =========================================================================
 
     #[test]
     fn test_select_date_start_focus() {
@@ -685,9 +669,7 @@ mod tests {
         assert!(picker.start.date <= picker.end.date);
     }
 
-    // =========================================================================
     // Preset navigation tests
-    // =========================================================================
 
     #[test]
     fn test_preset_up() {
@@ -743,9 +725,7 @@ mod tests {
         assert_eq!(picker.preset_cursor, original);
     }
 
-    // =========================================================================
     // Key handling tests - Focus navigation
-    // =========================================================================
 
     #[test]
     fn test_handle_key_tab() {
@@ -763,9 +743,7 @@ mod tests {
         assert_eq!(picker.focus, RangeFocus::Start);
     }
 
-    // =========================================================================
     // Key handling tests - Arrow keys
-    // =========================================================================
 
     #[test]
     fn test_handle_key_left_start_focus() {
@@ -847,9 +825,7 @@ mod tests {
         assert_eq!(picker.start_cursor_day, 22);
     }
 
-    // =========================================================================
     // Key handling tests - Preset navigation
-    // =========================================================================
 
     #[test]
     fn test_handle_key_up_presets_focus() {
@@ -887,9 +863,7 @@ mod tests {
         assert_eq!(picker.preset_cursor, 4);
     }
 
-    // =========================================================================
     // Key handling tests - Month/Year navigation
-    // =========================================================================
 
     #[test]
     fn test_handle_key_left_bracket() {
@@ -931,9 +905,7 @@ mod tests {
         assert_eq!(picker.start.date.year, 2025);
     }
 
-    // =========================================================================
     // Key handling tests - Selection
-    // =========================================================================
 
     #[test]
     fn test_handle_key_enter() {
@@ -957,9 +929,7 @@ mod tests {
         assert_eq!(picker.start.date.day, 10);
     }
 
-    // =========================================================================
     // Key handling tests - Disabled state
-    // =========================================================================
 
     #[test]
     fn test_handle_key_disabled_returns_false() {
@@ -970,9 +940,7 @@ mod tests {
         assert!(!picker.handle_key(&Key::Enter));
     }
 
-    // =========================================================================
     // Key handling tests - Preset focus ignores navigation keys
-    // =========================================================================
 
     #[test]
     fn test_handle_key_left_presets_focus_ignored() {
@@ -994,9 +962,7 @@ mod tests {
         assert_eq!(picker.start.date.month, original_month);
     }
 
-    // =========================================================================
     // Key handling tests - Unhandled keys
-    // =========================================================================
 
     #[test]
     fn test_handle_key_unhandled_char() {
@@ -1012,9 +978,7 @@ mod tests {
         assert!(!picker.handle_key(&Key::PageDown));
     }
 
-    // =========================================================================
     // Edge cases
-    // =========================================================================
 
     #[test]
     fn test_current_date_mut_presets_focus_uses_end() {

@@ -7,9 +7,7 @@ use revue::layout::Rect;
 use revue::render::Buffer;
 use revue::widget::{RenderContext, Text, View};
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Large buffer stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_large_buffer_creation() {
@@ -27,9 +25,7 @@ fn test_buffer_fill_large_area() {
     assert_eq!(buf.get(0, 0).unwrap().symbol, 'X');
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // CSS parsing stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_css_many_rules() {
@@ -86,9 +82,7 @@ fn test_css_many_variables() {
     assert_eq!(sheet.variables.len(), 100);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Widget rendering stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_render_many_text_widgets() {
@@ -121,9 +115,7 @@ fn test_deep_nested_stack() {
     // Should not stack overflow
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Data widget stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_csv_viewer_large_dataset() {
@@ -178,9 +170,7 @@ fn test_csv_viewer_search_large() {
     assert_eq!(viewer.match_count(), 1);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scroll stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_scroll_view_large_content() {
@@ -198,9 +188,7 @@ fn test_scroll_view_large_content() {
     assert!(scroll.offset() <= 10000 - 24);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Command palette stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_command_palette_many_commands() {
@@ -223,9 +211,7 @@ fn test_command_palette_many_commands() {
     assert!(!palette.filtered.is_empty()); // "Command Number 42" etc.
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Sortable list stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_sortable_list_many_items() {
@@ -248,9 +234,7 @@ fn test_sortable_list_many_items() {
     assert_eq!(list.selected(), Some(989));
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Edge case: empty/zero inputs
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_empty_css() {
@@ -273,9 +257,7 @@ fn test_render_zero_area_no_panic() {
     text.render(&mut ctx);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Widget render skip tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 use revue::dom::WidgetMeta;
 

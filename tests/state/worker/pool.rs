@@ -27,9 +27,7 @@ where
     false
 }
 
-// =============================================================================
 // WorkerPool Construction Tests
-// =============================================================================
 
 #[test]
 fn test_pool_config_threads() {
@@ -66,9 +64,7 @@ fn test_pool_with_threads() {
     assert_eq!(pool.thread_count(), 8);
 }
 
-// =============================================================================
 // Task Submission Tests
-// =============================================================================
 
 #[test]
 fn test_pool_submit_full_queue() {
@@ -220,9 +216,7 @@ fn test_pool_submit_after_shutdown() {
     assert!(!pool.submit_with_priority(|| {}, Priority::High));
 }
 
-// =============================================================================
 // Priority Queue Tests
-// =============================================================================
 
 #[test]
 fn test_priority_fifo_same_priority() {
@@ -331,9 +325,7 @@ fn test_priority_high_preempts_low() {
     assert_eq!(result[0], "high");
 }
 
-// =============================================================================
 // Pool State Tests
-// =============================================================================
 
 #[test]
 fn test_pool_active_workers() {
@@ -397,9 +389,7 @@ fn test_pool_multiple_shutdowns() {
     assert!(pool.is_shutdown());
 }
 
-// =============================================================================
 // Integration Tests
-// =============================================================================
 
 #[test]
 fn test_pool_concurrent_submissions() {

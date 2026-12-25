@@ -186,9 +186,7 @@ fn test_render_all_block_types() {
     );
 }
 
-// =========================================================================
 // View mode rendering tests
-// =========================================================================
 
 #[test]
 fn test_render_editor_mode() {
@@ -315,9 +313,7 @@ fn test_render_split_view_narrow() {
     assert_eq!(buffer.get(10, 1).unwrap().bg, Some(editor.preview_bg));
 }
 
-// =========================================================================
 // Size and boundary tests
-// =========================================================================
 
 #[test]
 fn test_render_zero_width() {
@@ -371,9 +367,7 @@ fn test_render_large_area() {
     );
 }
 
-// =========================================================================
 // Content overflow tests
-// =========================================================================
 
 #[test]
 fn test_render_long_line() {
@@ -416,9 +410,7 @@ fn test_render_whitespace_content() {
     assert_eq!(cells_with_bg(&buffer, editor.cursor_bg), vec![(0, 1)]);
 }
 
-// =========================================================================
 // Focus and cursor rendering tests
-// =========================================================================
 
 #[test]
 fn test_render_with_focus() {
@@ -444,9 +436,7 @@ fn test_render_with_cursor_position() {
     assert_eq!(buffer.get(3, 2).unwrap().symbol, 'e');
 }
 
-// =========================================================================
 // Color rendering tests
-// =========================================================================
 
 #[test]
 fn test_render_with_custom_colors() {
@@ -480,9 +470,7 @@ fn test_render_with_named_colors() {
     assert_eq!(buffer.get(1, 0).unwrap().bg, Some(editor.toolbar_bg));
 }
 
-// =========================================================================
 // Dialog rendering tests
-// =========================================================================
 
 #[test]
 fn test_render_link_dialog() {
@@ -553,9 +541,7 @@ fn test_render_dialog_after_close() {
     assert!(cells_with_bg(&buffer, editor.selection_bg).is_empty());
 }
 
-// =========================================================================
 // Toolbar rendering tests
-// =========================================================================
 
 #[test]
 fn test_render_toolbar_with_editor_mode() {
@@ -598,9 +584,7 @@ fn test_render_toolbar_with_minimum_height() {
     assert!(cells_with_bg(&buffer, super::super::EDITOR_BG).is_empty());
 }
 
-// =========================================================================
 // Complex rendering scenarios
-// =========================================================================
 
 #[test]
 fn test_render_mixed_block_types() {
@@ -667,9 +651,7 @@ fn test_render_with_unicode() {
     }
 }
 
-// =========================================================================
 // Formatted text rendering tests
-// =========================================================================
 
 #[test]
 fn test_render_bold_text() {

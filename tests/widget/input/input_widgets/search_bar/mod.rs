@@ -32,9 +32,7 @@ fn row(buffer: &Buffer, y: u16) -> String {
 /// An invalid query (an unknown sort direction)
 const INVALID: &str = "sort:name:invalid";
 
-// =============================================================================
 // Constructor Tests
-// =============================================================================
 
 #[test]
 fn test_search_bar_new_creates_empty_search_bar() {
@@ -58,9 +56,7 @@ fn test_search_bar_helper_function() {
     assert!(s.is_valid());
 }
 
-// =============================================================================
 // Builder Method Tests
-// =============================================================================
 
 #[test]
 fn test_search_bar_placeholder_builder() {
@@ -155,9 +151,7 @@ fn test_search_bar_builder_chaining() {
     assert_eq!(buffer.get(5, 0).unwrap().bg, Some(Color::WHITE));
 }
 
-// =============================================================================
 // Focus State Tests
-// =============================================================================
 
 #[test]
 fn test_search_bar_focus_sets_focused() {
@@ -196,9 +190,7 @@ fn test_search_bar_is_focused_returns_false_when_not_focused() {
     assert!(!s.is_focused());
 }
 
-// =============================================================================
 // Input Manipulation Tests
-// =============================================================================
 
 #[test]
 fn test_search_bar_input_inserts_character() {
@@ -404,9 +396,7 @@ fn test_search_bar_cursor_end_at_end_stays() {
     assert_eq!(s.get_input(), "testX");
 }
 
-// =============================================================================
 // Query Handling Tests
-// =============================================================================
 
 #[test]
 fn test_search_bar_set_query_sets_text() {
@@ -464,9 +454,7 @@ fn test_search_bar_get_input_empty() {
     assert!(s.get_input().is_empty());
 }
 
-// =============================================================================
 // Query Parsing Tests
-// =============================================================================
 
 #[test]
 fn test_search_bar_query_returns_some_when_valid() {
@@ -523,9 +511,7 @@ fn test_search_bar_is_valid_returns_true_on_empty() {
     assert!(s.is_valid());
 }
 
-// =============================================================================
 // Clear Operation Tests
-// =============================================================================
 
 #[test]
 fn test_search_bar_clear_clears_input() {
@@ -573,9 +559,7 @@ fn test_search_bar_clear_can_be_called_on_empty() {
     assert!(s.get_input().is_empty());
 }
 
-// =============================================================================
 // Key Handling Tests
-// =============================================================================
 
 #[test]
 fn test_search_bar_handle_key_char_inserts() {
@@ -680,9 +664,7 @@ fn test_search_bar_handle_key_page_down_returns_false() {
     assert!(!handled);
 }
 
-// =============================================================================
 // Rendering Tests
-// =============================================================================
 
 #[test]
 fn test_search_bar_render_without_panic() {
@@ -774,9 +756,7 @@ fn test_search_bar_render_without_hints() {
     assert_eq!(row(&screen(&s, 50, 3), 1).trim(), "");
 }
 
-// =============================================================================
 // Initial State Tests
-// =============================================================================
 
 #[test]
 fn test_search_bar_initial_state_is_valid() {

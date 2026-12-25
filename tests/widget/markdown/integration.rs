@@ -8,10 +8,8 @@ use revue::utils::syntax::SyntaxTheme;
 use revue::widget::traits::{RenderContext, StyledView, View};
 use revue::widget::Markdown;
 
-// ─────────────────────────────────────────────────────────────────────────
 // 기본 생성 및 빌더 메서드 테스트
 // Basic creation and builder methods
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_new_with_string() {
@@ -31,10 +29,8 @@ fn test_markdown_line_count() {
     assert!(md.line_count() >= 2);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // 헤딩(제목) 테스트
 // Heading tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_heading_h1() {
@@ -82,9 +78,7 @@ fn test_markdown_heading_color() {
     // Should render without error
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Text formatting tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_bold_underscore() {
@@ -119,9 +113,7 @@ fn test_markdown_code_color() {
     md.render(&mut ctx);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Paragraph tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_single_paragraph() {
@@ -141,9 +133,7 @@ fn test_markdown_long_paragraph() {
     assert!(md.line_count() >= 1);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // List tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_unordered_list_plus() {
@@ -181,10 +171,8 @@ fn test_markdown_task_list_mixed() {
     assert!(md.line_count() >= 3);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // 코드 블록 테스트
 // Code block tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_code_block_fenced() {
@@ -259,9 +247,7 @@ fn test_markdown_code_border_disabled() {
     assert!(md.line_count() >= 1);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Link tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_link_color() {
@@ -278,9 +264,7 @@ fn test_markdown_multiple_links() {
     assert!(md.line_count() >= 1);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Blockquote tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_blockquote_multiline() {
@@ -294,9 +278,7 @@ fn test_markdown_blockquote_with_formatting() {
     assert!(md.line_count() >= 1);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Admonition/Callout tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_admonition_tip() {
@@ -348,9 +330,7 @@ fn test_markdown_admonition_render() {
     assert!(found_bar, "Admonition border should be rendered");
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Table tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_table_simple() {
@@ -376,9 +356,7 @@ fn test_markdown_table_with_content() {
     assert!(md.line_count() >= 4);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Footnote tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_footnote_render() {
@@ -400,9 +378,7 @@ fn test_markdown_footnote_render() {
     assert!(found_separator, "Footnotes separator should be rendered");
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Horizontal rule tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_rule_asterisks() {
@@ -416,9 +392,7 @@ fn test_markdown_rule_underscores() {
     assert!(md.line_count() >= 3);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Figlet heading tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_figlet_headings_enabled() {
@@ -443,10 +417,8 @@ fn test_markdown_figlet_render() {
     // Should render without error
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // 목차(Table of Contents) 테스트
 // Table of Contents tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_toc_extraction() {
@@ -499,9 +471,7 @@ fn test_markdown_toc_fg() {
     md.render(&mut ctx);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Render tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_render_basic() {
@@ -566,9 +536,7 @@ fn test_markdown_render_zero_height() {
     // Should not panic
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // StyledView trait tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_styled_view_set_id() {
@@ -626,9 +594,7 @@ fn test_markdown_builder_classes() {
     assert!(md.has_class("third"));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // View trait tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_view_widget_type() {
@@ -680,10 +646,8 @@ fn test_markdown_view_children_default() {
     assert!(View::children(&md).is_empty());
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // 엣지 케이스 및 특수 콘텐츠 테스트
 // Edge cases and special content
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_empty_source() {
@@ -772,9 +736,7 @@ fn test() {\n\
     assert!(md.line_count() >= 10);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Builder method chaining tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_markdown_builder_chain_complete() {

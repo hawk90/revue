@@ -168,9 +168,7 @@ impl TransitionManager {
             .collect()
     }
 
-    // =========================================================================
     // Node-aware transition methods for partial rendering optimization
-    // =========================================================================
 
     /// Start a transition for a specific element
     ///

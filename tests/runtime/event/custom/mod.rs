@@ -351,8 +351,6 @@ fn test_priority_ordering() {
     assert_eq!(result, vec![2, 3, 1]);
 }
 
-// =============================================================================
-
 #[test]
 fn a_handler_can_register_and_remove_handlers_while_dispatched() {
     // It used to take the handler table's write lock while the dispatch

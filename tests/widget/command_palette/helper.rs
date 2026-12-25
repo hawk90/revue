@@ -6,9 +6,7 @@ use revue::widget::{command_palette, Command, CommandPalette};
 
 use super::view::{cells, render, row};
 
-// =========================================================================
 // command_palette() helper function tests
-// =========================================================================
 
 #[test]
 fn test_command_palette_helper() {

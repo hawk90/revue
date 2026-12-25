@@ -10,7 +10,7 @@ use revue::widget::input_widgets::dropdown::{
 use revue::widget::traits::{OverlayEntry, RenderContext};
 use std::collections::HashSet;
 
-// ==================== layout constants ====================
+// layout constants
 
 #[test]
 fn test_layout_constants_coherent() {
@@ -40,7 +40,7 @@ fn test_label_width_saturates_on_small_width() {
     assert_eq!(label_width(0, 5), 0);
 }
 
-// ==================== dropdown_height ====================
+// dropdown_height
 
 #[test]
 fn test_dropdown_height_zero_items() {
@@ -74,7 +74,7 @@ fn test_dropdown_height_one_item() {
     assert_eq!(dropdown_height(1, None), 1);
 }
 
-// ==================== calculate_dropdown_layout ====================
+// calculate_dropdown_layout
 
 #[test]
 fn test_layout_renders_below_when_space() {
@@ -214,7 +214,7 @@ fn test_dropdowns_above_their_header_end_right_above_it() {
     }
 }
 
-// ==================== render_status_row ====================
+// render_status_row
 
 #[test]
 fn test_render_status_row_fills_background() {
@@ -261,7 +261,7 @@ fn test_render_status_row_width_one() {
     render_status_row(&mut entry, "text", 1, None, None, None);
 }
 
-// ==================== render_options ====================
+// render_options
 
 #[test]
 fn test_render_options_empty() {
@@ -471,7 +471,7 @@ fn test_render_options_reserve_right_limits_text() {
     assert!(max_label_x < 10 - 1, "label text leaked into scroll column");
 }
 
-// ==================== queue_or_inline_overlay ====================
+// queue_or_inline_overlay
 
 #[test]
 fn test_queue_or_inline_without_overlay_support() {

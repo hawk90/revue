@@ -34,9 +34,7 @@ fn march_2025() -> RangePicker {
     range_picker().range(Date::new(2025, 3, 1), Date::new(2025, 3, 31))
 }
 
-// =============================================================================
 // Rendering
-// =============================================================================
 
 #[test]
 fn test_range_picker_render_headers_and_summary() {
@@ -130,9 +128,7 @@ fn test_range_picker_render_too_small_draws_nothing() {
     assert!(!is_blank(&render(&march_2025(), 50, 10)));
 }
 
-// =============================================================================
 // WidgetProps / StyledView
-// =============================================================================
 
 #[test]
 fn test_range_picker_focus() {
@@ -181,9 +177,7 @@ fn test_range_picker_classes_vec() {
     assert!(picker.has_class("c"));
 }
 
-// =============================================================================
 // Workflows
-// =============================================================================
 
 #[test]
 fn test_range_picker_set_start_multiple_times() {
@@ -235,9 +229,7 @@ fn test_range_picker_manual_range_selection() {
     assert_eq!(picker.get_active_preset(), Some(PresetRange::Custom));
 }
 
-// =============================================================================
 // Date limits and time display
-// =============================================================================
 
 #[test]
 fn test_range_picker_min_date_limits_the_start() {

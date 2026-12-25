@@ -4,9 +4,7 @@ use super::super::Combobox;
 use super::filter::DisplayRow;
 
 impl Combobox {
-    // ─────────────────────────────────────────────────────────────────────────
     // Actions
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Open the dropdown
     pub fn open_dropdown(&mut self) {

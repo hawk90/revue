@@ -56,7 +56,7 @@ fn shift(input: &mut Input, key: Key) {
 
 const CURSOR_BG: Option<Color> = Some(Color::WHITE);
 
-// ─── Input: drawing ─────────────────────────────────────────────────────────
+// Input: drawing
 
 #[test]
 fn input_draws_hangul_with_continuation_cells() {
@@ -181,7 +181,7 @@ fn input_placeholder_with_hangul_keeps_continuation_cells() {
     assert!(is_cont(&buf, 3, 0));
 }
 
-// ─── Input: editing ─────────────────────────────────────────────────────────
+// Input: editing
 
 #[test]
 fn input_typing_and_backspacing_hangul_moves_by_whole_chars() {
@@ -223,7 +223,7 @@ fn input_editing_mixed_text_keeps_valid_utf8() {
     assert_eq!(input.cursor(), 0);
 }
 
-// ─── TextArea ───────────────────────────────────────────────────────────────
+// TextArea
 
 /// A focused TextArea with the cursor at the end of its content.
 fn textarea(content: &str) -> TextArea {

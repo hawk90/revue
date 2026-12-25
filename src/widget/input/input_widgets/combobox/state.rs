@@ -3,9 +3,7 @@
 use super::super::Combobox;
 
 impl Combobox {
-    // ─────────────────────────────────────────────────────────────────────────
     // State getters
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Get current input text
     pub fn input(&self) -> &str {

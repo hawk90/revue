@@ -2,9 +2,7 @@
 
 use revue::widget::CodeEditor;
 
-// =========================================================================
 // find_matching_bracket tests
-// =========================================================================
 
 #[test]
 fn test_find_matching_bracket_paren_forward() {

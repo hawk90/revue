@@ -140,9 +140,7 @@ fn numbers_keep_their_text() {
     assert_eq!(viewer.selected_value().as_deref(), Some("0"));
 }
 
-// =========================================================================
 // Item 2: each member has a path of its own, as JSONPath writes it
-// =========================================================================
 
 #[test]
 fn a_dotted_key_has_its_own_path() {

@@ -16,9 +16,7 @@ fn test_area() -> Rect {
     Rect::new(0, 0, 20, 10)
 }
 
-// =========================================================================
 // Constructor tests
-// =========================================================================
 
 #[test]
 fn test_render_context_new() {
@@ -80,9 +78,7 @@ fn test_transition_or() {
     assert_eq!(ctx.transition_or("nonexistent", 1.0), 1.0);
 }
 
-// =========================================================================
 // State check tests
-// =========================================================================
 
 #[test]
 fn test_is_focused_no_state() {
@@ -127,9 +123,7 @@ fn test_is_disabled() {
     assert!(ctx.is_disabled());
 }
 
-// =========================================================================
 // Drawing tests
-// =========================================================================
 
 #[test]
 fn test_draw_char() {
@@ -436,9 +430,7 @@ fn test_draw_text_underline() {
         .contains(Modifier::UNDERLINE));
 }
 
-// =========================================================================
 // Progress bar tests
-// =========================================================================
 
 #[test]
 fn test_draw_progress_bar() {
@@ -594,9 +586,7 @@ fn test_draw_progress_bar_labeled_clamp() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '1');
 }
 
-// =========================================================================
 // CSS integration tests
-// =========================================================================
 
 #[test]
 fn test_css_background_no_style() {
@@ -830,9 +820,7 @@ fn test_css_gap_with_style() {
     assert_eq!(ctx.css_gap(), Some(10));
 }
 
-// =========================================================================
 // Segment drawing tests
-// =========================================================================
 
 #[test]
 fn test_draw_segments() {
@@ -894,9 +882,7 @@ fn test_draw_text_selectable_not_selected() {
     assert!(!buffer.get(0, 0).unwrap().modifier.contains(Modifier::BOLD));
 }
 
-// =========================================================================
 // Metric color tests
-// =========================================================================
 
 #[test]
 fn test_metric_color() {
@@ -912,9 +898,7 @@ fn test_metric_color() {
     );
 }
 
-// =========================================================================
 // CSS integration tests
-// =========================================================================
 
 #[test]
 fn test_css_color_no_style() {
@@ -941,9 +925,7 @@ fn test_css_visible() {
     assert!(ctx.css_visible());
 }
 
-// =========================================================================
 // Focus ring tests
-// =========================================================================
 
 #[test]
 fn test_draw_focus_ring_solid() {
@@ -1028,9 +1010,7 @@ fn test_invert_colors() {
     assert_eq!(cell.bg, Some(fg));
 }
 
-// =========================================================================
 // Additional shape tests
-// =========================================================================
 
 #[test]
 fn test_draw_box_no_top() {
@@ -1153,9 +1133,7 @@ fn test_draw_box_titled_double() {
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '╗');
 }
 
-// =========================================================================
 // Offset area tests — verify relative coords translate correctly
-// =========================================================================
 
 fn offset_buffer() -> Buffer {
     Buffer::new(20, 10)
@@ -1284,9 +1262,7 @@ fn test_fill_bg_with_offset() {
     assert_eq!(buffer.get(8, 3).unwrap().bg, None);
 }
 
-// =========================================================================
 // Clipping (overflow: hidden) tests
-// =========================================================================
 
 #[test]
 fn test_clip_none_allows_all() {
@@ -1467,9 +1443,7 @@ fn test_is_clipped() {
     assert!(ctx.is_clipped(5, 8));
 }
 
-// =========================================================================
 // Wide characters at the edge of the coordinate space
-// =========================================================================
 
 /// An area pressed against `u16::MAX` on the x axis, lying outside a small
 /// buffer (as the widget matrix places it).

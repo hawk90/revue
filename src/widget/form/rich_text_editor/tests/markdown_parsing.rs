@@ -52,9 +52,7 @@ fn test_from_markdown_empty() {
     assert_eq!(editor.block_count(), 1);
 }
 
-// =========================================================================
 // Heading tests (all levels)
-// =========================================================================
 
 #[test]
 fn test_markdown_heading1() {
@@ -119,9 +117,7 @@ fn test_markdown_heading_with_special_chars() {
     assert_eq!(editor.blocks[0].block_type, BlockType::Heading1);
 }
 
-// =========================================================================
 // Horizontal rule tests
-// =========================================================================
 
 #[test]
 fn test_markdown_horizontal_rule_dashes() {
@@ -151,9 +147,7 @@ fn test_markdown_horizontal_rule_surrounded_by_content() {
     assert_eq!(editor.blocks[1].block_type, BlockType::HorizontalRule);
 }
 
-// =========================================================================
 // Code block tests
-// =========================================================================
 
 #[test]
 fn test_markdown_code_block_empty_language() {
@@ -200,9 +194,7 @@ fn test_markdown_code_block_with_special_chars() {
     assert!(editor.blocks[0].text().contains("string"));
 }
 
-// =========================================================================
 // Quote block tests
-// =========================================================================
 
 #[test]
 fn test_markdown_quote_single_line() {
@@ -230,9 +222,7 @@ fn test_markdown_quote_multiple_lines() {
         .all(|b| b.block_type == BlockType::Quote));
 }
 
-// =========================================================================
 // Bullet list tests
-// =========================================================================
 
 #[test]
 fn test_markdown_bullet_list_dash() {
@@ -276,9 +266,7 @@ fn test_markdown_bullet_list_nested() {
     // Just verify we have 2 blocks
 }
 
-// =========================================================================
 // Numbered list tests
-// =========================================================================
 
 #[test]
 fn test_markdown_numbered_list_single_digit() {
@@ -324,9 +312,7 @@ fn test_markdown_numbered_list_non_sequential() {
         .all(|b| b.block_type == BlockType::NumberedList));
 }
 
-// =========================================================================
 // Paragraph tests
-// =========================================================================
 
 #[test]
 fn test_markdown_paragraph_plain() {
@@ -349,9 +335,7 @@ fn test_markdown_paragraph_multiple() {
     assert_eq!(editor.block_count(), 5); // 3 paragraphs + 2 empty
 }
 
-// =========================================================================
 // Mixed content tests
-// =========================================================================
 
 #[test]
 fn test_markdown_mixed_headings_and_paragraphs() {
@@ -373,9 +357,7 @@ fn test_markdown_complex_document() {
     assert!(editor.block_count() > 10);
 }
 
-// =========================================================================
 // Edge cases
-// =========================================================================
 
 #[test]
 fn test_markdown_line_with_only_hash() {
@@ -412,9 +394,7 @@ fn test_markdown_unicode_content() {
     assert!(editor.blocks[0].text().contains("你好世界"));
 }
 
-// =========================================================================
 // to_markdown export tests
-// =========================================================================
 
 #[test]
 fn test_to_markdown_headings() {

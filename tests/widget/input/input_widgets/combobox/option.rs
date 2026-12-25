@@ -2,9 +2,7 @@
 
 use revue::widget::ComboOption;
 
-// =========================================================================
 // ComboOption::new tests
-// =========================================================================
 
 #[test]
 fn test_combo_option_new() {
@@ -34,9 +32,7 @@ fn test_combo_option_new_empty() {
     assert_eq!(opt.label, "");
 }
 
-// =========================================================================
 // ComboOption::value tests
-// =========================================================================
 
 #[test]
 fn test_combo_option_value() {
@@ -64,9 +60,7 @@ fn test_combo_option_value_chain() {
     assert_eq!(opt.value, Some("b".to_string()));
 }
 
-// =========================================================================
 // ComboOption::disabled tests
-// =========================================================================
 
 #[test]
 fn test_combo_option_disabled() {
@@ -87,9 +81,7 @@ fn test_combo_option_disabled_chain() {
     assert!(!opt.disabled);
 }
 
-// =========================================================================
 // ComboOption::group tests
-// =========================================================================
 
 #[test]
 fn test_combo_option_group() {
@@ -104,9 +96,7 @@ fn test_combo_option_group_chain() {
     assert_eq!(opt.group, Some("B".to_string()));
 }
 
-// =========================================================================
 // ComboOption::get_value tests
-// =========================================================================
 
 #[test]
 fn test_combo_option_get_value_empty_string() {
@@ -114,9 +104,7 @@ fn test_combo_option_get_value_empty_string() {
     assert_eq!(opt.get_value(), "x");
 }
 
-// =========================================================================
 // ComboOption full chain tests
-// =========================================================================
 
 #[test]
 fn test_combo_option_full_chain() {
@@ -130,9 +118,7 @@ fn test_combo_option_full_chain() {
     assert_eq!(opt.group, Some("Category".to_string()));
 }
 
-// =========================================================================
 // ComboOption public fields tests
-// =========================================================================
 
 #[test]
 fn test_combo_option_public_fields() {
@@ -161,9 +147,7 @@ fn test_combo_option_public_fields_none() {
     assert!(opt.group.is_none());
 }
 
-// =========================================================================
 // ComboOption Clone tests
-// =========================================================================
 
 #[test]
 fn test_combo_option_clone() {
@@ -175,9 +159,7 @@ fn test_combo_option_clone() {
     assert_eq!(opt1.group, opt2.group);
 }
 
-// =========================================================================
 // From impl tests
-// =========================================================================
 
 #[test]
 fn test_combo_option_from_str() {
@@ -201,9 +183,7 @@ fn test_combo_option_from_vs_new() {
     assert_eq!(opt1.disabled, opt2.disabled);
 }
 
-// =========================================================================
 // ComboOption Debug tests
-// =========================================================================
 
 #[test]
 fn test_combo_option_debug() {
@@ -213,9 +193,7 @@ fn test_combo_option_debug() {
     assert!(debug_str.contains("Test"));
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 #[test]
 fn test_combo_option_unicode_label() {

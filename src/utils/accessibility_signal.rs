@@ -204,9 +204,7 @@ pub fn is_accessibility_enabled() -> bool {
     manager.is_enabled()
 }
 
-// =============================================================================
 // Widget-specific announcement helpers
-// =============================================================================
 
 /// Announce a button activation
 pub fn announce_button_clicked(label: &str) {

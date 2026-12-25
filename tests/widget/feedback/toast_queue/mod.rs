@@ -42,9 +42,7 @@ fn corners(buffer: &Buffer) -> Vec<(u16, u16)> {
     found
 }
 
-// =========================================================================
 // Enums
-// =========================================================================
 
 #[test]
 fn test_enum_defaults() {
@@ -73,9 +71,7 @@ fn test_toast_priority_ordering() {
     );
 }
 
-// =========================================================================
 // ToastEntry
-// =========================================================================
 
 #[test]
 fn test_toast_entry_defaults() {
@@ -104,9 +100,7 @@ fn test_toast_entry_builder() {
     assert!(entry.dismissible(true).dismissible);
 }
 
-// =========================================================================
 // ToastQueue configuration
-// =========================================================================
 
 #[test]
 fn test_toast_queue_new_defaults() {
@@ -150,9 +144,7 @@ fn test_toast_queue_builder_chain() {
     assert!(!queue.get_deduplicate());
 }
 
-// =========================================================================
 // Queueing
-// =========================================================================
 
 #[test]
 fn test_toast_queue_push_and_tick() {
@@ -262,9 +254,7 @@ fn test_toast_queue_priority_ordering() {
     );
 }
 
-// =========================================================================
 // Dismissing
-// =========================================================================
 
 #[test]
 fn test_toast_queue_dismiss_by_id() {
@@ -321,9 +311,7 @@ fn test_toast_queue_dismiss_all_and_clear() {
     assert!(queue.is_empty());
 }
 
-// =========================================================================
 // Expiry and pausing
-// =========================================================================
 
 #[test]
 fn test_toast_queue_expiry() {
@@ -386,9 +374,7 @@ fn test_toast_queue_paused_toasts_do_not_expire() {
     assert_eq!(queue.visible_count(), 0);
 }
 
-// =========================================================================
 // Rendering
-// =========================================================================
 
 #[test]
 fn test_toast_queue_render_empty_draws_nothing() {

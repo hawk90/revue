@@ -31,9 +31,7 @@ fn region_is(buffer: &Buffer, x: u16, y: u16, w: u16, h: u16, expected: char) ->
     true
 }
 
-// =============================================================================
 // Widget Stays Within Its Area
-// =============================================================================
 
 #[test]
 fn test_select_closed_renders_in_single_row() {
@@ -111,9 +109,7 @@ fn test_widget_respects_sub_area_boundary() {
     }
 }
 
-// =============================================================================
 // Modal Content Stays Within Border
-// =============================================================================
 
 #[test]
 fn test_modal_content_within_border() {
@@ -151,9 +147,7 @@ fn test_modal_content_within_border() {
     assert!(found_border, "modal border should be rendered");
 }
 
-// =============================================================================
 // Adjacent Widgets Don't Overlap
-// =============================================================================
 
 #[test]
 fn test_two_widgets_in_adjacent_areas_dont_overlap() {
@@ -195,9 +189,7 @@ fn test_two_widgets_in_adjacent_areas_dont_overlap() {
     assert!(!row1.contains('A'), "row 1 should NOT have input1 content");
 }
 
-// =============================================================================
 // Overlay Renders At Correct Position
-// =============================================================================
 
 #[test]
 fn test_overlay_renders_at_absolute_position() {
@@ -287,9 +279,7 @@ fn test_overlay_clipped_at_buffer_edge() {
     // Cells outside buffer (x=10,11,12) are silently skipped — no panic
 }
 
-// =============================================================================
 // CJK Text Rendering Width Correctness
-// =============================================================================
 
 #[test]
 fn test_cjk_text_occupies_correct_width() {

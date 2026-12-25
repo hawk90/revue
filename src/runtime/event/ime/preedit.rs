@@ -2,9 +2,7 @@
 
 use super::ImeState;
 
-// =============================================================================
 // Preedit String Builder
-// =============================================================================
 
 /// Builder for rendering preedit (composition) string with styling
 #[derive(Debug, Clone)]

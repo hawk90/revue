@@ -39,9 +39,7 @@ pub use functions::{
     ease_out_quint, ease_out_sine, linear,
 };
 
-// ============================================================================
 // Easing impl
-// ============================================================================
 
 impl Easing {
     /// Apply the easing function to a progress value

@@ -7,9 +7,7 @@ use revue::widget::traits::RenderContext;
 use revue::widget::View;
 use revue::widget::{Callout, CalloutType, CalloutVariant};
 
-// =========================================================================
 // Callout::new tests
-// =========================================================================
 
 #[test]
 fn test_callout_new() {
@@ -35,9 +33,7 @@ fn test_callout_new_empty() {
     assert_eq!(callout.content, "");
 }
 
-// =========================================================================
 // Callout type constructors
-// =========================================================================
 
 #[test]
 fn test_callout_note() {
@@ -81,9 +77,7 @@ fn test_callout_info() {
     assert_eq!(callout.callout_type, CalloutType::Info);
 }
 
-// =========================================================================
 // Builder methods
-// =========================================================================
 
 #[test]
 fn test_callout_type_builder() {
@@ -178,9 +172,7 @@ fn test_callout_builder_chain() {
     assert!(!callout.expanded);
 }
 
-// =========================================================================
 // Mutable methods
-// =========================================================================
 
 #[test]
 fn test_toggle_when_collapsible() {
@@ -222,9 +214,7 @@ fn test_set_expanded() {
     assert!(callout.expanded);
 }
 
-// =========================================================================
 // Getter methods
-// =========================================================================
 
 #[test]
 fn test_is_expanded_true() {
@@ -288,9 +278,7 @@ fn test_get_title_custom() {
     assert_eq!(callout.get_title(), "Custom Title");
 }
 
-// =========================================================================
 // Height calculation tests
-// =========================================================================
 
 #[test]
 fn test_height_filled_variant() {
@@ -354,9 +342,7 @@ fn test_height_empty_content() {
     assert_eq!(callout.height(), 2);
 }
 
-// =========================================================================
 // handle_key tests
-// =========================================================================
 
 #[test]
 fn test_handle_key_enter_toggles() {
@@ -421,9 +407,7 @@ fn test_handle_key_unknown_key() {
     assert!(!handled);
 }
 
-// =========================================================================
 // Default trait
-// =========================================================================
 
 #[test]
 fn test_callout_default() {
@@ -432,9 +416,7 @@ fn test_callout_default() {
     assert!(callout.show_icon);
 }
 
-// =========================================================================
 // Clone tests
-// =========================================================================
 
 #[test]
 fn test_callout_clone() {
@@ -449,9 +431,7 @@ fn test_callout_clone() {
     assert_eq!(callout1.callout_type, callout2.callout_type);
 }
 
-// =========================================================================
 // Rendering
-// =========================================================================
 
 fn render_rows(callout: &Callout, width: u16, height: u16) -> Vec<String> {
     let mut buffer = Buffer::new(width, height);

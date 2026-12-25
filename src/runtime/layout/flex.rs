@@ -714,7 +714,7 @@ mod tests {
         compute_flex(&mut tree, 1, 100, 50);
     }
 
-    // ==================== Edge Case Tests ====================
+    // Edge Case Tests
 
     #[test]
     fn test_flex_no_auto_children() {

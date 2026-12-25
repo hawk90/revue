@@ -18,9 +18,7 @@ use revue::widget::ValidationState;
 mod edit;
 mod view;
 
-// =============================================================================
 // Constructor and Builder Tests (생성자 및 빌더 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_new() {
@@ -319,9 +317,7 @@ fn test_masked_input_builder_chain() {
     assert_eq!(input.get_value(), "test");
 }
 
-// =============================================================================
 // Value Management Tests (값 관리 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_get_value() {
@@ -389,9 +385,7 @@ fn test_masked_input_clear_empty() {
     assert_eq!(input.get_value(), "");
 }
 
-// =============================================================================
 // Character Insertion Tests (문자 삽입 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_insert_char() {
@@ -460,9 +454,7 @@ fn test_masked_input_insert_after_max_length() {
     assert_eq!(input.get_value(), "abc");
 }
 
-// =============================================================================
 // Deletion Tests (삭제 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_delete_backward() {
@@ -599,9 +591,7 @@ fn test_masked_input_delete_forward_empty() {
     assert_eq!(input.get_value(), "");
 }
 
-// =============================================================================
 // Cursor Movement Tests (커서 이동 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_move_left() {
@@ -711,9 +701,7 @@ fn test_masked_input_move_right_at_end() {
     assert_eq!(input.get_cursor(), 5);
 }
 
-// =============================================================================
 // Mask Style Tests (마스크 스타일 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_mask_style_full() {
@@ -752,9 +740,7 @@ fn test_masked_input_mask_style_peek() {
     assert_eq!(input.get_value(), "test");
 }
 
-// =============================================================================
 // Reveal Toggle Tests (표시 전환 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_toggle_reveal_allowed() {
@@ -793,9 +779,7 @@ fn test_masked_input_multiple_toggles() {
     assert_eq!(input.get_value(), "test");
 }
 
-// =============================================================================
 // Password Strength Tests (비밀번호 강도 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_password_strength_very_weak() {
@@ -892,9 +876,7 @@ fn test_masked_input_password_strength_max_4() {
     assert_eq!(input.password_strength(), 4);
 }
 
-// =============================================================================
 // Validation Tests (검증 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_validate_success() {
@@ -941,9 +923,7 @@ fn test_masked_input_validate_zero_min_length() {
     assert!(input.validate());
 }
 
-// =============================================================================
 // Update Tests (업데이트 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_update() {
@@ -983,9 +963,7 @@ fn test_masked_input_update_with_value() {
     assert_eq!(input.get_value(), "test");
 }
 
-// =============================================================================
 // Render Tests (렌더링 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_render_basic() {
@@ -1190,9 +1168,7 @@ fn test_masked_input_render_all_options() {
     assert_eq!(view::row(&buffer, 3), "");
 }
 
-// =============================================================================
 // CSS/Styling Tests (CSS/스타일 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_css_id() {
@@ -1278,9 +1254,7 @@ fn test_masked_input_multiple_classes() {
     assert_eq!(classes.len(), 4);
 }
 
-// =============================================================================
 // Edge Cases (엣지 케이스 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_empty_value_operations() {
@@ -1498,9 +1472,7 @@ fn test_masked_input_whitespace() {
     assert_eq!(input.get_value(), "   ");
 }
 
-// =============================================================================
 // Meta and Debug Tests (메타 및 디버그 테스트)
-// =============================================================================
 
 #[test]
 fn test_masked_input_meta() {
@@ -1614,9 +1586,7 @@ fn test_masked_input_meta_empty() {
     assert_eq!(meta.id, None);
 }
 
-// =============================================================================
 // Key handling (키 처리)
-// =============================================================================
 
 #[test]
 fn test_masked_input_handle_key_types_and_edits() {
@@ -1739,9 +1709,7 @@ fn test_masked_input_bg_paints_the_field() {
     }
 }
 
-// =========================================================================
 // MaskStyle enum tests
-// =========================================================================
 
 #[test]
 fn test_mask_style_default() {
@@ -1791,9 +1759,7 @@ fn test_mask_style_all_variants_unique() {
     }
 }
 
-// =========================================================================
 // ValidationState enum tests
-// =========================================================================
 
 #[test]
 fn test_validation_state_clone() {
@@ -1843,9 +1809,7 @@ fn test_validation_state_all_variants() {
     );
 }
 
-// =========================================================================
 // MaskedInput::new and default tests
-// =========================================================================
 
 #[test]
 fn test_masked_input_debug() {
@@ -1854,9 +1818,7 @@ fn test_masked_input_debug() {
     assert!(debug_str.contains("MaskedInput"));
 }
 
-// =========================================================================
 // MaskedInput builder tests
-// =========================================================================
 
 #[test]
 fn test_masked_input_fg() {
@@ -1870,13 +1832,7 @@ fn test_masked_input_bg() {
     assert_eq!(input.get_bg(), Some(Color::BLUE));
 }
 
-// =========================================================================
-// MaskedInput value operations
-// =========================================================================
-
-// =========================================================================
 // MaskedInput cursor operations
-// =========================================================================
 
 #[test]
 fn test_masked_input_insert() {
@@ -1923,9 +1879,7 @@ fn test_masked_input_cursor_movement_chain() {
     assert_eq!(input.get_cursor(), 5);
 }
 
-// =========================================================================
 // MaskedInput peek mode tests
-// =========================================================================
 
 #[test]
 fn test_masked_input_insert_starts_peek() {
@@ -1954,9 +1908,7 @@ fn test_masked_display_peek_no_countdown() {
     assert_eq!(display, "●●●");
 }
 
-// =========================================================================
 // MaskedInput display tests
-// =========================================================================
 
 #[test]
 fn test_masked_display_full() {
@@ -2016,9 +1968,7 @@ fn test_masked_display_custom_mask_char() {
     assert_eq!(input.masked_display(), "****");
 }
 
-// =========================================================================
 // MaskedInput reveal tests
-// =========================================================================
 
 #[test]
 fn test_reveal_toggle() {
@@ -2050,9 +2000,7 @@ fn test_reveal_toggle_off() {
     assert!(!input.get_revealing());
 }
 
-// =========================================================================
 // Password strength tests
-// =========================================================================
 
 #[test]
 fn test_password_strength() {
@@ -2138,9 +2086,7 @@ fn test_strength_color() {
     );
 }
 
-// =========================================================================
 // Validation tests
-// =========================================================================
 
 #[test]
 fn test_validation() {
@@ -2183,9 +2129,7 @@ fn test_validation_invalid_message() {
     }
 }
 
-// =========================================================================
 // Helper function tests
-// =========================================================================
 
 #[test]
 fn test_helper_functions() {
@@ -2219,13 +2163,7 @@ fn test_credit_card_input_helper() {
     assert_eq!(card.get_max_length(), 16);
 }
 
-// =========================================================================
-// Builder chain tests
-// =========================================================================
-
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 #[test]
 fn test_masked_input_unicode() {
@@ -2287,9 +2225,7 @@ fn test_masked_input_zero_max_length() {
     assert_eq!(input.get_value(), "a".repeat(100));
 }
 
-// =========================================================================
 // element_id and class tests
-// =========================================================================
 
 #[test]
 fn test_masked_input_element_id() {
@@ -2374,9 +2310,7 @@ fn test_masked_input_mixed_classes() {
     );
 }
 
-// =========================================================================
 // StyledView trait tests
-// =========================================================================
 
 #[test]
 fn test_masked_input_set_id() {
@@ -2522,9 +2456,7 @@ fn test_masked_input_id_getter_none() {
     assert_eq!(input.get_id(), None);
 }
 
-// =========================================================================
 // Combined builder and styled tests
-// =========================================================================
 
 #[test]
 fn test_masked_input_builder_and_styled_mix() {
@@ -2590,9 +2522,7 @@ fn test_masked_input_full_builder_chain_with_props() {
     assert_eq!(input.get_value(), "test");
 }
 
-// =========================================================================
 // Edge case tests for props
-// =========================================================================
 
 #[test]
 fn test_masked_input_empty_string_element_id() {
@@ -2632,9 +2562,7 @@ fn test_masked_input_add_class_empty_string() {
     assert_eq!(input.get_classes(), &["".to_string()]);
 }
 
-// =========================================================================
 // Password builder preset with props tests
-// =========================================================================
 
 #[test]
 fn test_masked_input_password_with_props() {
@@ -2673,9 +2601,7 @@ fn test_masked_input_credit_card_with_props() {
     assert_eq!(card.get_max_length(), 16);
 }
 
-// =========================================================================
 // Styled operations with disabled/focused states
-// =========================================================================
 
 #[test]
 fn test_masked_input_styled_operations_while_disabled() {
@@ -2704,9 +2630,7 @@ fn test_masked_input_styled_operations_while_focused() {
     assert!(input.has_class("active"));
 }
 
-// =========================================================================
 // Class operations with special characters
-// =========================================================================
 
 #[test]
 fn test_masked_input_class_with_hyphens() {
@@ -2729,9 +2653,7 @@ fn test_masked_input_class_with_numbers() {
     assert!(input.has_class("class123"));
 }
 
-// =========================================================================
 // Interaction between value changes and styled operations
-// =========================================================================
 
 #[test]
 fn test_masked_input_value_and_styled_operations() {
@@ -2750,9 +2672,7 @@ fn test_masked_input_value_and_styled_operations() {
     assert_eq!(input.get_value(), "");
 }
 
-// =========================================================================
 // Stress tests - long builder chains
-// =========================================================================
 
 #[test]
 fn test_masked_input_long_class_chain() {
@@ -2791,9 +2711,7 @@ fn test_masked_input_many_add_remove_operations() {
     assert!(input.get_classes().is_empty());
 }
 
-// =========================================================================
 // Helper functions with props
-// =========================================================================
 
 #[test]
 fn test_masked_input_helper_with_props() {
@@ -2826,9 +2744,7 @@ fn test_credit_card_input_helper_with_props() {
     assert!(card.has_class("financial"));
 }
 
-// =========================================================================
 // Clone and Debug with props
-// =========================================================================
 
 #[test]
 fn test_masked_input_clone_preserves_props() {
@@ -2852,9 +2768,7 @@ fn test_masked_input_debug_includes_props() {
     assert!(debug_str.contains("MaskedInput"));
 }
 
-// =========================================================================
 // Validation state with styled operations
-// =========================================================================
 
 #[test]
 fn test_masked_input_validation_with_class_changes() {
@@ -2874,9 +2788,7 @@ fn test_masked_input_validation_with_class_changes() {
     assert!(!input.has_class("invalid"));
 }
 
-// =========================================================================
 // Reveal functionality with styled operations
-// =========================================================================
 
 #[test]
 fn test_masked_input_reveal_with_class_toggling() {
@@ -2897,9 +2809,7 @@ fn test_masked_input_reveal_with_class_toggling() {
     assert!(!input.has_class("revealed"));
 }
 
-// =========================================================================
 // Peek mode with styled operations
-// =========================================================================
 
 #[test]
 fn test_masked_input_peek_with_class_operations() {
@@ -2916,9 +2826,7 @@ fn test_masked_input_peek_with_class_operations() {
     assert!(input.has_class("peeking"));
 }
 
-// =========================================================================
 // Additional edge case tests for set_id
-// =========================================================================
 
 #[test]
 fn test_masked_input_set_id_empty_string_getter() {
@@ -2929,9 +2837,7 @@ fn test_masked_input_set_id_empty_string_getter() {
     assert_eq!(View::id(&input), Some(""));
 }
 
-// =========================================================================
 // Password builder preset with props - helper integration
-// =========================================================================
 
 #[test]
 fn test_masked_input_password_helper_with_props_integration() {

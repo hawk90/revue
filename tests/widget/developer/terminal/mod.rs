@@ -31,9 +31,7 @@ fn row(buffer: &Buffer, y: u16) -> String {
         .collect()
 }
 
-// =============================================================================
 // ANSI Parser Tests (via rendering)
-// =============================================================================
 
 #[test]
 fn test_ansi_normal_mode() {
@@ -126,9 +124,7 @@ fn test_ansi_nested_sequences() {
     assert!(cell.modifier.contains(Modifier::UNDERLINE));
 }
 
-// =============================================================================
 // SGR (Select Graphic Rendition) Tests
-// =============================================================================
 
 #[test]
 fn test_sgr_reset() {
@@ -317,9 +313,7 @@ fn test_sgr_all_modifiers() {
     assert!(modifiers.contains(Modifier::CROSSED_OUT));
 }
 
-// =============================================================================
 // Color SGR Tests
-// =============================================================================
 
 #[test]
 fn test_sgr_fg_standard_colors() {
@@ -474,9 +468,7 @@ fn test_sgr_bg_rgb_color() {
     );
 }
 
-// =============================================================================
 // Terminal Behavior Tests
-// =============================================================================
 
 #[test]
 fn test_terminal_line_wrapping() {

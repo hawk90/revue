@@ -456,9 +456,7 @@ fn test_input_css_colors_from_context() {
     assert_eq!(buffer.get(1, 1).unwrap().fg, Some(Color::RED));
 }
 
-// =========================================================================
 // Input constructor tests (private field access)
-// =========================================================================
 
 #[test]
 fn test_input_placeholder_builder() {
@@ -521,9 +519,7 @@ fn test_input_clone() {
     assert!(input2.focused);
 }
 
-// =========================================================================
 // editing.rs tests (private field access)
-// =========================================================================
 
 #[test]
 fn test_input_clear_resets_cursor() {
@@ -541,9 +537,7 @@ fn test_input_clear_clears_selection() {
     assert!(!input.has_selection());
 }
 
-// =========================================================================
 // handler.rs tests (private field access)
-// =========================================================================
 
 #[test]
 fn test_input_handle_key_char_inserts() {
@@ -857,9 +851,7 @@ fn test_input_handle_key_event_ctrl_y_redo() {
     assert_eq!(input.text(), "a");
 }
 
-// =========================================================================
 // selection.rs public API tests
-// =========================================================================
 
 #[test]
 fn test_input_selection_returns_none_when_no_selection() {
@@ -1137,9 +1129,7 @@ fn test_input_paste_at_end() {
     assert_eq!(input.text(), "hello world");
 }
 
-// =========================================================================
 // undo.rs public API tests: undo(), redo(), can_undo(), can_redo(), clear_history()
-// =========================================================================
 
 #[test]
 fn test_input_undo_returns_true_when_history_exists() {
@@ -1346,9 +1336,7 @@ fn test_input_clear_history_can_be_called_multiple_times() {
     assert!(!input.can_undo());
 }
 
-// =========================================================================
 // Combined/integration tests
-// =========================================================================
 
 #[test]
 fn test_input_undo_redo_cycle() {

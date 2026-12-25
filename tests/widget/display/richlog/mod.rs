@@ -53,9 +53,7 @@ fn bare() -> RichLog {
     RichLog::new().timestamps(false).sources(false).icons(false)
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Constructor and builder tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_new() {
@@ -195,9 +193,7 @@ fn test_richlog_chained_builders() {
     assert_eq!(buffer.get(29, 0).unwrap().bg, Some(Color::BLACK));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // LogEntry tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_log_entry_new() {
@@ -308,9 +304,7 @@ fn test_log_entry_chained_builders() {
     assert_eq!(entry.details.len(), 2);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // LogLevel tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_log_level_partial_ord() {
@@ -363,9 +357,7 @@ fn test_log_level_default() {
     assert_eq!(default_level, LogLevel::Info);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Entry management tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_log() {
@@ -468,9 +460,7 @@ fn test_richlog_max_entries_zero() {
     assert_eq!(log.len(), 2);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Scrolling tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_scroll_up() {
@@ -587,9 +577,7 @@ fn test_richlog_scroll_to_top_disables_auto_scroll() {
     assert_eq!(text(&log, 10, 3), ["m0", "m1", "m2"]);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Key handling tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_handle_key_up() {
@@ -713,9 +701,7 @@ fn test_richlog_handle_key_unhandled() {
     assert!(!handled);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Selection tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_select_next() {
@@ -785,9 +771,7 @@ fn test_richlog_toggle_selected_no_selection() {
     assert_eq!(rows(&log, 20, 2), ["Message", ""]);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Rendering tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_render_empty() {
@@ -972,9 +956,7 @@ fn test_richlog_render_small_area() {
     assert_eq!(row(&buffer, 1), "");
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Rich text tests (log level colors and formatting)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_trace_level_rendering() {
@@ -1129,9 +1111,7 @@ fn test_richlog_long_message_truncation() {
     assert!((20..30).all(|x| buffer.get(x, 0).unwrap().symbol == ' '));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Edge cases
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_empty_entry() {
@@ -1231,9 +1211,7 @@ fn test_richlog_max_entries_with_scroll() {
     assert_eq!(text(&log, 20, 3), ["Message 5", "Message 6", "Message 7"]);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // CSS integration tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_css_id() {
@@ -1282,9 +1260,7 @@ fn test_richlog_builder_with_css() {
     assert!(log.has_class("scrollable"));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Clone and Debug tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_log_entry_clone() {
@@ -1314,9 +1290,7 @@ fn test_log_entry_debug_formatting() {
     assert!(debug.contains("Debug test"));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Integration tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_full_workflow() {
@@ -1420,9 +1394,7 @@ fn test_richlog_render_zero_sized_area_with_entries() {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // The view scrolls in rows (#973)
-// ─────────────────────────────────────────────────────────────────────────
 
 /// Up used to count from the last entry, so the first presses after
 /// following changed nothing on screen.

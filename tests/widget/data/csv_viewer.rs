@@ -216,9 +216,7 @@ fn test_csv_viewer_delimiter_builder() {
     assert_eq!(viewer.row_count(), 0);
 }
 
-// =============================================================================
 // Parsing edge cases
-// =============================================================================
 
 #[test]
 fn test_csv_empty_content() {
@@ -280,9 +278,7 @@ fn test_csv_header_only() {
     assert_eq!(viewer.get_header(1), Some("Age"));
 }
 
-// =============================================================================
 // Sorting verification
-// =============================================================================
 
 #[test]
 fn test_csv_sort_ascending_order() {
@@ -336,9 +332,7 @@ fn test_csv_sort_empty_cells() {
     assert_eq!(viewer.sort_order, revue::widget::CsvSortOrder::Ascending);
 }
 
-// =============================================================================
 // Navigation boundary tests
-// =============================================================================
 
 #[test]
 fn test_csv_select_up_at_top() {
@@ -390,9 +384,7 @@ fn test_csv_page_up_beyond_start() {
     assert_eq!(viewer.selected_row(), 0);
 }
 
-// =============================================================================
 // Search edge cases
-// =============================================================================
 
 #[test]
 fn test_csv_search_empty_query() {
@@ -460,9 +452,7 @@ fn test_csv_next_match_no_matches() {
     viewer.prev_match(); // Should not panic
 }
 
-// =============================================================================
 // Column width / row number width
-// =============================================================================
 
 #[test]
 fn test_csv_column_widths_clamped() {
@@ -547,9 +537,7 @@ fn test_search_skips_cells_past_the_shown_columns() {
     assert_eq!((viewer.selected_row(), viewer.selected_col()), (1, 0));
 }
 
-// =========================================================================
 // Render helpers
-// =========================================================================
 
 fn render(viewer: &CsvViewer, width: u16, height: u16) -> Buffer {
     let mut buffer = Buffer::new(width, height);
@@ -594,9 +582,7 @@ fn walk(viewer: &CsvViewer, col: usize) -> Vec<String> {
     out
 }
 
-// =========================================================================
 // Empty input
-// =========================================================================
 
 #[test]
 fn test_csv_empty_viewer_survives_every_action() {
@@ -642,9 +628,7 @@ fn test_csv_empty_content_without_header() {
     render(&v, 20, 4);
 }
 
-// =========================================================================
 // #856: selection and search follow the shown order after sorting
-// =========================================================================
 
 #[test]
 fn test_csv_sort_keeps_the_selected_record() {
@@ -767,9 +751,7 @@ fn test_csv_has_header_reruns_the_search() {
     assert_eq!(v.match_count(), 1);
 }
 
-// =========================================================================
 // Edge values
-// =========================================================================
 
 #[test]
 fn test_csv_tiny_areas() {
@@ -824,9 +806,7 @@ fn test_csv_scrolls_to_a_selection_past_the_view() {
     );
 }
 
-// =========================================================================
 // Matrix
-// =========================================================================
 
 mod matrix {
     use super::*;
@@ -981,9 +961,7 @@ mod matrix {
     }
 }
 
-// =========================================================================
 // Cross-module
-// =========================================================================
 
 /// In a vstack with a sibling, through the stylesheet and DOM path: a sorted
 /// viewer highlights the selected record and plain cells take `color`.
@@ -1021,9 +999,7 @@ fn test_csv_in_a_stack_with_a_stylesheet() {
     );
 }
 
-// =========================================================================
 // #969: the sort indicator, ragged rows, the view
-// =========================================================================
 
 #[test]
 fn test_csv_sort_indicator_survives_a_narrow_column() {

@@ -862,9 +862,7 @@ fn the_tags_up_to_the_cursor_fill_an_area_at_an_offset() {
     assert_eq!(cols(&b, 1, 0, 20), "    … [bb] [cc]  ▼  ");
 }
 
-// =========================================================================
 // The header row keeps its arrow (#1093)
-// =========================================================================
 
 /// The default width shows the longest option as a tag
 #[test]

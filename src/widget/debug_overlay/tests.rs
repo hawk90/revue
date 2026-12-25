@@ -32,9 +32,7 @@ fn test_global_debug_state() {
     assert!(!is_debug_enabled());
 }
 
-// =========================================================================
 // DebugOverlay builder tests
-// =========================================================================
 
 #[test]
 fn test_debug_overlay_visible() {
@@ -80,9 +78,7 @@ fn test_debug_overlay_position_bottom_right() {
     assert_eq!(overlay.config.position, DebugPosition::BottomRight);
 }
 
-// =========================================================================
 // DebugOverlay method tests
-// =========================================================================
 
 #[test]
 fn test_debug_overlay_metrics_mut() {
@@ -133,9 +129,7 @@ fn test_debug_overlay_clear_widgets() {
     assert!(overlay.widgets.is_empty());
 }
 
-// =========================================================================
 // Builder chain tests
-// =========================================================================
 
 #[test]
 fn test_debug_overlay_builder_chain() {
@@ -156,9 +150,7 @@ fn test_debug_overlay_builder_chain() {
     assert_eq!(overlay.config.width, 50);
 }
 
-// =========================================================================
 // Global debug state tests
-// =========================================================================
 
 #[test]
 #[serial]

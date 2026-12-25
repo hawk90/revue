@@ -11,9 +11,7 @@ use crate::widget::data::chart::chart_common::plot::thin_ticks;
 use crate::widget::data::chart::chart_common::AxisFormat;
 use crate::widget::traits::RenderContext;
 
-// ============================================================================
 // Number labels (#1659)
-// ============================================================================
 
 /// A lone `…` in `width` columns, nothing at width 0
 fn lone_ellipsis(width: usize) -> String {

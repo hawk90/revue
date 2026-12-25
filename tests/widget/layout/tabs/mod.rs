@@ -187,9 +187,7 @@ fn test_tabs_render_small_area() {
     assert_eq!(row(&draw(&t, 3, 1), 0), " Te");
 }
 
-// =============================================================================
 // Additional comprehensive tests for improved coverage
-// =============================================================================
 
 #[test]
 fn test_tabs_single_tab() {
@@ -717,9 +715,7 @@ fn test_tabs_meta() {
     assert!(meta.classes.contains("class2"));
 }
 
-// =============================================================================
 // Additional Edge Cases
-// =============================================================================
 
 #[test]
 fn test_tabs_unicode_labels() {

@@ -12,10 +12,8 @@ use revue::widget::{
     skeleton, skeleton_avatar, skeleton_paragraph, skeleton_text, Skeleton, SkeletonShape, View,
 };
 
-// =============================================================================
 // Constructor and Builder Tests
 // 생성자 및 빌더 테스트
-// =============================================================================
 
 #[test]
 fn test_skeleton_new() {
@@ -255,10 +253,8 @@ fn test_skeleton_builder_classes_no_duplicates() {
     assert_eq!(classes, &["test".to_string(), "other".to_string()]);
 }
 
-// =============================================================================
 // SkeletonShape Tests
 // 스켈레톤 모양 테스트
-// =============================================================================
 
 #[test]
 fn test_skeleton_shape_rectangle_default() {
@@ -307,10 +303,8 @@ fn test_skeleton_shape_not_equal() {
     assert_ne!(SkeletonShape::Paragraph, SkeletonShape::Rectangle);
 }
 
-// =============================================================================
 // Animation Tests
 // 애니메이션 테스트
-// =============================================================================
 
 #[test]
 fn test_skeleton_animate_default_enabled() {
@@ -434,10 +428,8 @@ fn test_skeleton_animation_cycle() {
     }
 }
 
-// =============================================================================
 // Render Tests - Rectangle Shape
 // 렌더링 테스트 - 직사각형 모양
-// =============================================================================
 
 #[test]
 fn test_skeleton_render_rectangle_basic() {
@@ -541,10 +533,8 @@ fn test_skeleton_render_rectangle_with_offset() {
     assert_eq!(buffer.get(10, 2).unwrap().symbol, ' ');
 }
 
-// =============================================================================
 // Render Tests - Circle Shape
 // 렌더링 테스트 - 원형 모양
-// =============================================================================
 
 #[test]
 fn test_skeleton_render_circle_size_1() {
@@ -647,10 +637,8 @@ fn test_skeleton_render_circle_clipped() {
     assert_eq!(buffer.get(1, 1).unwrap().symbol, '╯');
 }
 
-// =============================================================================
 // Render Tests - Paragraph Shape
 // 렌더링 테스트 - 문단 모양
-// =============================================================================
 
 #[test]
 fn test_skeleton_render_paragraph_basic() {
@@ -770,10 +758,8 @@ fn test_skeleton_render_paragraph_clipped_to_area() {
     assert!(buffer.get(0, 1).unwrap().symbol != ' ');
 }
 
-// =============================================================================
 // Edge Cases Tests
 // 엣지 케이스 테스트
-// =============================================================================
 
 #[test]
 fn test_skeleton_render_zero_width() {
@@ -858,10 +844,8 @@ fn test_skeleton_large_frame_value() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '▒');
 }
 
-// =============================================================================
 // StyledView Trait Tests
 // StyledView 트레이트 테스트
-// =============================================================================
 
 #[test]
 fn test_skeleton_styled_view_set_id() {
@@ -927,10 +911,8 @@ fn test_skeleton_styled_view_has_class() {
     assert!(!StyledView::has_class(&s, "absent"));
 }
 
-// =============================================================================
 // View Trait Tests
 // View 트레이트 테스트
-// =============================================================================
 
 #[test]
 fn test_skeleton_view_widget_type() {
@@ -980,10 +962,8 @@ fn test_skeleton_view_children_default() {
     assert!(View::children(&s).is_empty());
 }
 
-// =============================================================================
 // Color Tests
 // 색상 테스트
-// =============================================================================
 
 #[test]
 fn test_skeleton_custom_color() {
@@ -1047,10 +1027,8 @@ fn test_skeleton_render_paragraph_with_custom_color() {
     assert_eq!(buffer.get(0, 2).unwrap().fg, Some(Color::WHITE));
 }
 
-// =============================================================================
 // Complex Builder Chain Tests
 // 복합 빌더 체인 테스트
-// =============================================================================
 
 #[test]
 fn test_skeleton_complex_builder_chain() {
@@ -1105,10 +1083,8 @@ fn test_skeleton_text_helper_render() {
     }
 }
 
-// =============================================================================
 // Paragraph Edge Cases
 // 문단 엣지 케이스
-// =============================================================================
 
 #[test]
 fn test_skeleton_paragraph_last_line_shorter() {

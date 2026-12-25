@@ -110,9 +110,7 @@ fn test_unicode_highlighting() {
     assert!(spans[2].highlighted); // 하
 }
 
-// =========================================================================
 // Chars whose lowercase has another length (#875)
-// =========================================================================
 
 #[test]
 fn test_highlight_substring_after_a_char_that_lowercases_to_two() {

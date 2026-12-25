@@ -4,9 +4,7 @@ use revue::widget::data::virtuallist::types::{
     HeightCalculator, ItemRenderer, ScrollAlignment, ScrollMode,
 };
 
-// =========================================================================
 // ScrollMode enum tests
-// =========================================================================
 
 #[test]
 fn test_scroll_mode_default() {
@@ -42,9 +40,7 @@ fn test_scroll_mode_debug() {
     assert!(debug_str.contains("Smooth"));
 }
 
-// =========================================================================
 // ScrollAlignment enum tests
-// =========================================================================
 
 #[test]
 fn test_scroll_alignment_default() {
@@ -81,9 +77,7 @@ fn test_scroll_alignment_debug() {
     assert!(debug_str.contains("Nearest"));
 }
 
-// =========================================================================
 // Type alias tests
-// =========================================================================
 
 #[test]
 fn test_item_renderer_type() {

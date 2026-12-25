@@ -4,9 +4,7 @@
 use revue::event::{Key, KeyEvent};
 use revue::widget::{VimAction, VimCommandResult, VimMode, VimMotion, VimState};
 
-// =========================================================================
 // #1081 and #1363: the keys the public types promise
-// =========================================================================
 
 #[test]
 fn test_vim_r_waits_for_the_replacement_char() {

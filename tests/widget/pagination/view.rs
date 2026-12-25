@@ -309,9 +309,7 @@ proptest! {
     }
 }
 
-// ---------------------------------------------------------------------------
 // Huge values, no pages, and rows too narrow for the window (#1104, #1371)
-// ---------------------------------------------------------------------------
 
 /// The page tokens of a Full row, buttons dropped
 fn page_numbers(tokens: &[Token]) -> Vec<u16> {

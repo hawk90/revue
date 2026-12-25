@@ -10,9 +10,7 @@ use revue::widget::BorderType;
 use revue::widget::Text;
 use revue::widget::View;
 
-// =========================================================================
 // BorderType enum tests
-// =========================================================================
 
 #[test]
 fn test_border_type_default() {
@@ -74,9 +72,7 @@ fn test_border_type_debug() {
     assert!(debug_str.contains("Single"));
 }
 
-// =========================================================================
 // BorderType::chars tests
-// =========================================================================
 
 #[test]
 fn test_border_type_chars_none() {
@@ -144,9 +140,7 @@ fn test_border_type_chars_ascii() {
     assert_eq!(chars.vertical, '|');
 }
 
-// =========================================================================
 // Border::new and default tests
-// =========================================================================
 
 #[test]
 fn test_border_new() {
@@ -163,9 +157,7 @@ fn test_border_default() {
     assert_eq!(b.get_border_type(), BorderType::Single);
 }
 
-// =========================================================================
 // Border builder tests
-// =========================================================================
 
 #[test]
 fn test_border_child() {
@@ -225,9 +217,7 @@ fn test_border_builder_chain() {
     assert_eq!(b.get_bg(), Some(Color::BLACK));
 }
 
-// =========================================================================
 // Border preset tests
-// =========================================================================
 
 #[test]
 fn test_border_types() {
@@ -276,9 +266,7 @@ fn test_border_success_box() {
     assert_eq!(b.get_fg(), Some(Color::GREEN));
 }
 
-// =========================================================================
 // Helper function tests
-// =========================================================================
 
 #[test]
 fn test_border_helper() {
@@ -286,9 +274,7 @@ fn test_border_helper() {
     assert_eq!(b.get_border_type(), BorderType::Single);
 }
 
-// =========================================================================
 // Border rendering tests
-// =========================================================================
 
 #[test]
 fn test_border_render_single() {
@@ -463,9 +449,7 @@ fn test_border_render_too_small() {
     assert_eq!(buffer.get(0, 0).unwrap().fg, None);
 }
 
-// =========================================================================
 // Border title tests
-// =========================================================================
 
 #[test]
 fn test_border_with_title() {
@@ -531,9 +515,7 @@ fn test_border_with_title_unicode() {
     assert_eq!(row_text(&buffer, 0), "┌─🔧 Settings──────┐");
 }
 
-// =========================================================================
 // Border child tests
-// =========================================================================
 
 #[test]
 fn test_border_with_child() {
@@ -580,9 +562,7 @@ fn test_border_child_area() {
     assert_eq!(buffer.get(11, 7).unwrap().symbol, '┘');
 }
 
-// =========================================================================
 // draw_border utility tests
-// =========================================================================
 
 #[test]
 fn test_draw_border_utility() {
@@ -705,9 +685,7 @@ fn test_draw_border_all_types() {
     }
 }
 
-// =========================================================================
 // Border edge case tests
-// =========================================================================
 
 #[test]
 fn test_border_offset_area() {

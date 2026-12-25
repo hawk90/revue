@@ -9,13 +9,7 @@ use crate::render::Buffer;
 use crate::style::Color;
 use crate::widget::traits::View;
 
-// =========================================================================
-// Constructor tests
-// =========================================================================
-
-// =========================================================================
 // Builder method tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_color() {
@@ -106,9 +100,7 @@ fn test_color_picker_size_minimum() {
     assert_eq!(cp.height, 6); // min is 6
 }
 
-// =========================================================================
 // Getter method tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_get_color() {
@@ -134,9 +126,7 @@ fn test_color_picker_hex_string_custom() {
     assert_eq!(cp.hex_string(), "#FF8040");
 }
 
-// =========================================================================
 // Setter method tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_set_color_red() {
@@ -195,9 +185,7 @@ fn test_color_picker_set_hex_empty() {
     assert!(!result);
 }
 
-// =========================================================================
 // State-changing method tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_next_mode() {
@@ -238,9 +226,7 @@ fn test_color_picker_next_mode_from_hex() {
     assert_eq!(cp.mode, ColorPickerMode::Palette);
 }
 
-// =========================================================================
 // Key handling tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_handle_key_palette_left() {
@@ -476,9 +462,7 @@ fn test_color_picker_handle_key_hex_auto_complete() {
     assert_eq!(cp.get_color(), Color::RED);
 }
 
-// =========================================================================
 // CSS integration tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_css_id() {
@@ -520,9 +504,7 @@ fn test_color_picker_styled_view() {
     assert!(meta.classes.iter().any(|c| c == "error"));
 }
 
-// =========================================================================
 // Render tests
-// =========================================================================
 
 #[test]
 fn test_render() {
@@ -556,9 +538,7 @@ fn test_render_with_border() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
 }
 
-// =========================================================================
 // Utility function tests (keep existing)
-// =========================================================================
 
 #[test]
 fn test_rgb_to_hsl() {
@@ -593,9 +573,7 @@ fn test_palette_colors() {
     assert_eq!(material.len(), 30);
 }
 
-// =========================================================================
 // Helper function tests
-// =========================================================================
 
 #[test]
 fn test_helper() {

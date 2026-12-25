@@ -2,9 +2,7 @@
 //!
 //! Common text processing functions used across widgets.
 
-// =============================================================================
 // Character Index Utilities (UTF-8 safe)
-// =============================================================================
 
 /// Get byte index from character index in a string
 ///

@@ -782,9 +782,7 @@ mod tests {
         assert!(summary.contains("render"));
     }
 
-    // =========================================================================
     // Additional profiler tests
-    // =========================================================================
 
     #[test]
     fn test_profiler_default() {

@@ -29,9 +29,7 @@ fn numbered(n: usize) -> Vec<Vec<String>> {
     (0..n).map(|i| vec![format!("{}", i)]).collect()
 }
 
-// =========================================================================
 // Constructors and helpers
-// =========================================================================
 
 #[test]
 fn test_table_new() {
@@ -147,9 +145,7 @@ fn test_table_default_style() {
     assert_eq!(other.bg, None);
 }
 
-// =========================================================================
 // Rows
-// =========================================================================
 
 #[test]
 fn test_table_rows_builder() {
@@ -218,9 +214,7 @@ fn test_table_unicode_content() {
     assert_eq!(buffer.get(8, 3).unwrap().symbol, '🎉');
 }
 
-// =========================================================================
 // Selection and navigation (no wrap)
-// =========================================================================
 
 #[test]
 fn test_table_selection() {
@@ -334,9 +328,7 @@ fn test_table_selection_moves_highlight() {
     assert_eq!(buffer.get(1, 4).unwrap().bg, Some(Color::YELLOW));
 }
 
-// =========================================================================
 // Paging
-// =========================================================================
 
 #[test]
 fn test_table_page_down() {
@@ -394,9 +386,7 @@ fn test_table_jump_to() {
     assert_eq!(t.selected_index(), 19);
 }
 
-// =========================================================================
 // Styling
-// =========================================================================
 
 #[test]
 fn test_table_selected_style() {
@@ -471,9 +461,7 @@ fn test_table_full_builder_chain() {
     assert_eq!(buffer.get(0, 1).unwrap().bg, Some(Color::BLUE));
 }
 
-// =========================================================================
 // Column
-// =========================================================================
 
 #[test]
 fn test_column_builder() {
@@ -549,9 +537,7 @@ fn test_column_helper() {
     assert_eq!(col.width, 25);
 }
 
-// =========================================================================
 // Virtual scroll
-// =========================================================================
 
 /// Rows 0..n in a borderless one-column table, `viewport` rows high
 /// (plus the header line).
@@ -640,9 +626,7 @@ fn test_table_virtual_scroll_keeps_selection_visible() {
     }
 }
 
-// =========================================================================
 // Empty input, edge values and the option matrix
-// =========================================================================
 
 /// The text of row `y` with box-drawing and scrollbar characters removed.
 fn cell_text(buffer: &Buffer, y: u16) -> String {
@@ -812,9 +796,7 @@ fn test_table_option_matrix() {
     }
 }
 
-// =========================================================================
 // Combined with other modules
-// =========================================================================
 
 /// Drawn into an offset sub-area (as a layout parent does), a scrolled table
 /// stays inside it and leaves the surrounding cells alone.
@@ -1019,9 +1001,7 @@ mod snapshots {
     }
 }
 
-// =========================================================================
 // Model: moves and draws at changing heights (#1162)
-// =========================================================================
 
 mod model {
     use super::{render, row_text};

@@ -5,9 +5,7 @@
 use revue::a11y::{AccessibilityTree, AccessibilityTreeBuilder, TreeNode};
 use revue::utils::accessibility::{AccessibleState, Role};
 
-// =============================================================================
 // TreeNode Tests
-// =============================================================================
 
 #[test]
 fn test_tree_node_builder_pattern() {
@@ -115,9 +113,7 @@ fn test_tree_node_focusable() {
     assert!(!container.is_focusable());
 }
 
-// =============================================================================
 // AccessibilityTree Tests
-// =============================================================================
 
 #[test]
 fn test_tree_new() {
@@ -466,9 +462,7 @@ fn test_tree_nodes_iterator() {
     assert_eq!(count, 3);
 }
 
-// =============================================================================
 // AccessibilityTreeBuilder Tests
-// =============================================================================
 
 #[test]
 fn test_builder_nested_groups() {
@@ -534,9 +528,7 @@ fn test_builder_default() {
     assert!(tree.is_empty());
 }
 
-// =============================================================================
 // Integration Tests
-// =============================================================================
 
 #[test]
 fn test_complex_navigation_scenario() {
@@ -591,9 +583,7 @@ fn test_focus_updates_node_state() {
     assert!(tree.get(&"btn2".to_string()).unwrap().state.focused);
 }
 
-// =============================================================================
 // Document order
-// =============================================================================
 
 fn focus_ids_forward(tree: &mut AccessibilityTree, steps: usize) -> Vec<String> {
     (0..steps)

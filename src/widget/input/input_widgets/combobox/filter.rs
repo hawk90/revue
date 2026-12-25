@@ -12,9 +12,7 @@ pub(super) enum DisplayRow<'a> {
 }
 
 impl Combobox {
-    // ─────────────────────────────────────────────────────────────────────────
     // Filtering
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Update filtered options based on input
     pub fn update_filter(&mut self) {

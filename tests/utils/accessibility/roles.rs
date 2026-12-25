@@ -2,9 +2,7 @@
 
 use revue::utils::accessibility::Role;
 
-// =========================================================================
 // Role::name() tests
-// =========================================================================
 
 #[test]
 fn test_role_name_generic() {
@@ -191,9 +189,7 @@ fn test_role_name_toolbar() {
     assert_eq!(Role::Toolbar.name(), "toolbar");
 }
 
-// =========================================================================
 // Role::is_interactive() tests
-// =========================================================================
 
 #[test]
 fn test_role_button_is_interactive() {
@@ -300,9 +296,7 @@ fn test_role_progress_not_interactive() {
     assert!(!Role::Progress.is_interactive());
 }
 
-// =========================================================================
 // Role::is_landmark() tests
-// =========================================================================
 
 #[test]
 fn test_role_navigation_is_landmark() {
@@ -354,9 +348,7 @@ fn test_role_table_not_landmark() {
     assert!(!Role::Table.is_landmark());
 }
 
-// =========================================================================
 // Role trait implementation tests
-// =========================================================================
 
 #[test]
 fn test_role_partial_eq() {

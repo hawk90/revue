@@ -9,9 +9,7 @@ mod render;
 use revue::event::Key;
 use revue::widget::{input, Input};
 
-// =========================================================================
 // Input constructor tests (builder pattern)
-// =========================================================================
 
 #[test]
 fn test_input_new_creates_empty_input() {
@@ -71,9 +69,7 @@ fn test_input_value_builder_with_unicode() {
     assert_eq!(input.cursor(), 3); // 3 characters
 }
 
-// =========================================================================
 // editing.rs public API tests: clear(), set_value()
-// =========================================================================
 
 #[test]
 fn test_input_clear_clears_value() {
@@ -152,9 +148,7 @@ fn test_input_set_value_overwrites_existing() {
     assert_eq!(input.text(), "new text");
 }
 
-// =========================================================================
 // selection.rs public API tests
-// =========================================================================
 
 #[test]
 fn test_input_select_all_then_undo() {
@@ -177,9 +171,7 @@ fn test_input_clone_independence() {
     assert_eq!(i2.text(), "test");
 }
 
-// =========================================================================
 // Undo history limit
-// =========================================================================
 
 #[test]
 fn test_input_undo_history_keeps_last_100_edits() {

@@ -87,9 +87,7 @@ impl ColorType {
     /// Transparent (fully transparent black)
     pub const TRANSPARENT: ColorType = ColorType::rgba(0, 0, 0, 0);
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Interaction Color Helpers
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Darken the color by subtracting from RGB components
     ///

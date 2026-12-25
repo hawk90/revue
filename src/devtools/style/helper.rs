@@ -69,9 +69,7 @@ mod tests {
         ctx.draw_text(2, "Unicode: 你好", Color::rgb(0, 255, 0));
     }
 
-    // =========================================================================
     // Additional devtools style helper tests
-    // =========================================================================
 
     #[test]
     fn test_render_ctx_with_zero_x() {

@@ -12,9 +12,7 @@ fn sym(buffer: &Buffer, x: u16, y: u16) -> char {
     buffer.get(x, y).map(|c| c.symbol).unwrap_or('\0')
 }
 
-// =========================================================================
 // BrailleGrid::new tests
-// =========================================================================
 
 #[test]
 fn test_braille_grid_new_small() {
@@ -39,13 +37,7 @@ fn test_braille_grid_new_single_cell() {
     assert_eq!(grid.cells().len(), 1);
 }
 
-// =========================================================================
-// width and height tests
-// =========================================================================
-
-// =========================================================================
 // set tests
-// =========================================================================
 
 #[test]
 fn test_braille_grid_set_single_dot() {
@@ -140,9 +132,7 @@ fn test_braille_grid_set_different_cells() {
     assert_ne!(grid.cells()[10], 0); // cell (0,1) is at index 10
 }
 
-// =========================================================================
 // clear tests
-// =========================================================================
 
 #[test]
 fn test_braille_grid_clear() {
@@ -178,9 +168,7 @@ fn test_braille_grid_clear_multiple_times() {
     assert!(grid.cells().iter().all(|&c| c == 0));
 }
 
-// =========================================================================
 // get_char tests
-// =========================================================================
 
 #[test]
 fn test_braille_grid_get_char_empty() {
@@ -227,9 +215,7 @@ fn test_braille_grid_get_char_different_cells() {
     assert_eq!(ch2, '⠁');
 }
 
-// =========================================================================
 // render tests
-// =========================================================================
 
 #[test]
 fn test_braille_grid_render() {
@@ -286,9 +272,7 @@ fn test_braille_grid_render_with_color() {
     assert_eq!(cell.fg, Some(Color::GREEN));
 }
 
-// =========================================================================
 // composite_layer tests
-// =========================================================================
 
 #[test]
 fn test_braille_grid_composite_layer() {
@@ -387,9 +371,7 @@ fn test_braille_grid_composite_empty_layer() {
     assert!(grid.cells().iter().all(|&c| c == 0));
 }
 
-// =========================================================================
 // cells and colors accessor tests
-// =========================================================================
 
 #[test]
 fn test_braille_grid_cells() {
@@ -412,9 +394,7 @@ fn test_braille_grid_colors_after_set() {
     assert_eq!(grid.colors()[0], Some(Color::RED));
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 #[test]
 fn test_braille_grid_set_same_dot_multiple_times() {

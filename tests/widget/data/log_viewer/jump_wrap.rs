@@ -21,9 +21,7 @@ fn test_log_viewer_jump_to_timestamp() {
     viewer.jump_to_timestamp(2000);
 }
 
-// =============================================================================
 // LogViewer Wrap Tests
-// =============================================================================
 
 #[test]
 fn test_log_viewer_wrap_toggle() {
@@ -33,9 +31,7 @@ fn test_log_viewer_wrap_toggle() {
     viewer.toggle_wrap();
 }
 
-// =============================================================================
 // LogViewer Expand Tests
-// =============================================================================
 
 #[test]
 fn test_log_viewer_expand_toggle() {
@@ -46,9 +42,7 @@ fn test_log_viewer_expand_toggle() {
     viewer.toggle_selected_expanded();
 }
 
-// =============================================================================
 // JSON Parsing Edge Cases
-// =============================================================================
 
 #[test]
 fn test_json_parsing_nested_objects() {
@@ -94,9 +88,7 @@ fn test_json_parsing_alternative_field_names() {
     assert_eq!(entry2.source, Some("main".to_string()));
 }
 
-// =============================================================================
 // Standard Format Parsing Tests
-// =============================================================================
 
 #[test]
 fn test_standard_format_iso_timestamp() {

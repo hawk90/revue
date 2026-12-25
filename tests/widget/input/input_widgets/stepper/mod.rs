@@ -35,9 +35,7 @@ fn fg_at(s: &Stepper, w: u16, h: u16, x: u16, y: u16) -> Option<Color> {
     buffer.get(x, y).unwrap().fg
 }
 
-// =============================================================================
 // StepStatus Tests
-// =============================================================================
 
 #[test]
 fn test_step_status_default() {
@@ -94,9 +92,7 @@ fn test_step_status_icons() {
     }
 }
 
-// =============================================================================
 // Step Tests
-// =============================================================================
 
 #[test]
 fn test_step_new() {
@@ -223,9 +219,7 @@ fn test_step_debug() {
     assert!(debug_str.contains("Test"));
 }
 
-// =============================================================================
 // StepperOrientation Tests
-// =============================================================================
 
 #[test]
 fn test_stepper_orientation_default() {
@@ -263,9 +257,7 @@ fn test_stepper_orientation_all_variants() {
     assert_eq!(variants.len(), 2);
 }
 
-// =============================================================================
 // StepperStyle Tests
-// =============================================================================
 
 #[test]
 fn test_stepper_style_default() {
@@ -305,9 +297,7 @@ fn test_stepper_style_all_variants() {
     assert_eq!(variants.len(), 4);
 }
 
-// =============================================================================
 // Stepper Constructor Tests
-// =============================================================================
 
 #[test]
 fn test_stepper_new() {
@@ -363,9 +353,7 @@ fn test_stepper_steps_builder() {
     assert_eq!(s.len(), 3);
 }
 
-// =============================================================================
 // Stepper Builder Tests
-// =============================================================================
 
 #[test]
 fn test_stepper_orientation_horizontal() {
@@ -491,9 +479,7 @@ fn test_stepper_current_clamped() {
     assert_eq!(s.current_step().unwrap().title, "B");
 }
 
-// =============================================================================
 // Stepper Navigation Tests
-// =============================================================================
 
 #[test]
 fn test_stepper_next_step() {
@@ -585,9 +571,7 @@ fn test_stepper_complete_current_empty() {
     assert!(s.current_step().is_none());
 }
 
-// =============================================================================
 // Stepper State Query Tests
-// =============================================================================
 
 #[test]
 fn test_stepper_len_empty() {
@@ -696,9 +680,7 @@ fn test_stepper_progress_all_completed() {
     assert_eq!(stepper.progress(), 1.0);
 }
 
-// =============================================================================
 // Stepper Status Management Tests
-// =============================================================================
 
 #[test]
 fn test_stepper_mark_error() {
@@ -765,9 +747,7 @@ fn test_stepper_update_statuses_preserves_skipped() {
     assert_eq!(s.current_step().unwrap().status, StepStatus::Skipped);
 }
 
-// =============================================================================
 // Stepper Clone and Debug Tests
-// =============================================================================
 
 #[test]
 fn test_stepper_clone() {
@@ -787,9 +767,7 @@ fn test_stepper_debug() {
     assert!(debug_str.contains("Stepper"));
 }
 
-// =============================================================================
 // Helper Function Tests
-// =============================================================================
 
 #[test]
 fn test_stepper_helper() {
@@ -822,9 +800,7 @@ fn test_helpers_combined() {
     assert_eq!(s.current_step().unwrap().title, "Test");
 }
 
-// =============================================================================
 // Rendering Tests
-// =============================================================================
 
 #[test]
 fn test_render_horizontal() {
@@ -938,9 +914,7 @@ fn test_render_vertical_without_description() {
     assert_eq!(&rows(&s, 40, 10)[..3], ["●  Step 1", "│", "○  Step 2"]);
 }
 
-// =============================================================================
 // Style-Specific Rendering Tests
-// =============================================================================
 
 #[test]
 fn test_render_style_dots() {
@@ -986,9 +960,7 @@ fn test_render_style_progress() {
     assert_eq!(fg_at(&s, 20, 2, 3, 0), fg_at(&s, 20, 2, 0, 0));
 }
 
-// =============================================================================
 // Integration Tests
-// =============================================================================
 
 #[test]
 fn test_full_workflow() {
@@ -1158,9 +1130,7 @@ fn test_step_status_error() {
     assert_eq!(step.status, StepStatus::Error);
 }
 
-// =========================================================================
 // #1028: steps that do not fit
-// =========================================================================
 
 fn twelve() -> Stepper {
     (0..12).fold(Stepper::new().style(StepperStyle::Numbered), |s, i| {

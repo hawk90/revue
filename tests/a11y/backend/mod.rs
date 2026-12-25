@@ -16,9 +16,7 @@ use revue::a11y::{
 use revue::utils::accessibility::Priority;
 use serial_test::serial;
 
-// =============================================================================
 // BackendType Tests
-// =============================================================================
 
 #[test]
 fn test_backend_type_name() {
@@ -45,9 +43,7 @@ fn test_backend_type_clone_copy() {
     assert_eq!(backend_type, copied);
 }
 
-// =============================================================================
 // LoggingBackend Tests
-// =============================================================================
 
 #[test]
 fn test_logging_backend_announce_order() {
@@ -131,9 +127,7 @@ fn test_logged_announcement_is_nameable() {
     assert_eq!(last.priority, Priority::Assertive);
 }
 
-// =============================================================================
 // Platform-Specific Backend Tests (via ScreenReaderBackend)
-// =============================================================================
 
 #[test]
 #[cfg(target_os = "macos")]
@@ -165,9 +159,7 @@ fn test_linux_backend_via_screen_reader_backend() {
     backend.stop();
 }
 
-// =============================================================================
 // NullBackend Tests (via ScreenReaderBackend::None)
-// =============================================================================
 
 #[test]
 fn test_null_backend_no_op() {
@@ -182,9 +174,7 @@ fn test_null_backend_no_op() {
     assert!(backend.active_screen_reader().is_none());
 }
 
-// =============================================================================
 // Global Backend Management Tests
-// =============================================================================
 
 #[test]
 #[serial]
@@ -262,9 +252,7 @@ fn test_set_backend() {
     let _backend_type = backend.backend_type();
 }
 
-// =============================================================================
 // ScreenReaderConfig Tests
-// =============================================================================
 
 #[test]
 fn test_config_default() {
@@ -309,9 +297,7 @@ fn test_config_announce_roles() {
     assert!(!config.announce_roles);
 }
 
-// =============================================================================
 // ScreenReaderBackend Tests
-// =============================================================================
 
 #[test]
 fn test_backend_new() {
@@ -413,9 +399,7 @@ fn test_backend_debounce_zero() {
     backend.announce("Second", Priority::Polite);
 }
 
-// =============================================================================
 // Integration Tests
-// =============================================================================
 
 #[test]
 #[serial]

@@ -33,7 +33,7 @@ fn screen(view: &impl View, width: u16, height: u16) -> Vec<String> {
     rows_of(&draw(view, width, height))
 }
 
-// ==================== Constructor Tests ====================
+// Constructor Tests
 
 #[test]
 fn test_select_new() {
@@ -56,7 +56,7 @@ fn test_select_helper() {
     assert_eq!(s.len(), 1);
 }
 
-// ==================== Builder Tests ====================
+// Builder Tests
 
 #[test]
 fn test_select_with_options() {
@@ -154,7 +154,7 @@ fn test_select_builder_chain() {
     assert_eq!(buffer.get(2, 1).unwrap().bg, Some(Color::BLUE));
     assert_eq!(buffer.get(2, 0).unwrap().bg, Some(Color::BLACK));
 }
-// ==================== Navigation Tests ====================
+// Navigation Tests
 
 #[test]
 fn test_select_navigation() {
@@ -202,7 +202,7 @@ fn test_select_navigation_single() {
     assert_eq!(s.selected_index(), 0); // Wraps to self
 }
 
-// ==================== Toggle Tests ====================
+// Toggle Tests
 
 #[test]
 fn test_select_toggle() {
@@ -222,7 +222,7 @@ fn test_select_toggle() {
     assert!(!s.is_open());
 }
 
-// ==================== Key Handling Tests ====================
+// Key Handling Tests
 
 #[test]
 fn test_select_handle_key() {
@@ -300,7 +300,7 @@ fn test_select_home_end_keys() {
     assert_eq!(s.selected_index(), 0);
 }
 
-// ==================== Rendering Tests ====================
+// Rendering Tests
 
 #[test]
 fn test_select_render_closed() {
@@ -363,7 +363,7 @@ fn test_select_render_too_narrow() {
         "{rows:#?}"
     );
 }
-// ==================== Value Tests ====================
+// Value Tests
 
 #[test]
 fn test_select_empty_value() {
@@ -397,7 +397,7 @@ fn test_select_is_empty() {
     assert!(!s.is_empty());
 }
 
-// ==================== Search Tests ====================
+// Search Tests
 
 #[test]
 fn test_select_searchable_filter() {
@@ -566,7 +566,7 @@ fn test_select_many_options() {
     assert_eq!(s.len(), 50);
 }
 
-// ==================== CSS Integration Tests ====================
+// CSS Integration Tests
 
 #[test]
 fn test_select_css_id() {
@@ -645,7 +645,7 @@ fn test_select_selection_utility() {
     assert_eq!(s.selected_index(), 2);
 }
 
-// ==================== Additional Search Edge Cases ====================
+// Additional Search Edge Cases
 
 #[test]
 fn test_select_search_case_insensitive() {
@@ -713,7 +713,7 @@ fn test_select_search_backspace_empty_query() {
     assert_eq!(s.visible_count(), 2);
 }
 
-// ==================== Additional Rendering Tests ====================
+// Additional Rendering Tests
 
 #[test]
 fn test_select_render_with_colors() {
@@ -779,7 +779,7 @@ fn test_select_render_selected_highlight() {
     assert_eq!(rows[2].trim_end(), "› Banana");
     assert_eq!(rows[3].trim_end(), "  Cherry");
 }
-// ==================== State Transition Edge Cases ====================
+// State Transition Edge Cases
 #[test]
 fn test_select_selected_out_of_bounds() {
     let s = Select::new().options(vec!["A", "B"]).selected(5);
@@ -846,7 +846,7 @@ fn test_select_navigation_preserves_selection() {
     assert_eq!(s.selected_index(), 4);
 }
 
-// ==================== Key Handling Edge Cases ====================
+// Key Handling Edge Cases
 
 #[test]
 fn test_select_handle_key_all_arrow_keys() {
@@ -901,7 +901,7 @@ fn test_select_handle_key_unknown_chars() {
     assert_eq!(s.query(), "");
     assert!(s.is_open());
 }
-// ==================== Placeholder Edge Cases ====================
+// Placeholder Edge Cases
 
 #[test]
 fn test_select_placeholder_with_options() {
@@ -935,7 +935,7 @@ fn test_select_placeholder_very_long() {
         "▼ This is a very long placeholder text t"
     );
 }
-// ==================== Options Edge Cases ====================
+// Options Edge Cases
 
 #[test]
 fn test_select_options_with_quotes() {
@@ -969,7 +969,7 @@ fn test_select_options_with_emojis() {
     assert_eq!(s.value(), Some("🍎 Apple"));
 }
 
-// ==================== Selection Edge Cases ====================
+// Selection Edge Cases
 
 #[test]
 fn test_select_select_at_bounds() {
@@ -1011,7 +1011,7 @@ fn test_select_selection_after_clear_search() {
     assert_eq!(s.value(), Some("Apricot"));
     assert_eq!(s.filtered_options(), &[0, 1, 2]);
 }
-// ==================== Search Edge Cases ====================
+// Search Edge Cases
 
 #[test]
 fn test_select_search_special_chars() {
@@ -1043,7 +1043,7 @@ fn test_select_search_leading_trailing_spaces() {
     assert!(s.visible_count() >= 1);
 }
 
-// ==================== Rendering Edge Cases ====================
+// Rendering Edge Cases
 
 #[test]
 fn test_select_render_with_scroll() {
@@ -1072,7 +1072,7 @@ fn test_select_render_closed_after_open() {
     assert_eq!(rows[0].trim_end(), "▼ A");
     assert!(rows[1..].iter().all(|r| r.trim().is_empty()));
 }
-// ==================== Width Edge Cases ====================
+// Width Edge Cases
 
 #[test]
 fn test_select_very_narrow_width() {
@@ -1091,7 +1091,7 @@ fn test_select_zero_width() {
     let s = Select::new().option("Apple").width(0);
     assert_eq!(screen(&s, 40, 2)[0].trim_end(), "▼ A");
 }
-// ==================== Combined Feature Tests ====================
+// Combined Feature Tests
 
 #[test]
 fn test_select_searchable_with_placeholder() {
@@ -1185,7 +1185,7 @@ mod snapshots {
     }
 }
 
-// ==================== Dropdown scrolling (#882) ====================
+// Dropdown scrolling (#882)
 
 fn fifteen() -> Select {
     Select::new()
@@ -1246,7 +1246,7 @@ fn test_select_dropdown_end_and_home() {
     assert_eq!(dropdown(&s), (labels(1..=10), Some(0)));
 }
 
-// ==================== #1002 ====================
+// #1002
 
 #[test]
 fn select_moves_stay_within_the_search() {
@@ -1271,7 +1271,7 @@ fn select_builder_order_keeps_the_selection() {
     assert_eq!(s.value(), Some("C")); // "A" before
 }
 
-// ==================== Search field (#985) ====================
+// Search field (#985)
 
 fn searching() -> Select {
     let mut s = Select::new()

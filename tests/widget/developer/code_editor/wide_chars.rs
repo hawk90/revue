@@ -58,7 +58,7 @@ fn press(ed: &mut CodeEditor, key: Key) {
     ed.handle_key(&key);
 }
 
-// ─── Editing ────────────────────────────────────────────────────────────────
+// Editing
 
 #[test]
 fn typing_and_deleting_hangul_moves_by_whole_chars() {
@@ -190,7 +190,7 @@ fn find_reports_char_columns_in_hangul_text() {
     assert_eq!(ed.find_match_count(), 3);
 }
 
-// ─── Drawing ────────────────────────────────────────────────────────────────
+// Drawing
 
 #[test]
 fn draws_hangul_with_continuation_cells_and_cursor_on_both() {

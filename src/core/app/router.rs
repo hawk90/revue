@@ -773,9 +773,7 @@ mod tests {
         assert_eq!(route.meta.get("role"), Some(&"admin".to_string()));
     }
 
-    // =========================================================================
     // Additional router tests
-    // =========================================================================
 
     #[test]
     fn test_route_new_with_string() {

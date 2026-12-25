@@ -5,9 +5,7 @@ use crate::utils::text::find_chars;
 use crate::utils::EditOutcome;
 
 impl super::CodeEditor {
-    // =========================================================================
     // Go-to-Line
-    // =========================================================================
 
     /// Open go-to-line dialog
     pub fn open_goto_line(&mut self) {
@@ -56,9 +54,7 @@ impl super::CodeEditor {
         }
     }
 
-    // =========================================================================
     // Find
-    // =========================================================================
 
     /// Open find dialog
     pub fn open_find(&mut self) {
@@ -203,9 +199,7 @@ mod tests {
     use super::super::CodeEditor;
     use crate::event::Key;
 
-    // =========================================================================
     // Input handling tests (private methods)
-    // =========================================================================
 
     #[test]
     fn test_handle_goto_input_digit() {

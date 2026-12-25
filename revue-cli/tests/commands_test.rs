@@ -3,9 +3,7 @@
 use std::fs;
 use tempfile::TempDir;
 
-// =============================================================================
 // new_project (uses absolute paths, safe for parallel tests)
-// =============================================================================
 
 #[test]
 fn new_project_creates_basic_structure() {
@@ -96,9 +94,7 @@ fn new_project_fails_if_dir_exists() {
     assert!(result.is_err());
 }
 
-// =============================================================================
 // list_themes (no fs dependencies)
-// =============================================================================
 
 #[test]
 fn list_themes_does_not_error() {
@@ -112,10 +108,8 @@ fn list_themes_verbose_does_not_error() {
     assert!(result.is_ok());
 }
 
-// =============================================================================
 // install_theme and add_component are cwd-based, skip parallel testing
 // They work correctly (verified by output) but need serial execution
-// =============================================================================
 
 #[test]
 fn install_theme_unknown_returns_error() {

@@ -56,9 +56,7 @@ fn highlighted_rows(buffer: &Buffer) -> Vec<u16> {
         .collect()
 }
 
-// =========================================================================
 // Empty input
-// =========================================================================
 
 #[test]
 fn test_log_viewer_empty_renders_the_message_at_any_size() {
@@ -131,9 +129,7 @@ fn test_log_viewer_zero_size_areas_with_entries() {
     }
 }
 
-// =========================================================================
 // Edges: the column layout
-// =========================================================================
 
 /// Every column on: line number right-aligned in 5, a space, the bookmark
 /// in 2, the timestamp as wide as the widest and a space (#1667), the level
@@ -563,9 +559,7 @@ fn numbered(viewer: &mut LogViewer, n: usize) {
     }
 }
 
-// =========================================================================
 // Scrolling and selection (#858, #973, #975)
-// =========================================================================
 
 /// Tail mode used to scroll to the last entry and draw it alone on the top
 /// row (#858).
@@ -702,9 +696,7 @@ fn test_log_viewer_entries_from_push_entry_render_their_fields() {
     assert_eq!(cells(&buffer, 25, 0, 10), "slow reply");
 }
 
-// =========================================================================
 // Matrix
-// =========================================================================
 
 fn line() -> impl Strategy<Value = String> {
     prop_oneof![
@@ -845,9 +837,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // Cross-module
-// =========================================================================
 
 /// Inside a vstack with a sibling, through the stylesheet and DOM path: the
 /// viewer draws its rows in its own box, given by the stylesheet, and the

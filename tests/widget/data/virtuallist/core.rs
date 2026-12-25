@@ -4,9 +4,7 @@
 
 use revue::widget::data::virtuallist::{ScrollAlignment, ScrollMode, VirtualList};
 
-// =========================================================================
 // VirtualList::new tests
-// =========================================================================
 
 #[test]
 fn test_virtual_list_new_empty() {
@@ -45,9 +43,7 @@ fn test_virtual_list_new_default_values() {
     assert_eq!(list.scroll_mode, ScrollMode::default());
 }
 
-// =========================================================================
 // VirtualList::item_height tests
-// =========================================================================
 
 #[test]
 fn test_item_height() {
@@ -61,9 +57,7 @@ fn test_item_height_minimum() {
     assert_eq!(list.item_height, 1); // Minimum is 1
 }
 
-// =========================================================================
 // VirtualList::selected tests
-// =========================================================================
 
 #[test]
 fn test_selected_valid() {
@@ -83,9 +77,7 @@ fn test_selected_empty_list() {
     assert_eq!(list.selected, None);
 }
 
-// =========================================================================
 // VirtualList::selected_style tests
-// =========================================================================
 
 #[test]
 fn test_selected_style() {
@@ -95,9 +87,7 @@ fn test_selected_style() {
     assert_eq!(list.selected_bg, revue::style::Color::BLUE);
 }
 
-// =========================================================================
 // VirtualList::item_fg tests
-// =========================================================================
 
 #[test]
 fn test_item_fg() {
@@ -105,9 +95,7 @@ fn test_item_fg() {
     assert_eq!(list.item_fg, Some(revue::style::Color::GREEN));
 }
 
-// =========================================================================
 // VirtualList::show_scrollbar tests
-// =========================================================================
 
 #[test]
 fn test_show_scrollbar() {
@@ -115,9 +103,7 @@ fn test_show_scrollbar() {
     assert!(!list.show_scrollbar);
 }
 
-// =========================================================================
 // VirtualList::scrollbar_style tests
-// =========================================================================
 
 #[test]
 fn test_scrollbar_style() {
@@ -129,9 +115,7 @@ fn test_scrollbar_style() {
     assert_eq!(list.scrollbar_bg, revue::style::Color::rgb(40, 40, 40));
 }
 
-// =========================================================================
 // VirtualList::overscan tests
-// =========================================================================
 
 #[test]
 fn test_overscan() {
@@ -139,9 +123,7 @@ fn test_overscan() {
     assert_eq!(list.overscan, 5);
 }
 
-// =========================================================================
 // VirtualList::wrap_navigation tests
-// =========================================================================
 
 #[test]
 fn test_wrap_navigation() {
@@ -149,9 +131,7 @@ fn test_wrap_navigation() {
     assert!(list.wrap_navigation);
 }
 
-// =========================================================================
 // VirtualList::renderer tests
-// =========================================================================
 
 #[test]
 fn test_renderer_custom() {
@@ -160,9 +140,7 @@ fn test_renderer_custom() {
     assert!(list.renderer.is_some());
 }
 
-// =========================================================================
 // VirtualList::scroll_mode tests
-// =========================================================================
 
 #[test]
 fn test_scroll_mode() {
@@ -170,9 +148,7 @@ fn test_scroll_mode() {
     assert_eq!(list.scroll_mode, ScrollMode::Smooth);
 }
 
-// =========================================================================
 // VirtualList::variable_height tests
-// =========================================================================
 
 #[test]
 fn test_variable_height() {
@@ -186,9 +162,7 @@ fn test_variable_height() {
     assert_eq!(list.height_cache[2], 1);
 }
 
-// =========================================================================
 // VirtualList::jump_to tests
-// =========================================================================
 
 #[test]
 fn test_jump_to_valid() {
@@ -215,9 +189,7 @@ fn test_jump_to_out_of_bounds() {
     assert_eq!(list.selected, Some(0));
 }
 
-// =========================================================================
 // VirtualList::jump_to_with_alignment tests
-// =========================================================================
 
 #[test]
 fn test_jump_to_with_alignment_start() {
@@ -270,9 +242,7 @@ fn drawn(list: &VirtualList<&str>, h: u16) -> Vec<String> {
         .collect()
 }
 
-// =========================================================================
 // VirtualList::scroll_by tests
-// =========================================================================
 
 #[test]
 fn test_scroll_by_positive_uniform() {
@@ -299,9 +269,7 @@ fn test_scroll_by_variable_height() {
     assert!(list.scroll_offset > 0 || list.scroll_sub_offset > 0);
 }
 
-// =========================================================================
 // VirtualList::scroll_position tests
-// =========================================================================
 
 #[test]
 fn test_scroll_position_empty() {
@@ -322,9 +290,7 @@ fn test_scroll_position_middle() {
     assert_eq!(list.scroll_position(), 2.0 / 3.0);
 }
 
-// =========================================================================
 // VirtualList::set_scroll_position tests
-// =========================================================================
 
 #[test]
 fn test_set_scroll_position() {
@@ -349,9 +315,7 @@ fn test_set_scroll_position_zero() {
     assert_eq!(list.scroll_offset, 0);
 }
 
-// =========================================================================
 // VirtualList::len tests
-// =========================================================================
 
 #[test]
 fn test_len() {
@@ -365,9 +329,7 @@ fn test_len_empty() {
     assert_eq!(list.len(), 0);
 }
 
-// =========================================================================
 // VirtualList::is_empty tests
-// =========================================================================
 
 #[test]
 fn test_is_empty_true() {
@@ -381,9 +343,7 @@ fn test_is_empty_false() {
     assert!(!list.is_empty());
 }
 
-// =========================================================================
 // VirtualList::selected_index tests
-// =========================================================================
 
 #[test]
 fn test_selected_index_some() {
@@ -397,9 +357,7 @@ fn test_selected_index_none() {
     assert_eq!(list.selected_index(), None);
 }
 
-// =========================================================================
 // VirtualList::selected_item tests
-// =========================================================================
 
 #[test]
 fn test_selected_item_some() {
@@ -413,9 +371,7 @@ fn test_selected_item_none() {
     assert_eq!(list.selected_item(), None);
 }
 
-// =========================================================================
 // VirtualList::set_items tests
-// =========================================================================
 
 #[test]
 fn test_set_items_adjusts_selection() {
@@ -446,9 +402,7 @@ fn test_set_items_adjusts_scroll_offset() {
     assert_eq!(list.scroll_offset, 9); // Adjusted to max
 }
 
-// =========================================================================
 // VirtualList::push tests
-// =========================================================================
 
 #[test]
 fn test_push() {
@@ -458,9 +412,7 @@ fn test_push() {
     assert_eq!(list.items[2], "C");
 }
 
-// =========================================================================
 // VirtualList::remove tests
-// =========================================================================
 
 #[test]
 fn test_remove_valid() {
@@ -501,9 +453,7 @@ fn test_remove_out_of_bounds() {
     assert_eq!(list.len(), 2);
 }
 
-// =========================================================================
 // VirtualList::clear tests
-// =========================================================================
 
 #[test]
 fn test_clear() {
@@ -515,9 +465,7 @@ fn test_clear() {
     assert_eq!(list.scroll_offset, 0);
 }
 
-// =========================================================================
 // VirtualList::select_next tests
-// =========================================================================
 
 #[test]
 fn test_select_next() {
@@ -557,9 +505,7 @@ fn test_select_next_from_none() {
     assert_eq!(list.selected, Some(0));
 }
 
-// =========================================================================
 // VirtualList::select_prev tests
-// =========================================================================
 
 #[test]
 fn test_select_prev() {
@@ -590,9 +536,7 @@ fn test_select_prev_from_none() {
     assert_eq!(list.selected, Some(0));
 }
 
-// =========================================================================
 // VirtualList::select_first tests
-// =========================================================================
 
 #[test]
 fn test_select_first() {
@@ -609,9 +553,7 @@ fn test_select_first_empty() {
     assert_eq!(list.selected, None);
 }
 
-// =========================================================================
 // VirtualList::select_last tests
-// =========================================================================
 
 #[test]
 fn test_select_last() {
@@ -627,9 +569,7 @@ fn test_select_last_empty() {
     assert_eq!(list.selected, None);
 }
 
-// =========================================================================
 // VirtualList::page_down tests
-// =========================================================================
 
 #[test]
 fn test_page_down() {
@@ -653,9 +593,7 @@ fn test_page_down_no_selection() {
     assert_eq!(list.selected, None);
 }
 
-// =========================================================================
 // VirtualList::page_up tests
-// =========================================================================
 
 #[test]
 fn test_page_up() {
@@ -679,9 +617,7 @@ fn test_page_up_no_selection() {
     assert_eq!(list.selected, None);
 }
 
-// =========================================================================
 // VirtualList::ensure_visible tests
-// =========================================================================
 
 #[test]
 fn test_ensure_visible_above() {
@@ -719,9 +655,7 @@ fn test_ensure_visible_no_selection() {
     assert_eq!(list.scroll_offset, 5); // No change when no selection
 }
 
-// =========================================================================
 // VirtualList::visible_range tests
-// =========================================================================
 
 #[test]
 fn test_visible_range() {
@@ -745,9 +679,7 @@ fn test_visible_range_clamped() {
     assert_eq!(range.end, 10); // Clamped to items.len()
 }
 
-// =========================================================================
 // VirtualList::render_item tests
-// =========================================================================
 
 #[test]
 fn test_render_item_default() {
@@ -764,9 +696,7 @@ fn test_render_item_custom() {
     assert_eq!(rendered, "0: A (X)");
 }
 
-// =========================================================================
 // Builder chain tests
-// =========================================================================
 
 #[test]
 fn test_full_builder_chain() {
@@ -796,9 +726,7 @@ fn test_full_builder_chain() {
     assert_eq!(list.scroll_mode, ScrollMode::Smooth);
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 #[test]
 fn test_single_item_operations() {
@@ -826,9 +754,7 @@ fn test_rebuild_height_cache() {
     assert_eq!(list.height_cache.len(), 3); // Cache has original size
 }
 
-// =========================================================================
 // Tests with different item types
-// =========================================================================
 
 #[test]
 fn test_with_string_items() {
@@ -849,9 +775,7 @@ fn test_with_str_items() {
     assert_eq!(list.render_item(&list.items[0], 0, true), "1-A");
 }
 
-// =========================================================================
 // The height cache follows the items
-// =========================================================================
 
 fn by_length(items: Vec<&'static str>) -> VirtualList<&'static str> {
     VirtualList::new(items).variable_height(|s, _| s.len() as u16)

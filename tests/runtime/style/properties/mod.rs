@@ -71,9 +71,7 @@ fn test_style_inherit_chain() {
     assert_eq!(child.visual.color, Color::RED);
 }
 
-// =============================================================================
 // with_inheritance: every field the child sets wins over the parent (#1861)
-// =============================================================================
 
 #[test]
 fn test_with_inheritance_keeps_each_field_the_child_sets() {
@@ -163,9 +161,7 @@ fn test_with_inheritance_child_can_hide_a_visible_parent() {
     assert!(!child.with_inheritance(&Style::default()).visual.visible);
 }
 
-// =============================================================================
 // Color::is_default and apply_opacity (#1861)
-// =============================================================================
 
 #[test]
 fn test_color_is_default_only_for_all_zero() {

@@ -8,9 +8,7 @@
 use super::Axis;
 use crate::layout::Rect;
 
-// ============================================================================
 // Bounds
-// ============================================================================
 
 /// Whether a chart pads the ends of an axis past its data. One rule for
 /// every chart on the frame: 5% of the range (after a zero range is
@@ -126,9 +124,7 @@ impl AxisRange {
         range_fraction(value, self.min, self.max).unwrap_or(0.0)
     }
 
-    // ========================================================================
     // Scale
-    // ========================================================================
 
     /// The cell of `value` along `span + 1` cells, `min` on cell 0 and
     /// `max` on cell `span`; a value past an end goes on that end
@@ -161,9 +157,7 @@ impl AxisRange {
         }
     }
 
-    // ========================================================================
     // Ticks
-    // ========================================================================
 
     /// The labeled ticks of `axis` along `span + 1` cells, at most one per
     /// `gap` cells and both ends kept ([`label_ticks`]), each with its
@@ -553,9 +547,7 @@ fn tick_cell(i: usize, span: u16, ticks: usize) -> u16 {
     (i as u128 * u128::from(span) / ticks.max(1) as u128) as u16
 }
 
-// ============================================================================
 // Layout
-// ============================================================================
 
 /// Where the parts of an axis chart go in its area: a title row on top,
 /// a Y title column on the left, then a Y label column with a gap column

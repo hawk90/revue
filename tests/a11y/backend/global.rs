@@ -7,9 +7,7 @@ use revue::a11y::{announce_to_screen_reader, get_backend, init_backend, BackendT
 use revue::utils::accessibility::Priority;
 use serial_test::serial;
 
-// =========================================================================
 // Backend initialization tests
-// =========================================================================
 
 #[test]
 #[serial]
@@ -63,9 +61,7 @@ fn test_init_backend_returns_same_instance() {
     assert_eq!(std::ptr::from_ref(backend1), std::ptr::from_ref(backend2));
 }
 
-// =========================================================================
 // Announcement tests
-// =========================================================================
 
 #[test]
 #[serial]

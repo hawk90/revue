@@ -11,9 +11,7 @@ use revue::widget::{
 
 mod view;
 
-// =============================================================================
 // 생성자 및 빌더 메서드 테스트
-// =============================================================================
 
 #[test]
 fn test_selection_list_new_with_strings() {
@@ -184,9 +182,7 @@ fn test_selection_list_builder_chain() {
     assert!(list.is_selected(0));
 }
 
-// =============================================================================
 // Helper 함수 테스트
-// =============================================================================
 
 #[test]
 fn test_selection_list_helper() {
@@ -214,9 +210,7 @@ fn test_selection_item_from_str() {
     assert_eq!(item.text, "Test");
 }
 
-// =============================================================================
 // SelectionItem 빌더 메서드 테스트
-// =============================================================================
 
 #[test]
 fn test_selection_item_new() {
@@ -267,9 +261,7 @@ fn test_selection_item_builder_chain() {
     assert!(!item.disabled);
 }
 
-// =============================================================================
 // 선택 동작 테스트 - 기본
-// =============================================================================
 
 #[test]
 fn test_selection_list_is_selected() {
@@ -293,9 +285,7 @@ fn test_selection_list_get_selected_empty() {
     assert_eq!(selected.len(), 0);
 }
 
-// =============================================================================
 // 선택 동작 테스트 - 토글
-// =============================================================================
 
 #[test]
 fn test_selection_list_toggle_select() {
@@ -370,9 +360,7 @@ fn test_selection_list_toggle_highlighted() {
     assert!(list.is_selected(1));
 }
 
-// =============================================================================
 // 선택 동작 테스트 - select/deselect
-// =============================================================================
 
 #[test]
 fn test_selection_list_select() {
@@ -428,9 +416,7 @@ fn test_selection_list_deselect_with_min_selections() {
     assert!(list.is_selected(1));
 }
 
-// =============================================================================
 // 선택 동작 테스트 - select_all/deselect_all
-// =============================================================================
 
 #[test]
 fn test_selection_list_select_all() {
@@ -478,9 +464,7 @@ fn test_selection_list_deselect_all_with_min_selections() {
     assert_eq!(list.get_selected().len(), 1); // Keeps min_selections
 }
 
-// =============================================================================
 // 선택 값 조회 테스트
-// =============================================================================
 
 #[test]
 fn test_selection_list_get_selected_values_with_text() {
@@ -518,9 +502,7 @@ fn test_selection_list_get_selected_items_empty() {
     assert_eq!(items.len(), 0);
 }
 
-// =============================================================================
 // 내비게이션 테스트
-// =============================================================================
 
 #[test]
 fn test_selection_list_highlight_navigation() {
@@ -571,9 +553,7 @@ fn test_selection_list_highlight_with_scrolling() {
     assert_eq!(highlighted(&list), Some(0));
 }
 
-// =============================================================================
 // 렌더링 테스트 - 기본
-// =============================================================================
 
 #[test]
 fn test_selection_list_render_basic() {
@@ -614,9 +594,7 @@ fn test_selection_list_render_empty() {
     assert!((0..3).all(|y| (0..20).all(|x| buffer.get(x, y).unwrap().symbol == ' ')));
 }
 
-// =============================================================================
 // 렌더링 테스트 - 스타일별
-// =============================================================================
 
 #[test]
 fn test_selection_list_render_checkbox_style() {
@@ -724,9 +702,7 @@ fn test_selection_list_render_bracket_style() {
     assert!(found_bracket);
 }
 
-// =============================================================================
 // 렌더링 테스트 - 비활성화 아이템
-// =============================================================================
 
 #[test]
 fn test_selection_list_render_disabled_item() {
@@ -786,9 +762,7 @@ fn test_selection_list_render_disabled_checkbox_style() {
     assert!(found_left_bracket && found_minus && found_right_bracket);
 }
 
-// =============================================================================
 // 렌더링 테스트 - 스크롤
-// =============================================================================
 
 #[test]
 fn test_selection_list_render_with_max_visible() {
@@ -847,9 +821,7 @@ fn test_selection_list_render_scroll_indicator() {
     assert!(found_scroll);
 }
 
-// =============================================================================
 // 렌더링 테스트 - focused 상태
-// =============================================================================
 
 #[test]
 fn test_selection_list_render_focused() {
@@ -893,9 +865,7 @@ fn test_selection_list_render_not_focused() {
     assert!(first_cell.is_some());
 }
 
-// =============================================================================
 // CSS 스타일링 테스트
-// =============================================================================
 
 #[test]
 fn test_selection_list_element_id() {
@@ -986,9 +956,7 @@ fn test_selection_list_view_meta() {
     assert!(meta.classes.contains("list-class"));
 }
 
-// =============================================================================
 // 복합 테스트
-// =============================================================================
 
 #[test]
 fn test_selection_list_full_workflow() {
@@ -1091,9 +1059,7 @@ fn test_selection_list_with_icons() {
     assert!(first_cell.is_some());
 }
 
-// =============================================================================
 // 엣지 케이스 테스트
-// =============================================================================
 
 #[test]
 fn test_selection_list_single_item() {
@@ -1241,9 +1207,7 @@ fn highlighted(list: &SelectionList) -> Option<usize> {
     (0..list.get_selected().len() + 100).find(|i| before.contains(i) != after.contains(i))
 }
 
-// =========================================================================
 // SelectionItem tests
-// =========================================================================
 
 #[test]
 fn test_selection_item_new_with_string() {
@@ -1306,9 +1270,7 @@ fn test_selection_item_helper_chain() {
     assert_eq!(item.description, Some("desc".to_string()));
 }
 
-// =========================================================================
 // SelectionStyle tests
-// =========================================================================
 
 #[test]
 fn test_selection_style_default() {
@@ -1344,9 +1306,7 @@ fn test_selection_style_debug() {
     assert!(debug_str.contains("Checkbox"));
 }
 
-// =========================================================================
 // SelectionList constructor and builder tests
-// =========================================================================
 
 #[test]
 fn test_selection_list_new() {
@@ -1462,9 +1422,7 @@ fn test_selection_list_focused_shows_help() {
     assert_eq!(rows(&list.focused(false)), vec!["[ ] A"]);
 }
 
-// =========================================================================
 // State mutation tests
-// =========================================================================
 
 #[test]
 fn test_selection_select_out_of_bounds() {
@@ -1482,9 +1440,7 @@ fn test_selection_list_toggle_three_times() {
     assert_eq!(list.get_selected(), &[1]);
 }
 
-// =========================================================================
 // Navigation tests
-// =========================================================================
 
 #[test]
 fn test_navigation() {
@@ -1557,9 +1513,7 @@ fn test_selection_list_scroll_with_max_visible() {
     assert_eq!(rows(&list)[1], "[ ] Item 14");
 }
 
-// =========================================================================
 // Rendered item prefix/suffix tests
-// =========================================================================
 
 fn styled(style: SelectionStyle, selected: bool) -> String {
     let list = SelectionList::new(vec!["A", "B"]).style(style);
@@ -1613,9 +1567,7 @@ fn test_item_icon_follows_prefix() {
     assert_eq!(rows[1], "[ ] *Banana");
 }
 
-// =========================================================================
 // Helper function tests
-// =========================================================================
 
 #[test]
 fn test_selection_list_helper_with_strings() {
@@ -1631,9 +1583,7 @@ fn test_selection_list_helper_with_items() {
     assert_eq!(list.get_selected_values(), vec!["a", "B"]);
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 #[test]
 fn test_selection_list_unicode_items() {
@@ -1659,9 +1609,7 @@ fn test_selection_list_empty_item_text() {
     assert_eq!(first_row(&list), "[x]");
 }
 
-// =========================================================================
 // Key handling: the keys the focused help line lists
-// =========================================================================
 
 #[test]
 fn test_handle_key_navigates_with_arrows() {
@@ -1703,9 +1651,7 @@ fn test_handle_key_ignores_other_keys() {
     assert!(list.get_selected().is_empty());
 }
 
-// =========================================================================
 // selected(): the initial selection follows the same rules as select()
-// =========================================================================
 
 #[test]
 fn test_selected_drops_out_of_range_indices() {
@@ -1741,9 +1687,7 @@ fn test_selected_then_toggle_keeps_order() {
     assert_eq!(list.get_selected(), &[0, 2]);
 }
 
-// =============================================================================
 // Scrolling and the selection invariant (#973, #1023)
-// =============================================================================
 
 /// The rows of `list` drawn in `w` x `h`, blank rows kept
 fn screen(list: &SelectionList, w: u16, h: u16) -> Vec<String> {

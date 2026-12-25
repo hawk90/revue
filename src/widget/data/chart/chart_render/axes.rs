@@ -12,9 +12,7 @@ use crate::widget::data::chart::chart_common::plot::{label_ticks, AxisRange};
 use crate::widget::data::chart::chart_common::{Axis, AxisFormat, ChartGrid};
 use crate::widget::traits::RenderContext;
 
-// ============================================================================
 // Grid Rendering
-// ============================================================================
 
 /// Render grid lines in the chart area, at most one per row or column
 /// however many ticks there are: tick `i` of `ticks` on the column and
@@ -91,9 +89,7 @@ pub(crate) fn render_grid_lines(
     }
 }
 
-// ============================================================================
 // Axis Rendering
-// ============================================================================
 
 /// The ticks of `axis` labeled on a plot of `rows` rows, from the top
 /// row down: each tick's row and value, on the nice values of the range

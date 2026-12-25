@@ -6,9 +6,7 @@ use revue::style::Color;
 use revue::widget::traits::{RenderContext, StyledView, View};
 use revue::widget::{divider, vdivider, Divider, DividerStyle, Orientation};
 
-// =============================================================================
 // Basic Render Tests
-// =============================================================================
 
 #[test]
 fn test_divider_render_horizontal() {
@@ -89,9 +87,7 @@ fn test_divider_vertical_uses_vline() {
     }
 }
 
-// =============================================================================
 // DividerStyle Tests - All Variants
-// =============================================================================
 
 #[test]
 fn test_divider_style_solid_horizontal() {
@@ -245,9 +241,7 @@ fn test_divider_styles_render() {
     }
 }
 
-// =============================================================================
 // Orientation Tests
-// =============================================================================
 
 #[test]
 fn test_divider_orientation_horizontal_default() {
@@ -280,9 +274,7 @@ fn test_divider_vertical_helper() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '│');
 }
 
-// =============================================================================
 // Builder Method Tests
-// =============================================================================
 
 #[test]
 fn test_divider_builder_new() {
@@ -411,9 +403,7 @@ fn test_divider_default_trait() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '─');
 }
 
-// =============================================================================
 // Helper Function Tests
-// =============================================================================
 
 #[test]
 fn test_divider_helper() {
@@ -435,9 +425,7 @@ fn test_vdivider_helper() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '│');
 }
 
-// =============================================================================
 // Render Edge Cases Tests
-// =============================================================================
 
 #[test]
 fn test_divider_render_with_offset() {
@@ -579,9 +567,7 @@ fn test_divider_vertical_with_length() {
     assert!(buffer.get(0, 5).is_some());
 }
 
-// =============================================================================
 // StyledView Trait Tests
-// =============================================================================
 
 #[test]
 fn test_divider_styled_view_set_id() {
@@ -618,9 +604,7 @@ fn test_divider_styled_view_toggle_class() {
     assert!(!StyledView::has_class(&d, "test"));
 }
 
-// =============================================================================
 // View Trait Tests
-// =============================================================================
 
 #[test]
 fn test_divider_view_widget_type() {
@@ -670,9 +654,7 @@ fn test_divider_view_children_default() {
     assert!(View::children(&d).is_empty());
 }
 
-// =============================================================================
 // Builder Props Tests
-// =============================================================================
 
 #[test]
 fn test_divider_builder_element_id() {
@@ -695,9 +677,7 @@ fn test_divider_builder_classes() {
     assert!(d.has_class("third"));
 }
 
-// =============================================================================
 // DividerStyle Enum Tests
-// =============================================================================
 
 #[test]
 fn test_divider_style_default_trait() {
@@ -713,9 +693,7 @@ fn test_divider_style_partial_eq() {
     assert_ne!(DividerStyle::Dotted, DividerStyle::Double);
 }
 
-// =============================================================================
 // Orientation Enum Tests
-// =============================================================================
 
 #[test]
 fn test_orientation_default_trait() {
@@ -730,13 +708,7 @@ fn test_orientation_partial_eq() {
     assert_ne!(Orientation::Horizontal, Orientation::Vertical);
 }
 
-// =============================================================================
-// Color Combination Tests
-// =============================================================================
-
-// =============================================================================
 // RGB/RGBA Color Tests
-// =============================================================================
 
 #[test]
 fn test_divider_rgb_color() {
@@ -808,9 +780,7 @@ fn test_divider_all_color_presets() {
     }
 }
 
-// =============================================================================
 // Multiple Render Calls
-// =============================================================================
 
 #[test]
 fn test_divider_multiple_renders() {
@@ -846,9 +816,7 @@ fn test_divider_multiple_areas() {
     }
 }
 
-// =============================================================================
 // Label Edge Cases
-// =============================================================================
 
 /// An empty label is no label: the plain line, with no blank cells in its
 /// middle (#1588)
@@ -945,9 +913,7 @@ fn test_divider_tabs_in_label() {
     d.render(&mut ctx);
 }
 
-// =============================================================================
 // Additional Edge Cases
-// =============================================================================
 
 #[test]
 fn test_divider_very_small_length() {
@@ -1213,8 +1179,6 @@ fn test_divider_height_variations() {
     }
 }
 
-// =============================================================================
-
 /// Test Divider edge cases
 mod edge_cases {
     use revue::layout::Rect;
@@ -1314,9 +1278,7 @@ mod snapshots {
     }
 }
 
-// =============================================================================
 // #1528: a vertical divider draws its label down its column
-// =============================================================================
 
 mod vertical_label {
     use revue::layout::Rect;

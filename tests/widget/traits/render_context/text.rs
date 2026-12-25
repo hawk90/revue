@@ -26,9 +26,7 @@ fn draw(width: u16, f: impl FnOnce(&mut RenderContext)) -> Buffer {
     buffer
 }
 
-// =========================================================================
 // Wide characters
-// =========================================================================
 
 #[test]
 fn test_draw_char_wide() {
@@ -200,9 +198,7 @@ fn test_draw_text_right_wide_chars() {
     assert!(buffer.get(9, 0).unwrap().is_continuation());
 }
 
-// =========================================================================
 // Empty text and rows outside the area
-// =========================================================================
 
 #[test]
 fn test_empty_text_draws_nothing() {
@@ -236,9 +232,7 @@ fn test_draw_text_below_the_area_draws_nothing() {
     assert_eq!(row(&buffer, 2), "      ");
 }
 
-// =========================================================================
 // Combined styles
-// =========================================================================
 
 #[test]
 fn test_draw_text_bg_bold() {
@@ -288,9 +282,7 @@ fn test_draw_text_clipped_fits_within_max_width() {
     assert_eq!(row(&buffer, 0), "Hello   ");
 }
 
-// =========================================================================
 // Alignment when the text fills or overflows the width
-// =========================================================================
 
 #[test]
 fn test_draw_text_centered_exact_fit() {

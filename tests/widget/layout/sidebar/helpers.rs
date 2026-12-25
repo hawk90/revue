@@ -5,9 +5,7 @@ use revue::widget::sidebar_item;
 use revue::widget::sidebar_section;
 use revue::widget::sidebar_section_titled;
 
-// =========================================================================
 // sidebar helper tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_helper_creates_sidebar() {
@@ -21,9 +19,7 @@ fn test_sidebar_helper_creates_sidebar() {
     );
 }
 
-// =========================================================================
 // sidebar_item helper tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_item_helper_with_string_id() {
@@ -64,9 +60,7 @@ fn test_sidebar_item_helper_chainable() {
     assert!(item.expanded);
 }
 
-// =========================================================================
 // sidebar_section helper tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_section_helper_no_title() {
@@ -93,9 +87,7 @@ fn test_sidebar_section_helper_preserves_items() {
     assert_eq!(section.items[1].icon, Some('📄'));
 }
 
-// =========================================================================
 // sidebar_section_titled helper tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_section_titled_helper_has_title() {

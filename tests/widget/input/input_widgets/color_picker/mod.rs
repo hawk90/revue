@@ -42,9 +42,7 @@ pub const PALETTES: [ColorPalette; 5] = [
     ColorPalette::Pastel,
 ];
 
-// =========================================================================
 // Constructor and builder tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_new() {
@@ -158,9 +156,7 @@ fn test_color_picker_chained_builders() {
     cp.render(&mut ctx);
 }
 
-// =========================================================================
 // Color management tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_set_color() {
@@ -175,9 +171,7 @@ fn test_color_picker_set_color() {
     assert_eq!(cp.get_color(), Color::rgb(128, 128, 128));
 }
 
-// =========================================================================
 // Hex string tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_hex_string() {
@@ -255,9 +249,7 @@ fn test_color_picker_set_hex_case_insensitive() {
     assert_eq!(cp.get_color(), Color::BLUE);
 }
 
-// =========================================================================
 // Mode cycling tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_next_mode() {
@@ -288,17 +280,13 @@ fn test_color_picker_mode_cycle_complete() {
     assert_eq!(cp.hex_string(), "#0A141E");
 }
 
-// =========================================================================
 // Palette tests
-// =========================================================================
 
 // Note: ColorPalette's colors() and grid_size() methods are private,
 // so we can't directly test them. We test palettes indirectly through
 // the ColorPicker's rendering and behavior.
 
-// =========================================================================
 // Keyboard handling - Palette mode
-// =========================================================================
 
 #[test]
 fn test_handle_key_palette_right() {
@@ -418,9 +406,7 @@ fn test_handle_key_palette_unknown() {
     assert_eq!(cp.get_color(), initial_color);
 }
 
-// =========================================================================
 // Keyboard handling - RGB mode
-// =========================================================================
 
 #[test]
 fn test_handle_key_rgb_left_right_changes_color() {
@@ -509,9 +495,7 @@ fn test_handle_key_rgb_tab() {
     // Tab should cycle to HSL mode
 }
 
-// =========================================================================
 // Keyboard handling - HSL mode
-// =========================================================================
 
 #[test]
 fn test_handle_key_hsl_left_right_changes_color() {
@@ -568,9 +552,7 @@ fn test_handle_key_hsl_tab() {
     // Tab should cycle to Hex mode
 }
 
-// =========================================================================
 // Keyboard handling - Hex mode
-// =========================================================================
 
 #[test]
 fn test_handle_key_hex_input() {
@@ -730,9 +712,7 @@ fn test_handle_key_hex_tab() {
     // Tab should cycle back to Palette mode
 }
 
-// =========================================================================
 // Rendering tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_render_palette_mode() {
@@ -908,9 +888,7 @@ fn test_color_picker_render_all_palettes() {
     }
 }
 
-// =========================================================================
 // CSS integration tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_css_id() {
@@ -977,9 +955,7 @@ fn test_color_picker_combined_with_classes() {
     cp.render(&mut ctx);
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 // Note: ColorPicker doesn't implement Clone, so we can't test that.
 // The widget would need to derive Clone for this functionality.
@@ -1216,9 +1192,7 @@ fn test_color_picker_all_modes_with_key_input() {
     }
 }
 
-// =========================================================================
 // #1020: the preview leaves the mode's rows; the drawn grid is the key grid
-// =========================================================================
 
 /// In the smallest area that draws (4 rows) the sliders and the hex line
 /// keep their rows: no preview over them. With 5 rows it fits below.

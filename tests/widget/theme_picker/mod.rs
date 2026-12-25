@@ -17,9 +17,7 @@ use revue::widget::ThemePicker;
 use revue::widget::View;
 use serial_test::serial;
 
-// =========================================================================
 // Constructor and builder tests
-// =========================================================================
 
 #[test]
 fn test_theme_picker_new() {
@@ -217,9 +215,7 @@ fn test_theme_picker_chained_builders() {
     picker.render(&mut ctx);
 }
 
-// =========================================================================
 // State management tests
-// =========================================================================
 
 #[test]
 fn test_theme_picker_toggle() {
@@ -273,9 +269,7 @@ fn test_theme_picker_is_open() {
     assert!(picker.is_open());
 }
 
-// =========================================================================
 // Selection navigation tests
-// =========================================================================
 
 #[test]
 fn test_theme_picker_select_next() {
@@ -355,9 +349,7 @@ fn test_theme_picker_select_single_theme() {
     assert_eq!(picker.selected_id(), Some("dark"));
 }
 
-// =========================================================================
 // Theme selection and application tests
-// =========================================================================
 
 #[test]
 fn test_theme_picker_selected_id() {
@@ -454,9 +446,7 @@ fn test_theme_picker_apply_selected_empty() {
     set_theme_by_id("dark");
 }
 
-// =========================================================================
 // Keyboard event handling tests
-// =========================================================================
 
 #[test]
 fn test_theme_picker_handle_key_enter_to_open() {
@@ -629,9 +619,7 @@ fn test_theme_picker_handle_key_unknown() {
     assert_eq!(result, revue::widget::traits::EventResult::Ignored);
 }
 
-// =========================================================================
 // Rendering tests
-// =========================================================================
 
 #[test]
 fn test_theme_picker_render_too_small_width() {
@@ -813,9 +801,7 @@ fn test_theme_picker_render_theme_name_truncation() {
     assert_eq!(cell.symbol, 'T');
 }
 
-// =========================================================================
 // CSS integration tests
-// =========================================================================
 
 #[test]
 fn test_theme_picker_css_id() {
@@ -898,9 +884,7 @@ fn test_theme_picker_combined_with_classes() {
     picker.render(&mut ctx);
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 #[test]
 fn test_theme_picker_with_empty_themes_list() {

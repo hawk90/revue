@@ -43,9 +43,7 @@ fn look(buffer: &Buffer, x: u16, y: u16) -> (char, Option<Color>, Option<Color>)
     (cell.symbol, cell.fg, cell.bg)
 }
 
-// ---------------------------------------------------------------------------
 // One-line fields
-// ---------------------------------------------------------------------------
 
 #[test]
 fn the_cursor_shows_at_the_end_of_a_focused_input() {
@@ -184,9 +182,7 @@ fn a_caret_outside_the_screen_shows_no_cursor() {
     assert_eq!(h.cursor(), None);
 }
 
-// ---------------------------------------------------------------------------
 // The buffer's caret
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_cell_drawn_over_the_caret_takes_the_cursor_away() {
@@ -266,9 +262,7 @@ fn a_scroll_view_shows_the_cursor_where_the_field_scrolled_to() {
     assert_eq!(scrolled_cursor(0), None);
 }
 
-// ---------------------------------------------------------------------------
 // A widget of its own (#1466)
-// ---------------------------------------------------------------------------
 
 /// Draws `text` at the start of its area and puts its caret at `at`
 struct Own {
@@ -472,9 +466,7 @@ fn a_reversed_cell_under_a_widget_caret_shows_unreversed_in_the_buffer() {
         .contains(Modifier::REVERSE));
 }
 
-// ---------------------------------------------------------------------------
 // Editors
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_textarea_shows_the_cursor_at_its_primary_cursor_only() {

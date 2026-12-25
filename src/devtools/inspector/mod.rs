@@ -45,18 +45,14 @@ mod tests {
         assert!(inspector.get(id).unwrap().selected);
     }
 
-    // ==========================================================================
     // PickerMode tests
-    // ==========================================================================
 
     #[test]
     fn test_picker_mode_default() {
         assert_eq!(PickerMode::default(), PickerMode::Disabled);
     }
 
-    // ==========================================================================
     // ComponentPicker tests
-    // ==========================================================================
 
     #[test]
     fn test_component_picker_creation() {
@@ -215,9 +211,7 @@ mod tests {
         assert!(!picker.is_active());
     }
 
-    // ==========================================================================
     // Inspector picker integration tests
-    // ==========================================================================
 
     #[test]
     fn test_inspector_toggle_picker() {

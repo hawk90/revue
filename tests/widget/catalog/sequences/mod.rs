@@ -56,7 +56,7 @@ use revue::layout::Rect;
 use super::matrix::sentinel::{catch, render_checked};
 use catalog::Entry;
 
-// ─── Steps ──────────────────────────────────────────────────────────────────
+// Steps
 
 /// The key alphabet every widget is driven with: navigation, editing,
 /// confirmation, a few printable characters (ASCII, digits, 한글, emoji, vim
@@ -281,7 +281,7 @@ pub fn describe_all(ops: &[Op], mutations: &[&'static str]) -> String {
         .join(" ")
 }
 
-// ─── Running a sequence ─────────────────────────────────────────────────────
+// Running a sequence
 
 /// Render at the current size and check the widget's own invariant.
 fn check_step(subject: &dyn catalog::Subject, size: (u16, u16)) -> Result<(), String> {
@@ -331,7 +331,7 @@ pub fn run_sequence(entry: &Entry, ops: &[Op]) -> Result<(), String> {
     Ok(())
 }
 
-// ─── The proptest driver ────────────────────────────────────────────────────
+// The proptest driver
 
 /// Relative weights of the step kinds in a layer.
 pub struct Weights {
@@ -542,7 +542,7 @@ pub fn run_layer(layer: &'static str, entries: Vec<Entry>, weights: Weights, cas
     ratchet(layer, &names, cases, failures);
 }
 
-// ─── The ratchet ────────────────────────────────────────────────────────────
+// The ratchet
 
 /// Compare what a layer observed with the known-failures list for that layer
 /// and panic with a readable report on any difference. A listed widget that

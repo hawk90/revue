@@ -120,9 +120,7 @@ fn test_hit_test_resize_handle() {
     assert!(grid.hovered_resize.is_none());
 }
 
-// =========================================================================
 // Resize limits (#1537): max_width 0 = no limit, min_width above max wins
-// =========================================================================
 
 /// Drag the resize handle at `from` (header row) to `to` in a 100x5 area
 fn drag_handle(grid: &mut DataGrid, from: u16, to: u16) {
@@ -207,9 +205,7 @@ fn test_set_column_width_limits() {
     }
 }
 
-// =========================================================================
 // Drag arithmetic past i16 (#1595): positions and widths above 32767
-// =========================================================================
 
 #[test]
 fn test_drag_resize_past_32767_columns() {

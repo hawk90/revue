@@ -25,9 +25,7 @@ fn is_blank(buffer: &Buffer) -> bool {
     (0..buffer.height()).all(|y| row(buffer, y).trim().is_empty())
 }
 
-// =========================================================================
 // set / set_styled / set_cell
-// =========================================================================
 
 #[test]
 fn test_draw_context_set_out_of_bounds() {
@@ -86,9 +84,7 @@ fn test_draw_context_set_cell() {
     assert_eq!(row(&buffer, 1).trim(), "");
 }
 
-// =========================================================================
 // hline / vline
-// =========================================================================
 
 #[test]
 fn test_draw_context_hline_zero_length() {
@@ -123,9 +119,7 @@ fn test_draw_context_vline_truncated() {
     assert_eq!(col(&buffer, 5), "     │││││  ");
 }
 
-// =========================================================================
 // rect / fill_rect
-// =========================================================================
 
 #[test]
 fn test_draw_context_rect_zero_size() {
@@ -181,9 +175,7 @@ fn test_draw_context_fill_rect_clipped() {
     assert_eq!(row(&buffer, 2), "      ");
 }
 
-// =========================================================================
 // bar / partial_bar
-// =========================================================================
 
 #[test]
 fn test_draw_context_bar_zero_width() {
@@ -247,9 +239,7 @@ fn test_draw_context_partial_bar_zero() {
     assert!(is_blank(&buffer));
 }
 
-// =========================================================================
 // text / text_bold
-// =========================================================================
 
 #[test]
 fn test_draw_context_text_empty() {
@@ -297,9 +287,7 @@ fn test_draw_context_text_bold_truncated() {
     assert_eq!(row(&buffer, 0), "   bol    ");
 }
 
-// =========================================================================
 // clear
-// =========================================================================
 
 #[test]
 fn test_draw_context_clear() {
@@ -315,9 +303,7 @@ fn test_draw_context_clear() {
     assert_eq!(sym(&buffer, 0, 0), '#');
 }
 
-// =========================================================================
 // line
-// =========================================================================
 
 #[test]
 fn test_draw_context_line_horizontal() {

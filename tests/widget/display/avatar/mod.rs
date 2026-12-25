@@ -6,9 +6,7 @@ use revue::style::Color;
 use revue::widget::traits::{RenderContext, StyledView, View};
 use revue::widget::{avatar, avatar_icon, Avatar, AvatarShape, AvatarSize};
 
-// =============================================================================
 // Constructor Tests
-// =============================================================================
 
 #[test]
 fn test_avatar_new() {
@@ -75,9 +73,7 @@ fn test_avatar_icon_helper_fn() {
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('🎨'));
 }
 
-// =============================================================================
 // Builder Methods - Size
-// =============================================================================
 
 #[test]
 fn test_avatar_size_small() {
@@ -123,9 +119,7 @@ fn test_avatar_size_explicit() {
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('╭'));
 }
 
-// =============================================================================
 // Builder Methods - Shape
-// =============================================================================
 
 #[test]
 fn test_avatar_shape_circle() {
@@ -170,9 +164,7 @@ fn test_avatar_shape_explicit() {
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('['));
 }
 
-// =============================================================================
 // Builder Methods - Colors
-// =============================================================================
 
 #[test]
 fn test_avatar_bg_color() {
@@ -209,9 +201,7 @@ fn test_avatar_colors_both() {
     assert_eq!(cell.fg, Some(Color::GREEN));
 }
 
-// =============================================================================
 // Builder Methods - Status
-// =============================================================================
 
 #[test]
 fn test_avatar_online() {
@@ -283,9 +273,7 @@ fn test_avatar_status_override() {
     assert_eq!(status_cell.fg, Some(Color::rgb(200, 60, 60)));
 }
 
-// =============================================================================
 // Builder Methods - Icon
-// =============================================================================
 
 #[test]
 fn test_avatar_set_icon() {
@@ -309,9 +297,7 @@ fn test_avatar_override_with_icon() {
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('X'));
 }
 
-// =============================================================================
 // StyledView Tests (CSS support)
-// =============================================================================
 
 #[test]
 fn test_avatar_element_id() {
@@ -370,9 +356,7 @@ fn test_avatar_classes_deduplication() {
     assert_eq!(View::classes(&a).len(), 1);
 }
 
-// =============================================================================
 // Render Tests - Small Size
-// =============================================================================
 
 #[test]
 fn test_avatar_render_small() {
@@ -440,9 +424,7 @@ fn test_avatar_render_small_empty_name() {
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('?'));
 }
 
-// =============================================================================
 // Render Tests - Medium Size
-// =============================================================================
 
 #[test]
 fn test_avatar_render_medium() {
@@ -528,9 +510,7 @@ fn test_avatar_render_medium_single_initial() {
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('S'));
 }
 
-// =============================================================================
 // Render Tests - Large Size
-// =============================================================================
 
 #[test]
 fn test_avatar_render_large_circle() {
@@ -626,9 +606,7 @@ fn test_avatar_render_large_middle_row() {
     assert_eq!(buffer.get(1, 1).map(|c| c.symbol), Some('J'));
 }
 
-// =============================================================================
 // Render Tests - Icons
-// =============================================================================
 
 #[test]
 fn test_avatar_render_icon_medium() {
@@ -670,9 +648,7 @@ fn test_avatar_render_icon_with_custom_colors() {
     assert_eq!(cell.bg, Some(Color::RED));
 }
 
-// =============================================================================
 // Render Tests - All Status Colors
-// =============================================================================
 
 #[test]
 fn test_avatar_render_status_online_color() {
@@ -726,9 +702,7 @@ fn test_avatar_render_status_busy_color() {
     assert_eq!(status_cell.fg, Some(Color::rgb(200, 60, 60)));
 }
 
-// =============================================================================
 // Chained Builder Tests
-// =============================================================================
 
 #[test]
 fn test_avatar_chained_builders() {
@@ -796,9 +770,7 @@ fn test_avatar_colors_override() {
     assert_eq!(cell.fg, Some(Color::YELLOW));
 }
 
-// =============================================================================
 // Initials Edge Cases
-// =============================================================================
 
 #[test]
 fn test_avatar_initials_multiple_words() {
@@ -834,9 +806,7 @@ fn test_avatar_initials_uppercase() {
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('J'));
 }
 
-// =============================================================================
 // Color Generation Tests
-// =============================================================================
 
 #[test]
 fn test_avatar_color_generation_different_names() {
@@ -892,9 +862,7 @@ fn test_avatar_color_generation_empty_name() {
     assert_eq!(buffer.get(3, 0).unwrap().fg, red);
 }
 
-// =============================================================================
 // All AvatarSize Variants
-// =============================================================================
 
 #[test]
 fn test_all_avatar_size_variants() {
@@ -940,9 +908,7 @@ fn test_avatar_size_default() {
     assert_eq!(text, "◖T ◗      ");
 }
 
-// =============================================================================
 // All AvatarShape Variants
-// =============================================================================
 
 #[test]
 fn test_all_avatar_shape_variants() {
@@ -991,9 +957,7 @@ fn test_avatar_shape_default() {
     assert!(medium != draw(avatar("Test").rounded()));
 }
 
-// =============================================================================
 // Modifier Tests
-// =============================================================================
 
 #[test]
 fn test_avatar_render_bold_modifier() {
@@ -1014,9 +978,7 @@ fn test_avatar_render_bold_modifier() {
     assert_eq!(buffer.get(1, 0).unwrap().symbol, 'J');
 }
 
-// =============================================================================
 // Default Trait Tests
-// =============================================================================
 
 #[test]
 fn test_avatar_default_trait() {
@@ -1028,9 +990,6 @@ fn test_avatar_default_trait() {
     // Empty name shows space for initials
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some(' '));
 }
-
-// =============================================================================
-// =============================================================================
 
 mod view;
 

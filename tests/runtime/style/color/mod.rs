@@ -10,9 +10,7 @@ use revue::utils::color::{
     hsl_to_rgb, invert, lighten, rgb_to_hsl,
 };
 use revue::widget::{ColorPicker, Text};
-// =============================================================================
 // Tests for revue::utils::color module
-// =============================================================================
 
 #[test]
 fn test_utils_blend() {

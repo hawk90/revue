@@ -3,9 +3,7 @@
 use revue::style::Color;
 use revue::widget::CalloutType;
 
-// =========================================================================
 // CalloutType::icon() tests
-// =========================================================================
 
 #[test]
 fn test_callout_type_icon_note() {
@@ -37,9 +35,7 @@ fn test_callout_type_icon_info() {
     assert_eq!(CalloutType::Info.icon(), 'ℹ');
 }
 
-// =========================================================================
 // CalloutType::accent_color() tests
-// =========================================================================
 
 #[test]
 fn test_callout_type_accent_color_note() {
@@ -74,9 +70,7 @@ fn test_callout_type_accent_color_info() {
     assert_eq!(CalloutType::Info.accent_color(), Color::rgb(6, 182, 212));
 }
 
-// =========================================================================
 // CalloutType::bg_color() tests
-// =========================================================================
 
 #[test]
 fn test_callout_type_bg_color_note() {
@@ -108,9 +102,7 @@ fn test_callout_type_bg_color_info() {
     assert_eq!(CalloutType::Info.bg_color(), Color::rgb(15, 40, 45));
 }
 
-// =========================================================================
 // CalloutType::title_color() tests
-// =========================================================================
 
 #[test]
 fn test_callout_type_title_color_note() {
@@ -136,9 +128,7 @@ fn test_callout_type_title_color_danger() {
     );
 }
 
-// =========================================================================
 // CalloutType::default_title() tests
-// =========================================================================
 
 #[test]
 fn test_callout_type_default_title_note() {
@@ -170,9 +160,7 @@ fn test_callout_type_default_title_info() {
     assert_eq!(CalloutType::Info.default_title(), "Info");
 }
 
-// =========================================================================
 // Integration tests
-// =========================================================================
 
 #[test]
 fn test_callout_type_consistency() {

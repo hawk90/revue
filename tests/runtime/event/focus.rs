@@ -490,7 +490,7 @@ fn test_focus_trap_without_restore_keeps_focus_on_release() {
     assert_eq!(fm.current(), Some(3)); // Not restored to 1
 }
 
-// ==================== Empty Widget List Tests ====================
+// Empty Widget List Tests
 
 /// Test that next() doesn't panic with empty widget list
 /// This tests line 194: `ids[0]` which could panic if ids is empty
@@ -557,7 +557,7 @@ fn test_move_focus_without_position() {
     assert!(!fm.move_focus(Direction::Right));
 }
 
-// ==================== Single Widget Tests ====================
+// Single Widget Tests
 
 #[test]
 fn test_focus_next_with_single_widget() {
@@ -598,7 +598,7 @@ fn test_2d_nav_with_single_widget() {
     assert!(!fm.move_focus(Direction::Right));
 }
 
-// ==================== Trap Edge Cases ====================
+// Trap Edge Cases
 
 #[test]
 fn test_trap_with_single_child() {
@@ -720,7 +720,7 @@ fn test_multiple_activations_of_same_trap() {
     assert!(!trap.is_active());
 }
 
-// ==================== Unregister Edge Cases ====================
+// Unregister Edge Cases
 
 #[test]
 fn test_unregister_last_widget_while_focused() {
@@ -813,7 +813,7 @@ fn test_unregister_all_widgets_during_navigation() {
     assert!(fm.current().is_none());
 }
 
-// ==================== Large Widget ID Tests ====================
+// Large Widget ID Tests
 
 #[test]
 fn test_focus_with_large_ids() {
@@ -842,7 +842,7 @@ fn test_focus_trap_with_large_container_id() {
     assert_eq!(fm.trap_container(), Some(u64::MAX));
 }
 
-// ==================== Invalid Focus Target Tests ====================
+// Invalid Focus Target Tests
 
 #[test]
 fn test_focus_nonexistent_widget() {
@@ -870,7 +870,7 @@ fn test_focus_after_clearing_all_widgets() {
     assert!(fm.current().is_none());
 }
 
-// ==================== Boundary Position Tests ====================
+// Boundary Position Tests
 
 #[test]
 fn test_2d_nav_with_boundary_positions() {
@@ -913,7 +913,7 @@ fn test_2d_nav_with_same_positions() {
     assert_eq!(fm.current(), Some(1));
 }
 
-// ==================== Rapid Navigation Tests ====================
+// Rapid Navigation Tests
 
 #[test]
 fn test_rapid_next_prev() {
@@ -953,7 +953,7 @@ fn test_alternating_next_prev() {
     assert_eq!(fm.current(), Some(2));
 }
 
-// ==================== Mixed Registration and Navigation ====================
+// Mixed Registration and Navigation
 
 #[test]
 fn test_register_during_navigation() {
@@ -992,7 +992,7 @@ fn test_unregister_during_navigation() {
     assert_eq!(fm.current(), Some(1));
 }
 
-// ==================== Default Implementation ====================
+// Default Implementation
 
 #[test]
 fn test_focus_manager_default() {
@@ -1014,7 +1014,7 @@ fn test_focus_trap_config_default() {
     assert!(config.initial_focus.is_none());
 }
 
-// ==================== Traps without children ====================
+// Traps without children
 
 #[test]
 fn a_trap_with_no_widgets_added_leaves_every_widget_focusable() {

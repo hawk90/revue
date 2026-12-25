@@ -271,9 +271,7 @@ impl std::fmt::Display for VisualDiff {
 mod tests {
     use super::*;
 
-    // =========================================================================
     // VisualTestConfig tests
-    // =========================================================================
 
     #[test]
     fn test_visual_test_config_default() {
@@ -318,9 +316,7 @@ mod tests {
         assert!(!config.include_colors);
     }
 
-    // =========================================================================
     // VisualTestResult tests
-    // =========================================================================
 
     #[test]
     fn test_visual_test_result_variants() {
@@ -336,9 +332,7 @@ mod tests {
         assert_ne!(VisualTestResult::Passed, VisualTestResult::Failed);
     }
 
-    // =========================================================================
     // CapturedCell tests
-    // =========================================================================
 
     #[test]
     fn test_captured_cell_default() {
@@ -389,9 +383,7 @@ mod tests {
         assert!(!cell1.matches(&cell2, 0, false, true)); // Colors checked
     }
 
-    // =========================================================================
     // VisualDiff tests
-    // =========================================================================
 
     #[test]
     fn test_visual_diff_has_differences() {
@@ -502,9 +494,7 @@ mod tests {
         assert!(summary.contains("... and 5 more"));
     }
 
-    // =========================================================================
     // CellDiff tests
-    // =========================================================================
 
     #[test]
     fn test_cell_diff_fields() {

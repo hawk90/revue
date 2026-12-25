@@ -481,9 +481,7 @@ pub fn add_component(component: &str, name: Option<&str>) -> Result<()> {
     Ok(())
 }
 
-// =============================================================================
 // Plugin Commands
-// =============================================================================
 
 /// List installed plugins
 pub fn plugin_list() -> Result<()> {

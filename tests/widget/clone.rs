@@ -121,7 +121,7 @@ fn widgets_implement_clone() {
     assert_clone::<Waveline>();
 }
 
-// ─── What a clone shares ────────────────────────────────────────────────────
+// What a clone shares
 
 use revue::layout::Rect;
 use revue::patterns::form::FormState;

@@ -55,9 +55,7 @@ fn harness(css: &str) -> PipelineHarness {
     PipelineHarness::with_css(css, 20, 6).dom_from_render(true)
 }
 
-// ---------------------------------------------------------------------------
 // Which widgets can hold focus
-// ---------------------------------------------------------------------------
 
 #[test]
 fn an_input_widget_is_focusable_and_a_label_is_not() {
@@ -72,9 +70,7 @@ fn an_input_widget_is_focusable_and_a_label_is_not() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // Clicking
-// ---------------------------------------------------------------------------
 
 #[test]
 fn clicking_a_control_focuses_it() {
@@ -201,9 +197,7 @@ fn a_disabled_control_does_not_take_focus() {
     assert_eq!(h.focused_count(), 0);
 }
 
-// ---------------------------------------------------------------------------
 // What it reaches
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_focus_rule_reaches_the_screen() {
@@ -223,9 +217,7 @@ fn a_focus_rule_reaches_the_screen() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // Scope
-// ---------------------------------------------------------------------------
 
 #[test]
 fn it_is_inert_without_dom_from_render() {

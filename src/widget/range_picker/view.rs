@@ -91,9 +91,7 @@ impl_styled_view!(RangePicker);
 impl_widget_builders!(RangePicker);
 
 impl RangePicker {
-    // =========================================================================
     // Rendering helpers
-    // =========================================================================
 
     /// Get day of week for first day of month
     fn first_weekday(&self, date: &Date) -> u32 {

@@ -10,9 +10,7 @@ use revue::style::Color;
 use revue::widget::data::calendar::CalendarMode;
 use revue::widget::data::calendar::{Date, DateMarker, FirstDayOfWeek};
 
-// =========================================================================
 // CalendarMode enum tests (deprecated type, kept until 4.0)
-// =========================================================================
 
 #[test]
 #[allow(deprecated)]
@@ -52,9 +50,7 @@ fn test_calendar_mode_partial_ne() {
     assert_ne!(mode1, mode2);
 }
 
-// =========================================================================
 // FirstDayOfWeek enum tests
-// =========================================================================
 
 #[test]
 fn test_first_day_of_week_default() {
@@ -89,9 +85,7 @@ fn test_first_day_of_week_partial_ne() {
     assert_ne!(day1, day2);
 }
 
-// =========================================================================
 // DateMarker::new tests
-// =========================================================================
 
 #[test]
 fn test_date_marker_clone() {
@@ -107,9 +101,7 @@ fn test_date_marker_clone() {
     assert_eq!(marker2.symbol, Some('*'));
 }
 
-// =========================================================================
 // DateMarker::symbol tests
-// =========================================================================
 
 #[test]
 fn test_date_marker_builder_chain() {

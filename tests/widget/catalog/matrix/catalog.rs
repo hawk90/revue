@@ -28,7 +28,7 @@ fn e(name: &'static str, build: fn(&Content, bool) -> Box<dyn View>) -> Entry {
     Entry { name, build }
 }
 
-// ─── Content helpers ────────────────────────────────────────────────────────
+// Content helpers
 
 fn t(c: &Content) -> String {
     c.text.clone()
@@ -93,7 +93,7 @@ fn devtools(c: &Content, tab: DevToolsTab) -> Box<dyn View> {
     Box::new(DevToolsView(d))
 }
 
-// ─── The catalog ────────────────────────────────────────────────────────────
+// The catalog
 
 pub fn catalog() -> Vec<Entry> {
     // Only feature-gated entries push to it.

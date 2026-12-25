@@ -32,9 +32,7 @@ pub fn render_combobox(combobox: &Combobox, ctx: &mut crate::widget::traits::Ren
 
     let width = combobox.display_width(area.width);
 
-    // ─────────────────────────────────────────────────────────────────────
     // Render input field
-    // ─────────────────────────────────────────────────────────────────────
 
     // Builder, then the stylesheet. The placeholder and the selected option
     // keep their own colors.
@@ -90,9 +88,7 @@ pub fn render_combobox(combobox: &Combobox, ctx: &mut crate::widget::traits::Ren
         },
     );
 
-    // ─────────────────────────────────────────────────────────────────────
     // Render dropdown (if open)
-    // ─────────────────────────────────────────────────────────────────────
 
     if !combobox.open {
         return;

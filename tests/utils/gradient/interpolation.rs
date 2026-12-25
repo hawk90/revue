@@ -4,9 +4,7 @@ use revue::style::Color;
 use revue::utils::gradient::interpolation::*;
 use revue::utils::gradient::types::InterpolationMode;
 
-// =========================================================================
 // lerp_rgb tests
-// =========================================================================
 
 #[test]
 fn test_lerp_rgb_t0_returns_from() {
@@ -50,9 +48,7 @@ fn test_lerp_rgb_same_color() {
     assert_eq!(result, color);
 }
 
-// =========================================================================
 // lerp_hsl tests
-// =========================================================================
 
 #[test]
 fn test_lerp_hsl_t0_returns_from() {
@@ -90,9 +86,7 @@ fn test_lerp_hsl_no_short_path() {
     let _ = result;
 }
 
-// =========================================================================
 // lerp_hsl_long tests
-// =========================================================================
 
 #[test]
 fn test_lerp_hsl_long_t0_returns_from() {
@@ -120,9 +114,7 @@ fn test_lerp_hsl_long_takes_long_path() {
     let _ = result;
 }
 
-// =========================================================================
 // interpolate function tests
-// =========================================================================
 
 #[test]
 fn test_interpolate_rgb_mode() {
@@ -160,9 +152,7 @@ fn test_interpolate_hsl_long_mode() {
     let _ = result;
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 #[test]
 fn test_lerp_rgb_negative_t_clamped() {

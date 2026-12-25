@@ -9,7 +9,7 @@ use revue::style::Color;
 use revue::widget::traits::RenderContext;
 use revue::widget::{Resizable, ResizeHandle, ResizeStyle, StyledView, View};
 
-// ==================== Basic Creation Tests ====================
+// Basic Creation Tests
 
 #[test]
 fn test_resizable_default_creation() {
@@ -31,7 +31,7 @@ fn test_resizable_large_size() {
     assert_eq!(r.size(), (200, 100));
 }
 
-// ==================== Builder Methods Tests ====================
+// Builder Methods Tests
 
 #[test]
 fn test_resizable_min_size_builder() {
@@ -223,7 +223,7 @@ fn test_resizable_on_resize_builder() {
     assert!(called.get());
 }
 
-// ==================== Size Operations Tests ====================
+// Size Operations Tests
 
 #[test]
 fn test_resizable_set_size_basic() {
@@ -267,7 +267,7 @@ fn test_resizable_set_size_max_height_only() {
     assert_eq!(r.size(), (100, 15));
 }
 
-// ==================== Resize Operations Tests ====================
+// Resize Operations Tests
 
 #[test]
 fn test_resizable_start_resize_valid_handle() {
@@ -368,7 +368,7 @@ fn test_resizable_apply_delta_never_below_one() {
     assert_eq!(r.size(), (1, 1));
 }
 
-// ==================== Aspect Ratio Tests ====================
+// Aspect Ratio Tests
 
 #[test]
 fn test_resizable_aspect_ratio_preserved() {
@@ -408,7 +408,7 @@ fn test_resizable_custom_aspect_ratio() {
     assert_eq!(r.size(), (40, 10));
 }
 
-// ==================== Grid Snap Tests ====================
+// Grid Snap Tests
 
 #[test]
 fn test_resizable_grid_snap_basic() {
@@ -500,7 +500,7 @@ fn test_resizable_grid_snap_axis_not_dragged_goes_to_the_nearest_line() {
     r.end_resize();
 }
 
-// ==================== Handle Hit Tests ====================
+// Handle Hit Tests
 
 #[test]
 fn test_resizable_handle_at_corner() {
@@ -556,7 +556,7 @@ fn test_resizable_handle_at_with_limited_handles() {
     assert_eq!(r.handle_at(19, 9, area), Some(ResizeHandle::BottomRight));
 }
 
-// ==================== Hover State Tests ====================
+// Hover State Tests
 
 #[test]
 fn test_resizable_set_hovered_handle() {
@@ -575,7 +575,7 @@ fn test_resizable_set_hovered_different_corners() {
     }
 }
 
-// ==================== Content Area Tests ====================
+// Content Area Tests
 
 #[test]
 fn test_resizable_content_area_border_style() {
@@ -642,7 +642,7 @@ fn test_resizable_content_area_small_size() {
     assert_eq!(content.height, 1);
 }
 
-// ==================== Keyboard Handling Tests ====================
+// Keyboard Handling Tests
 
 #[test]
 fn test_resizable_key_right_increases_width() {
@@ -730,7 +730,7 @@ fn test_resizable_key_respects_max_width() {
     assert_eq!(r.size(), (25, 10));
 }
 
-// ==================== Render Tests ====================
+// Render Tests
 
 #[test]
 fn test_resizable_render_border_style() {
@@ -878,7 +878,7 @@ fn test_resizable_render_hovered_corner_highlight() {
     assert_eq!(buffer.get(9, 0).unwrap().fg, Some(Color::CYAN));
 }
 
-// ==================== StyledView Tests ====================
+// StyledView Tests
 
 #[test]
 fn test_resizable_id() {
@@ -944,7 +944,7 @@ fn test_resizable_background_color() {
     let _ = r;
 }
 
-// ==================== ResizeHandle Constants Tests ====================
+// ResizeHandle Constants Tests
 
 #[test]
 fn test_resize_handle_all_contains_all() {
@@ -979,7 +979,7 @@ fn test_resize_handle_corners_only() {
     assert!(!ResizeHandle::CORNERS.contains(&ResizeHandle::Top));
 }
 
-// ==================== Edge Cases ====================
+// Edge Cases
 
 #[test]
 fn test_resizable_size_one_by_one() {
@@ -1250,7 +1250,7 @@ mod float_inputs {
     }
 }
 
-// ==================== Sizes past i16 ====================
+// Sizes past i16
 
 /// A size past 32767 resizes from where it is, and a size at u16::MAX stays
 /// there: the delta is added in a wider type, not in i16 (where 40000

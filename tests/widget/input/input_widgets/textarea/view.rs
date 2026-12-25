@@ -288,9 +288,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // #1420: min_height is asked of the layout; render scrolls by the rows it has
-// =========================================================================
 
 #[test]
 fn a_wrapped_cursor_row_is_drawn_in_a_one_row_area() {

@@ -161,9 +161,7 @@ fn test_apply_position_properties() {
     assert_eq!(style.visual.z_index, 100);
 }
 
-// =====================================================
 // @keyframes parsing tests
-// =====================================================
 
 #[test]
 fn test_parse_keyframes_from_to() {
@@ -279,9 +277,7 @@ fn test_parse_multiple_keyframes() {
     assert!(sheet.keyframes.contains_key("slideUp"));
 }
 
-// =====================================================
 // animation shorthand/longhand parsing tests
-// =====================================================
 
 #[test]
 fn test_animation_shorthand_resolves_to_keyframe_animation() {
@@ -375,9 +371,7 @@ fn test_animation_no_animation_property_returns_none() {
     assert!(sheet.animation(".box").is_none());
 }
 
-// =====================================================
 // StyleSheet::animation() resolution tests
-// =====================================================
 
 /// Serial: reduced motion, a global, would finish the animation at once
 #[test]
@@ -427,9 +421,7 @@ fn test_stylesheet_animation_fill_mode_both() {
     assert_eq!(anim.fill_mode, AnimationFillMode::Both);
 }
 
-// =====================================================
 // merge() with keyframes tests
-// =====================================================
 
 #[test]
 fn test_merge_stylesheets_with_keyframes() {
@@ -470,9 +462,7 @@ fn test_keyframes_definition_accessor() {
     assert!(sheet.keyframes_definition("nonexistent").is_none());
 }
 
-// =====================================================
 // animation shorthand edge cases (#1861)
-// =====================================================
 
 #[test]
 fn test_animation_shorthand_second_duration_is_delay() {
@@ -539,9 +529,7 @@ fn test_animation_keyframe_values_accept_px_and_percent_and_skip_others() {
     }
 }
 
-// =====================================================
 // apply: values that do not parse, and rarely used properties (#1861)
-// =====================================================
 
 fn apply_to(base: &Style, declarations: &str) -> Style {
     let sheet = parse_css(&format!(".x {{ {declarations} }}")).unwrap();
@@ -783,9 +771,7 @@ fn test_apply_invalid_text_decoration_keeps_the_earlier_value() {
     }
 }
 
-// =====================================================
 // :root and @keyframes: malformed input and limits (#1861)
-// =====================================================
 
 /// Parse `css`, expecting an error; returns (code, message, offset)
 fn parse_err(css: &str) -> (revue::style::ErrorCode, String, usize) {
@@ -951,9 +937,7 @@ fn test_keyframes_definition_limit_is_100() {
     assert_eq!(message, "Too many @keyframes definitions: 100 (max: 100)");
 }
 
-// =====================================================
 // apply: every keyword wins over an earlier value (#1861)
-// =====================================================
 
 /// Applies each `property: value` after an earlier declaration of the same
 /// property with a different result, so a keyword that set nothing would
@@ -1205,9 +1189,7 @@ fn test_animation_shorthand_reads_every_direction_and_fill_mode() {
     }
 }
 
-// =====================================================
 // parse: input that ends early (#1861)
-// =====================================================
 
 #[test]
 fn test_parse_input_that_ends_inside_a_selector_or_after_a_slash_is_an_error() {
@@ -1233,9 +1215,7 @@ fn test_parse_a_semicolon_inside_parentheses_stays_in_the_value() {
     assert_eq!(declarations[1].value, "1");
 }
 
-// =====================================================
 // !important (#1983)
-// =====================================================
 
 #[test]
 fn test_parse_important_is_taken_off_the_value() {
@@ -1276,9 +1256,7 @@ fn test_apply_important_declaration_applies() {
     assert_eq!(style.visual.color, Color::BLUE);
 }
 
-// =====================================================
 // Declarations CSS recovers from (#1984)
-// =====================================================
 
 /// The (property, value) pairs of the first rule of `css`
 fn declarations(css: &str) -> Vec<(String, String)> {
@@ -1384,9 +1362,7 @@ fn test_root_values_skip_comments_and_keep_quotes_and_parentheses() {
     assert_eq!(style.visual.color, Color::rgb(1, 2, 3));
 }
 
-// =====================================================
 // ASCII case-insensitive names and keywords (#1990)
-// =====================================================
 
 #[test]
 fn test_property_names_are_case_insensitive() {

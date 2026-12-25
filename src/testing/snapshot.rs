@@ -193,9 +193,7 @@ mod tests {
         assert_eq!(path, PathBuf::from("tests/snapshots/test_widget.snap"));
     }
 
-    // =========================================================================
     // SnapshotManager constructor tests
-    // =========================================================================
 
     #[test]
     fn test_snapshot_manager_default() {
@@ -216,9 +214,7 @@ mod tests {
         assert_eq!(manager.snapshot_dir, dir);
     }
 
-    // =========================================================================
     // Snapshot path tests
-    // =========================================================================
 
     #[test]
     fn test_snapshot_path_with_custom_dir() {
@@ -234,9 +230,7 @@ mod tests {
         assert_eq!(path, PathBuf::from("tests/snapshots/widgets/button.snap"));
     }
 
-    // =========================================================================
     // buffer_to_string tests
-    // =========================================================================
 
     #[test]
     fn test_buffer_to_string_empty() {
@@ -275,9 +269,7 @@ mod tests {
         assert!(text.contains("└"));
     }
 
-    // =========================================================================
     // Snapshot exists tests
-    // =========================================================================
 
     #[test]
     fn test_snapshot_exists_nonexistent() {
@@ -285,9 +277,7 @@ mod tests {
         assert!(!manager.snapshot_exists("definitely_does_not_exist"));
     }
 
-    // =========================================================================
     // List snapshots tests
-    // =========================================================================
 
     #[test]
     fn test_list_snapshots_nonexistent_dir() {
@@ -296,9 +286,7 @@ mod tests {
         assert!(snapshots.is_empty());
     }
 
-    // =========================================================================
     // Integration tests with temp directory
-    // =========================================================================
 
     #[test]
     fn test_full_snapshot_workflow() {

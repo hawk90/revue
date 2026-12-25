@@ -409,9 +409,7 @@ mod tests {
     use crate::widget::theme::DISABLED_FG;
     use crate::widget::traits::{RenderContext, View};
 
-    // =========================================================================
     // FileType tests
-    // =========================================================================
 
     #[test]
     fn test_file_type_icon() {
@@ -442,9 +440,7 @@ mod tests {
         assert!(hidden_color == DISABLED_FG);
     }
 
-    // =========================================================================
     // FileEntry constructor tests
-    // =========================================================================
 
     #[test]
     fn test_file_entry_new() {
@@ -540,9 +536,7 @@ mod tests {
         assert!(!file.is_dir());
     }
 
-    // =========================================================================
     // FileEntry toggle tests
-    // =========================================================================
 
     #[test]
     fn test_file_entry_toggle_directory() {
@@ -565,9 +559,7 @@ mod tests {
         assert!(!file.expanded); // Files don't toggle
     }
 
-    // =========================================================================
     // FileEntry visible_entries tests
-    // =========================================================================
 
     #[test]
     fn test_file_entry_visible_entries_leaf() {
@@ -606,9 +598,7 @@ mod tests {
         assert_eq!(visible.len(), 3); // root, level1, deep.txt
     }
 
-    // =========================================================================
     // FileEntry format_size tests
-    // =========================================================================
 
     #[test]
     fn test_format_size_bytes() {
@@ -646,9 +636,7 @@ mod tests {
         assert_eq!(entry.format_size(), "");
     }
 
-    // =========================================================================
     // FileTree constructor tests
-    // =========================================================================
 
     #[test]
     fn test_file_tree_new() {
@@ -736,9 +724,7 @@ mod tests {
         assert!(!tree.dirs_first);
     }
 
-    // =========================================================================
     // FileTree visibility tests
-    // =========================================================================
     // KEEP HERE: accesses private fields (tree.visible_entries())
 
     #[test]
@@ -801,9 +787,7 @@ mod tests {
         assert_eq!(entries.len(), 1); // .gitignore filtered out
     }
 
-    // =========================================================================
     // FileTree sorting tests
-    // =========================================================================
     // KEEP HERE: accesses private fields (tree.visible_entries())
 
     #[test]
@@ -879,9 +863,7 @@ mod tests {
         assert_eq!(names, vec!["src", "target", "file2.txt", "file10.txt"]);
     }
 
-    // =========================================================================
     // FileTree selection tests
-    // =========================================================================
 
     #[test]
     fn test_file_tree_selected_entry() {
@@ -910,9 +892,7 @@ mod tests {
         assert!(tree.selected_path().is_none());
     }
 
-    // =========================================================================
     // FileTree navigation tests
-    // =========================================================================
 
     #[test]
     fn test_navigation() {
@@ -969,9 +949,7 @@ mod tests {
         assert_eq!(tree.selected_index(), 0);
     }
 
-    // =========================================================================
     // FileTree expand/collapse tests
-    // =========================================================================
     // KEEP HERE: accesses private fields (tree.visible_entries())
 
     #[test]
@@ -1060,9 +1038,7 @@ mod tests {
         assert_eq!(tree.visible_entries().len(), 3);
     }
 
-    // =========================================================================
     // FileTree key handling tests
-    // =========================================================================
     // KEEP HERE: accesses private fields (tree.visible_entries())
 
     #[test]
@@ -1193,9 +1169,7 @@ mod tests {
         assert!(!tree.handle_key(&Key::Char('x')));
     }
 
-    // =========================================================================
     // FileTree rendering tests
-    // =========================================================================
 
     #[test]
     fn test_render() {
@@ -1319,9 +1293,7 @@ mod tests {
         tree.render(&mut ctx);
     }
 
-    // =========================================================================
     // Helper function tests
-    // =========================================================================
 
     #[test]
     fn test_file_tree_helper() {
@@ -1341,9 +1313,7 @@ mod tests {
         assert!(dir.is_dir());
     }
 
-    // =========================================================================
     // Edge case tests
-    // =========================================================================
     // KEEP HERE: accesses private fields (tree.visible_entries())
 
     #[test]

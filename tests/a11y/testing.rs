@@ -13,9 +13,7 @@ fn panic_message(f: impl FnOnce()) -> String {
         .unwrap()
 }
 
-// =========================================================================
 // assert_contrast_ratio (#1746)
-// =========================================================================
 
 fn colored(fg: &str, bg: &str) -> A11yTestRunner {
     let mut runner = A11yTestRunner::new();
@@ -119,9 +117,7 @@ fn test_contrast_fails_for_a_value_that_is_not_a_color() {
     );
 }
 
-// =========================================================================
 // assert_focus_order (#1747)
-// =========================================================================
 
 const NAMES: [&str; 8] = [
     "submit", "cancel", "help", "name", "email", "phone", "city", "zip",

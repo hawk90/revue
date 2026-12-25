@@ -45,9 +45,7 @@ fn at_cursor(input: &NumberInput) -> String {
     probe.display_string()
 }
 
-// =========================================================================
 // Constructor Tests
-// =========================================================================
 
 #[test]
 fn test_number_input_new_creates_default_widget() {
@@ -78,9 +76,7 @@ fn test_number_input_default_trait() {
     assert_eq!(input.get_value(), 1.0);
 }
 
-// =========================================================================
 // Builder Method Tests
-// =========================================================================
 
 #[test]
 fn test_number_input_value_builder() {
@@ -216,9 +212,7 @@ fn test_number_input_builder_chaining() {
     assert_eq!(input.get_value(), 100.0);
 }
 
-// =========================================================================
 // Value Getter Tests
-// =========================================================================
 
 #[test]
 fn test_number_input_get_value() {
@@ -235,9 +229,7 @@ fn test_number_input_get_int() {
     assert_eq!(input.get_int(), 42);
 }
 
-// =========================================================================
 // Value Setter Tests
-// =========================================================================
 
 #[test]
 fn test_number_input_set_value() {
@@ -266,9 +258,7 @@ fn test_number_input_set_value_exits_editing_mode() {
     assert_eq!(input.display_string(), "42");
 }
 
-// =========================================================================
 // Increment/Decrement Tests
-// =========================================================================
 
 #[test]
 fn test_number_input_increment() {
@@ -340,9 +330,7 @@ fn test_number_input_set_to_max_without_max() {
     assert_eq!(input.get_value(), 50.0); // No change when no max
 }
 
-// =========================================================================
 // Editing Mode Tests
-// =========================================================================
 
 #[test]
 fn test_number_input_start_editing() {
@@ -413,9 +401,7 @@ fn test_number_input_is_editing() {
     assert!(!input.is_editing());
 }
 
-// =========================================================================
 // Display String Tests
-// =========================================================================
 
 #[test]
 fn test_number_input_display_string_basic() {
@@ -454,9 +440,7 @@ fn test_number_input_display_string_while_editing() {
     assert_eq!(input.get_value(), 42.0);
 }
 
-// =========================================================================
 // Rendering Tests
-// =========================================================================
 
 #[test]
 fn test_number_input_render_prefix_value_suffix() {
@@ -491,9 +475,7 @@ fn test_number_input_render_cursor_at_end() {
     assert_eq!(buffer.get(2, 0).unwrap().bg, Some(Color::WHITE));
 }
 
-// =========================================================================
 // Key Handling Tests
-// =========================================================================
 
 #[test]
 fn test_number_input_handle_key_up() {
@@ -816,9 +798,7 @@ fn test_number_input_disabled_ignores_keys() {
     assert!(!input.is_editing());
 }
 
-// =========================================================================
 // Clone Tests
-// =========================================================================
 
 #[test]
 fn test_number_input_clone() {
@@ -844,9 +824,7 @@ fn test_number_input_clone() {
     assert_eq!(input.get_value(), 42.0);
 }
 
-// =========================================================================
 // Helper Function Tests
-// =========================================================================
 
 #[test]
 fn test_number_input_helper_basic() {

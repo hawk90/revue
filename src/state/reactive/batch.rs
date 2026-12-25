@@ -40,9 +40,7 @@
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-// =============================================================================
 // Batch State
-// =============================================================================
 
 thread_local! {
     /// Batch depth counter for nested batches (per-thread)
@@ -55,9 +53,7 @@ thread_local! {
 /// Counter for tracking batch operations (for debugging)
 static BATCH_COUNTER: AtomicUsize = AtomicUsize::new(0);
 
-// =============================================================================
 // Batch API
-// =============================================================================
 
 /// Run `f` as a batch: effects and subscriptions it triggers run once,
 /// after it returns
@@ -256,9 +252,7 @@ pub fn pending_count() -> usize {
     PENDING_UPDATES.with(|updates| updates.borrow().len())
 }
 
-// =============================================================================
 // Internal
-// =============================================================================
 
 fn flush_updates() {
     // An update may queue another while the batch is still open: drain until
@@ -275,9 +269,7 @@ fn flush_updates() {
     }
 }
 
-// =============================================================================
 // Transaction API
-// =============================================================================
 
 /// A transaction that can be committed or rolled back
 ///
@@ -370,9 +362,7 @@ impl Drop for Transaction {
     }
 }
 
-// =============================================================================
 // Batch Guard
-// =============================================================================
 
 /// RAII guard for batch scope
 ///

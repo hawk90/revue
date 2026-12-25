@@ -14,9 +14,7 @@ impl Interpolatable for TestValue {
     }
 }
 
-// =========================================================================
 // Keyframe::new() tests
-// =========================================================================
 
 #[test]
 fn test_keyframe_new() {
@@ -38,9 +36,7 @@ fn test_keyframe_new_clamps_time_high() {
     assert_eq!(kf.time, 1.0); // Clamped to 1
 }
 
-// =========================================================================
 // Keyframe::easing() tests
-// =========================================================================
 
 #[test]
 fn test_keyframe_easing() {
@@ -56,9 +52,7 @@ fn test_keyframe_easing_chainable() {
     assert_eq!(kf.easing, Easing::InElastic);
 }
 
-// =========================================================================
 // Keyframes::new() and default tests
-// =========================================================================
 
 #[test]
 fn test_keyframes_new() {
@@ -73,9 +67,7 @@ fn test_keyframes_default() {
     assert!(kfs.is_empty());
 }
 
-// =========================================================================
 // Keyframes::add() tests
-// =========================================================================
 
 #[test]
 fn test_keyframes_add() {
@@ -97,16 +89,12 @@ fn test_keyframes_add_duplicate_time() {
     assert_eq!(kfs.len(), 2); // Both kept, order depends on sort stability
 }
 
-// =========================================================================
 // Keyframes::add_eased() tests
-// =========================================================================
 
 // Note: test_keyframes_add_eased removed - it accessed private keyframes field
 // The easing behavior is tested through test_keyframes_at_with_easing
 
-// =========================================================================
 // Keyframes::len() / is_empty() tests
-// =========================================================================
 
 #[test]
 fn test_keyframes_len_empty() {
@@ -122,9 +110,7 @@ fn test_keyframes_len_non_empty() {
     assert!(!kfs.is_empty());
 }
 
-// =========================================================================
 // Keyframes::at() tests
-// =========================================================================
 
 #[test]
 fn test_keyframes_at_empty() {

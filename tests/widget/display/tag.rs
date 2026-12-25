@@ -30,9 +30,7 @@ fn bg(buffer: &Buffer) -> Option<Color> {
     buffer.get(1, 0).unwrap().bg
 }
 
-// =========================================================================
 // TagStyle enum tests
-// =========================================================================
 
 #[test]
 fn test_tag_style_default() {
@@ -44,9 +42,7 @@ fn test_tag_style_debug() {
     assert_eq!(format!("{:?}", TagStyle::Subtle), "Subtle");
 }
 
-// =========================================================================
 // Rendering of the builders
-// =========================================================================
 
 #[test]
 fn test_tag_filled_default() {

@@ -56,9 +56,7 @@ fn harness(css: &str) -> PipelineHarness {
     PipelineHarness::with_css(css, 20, 6).dom_from_render(true)
 }
 
-// ---------------------------------------------------------------------------
 // A class added after the first frame
-// ---------------------------------------------------------------------------
 
 #[test]
 fn adding_a_class_after_the_first_frame_restyles_the_node() {
@@ -98,9 +96,7 @@ fn the_restyle_reaches_the_painted_cell() {
     assert_eq!(h.buffer().get(0, 0).and_then(|c| c.fg), Some(RED));
 }
 
-// ---------------------------------------------------------------------------
 // Inheritance still propagates
-// ---------------------------------------------------------------------------
 
 /// A change on an ancestor has to reach descendants that inherit from it, which
 /// is the direction the walk already handled - this pins that the new early-out
@@ -147,9 +143,7 @@ fn a_change_on_an_ancestor_still_reaches_its_descendants() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // New and moved nodes
-// ---------------------------------------------------------------------------
 
 /// A node appearing on a later frame has no computed style at all, so the walk
 /// has to be led to it just the same.
@@ -277,9 +271,7 @@ fn a_class_on_the_root_widget_restyles_it() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // The early-out still earns its keep
-// ---------------------------------------------------------------------------
 
 /// The point of `subtree_dirty` is to make the walk *correct* without making it
 /// unconditional. A frame that changes nothing must still leave every node

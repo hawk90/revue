@@ -7,9 +7,7 @@
 
 use revue::widget::data::calendar::{days_in_month, first_day_of_month, is_leap_year};
 
-// =========================================================================
 // days_in_month tests
-// =========================================================================
 
 #[test]
 fn test_days_in_month_invalid() {
@@ -28,9 +26,7 @@ fn test_days_in_month_century_non_leap() {
     assert_eq!(days_in_month(1900, 2), 28);
 }
 
-// =========================================================================
 // is_leap_year tests
-// =========================================================================
 
 #[test]
 fn test_is_leap_year_common() {
@@ -61,9 +57,7 @@ fn test_is_leap_year_zero_and_negative() {
     assert!(is_leap_year(-400));
 }
 
-// =========================================================================
 // first_day_of_month tests
-// =========================================================================
 
 #[test]
 fn test_first_day_of_month_january_2024() {

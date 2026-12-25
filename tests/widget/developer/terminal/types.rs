@@ -4,9 +4,7 @@ use revue::render::Modifier;
 use revue::style::Color;
 use revue::widget::{CursorStyle, TermCell, TermLine, TerminalAction};
 
-// =========================================================================
 // TermCell tests
-// =========================================================================
 
 #[test]
 fn test_term_cell_default() {
@@ -74,9 +72,7 @@ fn test_term_cell_debug() {
     assert!(debug_str.contains("TermCell"));
 }
 
-// =========================================================================
 // TermLine tests
-// =========================================================================
 
 #[test]
 fn test_term_line_new() {
@@ -124,9 +120,7 @@ fn test_term_line_debug() {
     assert!(debug_str.contains("TermLine"));
 }
 
-// =========================================================================
 // CursorStyle enum tests
-// =========================================================================
 
 #[test]
 fn test_cursor_style_default() {
@@ -160,9 +154,7 @@ fn test_cursor_style_debug() {
     assert!(debug_str.contains("Underline"));
 }
 
-// =========================================================================
 // TerminalAction enum tests
-// =========================================================================
 
 #[test]
 fn test_terminal_action_submit() {

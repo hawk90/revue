@@ -536,9 +536,7 @@ fn test_highlight_nested_block_comment() {
     assert!(tokens.iter().any(|t| t.token_type == TokenType::Comment));
 }
 
-// =========================================================================
 // highlight() helper tests
-// =========================================================================
 
 #[test]
 fn test_highlight_empty_code() {
@@ -626,9 +624,7 @@ fn test_highlight_large_code() {
     assert_eq!(tokens.len(), 100);
 }
 
-// =========================================================================
 // highlight_line() helper tests
-// =========================================================================
 
 #[test]
 fn test_highlight_line_empty() {
@@ -725,9 +721,7 @@ fn test_highlight_line_long_line() {
     assert!(!tokens.is_empty());
 }
 
-// =========================================================================
 // Combined tests
-// =========================================================================
 
 #[test]
 fn test_helpers_consistency() {

@@ -21,9 +21,7 @@ fn cols(text: &str) -> u16 {
     display_width(text) as u16
 }
 
-// =============================================================================
 // Demo App
-// =============================================================================
 
 struct DragDropDemo {
     // Sortable list items
@@ -258,9 +256,7 @@ impl DragDropDemo {
     }
 }
 
-// =============================================================================
 // Sortable List Demo (separate view for API showcase)
-// =============================================================================
 
 struct SortableDemo {
     items: Vec<String>,
@@ -321,9 +317,7 @@ impl View for SortableDemo {
     }
 }
 
-// =============================================================================
 // DropZone Demo (separate view for API showcase)
-// =============================================================================
 
 struct DropZoneDemo {
     dropped_items: Vec<String>,
@@ -368,9 +362,7 @@ impl View for DropZoneDemo {
     }
 }
 
-// =============================================================================
 // DragContext Demo (manual drag API showcase)
-// =============================================================================
 
 fn demonstrate_drag_context_api() {
     // Create a drag context
@@ -424,9 +416,7 @@ fn demonstrate_drag_context_api() {
     let _custom_data = DragData::new("custom", custom).with_label("My Item");
 }
 
-// =============================================================================
 // Main
-// =============================================================================
 
 pub fn main() -> Result<()> {
     println!("🎯 Drag & Drop Example");

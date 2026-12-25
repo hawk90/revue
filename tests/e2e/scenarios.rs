@@ -7,9 +7,7 @@ use revue::layout::Rect;
 use revue::render::Buffer;
 use revue::widget::{RenderContext, Text, View};
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scenario 1: Counter app (Signal + View + render cycle)
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_counter_app_render_cycle() {
@@ -61,9 +59,7 @@ fn test_counter_app_render_cycle() {
     assert_eq!(buf2.get(8, 0).unwrap().symbol, '2');
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scenario 2: Nested layout (Stack > Border > Text)
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_nested_layout_rendering() {
@@ -88,9 +84,7 @@ fn test_nested_layout_rendering() {
     assert_eq!(buf.get(0, 0).unwrap().symbol, '┌');
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scenario 3: CSS styling (parse → apply → render with style)
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_css_parse_and_apply() {
@@ -132,9 +126,7 @@ fn test_css_parse_and_apply() {
     assert_eq!(error.visual.color, revue::style::Color::rgb(220, 20, 60));
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scenario 4: CSS variables with fallback
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_css_variable_fallback_chain() {
@@ -156,9 +148,7 @@ fn test_css_variable_fallback_chain() {
     assert_eq!(b.visual.color, revue::style::Color::rgb(0, 128, 128)); // teal
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scenario 5: CsvViewer full workflow
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_csv_viewer_full_workflow() {
@@ -195,9 +185,7 @@ fn test_csv_viewer_full_workflow() {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scenario 6: Tabs navigation
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_tabs_navigation_and_render() {
@@ -226,9 +214,7 @@ fn test_tabs_navigation_and_render() {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scenario 7: ScrollView paging
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_scroll_view_paging_workflow() {
@@ -253,9 +239,7 @@ fn test_scroll_view_paging_workflow() {
     assert_eq!(scroll.offset(), 0);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scenario 8: Command palette search and execute
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_command_palette_workflow() {
@@ -281,9 +265,7 @@ fn test_command_palette_workflow() {
     assert!(!palette.is_visible()); // hidden after execute
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scenario 9: Sortable list reorder
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_sortable_list_reorder_workflow() {
@@ -307,9 +289,7 @@ fn test_sortable_list_reorder_workflow() {
     assert_eq!(list.order(), vec![0, 1, 2, 3]);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scenario 10: Collapsible toggle and render
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_collapsible_toggle_render() {
@@ -346,9 +326,7 @@ fn test_collapsible_toggle_render() {
     assert_eq!(buf2.get(0, 0).unwrap().symbol, '▶'); // collapsed icon
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scenario 11: Modal with focus trap
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_modal_focus_trap_workflow() {
@@ -383,9 +361,7 @@ fn test_modal_focus_trap_workflow() {
     assert_eq!(fm.current(), Some(1)); // restored
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scenario 12: Full render pipeline (buffer → diff)
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_buffer_diff_pipeline() {

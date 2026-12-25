@@ -25,9 +25,7 @@ fn test_vim_mode_color() {
     assert_eq!(VimMode::Replace.color(), Color::rgb(255, 100, 100));
 }
 
-// =============================================================================
 // Constructor Tests - 생성자 테스트
-// =============================================================================
 
 #[test]
 fn test_vim_state_new() {
@@ -51,9 +49,7 @@ fn test_vim_state_helper() {
     assert_eq!(vim.mode(), VimMode::Normal);
 }
 
-// =============================================================================
 // Mode Property Tests - 모드 속성 테스트
-// =============================================================================
 
 #[test]
 fn test_vim_mode_names() {
@@ -91,9 +87,7 @@ fn test_visual_modes_same_color() {
     assert_eq!(visual_line, visual_block);
 }
 
-// =============================================================================
 // Mode Switching Tests - 모드 전환 테스트
-// =============================================================================
 
 #[test]
 fn test_switch_to_insert_mode() {
@@ -240,9 +234,7 @@ fn test_escape_from_search_mode() {
     assert_eq!(vim.search_pattern(), "");
 }
 
-// =============================================================================
 // Motion Tests - 모션 테스트
-// =============================================================================
 
 #[test]
 fn test_motion_left_h() {
@@ -402,9 +394,7 @@ fn test_motion_search_prev() {
     assert_eq!(action, VimAction::Move(VimMotion::SearchPrev));
 }
 
-// =============================================================================
 // Operator Tests - 연산자 테스트
-// =============================================================================
 
 #[test]
 fn test_operator_delete_none() {
@@ -454,9 +444,7 @@ fn test_operator_change_with_motion() {
     assert_eq!(action, VimAction::Change(Some(VimMotion::LineEnd)));
 }
 
-// =============================================================================
 // Action Tests - 액션 테스트
-// =============================================================================
 
 #[test]
 fn test_action_delete_char() {
@@ -546,9 +534,7 @@ fn test_action_open_above() {
     assert_eq!(vim.mode(), VimMode::Insert);
 }
 
-// =============================================================================
 // Count Tests - 카운트 테스트
-// =============================================================================
 
 #[test]
 fn test_count_single_digit() {
@@ -597,9 +583,7 @@ fn test_count_with_motion() {
     assert_eq!(vim.count(), 1);
 }
 
-// =============================================================================
 // Visual Mode Tests - 시각적 모드 테스트
-// =============================================================================
 
 #[test]
 fn test_visual_mode_movement() {
@@ -659,9 +643,7 @@ fn test_visual_line_mode_escape() {
     assert_eq!(vim.mode(), VimMode::Normal);
 }
 
-// =============================================================================
 // Command Mode Tests - 명령 모드 테스트
-// =============================================================================
 
 #[test]
 fn test_command_mode_input() {
@@ -708,9 +690,7 @@ fn test_command_mode_enter_executes() {
     assert_eq!(vim.command_buffer(), "");
 }
 
-// =============================================================================
 // Search Mode Tests - 검색 모드 테스트
-// =============================================================================
 
 #[test]
 fn test_search_mode_input() {
@@ -774,9 +754,7 @@ fn test_search_mode_backward_executes() {
     assert_eq!(vim.mode(), VimMode::Normal);
 }
 
-// =============================================================================
 // Register Tests - 레지스터 테스트
-// =============================================================================
 
 #[test]
 fn test_register_initially_empty() {
@@ -816,9 +794,7 @@ fn test_set_register_with_str() {
     assert_eq!(vim.register(), "str content");
 }
 
-// =============================================================================
 // Custom Mapping Tests - 커스텀 매핑 테스트
-// =============================================================================
 
 #[test]
 fn test_custom_mapping() {
@@ -836,9 +812,7 @@ fn test_custom_mapping() {
     assert_eq!(vim.register(), "");
 }
 
-// =============================================================================
 // Command Execution Tests - 명령 실행 테스트
-// =============================================================================
 
 #[test]
 fn test_command_write() {
@@ -919,9 +893,7 @@ fn test_command_trim_whitespace() {
     assert_eq!(vim.execute_command("  q  "), VimCommandResult::Quit);
 }
 
-// =============================================================================
 // Set Mode Tests - 모드 설정 테스트
-// =============================================================================
 
 #[test]
 fn test_set_mode_directly() {
@@ -962,9 +934,7 @@ fn test_set_mode_all_modes() {
     }
 }
 
-// =============================================================================
 // Insert Mode Tests - 삽입 모드 테스트
-// =============================================================================
 
 #[test]
 fn test_insert_mode_only_escape_handled() {
@@ -988,9 +958,7 @@ fn test_insert_mode_escape_returns_to_normal() {
     assert_eq!(vim.mode(), VimMode::Normal);
 }
 
-// =============================================================================
 // Edge Cases - 엣지 케이스 테스트
-// =============================================================================
 
 #[test]
 fn test_g_sequence_incomplete() {
@@ -1232,9 +1200,7 @@ fn test_double_change() {
     assert_eq!(action, VimAction::Change(Some(VimMotion::Down)));
 }
 
-// =============================================================================
 // State Persistence Tests - 상태 유지 테스트
-// =============================================================================
 
 #[test]
 fn test_mode_persistence_across_operations() {

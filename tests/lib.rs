@@ -11,9 +11,7 @@ mod field_visibility;
 use revue::{is_dev_build, Error, Result, GIT_SHA, VERSION};
 use std::io;
 
-// =========================================================================
 // VERSION constant tests
-// =========================================================================
 
 #[test]
 fn test_version_constant_is_not_empty() {
@@ -36,9 +34,7 @@ fn test_version_has_dot() {
     );
 }
 
-// =========================================================================
 // GIT_SHA constant tests
-// =========================================================================
 
 #[test]
 fn test_git_sha_is_valid() {
@@ -58,9 +54,7 @@ fn test_git_sha_is_valid() {
     }
 }
 
-// =========================================================================
 // is_dev_build() function tests
-// =========================================================================
 
 #[test]
 fn test_is_dev_build_returns_bool() {
@@ -84,9 +78,7 @@ fn test_is_dev_build_can_be_called_multiple_times() {
     assert_eq!(_r2, _r3);
 }
 
-// =========================================================================
 // Error enum tests
-// =========================================================================
 
 #[test]
 fn test_error_io_from_io_error() {
@@ -132,9 +124,7 @@ fn test_error_clone_for_render() {
     let _msg = format!("{}", error);
 }
 
-// =========================================================================
 // Result type tests
-// =========================================================================
 
 #[test]
 fn test_result_ok_variant() {
@@ -167,9 +157,7 @@ fn test_result_question_mark_propagates_io_error() {
     assert!(fallsible_io().is_err());
 }
 
-// =========================================================================
 // Store derive macro re-export tests
-// =========================================================================
 
 #[test]
 fn test_store_macro_is_reexported() {
@@ -177,9 +165,7 @@ fn test_store_macro_is_reexported() {
     // This test passes if it compiles
 }
 
-// =========================================================================
 // Core module re-export tests
-// =========================================================================
 
 #[test]
 fn test_constants_module_is_reexported() {
@@ -187,9 +173,7 @@ fn test_constants_module_is_reexported() {
     // This test passes if it compiles
 }
 
-// =========================================================================
 // Runtime modules re-export tests
-// =========================================================================
 
 #[test]
 fn test_dom_module_is_reexported() {
@@ -216,9 +200,7 @@ fn test_style_module_is_reexported() {
     // Verify style module is accessible
 }
 
-// =========================================================================
 // State modules re-export tests
-// =========================================================================
 
 #[test]
 fn test_patterns_module_is_reexported() {
@@ -230,9 +212,7 @@ fn test_reactive_module_is_reexported() {
     // Verify reactive module is accessible
 }
 
-// =========================================================================
 // Other module re-export tests
-// =========================================================================
 
 #[test]
 fn test_a11y_module_is_reexported() {

@@ -166,9 +166,7 @@ impl Inspector {
         self.select(Some(visible[prev_idx]));
     }
 
-    // =========================================================================
     // Component Picker Methods
-    // =========================================================================
 
     /// Get picker reference
     pub fn picker(&self) -> &ComponentPicker {

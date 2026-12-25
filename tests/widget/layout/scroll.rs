@@ -7,9 +7,7 @@ use revue::style::Color;
 use revue::widget::traits::{RenderContext, StyledView, View};
 use revue::widget::{scroll_view, ScrollView};
 
-// =============================================================================
 // 생성자 및 빌더 테스트 (Constructor and Builder Tests)
-// =============================================================================
 
 #[test]
 fn test_scroll_view_new() {
@@ -88,9 +86,7 @@ fn test_scroll_view_builder_chain() {
     assert!(sv.is_scrollable(100));
 }
 
-// =============================================================================
 // 스크롤 위치 테스트 (Scroll Position Tests)
-// =============================================================================
 
 #[test]
 fn test_scroll_down() {
@@ -212,9 +208,7 @@ fn test_page_down_clamps_to_max() {
     assert_eq!(sv.offset(), before);
 }
 
-// =============================================================================
 // 키보드 입력 처리 테스트 (Keyboard Input Tests)
-// =============================================================================
 
 #[test]
 fn test_handle_key_down() {
@@ -325,9 +319,7 @@ fn test_handle_key_ignored() {
     assert_eq!(sv.offset(), before);
 }
 
-// =============================================================================
 // 상태 쿼리 테스트 (State Query Tests)
-// =============================================================================
 
 #[test]
 fn test_is_scrollable_true() {
@@ -373,9 +365,7 @@ fn test_scroll_percentage_zero_max_offset() {
     assert_eq!(sv.scroll_percentage(20), 0.0);
 }
 
-// =============================================================================
 // 렌더링 테스트 (Rendering Tests)
-// =============================================================================
 
 #[test]
 fn test_scroll_view_render_basic() {
@@ -487,9 +477,7 @@ fn test_render_content_with_offset() {
     assert_eq!(cell.symbol, '0'); // Line 50 % 10 = 0
 }
 
-// =============================================================================
 // 콘텐츠 영역 테스트 (Content Area Tests)
-// =============================================================================
 
 #[test]
 fn test_content_area_with_scrollbar() {
@@ -521,9 +509,7 @@ fn test_content_area_scrollbar_disabled() {
     assert_eq!(content_area.width, 80); // Full width when disabled
 }
 
-// =============================================================================
 // 버퍼 생성 테스트 (Buffer Creation Tests)
-// =============================================================================
 
 #[test]
 fn test_create_content_buffer() {
@@ -534,9 +520,7 @@ fn test_create_content_buffer() {
     assert_eq!(buffer.height(), 50);
 }
 
-// =============================================================================
 // 엣지 케이스 테스트 (Edge Cases)
-// =============================================================================
 
 #[test]
 fn test_scroll_with_zero_content_height() {
@@ -704,9 +688,7 @@ fn test_scrollbar_position_middle() {
     assert!(thumb_found);
 }
 
-// =============================================================================
 // View Trait 테스트 (View Trait Tests)
-// =============================================================================
 
 #[test]
 fn test_scroll_view_widget_type() {
@@ -750,9 +732,7 @@ fn test_scroll_view_meta() {
     assert!(meta.classes.contains("scroll"));
 }
 
-// =============================================================================
 // StyledView Trait 테스트 (StyledView Trait Tests)
-// =============================================================================
 
 #[test]
 fn test_scroll_view_styled_set_id() {
@@ -810,9 +790,7 @@ fn test_scroll_view_builder_classes() {
     assert!(sv.has_class("third"));
 }
 
-// =============================================================================
 // 복잡한 시나리오 테스트 (Complex Scenario Tests)
-// =============================================================================
 
 #[test]
 fn test_full_scroll_cycle() {

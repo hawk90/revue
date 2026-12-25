@@ -6,7 +6,7 @@ use revue::style::Color;
 use revue::widget::traits::{RenderContext, StyledView};
 use revue::widget::{progress, Progress, ProgressStyle, View};
 
-// ==================== Constructor Tests ====================
+// Constructor Tests
 
 #[test]
 fn test_progress_new() {
@@ -38,7 +38,7 @@ fn test_progress_helper() {
     assert!((p.value() - 0.75).abs() < f32::EPSILON);
 }
 
-// ==================== Clamping Tests ====================
+// Clamping Tests
 
 #[test]
 fn test_progress_clamp_negative() {
@@ -76,7 +76,7 @@ fn test_progress_boundary_values() {
     assert!((p3.value() - 0.5).abs() < f32::EPSILON);
 }
 
-// ==================== Builder Tests ====================
+// Builder Tests
 
 #[test]
 fn test_progress_builder() {
@@ -113,7 +113,7 @@ fn test_progress_builder_chain() {
     assert!((p.value() - 0.75).abs() < f32::EPSILON);
 }
 
-// ==================== Getter/Setter Tests ====================
+// Getter/Setter Tests
 
 #[test]
 fn test_progress_value() {
@@ -157,7 +157,7 @@ fn test_progress_progress_builder_clamps() {
     assert_eq!(p2.value(), 1.0);
 }
 
-// ==================== Style Tests ====================
+// Style Tests
 
 #[test]
 fn test_progress_style_default() {
@@ -197,7 +197,7 @@ fn test_progress_style_all_variants() {
     let _ = ProgressStyle::Braille;
 }
 
-// ==================== Rendering Tests ====================
+// Rendering Tests
 
 #[test]
 fn test_progress_render_zero() {
@@ -393,7 +393,7 @@ fn test_progress_render_zero_height() {
     // Should handle zero height gracefully
 }
 
-// ==================== Edge Cases ====================
+// Edge Cases
 
 #[test]
 fn test_progress_small_values() {
@@ -462,7 +462,7 @@ fn test_progress_width_with_percentage() {
     assert_eq!(buffer.get(8, 0).unwrap().symbol, '░');
 }
 
-// ==================== Character Mapping Tests ====================
+// Character Mapping Tests
 
 #[test]
 fn test_progress_block_chars() {
@@ -513,7 +513,7 @@ fn test_progress_braille_chars() {
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '⡀');
 }
 
-// ==================== CSS Integration Tests ====================
+// CSS Integration Tests
 
 #[test]
 fn test_progress_element_id() {
@@ -561,7 +561,7 @@ fn test_progress_meta() {
     assert_eq!(meta.classes.len(), 2);
 }
 
-// ==================== Color Tests ====================
+// Color Tests
 
 #[test]
 fn test_progress_render_with_colors() {
@@ -606,7 +606,7 @@ fn test_progress_render_same_colors() {
     }
 }
 
-// ==================== Percentage Edge Cases ====================
+// Percentage Edge Cases
 
 #[test]
 fn test_progress_percentage_small_value() {
@@ -680,7 +680,7 @@ fn test_progress_without_percentage() {
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '░');
 }
 
-// ==================== Width Edge Cases ====================
+// Width Edge Cases
 
 #[test]
 fn test_progress_very_wide_bar() {
@@ -723,7 +723,7 @@ fn test_progress_width_2() {
     assert_eq!(buffer.get(1, 0).unwrap().symbol, '░');
 }
 
-// ==================== Value Update Tests ====================
+// Value Update Tests
 
 #[test]
 fn test_progress_update_from_zero() {
@@ -774,7 +774,7 @@ fn test_progress_oscillating_value() {
     assert!((p.value() - 0.75).abs() < f32::EPSILON);
 }
 
-// ==================== Precision Tests ====================
+// Precision Tests
 
 #[test]
 fn test_progress_floating_point_precision() {
@@ -813,7 +813,7 @@ fn test_progress_boundary_clamp() {
     assert_eq!(p.value(), 1.0);
 }
 
-// ==================== Style Transition Tests ====================
+// Style Transition Tests
 
 #[test]
 fn test_progress_change_style() {
@@ -866,7 +866,7 @@ fn test_progress_all_styles_render() {
     }
 }
 
-// ==================== Layout Tests ====================
+// Layout Tests
 
 #[test]
 fn test_progress_render_offset_area() {
@@ -899,7 +899,7 @@ fn test_progress_render_multiple_times() {
     }
 }
 
-// ==================== Special Value Tests ====================
+// Special Value Tests
 
 #[test]
 fn test_progress_infinity() {
@@ -922,7 +922,7 @@ fn test_progress_nan() {
     assert!(p.value().is_nan());
 }
 
-// ==================== Builder Pattern Tests ====================
+// Builder Pattern Tests
 
 #[test]
 fn test_progress_builder_preserves_value() {
@@ -944,7 +944,7 @@ fn test_progress_multiple_builders() {
     assert!((p.value() - 0.5).abs() < f32::EPSILON);
 }
 
-// ==================== Edge Case Values ====================
+// Edge Case Values
 
 #[test]
 fn test_progress_one_third() {
@@ -1002,7 +1002,7 @@ fn test_progress_1_percent() {
     assert_eq!(buffer.get(1, 0).unwrap().symbol, '░');
 }
 
-// ==================== Percentage Position Tests ====================
+// Percentage Position Tests
 
 #[test]
 fn test_progress_percentage_with_narrow_bar() {
@@ -1033,7 +1033,7 @@ fn test_progress_percentage_with_wide_bar() {
     assert_eq!(buffer.get(29, 0).unwrap().symbol, '%');
 }
 
-// ==================== Color With Percentage Tests ====================
+// Color With Percentage Tests
 
 #[test]
 fn test_progress_colors_with_percentage() {
@@ -1059,7 +1059,7 @@ fn test_progress_colors_with_percentage() {
     }
 }
 
-// ==================== Special Character Tests ====================
+// Special Character Tests
 
 #[test]
 fn test_progress_unicode_labels() {

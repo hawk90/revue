@@ -58,9 +58,7 @@ fn test_merge_lines_on_backspace() {
     assert_eq!(editor.line_count(), 1);
 }
 
-// =========================================================================
 // #975: the anchor and the find matches follow the text
-// =========================================================================
 
 #[test]
 fn test_code_editor_set_content_drops_the_selection() {

@@ -7,9 +7,7 @@ use crate::widget::data::calendar::{Date, FirstDayOfWeek};
 use crate::widget::datetime_picker::{DateTime, Time};
 
 impl RangePicker {
-    // =========================================================================
     // Builder Methods
-    // =========================================================================
 
     /// Set start date (clamped to `min_date`/`max_date`). With an end date
     /// before it, the two are taken in order, whichever builder came first.
@@ -121,9 +119,7 @@ impl RangePicker {
         self
     }
 
-    // =========================================================================
     // Getters
-    // =========================================================================
 
     /// Get the selected date range
     pub fn get_range(&self) -> (Date, Date) {
@@ -160,9 +156,7 @@ impl RangePicker {
         self.focus
     }
 
-    // =========================================================================
     // Setters
-    // =========================================================================
 
     /// Set the start date (clamped to `min_date`/`max_date`)
     pub fn set_start(&mut self, date: Date) {
@@ -222,9 +216,7 @@ impl RangePicker {
     }
 }
 
-// =============================================================================
 // Helper functions
-// =============================================================================
 
 /// Clamp `date` into `[min, max]`; when `min > max`, `max` wins.
 pub(crate) fn clamp_date(date: Date, min: Option<Date>, max: Option<Date>) -> Date {
@@ -280,9 +272,7 @@ mod tests {
     use super::super::tests::on_june_15;
     use super::*;
 
-    // =========================================================================
     // Builder method tests - start_date
-    // =========================================================================
 
     #[test]
     fn test_start_date_sets_date() {
@@ -302,9 +292,7 @@ mod tests {
         assert_eq!(picker.active_preset, Some(PresetRange::Custom));
     }
 
-    // =========================================================================
     // Builder method tests - end_date
-    // =========================================================================
 
     #[test]
     fn test_end_date_sets_date() {
@@ -337,9 +325,7 @@ mod tests {
         assert!(picker.start.date <= picker.end.date);
     }
 
-    // =========================================================================
     // Builder method tests - start_time
-    // =========================================================================
 
     #[test]
     fn test_start_time_sets_hour() {
@@ -359,9 +345,7 @@ mod tests {
         assert_eq!(picker.start.time.second, 45);
     }
 
-    // =========================================================================
     // Builder method tests - end_time
-    // =========================================================================
 
     #[test]
     fn test_end_time_sets_hour() {
@@ -381,9 +365,7 @@ mod tests {
         assert_eq!(picker.end.time.second, 59);
     }
 
-    // =========================================================================
     // Builder method tests - range
-    // =========================================================================
 
     #[test]
     fn test_range_sets_start_and_end() {
@@ -411,9 +393,7 @@ mod tests {
         assert!(picker.start.date <= picker.end.date);
     }
 
-    // =========================================================================
     // Builder method tests - first_day
-    // =========================================================================
 
     #[test]
     fn test_first_day_sunday() {
@@ -427,9 +407,7 @@ mod tests {
         assert_eq!(picker.first_day, FirstDayOfWeek::Monday);
     }
 
-    // =========================================================================
     // Builder method tests - show_time
-    // =========================================================================
 
     #[test]
     fn test_show_time_true() {
@@ -443,9 +421,7 @@ mod tests {
         assert!(!picker.show_time);
     }
 
-    // =========================================================================
     // Builder method tests - with_presets
-    // =========================================================================
 
     #[test]
     fn test_with_presets_true() {
@@ -459,9 +435,7 @@ mod tests {
         assert!(!picker.show_presets);
     }
 
-    // =========================================================================
     // Builder method tests - presets
-    // =========================================================================
 
     #[test]
     fn test_presets_custom_list() {
@@ -480,9 +454,7 @@ mod tests {
         assert!(picker.presets.is_empty());
     }
 
-    // =========================================================================
     // Builder method tests - min_date
-    // =========================================================================
 
     #[test]
     fn test_min_date_sets_constraint() {
@@ -490,9 +462,7 @@ mod tests {
         assert_eq!(picker.min_date, Some(Date::new(2024, 1, 1)));
     }
 
-    // =========================================================================
     // Builder method tests - max_date
-    // =========================================================================
 
     #[test]
     fn test_max_date_sets_constraint() {
@@ -500,9 +470,7 @@ mod tests {
         assert_eq!(picker.max_date, Some(Date::new(2024, 12, 31)));
     }
 
-    // =========================================================================
     // Builder method tests - range_color
-    // =========================================================================
 
     #[test]
     fn test_range_color_sets_color() {
@@ -510,9 +478,7 @@ mod tests {
         assert_eq!(picker.range_bg, Color::RED);
     }
 
-    // =========================================================================
     // Getter tests - get_range
-    // =========================================================================
 
     #[test]
     fn test_get_range_returns_tuple() {
@@ -524,9 +490,7 @@ mod tests {
         assert_eq!(end, Date::new(2024, 12, 31));
     }
 
-    // =========================================================================
     // Getter tests - get_datetime_range
-    // =========================================================================
 
     #[test]
     fn test_get_datetime_range_includes_time() {
@@ -538,9 +502,7 @@ mod tests {
         assert_eq!(end.time.hour, 18);
     }
 
-    // =========================================================================
     // Getter tests - get_start
-    // =========================================================================
 
     #[test]
     fn test_get_start_returns_start_date() {
@@ -548,9 +510,7 @@ mod tests {
         assert_eq!(picker.get_start(), Date::new(2024, 6, 15));
     }
 
-    // =========================================================================
     // Getter tests - get_end
-    // =========================================================================
 
     #[test]
     fn test_get_end_returns_end_date() {
@@ -560,9 +520,7 @@ mod tests {
         assert_eq!(picker.get_end(), Date::new(2024, 6, 30));
     }
 
-    // =========================================================================
     // Getter tests - get_active_preset
-    // =========================================================================
 
     #[test]
     fn test_get_active_preset_today() {
@@ -576,9 +534,7 @@ mod tests {
         assert_eq!(picker.get_active_preset(), Some(PresetRange::Custom));
     }
 
-    // =========================================================================
     // Getter tests - is_in_range
-    // =========================================================================
 
     #[test]
     fn test_is_in_range_inside() {
@@ -618,9 +574,7 @@ mod tests {
         assert!(!picker.is_in_range(&Date::new(2024, 6, 16)));
     }
 
-    // =========================================================================
     // Getter tests - get_focus
-    // =========================================================================
 
     #[test]
     fn test_get_focus_returns_start() {
@@ -628,9 +582,7 @@ mod tests {
         assert_eq!(picker.get_focus(), RangeFocus::Start);
     }
 
-    // =========================================================================
     // Setter tests - set_start
-    // =========================================================================
 
     #[test]
     fn test_set_start_updates_date() {
@@ -663,9 +615,7 @@ mod tests {
         assert!(picker.start.date <= picker.end.date);
     }
 
-    // =========================================================================
     // Setter tests - set_end
-    // =========================================================================
 
     #[test]
     fn test_set_end_updates_date() {
@@ -691,9 +641,7 @@ mod tests {
         assert_eq!(picker.active_preset, Some(PresetRange::Custom));
     }
 
-    // =========================================================================
     // Setter tests - apply_preset
-    // =========================================================================
 
     #[test]
     fn test_apply_preset_today() {
@@ -748,9 +696,7 @@ mod tests {
         assert_eq!(picker.end_cursor_day, 15);
     }
 
-    // =========================================================================
     // swap_if_needed tests
-    // =========================================================================
 
     #[test]
     fn test_swap_if_needed_already_ordered() {
@@ -797,9 +743,7 @@ mod tests {
         assert_eq!(picker.end_cursor_day, 31);
     }
 
-    // =========================================================================
     // Month name helper tests
-    // =========================================================================
 
     #[test]
     fn test_month_name_january() {
@@ -867,9 +811,7 @@ mod tests {
         assert_eq!(month_name(13), "???");
     }
 
-    // =========================================================================
     // Builder chaining tests
-    // =========================================================================
 
     #[test]
     fn test_builder_chain_start_end_range() {
@@ -914,9 +856,7 @@ mod tests {
         assert!(picker.show_presets);
     }
 
-    // =========================================================================
     // Edge cases and integration tests
-    // =========================================================================
 
     #[test]
     fn test_set_start_and_end_maintains_order() {

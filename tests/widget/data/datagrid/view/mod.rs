@@ -275,9 +275,7 @@ fn test_row_numbers_right_aligned() {
     assert_eq!(text(&buffer, 12, 5), "12  v");
 }
 
-// =========================================================================
 // Empty input
-// =========================================================================
 
 /// No columns and no rows: nothing but blanks at any size
 #[test]
@@ -346,9 +344,7 @@ fn test_datagrid_columns_without_rows() {
     assert_eq!(grid.export_csv(), "A,B\n");
 }
 
-// =========================================================================
 // Edge values
-// =========================================================================
 
 /// The grid draws from 10x3 up; one column or one row less draws nothing
 #[test]
@@ -471,9 +467,7 @@ fn test_datagrid_row_colors_and_scrollbar() {
     assert!((0..6).any(|y| row_text(&buffer, y, 20).contains(" 1/30 ")));
 }
 
-// =========================================================================
 // Cross-module
-// =========================================================================
 
 /// Inside a vstack with a sibling, through the stylesheet and DOM path: an
 /// ordinary cell takes `color`, the selected row keeps its highlight, and

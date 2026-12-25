@@ -11,9 +11,7 @@ const MAX_COMPOSITION_LENGTH: usize = 10_000;
 /// Maximum allowed number of candidates to prevent memory exhaustion
 const MAX_CANDIDATES: usize = 1_000;
 
-// =============================================================================
 // IME State
-// =============================================================================
 
 type CompositionCallback = Arc<dyn Fn(&CompositionEvent) + Send + Sync>;
 
@@ -68,9 +66,7 @@ impl ImeState {
         }
     }
 
-    // -------------------------------------------------------------------------
     // Configuration
-    // -------------------------------------------------------------------------
 
     /// Get configuration
     #[deprecated(
@@ -108,9 +104,7 @@ impl ImeState {
         self.enabled
     }
 
-    // -------------------------------------------------------------------------
     // State Queries
-    // -------------------------------------------------------------------------
 
     /// Get current composition state
     pub fn state(&self) -> CompositionState {
@@ -149,9 +143,7 @@ impl ImeState {
             .map(|c| c.text.as_str())
     }
 
-    // -------------------------------------------------------------------------
     // Composition Control
-    // -------------------------------------------------------------------------
 
     /// Emit CandidatesChanged event with current candidates
     ///
@@ -363,9 +355,7 @@ impl ImeState {
         }
     }
 
-    // -------------------------------------------------------------------------
     // Callbacks
-    // -------------------------------------------------------------------------
 
     /// Register composition event callback
     pub fn on_composition<F>(&mut self, callback: F)
@@ -380,9 +370,7 @@ impl ImeState {
         self.callbacks.clear();
     }
 
-    // -------------------------------------------------------------------------
     // Internal
-    // -------------------------------------------------------------------------
 
     fn reset_state(&mut self) {
         self.state = CompositionState::Idle;
@@ -405,9 +393,7 @@ impl Default for ImeState {
     }
 }
 
-// =============================================================================
 // Security: IME Validation Tests
-// =============================================================================
 
 #[cfg(test)]
 mod validation_tests {

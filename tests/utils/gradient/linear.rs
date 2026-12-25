@@ -3,9 +3,7 @@
 use revue::style::Color;
 use revue::utils::gradient::{Gradient, GradientDirection, LinearGradient};
 
-// =========================================================================
 // LinearGradient construction tests
-// =========================================================================
 
 #[test]
 fn test_linear_gradient_new() {
@@ -39,9 +37,7 @@ fn test_linear_gradient_clone() {
     assert_eq!(cloned.direction, GradientDirection::ToRight);
 }
 
-// =========================================================================
 // LinearGradient::at position tests
-// =========================================================================
 
 #[test]
 fn test_linear_gradient_at_left() {
@@ -105,9 +101,7 @@ fn test_linear_gradient_at_single_height() {
     let _ = color;
 }
 
-// =========================================================================
 // Direction tests
-// =========================================================================
 
 #[test]
 fn test_linear_gradient_to_left() {
@@ -141,9 +135,7 @@ fn test_linear_gradient_diagonal_bottom_right() {
     let _ = color_br;
 }
 
-// =========================================================================
 // colors_2d tests
-// =========================================================================
 
 #[test]
 fn test_linear_gradient_colors_2d_size() {
@@ -176,9 +168,7 @@ fn test_linear_gradient_colors_2d_single_column() {
     assert_eq!(colors[0].len(), 1);
 }
 
-// =========================================================================
 // Angle direction tests
-// =========================================================================
 
 #[test]
 fn test_linear_gradient_angle_0() {

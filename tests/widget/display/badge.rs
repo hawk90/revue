@@ -10,9 +10,7 @@ use revue::widget::StyledView;
 use revue::widget::View;
 use revue::widget::{badge, dot_badge, Badge, BadgeShape, BadgeVariant};
 
-// =============================================================================
 // BadgeVariant tests
-// =============================================================================
 
 #[test]
 fn test_variant_default_colors() {
@@ -56,9 +54,7 @@ fn test_variant_info_colors() {
     assert_eq!(fg, Color::WHITE);
 }
 
-// =============================================================================
 // Badge builder method tests
-// =============================================================================
 
 #[test]
 fn test_badge_new() {
@@ -243,9 +239,7 @@ fn test_badge_default() {
     assert!(buffer.get(0, 0).is_some());
 }
 
-// =============================================================================
 // Dot badge tests
-// =============================================================================
 
 #[test]
 fn test_badge_dot() {
@@ -280,9 +274,7 @@ fn test_badge_dot_with_custom_color() {
     assert_eq!(cell.fg, Some(Color::MAGENTA));
 }
 
-// =============================================================================
 // Helper function tests
-// =============================================================================
 
 #[test]
 fn test_helper_badge() {
@@ -304,9 +296,7 @@ fn test_helper_dot_badge() {
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('●'));
 }
 
-// =============================================================================
 // Render tests
-// =============================================================================
 
 #[test]
 fn test_badge_render_default() {
@@ -536,9 +526,7 @@ fn test_badge_render_empty_text() {
     assert!(cell.bg.is_some());
 }
 
-// =============================================================================
 // StyledView tests
-// =============================================================================
 
 #[test]
 fn test_badge_css_id() {
@@ -626,9 +614,7 @@ fn test_badge_inline_override_css() {
     assert_eq!(cell.bg, Some(Color::YELLOW));
 }
 
-// =============================================================================
 // BadgeShape tests
-// =============================================================================
 
 #[test]
 fn test_badge_shape_default_is_rounded() {
@@ -682,9 +668,7 @@ fn test_all_shape_variants_render() {
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('●'));
 }
 
-// =============================================================================
 // Multi-byte character tests
-// =============================================================================
 
 #[test]
 fn test_badge_render_unicode() {
@@ -714,9 +698,7 @@ fn test_badge_render_emoji() {
     assert!(cell.bg.is_some());
 }
 
-// =============================================================================
 // Chaining builder methods
-// =============================================================================
 
 #[test]
 fn test_badge_builder_chain() {
@@ -734,9 +716,7 @@ fn test_badge_builder_chain() {
     assert!(cell.modifier.contains(Modifier::BOLD)); // Bold
 }
 
-// =============================================================================
 // BadgeShape Dot with all variants
-// =============================================================================
 
 #[test]
 fn test_dot_badge_all_variants() {
@@ -766,11 +746,7 @@ fn test_dot_badge_all_variants() {
     assert_eq!(cell.fg, Some(Color::rgb(200, 60, 60)));
 }
 
-// =============================================================================
-
-// =============================================================================
 // Additional Edge Cases
-// =============================================================================
 
 #[test]
 fn test_badge_very_long_text() {

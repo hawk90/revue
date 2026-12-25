@@ -5,9 +5,7 @@ use revue::utils::accessibility::{
     AccessibleNode, AccessibleState, Role,
 };
 
-// =========================================================================
 // AriaAttribute::name() tests
-// =========================================================================
 
 #[test]
 fn test_aria_attribute_name_role() {
@@ -189,9 +187,7 @@ fn test_aria_attribute_name_custom() {
     );
 }
 
-// =========================================================================
 // AriaAttribute::value() tests
-// =========================================================================
 
 #[test]
 fn test_aria_attribute_value_role() {
@@ -391,9 +387,7 @@ fn test_aria_attribute_value_custom() {
     );
 }
 
-// =========================================================================
 // LiveRegion tests
-// =========================================================================
 
 #[test]
 fn test_live_region_off_as_str() {
@@ -436,9 +430,7 @@ fn test_live_region_partial_eq() {
     assert_ne!(LiveRegion::Polite, LiveRegion::Off);
 }
 
-// =========================================================================
 // AriaBuilder tests
-// =========================================================================
 
 #[test]
 fn test_aria_builder_new() {
@@ -689,9 +681,7 @@ fn test_aria_builder_from_node_non_aria_property_ignored() {
     assert_eq!(map.get("data-custom"), None);
 }
 
-// =========================================================================
 // Helper function tests
-// =========================================================================
 
 #[test]
 fn test_aria_attributes() {
@@ -709,9 +699,7 @@ fn test_aria_pairs() {
     assert!(pairs.iter().any(|(k, v)| k == "role" && v == "button"));
 }
 
-// =========================================================================
 // AriaAttribute trait implementation tests
-// =========================================================================
 
 #[test]
 fn test_aria_attribute_clone() {

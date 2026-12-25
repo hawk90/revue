@@ -90,9 +90,7 @@ fn test_save_artifacts_writes_nothing_when_all_passed() {
     assert!(!artifacts.exists());
 }
 
-// =========================================================================
 // write_summary: GitHub step summary (#1745)
-// =========================================================================
 
 fn github_ci() -> CiEnvironment {
     CiEnvironment {

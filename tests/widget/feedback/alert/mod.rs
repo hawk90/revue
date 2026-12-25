@@ -65,7 +65,7 @@ fn blank(buffer: &Buffer) -> bool {
         .all(|c| c.symbol == ' ' && c.fg.is_none() && c.bg.is_none())
 }
 
-// ==================== Constructor Tests ====================
+// Constructor Tests
 
 #[test]
 fn test_alert_new() {
@@ -96,7 +96,7 @@ fn test_alert_helper() {
     );
 }
 
-// ==================== Builder Tests ====================
+// Builder Tests
 
 #[test]
 fn test_alert_title() {
@@ -253,7 +253,7 @@ fn test_alert_builder_chain() {
     assert_eq!(a.height(), 4);
 }
 
-// ==================== Dismissal Tests ====================
+// Dismissal Tests
 
 #[test]
 fn test_alert_dismiss() {
@@ -284,7 +284,7 @@ fn test_alert_dismiss_not_dismissible() {
     assert!(a.is_dismissed());
 }
 
-// ==================== Key Handling Tests ====================
+// Key Handling Tests
 
 #[test]
 fn test_alert_handle_key_x() {
@@ -333,7 +333,7 @@ fn test_alert_handle_key_other_keys() {
     assert!(!a.is_dismissed());
 }
 
-// ==================== AlertLevel Tests ====================
+// AlertLevel Tests
 
 #[test]
 fn test_alert_level_info() {
@@ -427,7 +427,7 @@ fn test_alert_level_border_colors() {
     assert_ne!(warning_border, error_border);
 }
 
-// ==================== AlertVariant Tests ====================
+// AlertVariant Tests
 
 #[test]
 fn test_alert_variant_default() {
@@ -466,7 +466,7 @@ fn test_alert_variant_all_variants() {
     assert!(row(&minimal, 1).trim().is_empty() && row(&minimal, 2).trim().is_empty());
 }
 
-// ==================== Helper Functions Tests ====================
+// Helper Functions Tests
 
 #[test]
 fn test_alert_helper_function() {
@@ -518,7 +518,7 @@ fn test_alert_error_helper() {
     assert!(row(&b, 1).contains("Error message"));
 }
 
-// ==================== Height Tests ====================
+// Height Tests
 
 #[test]
 fn test_alert_height() {
@@ -562,7 +562,7 @@ fn test_alert_height_dismissed() {
     assert_eq!(dismissed.height(), 0);
 }
 
-// ==================== Rendering Tests ====================
+// Rendering Tests
 
 #[test]
 fn test_alert_render_filled() {
@@ -740,7 +740,7 @@ fn test_alert_render_minimal_dismiss_button() {
     assert_eq!(buffer.get(39, 0).unwrap().symbol, '×');
 }
 
-// ==================== CSS Integration Tests ====================
+// CSS Integration Tests
 
 #[test]
 fn test_alert_builder_id() {
@@ -786,7 +786,7 @@ fn test_alert_color_builders() {
     assert_eq!(both.get(4, 0).unwrap().fg, Some(Color::RED));
 }
 
-// ==================== Edge Cases ====================
+// Edge Cases
 
 #[test]
 fn test_alert_empty_message() {

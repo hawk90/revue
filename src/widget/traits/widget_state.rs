@@ -121,9 +121,7 @@ impl WidgetState {
         Self::default()
     }
 
-    // =========================================================================
     // Builder methods
-    // =========================================================================
 
     /// Set focused state (builder)
     pub fn focused(mut self, focused: bool) -> Self {
@@ -161,9 +159,7 @@ impl WidgetState {
         self
     }
 
-    // =========================================================================
     // State checks
-    // =========================================================================
 
     /// Check if focused
     pub fn is_focused(&self) -> bool {
@@ -190,9 +186,7 @@ impl WidgetState {
         !self.disabled && (self.focused || self.hovered || self.pressed)
     }
 
-    // =========================================================================
     // Color resolution
-    // =========================================================================
 
     /// Get effective foreground color, respecting disabled state
     pub fn effective_fg(&self, default: Color) -> Color {
@@ -228,9 +222,7 @@ impl WidgetState {
         }
     }
 
-    // =========================================================================
     // State mutation
-    // =========================================================================
 
     /// Reset transient states (pressed, hovered) while keeping persistent ones
     pub fn reset_transient(&mut self) {
@@ -268,9 +260,7 @@ impl WidgetState {
         self.bg = color;
     }
 
-    // =========================================================================
     // Effective colors with Option
-    // =========================================================================
 
     /// Get effective foreground color, returning None if no color set
     pub fn effective_fg_opt(&self) -> Option<Color> {
@@ -290,9 +280,7 @@ impl WidgetState {
         }
     }
 
-    // =========================================================================
     // CSS Color Resolution
-    // =========================================================================
 
     /// Resolve foreground color with CSS cascade priority
     ///
@@ -383,9 +371,7 @@ impl WidgetState {
         (fg, bg)
     }
 
-    // =========================================================================
     // State comparison
-    // =========================================================================
 
     /// Check if any visual state changed compared to another state
     pub fn visual_changed(&self, other: &WidgetState) -> bool {

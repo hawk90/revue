@@ -6,9 +6,7 @@
 use super::types::IndentStyle;
 
 impl super::CodeEditor {
-    // =========================================================================
     // Editing
-    // =========================================================================
 
     /// Type a character, replacing the selection. `'\n'` starts a new line
     /// indented as the cursor's (one level more after an opening bracket or
@@ -105,9 +103,7 @@ impl super::CodeEditor {
         self.config.indent_size.max(1)
     }
 
-    // =========================================================================
     // Undo and redo
-    // =========================================================================
 
     /// Undo the last edit, putting back the cursor and selection it started
     /// with

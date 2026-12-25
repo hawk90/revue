@@ -173,9 +173,7 @@ impl RenderContext<'_> {
         }
     }
 
-    // =========================================================================
     // Box with title utilities
-    // =========================================================================
 
     /// Draw a rounded box with a title on the top border
     pub fn draw_box_titled(&mut self, x: u16, y: u16, w: u16, h: u16, title: &str, fg: Color) {

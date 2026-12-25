@@ -5,9 +5,7 @@ use revue::utils::accessibility::{
     AccessibleNode, AccessibleState, Announcement, Priority, Role, SharedAccessibility,
 };
 
-// =========================================================================
 // AccessibilityManager::new() and default tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_new() {
@@ -27,9 +25,7 @@ fn test_accessibility_manager_default() {
     assert!(mgr.is_enabled());
 }
 
-// =========================================================================
 // AccessibilityManager::set_enabled() / is_enabled() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_set_enabled_true() {
@@ -45,9 +41,7 @@ fn test_accessibility_manager_set_enabled_false() {
     assert!(!mgr.is_enabled());
 }
 
-// =========================================================================
 // AccessibilityManager::set_reduce_motion() / prefers_reduced_motion() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_set_reduce_motion_true() {
@@ -63,9 +57,7 @@ fn test_accessibility_manager_set_reduce_motion_false() {
     assert!(!mgr.prefers_reduced_motion());
 }
 
-// =========================================================================
 // AccessibilityManager::set_high_contrast() / is_high_contrast() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_set_high_contrast_true() {
@@ -81,9 +73,7 @@ fn test_accessibility_manager_set_high_contrast_false() {
     assert!(!mgr.is_high_contrast());
 }
 
-// =========================================================================
 // AccessibilityManager::set_root() / root() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_set_root_str() {
@@ -107,9 +97,7 @@ fn test_accessibility_manager_root_none() {
     assert!(mgr.root().is_none());
 }
 
-// =========================================================================
 // AccessibilityManager::add_node() / remove_node() / get_node() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_add_node() {
@@ -150,9 +138,7 @@ fn test_accessibility_manager_remove_node_not_found() {
     assert!(mgr.remove_node("nonexistent").is_none());
 }
 
-// =========================================================================
 // AccessibilityManager::get_node_mut() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_get_node_mut() {
@@ -174,9 +160,7 @@ fn test_accessibility_manager_get_node_mut_not_found() {
     assert!(mgr.get_node_mut("nonexistent").is_none());
 }
 
-// =========================================================================
 // AccessibilityManager::update_state() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_update_state() {
@@ -198,9 +182,7 @@ fn test_accessibility_manager_update_state_nonexistent() {
     mgr.update_state("nonexistent", state); // Should not panic
 }
 
-// =========================================================================
 // AccessibilityManager::set_focus() / focus() / focused_node() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_set_focus() {
@@ -265,9 +247,7 @@ fn test_accessibility_manager_set_focus_not_focusable() {
     assert_eq!(mgr.focus(), None); // Should not focus disabled node
 }
 
-// =========================================================================
 // AccessibilityManager::focus_next() / focus_prev() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_focus_next() {
@@ -325,9 +305,7 @@ fn test_accessibility_manager_focus_prev_no_focusable() {
     assert_eq!(mgr.focus_prev(), None);
 }
 
-// =========================================================================
 // AccessibilityManager::announce() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_announce() {
@@ -345,9 +323,7 @@ fn test_accessibility_manager_announce_when_disabled() {
     assert_eq!(mgr.pending_announcements().len(), 0);
 }
 
-// =========================================================================
 // AccessibilityManager::announce_polite() / announce_assertive() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_announce_polite() {
@@ -367,9 +343,7 @@ fn test_accessibility_manager_announce_assertive() {
     assert_eq!(pending[0].priority, Priority::Assertive);
 }
 
-// =========================================================================
 // AccessibilityManager::clear_announcements() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_clear_announcements() {
@@ -380,9 +354,7 @@ fn test_accessibility_manager_clear_announcements() {
     assert_eq!(mgr.pending_announcements().len(), 0);
 }
 
-// =========================================================================
 // AccessibilityManager::focusable_nodes() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_focusable_nodes() {
@@ -400,9 +372,7 @@ fn test_accessibility_manager_focusable_nodes_empty() {
     assert!(mgr.focusable_nodes().is_empty());
 }
 
-// =========================================================================
 // AccessibilityManager::landmarks() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_landmarks() {
@@ -420,9 +390,7 @@ fn test_accessibility_manager_landmarks_empty() {
     assert!(mgr.landmarks().is_empty());
 }
 
-// =========================================================================
 // AccessibilityManager::clear() tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_clear() {
@@ -437,9 +405,7 @@ fn test_accessibility_manager_clear() {
     assert!(mgr.focus().is_none());
 }
 
-// =========================================================================
 // Helper function tests
-// =========================================================================
 
 #[test]
 fn test_accessibility_manager_helper() {
@@ -447,9 +413,7 @@ fn test_accessibility_manager_helper() {
     assert!(mgr.is_enabled());
 }
 
-// =========================================================================
 // SharedAccessibility tests
-// =========================================================================
 
 #[test]
 fn test_shared_accessibility_new() {
@@ -491,9 +455,7 @@ fn test_shared_accessibility_focus_none() {
     assert_eq!(shared.focus(), None);
 }
 
-// =========================================================================
 // Convenience function tests
-// =========================================================================
 
 #[test]
 fn test_announce_function() {

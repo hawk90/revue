@@ -69,9 +69,7 @@ fn test_wrap_functions() {
     assert_eq!(wrap_prev(0, 0), 0);
 }
 
-// =============================================================================
 // Edge Case Tests - Selection
-// =============================================================================
 
 #[test]
 fn test_empty_selection() {
@@ -248,9 +246,7 @@ fn test_scroll_up_when_selection_above_viewport() {
     assert_eq!(sel.offset(), 2); // scrolled up to show item 2
 }
 
-// =============================================================================
 // Edge Case Tests - SectionedSelection
-// =============================================================================
 
 #[test]
 fn test_sectioned_new() {
@@ -419,9 +415,7 @@ fn test_sectioned_next_section_zero_count() {
     assert_eq!(sel.get(), (0, 0)); // unchanged
 }
 
-// =============================================================================
 // Wrap helper function tests
-// =============================================================================
 
 #[test]
 fn test_wrap_next_basic() {
@@ -475,9 +469,7 @@ fn test_wrap_next_prev_roundtrip() {
     }
 }
 
-// =========================================================================
 // Additional wrap tests
-// =========================================================================
 
 #[test]
 fn test_wrap_next_large_index() {

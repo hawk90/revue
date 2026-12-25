@@ -80,9 +80,7 @@ impl Text {
         self
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Preset builders
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Create a heading (bold white text)
     pub fn heading(content: impl Into<String>) -> Self {
@@ -119,9 +117,7 @@ impl Text {
         Self::new(content).bold()
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Builder methods
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Set foreground color
     pub fn fg(mut self, color: Color) -> Self {

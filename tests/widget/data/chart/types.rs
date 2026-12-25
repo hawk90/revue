@@ -9,9 +9,7 @@ use revue::style::Color;
 use revue::widget::data::chart::chart_common::Marker;
 use revue::widget::data::chart::types::{ChartType, LineStyle, Series};
 
-// =========================================================================
 // Series::new tests
-// =========================================================================
 
 #[test]
 fn test_series_new() {
@@ -31,9 +29,7 @@ fn test_series_new_string() {
     assert_eq!(series.name, "Owned Name");
 }
 
-// =========================================================================
 // Series::data tests
-// =========================================================================
 
 #[test]
 fn test_series_data() {
@@ -48,9 +44,7 @@ fn test_series_data_empty() {
     assert!(series.data.is_empty());
 }
 
-// =========================================================================
 // Series::data_y tests
-// =========================================================================
 
 #[test]
 fn test_series_data_y() {
@@ -69,9 +63,7 @@ fn test_series_data_y_empty() {
     assert!(series.data.is_empty());
 }
 
-// =========================================================================
 // Series::chart_type tests
-// =========================================================================
 
 #[test]
 fn test_series_chart_type_line() {
@@ -103,9 +95,7 @@ fn test_series_chart_type_step_before() {
     assert_eq!(series.chart_type, ChartType::StepBefore);
 }
 
-// =========================================================================
 // Series::color tests
-// =========================================================================
 
 #[test]
 fn test_series_color() {
@@ -121,9 +111,7 @@ fn test_series_color_rgb() {
     assert_eq!(series.color.b, 32);
 }
 
-// =========================================================================
 // Series::line_style tests
-// =========================================================================
 
 #[test]
 fn test_series_line_style_solid() {
@@ -149,9 +137,7 @@ fn test_series_line_style_none() {
     assert_eq!(series.line_style, LineStyle::None);
 }
 
-// =========================================================================
 // Series::marker tests
-// =========================================================================
 
 #[test]
 fn test_series_marker_dot() {
@@ -183,9 +169,7 @@ fn test_series_marker_none() {
     assert_eq!(series.marker, Marker::None);
 }
 
-// =========================================================================
 // Series::fill tests
-// =========================================================================
 
 #[test]
 fn test_series_fill() {
@@ -194,9 +178,7 @@ fn test_series_fill() {
     assert_eq!(series.chart_type, ChartType::Area);
 }
 
-// =========================================================================
 // Series::scatter tests
-// =========================================================================
 
 #[test]
 fn test_series_scatter() {
@@ -212,9 +194,7 @@ fn test_series_scatter_preserves_custom_marker() {
     assert_eq!(series.marker, Marker::Star);
 }
 
-// =========================================================================
 // Series::line tests
-// =========================================================================
 
 #[test]
 fn test_series_line() {
@@ -223,9 +203,7 @@ fn test_series_line() {
     assert_eq!(series.line_style, LineStyle::Solid);
 }
 
-// =========================================================================
 // Series::area tests
-// =========================================================================
 
 #[test]
 fn test_series_area() {
@@ -234,9 +212,7 @@ fn test_series_area() {
     assert_eq!(series.fill_color, Some(Color::GREEN));
 }
 
-// =========================================================================
 // Series::step tests
-// =========================================================================
 
 #[test]
 fn test_series_step() {
@@ -244,9 +220,7 @@ fn test_series_step() {
     assert_eq!(series.chart_type, ChartType::StepAfter);
 }
 
-// =========================================================================
 // Series Clone trait
-// =========================================================================
 
 #[test]
 fn test_series_clone() {
@@ -262,9 +236,7 @@ fn test_series_clone() {
     assert_eq!(series1.line_style, series2.line_style);
 }
 
-// =========================================================================
 // Series Debug trait
-// =========================================================================
 
 #[test]
 fn test_series_debug() {
@@ -273,9 +245,7 @@ fn test_series_debug() {
     assert!(debug_str.contains("Debug Test"));
 }
 
-// =========================================================================
 // Series builder chain tests
-// =========================================================================
 
 #[test]
 fn test_series_builder_chain() {
@@ -319,9 +289,7 @@ fn test_series_line_chain() {
     assert_eq!(series.data.len(), 3);
 }
 
-// =========================================================================
 // ChartType enum tests
-// =========================================================================
 
 #[test]
 fn test_chart_type_default() {
@@ -348,9 +316,7 @@ fn test_chart_type_debug() {
     assert!(debug_str.contains("Area"));
 }
 
-// =========================================================================
 // LineStyle enum tests
-// =========================================================================
 
 #[test]
 fn test_line_style_default() {
@@ -377,9 +343,7 @@ fn test_line_style_debug() {
     assert!(debug_str.contains("Dotted"));
 }
 
-// =========================================================================
 // Integration tests with different chart types
-// =========================================================================
 
 #[test]
 fn test_series_as_multiple_types() {

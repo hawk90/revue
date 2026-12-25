@@ -59,7 +59,7 @@ use revue::widget::{Accordion, AccordionSection, Collapsible, Grid, Slider, Virt
 
 use sentinel::catch;
 
-// ─── Screens ────────────────────────────────────────────────────────────────
+// Screens
 
 /// A composite screen: its stylesheet and a builder that takes the
 /// `content_sized` setting for every stack it makes.
@@ -342,7 +342,7 @@ impl View for Guarded {
     }
 }
 
-// ─── Cases ──────────────────────────────────────────────────────────────────
+// Cases
 
 const SIZES: [(u16, u16); 4] = [(1, 1), (7, 3), (40, 12), (120, 40)];
 
@@ -525,7 +525,7 @@ fn run_case(screen: &Screen, size: (u16, u16), cfg: Config) -> Vec<(Kind, String
     out
 }
 
-// ─── The matrix ─────────────────────────────────────────────────────────────
+// The matrix
 
 /// Every combination, as index tuples: (screen, size, dom, layout, sized,
 /// tab, css).

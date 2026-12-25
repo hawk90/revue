@@ -3,9 +3,7 @@
 use revue::style::Color;
 use revue::utils::gradient::{Gradient, RadialGradient};
 
-// =========================================================================
 // RadialGradient construction tests
-// =========================================================================
 
 #[test]
 fn test_radial_gradient_new() {
@@ -32,9 +30,7 @@ fn test_radial_gradient_clone() {
     assert_eq!(cloned.center_y, 0.5);
 }
 
-// =========================================================================
 // Builder methods tests
-// =========================================================================
 
 #[test]
 fn test_radial_gradient_center() {
@@ -80,9 +76,7 @@ fn test_radial_gradient_chained_builders() {
     assert_eq!(radial.radius, 0.8);
 }
 
-// =========================================================================
 // at position tests
-// =========================================================================
 
 #[test]
 fn test_radial_gradient_at_center() {
@@ -161,9 +155,7 @@ fn test_radial_gradient_large_radius() {
     let _ = center_color;
 }
 
-// =========================================================================
 // colors_2d tests
-// =========================================================================
 
 #[test]
 fn test_radial_gradient_colors_2d_size() {
@@ -196,9 +188,7 @@ fn test_radial_gradient_colors_2d_single_column() {
     assert_eq!(colors[0].len(), 1);
 }
 
-// =========================================================================
 // Distance calculation tests
-// =========================================================================
 
 #[test]
 fn test_radial_gradient_distance_center() {

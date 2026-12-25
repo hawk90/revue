@@ -668,7 +668,7 @@ mod tests {
         assert!(textarea.highlighter.is_none());
     }
 
-    // --- handle_key_event: modifier-aware bindings ---
+    // handle_key_event: modifier-aware bindings
 
     use crate::event::KeyEvent;
 

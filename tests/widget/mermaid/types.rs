@@ -4,9 +4,7 @@ use revue::widget::{
     ArrowStyle, Diagram, DiagramDirection, DiagramEdge, DiagramNode, DiagramType, NodeShape,
 };
 
-// =========================================================================
 // DiagramType enum trait tests
-// =========================================================================
 
 #[test]
 fn test_diagram_type_default() {
@@ -39,9 +37,7 @@ fn test_diagram_type_debug() {
     assert!(debug_str.contains("Flowchart"));
 }
 
-// =========================================================================
 // NodeShape enum trait tests
-// =========================================================================
 
 #[test]
 fn test_node_shape_default() {
@@ -76,9 +72,7 @@ fn test_node_shape_debug() {
     assert!(debug_str.contains("Database"));
 }
 
-// =========================================================================
 // ArrowStyle enum trait tests
-// =========================================================================
 
 #[test]
 fn test_arrow_style_default() {
@@ -111,9 +105,7 @@ fn test_arrow_style_debug() {
     assert!(debug_str.contains("Dashed"));
 }
 
-// =========================================================================
 // DiagramNode struct tests
-// =========================================================================
 
 #[test]
 fn test_diagram_node_new() {
@@ -189,9 +181,7 @@ fn test_diagram_node_with_empty_strings() {
     assert_eq!(node.label, "");
 }
 
-// =========================================================================
 // DiagramEdge struct tests
-// =========================================================================
 
 #[test]
 fn test_diagram_edge_new() {
@@ -266,9 +256,7 @@ fn test_diagram_edge_with_empty_label() {
     assert_eq!(edge.label, Some("".to_string()));
 }
 
-// =========================================================================
 // DiagramColors struct tests
-// =========================================================================
 
 #[test]
 fn test_diagram_colors_default() {
@@ -292,9 +280,7 @@ fn test_diagram_colors_clone() {
     assert_eq!(colors1.title, colors2.title);
 }
 
-// =========================================================================
 // DiagramDirection
-// =========================================================================
 
 #[test]
 fn test_diagram_direction_default_is_top_down() {

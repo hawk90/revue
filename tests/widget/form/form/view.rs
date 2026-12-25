@@ -70,9 +70,7 @@ fn required_email() -> FormState {
         .build()
 }
 
-// =========================================================================
 // Placement
-// =========================================================================
 
 #[test]
 fn test_form_zero_areas_draw_nothing() {
@@ -107,9 +105,7 @@ fn test_form_field_same_when_offset() {
     );
 }
 
-// =========================================================================
 // Form: frame and title
-// =========================================================================
 
 #[test]
 fn test_form_frame_and_title() {
@@ -148,9 +144,7 @@ fn test_form_title_cut_before_the_corner() {
     assert_eq!(row(&buffer, 0), "┌─┐");
 }
 
-// =========================================================================
 // Form: field rows
-// =========================================================================
 
 #[test]
 fn test_form_field_rows_label_value_and_helper() {
@@ -242,9 +236,7 @@ fn test_form_fields_cut_at_the_status_line() {
     );
 }
 
-// =========================================================================
 // Form: error styles and the status line
-// =========================================================================
 
 #[test]
 fn test_form_error_styles_inline_and_summary() {
@@ -327,9 +319,7 @@ fn test_form_status_needs_a_row_inside() {
     assert_eq!(row(&buffer, 1), "└──────────────────┘");
 }
 
-// =========================================================================
 // FormFieldWidget
-// =========================================================================
 
 #[test]
 fn test_form_field_rows_name_placeholder_helper() {
@@ -387,9 +377,7 @@ fn test_form_field_rows_cut_by_height_and_width() {
     assert_eq!(row(&buffer, 2), "hint");
 }
 
-// =========================================================================
 // Proptest: every row inside the border against a plain model
-// =========================================================================
 
 #[derive(Clone, Debug)]
 struct FieldSpec {

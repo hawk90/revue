@@ -53,9 +53,7 @@ fn drawn(css: &str) -> PipelineHarness {
     h
 }
 
-// ---------------------------------------------------------------------------
 // Colors
-// ---------------------------------------------------------------------------
 
 #[test]
 fn color_reaches_the_cell() {
@@ -87,9 +85,7 @@ fn a_three_digit_hex_color_reaches_the_cell() {
     assert_eq!(h.buffer().get(0, 0).and_then(|c| c.fg), Some(RED));
 }
 
-// ---------------------------------------------------------------------------
 // Text modifiers
-// ---------------------------------------------------------------------------
 
 #[test]
 fn font_weight_bold_reaches_the_cell() {
@@ -105,9 +101,7 @@ fn text_decoration_underline_reaches_the_cell() {
     assert!(m.contains(Modifier::UNDERLINE), "got {m:?}");
 }
 
-// ---------------------------------------------------------------------------
 // Visibility
-// ---------------------------------------------------------------------------
 
 #[test]
 fn visibility_hidden_stops_the_paint() {
@@ -121,9 +115,7 @@ fn visibility_hidden_stops_the_paint() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // Text layout
-// ---------------------------------------------------------------------------
 
 #[test]
 fn text_align_center_moves_the_text() {
@@ -279,9 +271,7 @@ fn the_builder_still_wins_when_css_is_silent() {
     assert!(m.contains(Modifier::BOLD), "the builder's bold was lost");
 }
 
-// ---------------------------------------------------------------------------
 // Inheritance
-// ---------------------------------------------------------------------------
 
 /// `color` is an inherited property, so setting it on a container has to reach
 /// the text inside it.

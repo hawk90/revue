@@ -52,9 +52,7 @@ where
     false
 }
 
-// =============================================================================
 // Constructor Tests
-// =============================================================================
 
 #[test]
 fn test_timer_countdown_new() {
@@ -97,9 +95,7 @@ fn test_timer_long_break() {
     assert_eq!(timer.remaining_seconds(), 15 * 60);
     assert_eq!(screen(&timer, 30, 4)[0].trim(), "Long Break");
 }
-// =============================================================================
 // Builder Methods Tests
-// =============================================================================
 
 #[test]
 fn test_timer_format_full() {
@@ -255,9 +251,7 @@ fn test_timer_classes() {
     assert!(timer.has_class("class3"));
 }
 
-// =============================================================================
 // State Management Tests
-// =============================================================================
 
 #[test]
 fn test_timer_start() {
@@ -388,9 +382,7 @@ fn test_timer_resume_from_pause() {
     assert!(timer.remaining_seconds() <= paused_remaining);
 }
 
-// =============================================================================
 // Progress Tests
-// =============================================================================
 
 #[test]
 fn test_timer_progress_initial() {
@@ -452,9 +444,7 @@ fn test_timer_progress_increases() {
     assert!(later_progress > initial_progress);
 }
 
-// =============================================================================
 // Update Behavior Tests
-// =============================================================================
 
 #[test]
 fn test_timer_update_when_stopped() {
@@ -512,9 +502,7 @@ fn test_timer_auto_restart() {
     assert!(!timer.is_completed());
 }
 
-// =============================================================================
 // Color State Tests
-// =============================================================================
 
 #[test]
 fn test_timer_color_normal() {
@@ -542,9 +530,7 @@ fn test_timer_color_danger() {
     assert!(timer.remaining_seconds() <= 15); // At or below danger threshold
 }
 
-// =============================================================================
 // Rendering Tests
-// =============================================================================
 
 #[test]
 fn test_timer_render_basic() {
@@ -700,9 +686,7 @@ fn test_timer_render_with_offset() {
     let timer = Timer::countdown(60).title("Tea").progress_width(12);
     super::super::chart::assert_same_when_offset(timer, 20, 5);
 }
-// =============================================================================
 // Helper Functions Tests
-// =============================================================================
 
 #[test]
 fn test_timer_helper_function() {
@@ -713,9 +697,7 @@ fn test_timer_helper_function() {
     assert_eq!(t.state(), TimerState::Stopped);
 }
 
-// =============================================================================
 // Edge Cases Tests
-// =============================================================================
 
 #[test]
 fn test_timer_zero_duration() {
@@ -805,9 +787,7 @@ fn test_timer_progress_clamp() {
     assert!(progress <= 1.0);
 }
 
-// =============================================================================
 // StyledView Trait Tests
-// =============================================================================
 
 #[test]
 fn test_timer_styled_view_set_id() {
@@ -873,9 +853,7 @@ fn test_timer_styled_view_has_class() {
     assert!(!StyledView::has_class(&timer, "absent"));
 }
 
-// =============================================================================
 // View Trait Tests
-// =============================================================================
 
 #[test]
 fn test_timer_view_widget_type() {
@@ -921,9 +899,7 @@ fn test_timer_view_children_default() {
     assert!(View::children(&timer).is_empty());
 }
 
-// =============================================================================
 // TimerFormat PartialEq Tests
-// =============================================================================
 
 #[test]
 fn test_timer_format_eq() {
@@ -940,9 +916,7 @@ fn test_timer_format_ne() {
     assert_ne!(TimerFormat::Full, TimerFormat::Precise);
 }
 
-// =============================================================================
 // TimerState PartialEq Tests
-// =============================================================================
 
 #[test]
 fn test_timer_state_eq() {
@@ -959,9 +933,7 @@ fn test_timer_state_ne() {
     assert_ne!(TimerState::Paused, TimerState::Completed);
 }
 
-// =============================================================================
 // Clone Tests
-// =============================================================================
 
 #[test]
 fn test_timer_clone() {
@@ -979,9 +951,7 @@ fn test_timer_clone() {
     assert!(cloned.has_class("test-class"));
 }
 
-// =============================================================================
 // Default Values Tests
-// =============================================================================
 
 #[test]
 fn test_timer_default_format() {
@@ -1032,9 +1002,7 @@ fn test_timer_default_auto_restart() {
     timer.update();
     assert!(timer.is_completed());
 }
-// =============================================================================
 // Tick Behavior Integration Tests
-// =============================================================================
 
 #[test]
 fn test_timer_tick_integration() {

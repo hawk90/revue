@@ -2,9 +2,7 @@
 
 use revue::widget::CodeEditor;
 
-// =========================================================================
 // insert_char tests
-// =========================================================================
 
 #[test]
 fn test_insert_char_basic() {
@@ -97,9 +95,7 @@ fn test_insert_char_no_auto_close_when_disabled() {
     assert_eq!(editor.get_content(), "(");
 }
 
-// =========================================================================
 // insert_str tests
-// =========================================================================
 
 #[test]
 fn test_insert_str_basic() {
@@ -141,9 +137,7 @@ fn test_insert_str_with_selection() {
     assert_eq!(editor.get_content(), "new"); // All content replaced
 }
 
-// =========================================================================
 // delete_char_before tests
-// =========================================================================
 
 #[test]
 fn test_delete_char_before_basic() {
@@ -190,9 +184,7 @@ fn test_delete_char_before_read_only() {
     assert_eq!(editor.get_content(), "abc");
 }
 
-// =========================================================================
 // delete_char_at tests
-// =========================================================================
 
 #[test]
 fn test_delete_char_at_basic() {
@@ -236,9 +228,7 @@ fn test_delete_char_at_read_only() {
     assert_eq!(editor.get_content(), "abc");
 }
 
-// =========================================================================
 // delete_line tests
-// =========================================================================
 
 #[test]
 fn test_delete_line_basic() {
@@ -283,9 +273,7 @@ fn test_delete_line_read_only() {
     assert_eq!(editor.line_count(), 2);
 }
 
-// =========================================================================
 // duplicate_line tests
-// =========================================================================
 
 #[test]
 fn test_duplicate_line_basic() {
@@ -303,9 +291,7 @@ fn test_duplicate_line_read_only() {
     assert_eq!(editor.line_count(), 1);
 }
 
-// =========================================================================
 // undo tests
-// =========================================================================
 
 #[test]
 fn test_undo_insert() {
@@ -370,9 +356,7 @@ fn test_undo_newline() {
     assert_eq!(editor.get_content(), "ab");
 }
 
-// =========================================================================
 // redo tests
-// =========================================================================
 
 #[test]
 fn test_redo_basic() {

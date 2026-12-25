@@ -6,9 +6,7 @@
 use proptest::prelude::*;
 use revue::utils::{KeyedSelection, Selection};
 
-// =========================================================================
 // Selection: an index and a window of `visible` rows that shows it
-// =========================================================================
 
 #[derive(Clone, Debug)]
 enum SelOp {
@@ -175,9 +173,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // KeyedSelection: the selected item, by key, across list changes
-// =========================================================================
 
 #[derive(Clone, Debug)]
 enum KeyOp {

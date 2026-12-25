@@ -156,7 +156,7 @@ pub fn ratchet(layer: &str, ran: &BTreeSet<String>, failures: Vec<Failure>) {
     panic!("{report}");
 }
 
-// ─── Bounded cases ──────────────────────────────────────────────────────────
+// Bounded cases
 //
 // The resource and concurrency layers share this runner: every case runs on
 // its own thread (so thread-local reactive state starts clean and a case that

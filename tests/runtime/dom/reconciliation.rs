@@ -16,9 +16,7 @@ use revue::style::Color;
 use revue::testing::PipelineHarness;
 use revue::widget::{RenderContext, View};
 
-// ---------------------------------------------------------------------------
 // Fixtures
-// ---------------------------------------------------------------------------
 
 /// A leaf identified *only* by its key - no element id to fall back on.
 ///
@@ -143,9 +141,7 @@ fn harness() -> PipelineHarness {
     PipelineHarness::new(40, 10).incremental_dom(true)
 }
 
-// ---------------------------------------------------------------------------
 // Matching priority: key beats position
-// ---------------------------------------------------------------------------
 
 /// The positive contract that `keyless_children_are_identified_by_position_today`
 /// in `tests/e2e/invariants.rs` is the negative of.
@@ -269,9 +265,7 @@ fn a_keyless_child_does_not_steal_a_keyed_nodes_identity() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // State rides identity
-// ---------------------------------------------------------------------------
 
 #[test]
 fn focus_survives_a_reorder() {
@@ -308,9 +302,7 @@ fn focus_is_dropped_when_the_focused_child_is_removed() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // The DOM's indices must survive reconciliation
-// ---------------------------------------------------------------------------
 
 /// A reused node whose classes changed must be re-indexed. Writing `meta`
 /// without updating `class_index` leaves every `.old-class` query wrong for the
@@ -431,9 +423,7 @@ fn structural_state_follows_a_removal() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // The flag itself
-// ---------------------------------------------------------------------------
 
 /// The 2.x pipeline (`dom_from_render(false)`) with the flag off: the DOM is
 /// built on the first frame and then stops following the view - a widget

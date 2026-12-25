@@ -54,9 +54,7 @@ fn harness(css: &str) -> PipelineHarness {
     PipelineHarness::with_css(css, 40, 10).dom_from_render(true)
 }
 
-// ---------------------------------------------------------------------------
 // The DOM describes the app
-// ---------------------------------------------------------------------------
 
 #[test]
 fn widgets_composed_inside_render_get_dom_nodes() {
@@ -115,9 +113,7 @@ fn node_identity_survives_a_prepend() {
     assert!(h.node_id("x").is_some());
 }
 
-// ---------------------------------------------------------------------------
 // CSS reaches widgets below the root
-// ---------------------------------------------------------------------------
 
 /// The point of the whole exercise.
 #[test]
@@ -167,9 +163,7 @@ fn enabling_it_does_not_change_the_output_without_css() {
     assert_eq!(off.screen_text(), on.screen_text());
 }
 
-// ---------------------------------------------------------------------------
 // Known limits
-// ---------------------------------------------------------------------------
 
 /// **Pins a limit.** A view that delegates its whole body to another widget -
 /// `vstack()...render(ctx)` - merges with it rather than nesting under it.

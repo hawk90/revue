@@ -3,9 +3,7 @@
 use revue::event::Key;
 use revue::widget::{BlockType, RichTextEditor};
 
-// =========================================================================
 // undo tests
-// =========================================================================
 
 #[test]
 fn test_undo_multiple() {
@@ -44,9 +42,7 @@ fn test_undo_newline() {
     assert_eq!(editor.block_count(), 2);
 }
 
-// =========================================================================
 // redo tests
-// =========================================================================
 
 #[test]
 fn test_redo_after_undo() {
@@ -99,9 +95,7 @@ fn test_redo_delete_char() {
     assert_eq!(editor.get_content(), "b");
 }
 
-// =========================================================================
 // Undo/redo interaction tests
-// =========================================================================
 
 #[test]
 fn test_undo_redo_undo_cycle() {
@@ -199,9 +193,7 @@ fn test_undo_delete() {
     assert_eq!(editor.get_content(), "hello");
 }
 
-// =========================================================================
 // Edits that change blocks outside the recorded operations (#887)
-// =========================================================================
 
 #[test]
 fn test_undo_after_a_heading_shortcut() {

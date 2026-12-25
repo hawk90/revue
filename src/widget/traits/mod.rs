@@ -141,9 +141,7 @@ pub use timeout::Timeout;
 pub use view::{Fill, View};
 pub use widget_state::{WidgetProps, WidgetState, DISABLED_BG, DISABLED_FG};
 
-// =============================================================================
 // Builder Macros
-// =============================================================================
 
 /// Generate builder methods for widgets with `state: WidgetState` field.
 ///

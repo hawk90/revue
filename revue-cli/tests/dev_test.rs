@@ -9,9 +9,7 @@ use revue_cli::dev::{
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-// =============================================================================
 // classify
-// =============================================================================
 
 #[test]
 fn rust_sources_and_the_manifest_rebuild() {
@@ -66,9 +64,7 @@ fn a_file_named_styles_at_the_root_is_not_a_stylesheet() {
     assert_eq!(classify(Path::new("styles")), ChangeKind::Rebuild);
 }
 
-// =============================================================================
 // Debouncer
-// =============================================================================
 
 const QUIET: Duration = Duration::from_millis(250);
 const MAX: Duration = Duration::from_secs(2);
@@ -118,9 +114,7 @@ fn a_burst_that_never_settles_is_due_after_the_cap() {
     assert!(d.is_due(t));
 }
 
-// =============================================================================
 // CssMode
-// =============================================================================
 
 const MANIFEST: &str = r#"
 [package]
@@ -225,9 +219,7 @@ fn revue_dependency_finds_tables_and_renames() {
     assert_eq!(revue_dependency("not toml ["), None);
 }
 
-// =============================================================================
 // cargo build arguments and the binary to run
-// =============================================================================
 
 #[test]
 fn build_args_enable_hot_reload_and_select_a_binary() {

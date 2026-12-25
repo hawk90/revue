@@ -34,7 +34,7 @@ fn fg(buffer: &Buffer, x: u16) -> Option<Color> {
     buffer.get(x, 0).unwrap().fg
 }
 
-// ==================== Constructor Tests ====================
+// Constructor Tests
 
 #[test]
 fn test_switch_new() {
@@ -68,7 +68,7 @@ fn test_toggle_helper() {
     assert!(text.contains("Enable"));
 }
 
-// ==================== State Tests ====================
+// State Tests
 
 #[test]
 fn test_switch_on() {
@@ -125,7 +125,7 @@ fn test_switch_disabled_toggle() {
     assert!(!s.is_on()); // set() also respects disabled
 }
 
-// ==================== Builder Tests ====================
+// Builder Tests
 
 #[test]
 fn test_switch_focused() {
@@ -230,7 +230,7 @@ fn test_switch_builder_chain() {
     assert!(row_of(&buffer, 0).ends_with("]Toggle    "));
 }
 
-// ==================== Style Tests ====================
+// Style Tests
 
 #[test]
 fn test_switch_style_default() {
@@ -263,7 +263,7 @@ fn test_switch_style_partial_eq() {
     assert_ne!(SwitchStyle::Default, SwitchStyle::IOS);
 }
 
-// ==================== Key Handling Tests ====================
+// Key Handling Tests
 
 #[test]
 fn test_switch_handle_key_enter() {
@@ -311,7 +311,7 @@ fn test_switch_handle_key_invalid() {
     assert!(!s.is_on());
 }
 
-// ==================== Rendering Tests ====================
+// Rendering Tests
 
 #[test]
 fn test_switch_render_default() {
@@ -439,7 +439,7 @@ fn test_switch_render_text_style_default_text() {
     assert!(buffer.get(1, 0).unwrap().modifier.contains(Modifier::BOLD));
 }
 
-// ==================== Edge Cases ====================
+// Edge Cases
 
 #[test]
 fn test_switch_empty_label() {
@@ -513,7 +513,7 @@ fn test_switch_state_query_methods() {
     assert!(!s_off.is_checked());
 }
 
-// ==================== CSS Integration Tests ====================
+// CSS Integration Tests
 
 #[test]
 fn test_switch_element_id() {
@@ -561,7 +561,7 @@ fn test_switch_meta() {
     assert_eq!(meta.classes.len(), 2);
 }
 
-// ==================== Color Tests ====================
+// Color Tests
 
 #[test]
 fn test_switch_render_with_custom_colors() {
@@ -591,7 +591,7 @@ fn test_switch_render_same_on_off_colors() {
     assert_ne!(row_of(&off, 0), row_of(&on, 0));
 }
 
-// ==================== Width Edge Cases ====================
+// Width Edge Cases
 
 #[test]
 fn test_switch_very_small_width() {
@@ -615,7 +615,7 @@ fn test_switch_zero_width() {
     assert_eq!(Switch::new().width(0).measure(100, 1), Some((4, 1)));
 }
 
-// ==================== Label Edge Cases ====================
+// Label Edge Cases
 
 #[test]
 fn test_switch_label_with_special_chars() {
@@ -638,7 +638,7 @@ fn test_switch_label_with_newlines() {
     assert!(row(&s, 30).starts_with("Line1Line2 [●━━━]"));
 }
 
-// ==================== Style-Specific Tests ====================
+// Style-Specific Tests
 
 #[test]
 fn test_switch_render_emoji_style_on() {
@@ -723,7 +723,7 @@ fn test_switch_render_ios_style() {
     assert!(knob.bg.is_some());
 }
 
-// ==================== Text Style Tests ====================
+// Text Style Tests
 
 #[test]
 fn test_switch_render_text_style_on() {
@@ -798,7 +798,7 @@ fn test_switch_render_text_style_unicode_text() {
     assert_eq!(buffer.get(3, 0).unwrap().symbol, ']');
 }
 
-// ==================== State Transition Tests ====================
+// State Transition Tests
 
 #[test]
 fn test_switch_multiple_state_changes() {
@@ -853,7 +853,7 @@ fn test_switch_focus_with_toggle() {
     assert!(!s.is_on());
 }
 
-// ==================== Disabled State Tests ====================
+// Disabled State Tests
 
 #[test]
 fn test_switch_disabled_with_focus() {
@@ -889,7 +889,7 @@ fn test_switch_render_disabled_with_colors() {
     assert_eq!(fg(&screen(&s, 30, 1), 0), Some(GRAY));
 }
 
-// ==================== Layout Tests ====================
+// Layout Tests
 
 #[test]
 fn test_switch_render_narrow_buffer() {
@@ -920,7 +920,7 @@ fn test_switch_render_offset_area() {
     }
 }
 
-// ==================== Builder Pattern Tests ====================
+// Builder Pattern Tests
 
 #[test]
 fn test_switch_builder_preserves_state() {
@@ -953,7 +953,7 @@ fn test_switch_multiple_builders() {
     assert!(!s2.is_on());
 }
 
-// ==================== Helper Function Tests ====================
+// Helper Function Tests
 
 #[test]
 fn test_toggle_helper_with_state() {
@@ -988,7 +988,7 @@ fn test_switch_helper_variants() {
     assert!(!s2.is_on());
 }
 
-// ==================== Clone and Copy Tests ====================
+// Clone and Copy Tests
 
 #[test]
 fn test_switch_clone_not_implemented() {
@@ -999,7 +999,7 @@ fn test_switch_clone_not_implemented() {
     assert_eq!(s1.is_on(), s2.is_on());
 }
 
-// ==================== Interaction Edge Cases ====================
+// Interaction Edge Cases
 
 #[test]
 fn test_switch_rapid_toggle() {
@@ -1050,7 +1050,7 @@ fn test_switch_all_keys_disabled() {
     assert!(!s.is_on());
 }
 
-// ==================== Rendering Validation ====================
+// Rendering Validation
 
 #[test]
 fn test_switch_render_output_exists() {

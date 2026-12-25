@@ -8,9 +8,7 @@ use crate::widget::data::chart::chart_common::{Legend, LegendPosition};
 use crate::widget::theme::DISABLED_FG;
 use crate::widget::traits::RenderContext;
 
-// ============================================================================
 // Legend Rendering
-// ============================================================================
 
 /// A legend item with label and color
 pub struct LegendItem<'a> {

@@ -125,9 +125,7 @@ fn test_table_row_empty_values() {
     assert_eq!(table.row(&[]), "         ");
 }
 
-// =========================================================================
 // Align enum trait tests
-// =========================================================================
 
 #[test]
 fn test_align_default() {
@@ -163,9 +161,7 @@ fn test_align_debug() {
     assert!(debug_str.contains("Center"));
 }
 
-// =========================================================================
 // Column Clone trait tests
-// =========================================================================
 
 #[test]
 fn test_column_clone_basic() {
@@ -219,9 +215,7 @@ fn test_column_debug() {
     assert!(debug_str.contains("Debug"));
 }
 
-// =========================================================================
 // Table Clone trait tests
-// =========================================================================
 
 #[test]
 fn test_table_clone_basic() {
@@ -233,9 +227,7 @@ fn test_table_clone_basic() {
     assert_eq!(table1.total_width(), table2.total_width());
 }
 
-// =========================================================================
 // Column::new tests
-// =========================================================================
 
 #[test]
 fn test_column_new_with_str() {
@@ -276,9 +268,7 @@ fn test_column_new_all_alignments() {
     assert_eq!(col_right.align, Align::Right);
 }
 
-// =========================================================================
 // Column::format tests
-// =========================================================================
 
 #[test]
 fn test_column_format_short_text() {
@@ -310,9 +300,7 @@ fn test_column_format_center_align() {
     assert_eq!(col.format("hi"), "    hi    ");
 }
 
-// =========================================================================
 // Column::format_header tests
-// =========================================================================
 
 #[test]
 fn test_column_format_header_left() {
@@ -338,9 +326,7 @@ fn test_column_format_header_truncated() {
     assert_eq!(col.format_header(), "Very ");
 }
 
-// =========================================================================
 // Table::new tests
-// =========================================================================
 
 #[test]
 fn test_table_new_empty() {
@@ -348,9 +334,7 @@ fn test_table_new_empty() {
     assert_eq!(table.column_count(), 0);
 }
 
-// =========================================================================
 // Table::col tests
-// =========================================================================
 
 #[test]
 fn test_table_col_left() {
@@ -385,9 +369,7 @@ fn test_table_col_with_string() {
     assert_eq!(table.column_count(), 1);
 }
 
-// =========================================================================
 // Table::column_count tests
-// =========================================================================
 
 #[test]
 fn test_table_column_count_empty() {
@@ -413,9 +395,7 @@ fn test_table_column_count_many() {
     assert_eq!(table.column_count(), 5);
 }
 
-// =========================================================================
 // Table::get_column tests
-// =========================================================================
 
 #[test]
 fn test_table_get_column_first() {
@@ -450,9 +430,7 @@ fn test_table_get_column_empty_table() {
     assert!(table.get_column(0).is_none());
 }
 
-// =========================================================================
 // Table::column_offset tests
-// =========================================================================
 
 #[test]
 fn test_table_column_offset_first_no_prefix() {
@@ -496,9 +474,7 @@ fn test_table_column_offset_with_prefix_and_spacing() {
     assert_eq!(table.column_offset(2), 16); // 2 + 4 + 2 + 6 + 2
 }
 
-// =========================================================================
 // align_text function edge cases
-// =========================================================================
 
 #[test]
 fn test_align_text_empty_string() {
@@ -529,9 +505,7 @@ fn test_align_text_exact_fit() {
     assert_eq!(align_text("hello", 5, Align::Left), "hello");
 }
 
-// =========================================================================
 // Convenience function tests
-// =========================================================================
 
 #[test]
 fn test_align_left_empty() {
@@ -567,9 +541,7 @@ fn test_align_center_unicode() {
     assert_eq!(align_center("テ", 5), " テ  ");
 }
 
-// =========================================================================
 // Table::row_owned tests
-// =========================================================================
 
 #[test]
 fn test_table_row_owned_basic() {
@@ -598,9 +570,7 @@ fn test_table_row_owned_extra_values() {
     assert_eq!(result, "x    ");
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 #[test]
 fn test_table_total_width_with_prefix() {

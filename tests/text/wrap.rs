@@ -123,9 +123,7 @@ fn char_wrap_keeps_every_char_indents_every_line_and_fits_the_width() {
     }
 }
 
-// =============================================================================
 // Word wrapping (#1474)
-// =============================================================================
 
 #[test]
 fn spaces_inside_a_row_are_kept_and_dropped_at_a_break() {

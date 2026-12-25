@@ -280,9 +280,7 @@ mod tests {
         assert!(!modifier.contains(Modifier::UNDERLINE));
     }
 
-    // =========================================================================
     // Issue #175: Cursor tracking tests
-    // =========================================================================
 
     #[test]
     fn test_render_state_cursor_default() {
@@ -402,9 +400,7 @@ mod tests {
         // After 'C', cursor would be at (3, 0)
     }
 
-    // =========================================================================
     // Issue #174: render_dirty tests
-    // =========================================================================
 
     #[test]
     fn test_render_dirty_only_diffs_dirty_regions() {

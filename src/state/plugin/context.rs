@@ -73,9 +73,7 @@ impl PluginContext {
         self.is_running = running;
     }
 
-    // =========================================================================
     // Public API
-    // =========================================================================
 
     /// Get terminal size (width, height)
     pub fn terminal_size(&self) -> (u16, u16) {

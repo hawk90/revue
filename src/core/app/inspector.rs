@@ -616,9 +616,7 @@ mod tests {
         // The border character should be present
     }
 
-    // =========================================================================
     // Additional inspector tests
-    // =========================================================================
 
     #[test]
     fn test_inspector_default() {

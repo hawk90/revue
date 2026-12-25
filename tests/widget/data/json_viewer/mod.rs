@@ -10,9 +10,7 @@ use revue::style::Color;
 use revue::widget::data::json_viewer::{json_viewer, JsonNode, JsonType, JsonViewer, Search};
 use revue::widget::traits::{RenderContext, View};
 
-// =========================================================================
 // Basic creation and parsing tests
-// =========================================================================
 
 #[test]
 fn test_json_viewer_from_content() {
@@ -92,9 +90,7 @@ fn test_json_viewer_parse_empty_array() {
     assert_eq!(viewer.root_children_count(), 0);
 }
 
-// =========================================================================
 // Navigation tests
-// =========================================================================
 
 #[test]
 fn test_json_viewer_navigation() {
@@ -133,9 +129,7 @@ fn test_json_viewer_navigation() {
     assert_eq!(viewer.selected_index(), 0);
 }
 
-// =========================================================================
 // Expand/collapse tests
-// =========================================================================
 
 #[test]
 fn test_json_viewer_toggle() {
@@ -174,9 +168,7 @@ fn test_json_viewer_expand_collapse_all() {
     assert!(expanded_count > collapsed_count);
 }
 
-// =========================================================================
 // Search tests
-// =========================================================================
 
 #[test]
 fn test_json_viewer_search() {
@@ -234,9 +226,7 @@ fn test_json_viewer_search_empty_query() {
     assert_eq!(viewer.match_count(), 0);
 }
 
-// =========================================================================
 // Selected info tests
-// =========================================================================
 
 #[test]
 fn test_json_viewer_selected_path() {
@@ -259,9 +249,7 @@ fn test_json_viewer_selected_value() {
     assert!(value.is_some() || value.is_none()); // May or may not have value
 }
 
-// =========================================================================
 // Builder tests
-// =========================================================================
 
 #[test]
 fn test_json_viewer_helper() {
@@ -272,9 +260,7 @@ fn test_json_viewer_helper() {
     assert_eq!(viewer.get_indent_size(), 4);
 }
 
-// =========================================================================
 // Type tests
-// =========================================================================
 
 #[test]
 fn test_json_type_enum() {
@@ -318,9 +304,7 @@ fn test_json_viewer_collapse_expand_nested() {
     assert_eq!(viewer.visible_count(), 3);
 }
 
-// =========================================================================
 // Primitive value parsing tests
-// =========================================================================
 
 #[test]
 fn test_parse_json_primitives() {

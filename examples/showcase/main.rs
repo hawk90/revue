@@ -27,7 +27,7 @@ use header::{render_example_header, render_header, render_main_tabs, render_sub_
 use tab::{MainTab, SubTab};
 use theme::{theme_colors, themed_gauge, threshold_gauge};
 
-// ─── State ────────────────────────────────────────────────────────────────────
+// State
 
 struct Showcase {
     main_tab: MainTab,
@@ -214,7 +214,7 @@ impl Showcase {
     }
 }
 
-// ─── View Implementation ───────────────────────────────────────────────────────
+// View Implementation
 
 impl View for Showcase {
     fn render(&self, ctx: &mut RenderContext) {
@@ -265,7 +265,7 @@ impl View for Showcase {
     }
 }
 
-// ─── Main Entry ────────────────────────────────────────────────────────────────
+// Main Entry
 
 pub fn main() -> Result<()> {
     let mut app = App::builder().build();

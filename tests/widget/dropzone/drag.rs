@@ -8,9 +8,7 @@ use revue::widget::DropZone;
 
 use super::{fg, render, row};
 
-// =========================================================================
 // Constructor
-// =========================================================================
 
 #[test]
 fn test_drop_zone_ids_are_unique_and_increasing() {
@@ -21,9 +19,7 @@ fn test_drop_zone_ids_are_unique_and_increasing() {
     assert!(zone1.id() < zone2.id());
     assert!(zone2.id() < zone3.id());
 }
-// =========================================================================
 // Accepted types
-// =========================================================================
 
 #[test]
 fn test_drop_zone_accepts_single_type() {
@@ -55,9 +51,7 @@ fn test_drop_zone_accepts_filters_types() {
     assert!(zone.can_accept(&DragData::file("/tmp/x")));
     assert!(!zone.can_accept(&DragData::text("x")));
 }
-// =========================================================================
 // Hover state and feedback
-// =========================================================================
 
 #[test]
 fn test_drop_zone_set_hovered_can_accept() {
@@ -120,9 +114,7 @@ fn test_drop_zone_drag_enter_then_leave() {
     assert!(!zone.is_hovered());
     assert!(!zone.can_accept_current());
 }
-// =========================================================================
 // Dropping
-// =========================================================================
 
 #[test]
 fn test_drop_zone_on_drop_with_handler() {
@@ -161,9 +153,7 @@ fn test_drop_zone_with_drop_handler_and_drag_operations() {
     drop(zone);
     assert_eq!(received.as_deref(), Some("Hello, world!"));
 }
-// =========================================================================
 // Drop target registration
-// =========================================================================
 
 #[test]
 fn test_drop_zone_as_target() {

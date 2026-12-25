@@ -259,9 +259,7 @@ impl VimState {
 mod tests {
     use super::*;
 
-    // =========================================================================
     // Private field access tests
-    // =========================================================================
 
     #[test]
     fn test_set_mode_from_insert_clears_operator() {

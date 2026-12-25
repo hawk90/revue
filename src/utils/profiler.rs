@@ -27,9 +27,7 @@ use std::time::{Duration, Instant};
 
 use crate::utils::unicode::{display_width, pad_to_width, truncate_with_ellipsis};
 
-// =============================================================================
 // Timing Entry
-// =============================================================================
 
 /// A timing measurement
 #[derive(Debug, Clone)]
@@ -73,9 +71,7 @@ impl Timing {
     }
 }
 
-// =============================================================================
 // Statistics
-// =============================================================================
 
 /// Statistics for a profiled operation
 #[derive(Debug, Clone, Default)]
@@ -147,9 +143,7 @@ impl Stats {
     }
 }
 
-// =============================================================================
 // Profile Guard (RAII)
-// =============================================================================
 
 /// RAII guard that records timing when dropped
 pub struct ProfileGuard {
@@ -177,9 +171,7 @@ impl Drop for ProfileGuard {
     }
 }
 
-// =============================================================================
 // Profiler Inner
-// =============================================================================
 
 #[derive(Debug, Default)]
 struct ProfilerInner {
@@ -228,9 +220,7 @@ impl ProfilerInner {
     }
 }
 
-// =============================================================================
 // Profiler
-// =============================================================================
 
 /// Performance profiler
 ///
@@ -379,9 +369,7 @@ impl Profiler {
     }
 }
 
-// =============================================================================
 // Convenience Functions
-// =============================================================================
 
 /// Profile a section of code using the global profiler
 pub fn profile<T, F: FnOnce() -> T>(name: &str, f: F) -> T {
@@ -398,9 +386,7 @@ pub fn profiler_report() -> String {
     Profiler::global().report()
 }
 
-// =============================================================================
 // Scoped Profiler (Thread-local)
-// =============================================================================
 
 thread_local! {
     static THREAD_PROFILER: RefCell<Profiler> = RefCell::new(Profiler::new());
@@ -411,9 +397,7 @@ pub fn thread_profiler() -> Profiler {
     THREAD_PROFILER.with(|p| p.borrow().clone())
 }
 
-// =============================================================================
 // Flame Graph Data
-// =============================================================================
 
 /// Node in a flame graph
 ///
@@ -484,7 +468,3 @@ impl FlameNode {
         output
     }
 }
-
-// =============================================================================
-// Tests
-// =============================================================================

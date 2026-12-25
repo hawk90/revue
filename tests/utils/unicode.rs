@@ -142,9 +142,7 @@ fn test_fullwidth_chars() {
     assert_eq!(char_width('Ａ'), 2);
 }
 
-// =========================================================================
 // Edge Case Tests - UTF-8 Boundary Safety
-// =========================================================================
 
 #[test]
 fn test_truncate_empty_string() {

@@ -209,9 +209,7 @@ impl CsvViewer {
         self
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // State getters
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Get number of rows (excluding header if present)
     pub fn row_count(&self) -> usize {
@@ -301,9 +299,7 @@ impl CsvViewer {
         self.search_matches.len()
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Navigation
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Move selection down
     pub fn select_down(&mut self) {

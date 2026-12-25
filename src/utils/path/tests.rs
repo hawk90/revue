@@ -91,9 +91,7 @@ fn test_path_display() {
     assert!(result.ends_with("file.txt"));
 }
 
-// ============================================================================
 // Security Tests - Path Traversal
-// ============================================================================
 
 #[test]
 fn test_validate_no_traversal_rejects_double_dot_slash() {
@@ -254,9 +252,7 @@ fn test_expand_home_non_tilde_path() {
     assert_eq!(result.unwrap(), PathBuf::from("/usr/local/bin"));
 }
 
-// ============================================================================
 // Additional Security Tests
-// ============================================================================
 
 #[test]
 fn test_join_paths_rejects_absolute_unix() {
@@ -360,9 +356,7 @@ fn test_shorten_path_small_width() {
     assert_eq!(shorten_path("/tmp/한글파일.txt", 8), "…한글파");
 }
 
-// ============================================================================
 // Non-existent Path Validation Tests
-// ============================================================================
 
 #[test]
 fn test_validate_within_base_non_existent_within_base() {
@@ -468,9 +462,7 @@ fn test_validate_within_base_traversal_via_relative() {
     assert!(result.is_err());
 }
 
-// ============================================================================
 // validate_relative_only Tests
-// ============================================================================
 
 #[test]
 fn test_validate_relative_only_accepts_relative() {
@@ -498,9 +490,7 @@ fn test_validate_relative_only_accepts_dots_in_filename() {
     assert!(validate_relative_only(Path::new("backup...old")).is_ok());
 }
 
-// ============================================================================
 // Non-existent Base Tests
-// ============================================================================
 
 #[test]
 fn test_validate_within_base_non_existent_base_absolute_path_outside() {
@@ -569,9 +559,7 @@ fn test_validate_within_base_non_existent_base_relative_path() {
     );
 }
 
-// ============================================================================
 // UTF-8 Truncation Edge Cases
-// ============================================================================
 
 #[test]
 fn test_shorten_path_ascii_exactly_fits() {
@@ -604,9 +592,7 @@ fn test_shorten_path_ascii_width_7() {
     assert_eq!(shorten_path("/tmp/abcdef.txt", 7), "…abcdef");
 }
 
-// ============================================================================
 // Windows UNC Path Tests
-// ============================================================================
 
 #[test]
 fn test_join_paths_rejects_backslash_unc() {
@@ -643,9 +629,7 @@ fn test_expand_home_windows_path() {
     }
 }
 
-// ============================================================================
 // Additional Security Tests (Edge Cases & Vulnerability Fixes)
-// ============================================================================
 
 #[test]
 fn test_validate_within_base_prefix_bypass_attack() {
@@ -756,9 +740,7 @@ fn test_find_existing_ancestor_depth_limit() {
     let _ = result;
 }
 
-// ============================================================================
 // shorten_path Boundary Value Tests
-// ============================================================================
 
 #[test]
 fn test_shorten_path_max_width_zero() {
@@ -803,9 +785,7 @@ fn test_abbreviate_path_empty_components() {
     assert!(!abbr.is_empty());
 }
 
-// ============================================================================
 // home_dir Validation Tests
-// ============================================================================
 
 #[test]
 fn test_home_dir_returns_existing_directory() {

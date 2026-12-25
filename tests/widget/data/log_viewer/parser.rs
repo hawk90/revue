@@ -245,9 +245,7 @@ fn test_log_parser_line_number() {
     assert_eq!(entry2.line_number, 100);
 }
 
-// =============================================================================
 // JSON edge cases
-// =============================================================================
 
 #[test]
 fn test_log_parser_json_non_object_input() {
@@ -308,9 +306,7 @@ fn test_log_parser_json_boolean_value() {
     assert!(fields.iter().any(|(k, v)| k == "ok" && v == "true"));
 }
 
-// =============================================================================
 // Standard format edge cases
-// =============================================================================
 
 #[test]
 fn test_log_parser_no_timestamp_line() {
@@ -354,9 +350,7 @@ fn test_log_parser_long_source_rejected() {
     assert!(entry.source.is_none() || entry.source.as_deref().unwrap().len() < 51);
 }
 
-// =============================================================================
 // Level parsing edge cases
-// =============================================================================
 
 #[test]
 fn test_log_parser_warn_abbreviation() {
@@ -384,9 +378,7 @@ fn test_log_parser_level_at_string_end() {
     assert_eq!(entry.level, AdvLogLevel::Error);
 }
 
-// =============================================================================
 // JSON field mapping edge cases
-// =============================================================================
 
 #[test]
 fn test_log_parser_custom_source_field() {

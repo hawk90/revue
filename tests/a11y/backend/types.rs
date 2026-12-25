@@ -2,9 +2,7 @@
 
 use revue::a11y::{BackendType, ScreenReaderConfig};
 
-// =========================================================================
 // BackendType::name() tests
-// =========================================================================
 
 #[test]
 fn test_backend_type_name() {
@@ -16,9 +14,7 @@ fn test_backend_type_name() {
     assert_eq!(BackendType::None.name(), "None");
 }
 
-// =========================================================================
 // BackendType trait implementations tests
-// =========================================================================
 
 #[test]
 fn test_backend_type_default() {
@@ -46,9 +42,7 @@ fn test_backend_type_debug() {
     assert!(debug_str.contains("Auto"));
 }
 
-// =========================================================================
 // ScreenReaderConfig tests
-// =========================================================================
 
 #[test]
 fn test_screen_reader_config_default() {

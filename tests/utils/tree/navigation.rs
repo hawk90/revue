@@ -2,9 +2,7 @@
 
 use revue::utils::tree::{TreeItem, TreeNav};
 
-// =========================================================================
 // TreeNav construction tests
-// =========================================================================
 
 #[test]
 fn test_tree_nav_new() {
@@ -21,9 +19,7 @@ fn test_tree_nav_default() {
     assert_eq!(nav.selected_row(), 0);
 }
 
-// =========================================================================
 // Item management tests
-// =========================================================================
 
 #[test]
 fn test_tree_nav_add_item() {
@@ -51,9 +47,7 @@ fn test_tree_nav_clear() {
     assert_eq!(nav.selected(), 0);
 }
 
-// =========================================================================
 // Visibility tests
-// =========================================================================
 
 #[test]
 fn test_tree_nav_is_visible_no_parent() {
@@ -98,9 +92,7 @@ fn test_tree_nav_visible_items_filters_hidden() {
     assert_eq!(nav.visible_items().len(), 1); // Only root visible
 }
 
-// =========================================================================
 // Collapse/Expand tests
-// =========================================================================
 
 #[test]
 fn test_tree_nav_is_collapsed() {
@@ -171,9 +163,7 @@ fn test_tree_nav_toggle_non_collapsible() {
     assert!(!nav.is_collapsed(0)); // Should stay expanded
 }
 
-// =========================================================================
 // Navigation tests
-// =========================================================================
 
 #[test]
 fn test_tree_nav_next_empty() {
@@ -250,9 +240,7 @@ fn test_tree_nav_last_empty() {
     nav.last(); // Should not panic
 }
 
-// =========================================================================
 // Selection tests
-// =========================================================================
 
 #[test]
 fn test_tree_nav_select_valid() {
@@ -298,9 +286,7 @@ fn test_tree_nav_selected_row() {
     assert_eq!(nav.selected_row(), 0);
 }
 
-// =========================================================================
 // Row navigation within item tests
-// =========================================================================
 
 #[test]
 fn test_tree_nav_next_within_multirow_item() {
@@ -321,9 +307,7 @@ fn test_tree_nav_prev_within_multirow_item() {
     assert_eq!(nav.selected_row(), 1); // Moved up a row
 }
 
-// =========================================================================
 // is_last_sibling tests
-// =========================================================================
 
 #[test]
 fn test_tree_nav_is_last_sibling_only_child() {
@@ -359,9 +343,7 @@ fn test_tree_nav_is_last_sibling_with_parent() {
     assert!(nav.is_last_sibling(2));
 }
 
-// =========================================================================
 // get_prefix tests
-// =========================================================================
 
 #[test]
 fn test_tree_nav_get_prefix_root() {
@@ -382,9 +364,7 @@ fn test_tree_nav_get_prefix_child() {
     assert!(!prefix.is_empty());
 }
 
-// =========================================================================
 // render_items tests
-// =========================================================================
 
 #[test]
 fn test_tree_nav_render_items_empty() {

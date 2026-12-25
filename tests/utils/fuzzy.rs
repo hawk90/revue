@@ -110,9 +110,7 @@ fn test_real_world_commands() {
     assert!(results[0].0.contains("Git"));
 }
 
-// =============================================================================
 // Edge Case Tests
-// =============================================================================
 
 #[test]
 fn test_unicode_pattern() {
@@ -237,9 +235,7 @@ fn test_special_characters() {
     assert!(m.score > 0);
 }
 
-// =========================================================================
 // Chars whose lowercase has another length (#875)
-// =========================================================================
 
 #[test]
 fn test_match_after_a_char_that_lowercases_to_two() {

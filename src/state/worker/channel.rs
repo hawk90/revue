@@ -410,9 +410,7 @@ mod tests {
         assert!(sender.is_cancelled());
     }
 
-    // =========================================================================
     // WorkerMessage tests
-    // =========================================================================
 
     #[test]
     fn test_worker_message_progress() {
@@ -457,9 +455,7 @@ mod tests {
         assert!(matches!(cloned, WorkerMessage::Complete(42)));
     }
 
-    // =========================================================================
     // WorkerChannel tests
-    // =========================================================================
 
     #[test]
     fn test_channel_default() {
@@ -524,9 +520,7 @@ mod tests {
         assert!(matches!(msg, Some(WorkerMessage::Complete(42))));
     }
 
-    // =========================================================================
     // WorkerCommand tests
-    // =========================================================================
 
     #[test]
     fn test_worker_command_cancel() {
@@ -559,9 +553,7 @@ mod tests {
         assert!(matches!(cloned, WorkerCommand::Custom(s) if s == "test"));
     }
 
-    // =========================================================================
     // WorkerSender tests
-    // =========================================================================
 
     #[test]
     fn test_sender_progress() {
@@ -659,9 +651,7 @@ mod tests {
         assert_eq!(channel.message_count(), 1);
     }
 
-    // =========================================================================
     // WorkerReceiver tests
-    // =========================================================================
 
     #[test]
     fn test_receiver_recv_all() {
@@ -740,9 +730,7 @@ mod tests {
         assert!(receiver.recv().is_none());
     }
 
-    // =========================================================================
     // Integration tests
-    // =========================================================================
 
     #[test]
     fn test_bidirectional_communication() {
