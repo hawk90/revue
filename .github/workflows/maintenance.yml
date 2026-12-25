@@ -156,7 +156,7 @@ jobs:
         run: |
           EXISTING=$(gh issue list --label "dependencies" --state open --json number --jq '.[0].number // empty')
           if [ -z "$EXISTING" ]; then
-            gh issue create --title "📦 Outdated dependencies" --label "dependencies,maintenance" --body "Run \`cargo outdated\` for details."
+            gh issue create --title "📦 Outdated dependencies" --label "dependencies" --body "Run \`cargo outdated\` for details."
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

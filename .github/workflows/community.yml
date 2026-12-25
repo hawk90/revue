@@ -2,8 +2,8 @@ name: Community
 
 # Pull request jobs run on `pull_request`, not `pull_request_target`: GitHub
 # blocks the latter by default in public repositories, and it would hand a
-# write token to fork PRs. Fork PRs get a read-only token here, which the
-# title check needs; labeling skips them (#1895).
+# write token to fork PRs. Fork PRs get a read-only token here, which is
+# enough for the title check (#1895).
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
@@ -51,23 +51,6 @@ jobs:
           subjectPatternError: |
             PR title must follow Conventional Commits: <type>: <description>
 
-  label:
-    name: Label PR
-    runs-on: ubuntu-24.04
-    # A fork PR's token cannot write labels
-    if: >-
-      github.event_name == 'pull_request'
-      && github.event.pull_request.head.repo.full_name == github.repository
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7
-        with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          configuration-path: .github/labeler.yml
-          sync-labels: true
-
   welcome:
     name: Welcome
     runs-on: ubuntu-24.04
@@ -101,5 +84,7 @@ jobs:
           days-before-close: 14
           stale-issue-label: stale
           stale-pr-label: stale
-          exempt-issue-labels: "pinned,security,help wanted,good first issue"
-          exempt-pr-labels: "pinned,security,work in progress,autorelease: pending"
+          # Planned work waits in a milestone for months; only an issue whose
+          # reporter owes an answer goes stale
+          only-issue-labels: needs-info
+          exempt-pr-labels: "autorelease: pending"
