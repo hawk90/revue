@@ -130,7 +130,6 @@ pub struct NavigationState {
     current_index: usize,
     /// Maximum history size (0 = unlimited)
     max_history: usize,
-    /// Navigation listeners
     listeners: Vec<NavigationListener>,
 }
 

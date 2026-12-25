@@ -89,8 +89,6 @@ fn test_cursor_up_with_empty_filtered() {
     assert_eq!(select.current_option(), None);
 }
 
-// Tag cursor tests
-
 #[test]
 fn test_tag_cursor_left_from_none_to_last() {
     let mut select = MultiSelect::new()
@@ -181,8 +179,6 @@ fn test_tag_cursor_right_from_second_last_to_last() {
 
     assert_eq!(select.get_tag_cursor(), Some(2));
 }
-
-// Current option tests
 
 #[test]
 fn test_current_option_with_filtered() {

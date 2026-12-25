@@ -253,8 +253,6 @@ impl Plugin for PerformancePlugin {
 mod tests {
     use super::*;
 
-    // LoggerPlugin tests
-
     #[test]
     fn test_logger_plugin() {
         let mut plugin = LoggerPlugin::new().verbose(true).log_interval(10);
@@ -338,8 +336,6 @@ mod tests {
             plugin.on_tick(&mut ctx, Duration::from_millis(16)).unwrap();
         }
     }
-
-    // PerformancePlugin tests
 
     #[test]
     fn test_performance_plugin() {

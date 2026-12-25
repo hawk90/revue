@@ -306,8 +306,6 @@ fn test_sgr_all_modifiers() {
     assert!(modifiers.contains(Modifier::CROSSED_OUT));
 }
 
-// Color SGR Tests
-
 #[test]
 fn test_sgr_fg_standard_colors() {
     let colors = [

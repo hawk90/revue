@@ -12,7 +12,6 @@ use crate::{impl_props_builders, impl_styled_view};
 
 /// Menu bar widget
 pub struct MenuBar {
-    /// Menus
     menus: Vec<Menu>,
     /// Currently selected menu index
     selected_menu: usize,

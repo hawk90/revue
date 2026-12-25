@@ -113,8 +113,6 @@ fn test_markdown_code_color() {
     md.render(&mut ctx);
 }
 
-// Paragraph tests
-
 #[test]
 fn test_markdown_single_paragraph() {
     let md = Markdown::new("This is a single paragraph.");
@@ -132,8 +130,6 @@ fn test_markdown_long_paragraph() {
     let md = Markdown::new("This is a very long paragraph that contains many words and should span across multiple lines in the buffer when rendered.");
     assert!(md.line_count() >= 1);
 }
-
-// List tests
 
 #[test]
 fn test_markdown_unordered_list_plus() {
@@ -247,8 +243,6 @@ fn test_markdown_code_border_disabled() {
     assert!(md.line_count() >= 1);
 }
 
-// Link tests
-
 #[test]
 fn test_markdown_link_color() {
     let md = Markdown::new("[Link](https://example.com)").link_fg(Color::MAGENTA);
@@ -263,8 +257,6 @@ fn test_markdown_multiple_links() {
     let md = Markdown::new("[First](https://first.com) and [Second](https://second.com)");
     assert!(md.line_count() >= 1);
 }
-
-// Blockquote tests
 
 #[test]
 fn test_markdown_blockquote_multiline() {
@@ -330,8 +322,6 @@ fn test_markdown_admonition_render() {
     assert!(found_bar, "Admonition border should be rendered");
 }
 
-// Table tests
-
 #[test]
 fn test_markdown_table_simple() {
     let md = Markdown::new("| A | B |\n|---|---|\n| 1 | 2 |");
@@ -355,8 +345,6 @@ fn test_markdown_table_with_content() {
     let md = Markdown::new("| Header 1 | Header 2 |\n|----------|----------|\n| Data 1 | Data 2 |");
     assert!(md.line_count() >= 4);
 }
-
-// Footnote tests
 
 #[test]
 fn test_markdown_footnote_render() {
@@ -470,8 +458,6 @@ fn test_markdown_toc_fg() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     md.render(&mut ctx);
 }
-
-// Render tests
 
 #[test]
 fn test_markdown_render_basic() {

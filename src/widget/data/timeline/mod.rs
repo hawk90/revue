@@ -19,26 +19,18 @@ use crate::{impl_props_builders, impl_styled_view};
 /// Timeline widget
 #[derive(Clone)]
 pub struct Timeline {
-    /// Events
     events: Vec<TimelineEvent>,
-    /// Orientation
     orientation: TimelineOrientation,
-    /// Style
     style: TimelineStyle,
     /// Selected event index
     selected: Option<usize>,
     /// Where the view is scrolled to: in rows when vertical, in events
     /// when horizontal
     scroll: ScrollState,
-    /// Show timestamps
     show_timestamps: bool,
-    /// Show descriptions
     show_descriptions: bool,
-    /// Line color
     line_color: Color,
-    /// Timestamp color
     timestamp_color: Color,
-    /// Title color
     title_color: Color,
     /// Description color
     desc_color: Color,

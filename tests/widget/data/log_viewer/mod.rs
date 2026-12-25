@@ -23,8 +23,6 @@ use revue::widget::data::log_viewer::{
 use revue::widget::traits::{RenderContext, View};
 use revue::widget::{AdvLogEntry, AdvLogLevel};
 
-// LogLevel tests
-
 #[test]
 fn test_log_level_ordering() {
     assert!(LogLevel::Fatal > LogLevel::Error);
@@ -97,8 +95,6 @@ fn test_log_level_default() {
     assert_eq!(LogLevel::default(), LogLevel::Info);
 }
 
-// LogEntry tests
-
 #[test]
 fn test_log_entry_new() {
     let entry = LogEntry::new("test message", 1);
@@ -160,8 +156,6 @@ fn test_log_entry_toggle_expanded() {
     entry.toggle_expanded();
     assert!(!entry.expanded);
 }
-
-// LogFilter tests
 
 #[test]
 fn test_log_filter_new() {
@@ -241,8 +235,6 @@ fn test_log_filter_matches_bookmarked() {
     assert!(!filter.matches(&not_bookmarked));
 }
 
-// LogParser tests
-
 #[test]
 fn test_log_parser_new() {
     let parser = LogParser::new();
@@ -287,8 +279,6 @@ fn test_log_parser_parse_standard_format() {
     let entry = parser.parse("[INFO] Application started", 1);
     assert_eq!(entry.level, LogLevel::Info);
 }
-
-// LogViewer tests
 
 #[test]
 fn test_log_viewer_new() {
@@ -622,8 +612,6 @@ fn test_log_parser_helper() {
     let parser = log_parser();
     assert!(parser.json_parsing);
 }
-
-// SearchMatch tests
 
 #[test]
 fn test_search_match() {

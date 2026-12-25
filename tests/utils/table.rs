@@ -226,8 +226,6 @@ fn test_table_clone_basic() {
     assert_eq!(table1.total_width(), table2.total_width());
 }
 
-// Column::new tests
-
 #[test]
 fn test_column_new_with_str() {
     let col = Column::new("Header", 10, Align::Left);
@@ -267,8 +265,6 @@ fn test_column_new_all_alignments() {
     assert_eq!(col_right.align, Align::Right);
 }
 
-// Column::format tests
-
 #[test]
 fn test_column_format_short_text() {
     let col = Column::new("Test", 10, Align::Left);
@@ -299,8 +295,6 @@ fn test_column_format_center_align() {
     assert_eq!(col.format("hi"), "    hi    ");
 }
 
-// Column::format_header tests
-
 #[test]
 fn test_column_format_header_left() {
     let col = Column::new("Name", 10, Align::Left);
@@ -325,15 +319,11 @@ fn test_column_format_header_truncated() {
     assert_eq!(col.format_header(), "Very ");
 }
 
-// Table::new tests
-
 #[test]
 fn test_table_new_empty() {
     let table = Table::new();
     assert_eq!(table.column_count(), 0);
 }
-
-// Table::col tests
 
 #[test]
 fn test_table_col_left() {
@@ -368,8 +358,6 @@ fn test_table_col_with_string() {
     assert_eq!(table.column_count(), 1);
 }
 
-// Table::column_count tests
-
 #[test]
 fn test_table_column_count_empty() {
     let table = Table::new();
@@ -393,8 +381,6 @@ fn test_table_column_count_many() {
 
     assert_eq!(table.column_count(), 5);
 }
-
-// Table::get_column tests
 
 #[test]
 fn test_table_get_column_first() {
@@ -428,8 +414,6 @@ fn test_table_get_column_empty_table() {
     let table = Table::new();
     assert!(table.get_column(0).is_none());
 }
-
-// Table::column_offset tests
 
 #[test]
 fn test_table_column_offset_first_no_prefix() {
@@ -538,8 +522,6 @@ fn test_align_center_unicode() {
     // left_pad = 3/2 = 1, right_pad = 3-1 = 2
     assert_eq!(align_center("テ", 5), " テ  ");
 }
-
-// Table::row_owned tests
 
 #[test]
 fn test_table_row_owned_basic() {

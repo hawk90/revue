@@ -7,8 +7,6 @@ fn create_test_select() -> MultiSelect {
     MultiSelect::new().options(vec!["Apple", "Banana", "Cherry", "Date", "Elderberry"])
 }
 
-// Query tests
-
 #[test]
 fn test_query_initial_empty() {
     let select = create_test_select();

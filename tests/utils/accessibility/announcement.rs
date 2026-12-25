@@ -4,8 +4,6 @@ use std::time::Duration;
 
 use revue::utils::accessibility::{Announcement, Priority};
 
-// Priority tests
-
 #[test]
 fn test_priority_partial_eq() {
     assert_eq!(Priority::Polite, Priority::Polite);
@@ -27,8 +25,6 @@ fn test_priority_copy() {
     assert_eq!(priority, Priority::Assertive);
     assert_eq!(copied, Priority::Assertive);
 }
-
-// Announcement::polite() tests
 
 #[test]
 fn test_announcement_polite_str() {
@@ -60,8 +56,6 @@ fn test_announcement_polite_timestamp_set() {
     assert!(ann.timestamp <= after);
 }
 
-// Announcement::assertive() tests
-
 #[test]
 fn test_announcement_assertive_str() {
     let ann = Announcement::assertive("Test message");
@@ -91,8 +85,6 @@ fn test_announcement_assertive_timestamp_set() {
     assert!(ann.timestamp >= before);
     assert!(ann.timestamp <= after);
 }
-
-// Announcement clone tests
 
 #[test]
 fn test_announcement_clone_polite() {

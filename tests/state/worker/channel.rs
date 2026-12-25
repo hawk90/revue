@@ -5,8 +5,6 @@
 use revue::worker::{WorkerChannel, WorkerCommand, WorkerMessage};
 use std::thread;
 
-// Message Tests
-
 #[test]
 fn test_message_progress_clamp() {
     let channel: WorkerChannel<i32> = WorkerChannel::new();

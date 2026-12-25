@@ -8,7 +8,6 @@ use crate::utils::lock as lock_util;
 
 /// Inner state shared by the two ends of a worker channel
 struct ChannelInner<T> {
-    /// Messages from worker to UI
     to_ui: Arc<Mutex<VecDeque<WorkerMessage<T>>>>,
     /// Messages from UI to worker
     to_worker: Arc<Mutex<VecDeque<WorkerCommand>>>,
@@ -408,8 +407,6 @@ mod tests {
         assert!(sender.is_cancelled());
     }
 
-    // WorkerMessage tests
-
     #[test]
     fn test_worker_message_progress() {
         let msg: WorkerMessage<i32> = WorkerMessage::Progress(0.5);
@@ -517,8 +514,6 @@ mod tests {
         let msg = cloned.recv();
         assert!(matches!(msg, Some(WorkerMessage::Complete(42))));
     }
-
-    // WorkerCommand tests
 
     #[test]
     fn test_worker_command_cancel() {

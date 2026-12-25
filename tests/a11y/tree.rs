@@ -5,8 +5,6 @@
 use revue::a11y::{AccessibilityTree, AccessibilityTreeBuilder, TreeNode};
 use revue::utils::accessibility::{AccessibleState, Role};
 
-// TreeNode Tests
-
 #[test]
 fn test_tree_node_builder_pattern() {
     let node = TreeNode::new("btn1", Role::Button)

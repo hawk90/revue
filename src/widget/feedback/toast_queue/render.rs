@@ -13,7 +13,6 @@ impl ToastQueue {
         3 // border + content
     }
 
-    /// Calculate base position
     fn calculate_base_position(&self, area_width: u16, area_height: u16) -> (u16, u16) {
         let margin = 1u16;
         let toast_w = self.toast_width;

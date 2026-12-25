@@ -239,8 +239,6 @@ fn test_skeleton_builder_classes_no_duplicates() {
     assert_eq!(classes, &["test".to_string(), "other".to_string()]);
 }
 
-// SkeletonShape Tests
-
 #[test]
 fn test_skeleton_shape_rectangle_default() {
     let s = Skeleton::new();
@@ -916,8 +914,6 @@ fn test_skeleton_view_children_default() {
     let s = Skeleton::new();
     assert!(View::children(&s).is_empty());
 }
-
-// Color Tests
 
 #[test]
 fn test_skeleton_custom_color() {

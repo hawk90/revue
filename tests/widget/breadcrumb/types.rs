@@ -42,8 +42,6 @@ fn test_breadcrumb_item_builder_chain() {
     assert!(item.clickable);
 }
 
-// SeparatorStyle Tests
-
 #[test]
 fn test_separator_style_default() {
     let style = SeparatorStyle::default();

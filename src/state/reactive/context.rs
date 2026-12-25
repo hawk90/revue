@@ -551,7 +551,6 @@ where
 mod tests {
     use super::*;
 
-    // Context::new tests
     #[test]
     fn test_context_new() {
         let ctx: Context<i32> = Context::new();
@@ -564,7 +563,6 @@ mod tests {
         assert!(ctx.default().is_none());
     }
 
-    // Context::with_default tests
     #[test]
     fn test_context_with_default() {
         let ctx: Context<i32> = Context::with_default(42);
@@ -577,14 +575,12 @@ mod tests {
         assert_eq!(ctx.default(), Some(&"hello".to_string()));
     }
 
-    // Context::default trait tests
     #[test]
     fn test_context_default_trait() {
         let ctx: Context<i32> = Default::default();
         assert!(ctx.default().is_none());
     }
 
-    // Context::id tests
     #[test]
     fn test_context_id() {
         let ctx1: Context<i32> = Context::new();
@@ -592,7 +588,6 @@ mod tests {
         assert_ne!(ctx1.id(), ctx2.id());
     }
 
-    // Context::clone tests
     #[test]
     fn test_context_clone_without_default() {
         let ctx1: Context<i32> = Context::new();
@@ -609,7 +604,6 @@ mod tests {
         assert_eq!(ctx2.default(), Some(&42));
     }
 
-    // create_context tests
     #[test]
     fn test_create_context() {
         let ctx = create_context::<i32>();
@@ -622,14 +616,12 @@ mod tests {
         assert!(ctx.default().is_none());
     }
 
-    // create_context_with_default tests
     #[test]
     fn test_create_context_with_default() {
         let ctx = create_context_with_default(42);
         assert_eq!(ctx.default(), Some(&42));
     }
 
-    // provide/use_context tests
     #[test]
     fn test_provide_and_use_context() {
         let ctx = create_context::<i32>();
@@ -666,7 +658,6 @@ mod tests {
         clear_context(&ctx);
     }
 
-    // provide_signal tests
     #[test]
     fn test_provide_signal_and_use_context() {
         let ctx = create_context::<i32>();
@@ -687,7 +678,6 @@ mod tests {
         clear_context(&ctx);
     }
 
-    // use_context_signal tests
     #[test]
     fn test_use_context_signal() {
         let ctx = create_context::<i32>();
@@ -705,7 +695,6 @@ mod tests {
         assert!(signal.is_none());
     }
 
-    // has_context tests
     #[test]
     fn test_has_context_false() {
         let ctx = create_context::<i32>();
@@ -720,7 +709,6 @@ mod tests {
         clear_context(&ctx);
     }
 
-    // clear_context tests
     #[test]
     fn test_clear_context() {
         let ctx = create_context::<i32>();
@@ -731,7 +719,6 @@ mod tests {
         assert!(!has_context(&ctx));
     }
 
-    // clear_all_contexts tests
     #[test]
     fn test_clear_all_contexts() {
         let ctx1 = create_context::<i32>();
@@ -748,7 +735,6 @@ mod tests {
         assert!(!has_context(&ctx2));
     }
 
-    // ContextScope tests
     #[test]
     fn test_context_scope_new() {
         let _scope = ContextScope::new();
@@ -807,7 +793,6 @@ mod tests {
         assert_eq!(use_context(&ctx), Some(10));
     }
 
-    // Provider tests
     #[test]
     fn a_scope_provider_is_seen_only_while_its_scope_lives() {
         let ctx: Context<i32> = Context::new();
@@ -909,7 +894,6 @@ mod tests {
         clear_context(&ctx);
     }
 
-    // Multiple contexts test
     #[test]
     fn test_multiple_independent_contexts() {
         let ctx1 = create_context::<i32>();

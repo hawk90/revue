@@ -61,7 +61,6 @@ pub struct Popover {
     open: bool,
     /// Close on escape key
     close_on_escape: bool,
-    /// Close when clicking outside
     close_on_click_outside: bool,
     /// Title (optional)
     title: Option<String>,
@@ -69,7 +68,6 @@ pub struct Popover {
     max_width: u16,
     /// Custom border color
     border_color: Option<Color>,
-    /// Widget state
     state: WidgetState,
     /// Widget properties
     props: WidgetProps,

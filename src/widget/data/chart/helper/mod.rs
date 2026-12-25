@@ -20,15 +20,11 @@ pub struct Chart {
     title: Option<String>,
     /// Data series
     series: Vec<Series>,
-    /// X axis
     x_axis: Axis,
-    /// Y axis
     y_axis: Axis,
-    /// Legend position
     legend: LegendPosition,
     /// Background color
     bg_color: Option<Color>,
-    /// Border color
     border_color: Option<Color>,
     /// Use Braille for higher resolution
     braille_mode: bool,

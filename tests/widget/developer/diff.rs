@@ -297,8 +297,6 @@ fn test_diff_trailing_newlines() {
     assert!(viewer.change_count() > 0);
 }
 
-// Rendering tests
-
 #[test]
 fn test_diff_render_split_mode() {
     let viewer = diff("Original\nContent", "Modified\nContent").mode(DiffMode::Split);

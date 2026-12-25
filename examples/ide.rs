@@ -32,7 +32,6 @@ struct IdeApp {
     open: Vec<OpenFile>,
     /// Area sizes, the collapsed sidebar or terminal, the selected tab
     dock: DockState,
-    /// Status messages
     status_message: String,
     /// Mode (Normal, Insert, Command)
     mode: EditorMode,

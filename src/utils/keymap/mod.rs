@@ -97,7 +97,6 @@ impl KeyChord {
 pub struct KeymapConfig {
     /// Mode-specific bindings
     bindings: HashMap<Mode, HashMap<KeyChord, String>>,
-    /// Current mode
     current_mode: Mode,
     /// Pending keys for multi-key chords
     pending: Vec<KeyBinding>,

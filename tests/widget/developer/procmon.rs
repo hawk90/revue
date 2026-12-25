@@ -355,8 +355,6 @@ mod tests {
         }
     }
 
-    // Filter tests
-
     #[test]
     fn test_filter() {
         let mut monitor = ProcessMonitor::new();
@@ -402,8 +400,6 @@ mod tests {
             .all(|p| p.name.to_lowercase().contains(&needle)
                 || p.cmd.to_lowercase().contains(&needle)));
     }
-
-    // Toggle sort tests
 
     #[test]
     fn test_toggle_sort_same_column() {
@@ -601,8 +597,6 @@ mod tests {
             .iter()
             .any(|p| p.pid == std::process::id()));
     }
-
-    // Render tests
 
     #[test]
     fn test_render() {

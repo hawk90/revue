@@ -44,7 +44,6 @@ pub struct AiStream {
     content: String,
     /// Currently visible characters
     visible_chars: usize,
-    /// Typing style
     typing_style: TypingStyle,
     /// Cursor style
     cursor: StreamCursor,
@@ -52,14 +51,12 @@ pub struct AiStream {
     typing_speed: u64,
     /// Last update time
     last_update: Option<Instant>,
-    /// Stream status
     status: StreamStatus,
     /// Text color
     /// The color the builder named, if it named one - see #656.
     fg: Option<Color>,
     /// Background color
     bg: Option<Color>,
-    /// Cursor color
     cursor_color: Color,
     /// Show thinking indicator
     show_thinking: bool,
@@ -70,7 +67,6 @@ pub struct AiStream {
     /// Where the rows are scrolled to: a stream follows its newest row
     /// until scrolled up
     scroll: ScrollState,
-    /// Markdown rendering
     render_markdown: bool,
     /// Widget properties
     props: WidgetProps,

@@ -457,7 +457,6 @@ mod tests {
         // Uses all defaults
     }
 
-    // ConfigError tests
     #[test]
     fn test_config_error_not_found_display() {
         let err = ConfigError::NotFound(PathBuf::from("/test/config.toml"));

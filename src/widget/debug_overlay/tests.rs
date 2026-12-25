@@ -129,8 +129,6 @@ fn test_debug_overlay_clear_widgets() {
     assert!(overlay.widgets.is_empty());
 }
 
-// Builder chain tests
-
 #[test]
 fn test_debug_overlay_builder_chain() {
     let text = Text::new("test");

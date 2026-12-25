@@ -2,8 +2,6 @@
 
 use revue::widget::data::virtuallist::{ScrollAlignment, ScrollMode, VirtualList};
 
-// VirtualList::new tests
-
 #[test]
 fn test_virtual_list_new_empty() {
     let list: VirtualList<String> = VirtualList::new(vec![]);
@@ -692,8 +690,6 @@ fn test_render_item_custom() {
     let rendered = list.render_item(&"A", 0, true);
     assert_eq!(rendered, "0: A (X)");
 }
-
-// Builder chain tests
 
 #[test]
 fn test_full_builder_chain() {

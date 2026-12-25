@@ -80,8 +80,6 @@ fn test_pagination_style_partial_eq() {
     assert_ne!(PaginationStyle::Full, PaginationStyle::Simple);
 }
 
-// Pagination::new tests
-
 #[test]
 fn test_pagination_new() {
     let p = Pagination::new(10);
@@ -367,8 +365,6 @@ fn test_set_total_to_one() {
     assert_eq!(p.get_current(), 1); // Clamped to 1
 }
 
-// Pagination render tests
-
 #[test]
 fn test_pagination_render_full() {
     let p = pagination(10)
@@ -456,8 +452,6 @@ fn test_pagination_render_dots() {
         ]
     );
 }
-
-// Pagination Default tests
 
 #[test]
 fn test_pagination_default() {

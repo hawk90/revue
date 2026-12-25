@@ -133,8 +133,6 @@ fn test_linear_gradient_diagonal_bottom_right() {
     let _ = color_br;
 }
 
-// colors_2d tests
-
 #[test]
 fn test_linear_gradient_colors_2d_size() {
     let linear = LinearGradient::horizontal(Color::RED, Color::BLUE);

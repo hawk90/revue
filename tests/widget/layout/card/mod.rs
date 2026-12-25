@@ -161,8 +161,6 @@ fn test_card_all_sections() {
     );
 }
 
-// Variant Tests
-
 #[test]
 fn test_card_variant_outlined() {
     let c = Card::new().outlined();
@@ -283,8 +281,6 @@ fn test_card_flat_removes_border() {
         "╔════════╗"
     );
 }
-
-// Color Tests
 
 #[test]
 fn test_card_background_color() {
@@ -483,8 +479,6 @@ fn test_card_handle_key_unknown() {
     assert!(!c.handle_key(&Key::Down));
 }
 
-// Padding Tests
-
 #[test]
 fn test_card_padding() {
     let c = Card::new()
@@ -532,8 +526,6 @@ fn test_card_padding_large() {
     );
 }
 
-// Clickable Tests
-
 #[test]
 fn test_card_clickable() {
     // A focused clickable card shows its focus with a cyan frame and
@@ -567,8 +559,6 @@ fn test_card_not_clickable_default() {
     let buffer = render_buffer(&c, 20, 10);
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::rgb(60, 60, 70)));
 }
-
-// Rendering Tests
 
 #[test]
 fn test_card_render_basic() {

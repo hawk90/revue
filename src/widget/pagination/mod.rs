@@ -42,7 +42,6 @@ pub struct Pagination {
     total: u16,
     /// Current page (1-indexed)
     current: u16,
-    /// Style
     style: PaginationStyle,
     /// Max visible page buttons
     max_visible: u16,
@@ -50,12 +49,10 @@ pub struct Pagination {
     show_arrows: bool,
     /// Show first/last buttons
     show_edges: bool,
-    /// Active color
     active_color: Color,
     /// Inactive color
     /// The color the builder named, if it named one - see #656.
     inactive_color: Option<Color>,
-    /// Is focused
     focused: bool,
     /// CSS styling properties (id, classes)
     props: WidgetProps,

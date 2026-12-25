@@ -49,7 +49,6 @@ pub struct Alert {
     level: AlertLevel,
     /// Visual variant
     variant: AlertVariant,
-    /// Show icon
     show_icon: bool,
     /// Allow dismissing
     dismissible: bool,
@@ -57,7 +56,6 @@ pub struct Alert {
     dismissed: bool,
     /// Custom icon override
     custom_icon: Option<char>,
-    /// Widget state
     state: WidgetState,
     /// Widget properties
     props: WidgetProps,

@@ -190,11 +190,9 @@ pub struct Router {
     history: Vec<HistoryEntry>,
     /// Current position in history
     position: usize,
-    /// Route guards
     guards: Vec<RouteGuard>,
     /// Default route (fallback)
     default_route: Option<String>,
-    /// Navigation listeners
     listeners: Vec<Box<dyn Fn(&NavigationEvent) + Send + Sync>>,
 }
 
@@ -481,7 +479,6 @@ impl Router {
         None
     }
 
-    /// Check all guards
     fn check_guards(&self, path: &str, params: &RouteParams) -> bool {
         self.guards.iter().all(|guard| guard(path, params))
     }

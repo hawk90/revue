@@ -35,7 +35,6 @@ pub struct ImageEncoder {
     width: u32,
     /// Image height in pixels
     height: u32,
-    /// Pixel format
     format: PixelFormat,
 }
 

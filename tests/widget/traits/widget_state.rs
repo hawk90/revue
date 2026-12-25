@@ -3,8 +3,6 @@
 use revue::style::Color;
 use revue::widget::traits::{WidgetProps, WidgetState, DISABLED_BG, DISABLED_FG};
 
-// WidgetProps tests
-
 #[test]
 fn test_widget_props_new() {
     let props = WidgetProps::new();

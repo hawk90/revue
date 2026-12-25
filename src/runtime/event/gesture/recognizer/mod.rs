@@ -13,17 +13,11 @@ pub struct GestureRecognizer {
     config: GestureConfig,
     /// Internal tracking state
     state: TrackingState,
-    /// Swipe callbacks
     swipe_handlers: Vec<SwipeCallback>,
-    /// Long press callbacks
     long_press_handlers: Vec<LongPressCallback>,
-    /// Drag callbacks
     drag_handlers: Vec<DragCallback>,
-    /// Pinch callbacks
     pinch_handlers: Vec<PinchCallback>,
-    /// Tap callbacks
     tap_handlers: Vec<TapCallback>,
-    /// Double tap callbacks
     double_tap_handlers: Vec<TapCallback>,
     /// Generic gesture callbacks
     gesture_handlers: Vec<GestureCallback>,

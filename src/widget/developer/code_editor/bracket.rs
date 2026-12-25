@@ -36,7 +36,6 @@ impl super::CodeEditor {
         }
     }
 
-    /// Find matching bracket forward
     pub(super) fn find_matching_bracket_forward(
         &self,
         open: char,
@@ -76,7 +75,6 @@ impl super::CodeEditor {
         None
     }
 
-    /// Find matching bracket backward
     pub(super) fn find_matching_bracket_backward(
         &self,
         open: char,

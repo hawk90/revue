@@ -57,8 +57,6 @@ mod tests {
     use super::*;
     use std::time::Duration;
 
-    // mock_key tests
-
     #[test]
     fn test_mock_key_function_creates_key_event() {
         let key_event = mock_key(Key::Char('a'));
@@ -79,8 +77,6 @@ mod tests {
         assert!(!key_event.shift);
     }
 
-    // mock_ctrl_key tests
-
     #[test]
     fn test_mock_ctrl_key_function_has_ctrl_modifier() {
         let key_event = mock_ctrl_key(Key::Char('c'));
@@ -95,8 +91,6 @@ mod tests {
         assert!(!key_event.alt);
         assert!(!key_event.shift);
     }
-
-    // mock_alt_key tests
 
     #[test]
     fn test_mock_alt_key_function_has_alt_modifier() {
@@ -113,8 +107,6 @@ mod tests {
         assert!(!key_event.shift);
     }
 
-    // mock_click tests
-
     #[test]
     fn test_mock_click_function_has_correct_position() {
         let mouse_event = mock_click(10, 20);
@@ -128,8 +120,6 @@ mod tests {
         let mouse_event = mock_click(5, 15);
         assert_eq!(mouse_event.kind, MouseEventKind::Down(MouseButton::Left));
     }
-
-    // mock_mouse tests
 
     #[test]
     fn test_mock_mouse_function_with_custom_kind() {
@@ -145,8 +135,6 @@ mod tests {
         let mouse_event = mock_mouse(0, 0, MouseEventKind::ScrollUp);
         assert_eq!(mouse_event.kind, MouseEventKind::ScrollUp);
     }
-
-    // mock_terminal tests
 
     #[test]
     fn test_mock_terminal_function_has_correct_dimensions() {
@@ -186,8 +174,6 @@ mod tests {
         assert_eq!(terminal.width(), 100);
         assert_eq!(terminal.height(), 30);
     }
-
-    // mock_time tests
 
     #[test]
     fn test_mock_time_function_starts_at_zero() {
@@ -240,8 +226,6 @@ mod tests {
         time.advance_ms(300);
         assert_eq!(time.elapsed_ms(), 600);
     }
-
-    // simulate_user tests
 
     #[test]
     fn test_simulate_user_function_creates_simulator() {
@@ -307,8 +291,6 @@ mod tests {
         let events = simulator.into_vec();
         assert_eq!(events.len(), 2);
     }
-
-    // capture_render tests
 
     #[test]
     fn test_capture_render_function_has_correct_dimensions() {

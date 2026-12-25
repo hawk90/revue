@@ -32,7 +32,6 @@ use crate::{impl_props_builders, impl_styled_view};
 /// Rich text widget with multiple styled spans
 #[derive(Clone)]
 pub struct RichText {
-    /// Spans
     spans: Vec<Span>,
     /// Default style for unstyled text
     default_style: Style,

@@ -10,8 +10,6 @@ mod types;
 use revue::style::Color;
 use revue::utils::gradient::*;
 
-// ColorStop Tests
-
 #[test]
 fn test_color_stop_new() {
     let stop = ColorStop::new(0.5, Color::RED);
@@ -169,8 +167,6 @@ fn test_colors_single() {
     assert_eq!(colors.len(), 1);
 }
 
-// Reversed Gradient Tests
-
 #[test]
 fn test_gradient_reversed() {
     let gradient = Gradient::linear(Color::RED, Color::BLUE);
@@ -213,8 +209,6 @@ fn test_linear_gradient_2d() {
     assert_eq!(colors[0].len(), 3); // 3 columns
 }
 
-// Radial Gradient Tests
-
 #[test]
 fn test_radial_gradient_center() {
     let rg = RadialGradient::circular(Color::WHITE, Color::BLACK);
@@ -231,8 +225,6 @@ fn test_radial_gradient_edge() {
                                      // The right edge is nearer the end color
     assert!(edge.r < 200);
 }
-
-// Preset Tests
 
 #[test]
 fn test_preset_rainbow() {

@@ -2,7 +2,6 @@
 
 use crate::patterns::form::{ValidationError, Validators};
 
-// Required validator tests
 #[test]
 fn test_required_validator() {
     let validator = Validators::required();
@@ -18,7 +17,6 @@ fn test_required_validator_error_message() {
     assert!(err.message.contains("required"));
 }
 
-// Email validator tests
 #[test]
 fn test_email_validator() {
     let validator = Validators::email();
@@ -264,7 +262,6 @@ fn test_no_whitespace_error_message() {
     assert!(err.message.contains("whitespace"));
 }
 
-// Custom validator tests
 #[test]
 fn test_custom_validator() {
     let validator = Validators::custom(|value| {

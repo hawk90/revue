@@ -60,17 +60,13 @@ pub struct FilePicker {
     /// Max visible items: at most this many entry rows, and the area's
     /// rows in any case
     max_visible: usize,
-    /// Picker mode
     mode: PickerMode,
-    /// File filter
     filter: FileFilter,
     /// Show hidden files
     show_hidden: bool,
-    /// Sort by name
     sort_by_name: bool,
     /// Directories first
     dirs_first: bool,
-    /// Title
     title: Option<String>,
     /// Default filename (for save mode)
     default_name: Option<String>,
@@ -82,7 +78,6 @@ pub struct FilePicker {
     _input_mode: bool,
     /// Not read
     _confirm_overwrite: bool,
-    /// Width
     width: u16,
     /// History (visited directories)
     history: Vec<PathBuf>,

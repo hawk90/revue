@@ -222,7 +222,6 @@ pub fn is_slide_delimiter(line: &str) -> bool {
 /// State for slide navigation
 #[derive(Debug, Clone, Default)]
 pub struct SlideNav {
-    /// All slides
     slides: Vec<SlideContent>,
     /// Current slide index
     current: usize,

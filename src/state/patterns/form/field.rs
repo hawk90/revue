@@ -227,7 +227,6 @@ impl FormFieldBuilder {
         }
     }
 
-    /// Get the matches_field if set
     pub(crate) fn get_matches_field(&self) -> Option<&str> {
         self.matches_field.as_deref()
     }

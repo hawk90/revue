@@ -269,7 +269,6 @@ impl HttpClient {
         }
     }
 
-    /// Format duration
     fn format_duration(d: Duration) -> String {
         let ms = d.as_millis();
         if ms < 1000 {
@@ -279,7 +278,6 @@ impl HttpClient {
         }
     }
 
-    /// Format size
     fn format_size(bytes: usize) -> String {
         format_size_compact(bytes as u64)
     }

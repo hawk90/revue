@@ -42,7 +42,6 @@ pub struct RangePicker {
     pub(crate) preset_cursor: usize,
     /// Current focus area
     pub(crate) focus: RangeFocus,
-    /// First day of week
     pub(crate) first_day: FirstDayOfWeek,
     /// Show time selection
     pub(crate) show_time: bool,
@@ -59,7 +58,6 @@ pub struct RangePicker {
     pub(crate) max_date: Option<Date>,
     /// Show presets panel
     pub(crate) show_presets: bool,
-    /// Colors
     pub(crate) header_fg: Color,
     pub(crate) selected_fg: Color,
     pub(crate) selected_bg: Color,

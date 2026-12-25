@@ -100,8 +100,6 @@ fn test_method_colors() {
     assert_ne!(HttpMethod::DELETE.color(), HttpMethod::PUT.color());
 }
 
-// ContentType tests
-
 #[test]
 fn test_content_type_from_header_json() {
     assert_eq!(
@@ -295,8 +293,6 @@ fn test_format_json_empty_returns_none() {
     assert!(result.is_none());
 }
 
-// RequestBuilder tests
-
 #[test]
 fn test_request_builder_get() {
     let request = RequestBuilder::get("https://api.example.com")
@@ -422,8 +418,6 @@ fn test_request_builder_basic_auth() {
     assert!(auth.starts_with("Basic "));
 }
 
-// base64 encoding tests
-
 #[test]
 fn test_base64_encode_simple() {
     assert_eq!(base64_encode(b"Hello"), "SGVsbG8=");
@@ -532,8 +526,6 @@ fn test_mock_backend_most_recent_match() {
     assert_eq!(response.status, 201);
     assert!(response.body.contains("second"));
 }
-
-// HttpMethod tests
 
 #[test]
 fn test_http_method_names() {

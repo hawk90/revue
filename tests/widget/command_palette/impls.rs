@@ -4,8 +4,6 @@ use revue::event::Key;
 use revue::style::Color;
 use revue::widget::{Command, CommandPalette};
 
-// CommandPalette::new tests
-
 #[test]
 fn test_command_palette_new() {
     let palette = CommandPalette::new();
@@ -131,8 +129,6 @@ fn test_command_palette_toggle_visible_to_hidden() {
     assert!(!palette.is_visible());
 }
 
-// Query tests
-
 #[test]
 fn test_command_palette_get_query() {
     let palette = CommandPalette::new();
@@ -209,8 +205,6 @@ fn test_command_palette_selected_id() {
     assert_eq!(id, Some("cmd1"));
 }
 
-// Execute tests
-
 #[test]
 fn test_command_palette_execute_empty() {
     let mut palette = CommandPalette::new();
@@ -258,8 +252,6 @@ fn test_command_palette_backspace_empty() {
     palette.backspace();
     assert_eq!(palette.get_query(), "");
 }
-
-// Key handling tests
 
 #[test]
 fn test_handle_key_escape_hides() {
@@ -380,8 +372,6 @@ fn test_mark_recent_nonexistent() {
     assert!(!palette.commands[0].recent);
 }
 
-// highlight_match tests
-
 #[test]
 fn test_highlight_match_empty_query() {
     let palette = CommandPalette::new();
@@ -407,8 +397,6 @@ fn test_highlight_match_empty_label() {
     let result = palette.highlight_match("");
     assert!(result.is_empty());
 }
-
-// Filter tests
 
 #[test]
 fn test_filter_with_query() {

@@ -24,7 +24,7 @@ line there, and its `main` is `pub fn main` so the test can call it.
 |---------|-------------|
 | [gallery](gallery.rs) | Interactive widget gallery |
 | [new_widgets](new_widgets.rs) | Showcase of new widget types |
-| [showcase](showcase/) | 92+ widgets on 7 tabs (`--features full`) |
+| [showcase](showcase/) | Widget examples on 7 tabs (`--features full`) |
 | [demo](demo.rs) | Mixed feature demonstration |
 | [alert](alert.rs) | Alert levels and variants |
 | [callout](callout.rs) | Callout types and variants |

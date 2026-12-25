@@ -140,8 +140,6 @@ fn test_test_sleep_long_value() {
     assert_eq!(TEST_SLEEP_LONG, Duration::from_millis(100));
 }
 
-// Debounce tests
-
 #[test]
 fn test_debounce_default_value() {
     assert_eq!(DEBOUNCE_DEFAULT, Duration::from_millis(100));
@@ -179,8 +177,6 @@ fn test_poll_immediate_is_zero() {
     assert!(POLL_IMMEDIATE.is_zero());
 }
 
-// Screen transition tests
-
 #[test]
 #[allow(deprecated)] // #845
 fn test_screen_transition_duration_value() {
@@ -194,8 +190,6 @@ fn test_screen_transition_reasonable() {
     assert!(SCREEN_TRANSITION_DURATION >= Duration::from_millis(100));
     assert!(SCREEN_TRANSITION_DURATION <= Duration::from_millis(500));
 }
-
-// Stagger delay tests
 
 #[test]
 fn test_stagger_delay_default_value() {
@@ -213,8 +207,6 @@ fn test_profiler_report_interval_value() {
 fn test_fps_counter_window_value() {
     assert_eq!(FPS_COUNTER_WINDOW, Duration::from_secs(1));
 }
-
-// All durations positive tests
 
 #[test]
 #[allow(deprecated)] // SCREEN_TRANSITION_DURATION, #845

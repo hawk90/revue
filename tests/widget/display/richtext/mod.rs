@@ -124,8 +124,6 @@ fn test_markup_empty_string() {
     assert!(rt.is_empty());
 }
 
-// Color Markup Tests
-
 #[test]
 fn test_markup_all_standard_colors() {
     for (name, expected) in [
@@ -175,8 +173,6 @@ fn test_markup_combined_colors() {
     assert_eq!((cell.fg, cell.bg), (Some(Color::RED), Some(Color::BLUE)));
 }
 
-// Link Markup Tests
-
 #[test]
 fn test_markup_link_with_formatting() {
     let rt = RichText::markup("[link=https://example.com][b]Click[/b][/]");
@@ -210,8 +206,6 @@ fn test_markup_link_special_chars() {
         Some("https://example.com?param=value&other=test")
     );
 }
-
-// Span Width Tests
 
 #[test]
 fn test_span_width_wide_chars() {
@@ -257,8 +251,6 @@ fn test_span_width_tabs() {
     assert_eq!(Span::new("\t").width(), 0);
     assert_eq!(Span::new("a\tb").width(), 2);
 }
-
-// Rendering Tests
 
 #[test]
 fn test_render_hyperlink_registration() {
@@ -542,8 +534,6 @@ fn test_rich_text_width_is_widest_line() {
     assert_eq!(rt.width(), 5);
 }
 
-// Style Tests
-
 #[test]
 fn test_style_all_modifiers() {
     let style = Style::new()
@@ -572,8 +562,6 @@ fn test_style_all_preset_colors() {
     assert_eq!(Style::magenta().fg, Some(Color::MAGENTA));
     assert_eq!(Style::white().fg, Some(Color::WHITE));
 }
-
-// Span Tests
 
 #[test]
 fn test_span_styled() {
@@ -1111,8 +1099,6 @@ fn test_style_all_modifiers_render() {
     assert!(cell.modifier.contains(Modifier::REVERSE));
 }
 
-// Link Tests
-
 #[test]
 fn test_link_with_style() {
     let rt = RichText::new()
@@ -1147,8 +1133,6 @@ fn test_render_multiple_links() {
     assert!(buffer.get(0, 0).unwrap().hyperlink_id.is_some());
     assert!(buffer.get(7, 0).unwrap().hyperlink_id.is_some());
 }
-
-// Width Tests
 
 #[test]
 fn test_width_empty() {
@@ -1320,8 +1304,6 @@ fn test_markup_numeric_colors() {
     // Only named colors are tags; the text is still drawn
     assert_eq!(row(&draw(&rt, 12), 0, 12), "Hex Color");
 }
-
-// Style Preset Tests
 
 #[test]
 fn test_style_preset_bold() {

@@ -49,7 +49,6 @@ pub struct Presentation {
     title: String,
     /// Author name
     author: String,
-    /// All slides
     slides: Vec<Slide>,
     /// Current slide index
     current: usize,
@@ -71,7 +70,6 @@ pub struct Presentation {
     /// Background color
     /// The color the builder named, if it named one - see #656.
     bg: Option<Color>,
-    /// Accent color
     accent: Color,
     /// Widget properties
     props: WidgetProps,

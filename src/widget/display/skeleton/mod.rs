@@ -43,15 +43,12 @@ pub enum SkeletonShape {
 pub struct Skeleton {
     /// Width (0 = fill)
     width: u16,
-    /// Height
     height: u16,
-    /// Shape
     shape: SkeletonShape,
     /// Number of lines (for paragraph)
     lines: u16,
     /// Animation frame (for pulse effect)
     frame: u8,
-    /// Animate
     animate: bool,
     /// The color the builder named, if it named one.
     ///

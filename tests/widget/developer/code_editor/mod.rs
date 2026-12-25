@@ -74,8 +74,6 @@ fn test_code_editor_delete_char_at() {
     assert_eq!(editor.get_content(), "ac");
 }
 
-// Movement tests
-
 #[test]
 fn test_code_editor_movement() {
     let mut editor = CodeEditor::new().content("Hello\nWorld");
@@ -127,8 +125,6 @@ fn test_code_editor_find_prev() {
     assert_eq!(editor.cursor_position(), (1, 0));
 }
 
-// Bracket matching tests
-
 #[test]
 fn test_bracket_matching_nested() {
     let mut editor = CodeEditor::new().content("((test))");
@@ -148,8 +144,6 @@ fn test_bracket_matching_no_match() {
     let m = editor.find_matching_bracket();
     assert!(m.is_none());
 }
-
-// Syntax highlighting tests
 
 /// Render `editor` without line numbers or cursor and return the
 /// foreground colors of the first `n` cells of the first row.
@@ -185,8 +179,6 @@ fn test_code_editor_no_syntax_highlighting() {
     // Without a language, keyword and identifier share one color
     assert_eq!(fgs[0], fgs[3]);
 }
-
-// Auto indent tests
 
 #[test]
 fn test_code_editor_auto_indent() {

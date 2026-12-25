@@ -56,13 +56,10 @@ pub struct CodeEditor {
     page_height: std::cell::Cell<usize>,
     /// Language for syntax highlighting
     language: Language,
-    /// Syntax highlighter
     highlighter: Option<SyntaxHighlighter>,
-    /// Syntax theme
     theme: SyntaxTheme,
     /// Editor configuration
     config: EditorConfig,
-    /// Show line numbers
     show_line_numbers: bool,
     /// Focused state
     focused: bool,
@@ -74,7 +71,6 @@ pub struct CodeEditor {
     goto_scroll: std::cell::Cell<usize>,
     /// Find mode active
     find_mode: bool,
-    /// Find query
     find_query: EditState,
     /// Horizontal scroll of the find box's text, in columns
     find_scroll: std::cell::Cell<usize>,

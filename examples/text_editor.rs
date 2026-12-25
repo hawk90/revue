@@ -58,7 +58,6 @@ struct TextEditor {
     search_matches: Vec<(usize, usize)>,
     /// Current search match index
     search_index: usize,
-    /// Show line numbers
     show_line_numbers: bool,
     /// Word wrap setting (`:set wrap`); stored only, `render` does not read it
     word_wrap: bool,

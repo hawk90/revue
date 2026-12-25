@@ -211,8 +211,6 @@ mod tests {
         assert_eq!(manager.snapshot_dir, dir);
     }
 
-    // Snapshot path tests
-
     #[test]
     fn test_snapshot_path_with_custom_dir() {
         let manager = SnapshotManager::with_dir("my/path");
@@ -226,8 +224,6 @@ mod tests {
         let path = manager.snapshot_path("widgets/button");
         assert_eq!(path, PathBuf::from("tests/snapshots/widgets/button.snap"));
     }
-
-    // buffer_to_string tests
 
     #[test]
     fn test_buffer_to_string_empty() {
@@ -266,15 +262,11 @@ mod tests {
         assert!(text.contains("└"));
     }
 
-    // Snapshot exists tests
-
     #[test]
     fn test_snapshot_exists_nonexistent() {
         let manager = SnapshotManager::with_dir("/tmp/nonexistent_snapshot_dir_12345");
         assert!(!manager.snapshot_exists("definitely_does_not_exist"));
     }
-
-    // List snapshots tests
 
     #[test]
     fn test_list_snapshots_nonexistent_dir() {

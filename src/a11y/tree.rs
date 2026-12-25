@@ -157,9 +157,7 @@ impl TreeNode {
 /// Complete accessibility tree
 #[derive(Clone, Debug, Default)]
 pub struct AccessibilityTree {
-    /// All nodes by ID
     nodes: HashMap<TreeNodeId, TreeNode>,
-    /// Root node ID
     root: Option<TreeNodeId>,
     /// Currently focused node ID
     focus: Option<TreeNodeId>,

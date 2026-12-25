@@ -57,7 +57,6 @@ pub struct Link {
     url: String,
     /// Display text (defaults to URL)
     text: Option<String>,
-    /// Link style
     style: LinkStyle,
     /// Foreground color
     fg: Option<Color>,

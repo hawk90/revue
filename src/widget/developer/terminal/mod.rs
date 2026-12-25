@@ -59,7 +59,6 @@ pub struct Terminal {
     width: u16,
     /// Terminal height
     height: u16,
-    /// ANSI parser
     parser: AnsiParser,
     /// Default foreground color
     /// The color the builder named, if it named one - see #656.
@@ -67,11 +66,8 @@ pub struct Terminal {
     /// Default background color
     /// The color the builder named, if it named one - see #656.
     default_bg: Option<Color>,
-    /// Show cursor
     show_cursor: bool,
-    /// Cursor style
     cursor_style: CursorStyle,
-    /// Title
     title: Option<String>,
     /// The command line, edited as every single-line field is (#985)
     input_buffer: EditState,
@@ -81,7 +77,6 @@ pub struct Terminal {
     history: Vec<String>,
     /// History position
     history_pos: usize,
-    /// Is focused
     focused: bool,
     /// CSS styling properties (id, classes)
     props: WidgetProps,

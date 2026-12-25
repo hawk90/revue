@@ -49,9 +49,7 @@ pub struct Switch {
     /// On color
     /// The color the builder named, if it named one - see #656.
     on_color: Option<Color>,
-    /// Off color
     off_color: Color,
-    /// Track color
     track_color: Color,
     /// Custom on text
     on_text: Option<String>,

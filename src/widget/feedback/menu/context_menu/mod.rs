@@ -12,7 +12,6 @@ use crate::{impl_props_builders, impl_styled_view};
 
 /// Context menu (popup menu)
 pub struct ContextMenu {
-    /// Menu items
     items: Vec<MenuItem>,
     /// Position
     x: u16,
@@ -21,9 +20,7 @@ pub struct ContextMenu {
     selected: usize,
     /// Where the item rows are scrolled to
     scroll: ScrollState,
-    /// Visible
     visible: bool,
-    /// Colors
     bg: Color,
     fg: Option<Color>,
     selected_bg: Color,

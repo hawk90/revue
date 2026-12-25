@@ -125,8 +125,6 @@ fn test_language_from_extension_case_insensitive() {
     assert_eq!(Language::from_extension("JSON"), Language::Json);
 }
 
-// SyntaxTheme tests
-
 #[test]
 fn test_syntax_theme_default() {
     let theme = SyntaxTheme::default();
@@ -235,8 +233,6 @@ fn test_syntax_highlighter_get_language() {
     let hl = SyntaxHighlighter::new(Language::Sql);
     assert_eq!(hl.get_language(), Language::Sql);
 }
-
-// No highlighting tests
 
 #[test]
 fn test_no_highlighting_empty_line() {

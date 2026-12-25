@@ -92,7 +92,6 @@ impl TextArea {
         self.tab_width.max(1)
     }
 
-    /// Get line number width
     pub(super) fn line_number_width(&self) -> u16 {
         if self.show_line_numbers {
             let max_line = self.edit.line_count();

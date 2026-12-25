@@ -10,11 +10,9 @@ use super::types::{PickerMode, WidgetNode};
 /// Component picker for click-to-inspect functionality
 #[derive(Debug, Default)]
 pub struct ComponentPicker {
-    /// Current mode
     mode: PickerMode,
     /// Currently hovered node ID
     hovered_node: Option<usize>,
-    /// Highlight color
     highlight_color: Color,
     /// Tooltip visible
     show_tooltip: bool,

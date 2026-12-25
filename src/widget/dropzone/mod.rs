@@ -64,7 +64,6 @@ where
     hover_color: Color,
     /// Reject indicator color
     reject_color: Color,
-    /// Widget state
     state: WidgetState,
     /// Widget props for CSS
     props: WidgetProps,

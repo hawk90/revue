@@ -13,7 +13,6 @@ use std::collections::HashMap;
 /// Widget tree inspector
 #[derive(Debug, Default)]
 pub struct Inspector {
-    /// Widget nodes
     nodes: HashMap<usize, WidgetNode>,
     /// Root node IDs
     roots: Vec<usize>,
@@ -25,7 +24,6 @@ pub struct Inspector {
     config: InspectorConfig,
     /// Scroll offset
     scroll: usize,
-    /// Component picker
     picker: ComponentPicker,
 }
 

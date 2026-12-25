@@ -36,7 +36,6 @@ pub struct PluginContext {
     data: HashMap<String, HashMap<String, Box<dyn Any + Send>>>,
     /// Current plugin name (set during hook calls)
     current_plugin: Option<String>,
-    /// Terminal size
     terminal_size: (u16, u16),
     /// Whether the app is running
     is_running: bool,

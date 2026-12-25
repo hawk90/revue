@@ -168,8 +168,6 @@ fn test_sidebar_new_with_threshold() {
     assert!(render_rows(&sidebar, 20, 4)[0].contains("Header"));
 }
 
-// Sidebar::header tests
-
 #[test]
 fn test_sidebar_header() {
     let sidebar = Sidebar::new().header("Test Header");
@@ -194,8 +192,6 @@ fn test_sidebar_header_with_string() {
     assert!(render_rows(&sidebar, 20, 5)[0].contains("Header"));
 }
 
-// Sidebar::footer tests
-
 #[test]
 fn test_sidebar_footer() {
     let sidebar = Sidebar::new().footer("Test Footer");
@@ -213,8 +209,6 @@ fn test_sidebar_footer_empty() {
     assert!(rows[4].trim_end_matches('│').chars().all(|c| c == '─'));
     assert!(rows[5].trim_end_matches('│').trim().is_empty());
 }
-
-// Sidebar::section tests
 
 #[test]
 fn test_sidebar_section() {
@@ -252,8 +246,6 @@ fn test_sidebar_section_empty() {
     assert!(sidebar.visible_items().is_empty());
     assert_eq!(sidebar.item_count(), 0);
 }
-
-// Sidebar::width tests
 
 #[test]
 fn test_sidebar_width_builder() {
@@ -438,8 +430,6 @@ fn test_visible_items_expanded_children() {
     let items = sidebar.visible_items();
     assert_eq!(items.len(), 2); // Parent + child
 }
-
-// visible_items depth tests
 
 #[test]
 fn test_visible_items_top_level_depth_zero() {
@@ -799,8 +789,6 @@ fn test_collapse_all_deep_nesting() {
     );
 }
 
-// SidebarItem Tests
-
 #[test]
 fn test_sidebar_item_new() {
     let item = SidebarItem::new("home", "Home");
@@ -885,8 +873,6 @@ fn test_sidebar_item_builder_chain() {
     assert!(item.expanded);
 }
 
-// SidebarSection Tests
-
 #[test]
 fn test_sidebar_section_new() {
     let items = vec![SidebarItem::new("home", "Home")];
@@ -916,8 +902,6 @@ fn test_sidebar_section_titled() {
 
     assert_eq!(section.title, Some("My Section".to_string()));
 }
-
-// CollapseMode Tests
 
 #[test]
 fn test_collapse_mode_default() {
@@ -1170,8 +1154,6 @@ fn test_sidebar_toggle_collapse_from_auto() {
     assert!(sb.is_collapsed());
 }
 
-// FlattenedItem Tests
-
 #[test]
 fn test_flattened_item_section() {
     let flat = FlattenedItem::Section(Some("Title".to_string()));
@@ -1195,8 +1177,6 @@ fn test_flattened_item_item() {
         panic!("Expected Item");
     }
 }
-
-// Render Tests
 
 #[test]
 fn test_sidebar_render_basic() {

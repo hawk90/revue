@@ -80,7 +80,6 @@ pub struct NumberInput {
     scroll_x: std::cell::Cell<usize>,
     /// Width of the input field (characters); `None` fills the area
     width: Option<u16>,
-    /// Whether to show +/- buttons
     show_buttons: bool,
     /// Widget state (focused, disabled, colors)
     state: WidgetState,

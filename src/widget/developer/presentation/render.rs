@@ -69,7 +69,6 @@ impl Presentation {
         self.render_centered_text(ctx, fx, hint, hint_y, DISABLED_FG, Modifier::empty());
     }
 
-    /// Render a content slide
     fn render_content_slide(&self, ctx: &mut RenderContext, slide: &Slide) {
         let area = ctx.area;
 
@@ -135,7 +134,6 @@ impl Presentation {
         }
     }
 
-    /// Render centered text
     fn render_centered_text(
         &self,
         ctx: &mut RenderContext,

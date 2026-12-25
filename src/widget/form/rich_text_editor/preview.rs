@@ -8,7 +8,6 @@ use crate::style::Color;
 use crate::widget::traits::RenderContext;
 
 impl RichTextEditor {
-    /// Render preview
     pub(super) fn render_preview(
         &self,
         ctx: &mut RenderContext,

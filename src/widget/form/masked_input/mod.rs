@@ -77,7 +77,6 @@ pub struct MaskedInput {
     scroll_x: std::cell::Cell<usize>,
     /// Mask character
     mask_char: char,
-    /// Mask style
     mask_style: MaskStyle,
     /// Placeholder text
     placeholder: Option<String>,
@@ -97,7 +96,6 @@ pub struct MaskedInput {
     bg: Option<Color>,
     /// Width of input field
     width: Option<u16>,
-    /// Validation state
     validation: ValidationState,
     /// Show strength indicator (for passwords)
     show_strength: bool,
@@ -107,7 +105,6 @@ pub struct MaskedInput {
     revealing: bool,
     /// Peek timeout (frames)
     peek_timeout: usize,
-    /// Current peek countdown
     peek_countdown: usize,
     /// CSS styling properties (id, classes)
     props: WidgetProps,

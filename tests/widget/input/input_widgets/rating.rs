@@ -167,8 +167,6 @@ fn test_rating_helper_function() {
     assert_eq!(r.get_value(), 3.0);
 }
 
-// Preset tests
-
 #[test]
 fn test_rating_five_star_preset() {
     let r = Rating::five_star();
@@ -304,8 +302,6 @@ fn test_rating_increment_decrement_roundtrip() {
     assert_eq!(r.get_value(), 2.5);
 }
 
-// Hover tests
-
 #[test]
 fn test_rating_set_hover_some() {
     let mut buffer = Buffer::new(20, 1);
@@ -359,23 +355,17 @@ fn test_rating_set_hover_clamps_lower() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '☆');
 }
 
-// RatingStyle tests
-
 #[test]
 fn test_rating_style_default() {
     let style = RatingStyle::default();
     assert_eq!(style, RatingStyle::Star);
 }
 
-// RatingSize tests
-
 #[test]
 fn test_rating_size_default() {
     let size = RatingSize::default();
     assert_eq!(size, RatingSize::Medium);
 }
-
-// Rendering tests
 
 #[test]
 fn test_rating_render_zero_stars() {
@@ -575,8 +565,6 @@ fn test_rating_render_zero_height() {
     let r = Rating::new().value(3.0);
     r.render(&mut ctx); // only must not panic
 }
-
-// Color tests
 
 #[test]
 fn test_rating_render_default_colors() {

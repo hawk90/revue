@@ -99,13 +99,11 @@ pub struct TextArea {
     /// Horizontal scroll in terminal COLUMNS when not wrapping, kept between
     /// renders so the view only moves when the cursor would leave it
     scroll_x: std::cell::Cell<usize>,
-    /// Show line numbers
     show_line_numbers: bool,
     /// Enable word wrap
     wrap: bool,
     /// Focused state
     focused: bool,
-    /// Tab width
     tab_width: usize,
     /// Placeholder text
     placeholder: Option<String>,
@@ -115,17 +113,12 @@ pub struct TextArea {
     fg: Option<Color>,
     /// Background color
     bg: Option<Color>,
-    /// Cursor color
     cursor_fg: Option<Color>,
-    /// Selection color
     selection_bg: Option<Color>,
-    /// Line number color
     line_number_fg: Option<Color>,
     /// Syntax highlighter for code coloring
     highlighter: Option<SyntaxHighlighter>,
-    /// Find/Replace state
     find_replace: Option<FindReplaceState>,
-    /// Match highlight color
     match_highlight_bg: Option<Color>,
     /// Current match highlight color
     current_match_bg: Option<Color>,

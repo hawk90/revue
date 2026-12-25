@@ -6,7 +6,6 @@ use crate::style::Color;
 use crate::widget::theme::{DARK_GRAY, EDITOR_BG, MUTED_TEXT};
 use crate::widget::{RenderContext, View};
 
-/// Tree rendering state
 struct TreeRenderState {
     x: u16,
     y: u16,
@@ -82,13 +81,11 @@ pub struct Inspector {
     visible: bool,
     /// Selected widget index
     selected: usize,
-    /// Root widget info
     root: Option<WidgetInfo>,
     /// Inspector panel width
     panel_width: u16,
     /// Show bounds overlay
     show_bounds: bool,
-    /// Highlight color
     highlight_color: Color,
     /// Background color
     bg_color: Color,

@@ -64,7 +64,6 @@ impl View for Diagram {
 }
 
 impl Diagram {
-    /// Render a node
     pub(super) fn render_node(
         &self,
         ctx: &mut RenderContext,

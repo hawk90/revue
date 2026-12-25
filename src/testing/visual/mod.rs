@@ -384,8 +384,6 @@ CD",
         assert_eq!(cloned.color_tolerance, 5);
     }
 
-    // VisualTest tests
-
     #[test]
     fn test_visual_test_new() {
         let test = VisualTest::new("my_test");
@@ -431,8 +429,6 @@ CD",
         assert!(!diff.has_differences());
     }
 
-    // VisualTestResult tests
-
     #[test]
     fn test_visual_test_result_equality() {
         assert_eq!(VisualTestResult::Passed, VisualTestResult::Passed);
@@ -445,8 +441,6 @@ CD",
         let copied = result;
         assert_eq!(copied, VisualTestResult::Created);
     }
-
-    // CapturedCell tests
 
     #[test]
     fn test_captured_cell_default() {
@@ -513,8 +507,6 @@ CD",
         assert_eq!(cloned.symbol, 'X');
         assert!(cloned.bold);
     }
-
-    // Color matching tests
 
     #[test]
     fn test_colors_match_both_none() {
@@ -721,8 +713,6 @@ World",
         let display = format!("{}", diff);
         assert!(display.contains("0 cell difference"));
     }
-
-    // Parse hex color tests
 
     #[test]
     fn test_parse_hex_color_short() {

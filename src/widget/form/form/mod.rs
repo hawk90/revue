@@ -76,7 +76,6 @@ pub enum InputType {
 pub struct Form {
     /// Form state for two-way binding
     form_state: FormState,
-    /// Submit callback
     on_submit: Option<SubmitCallback>,
     /// Form widget properties
     props: WidgetProps,
@@ -84,7 +83,6 @@ pub struct Form {
     submit_text: Option<String>,
     /// Whether to show validation errors inline
     show_errors: bool,
-    /// Error display style
     error_style: ErrorDisplayStyle,
     /// The title in the top border; none by default
     title: Option<String>,
@@ -222,7 +220,6 @@ pub struct FormFieldWidget {
     input_type: InputType,
     /// Widget properties
     props: WidgetProps,
-    /// Whether to show label
     show_label: bool,
     /// Whether to show errors inline (kept, not used when drawing)
     show_errors: bool,

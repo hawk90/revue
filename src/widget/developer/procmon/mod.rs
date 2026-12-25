@@ -50,7 +50,6 @@ pub struct ProcessMonitor {
     sort: ProcessSort,
     /// Sort ascending
     sort_asc: bool,
-    /// Filter string
     filter: String,
     /// The selected process, by PID: it stays on its process when a refresh
     /// re-sorts the list (#975)
@@ -61,13 +60,11 @@ pub struct ProcessMonitor {
     view: ProcessView,
     /// User ID of this process's owner, for the `User` view
     current_user: Option<String>,
-    /// Colors
     colors: ProcColors,
     /// Show command line
     show_cmd: bool,
     /// Update interval (ms)
     update_interval: u64,
-    /// Last update time
     last_update: std::time::Instant,
     /// CSS styling properties (id, classes)
     props: WidgetProps,

@@ -428,8 +428,6 @@ fn test_draw_text_underline() {
         .contains(Modifier::UNDERLINE));
 }
 
-// Progress bar tests
-
 #[test]
 fn test_draw_progress_bar() {
     let mut buffer = test_buffer();
@@ -872,8 +870,6 @@ fn test_draw_text_selectable_not_selected() {
 
     assert!(!buffer.get(0, 0).unwrap().modifier.contains(Modifier::BOLD));
 }
-
-// Metric color tests
 
 #[test]
 fn test_metric_color() {

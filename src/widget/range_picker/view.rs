@@ -114,7 +114,6 @@ impl RangePicker {
         }
     }
 
-    /// Render a calendar
     #[allow(clippy::too_many_arguments)]
     fn render_calendar(
         &self,

@@ -95,15 +95,11 @@ pub struct DevTools {
     config: DevToolsConfig,
     /// Widget inspector
     inspector: Inspector,
-    /// State debugger
     state: StateDebugger,
-    /// Style inspector
     styles: StyleInspector,
-    /// Event logger
     events: EventLogger,
     /// Performance profiler
     profiler: Profiler,
-    /// Time-travel debugger
     time_travel: TimeTravelDebugger,
 }
 

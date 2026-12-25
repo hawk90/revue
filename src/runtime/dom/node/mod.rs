@@ -155,8 +155,6 @@ mod tests {
         assert!(!meta.has_class("small"));
     }
 
-    // WidgetMeta tests
-
     #[test]
     fn test_widget_meta_new() {
         let meta = WidgetMeta::new("Input");
@@ -181,8 +179,6 @@ mod tests {
         // HashSet deduplicates
         assert_eq!(meta.classes.len(), 1);
     }
-
-    // NodeState tests
 
     /// focused, hovered, disabled, selected, checked, active, dirty
     fn flags(state: &NodeState) -> [bool; 7] {
@@ -261,8 +257,6 @@ mod tests {
         assert!(!state.last_child);
         assert!(!state.only_child);
     }
-
-    // DomId tests
 
     #[test]
     fn test_dom_id_new() {

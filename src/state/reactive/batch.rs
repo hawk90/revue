@@ -503,7 +503,6 @@ mod tests {
         });
     }
 
-    // start_batch/end_batch tests
     #[test]
     fn test_start_end_batch() {
         assert_eq!(batch_depth(), 0);
@@ -533,7 +532,6 @@ mod tests {
         assert_eq!(batch_depth(), 0);
     }
 
-    // batch_depth tests
     #[test]
     fn test_batch_depth_initial() {
         assert_eq!(batch_depth(), 0);
@@ -563,7 +561,6 @@ mod tests {
         assert_eq!(batch_depth(), 0);
     }
 
-    // is_batching tests
     #[test]
     fn test_is_batching_false_initially() {
         assert!(!is_batching());
@@ -577,7 +574,6 @@ mod tests {
         assert!(!is_batching());
     }
 
-    // batch_count tests
     #[test]
     fn test_batch_count_increments() {
         let count_before = batch_count();
@@ -585,7 +581,6 @@ mod tests {
         assert!(batch_count() > count_before);
     }
 
-    // flush tests
     #[test]
     fn test_flush_does_not_panic() {
         flush();
@@ -594,7 +589,6 @@ mod tests {
         end_batch();
     }
 
-    // queue_update tests
     #[test]
     fn test_queue_update_outside_batch() {
         let executed = Arc::new(AtomicBool::new(false));
@@ -621,7 +615,6 @@ mod tests {
         assert!(executed.load(Ordering::SeqCst));
     }
 
-    // pending_count tests
     #[test]
     fn test_pending_count_outside_batch() {
         assert_eq!(pending_count(), 0);
@@ -641,7 +634,6 @@ mod tests {
         });
     }
 
-    // Transaction tests
     #[test]
     fn test_transaction_new() {
         let tx = Transaction::new();
@@ -730,7 +722,6 @@ mod tests {
         tx.commit();
     }
 
-    // BatchGuard tests
     #[test]
     fn test_batch_guard_new() {
         assert_eq!(batch_depth(), 0);

@@ -288,8 +288,6 @@ fn test_streamline_render_empty() {
     }
 }
 
-// StreamLayer Tests
-
 #[test]
 fn test_stream_layer_new() {
     let layer = StreamLayer::new("Test");

@@ -30,7 +30,6 @@ pub struct Tooltip {
     arrow: TooltipArrow,
     /// Max text width (0 = 40)
     max_width: u16,
-    /// Visible
     visible: bool,
     /// Custom colors
     fg: Option<Color>,
@@ -39,7 +38,6 @@ pub struct Tooltip {
     title: Option<String>,
     /// Show delay, in `tick` calls
     delay: u16,
-    /// Current delay counter
     delay_counter: u16,
     /// Widget properties
     props: WidgetProps,

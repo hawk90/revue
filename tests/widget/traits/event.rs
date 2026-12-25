@@ -2,8 +2,6 @@
 
 use revue::widget::traits::{EventResult, FocusStyle};
 
-// EventResult tests
-
 #[test]
 fn test_event_result_default() {
     let result = EventResult::default();
@@ -62,8 +60,6 @@ fn test_event_result_from_bool() {
     let result: EventResult = false.into();
     assert_eq!(result, EventResult::Ignored);
 }
-
-// FocusStyle tests
 
 #[test]
 fn test_focus_style_default() {

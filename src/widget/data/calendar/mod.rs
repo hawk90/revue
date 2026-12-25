@@ -75,19 +75,14 @@ pub struct Calendar {
     year: i32,
     /// Current displayed month (1-12)
     month: u32,
-    /// Selected date
     selected: Option<Date>,
     /// Selection range end (for range selection)
     range_end: Option<Date>,
-    /// First day of week
     first_day: FirstDayOfWeek,
-    /// Show week numbers
     show_week_numbers: bool,
-    /// Date markers
     markers: Vec<DateMarker>,
     /// Today indicator
     today: Option<Date>,
-    /// Colors
     header_fg: Color,
     header_bg: Option<Color>,
     day_fg: Color,

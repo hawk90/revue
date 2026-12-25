@@ -23,11 +23,8 @@ pub struct TestResult {
 /// Test report for CI
 #[derive(Debug, Default)]
 pub struct TestReport {
-    /// Test results
     results: Vec<TestResult>,
-    /// Start time
     start_time: Option<std::time::Instant>,
-    /// Metadata
     metadata: HashMap<String, String>,
 }
 

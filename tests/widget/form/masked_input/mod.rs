@@ -665,8 +665,6 @@ fn test_masked_input_move_right_at_end() {
     assert_eq!(input.get_cursor(), 5);
 }
 
-// Mask Style Tests
-
 #[test]
 fn test_masked_input_mask_style_full() {
     let input = MaskedInput::new().mask_char('*').value("secret");
@@ -885,8 +883,6 @@ fn test_masked_input_validate_zero_min_length() {
     assert!(input.validate());
 }
 
-// Update Tests
-
 #[test]
 fn test_masked_input_update() {
     let mut input = MaskedInput::new();
@@ -922,8 +918,6 @@ fn test_masked_input_update_with_value() {
     }
     assert_eq!(input.get_value(), "test");
 }
-
-// Render Tests
 
 #[test]
 fn test_masked_input_render_basic() {
@@ -2039,8 +2033,6 @@ fn test_strength_color() {
         Color::GREEN
     );
 }
-
-// Validation tests
 
 #[test]
 fn test_validation() {

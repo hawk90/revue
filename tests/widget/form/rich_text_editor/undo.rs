@@ -3,8 +3,6 @@
 use revue::event::Key;
 use revue::widget::{BlockType, RichTextEditor};
 
-// undo tests
-
 #[test]
 fn test_undo_multiple() {
     let mut editor = RichTextEditor::new();
@@ -41,8 +39,6 @@ fn test_undo_newline() {
     // Undoes 'b' insertion, still 2 blocks (newline remains)
     assert_eq!(editor.block_count(), 2);
 }
-
-// redo tests
 
 #[test]
 fn test_redo_after_undo() {

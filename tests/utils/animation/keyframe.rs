@@ -14,8 +14,6 @@ impl Interpolatable for TestValue {
     }
 }
 
-// Keyframe::new() tests
-
 #[test]
 fn test_keyframe_new() {
     let kf = Keyframe::new(0.5, TestValue(10.0));
@@ -35,8 +33,6 @@ fn test_keyframe_new_clamps_time_high() {
     let kf = Keyframe::new(1.5, TestValue(15.0));
     assert_eq!(kf.time, 1.0);
 }
-
-// Keyframe::easing() tests
 
 #[test]
 fn test_keyframe_easing() {
@@ -67,8 +63,6 @@ fn test_keyframes_default() {
     assert!(kfs.is_empty());
 }
 
-// Keyframes::add() tests
-
 #[test]
 fn test_keyframes_add() {
     let kfs = Keyframes::new()
@@ -92,8 +86,6 @@ fn test_keyframes_add_duplicate_time() {
 
 // The easing `add_eased` stores is private; test_keyframes_at_with_easing checks its effect
 
-// Keyframes::len() / is_empty() tests
-
 #[test]
 fn test_keyframes_len_empty() {
     let kfs: Keyframes<TestValue> = Keyframes::new();
@@ -107,8 +99,6 @@ fn test_keyframes_len_non_empty() {
     assert_eq!(kfs.len(), 1);
     assert!(!kfs.is_empty());
 }
-
-// Keyframes::at() tests
 
 #[test]
 fn test_keyframes_at_empty() {

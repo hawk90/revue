@@ -10,9 +10,7 @@ pub struct PerfMetrics {
     frame_times: VecDeque<Duration>,
     /// Last frame start time
     last_frame_start: Option<Instant>,
-    /// Layout times
     layout_times: VecDeque<Duration>,
-    /// Render times
     render_times: VecDeque<Duration>,
     /// Maximum samples to keep
     max_samples: usize,

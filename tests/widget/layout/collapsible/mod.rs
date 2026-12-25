@@ -415,8 +415,6 @@ fn test_collapsible_height_many_lines() {
     assert_eq!(c.height(), 22);
 }
 
-// Key Handling Tests
-
 #[test]
 fn test_collapsible_handle_key_enter() {
     let mut c = Collapsible::new("Info");
@@ -524,8 +522,6 @@ fn test_collapsible_handle_key_multiple_toggles() {
         assert_eq!(c.is_expanded(), (i + 1) % 2 == 1);
     }
 }
-
-// Render Tests
 
 #[test]
 fn test_collapsible_render_collapsed() {

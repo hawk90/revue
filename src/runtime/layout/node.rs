@@ -276,8 +276,6 @@ mod tests {
         assert_eq!(layout.content_height(&padding), 40);
     }
 
-    // LayoutNode tests
-
     #[test]
     fn test_layout_node_default() {
         let node = LayoutNode::default();
@@ -321,8 +319,6 @@ mod tests {
         assert_eq!(cloned.id, 10);
         assert_eq!(cloned.children, vec![20, 30]);
     }
-
-    // FlexProps tests
 
     #[test]
     fn test_flex_props_default() {
@@ -388,8 +384,6 @@ mod tests {
         assert_eq!(props.cross_gap(), 20);
     }
 
-    // GridProps tests
-
     #[test]
     fn test_grid_props_default() {
         let props = GridProps::default();
@@ -403,8 +397,6 @@ mod tests {
         let cloned = props.clone();
         assert!(cloned.template_columns.is_empty());
     }
-
-    // LayoutSpacing tests
 
     #[test]
     fn test_layout_spacing_default() {
@@ -428,8 +420,6 @@ mod tests {
         let copied = spacing;
         assert_eq!(copied.padding.top, 1);
     }
-
-    // Edges tests
 
     #[test]
     fn test_edges_default() {
@@ -510,8 +500,6 @@ mod tests {
         assert_ne!(e1, e3);
     }
 
-    // Inset tests
-
     #[test]
     fn test_inset_default() {
         let inset = Inset::default();
@@ -547,8 +535,6 @@ mod tests {
         assert_eq!(copied.top, Some(5));
     }
 
-    // SizeConstraints tests
-
     #[test]
     fn test_size_constraints_default() {
         let constraints = SizeConstraints::default();
@@ -566,8 +552,6 @@ mod tests {
         let copied = constraints;
         assert_eq!(copied.width, Size::Fixed(100));
     }
-
-    // ComputedLayout tests
 
     #[test]
     fn test_computed_layout_default() {

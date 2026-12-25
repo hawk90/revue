@@ -436,8 +436,6 @@ fn test_render_with_cursor_position() {
     assert_eq!(buffer.get(3, 2).unwrap().symbol, 'e');
 }
 
-// Color rendering tests
-
 #[test]
 fn test_render_with_custom_colors() {
     let editor = RichTextEditor::new()
@@ -469,8 +467,6 @@ fn test_render_with_named_colors() {
     // The toolbar keeps its own colors
     assert_eq!(buffer.get(1, 0).unwrap().bg, Some(editor.toolbar_bg));
 }
-
-// Dialog rendering tests
 
 #[test]
 fn test_render_link_dialog() {
@@ -540,8 +536,6 @@ fn test_render_dialog_after_close() {
     assert!((0..20).all(|y| !row(&buffer, y).contains('┌')));
     assert!(cells_with_bg(&buffer, editor.selection_bg).is_empty());
 }
-
-// Toolbar rendering tests
 
 #[test]
 fn test_render_toolbar_with_editor_mode() {

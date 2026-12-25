@@ -84,9 +84,7 @@ pub struct Rating {
     requested: Option<f32>,
     /// Maximum rating value
     max_value: u8,
-    /// Rating style
     style: RatingStyle,
-    /// Size
     size: RatingSize,
     /// Allow half stars
     half_stars: bool,
@@ -97,7 +95,6 @@ pub struct Rating {
     filled_color: Option<Color>,
     /// Empty star color
     empty_color: Color,
-    /// Hover color
     hover_color: Color,
     /// Currently hovered value (for preview)
     hover_value: Option<f32>,

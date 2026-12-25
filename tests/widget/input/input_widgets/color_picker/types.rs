@@ -3,8 +3,6 @@
 use revue::style::Color;
 use revue::widget::{ColorPalette, ColorPickerMode};
 
-// ColorPickerMode tests
-
 #[test]
 fn test_color_picker_mode_default() {
     assert_eq!(ColorPickerMode::default(), ColorPickerMode::Palette);
@@ -34,8 +32,6 @@ fn test_color_picker_mode_all_variants_unique() {
     assert_ne!(ColorPickerMode::Rgb, ColorPickerMode::Hex);
     assert_ne!(ColorPickerMode::Hsl, ColorPickerMode::Hex);
 }
-
-// ColorPalette tests
 
 #[test]
 fn test_color_palette_default() {
@@ -71,8 +67,6 @@ fn test_color_palette_all_variants_unique() {
     assert_ne!(ColorPalette::WebSafe, ColorPalette::Pastel);
     assert_ne!(ColorPalette::Material, ColorPalette::Pastel);
 }
-
-// ColorPalette::colors tests
 
 #[test]
 fn test_color_palette_colors_basic() {

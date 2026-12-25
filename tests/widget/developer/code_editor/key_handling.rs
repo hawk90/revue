@@ -3,8 +3,6 @@
 use revue::event::Key;
 use revue::widget::CodeEditor;
 
-// handle_key tests
-
 #[test]
 fn test_handle_key_char() {
     let mut editor = CodeEditor::new();

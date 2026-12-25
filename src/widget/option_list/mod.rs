@@ -52,21 +52,14 @@ pub struct OptionList {
     highlighted: usize,
     /// Selected option index
     selected: Option<usize>,
-    /// Separator style
     separator_style: SeparatorStyle,
-    /// Title
     title: Option<String>,
-    /// Width
     width: Option<u16>,
-    /// Show descriptions
     show_descriptions: bool,
     /// Foreground color
     fg: Option<Color>,
-    /// Highlighted color
     highlighted_fg: Option<Color>,
-    /// Selected color
     selected_fg: Option<Color>,
-    /// Disabled color
     disabled_fg: Option<Color>,
     /// Background color
     bg: Option<Color>,
@@ -78,7 +71,6 @@ pub struct OptionList {
     scroll: ScrollState,
     /// Whether list is focused
     focused: bool,
-    /// Show icons
     show_icons: bool,
     /// Widget properties
     props: WidgetProps,

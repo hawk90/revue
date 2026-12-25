@@ -141,8 +141,6 @@ fn test_grid_default() {
     assert_eq!(grid.row_gap, 0);
 }
 
-// Builder chain tests
-
 #[test]
 fn test_grid_builder_chain() {
     let grid = Grid::new()

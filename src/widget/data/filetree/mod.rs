@@ -31,7 +31,6 @@ pub struct FileTree {
     pub(crate) show_hidden: bool,
     /// Show file sizes
     pub(crate) show_sizes: bool,
-    /// Show icons
     pub(crate) show_icons: bool,
     /// Use simple one-column icons
     pub(crate) simple_icons: bool,
@@ -39,7 +38,6 @@ pub struct FileTree {
     pub(crate) natural_sort: bool,
     /// Sort directories first
     pub(crate) dirs_first: bool,
-    /// Colors
     pub(crate) selected_bg: Color,
     pub(crate) selected_fg: Color,
     pub(crate) dir_fg: Color,
@@ -410,8 +408,6 @@ mod tests {
     use crate::widget::theme::DISABLED_FG;
     use crate::widget::traits::{RenderContext, View};
 
-    // FileType tests
-
     #[test]
     fn test_file_type_icon() {
         assert_eq!(FileType::Directory.icon(), '📁');
@@ -537,8 +533,6 @@ mod tests {
         assert!(!file.is_dir());
     }
 
-    // FileEntry toggle tests
-
     #[test]
     fn test_file_entry_toggle_directory() {
         let mut dir = FileEntry::directory("src", "/src");
@@ -559,8 +553,6 @@ mod tests {
         file.toggle();
         assert!(!file.expanded); // Files don't toggle
     }
-
-    // FileEntry visible_entries tests
 
     #[test]
     fn test_file_entry_visible_entries_leaf() {

@@ -3,8 +3,6 @@
 use revue::style::Color;
 use revue::utils::gradient::types::*;
 
-// ColorStop tests
-
 #[test]
 fn test_color_stop_new() {
     let stop = ColorStop::new(0.5, Color::RED);
@@ -61,8 +59,6 @@ fn test_color_stop_copy() {
     assert_eq!(copied.position, 0.5);
 }
 
-// InterpolationMode tests
-
 #[test]
 fn test_interpolation_mode_default() {
     let mode = InterpolationMode::default();
@@ -91,8 +87,6 @@ fn test_interpolation_mode_equality() {
     assert_ne!(InterpolationMode::Rgb, InterpolationMode::Hsl);
 }
 
-// SpreadMode tests
-
 #[test]
 fn test_spread_mode_default() {
     let mode = SpreadMode::default();
@@ -120,8 +114,6 @@ fn test_spread_mode_equality() {
     assert_eq!(SpreadMode::Clamp, SpreadMode::Clamp);
     assert_ne!(SpreadMode::Clamp, SpreadMode::Repeat);
 }
-
-// GradientDirection tests
 
 #[test]
 fn test_gradient_direction_default() {

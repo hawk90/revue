@@ -229,8 +229,6 @@ fn test_switch_builder_chain() {
     assert!(row_of(&buffer, 0).ends_with("]Toggle    "));
 }
 
-// Style Tests
-
 #[test]
 fn test_switch_style_default() {
     let style = SwitchStyle::default();
@@ -261,8 +259,6 @@ fn test_switch_style_partial_eq() {
     assert_eq!(SwitchStyle::IOS, SwitchStyle::IOS);
     assert_ne!(SwitchStyle::Default, SwitchStyle::IOS);
 }
-
-// Key Handling Tests
 
 #[test]
 fn test_switch_handle_key_enter() {
@@ -309,8 +305,6 @@ fn test_switch_handle_key_invalid() {
     assert!(!s.handle_key(&Key::Char('z')));
     assert!(!s.is_on());
 }
-
-// Rendering Tests
 
 #[test]
 fn test_switch_render_default() {
@@ -560,8 +554,6 @@ fn test_switch_meta() {
     assert_eq!(meta.classes.len(), 2);
 }
 
-// Color Tests
-
 #[test]
 fn test_switch_render_with_custom_colors() {
     let s = Switch::new()
@@ -721,8 +713,6 @@ fn test_switch_render_ios_style() {
     assert_eq!(buffer.get(2, 0).unwrap().bg, knob.bg);
     assert!(knob.bg.is_some());
 }
-
-// Text Style Tests
 
 #[test]
 fn test_switch_render_text_style_on() {

@@ -617,8 +617,6 @@ mod tests {
         assert_eq!(picker.end_cursor_day, 15);
     }
 
-    // Render tests
-
     #[test]
     fn test_range_picker_render() {
         let picker = RangePicker::new()

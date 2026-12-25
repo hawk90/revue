@@ -122,8 +122,6 @@ fn test_tree_node_has_children_nested() {
     assert!(!node.children[0].children[0].has_children());
 }
 
-// Clone tests
-
 #[test]
 fn test_tree_node_clone_simple() {
     let node1 = TreeNode::new("Test");

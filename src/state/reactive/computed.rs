@@ -211,7 +211,6 @@ impl<T: Clone + Send + Sync + 'static> Drop for Computed<T> {
 mod tests {
     use super::*;
 
-    // Computed::new tests
     #[test]
     fn test_computed_new() {
         let c = Computed::new(|| 42);
@@ -237,7 +236,6 @@ mod tests {
         assert_eq!(c.get(), 20);
     }
 
-    // Computed::get tests
     #[test]
     fn test_computed_get_basic() {
         let c = Computed::new(|| 42);
@@ -263,7 +261,6 @@ mod tests {
         assert_eq!(v2, vec![1, 2, 3]);
     }
 
-    // Computed::invalidate tests
     #[test]
     fn test_computed_invalidate() {
         let c = Computed::new(|| 42);
@@ -287,7 +284,6 @@ mod tests {
         assert!(c.is_dirty());
     }
 
-    // Computed::is_dirty tests
     #[test]
     fn test_computed_is_dirty_initially() {
         let c = Computed::new(|| 42);
@@ -311,7 +307,6 @@ mod tests {
         assert!(c.is_dirty());
     }
 
-    // Computed::clone tests
     #[test]
     fn test_computed_clone_shares_cache() {
         let c1 = Computed::new(|| 42);

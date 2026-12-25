@@ -15,7 +15,6 @@ pub struct Timer {
     total_ms: u64,
     /// Remaining duration in milliseconds
     remaining_ms: u64,
-    /// State
     state: TimerState,
     /// Start instant (when running)
     started_at: Option<Instant>,
@@ -27,7 +26,6 @@ pub struct Timer {
     show_progress: bool,
     /// Progress bar width
     progress_width: u16,
-    /// Colors
     fg: Option<Color>,
     warning_fg: Option<Color>,
     danger_fg: Option<Color>,
@@ -39,7 +37,6 @@ pub struct Timer {
     title: Option<String>,
     /// Show large digits
     large_digits: bool,
-    /// Auto-restart
     auto_restart: bool,
     /// CSS styling properties (id, classes)
     props: WidgetProps,

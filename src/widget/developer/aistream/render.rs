@@ -7,7 +7,6 @@ use crate::widget::theme::LIGHT_GRAY;
 use crate::widget::traits::{RenderContext, View};
 
 impl AiStream {
-    /// Get visible text
     fn visible_text(&self) -> String {
         self.content.chars().take(self.visible_chars).collect()
     }

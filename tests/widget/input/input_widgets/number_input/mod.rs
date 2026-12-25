@@ -401,8 +401,6 @@ fn test_number_input_is_editing() {
     assert!(!input.is_editing());
 }
 
-// Display String Tests
-
 #[test]
 fn test_number_input_display_string_basic() {
     let input = NumberInput::new().value(42.0);
@@ -439,8 +437,6 @@ fn test_number_input_display_string_while_editing() {
     assert_eq!(input.display_string(), "50");
     assert_eq!(input.get_value(), 42.0);
 }
-
-// Rendering Tests
 
 #[test]
 fn test_number_input_render_prefix_value_suffix() {
@@ -797,8 +793,6 @@ fn test_number_input_disabled_ignores_keys() {
     assert_eq!(input.get_value(), 42.0);
     assert!(!input.is_editing());
 }
-
-// Clone Tests
 
 #[test]
 fn test_number_input_clone() {

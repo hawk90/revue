@@ -272,7 +272,6 @@ mod tests {
     use super::*;
     use std::time::Duration;
 
-    // AsyncTask tests
     #[test]
     fn test_async_task_spawn_and_wait() {
         let task = AsyncTask::spawn(|| 42);
@@ -361,7 +360,6 @@ mod tests {
         assert_eq!(result, Some(42));
     }
 
-    // Spinner tests
     #[test]
     fn test_spinner_frames_count() {
         assert_eq!(SPINNER_FRAMES.len(), 8);
@@ -403,7 +401,6 @@ mod tests {
         let _ = spinner_char(usize::MAX);
     }
 
-    // spawn_task tests
     #[test]
     fn test_spawn_task_int() {
         let (rx, handle) = spawn_task(|| 42);
@@ -437,7 +434,6 @@ mod tests {
         assert_eq!(rx.recv().unwrap(), 4950);
     }
 
-    // spawn_with_sender tests
     #[test]
     fn test_spawn_with_sender_single() {
         let rx = spawn_with_sender(|tx| {

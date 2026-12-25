@@ -2,8 +2,6 @@
 
 use revue::utils::tree::{Indent, TreeIcons, TreeItem};
 
-// TreeItem tests
-
 #[test]
 fn test_tree_item_new() {
     let item = TreeItem::new(5);
@@ -62,8 +60,6 @@ fn test_tree_item_clone() {
     assert_eq!(cloned.parent, Some(5));
     assert_eq!(cloned.depth, 1);
 }
-
-// TreeIcons tests
 
 #[test]
 fn test_tree_icons_default() {
@@ -125,8 +121,6 @@ fn test_tree_icons_custom() {
     assert_eq!(icons.collapse(true), "[+]");
     assert_eq!(icons.collapse(false), "[-]");
 }
-
-// Indent tests
 
 #[test]
 fn test_indent_default() {

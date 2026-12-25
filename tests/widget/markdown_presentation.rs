@@ -474,8 +474,6 @@ fn test_mode_setter() {
     assert_eq!(pres.current_mode(), ViewMode::Slides);
 }
 
-// Clone tests
-
 #[test]
 fn test_clone() {
     let pres1 = slides("# Test\n\nBody").bg(Color::BLACK).accent(Color::RED);

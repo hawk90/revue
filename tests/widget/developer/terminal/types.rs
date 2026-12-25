@@ -4,8 +4,6 @@ use revue::render::Modifier;
 use revue::style::Color;
 use revue::widget::{CursorStyle, TermCell, TermLine, TerminalAction};
 
-// TermCell tests
-
 #[test]
 fn test_term_cell_default() {
     let cell = TermCell::default();
@@ -71,8 +69,6 @@ fn test_term_cell_debug() {
     let debug_str = format!("{:?}", cell);
     assert!(debug_str.contains("TermCell"));
 }
-
-// TermLine tests
 
 #[test]
 fn test_term_line_new() {

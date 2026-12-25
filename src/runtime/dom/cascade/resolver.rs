@@ -68,7 +68,6 @@ struct CachedMatchedRules {
 /// LRU cache for matched rules
 /// Bounded size to prevent unbounded memory growth
 struct MatchCache {
-    /// Map from DomId to cached rules
     cache: HashMap<DomId, CachedMatchedRules>,
     /// LRU ordering (front = least recently used, back = most recently used)
     lru_order: VecDeque<DomId>,

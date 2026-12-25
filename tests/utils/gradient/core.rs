@@ -3,8 +3,6 @@
 use revue::style::Color;
 use revue::utils::gradient::{ColorStop, Gradient, InterpolationMode, SpreadMode};
 
-// Default tests
-
 #[test]
 fn test_gradient_default() {
     let gradient = Gradient::default();
@@ -90,8 +88,6 @@ fn test_gradient_from_colors_evenly_spaced() {
     assert_eq!(stops[1].position, 0.5);
     assert_eq!(stops[2].position, 1.0);
 }
-
-// Builder tests
 
 #[test]
 fn test_gradient_interpolation_builder() {
@@ -246,8 +242,6 @@ fn test_gradient_colors_multiple() {
     let colors = gradient.colors(10);
     assert_eq!(colors.len(), 10);
 }
-
-// Reverse tests
 
 #[test]
 fn test_gradient_reversed() {

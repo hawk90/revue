@@ -2,8 +2,6 @@
 
 use revue::widget::{CollapseMode, SidebarItem, SidebarSection};
 
-// SidebarItem::new tests
-
 #[test]
 fn test_sidebar_item_new() {
     let item = SidebarItem::new("test-id", "Test Label");
@@ -126,8 +124,6 @@ fn test_sidebar_item_nested_children() {
     assert!(!parent.children[0].children[0].has_children());
 }
 
-// SidebarSection::new tests
-
 #[test]
 fn test_sidebar_section_new_no_title() {
     let section = SidebarSection::new(vec![SidebarItem::new("a", "A"), SidebarItem::new("b", "B")]);
@@ -141,8 +137,6 @@ fn test_sidebar_section_new_empty() {
     assert!(section.title.is_none());
     assert!(section.items.is_empty());
 }
-
-// SidebarSection::titled tests
 
 #[test]
 fn test_sidebar_section_titled() {
@@ -164,8 +158,6 @@ fn test_sidebar_section_titled_empty_items() {
     assert!(section.items.is_empty());
 }
 
-// CollapseMode tests
-
 #[test]
 fn test_collapse_mode_default_is_expanded() {
     let mode = CollapseMode::default();
@@ -179,8 +171,6 @@ fn test_collapse_mode_partial_eq() {
     assert_eq!(CollapseMode::Auto, CollapseMode::Auto);
     assert_ne!(CollapseMode::Expanded, CollapseMode::Collapsed);
 }
-
-// FlattenedItem tests
 
 #[test]
 fn test_flattened_item_section() {
@@ -226,8 +216,6 @@ fn test_flattened_item_item_depth_zero() {
     }
 }
 
-// SidebarItem Clone tests
-
 #[test]
 fn test_sidebar_item_clone() {
     let item1 = SidebarItem::new("id", "label").icon('🏠');
@@ -235,8 +223,6 @@ fn test_sidebar_item_clone() {
     assert_eq!(item1.id, item2.id);
     assert_eq!(item1.icon, item2.icon);
 }
-
-// SidebarSection Clone tests
 
 #[test]
 fn test_sidebar_section_clone() {

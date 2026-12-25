@@ -251,8 +251,6 @@ fn test_get_content_with_markdown() {
     assert!(content.contains("Title") || content.contains("Paragraph"));
 }
 
-// Block count tests
-
 #[test]
 fn test_block_count_empty() {
     let editor = RichTextEditor::new();

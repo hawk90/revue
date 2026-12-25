@@ -238,8 +238,6 @@ fn test_badge_default() {
     assert!(buffer.get(0, 0).is_some());
 }
 
-// Dot badge tests
-
 #[test]
 fn test_badge_dot() {
     let b = Badge::dot();
@@ -294,8 +292,6 @@ fn test_helper_dot_badge() {
     d.render(&mut ctx);
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('●'));
 }
-
-// Render tests
 
 #[test]
 fn test_badge_render_default() {

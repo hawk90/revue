@@ -228,8 +228,6 @@ fn test_content_builder() {
     assert_eq!(stream.progress(), 0.0);
 }
 
-// Render tests
-
 #[test]
 fn test_ai_stream_render() {
     // Nothing typed yet: the block cursor sits at the origin.

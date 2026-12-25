@@ -358,8 +358,6 @@ fn test_scroll_percentage_zero_max_offset() {
     assert_eq!(sv.scroll_percentage(20), 0.0);
 }
 
-// Rendering tests
-
 #[test]
 fn test_scroll_view_render_basic() {
     let sv = ScrollView::new().content_height(100);
@@ -467,8 +465,6 @@ fn test_render_content_with_offset() {
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.symbol, '0'); // row 50
 }
-
-// Content area tests
 
 #[test]
 fn test_content_area_with_scrollbar() {

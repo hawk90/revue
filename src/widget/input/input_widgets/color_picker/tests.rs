@@ -226,8 +226,6 @@ fn test_color_picker_next_mode_from_hex() {
     assert_eq!(cp.mode, ColorPickerMode::Palette);
 }
 
-// Key handling tests
-
 #[test]
 fn test_color_picker_handle_key_palette_left() {
     let mut cp = ColorPicker::new().palette(ColorPalette::Basic);
@@ -503,8 +501,6 @@ fn test_color_picker_styled_view() {
     let meta = cp2.meta();
     assert!(meta.classes.iter().any(|c| c == "error"));
 }
-
-// Render tests
 
 #[test]
 fn test_render() {

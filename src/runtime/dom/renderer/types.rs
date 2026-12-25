@@ -9,7 +9,6 @@ use crate::style::{Style, StyleSheet};
 /// Manages the widget tree, computes styles via CSS cascade,
 /// and renders widgets with proper styling context.
 pub struct DomRenderer {
-    /// The DOM tree
     pub(crate) tree: DomTree,
     /// The stylesheet, owned by the renderer
     pub(crate) stylesheet: StyleSheet,

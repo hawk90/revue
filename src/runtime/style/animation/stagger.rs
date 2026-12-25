@@ -26,7 +26,6 @@ pub struct Stagger {
     count: usize,
     /// Delay between each item
     delay: Duration,
-    /// Starting delay
     start_delay: Duration,
     /// Easing for delay distribution
     easing: Option<EasingFn>,

@@ -30,13 +30,9 @@ pub struct JsonViewer {
     selection: KeyedSelection<Vec<usize>>,
     /// Where the rows are scrolled to
     scroll: ScrollState,
-    /// Show line numbers
     show_line_numbers: bool,
-    /// Indent size
     indent_size: u16,
-    /// Whether to show type badges
     show_type_badges: bool,
-    /// Search state
     search_state: SearchState,
     // Styling
     key_fg: Option<Color>,
@@ -52,7 +48,6 @@ pub struct JsonViewer {
     line_number_fg: Option<Color>,
     fg: Option<Color>,
     bg: Option<Color>,
-    /// Widget props
     props: WidgetProps,
 }
 

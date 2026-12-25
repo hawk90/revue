@@ -154,7 +154,6 @@ fn test_select_builder_chain() {
     assert_eq!(buffer.get(2, 1).unwrap().bg, Some(Color::BLUE));
     assert_eq!(buffer.get(2, 0).unwrap().bg, Some(Color::BLACK));
 }
-// Navigation Tests
 
 #[test]
 fn test_select_navigation() {
@@ -201,8 +200,6 @@ fn test_select_navigation_single() {
     s.select_prev();
     assert_eq!(s.selected_index(), 0);
 }
-
-// Toggle Tests
 
 #[test]
 fn test_select_toggle() {

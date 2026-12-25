@@ -16,29 +16,21 @@ use crate::{impl_props_builders, impl_styled_view};
 /// Stepper widget
 #[derive(Clone, Debug)]
 pub struct Stepper {
-    /// Steps
     steps: Vec<Step>,
     /// Current step index
     current: usize,
     /// A current step asked for before there were that many steps: applied
     /// when they come, so the builders work in either order (#1011)
     requested: Option<usize>,
-    /// Orientation
     orientation: StepperOrientation,
-    /// Style
     style: StepperStyle,
-    /// Show descriptions
     show_descriptions: bool,
-    /// Active color
     active_color: Color,
-    /// Completed color
     completed_color: Color,
     /// Pending color
     /// The color the builder named, if it named one - see #656.
     pending_color: Option<Color>,
-    /// Error color
     error_color: Color,
-    /// Connector color
     connector_color: Color,
     /// Show step numbers
     show_numbers: bool,

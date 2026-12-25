@@ -46,8 +46,6 @@ pub struct CiEnvironment {
 mod tests {
     use super::*;
 
-    // CiProvider tests
-
     #[test]
     fn test_ci_provider_variants() {
         let _ = CiProvider::GitHubActions;
@@ -79,8 +77,6 @@ mod tests {
         let debug = format!("{:?}", provider);
         assert!(debug.contains("Local"));
     }
-
-    // CiEnvironment tests
 
     #[test]
     fn test_ci_environment_new() {

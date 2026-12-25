@@ -2,8 +2,6 @@
 
 use revue::widget::RichTextEditor;
 
-// insert_char tests
-
 #[test]
 fn test_insert_char_newline() {
     let mut editor = RichTextEditor::new();

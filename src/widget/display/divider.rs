@@ -52,9 +52,7 @@ pub enum DividerStyle {
 /// ```
 #[derive(Clone)]
 pub struct Divider {
-    /// Orientation
     orientation: Orientation,
-    /// Style
     style: DividerStyle,
     /// The color the builder named, if it named one.
     ///
@@ -63,7 +61,6 @@ pub struct Divider {
     color: Option<Color>,
     /// Label (centered in the divider)
     label: Option<String>,
-    /// Label color
     label_color: Option<Color>,
     /// Margin (space before and after)
     margin: u16,

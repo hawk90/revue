@@ -282,8 +282,6 @@ fn test_alert_dismiss_not_dismissible() {
     assert!(a.is_dismissed());
 }
 
-// Key Handling Tests
-
 #[test]
 fn test_alert_handle_key_x() {
     let mut a = Alert::new("Test").dismissible(true);
@@ -330,8 +328,6 @@ fn test_alert_handle_key_other_keys() {
     assert!(!a.handle_key(&Key::Tab));
     assert!(!a.is_dismissed());
 }
-
-// AlertLevel Tests
 
 #[test]
 fn test_alert_level_info() {
@@ -424,8 +420,6 @@ fn test_alert_level_border_colors() {
     assert_ne!(warning_border, error_border);
 }
 
-// AlertVariant Tests
-
 #[test]
 fn test_alert_variant_default() {
     let variant = AlertVariant::default();
@@ -515,8 +509,6 @@ fn test_alert_error_helper() {
     assert!(row(&b, 1).contains("Error message"));
 }
 
-// Height Tests
-
 #[test]
 fn test_alert_height() {
     let minimal = Alert::new("msg").variant(AlertVariant::Minimal);
@@ -558,8 +550,6 @@ fn test_alert_height_dismissed() {
     dismissed.dismiss();
     assert_eq!(dismissed.height(), 0);
 }
-
-// Rendering Tests
 
 #[test]
 fn test_alert_render_filled() {

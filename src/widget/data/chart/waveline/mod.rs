@@ -57,7 +57,6 @@ pub struct Waveline {
     amplitude: f64,
     /// Show zero line
     show_baseline: bool,
-    /// Baseline color
     baseline_color: Color,
     /// Background color
     bg_color: Option<Color>,
@@ -65,7 +64,6 @@ pub struct Waveline {
     height: Option<u16>,
     /// Maximum data points to display
     max_points: Option<usize>,
-    /// Label
     label: Option<String>,
     /// CSS styling properties (id, classes)
     props: WidgetProps,

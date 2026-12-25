@@ -19,9 +19,7 @@ type CompositionCallback = Arc<dyn Fn(&CompositionEvent) + Send + Sync>;
 /// input method feeds. A terminal never does - see the
 /// [module docs](super#in-a-terminal).
 pub struct ImeState {
-    /// Current composition state
     state: CompositionState,
-    /// Current composing text
     composing_text: String,
     /// Cursor position within composition
     cursor: usize,

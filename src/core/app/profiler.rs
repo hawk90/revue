@@ -157,7 +157,6 @@ pub struct Metric {
     pub name: String,
     /// Metric type
     pub metric_type: MetricType,
-    /// Samples
     samples: Vec<Sample>,
     /// Maximum samples to keep
     max_samples: usize,
@@ -335,11 +334,9 @@ impl Default for FpsCounter {
 pub struct Profiler {
     /// Named metrics
     metrics: HashMap<String, Metric>,
-    /// FPS counter
     fps: FpsCounter,
     /// Profiling enabled
     enabled: bool,
-    /// Start time
     start_time: Instant,
 }
 

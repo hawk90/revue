@@ -351,8 +351,6 @@ fn test_resizable_apply_delta_never_below_one() {
     assert_eq!(r.size(), (1, 1));
 }
 
-// Aspect Ratio Tests
-
 #[test]
 fn test_resizable_aspect_ratio_preserved() {
     let mut r = Resizable::new(20, 10).preserve_aspect_ratio();
@@ -390,8 +388,6 @@ fn test_resizable_custom_aspect_ratio() {
     // 4:1 ratio: width 40 -> height 10
     assert_eq!(r.size(), (40, 10));
 }
-
-// Grid Snap Tests
 
 #[test]
 fn test_resizable_grid_snap_basic() {
@@ -553,8 +549,6 @@ fn test_resizable_set_hovered_different_corners() {
     }
 }
 
-// Content Area Tests
-
 #[test]
 fn test_resizable_content_area_border_style() {
     let r = Resizable::new(20, 10).style(ResizeStyle::Border);
@@ -700,8 +694,6 @@ fn test_resizable_key_respects_max_width() {
 
     assert_eq!(r.size(), (25, 10));
 }
-
-// Render Tests
 
 #[test]
 fn test_resizable_render_border_style() {

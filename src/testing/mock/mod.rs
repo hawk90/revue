@@ -130,8 +130,6 @@ mod tests {
         assert_eq!(state.change_count(), 2);
     }
 
-    // MockTerminal tests
-
     #[test]
     fn test_mock_terminal_default() {
         let term = MockTerminal::default();
@@ -174,8 +172,6 @@ mod tests {
         assert_eq!(cloned.size(), (120, 40));
     }
 
-    // MockTime tests
-
     #[test]
     fn test_mock_time_default() {
         let time = MockTime::default();
@@ -216,8 +212,6 @@ mod tests {
         assert_eq!(cloned.elapsed_ms(), 150);
     }
 
-    // SimulatedEvent tests
-
     #[test]
     fn test_simulated_event_key() {
         let event = SimulatedEvent::Key(KeyEvent::new(Key::Enter));
@@ -241,8 +235,6 @@ mod tests {
         let event = SimulatedEvent::Custom("test".to_string());
         assert!(matches!(event, SimulatedEvent::Custom(_)));
     }
-
-    // EventSimulator tests
 
     #[test]
     fn test_event_simulator_new() {
@@ -415,8 +407,6 @@ mod tests {
         assert_eq!(sim.len(), 3);
     }
 
-    // RenderCapture tests
-
     #[test]
     fn test_render_capture_new() {
         let capture = RenderCapture::new(80, 24);
@@ -530,8 +520,6 @@ mod tests {
         assert!(!diffs.is_empty());
         assert_eq!(diffs[0], (0, 0, 'A', 'B'));
     }
-
-    // MockState tests
 
     #[test]
     fn test_mock_state_get() {

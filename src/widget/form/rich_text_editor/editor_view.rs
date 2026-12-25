@@ -48,7 +48,6 @@ fn format_modifier(format: &TextFormat) -> Modifier {
 }
 
 impl RichTextEditor {
-    /// Render editor
     pub(super) fn render_editor(
         &self,
         ctx: &mut RenderContext,

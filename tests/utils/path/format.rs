@@ -115,8 +115,6 @@ fn test_path_display_max_width_keeps_wide_path_that_fits_in_columns() {
     assert_eq!(display.max_width(11).format("/홈/파일.txt"), "…/파일.txt");
 }
 
-// abbreviate_path tests
-
 #[test]
 fn test_abbreviate_path_short_path() {
     let path = "/usr/bin";
@@ -140,8 +138,6 @@ fn test_abbreviate_path_no_leading_slash() {
     let result = abbreviate_path(path);
     assert!(result.contains("file.txt"));
 }
-
-// abbreviate_path_keep tests
 
 #[test]
 fn test_abbreviate_path_keep_zero() {
@@ -177,8 +173,6 @@ fn test_abbreviate_path_keep_with_leading_slash() {
     let result = abbreviate_path_keep(path, 1);
     assert!(result.starts_with('/'));
 }
-
-// relative_to tests
 
 #[test]
 fn test_relative_to_direct_child() {

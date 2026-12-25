@@ -24,13 +24,11 @@ pub struct StatusBar {
     center: Vec<StatusSection>,
     /// Right-aligned sections
     right: Vec<StatusSection>,
-    /// Position
     position: StatusBarPosition,
     /// Background color: `None` takes the stylesheet's, else [`DARK_BG`]
     bg: Option<Color>,
     /// Default foreground color
     fg: Option<Color>,
-    /// Key hints
     key_hints: Vec<KeyHint>,
     /// Key hint foreground
     key_fg: Color,

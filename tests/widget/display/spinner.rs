@@ -137,8 +137,6 @@ fn test_spinner_builder_classes_no_duplicates() {
     assert!(classes.contains(&"other".to_string()));
 }
 
-// Spinner Style Tests
-
 #[test]
 fn test_spinner_style_dots_default() {
     let s = Spinner::new();

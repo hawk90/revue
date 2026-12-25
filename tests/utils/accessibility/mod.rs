@@ -14,8 +14,6 @@ use revue::utils::accessibility::{
 };
 use serial_test::serial;
 
-// Role tests
-
 #[test]
 #[serial]
 fn test_role_name() {
@@ -40,8 +38,6 @@ fn test_role_landmark() {
     assert!(Role::Main.is_landmark());
     assert!(!Role::Button.is_landmark());
 }
-
-// AccessibleNode tests
 
 #[test]
 #[serial]

@@ -320,7 +320,6 @@ impl DiffViewer {
         }
     }
 
-    /// Render header
     fn render_header(&self, ctx: &mut RenderContext, half_width: u16) {
         let header_bg = self.colors.header_bg;
         let name_cell = |ch: char| {

@@ -269,8 +269,6 @@ fn test_option_entry_debug() {
     assert!(debug_str.contains("Option"));
 }
 
-// OptionList::new tests
-
 #[test]
 fn test_option_list_new_default_values() {
     let list = OptionList::new();
@@ -595,8 +593,6 @@ fn test_separator_char_blank() {
     let list = OptionList::new().separator_style(SeparatorStyle::Blank);
     assert_eq!(list.__test_separator_char(), " ");
 }
-
-// OptionList Default tests
 
 #[test]
 fn test_option_list_default() {

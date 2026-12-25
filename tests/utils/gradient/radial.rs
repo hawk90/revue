@@ -149,8 +149,6 @@ fn test_radial_gradient_large_radius() {
     let _ = center_color;
 }
 
-// colors_2d tests
-
 #[test]
 fn test_radial_gradient_colors_2d_size() {
     let radial = RadialGradient::circular(Color::RED, Color::BLUE);

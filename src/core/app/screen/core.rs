@@ -28,7 +28,6 @@ struct TransitionState {
     _transition: Transition,
     /// Start time
     start: Instant,
-    /// Duration
     duration: Duration,
     /// Whether entering or exiting; nothing reads it
     _entering: bool,

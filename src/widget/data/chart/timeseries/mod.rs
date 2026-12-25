@@ -29,31 +29,23 @@ use types::{TimeFormat as Format, TimeRange as Range};
 pub struct TimeSeries {
     /// Chart title
     title: Option<String>,
-    /// Data series
     series: Vec<TimeSeriesData>,
-    /// Time format
     time_format: TimeFormat,
-    /// Time range
     time_range: TimeRange,
     /// Y-axis label
     y_label: Option<String>,
-    /// Show grid
     show_grid: bool,
     /// The grid lines' style; unset, the dashed `┄`
     grid_style: Option<GridStyle>,
-    /// Show legend
     show_legend: bool,
     /// Y-axis min value
     y_min: Option<f64>,
     /// Y-axis max value
     y_max: Option<f64>,
-    /// Markers
     markers: Vec<TimeMarker>,
     /// Background color
     bg_color: Option<Color>,
-    /// Grid color
     grid_color: Color,
-    /// Height
     height: Option<u16>,
     /// CSS styling properties (id, classes)
     props: WidgetProps,

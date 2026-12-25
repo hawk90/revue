@@ -182,7 +182,6 @@ mod tests {
     use super::*;
     use std::sync::atomic::{AtomicI32, Ordering};
 
-    // Effect::new tests
     #[test]
     fn test_effect_new_runs_immediately() {
         let count = Arc::new(AtomicI32::new(0));
@@ -208,7 +207,6 @@ mod tests {
         assert!(executed.load(Ordering::SeqCst));
     }
 
-    // Effect::lazy tests
     #[test]
     fn test_effect_lazy_does_not_run_immediately() {
         let count = Arc::new(AtomicI32::new(0));
@@ -238,7 +236,6 @@ mod tests {
         assert_eq!(count.load(Ordering::SeqCst), 1);
     }
 
-    // Effect::run tests
     #[test]
     fn test_effect_run_multiple_times() {
         let count = Arc::new(AtomicI32::new(0));
@@ -255,7 +252,6 @@ mod tests {
         assert_eq!(count.load(Ordering::SeqCst), 3);
     }
 
-    // Effect::stop tests
     #[test]
     fn test_effect_stop_prevents_running() {
         let count = Arc::new(AtomicI32::new(0));
@@ -274,7 +270,6 @@ mod tests {
         assert_eq!(count.load(Ordering::SeqCst), 1);
     }
 
-    // Effect::resume tests
     #[test]
     fn test_effect_resume_allows_running() {
         let count = Arc::new(AtomicI32::new(0));
@@ -293,7 +288,6 @@ mod tests {
         assert_eq!(count.load(Ordering::SeqCst), 1);
     }
 
-    // Effect::is_active tests
     #[test]
     fn test_effect_is_active_initially() {
         let effect = Effect::new(|| {});
@@ -317,7 +311,6 @@ mod tests {
         assert!(effect.is_active());
     }
 
-    // Effect::id tests
     #[test]
     fn test_effect_id_returns_value() {
         let effect = Effect::new(|| {});
@@ -334,7 +327,6 @@ mod tests {
         assert_ne!(effect1.id(), effect2.id());
     }
 
-    // Effect::lazy is_active tests
     #[test]
     fn test_effect_lazy_is_active_initially() {
         let effect = Effect::lazy(|| {});

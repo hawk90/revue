@@ -33,7 +33,6 @@ pub struct ScatterChart {
     title: Option<String>,
     /// Background color
     bg_color: Option<Color>,
-    /// Border color
     border_color: Option<Color>,
     /// Widget properties
     props: WidgetProps,

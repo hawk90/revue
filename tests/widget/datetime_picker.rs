@@ -528,8 +528,6 @@ fn test_datetime_picker_time_only_no_tab_switch() {
     assert_eq!(picker.get_mode(), DateTimeMode::Time);
 }
 
-// Vim Key Tests
-
 #[test]
 fn test_datetime_picker_vim_keys_date_mode() {
     let mut picker = datetime_picker().selected_date(Date::new(2025, 6, 15));
@@ -549,8 +547,6 @@ fn test_datetime_picker_vim_keys_time_mode() {
     assert!(picker.handle_key(&Key::Char('k'))); // increment
     assert!(picker.handle_key(&Key::Char('j'))); // decrement
 }
-
-// Time Field Navigation Tests
 
 #[test]
 fn test_datetime_picker_time_field_navigation() {
@@ -686,8 +682,6 @@ fn test_datetime_picker_time_wrap_second_down() {
     picker.handle_key(&Key::Down);
     assert_eq!(picker.get_time().second, 59);
 }
-
-// Rendering Tests
 
 #[test]
 fn test_datetime_picker_render_basic() {
@@ -947,8 +941,6 @@ fn test_datetime_picker_time_operations_sequence() {
     picker.handle_key(&Key::Up);
     assert_eq!(picker.get_time().second, 46);
 }
-
-// Clone Tests
 
 fn render_picker(picker: &DateTimePicker) -> Buffer {
     let mut buffer = Buffer::new(30, 15);

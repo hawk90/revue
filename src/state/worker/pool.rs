@@ -13,7 +13,6 @@ use crate::utils::lock as lock_util;
 
 /// Shared state between pool and workers
 struct SharedState {
-    /// Task queue
     queue: TaskQueue,
     /// Shutdown flag
     shutdown: bool,

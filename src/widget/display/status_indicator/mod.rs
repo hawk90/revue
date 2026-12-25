@@ -92,7 +92,6 @@ use crate::{impl_styled_view, impl_widget_builders};
 /// Shows online/offline/busy states with consistent visual styling.
 #[derive(Clone)]
 pub struct StatusIndicator {
-    /// Current status
     status: Status,
     /// Size variant
     size: StatusSize,
@@ -104,7 +103,6 @@ pub struct StatusIndicator {
     pulsing: bool,
     /// Animation frame counter
     frame: usize,
-    /// Widget state
     state: WidgetState,
     /// Widget properties
     props: WidgetProps,

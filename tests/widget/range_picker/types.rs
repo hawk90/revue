@@ -2,8 +2,6 @@
 
 use revue::widget::{Date, PresetRange, RangeFocus};
 
-// PresetRange::common() tests
-
 #[test]
 fn test_preset_range_common_not_empty() {
     let common = PresetRange::common();

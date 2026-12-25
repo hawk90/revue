@@ -137,8 +137,6 @@ fn test_modal_border_colors() {
     assert_eq!(m.border_fg, Some(Color::MAGENTA));
 }
 
-// Modal builder chain tests
-
 #[test]
 fn test_modal_builder_chain_full() {
     let m = Modal::new()

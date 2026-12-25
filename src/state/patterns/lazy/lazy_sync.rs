@@ -14,7 +14,6 @@ where
     value: Arc<RwLock<Option<T>>>,
     /// The loader function
     loader: Arc<Mutex<Option<F>>>,
-    /// Current state
     state: Arc<RwLock<LoadState>>,
 }
 

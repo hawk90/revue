@@ -71,7 +71,6 @@ pub struct SearchBar {
     parse_error: Option<ParseError>,
     /// Placeholder text
     placeholder: String,
-    /// Width
     width: u16,
     /// Whether input is focused
     focused: bool,

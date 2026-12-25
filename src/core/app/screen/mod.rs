@@ -22,7 +22,6 @@ mod tests {
     use super::*;
     use std::time::Duration;
 
-    // ScreenId tests
     #[test]
     fn test_screen_id_new() {
         let id = ScreenId::new("home");
@@ -57,7 +56,6 @@ mod tests {
         assert_ne!(id1, id3);
     }
 
-    // Transition tests
     #[test]
     fn test_transition_default() {
         let t = Transition::default();
@@ -78,7 +76,6 @@ mod tests {
         assert_eq!(t, cloned);
     }
 
-    // ScreenMode tests
     #[test]
     fn test_screen_mode_default() {
         let mode = ScreenMode::default();
@@ -92,7 +89,6 @@ mod tests {
         assert_eq!(ScreenMode::Popup, ScreenMode::Popup);
     }
 
-    // ScreenEvent tests
     #[test]
     fn test_screen_event_clone() {
         let event = ScreenEvent::Mount;
@@ -118,7 +114,6 @@ mod tests {
         }
     }
 
-    // ScreenResult tests
     #[test]
     fn test_screen_result_default() {
         let result = ScreenResult::default();
@@ -138,7 +133,6 @@ mod tests {
         assert!(matches!(result, ScreenResult::Push(_)));
     }
 
-    // ScreenConfig tests
     #[test]
     fn test_screen_config_default() {
         let config = ScreenConfig::default();
@@ -187,7 +181,6 @@ mod tests {
         assert_eq!(config.title, Some("Settings".to_string()));
     }
 
-    // ScreenManager tests
     #[test]
     fn test_screen_manager_new() {
         let manager = ScreenManager::new();

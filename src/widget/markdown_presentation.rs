@@ -75,7 +75,6 @@ pub struct MarkdownPresentation {
     source: String,
     /// Parsed slides
     nav: SlideNav,
-    /// Current viewing mode
     mode: ViewMode,
     /// Where the preview's rows are scrolled to
     scroll: ScrollState,
@@ -102,9 +101,7 @@ pub struct MarkdownPresentation {
     /// Heading color
     /// The color the builder named, if it named one - see #656.
     heading_fg: Option<Color>,
-    /// Link color
     link_fg: Color,
-    /// Code color
     code_fg: Color,
     /// Widget properties
     props: WidgetProps,
@@ -556,7 +553,6 @@ impl MarkdownPresentation {
         ctx.fill_box_background(bg);
     }
 
-    /// Render mode indicator
     fn render_mode_indicator(&self, ctx: &mut RenderContext, mode_text: &str) {
         let area = ctx.area;
         let text = format!(" {} ", mode_text);

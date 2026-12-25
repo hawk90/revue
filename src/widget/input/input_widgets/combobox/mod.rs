@@ -57,7 +57,6 @@ pub struct Combobox {
     pub(super) selected_idx: usize,
     /// Filtered option indices
     pub(super) filtered: Vec<usize>,
-    /// Filter mode
     pub(super) filter_mode: FilterMode,
     /// Allow custom values not in options
     pub(super) allow_custom: bool,
@@ -69,7 +68,6 @@ pub struct Combobox {
     pub(super) placeholder: String,
     /// Loading state
     pub(super) loading: bool,
-    /// Loading text
     pub(super) loading_text: String,
     /// Empty state text
     pub(super) empty_text: String,

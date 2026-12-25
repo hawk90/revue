@@ -5,8 +5,6 @@ use revue::utils::accessibility::{
     AccessibleNode, AccessibleState, Role,
 };
 
-// AriaAttribute::name() tests
-
 #[test]
 fn test_aria_attribute_name_role() {
     assert_eq!(AriaAttribute::Role("button".to_string()).name(), "role");
@@ -186,8 +184,6 @@ fn test_aria_attribute_name_custom() {
         "data-custom"
     );
 }
-
-// AriaAttribute::value() tests
 
 #[test]
 fn test_aria_attribute_value_role() {
@@ -387,8 +383,6 @@ fn test_aria_attribute_value_custom() {
     );
 }
 
-// LiveRegion tests
-
 #[test]
 fn test_live_region_off_as_str() {
     assert_eq!(LiveRegion::Off.as_str(), "off");
@@ -429,8 +423,6 @@ fn test_live_region_partial_eq() {
     assert_eq!(LiveRegion::Polite, LiveRegion::Polite);
     assert_ne!(LiveRegion::Polite, LiveRegion::Off);
 }
-
-// AriaBuilder tests
 
 #[test]
 fn test_aria_builder_new() {

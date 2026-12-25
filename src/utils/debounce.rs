@@ -43,7 +43,6 @@ pub enum Edge {
 /// Useful for search inputs, resize handlers, etc.
 #[derive(Clone, Debug)]
 pub struct Debouncer {
-    /// Delay duration
     delay: Duration,
     /// Last call time
     last_call: Option<Instant>,

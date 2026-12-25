@@ -290,8 +290,6 @@ After.",
     assert!(md.line_count() >= 3);
 }
 
-// Rendering Tests
-
 #[test]
 fn test_markdown_render_heading_bold() {
     let mut buffer = Buffer::new(80, 24);

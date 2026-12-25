@@ -668,8 +668,6 @@ fn test_section_builder_chain() {
     assert_eq!(section.priority, 3);
 }
 
-// KeyHint Tests
-
 #[test]
 fn test_key_hint_new() {
     let hint = KeyHint::new("^X", "Exit");
@@ -1309,8 +1307,6 @@ fn test_statusbar_inline_override_css() {
     assert_eq!(cell.bg, Some(Color::YELLOW));
 }
 
-// Meta Tests
-
 #[test]
 fn test_statusbar_meta() {
     let bar = StatusBar::new()
@@ -1379,8 +1375,6 @@ fn test_statusbar_full_builder_chain() {
     assert!(bar.has_class("status"));
     assert!(bar.has_class("complex"));
 }
-
-// Clone Tests
 
 #[test]
 fn test_status_section_clone() {

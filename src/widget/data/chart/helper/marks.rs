@@ -118,7 +118,6 @@ impl Chart {
         }
     }
 
-    /// Draw area fill
     pub(super) fn draw_area_fill(
         &self,
         ctx: &mut RenderContext,

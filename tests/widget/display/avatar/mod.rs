@@ -767,8 +767,6 @@ fn test_avatar_initials_uppercase() {
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('J'));
 }
 
-// Color Generation Tests
-
 #[test]
 fn test_avatar_color_generation_different_names() {
     let a1 = Avatar::new("Alice");
@@ -916,8 +914,6 @@ fn test_avatar_shape_default() {
     assert!(medium != draw(avatar("Test").square()));
     assert!(medium != draw(avatar("Test").rounded()));
 }
-
-// Modifier Tests
 
 #[test]
 fn test_avatar_render_bold_modifier() {

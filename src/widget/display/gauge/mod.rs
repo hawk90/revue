@@ -30,11 +30,9 @@ pub struct Gauge {
     height: u16,
     /// Label format
     label: Option<String>,
-    /// Label position
     label_position: LabelPosition,
     /// Show percentage
     show_percent: bool,
-    /// Filled color
     fill_color: Option<Color>,
     /// Filled background color
     fill_bg: Option<Color>,
@@ -42,7 +40,6 @@ pub struct Gauge {
     empty_color: Color,
     /// Empty background color
     empty_bg: Option<Color>,
-    /// Border color
     border_color: Option<Color>,
     /// Warning threshold (0.0-1.0)
     warning_threshold: Option<f64>,
@@ -51,13 +48,10 @@ pub struct Gauge {
     /// The thresholds flag values at or below them (a battery running low)
     /// rather than at or above them
     thresholds_below: bool,
-    /// Warning color
     warning_color: Color,
-    /// Critical color
     critical_color: Color,
     /// Segments count (for segmented style)
     segments: u16,
-    /// Title
     title: Option<String>,
     /// Widget properties
     props: WidgetProps,

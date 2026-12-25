@@ -20,7 +20,6 @@ use crate::{impl_props_builders, impl_styled_view};
 /// Advanced Log Viewer widget
 #[derive(Clone)]
 pub struct LogViewer {
-    /// All log entries
     entries: Vec<LogEntry>,
     /// A sequence id per entry, parallel to `entries`: the selection's key.
     /// `line_number` comes from the caller in `push_entry` and can repeat.
@@ -34,17 +33,13 @@ pub struct LogViewer {
     scroll: ScrollState,
     /// The selected entry, by id
     selection: KeyedSelection<u64>,
-    /// Current filter
     filter: LogFilter,
     /// Search query (matched case-insensitively as plain text)
     search_query: String,
-    /// Search matches
     search_matches: Vec<SearchMatch>,
     /// Current search match index
     search_index: usize,
-    /// Show line numbers
     show_line_numbers: bool,
-    /// Show timestamps
     show_timestamps: bool,
     /// Show log levels
     show_levels: bool,
@@ -58,19 +53,14 @@ pub struct LogViewer {
     max_entries: usize,
     /// Background color
     bg: Option<Color>,
-    /// Line number color
     line_number_fg: Color,
-    /// Timestamp color
     timestamp_fg: Color,
-    /// Source color
     source_fg: Color,
-    /// Search highlight color
     search_highlight_bg: Color,
     /// Bookmark indicator color
     bookmark_fg: Color,
     /// Selected line background
     selected_bg: Color,
-    /// Widget props
     props: WidgetProps,
 }
 

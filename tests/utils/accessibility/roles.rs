@@ -2,8 +2,6 @@
 
 use revue::utils::accessibility::Role;
 
-// Role::name() tests
-
 #[test]
 fn test_role_name_generic() {
     assert_eq!(Role::Generic.name(), "generic");
@@ -189,8 +187,6 @@ fn test_role_name_toolbar() {
     assert_eq!(Role::Toolbar.name(), "toolbar");
 }
 
-// Role::is_interactive() tests
-
 #[test]
 fn test_role_button_is_interactive() {
     assert!(Role::Button.is_interactive());
@@ -295,8 +291,6 @@ fn test_role_status_not_interactive() {
 fn test_role_progress_not_interactive() {
     assert!(!Role::Progress.is_interactive());
 }
-
-// Role::is_landmark() tests
 
 #[test]
 fn test_role_navigation_is_landmark() {

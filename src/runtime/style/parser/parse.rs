@@ -500,7 +500,6 @@ fn without_important(value: &str) -> &str {
     }
 }
 
-/// Parse a @keyframes block
 fn parse_keyframes_block(
     css: &str,
     mut pos: usize,

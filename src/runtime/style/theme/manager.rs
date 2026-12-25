@@ -14,7 +14,6 @@ pub struct ThemeManager {
     themes: HashMap<String, Theme>,
     /// Current theme ID
     current_id: String,
-    /// Theme change listeners
     listeners: Vec<ThemeChangeListener>,
     /// Light theme ID for toggling
     light_theme: String,

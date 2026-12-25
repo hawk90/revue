@@ -536,8 +536,6 @@ fn test_move_focus_without_position() {
     assert!(!fm.move_focus(Direction::Right));
 }
 
-// Single Widget Tests
-
 #[test]
 fn test_focus_next_with_single_widget() {
     let mut fm = FocusManager::new();

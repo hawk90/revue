@@ -48,13 +48,11 @@ pub struct EventLogger {
     max_events: usize,
     /// Next event ID
     next_id: u64,
-    /// Current filter
     filter: EventFilter,
     /// Selected event index
     selected: Option<usize>,
     /// Scroll offset
     scroll: usize,
-    /// Is paused
     paused: bool,
     /// Unused: each event's age is counted from its own timestamp
     _start_time: Instant,

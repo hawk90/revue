@@ -389,7 +389,6 @@ impl Default for A11yTestRunner {
 
 /// Keyboard-only navigation simulator
 pub struct KeyboardNavigator {
-    /// Current focus index
     focus_index: usize,
     /// Interactive widget IDs in tab order
     tab_order: Vec<String>,

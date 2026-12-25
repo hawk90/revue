@@ -10,7 +10,6 @@ use crate::widget::theme::DARK_GRAY;
 use crate::widget::traits::RenderContext;
 
 impl Chart {
-    /// Draw legend
     pub(super) fn draw_legend(&self, ctx: &mut RenderContext, plot: &PlotLayout, chrome: Color) {
         let PlotLayout {
             inner_x,
