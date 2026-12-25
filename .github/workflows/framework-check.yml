@@ -60,7 +60,7 @@ jobs:
           if [ -z "$EXISTING" ]; then
             gh issue create \
               --title "📊 Framework comparison table needs review" \
-              --label "documentation,maintenance" \
+              --label "documentation" \
               --body "$(cat <<'BODY'
           The framework comparison table in README.md has not been verified in over 90 days.
 

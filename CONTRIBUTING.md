@@ -499,6 +499,40 @@ Version is determined automatically based on Conventional Commits:
 
 ---
 
+## Issues, Labels and Milestones
+
+Each field answers one question, so nothing is recorded twice.
+
+**Milestone: when does it ship?** One milestone is one release.
+- A bug fix that adds no public API and deprecates nothing goes to a patch (3.x.Y).
+- Anything else that keeps 3.x compatible goes to a minor (3.X.0). A breaking change goes to the next major.
+- `Tooling` holds CI, release and repository work that ships in no version.
+- Internal audits and tracking issues that belong to no release have no milestone.
+
+**Type: what kind of work?** Exactly one: `bug`, `feature`, `refactor`, `performance`, `tests`, `documentation`, `ci`, or `design` (a decision to settle before the code).
+
+**Area: where in the code?** Exactly one, the area where the fix goes. Audits and tracking issues have none.
+
+| Label | Covers |
+|---|---|
+| `widget` | Widgets |
+| `layout` | Layout engine and layout containers |
+| `style` | CSS parsing, themes and animation |
+| `dom` | DOM tree, selectors and cascade |
+| `render` | Buffer, terminal output, text and images |
+| `reactive` | Signals, stores and state patterns |
+| `event` | Events, focus, keys and accessibility |
+| `core` | App loop, screens, workers, plugins and shared helpers |
+| `tools` | CI, CLI, devtools, test helpers and editor extensions |
+
+**4.0 phase:** an open 4.0.0 issue also has one of `4.0-P0` to `4.0-P7`, the phase in which it can be closed. The order is in [#1151](https://github.com/hawk90/revue/issues/1151).
+
+**Status, only when it applies:** `needs-info` (waiting for the reporter; after 60 quiet days it becomes `stale`, and 14 days later it closes), `good first issue`, `help wanted`.
+
+Pull requests need no type or area label: the title has both. `perf-accepted`, `dependencies` and `autorelease: *` are read or set by automation. Before adding a label, name the question it answers that no field above does.
+
+---
+
 ## Getting Help
 
 - **[GitHub Issues](https://github.com/hawk90/revue/issues)** - Bug reports and feature requests
