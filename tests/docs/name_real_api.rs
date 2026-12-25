@@ -28,32 +28,8 @@ use std::path::{Path, PathBuf};
 /// Docs legitimately name these; this crate does not define them.
 const EXTERNAL: &[&str] = &[
     // std
-    "Arc",
-    "Box",
-    "Default",
-    "Duration",
-    "Err",
-    "HashMap",
-    "Instant",
-    "None",
-    "Ok",
-    "Option",
-    "Ordering",
-    "PathBuf",
-    "Rc",
-    "RefCell",
-    "Result",
-    "Self",
-    "Some",
-    "String",
-    "Vec",
-    "f64",
-    // dependencies named in TECH_STACK.md and the performance guide
-    "ClearType",
-    "ImageReader",
-    "KeyCode",
-    "Parser",
-    "UnicodeWidthChar",
+    "Arc", "Box", "Default", "Duration", "Err", "HashMap", "Instant", "None", "Ok", "Option",
+    "Ordering", "PathBuf", "Rc", "RefCell", "Result", "Self", "Some", "String", "Vec", "f64",
 ];
 
 /// Types an example defines for itself.

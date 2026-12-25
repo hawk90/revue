@@ -168,7 +168,7 @@ impl View for Counter {
 - [**System Architecture**](ARCHITECTURE.md) - Design overview and components
 - [**Features**](FEATURES.md) - Overview and design notes (status: [specs/features.yaml](specs/features.yaml))
 - [**Framework Comparison**](FRAMEWORK_COMPARISON.md) - vs Textual, ratatui, r3bl_tui, tui-realm, iocraft
-- [**Tech Stack**](TECH_STACK.md) - Dependencies and tools
+- [**Tech Stack**](TECH_STACK.md) - What Revue builds itself, and why
 
 ---
 
