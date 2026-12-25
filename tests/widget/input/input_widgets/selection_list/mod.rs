@@ -11,7 +11,7 @@ use revue::widget::{
 
 mod view;
 
-// 생성자 및 빌더 메서드 테스트
+// Constructor and builder tests
 
 #[test]
 fn test_selection_list_new_with_strings() {
@@ -62,7 +62,6 @@ fn test_selection_list_style_builder() {
 #[test]
 fn test_selection_list_show_checkboxes_true() {
     let list = SelectionList::new(vec!["A", "B"]).show_checkboxes(true);
-    // Should use Checkbox style
     let mut buffer = Buffer::new(20, 5);
     let area = Rect::new(0, 0, 20, 3);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -88,7 +87,6 @@ fn test_selection_list_show_checkboxes_false() {
 #[test]
 fn test_selection_list_max_selections() {
     let list = SelectionList::new(vec!["A", "B", "C", "D"]).max_selections(2);
-    // max_selections affects behavior - verify through interaction
     let mut list = list;
     list.toggle(0);
     list.toggle(1);
@@ -122,7 +120,7 @@ fn test_selection_list_show_descriptions() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     list.render(&mut ctx);
 
-    // Verify rendering succeeded
+    // Only that the first cell exists; what is drawn is not checked
     let first_cell = buffer.get(0, 0);
     assert!(first_cell.is_some());
 
@@ -182,7 +180,7 @@ fn test_selection_list_builder_chain() {
     assert!(list.is_selected(0));
 }
 
-// Helper 함수 테스트
+// Helper function tests
 
 #[test]
 fn test_selection_list_helper() {
@@ -210,7 +208,7 @@ fn test_selection_item_from_str() {
     assert_eq!(item.text, "Test");
 }
 
-// SelectionItem 빌더 메서드 테스트
+// SelectionItem builder tests
 
 #[test]
 fn test_selection_item_new() {
@@ -261,7 +259,7 @@ fn test_selection_item_builder_chain() {
     assert!(!item.disabled);
 }
 
-// 선택 동작 테스트 - 기본
+// Selection tests
 
 #[test]
 fn test_selection_list_is_selected() {
@@ -285,7 +283,7 @@ fn test_selection_list_get_selected_empty() {
     assert_eq!(selected.len(), 0);
 }
 
-// 선택 동작 테스트 - 토글
+// Toggle tests
 
 #[test]
 fn test_selection_list_toggle_select() {
@@ -360,7 +358,7 @@ fn test_selection_list_toggle_highlighted() {
     assert!(list.is_selected(1));
 }
 
-// 선택 동작 테스트 - select/deselect
+// select and deselect tests
 
 #[test]
 fn test_selection_list_select() {
@@ -416,7 +414,7 @@ fn test_selection_list_deselect_with_min_selections() {
     assert!(list.is_selected(1));
 }
 
-// 선택 동작 테스트 - select_all/deselect_all
+// select_all and deselect_all tests
 
 #[test]
 fn test_selection_list_select_all() {
@@ -464,7 +462,7 @@ fn test_selection_list_deselect_all_with_min_selections() {
     assert_eq!(list.get_selected().len(), 1); // Keeps min_selections
 }
 
-// 선택 값 조회 테스트
+// Selected value tests
 
 #[test]
 fn test_selection_list_get_selected_values_with_text() {
@@ -502,7 +500,7 @@ fn test_selection_list_get_selected_items_empty() {
     assert_eq!(items.len(), 0);
 }
 
-// 내비게이션 테스트
+// Navigation tests
 
 #[test]
 fn test_selection_list_highlight_navigation() {
@@ -527,8 +525,7 @@ fn test_selection_list_highlight_empty_list() {
     list.highlight_previous();
     list.highlight_first();
     list.highlight_last();
-    // Nothing to toggle and no item rows (the scroll marker shown here is
-    // #973)
+    // Nothing to toggle, and no item rows
     assert_eq!(highlighted(&list), None);
     let shown = rows(&list);
     assert!(shown.iter().any(|r| r.starts_with("↑↓: Navigate")));
@@ -553,7 +550,7 @@ fn test_selection_list_highlight_with_scrolling() {
     assert_eq!(highlighted(&list), Some(0));
 }
 
-// 렌더링 테스트 - 기본
+// Rendering tests
 
 #[test]
 fn test_selection_list_render_basic() {
@@ -594,7 +591,7 @@ fn test_selection_list_render_empty() {
     assert!((0..3).all(|y| (0..20).all(|x| buffer.get(x, y).unwrap().symbol == ' ')));
 }
 
-// 렌더링 테스트 - 스타일별
+// Rendering tests: styles
 
 #[test]
 fn test_selection_list_render_checkbox_style() {
@@ -608,7 +605,6 @@ fn test_selection_list_render_checkbox_style() {
 
     list.render(&mut ctx);
 
-    // Check for checkbox brackets
     let mut found_bracket = false;
     for y in 0..area.height {
         for x in 0..area.width {
@@ -638,7 +634,6 @@ fn test_selection_list_render_bullet_style() {
 
     list.render(&mut ctx);
 
-    // Check for bullet symbols
     let mut found_bullet = false;
     for y in 0..area.height {
         for x in 0..area.width {
@@ -684,7 +679,6 @@ fn test_selection_list_render_bracket_style() {
 
     list.render(&mut ctx);
 
-    // Check for bracket symbols
     let mut found_bracket = false;
     for y in 0..area.height {
         for x in 0..area.width {
@@ -702,7 +696,7 @@ fn test_selection_list_render_bracket_style() {
     assert!(found_bracket);
 }
 
-// 렌더링 테스트 - 비활성화 아이템
+// Rendering tests: disabled items
 
 #[test]
 fn test_selection_list_render_disabled_item() {
@@ -718,7 +712,7 @@ fn test_selection_list_render_disabled_item() {
 
     list.render(&mut ctx);
 
-    // Disabled items should render with gray color
+    // Only that the first cell exists; the gray is not checked
     let first_cell = buffer.get(0, 0);
     assert!(first_cell.is_some());
 }
@@ -737,7 +731,7 @@ fn test_selection_list_render_disabled_checkbox_style() {
 
     list.render(&mut ctx);
 
-    // Check for disabled checkbox markers (should have [-] pattern)
+    // A disabled item's mark: [-]
     let mut found_left_bracket = false;
     let mut found_minus = false;
     let mut found_right_bracket = false;
@@ -758,11 +752,10 @@ fn test_selection_list_render_disabled_checkbox_style() {
         }
     }
 
-    // The disabled item should be rendered, check we have the pattern
     assert!(found_left_bracket && found_minus && found_right_bracket);
 }
 
-// 렌더링 테스트 - 스크롤
+// Rendering tests: scrolling
 
 #[test]
 fn test_selection_list_render_with_max_visible() {
@@ -774,7 +767,6 @@ fn test_selection_list_render_with_max_visible() {
 
     list.render(&mut ctx);
 
-    // Check for scroll indicator
     let mut found_scroll = false;
     for y in 0..area.height {
         for x in 0..area.width {
@@ -803,7 +795,6 @@ fn test_selection_list_render_scroll_indicator() {
 
     list.render(&mut ctx);
 
-    // Check for scroll indicator
     let mut found_scroll = false;
     for y in 0..area.height {
         for x in 0..area.width {
@@ -821,7 +812,7 @@ fn test_selection_list_render_scroll_indicator() {
     assert!(found_scroll);
 }
 
-// 렌더링 테스트 - focused 상태
+// Rendering tests: focus
 
 #[test]
 fn test_selection_list_render_focused() {
@@ -833,7 +824,7 @@ fn test_selection_list_render_focused() {
 
     list.render(&mut ctx);
 
-    // Check for help text indicators
+    // The help line's arrows
     let mut found_help = false;
     for y in 0..area.height {
         for x in 0..area.width {
@@ -865,7 +856,7 @@ fn test_selection_list_render_not_focused() {
     assert!(first_cell.is_some());
 }
 
-// CSS 스타일링 테스트
+// CSS tests
 
 #[test]
 fn test_selection_list_element_id() {
@@ -956,7 +947,7 @@ fn test_selection_list_view_meta() {
     assert!(meta.classes.contains("list-class"));
 }
 
-// 복합 테스트
+// Longer scenarios
 
 #[test]
 fn test_selection_list_full_workflow() {
@@ -970,28 +961,23 @@ fn test_selection_list_full_workflow() {
     .max_selections(2)
     .focused(true);
 
-    // Select items
     list.toggle(0);
     list.toggle(1);
 
-    // Verify selection
     assert_eq!(list.get_selected().len(), 2);
     assert!(!list.is_selected(2));
 
-    // Try to select third (should fail due to max)
+    // The maximum is 2: refused
     list.toggle(2);
     assert!(!list.is_selected(2));
 
-    // Deselect one
     list.toggle(0);
     assert!(!list.is_selected(0));
     assert!(list.is_selected(1));
 
-    // Now we can select third
     list.toggle(2);
     assert!(list.is_selected(2));
 
-    // Get selected values
     let values = list.get_selected_values();
     assert_eq!(values, vec!["opt2", "opt3"]);
 }
@@ -1002,18 +988,15 @@ fn test_selection_list_navigation_and_selection() {
         .max_visible(3)
         .focused(true);
 
-    // Navigate down
     list.highlight_next();
     list.highlight_next();
 
-    // Toggle highlighted
     list.toggle_highlighted();
     assert_eq!(list.get_selected(), &[2]);
 
-    // Navigate further (should scroll)
+    // Past the window: it scrolls
     list.highlight_next();
 
-    // Toggle new highlighted
     list.toggle_highlighted();
     assert_eq!(list.get_selected(), &[2, 3]);
     let shown = rows(&list);
@@ -1035,7 +1018,7 @@ fn test_selection_list_with_descriptions_render() {
 
     list.render(&mut ctx);
 
-    // Verify rendering succeeded
+    // Only that the first cell exists; the descriptions are not checked
     let first_cell = buffer.get(0, 0);
     assert!(first_cell.is_some());
 }
@@ -1054,12 +1037,12 @@ fn test_selection_list_with_icons() {
 
     list.render(&mut ctx);
 
-    // Verify rendering succeeded
+    // Only that the first cell exists; the icons are not checked
     let first_cell = buffer.get(0, 0);
     assert!(first_cell.is_some());
 }
 
-// 엣지 케이스 테스트
+// Edge cases
 
 #[test]
 fn test_selection_list_single_item() {
@@ -1150,7 +1133,7 @@ fn test_selection_list_show_count_with_max() {
 
     list.render(&mut ctx);
 
-    // Verify rendering succeeded
+    // Only that the first cell exists; the count is not checked
     let first_cell = buffer.get(0, 0);
     assert!(first_cell.is_some());
 }
@@ -1427,7 +1410,7 @@ fn test_selection_list_focused_shows_help() {
 #[test]
 fn test_selection_select_out_of_bounds() {
     let mut list = SelectionList::new(vec!["A", "B"]);
-    list.select(10); // Should not panic
+    list.select(10);
     assert!(list.get_selected().is_empty());
 }
 
@@ -1461,14 +1444,14 @@ fn test_highlight_next_at_end() {
     let mut list = SelectionList::new(vec!["A", "B", "C"]);
     list.highlight_last();
     list.highlight_next();
-    assert_eq!(highlighted(&list), Some(2)); // Stays at end
+    assert_eq!(highlighted(&list), Some(2));
 }
 
 #[test]
 fn test_highlight_previous_at_start() {
     let mut list = SelectionList::new(vec!["A", "B", "C"]);
     list.highlight_previous();
-    assert_eq!(highlighted(&list), Some(0)); // Stays at start
+    assert_eq!(highlighted(&list), Some(0));
 }
 
 #[test]

@@ -49,7 +49,6 @@ fn test_calendar_render_with_border() {
 
     cal.render(&mut ctx);
 
-    // 테두리 모서리 확인 (Verify border corners)
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
     assert_eq!(buffer.get(29, 0).unwrap().symbol, '┐');
     assert_eq!(buffer.get(0, 11).unwrap().symbol, '└');
@@ -58,7 +57,7 @@ fn test_calendar_render_with_border() {
 
 #[test]
 fn test_calendar_render_small_area() {
-    // 작은 영역에서는 렌더링되지 않아야 함 (Should not render in small area)
+    // One column or row less than the month needs: nothing is drawn
     let cal = Calendar::new(2025, 1);
     assert!(screen_in(&cal, 19, 8).iter().all(|r| r.trim().is_empty()));
     assert!(screen_in(&cal, 20, 7).iter().all(|r| r.trim().is_empty()));

@@ -25,7 +25,7 @@ fn test_vim_mode_color() {
     assert_eq!(VimMode::Replace.color(), Color::rgb(255, 100, 100));
 }
 
-// Constructor Tests - 생성자 테스트
+// Constructor tests
 
 #[test]
 fn test_vim_state_new() {
@@ -49,7 +49,7 @@ fn test_vim_state_helper() {
     assert_eq!(vim.mode(), VimMode::Normal);
 }
 
-// Mode Property Tests - 모드 속성 테스트
+// Mode property tests
 
 #[test]
 fn test_vim_mode_names() {
@@ -65,7 +65,7 @@ fn test_vim_mode_names() {
 
 #[test]
 fn test_vim_mode_colors() {
-    // 각 모드가 고유한 색상을 반환하는지 확인
+    // Only neighbors in this order are compared
     let normal_color = VimMode::Normal.color();
     let insert_color = VimMode::Insert.color();
     let visual_color = VimMode::Visual.color();
@@ -78,7 +78,6 @@ fn test_vim_mode_colors() {
 
 #[test]
 fn test_visual_modes_same_color() {
-    // 모든 시각적 모드가 동일한 색상을 사용하는지 확인
     let visual = VimMode::Visual.color();
     let visual_line = VimMode::VisualLine.color();
     let visual_block = VimMode::VisualBlock.color();
@@ -87,7 +86,7 @@ fn test_visual_modes_same_color() {
     assert_eq!(visual_line, visual_block);
 }
 
-// Mode Switching Tests - 모드 전환 테스트
+// Mode switching tests
 
 #[test]
 fn test_switch_to_insert_mode() {
@@ -234,7 +233,7 @@ fn test_escape_from_search_mode() {
     assert_eq!(vim.search_pattern(), "");
 }
 
-// Motion Tests - 모션 테스트
+// Motion tests
 
 #[test]
 fn test_motion_left_h() {
@@ -316,7 +315,7 @@ fn test_motion_word_end() {
 #[test]
 fn test_motion_line_start() {
     let mut vim = VimState::new();
-    // 카운트를 입력 중이 아니면 0은 줄 처음으로 가는 모션 (Vim과 같음)
+    // With no count being typed, `0` is the line start motion, as in vim
     let action = vim.handle_key(&KeyEvent::new(Key::Char('0')));
     assert_eq!(action, VimAction::Move(VimMotion::LineStart));
     assert_eq!(vim.count(), 1);
@@ -394,14 +393,14 @@ fn test_motion_search_prev() {
     assert_eq!(action, VimAction::Move(VimMotion::SearchPrev));
 }
 
-// Operator Tests - 연산자 테스트
+// Operator tests
 
 #[test]
 fn test_operator_delete_none() {
     let mut vim = VimState::new();
     let action = vim.handle_key(&KeyEvent::new(Key::Char('d')));
     assert_eq!(action, VimAction::None);
-    // 연산자가 대기 중인지 확인하기 위해 다른 키 입력
+    // The operator was waiting: the motion completes it
     let action = vim.handle_key(&KeyEvent::new(Key::Char('w')));
     assert_eq!(action, VimAction::Delete(Some(VimMotion::Word)));
 }
@@ -444,7 +443,7 @@ fn test_operator_change_with_motion() {
     assert_eq!(action, VimAction::Change(Some(VimMotion::LineEnd)));
 }
 
-// Action Tests - 액션 테스트
+// Action tests
 
 #[test]
 fn test_action_delete_char() {
@@ -534,7 +533,7 @@ fn test_action_open_above() {
     assert_eq!(vim.mode(), VimMode::Insert);
 }
 
-// Count Tests - 카운트 테스트
+// Count tests
 
 #[test]
 fn test_count_single_digit() {
@@ -567,7 +566,7 @@ fn test_count_reset_after_action() {
 #[test]
 fn test_count_leading_zero_is_not_a_count() {
     let mut vim = VimState::new();
-    // 맨 앞의 0은 카운트가 아니라 LineStart 모션
+    // A leading `0` is the LineStart motion, not a count
     vim.handle_key(&KeyEvent::new(Key::Char('0')));
     assert_eq!(vim.count(), 1);
 }
@@ -583,7 +582,7 @@ fn test_count_with_motion() {
     assert_eq!(vim.count(), 1);
 }
 
-// Visual Mode Tests - 시각적 모드 테스트
+// Visual mode tests
 
 #[test]
 fn test_visual_mode_movement() {
@@ -643,7 +642,7 @@ fn test_visual_line_mode_escape() {
     assert_eq!(vim.mode(), VimMode::Normal);
 }
 
-// Command Mode Tests - 명령 모드 테스트
+// Command mode tests
 
 #[test]
 fn test_command_mode_input() {
@@ -690,7 +689,7 @@ fn test_command_mode_enter_executes() {
     assert_eq!(vim.command_buffer(), "");
 }
 
-// Search Mode Tests - 검색 모드 테스트
+// Search mode tests
 
 #[test]
 fn test_search_mode_input() {
@@ -754,7 +753,7 @@ fn test_search_mode_backward_executes() {
     assert_eq!(vim.mode(), VimMode::Normal);
 }
 
-// Register Tests - 레지스터 테스트
+// Register tests
 
 #[test]
 fn test_register_initially_empty() {
@@ -794,7 +793,7 @@ fn test_set_register_with_str() {
     assert_eq!(vim.register(), "str content");
 }
 
-// Custom Mapping Tests - 커스텀 매핑 테스트
+// Custom mapping tests
 
 #[test]
 fn test_custom_mapping() {
@@ -812,7 +811,7 @@ fn test_custom_mapping() {
     assert_eq!(vim.register(), "");
 }
 
-// Command Execution Tests - 명령 실행 테스트
+// Command execution tests
 
 #[test]
 fn test_command_write() {
@@ -893,7 +892,7 @@ fn test_command_trim_whitespace() {
     assert_eq!(vim.execute_command("  q  "), VimCommandResult::Quit);
 }
 
-// Set Mode Tests - 모드 설정 테스트
+// Set mode tests
 
 #[test]
 fn test_set_mode_directly() {
@@ -908,8 +907,7 @@ fn test_set_mode_to_normal_clears_operator() {
     vim.handle_key(&KeyEvent::new(Key::Char('d')));
 
     vim.set_mode(VimMode::Normal);
-    // Normal 모드로 설정하면 연산자가 초기화됨
-    // 이를 확인하기 위해 다른 동작 수행
+    // The pending operator is gone: `w` only moves
     let action = vim.handle_key(&KeyEvent::new(Key::Char('w')));
     assert_eq!(action, VimAction::Move(VimMotion::Word));
 }
@@ -934,7 +932,7 @@ fn test_set_mode_all_modes() {
     }
 }
 
-// Insert Mode Tests - 삽입 모드 테스트
+// Insert mode tests
 
 #[test]
 fn test_insert_mode_only_escape_handled() {
@@ -942,7 +940,6 @@ fn test_insert_mode_only_escape_handled() {
     vim.handle_key(&KeyEvent::new(Key::Char('i')));
     assert_eq!(vim.mode(), VimMode::Insert);
 
-    // 다른 키들은 None을 반환
     let action = vim.handle_key(&KeyEvent::new(Key::Char('a')));
     assert_eq!(action, VimAction::None);
 }
@@ -958,15 +955,15 @@ fn test_insert_mode_escape_returns_to_normal() {
     assert_eq!(vim.mode(), VimMode::Normal);
 }
 
-// Edge Cases - 엣지 케이스 테스트
+// Edge cases
 
 #[test]
 fn test_g_sequence_incomplete() {
     let mut vim = VimState::new();
     vim.handle_key(&KeyEvent::new(Key::Char('g')));
-    // g만 입력하고 다른 키를 입력하면 해당 키의 동작이 수행됨
+    // A `g` followed by another key: that key acts as usual
     let action = vim.handle_key(&KeyEvent::new(Key::Char('x')));
-    // x는 문자 삭제
+    // `x` deletes one character
     assert_eq!(action, VimAction::Delete(Some(VimMotion::Right)));
 }
 
@@ -976,7 +973,6 @@ fn test_digit_count_preserved_until_action() {
     vim.handle_key(&KeyEvent::new(Key::Char('3')));
     assert_eq!(vim.count(), 3);
 
-    // 다른 숫자 입력
     vim.handle_key(&KeyEvent::new(Key::Char('3')));
     assert_eq!(vim.count(), 33);
 }
@@ -1029,7 +1025,7 @@ fn test_operator_with_unknown_motion() {
 fn test_multiple_operators_in_sequence() {
     let mut vim = VimState::new();
     vim.handle_key(&KeyEvent::new(Key::Char('d')));
-    // 연산자를 다시 입력하면 이전 연산자가 덮어씌워짐
+    // `dd`: the second `d` stands for the line, given as Down
     let action = vim.handle_key(&KeyEvent::new(Key::Char('d')));
     assert_eq!(action, VimAction::Delete(Some(VimMotion::Down)));
 }
@@ -1101,7 +1097,6 @@ fn test_command_mode_with_spaces() {
 fn test_multiple_mode_transitions() {
     let mut vim = VimState::new();
 
-    // Normal -> Insert -> Normal -> Visual -> Normal
     vim.handle_key(&KeyEvent::new(Key::Char('i')));
     assert_eq!(vim.mode(), VimMode::Insert);
 
@@ -1141,7 +1136,6 @@ fn test_all_insert_mode_variants() {
         assert_eq!(action, expected_action);
         assert_eq!(vim.mode(), VimMode::Insert);
 
-        // Reset for next test
         vim.set_mode(VimMode::Normal);
     }
 }
@@ -1151,7 +1145,6 @@ fn test_command_mode_special_characters() {
     let mut vim = VimState::new();
     vim.handle_key(&KeyEvent::new(Key::Char(':')));
 
-    // 특수 문자 입력
     vim.handle_key(&KeyEvent::new(Key::Char('%')));
     vim.handle_key(&KeyEvent::new(Key::Char('s')));
     vim.handle_key(&KeyEvent::new(Key::Char('/')));
@@ -1165,7 +1158,6 @@ fn test_search_mode_special_characters() {
     let mut vim = VimState::new();
     vim.handle_key(&KeyEvent::new(Key::Char('/')));
 
-    // 특수 문자 입력
     vim.handle_key(&KeyEvent::new(Key::Char('*')));
     vim.handle_key(&KeyEvent::new(Key::Char('.')));
     vim.handle_key(&KeyEvent::new(Key::Char('$')));
@@ -1178,7 +1170,7 @@ fn test_double_operator() {
     let mut vim = VimState::new();
     vim.handle_key(&KeyEvent::new(Key::Char('d')));
     vim.handle_key(&KeyEvent::new(Key::Char('d')));
-    // dd = 줄 전체 삭제 (동일한 키 반복 = 줄)
+    // `dd`; only the count is checked here
     assert_eq!(vim.count(), 1);
 }
 
@@ -1187,7 +1179,7 @@ fn test_double_yank() {
     let mut vim = VimState::new();
     vim.handle_key(&KeyEvent::new(Key::Char('y')));
     let action = vim.handle_key(&KeyEvent::new(Key::Char('y')));
-    // yy = 줄 전체 yank
+    // `yy`: the line, given as Down
     assert_eq!(action, VimAction::Yank(Some(VimMotion::Down)));
 }
 
@@ -1196,18 +1188,17 @@ fn test_double_change() {
     let mut vim = VimState::new();
     vim.handle_key(&KeyEvent::new(Key::Char('c')));
     let action = vim.handle_key(&KeyEvent::new(Key::Char('c')));
-    // cc = 줄 전체 변경
+    // `cc`: the line, given as Down
     assert_eq!(action, VimAction::Change(Some(VimMotion::Down)));
 }
 
-// State Persistence Tests - 상태 유지 테스트
+// State persistence tests
 
 #[test]
 fn test_mode_persistence_across_operations() {
     let mut vim = VimState::new();
     vim.set_mode(VimMode::Insert);
 
-    // Insert 모드에서 여러 키 입력
     vim.handle_key(&KeyEvent::new(Key::Char('a')));
     vim.handle_key(&KeyEvent::new(Key::Char('b')));
     vim.handle_key(&KeyEvent::new(Key::Char('c')));
@@ -1247,7 +1238,6 @@ fn test_register_persistence_across_modes() {
     let mut vim = VimState::new();
     vim.set_register("test content");
 
-    // 모드 변경
     vim.set_mode(VimMode::Insert);
     assert_eq!(vim.register(), "test content");
 

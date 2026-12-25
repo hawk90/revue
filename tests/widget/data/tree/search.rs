@@ -108,8 +108,7 @@ fn test_tree_set_query_selects_first_match() {
         .searchable(true);
 
     tree.set_query("a");
-    // Should select first match (zebra at index 0, which contains 'a')
-    // Note: "zebra" contains 'a' at position 3, so it matches
+    // zebra, the first of the matches
     assert_eq!(tree.selected_index(), 0);
     assert_eq!(tree.match_count(), 3); // All three contain 'a'
 }
@@ -186,7 +185,7 @@ fn test_tree_update_matches_resets_current_match() {
     assert_eq!(tree.current_match_index(), 2);
 
     tree.set_query("file1");
-    assert_eq!(tree.current_match_index(), 1); // Reset to first
+    assert_eq!(tree.current_match_index(), 1); // back to the first
 }
 
 // Navigation method tests
@@ -200,8 +199,7 @@ fn test_tree_next_match_single() {
     tree.set_query("test");
     let before = tree.selected_index();
     let result = tree.next_match();
-    assert!(result); // Always returns true when there are matches
-                     // With single match, next_match wraps to the same one
+    assert!(result); // true whenever there is a match
     assert_eq!(tree.selected_index(), before);
     assert_eq!(tree.current_match_index(), 1);
 }
@@ -259,8 +257,7 @@ fn test_tree_prev_match_single() {
     tree.set_query("test");
     let before = tree.selected_index();
     let result = tree.prev_match();
-    assert!(result); // Always returns true when there are matches
-                     // With single match, prev_match wraps to the same one
+    assert!(result); // true whenever there is a match
     assert_eq!(tree.selected_index(), before);
 }
 
@@ -380,7 +377,6 @@ fn test_tree_search_collapsed_children() {
         )
         .searchable(true);
 
-    // Children are collapsed, only "src" should be searchable
     tree.set_query("main");
     assert_eq!(tree.match_count(), 0); // main.rs is collapsed
 }

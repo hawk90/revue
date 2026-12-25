@@ -1,7 +1,5 @@
-//! TextArea Unicode/CJK handling tests
-//!
-//! Tests for char-index-based cursor operations with multi-byte characters.
-//! Verifies fixes from fix/textarea-unicode-width PR.
+//! TextArea with Hangul, CJK and emoji: the cursor's column counts chars,
+//! not bytes
 
 use revue::event::Key;
 use revue::widget::textarea;

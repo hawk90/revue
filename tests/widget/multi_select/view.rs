@@ -207,8 +207,8 @@ fn same_when_offset() {
 #[test]
 fn overlay_draws_what_inline_draws_at_the_area_position() {
     // The app draws through the overlay layer. MultiSelect adds the area's
-    // position to the overlay (unlike Tooltip, #1053), so an overlay below a
-    // one-row area matches the inline rows drawn inside a taller area.
+    // position to the overlay, so an overlay below a one-row area matches the
+    // inline rows drawn inside a taller area.
     let mut v = fruits();
     v.select_option(1);
     v.open();
@@ -238,7 +238,6 @@ fn overlay_opens_above_the_header_without_room_below() {
     let (b, areas) = render_overlay(&v, 30, 6, Rect::new(0, 3, 20, 1));
     assert_eq!(areas, [Rect::new(0, 0, 10, 3)]);
     assert_eq!(b.get(9, 3).unwrap().symbol, '▲');
-    // (Without room above either it covers the header: #1095.)
 }
 
 #[test]
@@ -518,7 +517,7 @@ fn labels_are_cut_at_the_widget_width() {
 
 #[test]
 fn wide_labels_advance_two_columns() {
-    // Only the positions; the continuation cells are #974
+    // Only the positions; wide_glyphs.rs checks the continuation cells (#974)
     let mut v = multi_select().options(vec!["한글", "ab"]).width(20);
     v.select_option(0);
     let b = render_in(&v, 20, 1);
@@ -898,7 +897,7 @@ fn the_placeholder_and_the_query_keep_the_arrow() {
     assert_eq!(cols(&b, 0, w, 30).trim(), "", "{:?}", row(&b, 0));
 }
 
-/// Tags that do not fit are marked with `...`, which keeps the arrow
+/// Tags that do not fit are marked with `…`, which keeps the arrow
 #[test]
 fn hidden_tags_are_marked_and_the_mark_keeps_the_arrow() {
     let mut s = MultiSelect::new().options((1..=12).map(|i| format!("Item {i}")).collect());
@@ -910,7 +909,7 @@ fn hidden_tags_are_marked_and_the_mark_keeps_the_arrow() {
     let mut s = MultiSelect::new().options(vec!["ab", "cdef"]).width(8);
     s.select_all();
     let r = row(&render_in(&s, 20, 1), 0);
-    // ("[ab]" and " ..." do not both fit: the mark alone, the arrow kept)
+    // ("[ab]" and " …" do not both fit: the mark alone, the arrow kept)
     assert_eq!(r.chars().nth(7), Some('▼'), "{r:?}");
 }
 
@@ -930,7 +929,7 @@ fn test_multi_select_header_background_reaches_its_glyphs() {
 
 #[test]
 fn test_multi_select_overflow_marker_is_on_the_header_background() {
-    // Tags that do not all fit: the "..." markers sit on the header's
+    // Tags that do not all fit: the `…` marker sits on the header's
     // background, the tags keep their own
     let s = multi_select()
         .options(vec!["alpha", "beta", "gamma", "delta"])

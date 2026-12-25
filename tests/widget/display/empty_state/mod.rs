@@ -429,7 +429,6 @@ fn test_empty_state_render_full_with_action() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Should render action button brackets
     let mut found_bracket = false;
     for x in 0..40 {
         for y in 0..10 {
@@ -481,7 +480,6 @@ fn test_empty_state_render_compact_basic() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Icon should be at position 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '🔍');
 }
 
@@ -495,9 +493,7 @@ fn test_empty_state_render_compact_with_description() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Icon should be at position 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '📭');
-    // Title should start at position 2
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'N');
 }
 
@@ -511,7 +507,6 @@ fn test_empty_state_render_compact_with_action() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Icon should be at position 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '📭');
 }
 
@@ -525,7 +520,7 @@ fn test_empty_state_render_compact_no_icon() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Title should be at position 0 when no icon
+    // Without an icon the title starts at column 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'T');
 }
 
@@ -539,7 +534,6 @@ fn test_empty_state_render_compact_custom_icon() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Custom icon should be at position 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '⭐');
 }
 
@@ -555,7 +549,6 @@ fn test_empty_state_render_minimal_basic() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Icon should be at position 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '🔍');
 }
 
@@ -569,7 +562,7 @@ fn test_empty_state_render_minimal_no_icon() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Title should be at position 0 when no icon
+    // Without an icon the title starts at column 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'T');
 }
 
@@ -583,7 +576,6 @@ fn test_empty_state_render_minimal_custom_icon() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Custom icon should be at position 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '●');
 }
 
@@ -611,7 +603,6 @@ fn test_empty_state_render_all_types_full() {
         let mut ctx = RenderContext::new(&mut buffer, area);
         es.render(&mut ctx);
 
-        // Check for correct icon
         let mut found_icon = false;
         for x in 0..40 {
             for y in 0..10 {
@@ -656,7 +647,6 @@ fn test_empty_state_render_all_types_compact() {
         let mut ctx = RenderContext::new(&mut buffer, area);
         es.render(&mut ctx);
 
-        // Icon should be at position 0
         assert_eq!(
             buffer.get(0, 0).unwrap().symbol,
             icons[i],
@@ -688,7 +678,6 @@ fn test_empty_state_render_all_types_minimal() {
         let mut ctx = RenderContext::new(&mut buffer, area);
         es.render(&mut ctx);
 
-        // Icon should be at position 0
         assert_eq!(
             buffer.get(0, 0).unwrap().symbol,
             icons[i],
@@ -950,9 +939,7 @@ fn test_empty_state_colors_are_distinct() {
 
     let colors: Vec<_> = types.iter().map(|t| t.color()).collect();
 
-    // Check that Error color is distinct
     assert_eq!(colors[2], Color::rgb(220, 80, 80));
-    // Check that FirstUse color is distinct
     assert_eq!(colors[5], Color::rgb(100, 200, 100));
 }
 

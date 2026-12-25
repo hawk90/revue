@@ -513,7 +513,8 @@ fn test_sortable_list_selection_scrolls_into_view() {
     list.handle_key(&KeyEvent::new(Key::End));
     let buffer = render(&list, 6, 3);
     assert_eq!(row(&buffer, 2), "≡ ▶ E "); // was "≡   C "
-                                           // Up inside the view keeps it, and the scroll follows mouse clicks
+
+    // Up inside the view keeps it, and the scroll follows mouse clicks
     list.handle_key(&KeyEvent::new(Key::Up));
     let buffer = render(&list, 6, 3);
     assert_eq!(row(&buffer, 0), "≡   C ");

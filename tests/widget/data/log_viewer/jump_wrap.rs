@@ -79,11 +79,9 @@ fn test_json_parsing_numeric_timestamp() {
 fn test_json_parsing_alternative_field_names() {
     let parser = log_parser();
 
-    // Test severity instead of level
     let entry1 = parser.parse(r#"{"severity":"ERROR","message":"Test"}"#, 1);
     assert_eq!(entry1.level, AdvLogLevel::Error);
 
-    // Test logger instead of source
     let entry2 = parser.parse(r#"{"level":"INFO","logger":"main","msg":"Test"}"#, 1);
     assert_eq!(entry2.source, Some("main".to_string()));
 }
@@ -105,7 +103,6 @@ fn test_standard_format_time_only() {
 
     let entry = parser.parse("10:30:00 INFO Starting up", 1);
 
-    // Should detect time
     assert!(entry.timestamp.is_some());
 }
 

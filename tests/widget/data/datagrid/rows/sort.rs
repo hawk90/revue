@@ -59,13 +59,11 @@ fn test_cache_invalidation_on_sort() {
         .row(GridRow::new().cell("name", "Alice"))
         .row(GridRow::new().cell("name", "Bob"));
 
-    // Access cache
+    // Fills the row cache, which the sort must invalidate
     assert_eq!(grid.filtered_count(), 3);
 
-    // Sort should invalidate cache
     grid.sort(0);
 
-    // Cache should still work correctly after sort
     assert_eq!(grid.filtered_count(), 3);
     let rows = grid.filtered_rows();
     assert_eq!(rows[0].get("name"), Some("Alice"));
@@ -77,7 +75,7 @@ fn test_sort_invalid_column() {
         .column(GridColumn::new("a", "A"))
         .row(GridRow::new().cell("a", "1"));
 
-    // Sorting invalid column should be no-op
+    // An unknown column changes nothing
     grid.sort(99);
     assert!(grid.sort_column.is_none());
 }
@@ -99,11 +97,11 @@ fn test_sort_toggle_direction() {
         .row(GridRow::new().cell("a", "B"))
         .row(GridRow::new().cell("a", "A"));
 
-    grid.sort(0); // Ascending
+    grid.sort(0);
     assert_eq!(grid.sort_direction, SortDirection::Ascending);
     assert_eq!(grid.rows[0].get("a"), Some("A"));
 
-    grid.sort(0); // Toggle to descending
+    grid.sort(0);
     assert_eq!(grid.sort_direction, SortDirection::Descending);
     assert_eq!(grid.rows[0].get("a"), Some("B"));
 }

@@ -22,29 +22,24 @@ use serial_test::serial;
 #[test]
 fn test_theme_picker_new() {
     let picker = ThemePicker::new();
-    // Should have themes from theme_ids()
     assert!(picker.selected_id().is_some());
     assert!(!picker.is_open());
 
     let _picker = ThemePicker::new();
-    // Picker created successfully
 }
 
 #[test]
 fn test_theme_picker_default() {
     let picker = ThemePicker::default();
-    // Should have themes from theme_ids()
     assert!(picker.selected_id().is_some());
     assert!(!picker.is_open());
 
     let _picker = ThemePicker::default();
-    // Default picker created
 }
 
 #[test]
 fn test_theme_picker_helper() {
     let picker = theme_picker();
-    // Should have themes from theme_ids()
     assert!(picker.selected_id().is_some());
 }
 
@@ -204,14 +199,13 @@ fn test_theme_picker_chained_builders() {
         .fg(Color::GREEN)
         .bg(Color::BLACK);
 
-    // Verify the picker works as expected
     assert_eq!(picker.selected_id(), Some("dracula"));
 
     let mut buffer = Buffer::new(40, 10);
     let area = Rect::new(0, 0, 40, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    // Should render with all builder settings applied
+    // Only that it does not panic: nothing drawn is checked
     picker.render(&mut ctx);
 }
 
@@ -293,7 +287,6 @@ fn test_theme_picker_select_next() {
 
     let mut picker = ThemePicker::new().themes(["dark", "light", "dracula"]);
     picker.select_next();
-    // Select next works
 }
 
 #[test]
@@ -322,7 +315,6 @@ fn test_theme_picker_select_prev() {
     picker.select_next(); // Move to second item
     picker.select_next(); // Move to third item
     picker.select_prev(); // Move back to second item
-                          // Select prev works
 }
 
 #[test]
@@ -397,7 +389,6 @@ fn test_theme_picker_selected_theme() {
 
     let picker = ThemePicker::new();
     let _theme = picker.selected_theme();
-    // Can get selected theme
 }
 
 #[test]
@@ -405,7 +396,6 @@ fn test_theme_picker_selected_theme_invalid_id() {
     let picker = ThemePicker::new().themes(["nonexistent_theme_id"]);
 
     let theme = picker.selected_theme();
-    // Should return None for invalid theme ID
     assert!(theme.is_none());
 }
 
@@ -482,7 +472,7 @@ fn test_theme_picker_handle_key_enter_to_close_and_apply() {
 
     assert_eq!(result, revue::widget::traits::EventResult::Consumed);
     assert!(!picker.is_open());
-    // Theme should be applied
+    // That the theme is applied is checked in keys.rs
 }
 
 #[test]
@@ -605,7 +595,6 @@ fn test_theme_picker_handle_key_tab() {
     let mut picker = ThemePicker::new().themes(["dark", "light"]);
     let event = KeyEvent::new(Key::Tab);
     let _result = Interactive::handle_key(&mut picker, &event);
-    // Tab cycles through themes
 }
 
 #[test]
@@ -658,7 +647,6 @@ fn test_theme_picker_render_basic() {
 
     picker.render(&mut ctx);
 
-    // Should render "Theme: " label
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.symbol, 'T');
 }
@@ -672,11 +660,9 @@ fn test_theme_picker_render_closed() {
 
     picker.render(&mut ctx);
 
-    // Should render "Theme: " label at start
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.symbol, 'T');
 
-    // Should show dropdown indicator somewhere on the line
     let mut found_arrow = false;
     for x in 0..35 {
         if let Some(cell) = buffer.get(x, 0) {
@@ -700,7 +686,6 @@ fn test_theme_picker_render_open() {
 
     picker.render(&mut ctx);
 
-    // Should show dropdown indicator for open state (up arrow) somewhere
     let mut found_arrow = false;
     for x in 0..35 {
         if let Some(cell) = buffer.get(x, 0) {
@@ -731,7 +716,6 @@ fn test_theme_picker_render_compact_closed() {
     for i in 0..4 {
         let cell = buffer.get(i, 0).unwrap();
         assert_eq!(cell.symbol, ' ');
-        // Should have background color
         assert!(cell.bg.is_some());
     }
 }
@@ -761,7 +745,7 @@ fn test_theme_picker_render_with_custom_width() {
 
     picker.render(&mut ctx);
 
-    // Should render up to custom width
+    // Only the label: test_theme_picker_width checks the width
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.symbol, 'T');
 }
@@ -777,8 +761,7 @@ fn test_theme_picker_render_dropdown_content_clipped() {
 
     picker.render(&mut ctx);
 
-    // Should clip content that doesn't fit
-    // Should show bottom border
+    // The bottom border takes the area's last row
     let cell = buffer.get(0, 2).unwrap();
     assert_eq!(cell.symbol, '└');
 
@@ -795,8 +778,7 @@ fn test_theme_picker_render_theme_name_truncation() {
 
     picker.render(&mut ctx);
 
-    // Should render without panic even with narrow width
-    // Theme name should be truncated if needed
+    // Only the label: view.rs checks that a long name is cut
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.symbol, 'T');
 }
@@ -807,8 +789,8 @@ fn test_theme_picker_render_theme_name_truncation() {
 fn test_theme_picker_css_id() {
     let picker = ThemePicker::new().element_id("theme-selector");
 
-    // The id does not change what is drawn. `View::id` does not report it
-    // (ThemePicker's View has no view meta, #1097), so it is not checked here.
+    // The id does not change what is drawn. That `View::id` reports it is
+    // checked in view.rs (#1097).
     for y in 0..2 {
         assert_eq!(
             rendered_row(&picker, 35, y),
@@ -821,7 +803,7 @@ fn test_theme_picker_css_id() {
 fn test_theme_picker_css_classes() {
     let picker = ThemePicker::new().class("dropdown").class("themed");
 
-    // Checked through StyledView; `View::classes` reports none (#1097)
+    // Through StyledView; view.rs checks `View::classes` (#1097)
     assert!(picker.has_class("dropdown"));
     assert!(picker.has_class("themed"));
     assert!(!picker.has_class("other"));
@@ -876,7 +858,7 @@ fn test_theme_picker_combined_with_classes() {
 
     assert_eq!(picker.selected_id(), Some("dark"));
 
-    // Should render with all settings
+    // Only that it does not panic: nothing drawn is checked
     let mut buffer = Buffer::new(30, 10);
     let area = Rect::new(0, 0, 30, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -990,7 +972,6 @@ fn test_theme_picker_clone() {
 
     let picker2 = picker1.clone();
 
-    // Both should have same selected ID
     assert_eq!(picker1.selected_id(), picker2.selected_id());
     assert!(picker1.is_open() == picker2.is_open());
 
@@ -998,7 +979,7 @@ fn test_theme_picker_clone() {
     let area = Rect::new(0, 0, 25, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    // Both should render the same
+    // Both draw into one buffer: only that neither panics
     picker1.render(&mut ctx);
     picker2.render(&mut ctx);
 }

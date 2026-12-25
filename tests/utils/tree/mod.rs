@@ -349,7 +349,7 @@ fn test_tree_nav_multi_row_items() {
 
     assert_eq!(nav.selected_row(), 0);
 
-    // Next should move within item first
+    // Next moves within the item first
     nav.next();
     assert_eq!(nav.selected(), 0);
     assert_eq!(nav.selected_row(), 1);
@@ -358,7 +358,7 @@ fn test_tree_nav_multi_row_items() {
     assert_eq!(nav.selected(), 0);
     assert_eq!(nav.selected_row(), 2);
 
-    // Now should move to next item
+    // Past its last row, next moves to the next item
     nav.next();
     assert_eq!(nav.selected(), 1);
     assert_eq!(nav.selected_row(), 0);
@@ -387,7 +387,6 @@ fn test_tree_nav_render_items() {
     let items = nav.render_items();
     assert_eq!(items.len(), 2);
 
-    // First item should be selected
     assert!(items[0].2);
     assert!(!items[1].2);
 }
@@ -411,7 +410,7 @@ fn test_tree_nav_empty() {
     nav.prev_item();
     nav.first();
     nav.last();
-    // Should not crash on empty nav
+    // An empty nav takes every move without a panic
     assert_eq!(nav.selected(), 0);
 }
 

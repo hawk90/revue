@@ -498,8 +498,6 @@ fn test_log_viewer_search_highlights_the_matched_characters() {
     assert!((0..30).all(|x| buffer.get(x, 1).unwrap().bg != Some(Color::YELLOW)));
 }
 
-/// The messages on each row of a `bare()` viewer drawn `width` wide: the
-/// six cells after the bookmark column, clear of the right-hand markers
 /// `load` keeps the last `max_entries` lines, as `push` does (#1554)
 #[test]
 fn test_log_viewer_load_keeps_the_last_max_entries() {
@@ -546,6 +544,8 @@ fn test_log_viewer_load_keeps_the_last_max_entries() {
     assert_eq!(messages(&viewer, 30, 3), ["l2", "l3", ""]);
 }
 
+/// The messages on each row of a `bare()` viewer drawn `width` wide: the
+/// six cells after the bookmark column, clear of the right-hand markers
 fn messages(viewer: &LogViewer, width: u16, height: u16) -> Vec<String> {
     let buffer = render(viewer, width, height);
     (0..height)

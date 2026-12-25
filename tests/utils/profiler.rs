@@ -56,7 +56,7 @@ fn test_profiler_enable_disable() {
     profiler.disable();
     assert!(!profiler.is_enabled());
 
-    // Recordings should be ignored when disabled
+    // Recordings are ignored while disabled
     profiler.record("test", Duration::from_millis(10));
     assert!(profiler.stats("test").is_none());
 
@@ -238,7 +238,6 @@ fn test_global_profiler() {
     let profiler1 = Profiler::global();
     let profiler2 = Profiler::global();
 
-    // Should be the same instance
     profiler1.record("global_test", Duration::from_millis(10));
     assert!(profiler2.stats("global_test").is_some());
 }

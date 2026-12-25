@@ -1,7 +1,6 @@
 use std::env;
 
 fn main() {
-    // Read version from Cargo.toml
     let version = env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "unknown".to_string());
 
     // Check if this is a release build (for crates.io publishing)

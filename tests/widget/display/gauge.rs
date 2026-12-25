@@ -51,7 +51,7 @@ fn test_gauge_thresholds() {
     );
 
     let _g = Gauge::new().thresholds(0.7, 0.9);
-    // Private fields - just verify it compiles
+    // Only builds; the thresholds are checked in test_thresholds_validation
 }
 
 #[test]
@@ -131,11 +131,9 @@ fn test_gauge_value() {
 
 #[test]
 fn test_gauge_value_clamp() {
-    // Values above 1.0 are clamped
     let g = Gauge::new().value(1.5);
     assert_eq!(g.get_value(), 1.0);
 
-    // Values below 0.0 are clamped
     let g = Gauge::new().value(-0.5);
     assert_eq!(g.get_value(), 0.0);
 }
@@ -148,11 +146,9 @@ fn test_gauge_percent() {
 
 #[test]
 fn test_gauge_percent_clamp() {
-    // Percent above 100 is clamped
     let g = Gauge::new().percent(150.0);
     assert_eq!(g.get_value(), 1.0);
 
-    // Percent below 0 is clamped
     let g = Gauge::new().percent(-50.0);
     assert_eq!(g.get_value(), 0.0);
 }
@@ -184,7 +180,6 @@ fn test_gauge_value_range_bounds() {
 
 #[test]
 fn test_gauge_value_range_swapped() {
-    // If min > max, they should be swapped
     let g = Gauge::new().value_range(50.0, 100.0, 0.0);
     assert!((g.get_value() - 0.5).abs() < 0.001);
 }
@@ -212,7 +207,7 @@ fn test_gauge_style_all_variants() {
 #[test]
 fn test_gauge_style_builder() {
     let _g = Gauge::new().style(GaugeStyle::Battery);
-    // Private field - just verify it compiles
+    // Only builds; the style is not checked
 }
 
 // LabelPosition Tests
@@ -238,91 +233,91 @@ fn test_label_position_all_variants() {
 #[test]
 fn test_gauge_width() {
     let _g = Gauge::new().width(15);
-    // Private field - just verify it compiles
+    // Only builds; the width is not checked
 }
 
 #[test]
 fn test_gauge_width_minimum() {
     let _g = Gauge::new().width(2);
-    // Width should be clamped to min 4
+    // Only builds; the minimum (4) is not checked
 }
 
 #[test]
 fn test_gauge_height() {
     let _g = Gauge::new().height(10);
-    // Private field - just verify it compiles
+    // Only builds; the height is not checked
 }
 
 #[test]
 fn test_gauge_height_minimum() {
     let _g = Gauge::new().height(0);
-    // Height should be clamped to min 1
+    // Only builds; the minimum (1) is not checked
 }
 
 #[test]
 fn test_gauge_label() {
     let _g = Gauge::new().label("Custom Label");
-    // Private field - just verify it compiles
+    // Only builds; the label is not checked
 }
 
 #[test]
 fn test_gauge_label_position() {
     let _g = Gauge::new().label_position(LabelPosition::Right);
-    // Private field - just verify it compiles
+    // Only builds; the position is not checked
 }
 
 #[test]
 fn test_gauge_show_percent() {
     let _g = Gauge::new().show_percent(false);
-    // Private field - just verify it compiles
+    // Only builds; that the percent is hidden is not checked
 }
 
 #[test]
 fn test_gauge_fill_color() {
     let _g = Gauge::new().fill_color(Color::CYAN);
-    // Private field - just verify it compiles
+    // Only builds; the color is not checked
 }
 
 #[test]
 fn test_gauge_empty_color() {
     let _g = Gauge::new().empty_color(Color::rgb(80, 80, 80));
-    // Private field - just verify it compiles
+    // Only builds; the color is not checked
 }
 
 #[test]
 fn test_gauge_border() {
     let _g = Gauge::new().border(Color::WHITE);
-    // Private field - just verify it compiles
+    // Only builds; the border is not checked
 }
 
 #[test]
 fn test_gauge_warning_color() {
     let _g = Gauge::new().warning_color(Color::YELLOW);
-    // Private field - just verify it compiles
+    // Only builds; the color is not checked
 }
 
 #[test]
 fn test_gauge_critical_color() {
     let _g = Gauge::new().critical_color(Color::RED);
-    // Private field - just verify it compiles
+    // Only builds; the color is not checked
 }
 
 #[test]
 fn test_gauge_segments() {
     let _g = Gauge::new().segments(15);
-    // Private field - just verify it compiles
+    // Only builds; the segments are not checked
 }
 
 #[test]
 fn test_gauge_segments_minimum() {
     let _g = Gauge::new().segments(1);
-    // Segments should be clamped to min 2
+    // Only builds; the minimum (2) is not checked
 }
 
 #[test]
 fn test_gauge_title() {
     let _g = Gauge::new().title("CPU Usage");
-    // Private field - just verify it compiles
+    // Only builds; the title is not checked
 }
 
 #[test]
@@ -343,7 +338,7 @@ fn test_gauge_builder_chain() {
         .critical_color(Color::RED)
         .segments(12)
         .title("Battery");
-    // Just verify it compiles
+    // Only builds
 }
 
 // Rendering Tests
@@ -391,7 +386,7 @@ fn test_gauge_with_label() {
 
     let g = Gauge::new().label(format!("{}%", 75));
     g.render(&mut ctx);
-    // Should render with custom label
+    // Only must not panic; the label is not checked
 }
 
 // Edge Case Tests
@@ -401,7 +396,7 @@ fn test_gauge_zero_percent() {
     let g = Gauge::new().percent(0.0);
     assert_eq!(g.get_value(), 0.0);
 
-    // Should render without panicking
+    // Only must not panic
     let mut buffer = Buffer::new(20, 3);
     let area = Rect::new(0, 0, 20, 3);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -421,21 +416,18 @@ fn test_gauge_hundred_percent() {
 
 #[test]
 fn test_gauge_negative_value_clamped() {
-    // Negative values should be clamped to 0
     let g = Gauge::new().percent(-50.0);
     assert_eq!(g.get_value(), 0.0);
 }
 
 #[test]
 fn test_gauge_over_100_clamped() {
-    // Values over 100 should be clamped to 1.0
     let g = Gauge::new().percent(150.0);
     assert_eq!(g.get_value(), 1.0);
 }
 
 #[test]
 fn test_gauge_fractional_percent() {
-    // Test fractional percentages
     let g = Gauge::new().percent(37.5);
     assert!((g.get_value() - 0.375).abs() < 0.001);
 
@@ -448,52 +440,47 @@ fn test_gauge_fractional_percent() {
 
 #[test]
 fn test_gauge_very_small_area() {
-    // Test rendering in minimal space
     let mut buffer = Buffer::new(3, 1);
     let area = Rect::new(0, 0, 3, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     let g = Gauge::new().percent(50.0);
-    g.render(&mut ctx); // Should not panic
+    g.render(&mut ctx);
 }
 
 #[test]
 fn test_gauge_zero_width() {
-    // Test handling of zero width area
     let mut buffer = Buffer::new(0, 5);
     let area = Rect::new(0, 0, 0, 5);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     let g = Gauge::new().percent(50.0);
-    g.render(&mut ctx); // Should handle gracefully
+    g.render(&mut ctx);
 }
 
 #[test]
 fn test_gauge_zero_height() {
-    // Test handling of zero height area
     let mut buffer = Buffer::new(20, 0);
     let area = Rect::new(0, 0, 20, 0);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     let g = Gauge::new().percent(50.0);
-    g.render(&mut ctx); // Should handle gracefully
+    g.render(&mut ctx);
 }
 
 #[test]
 fn test_gauge_long_title_truncation() {
-    // Very long title should be handled
     let long_title = "This is a very long gauge title that might get truncated";
     let mut buffer = Buffer::new(20, 3);
     let area = Rect::new(0, 0, 20, 3);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     let g = Gauge::new().title(long_title).percent(50.0);
-    g.render(&mut ctx); // Should handle without panic
+    g.render(&mut ctx);
 }
 
 #[test]
 fn test_gauge_unicode_title() {
-    // Test unicode characters in title
     let unicode_title = "📊 CPU 使用率";
     let mut buffer = Buffer::new(30, 3);
     let area = Rect::new(0, 0, 30, 3);
@@ -507,7 +494,6 @@ fn test_gauge_unicode_title() {
 fn test_gauge_set_value_boundary() {
     let mut g = Gauge::new();
 
-    // Test setting values at boundaries
     g.set_value(0.0);
     assert_eq!(g.get_value(), 0.0);
 
@@ -517,7 +503,6 @@ fn test_gauge_set_value_boundary() {
     g.set_value(1.0);
     assert_eq!(g.get_value(), 1.0);
 
-    // Test clamping
     g.set_value(-0.5);
     assert_eq!(g.get_value(), 0.0);
 
@@ -527,7 +512,6 @@ fn test_gauge_set_value_boundary() {
 
 #[test]
 fn test_gauge_value_boundary() {
-    // Test value() method at boundaries (0.0 - 1.0 range)
     let g = Gauge::new().value(0.0);
     assert_eq!(g.get_value(), 0.0);
 
@@ -537,7 +521,6 @@ fn test_gauge_value_boundary() {
     let g = Gauge::new().value(1.0);
     assert_eq!(g.get_value(), 1.0);
 
-    // Test clamping
     let g = Gauge::new().value(-0.5);
     assert_eq!(g.get_value(), 0.0);
 
@@ -559,19 +542,16 @@ fn test_gauge_all_styles_at_boundaries() {
     ];
 
     for style in styles {
-        // Test at 0%
         let mut buffer = Buffer::new(20, 3);
         let area = Rect::new(0, 0, 20, 3);
         let mut ctx = RenderContext::new(&mut buffer, area);
         Gauge::new().style(style).percent(0.0).render(&mut ctx);
 
-        // Test at 100%
         let mut buffer = Buffer::new(20, 3);
         let area = Rect::new(0, 0, 20, 3);
         let mut ctx = RenderContext::new(&mut buffer, area);
         Gauge::new().style(style).percent(100.0).render(&mut ctx);
 
-        // Test at 50%
         let mut buffer = Buffer::new(20, 3);
         let area = Rect::new(0, 0, 20, 3);
         let mut ctx = RenderContext::new(&mut buffer, area);
@@ -581,7 +561,6 @@ fn test_gauge_all_styles_at_boundaries() {
 
 #[test]
 fn test_gauge_with_label_at_boundaries() {
-    // Test gauge with label at different values
     for value in [0.0, 25.0, 50.0, 75.0, 100.0] {
         let mut buffer = Buffer::new(30, 3);
         let area = Rect::new(0, 0, 30, 3);
@@ -594,7 +573,6 @@ fn test_gauge_with_label_at_boundaries() {
 
 #[test]
 fn test_gauge_empty_title() {
-    // Empty title should be handled
     let mut buffer = Buffer::new(20, 3);
     let area = Rect::new(0, 0, 20, 3);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -605,7 +583,6 @@ fn test_gauge_empty_title() {
 
 #[test]
 fn test_gauge_whitespace_title() {
-    // Whitespace-only title should be handled
     let mut buffer = Buffer::new(20, 3);
     let area = Rect::new(0, 0, 20, 3);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -616,9 +593,9 @@ fn test_gauge_whitespace_title() {
 
 #[test]
 fn test_gauge_thresholds_swapped() {
-    // If warning >= critical, they should be swapped
+    // Only builds; that swapped thresholds are put in order is checked in
+    // test_thresholds_validation
     let _g = Gauge::new().thresholds(0.9, 0.5);
-    // Just verify it compiles - thresholds are swapped internally
 }
 
 // CSS Integration Tests
@@ -847,7 +824,7 @@ fn test_gauge_render_with_offset() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     g.render(&mut ctx);
-    // Should render at offset
+    // Only must not panic; where it is drawn is not checked
 }
 
 #[test]
@@ -889,7 +866,6 @@ fn test_gauge_render_after_value_change() {
     let mut buffer = Buffer::new(20, 3);
     let area = Rect::new(0, 0, 20, 3);
 
-    // Render at 0%
     {
         let mut ctx = RenderContext::new(&mut buffer, area);
         g.render(&mut ctx);
@@ -898,7 +874,6 @@ fn test_gauge_render_after_value_change() {
     g.set_value(0.5);
     buffer.clear();
 
-    // Render at 50%
     {
         let mut ctx = RenderContext::new(&mut buffer, area);
         g.render(&mut ctx);
@@ -907,7 +882,6 @@ fn test_gauge_render_after_value_change() {
     g.set_value(1.0);
     buffer.clear();
 
-    // Render at 100%
     {
         let mut ctx = RenderContext::new(&mut buffer, area);
         g.render(&mut ctx);
@@ -927,11 +901,9 @@ fn test_gauge_nan_value() {
 #[test]
 fn test_gauge_infinity_value() {
     let g1 = Gauge::new().value(f64::INFINITY);
-    // Infinity should be clamped to 1.0
     assert_eq!(g1.get_value(), 1.0);
 
     let g2 = Gauge::new().value(f64::NEG_INFINITY);
-    // Negative infinity should be clamped to 0.0
     assert_eq!(g2.get_value(), 0.0);
 }
 

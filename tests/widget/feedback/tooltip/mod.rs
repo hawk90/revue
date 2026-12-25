@@ -1333,7 +1333,7 @@ fn test_tooltip_render_arrow_visible() {
 
     t.render(&mut ctx);
 
-    // Verify tooltip rendered something (not all empty)
+    // Only that something was drawn: the arrow itself is not checked here
     let mut found_content = false;
     for y in 0..20 {
         for x in 0..40 {

@@ -78,7 +78,6 @@ fn test_selection_contains_multi_line() {
 
 #[test]
 fn test_selection_contains_reversed_selection() {
-    // Selection specified backwards should still work
     let sel = Selection::new((3, 10), (1, 5));
     assert!(sel.contains(2, 0));
     assert!(sel.contains(1, 5));
@@ -148,7 +147,6 @@ fn test_selection_contains_middle_line_all_columns() {
 #[test]
 fn test_selection_contains_first_line_boundary() {
     let sel = Selection::new((2, 5), (4, 10));
-    // First line boundary
     assert!(sel.contains(2, 5));
     assert!(!sel.contains(2, 4));
 }
@@ -156,7 +154,6 @@ fn test_selection_contains_first_line_boundary() {
 #[test]
 fn test_selection_contains_last_line_boundary() {
     let sel = Selection::new((2, 5), (4, 10));
-    // Last line boundary
     assert!(sel.contains(4, 9));
     assert!(!sel.contains(4, 10));
 }
@@ -198,7 +195,6 @@ fn test_selection_contains_on_single_column_selection() {
 #[test]
 fn test_selection_contains_two_lines_same_column() {
     let sel = Selection::new((2, 10), (3, 10));
-    // Both lines have same column
     assert!(sel.contains(2, 10));
     assert!(sel.contains(3, 9));
     assert!(!sel.contains(3, 10));
@@ -206,7 +202,6 @@ fn test_selection_contains_two_lines_same_column() {
 
 #[test]
 fn test_selection_contains_touching_selections() {
-    // Test adjacent selections (should not overlap)
     let sel1 = Selection::new((0, 0), (0, 5));
     let sel2 = Selection::new((0, 5), (0, 10));
 
@@ -220,22 +215,19 @@ fn test_selection_contains_touching_selections() {
 fn test_selection_contains_range() {
     let sel = Selection::new((2, 3), (4, 8));
 
-    // Test single character in the middle of the selection
-    assert!(sel.contains(2, 4)); // In first line
-    assert!(sel.contains(2, 7)); // Still in first line
+    assert!(sel.contains(2, 4));
+    assert!(sel.contains(2, 7));
 
     // Test second line (entire line is selected)
     assert!(sel.contains(3, 0));
     assert!(sel.contains(3, 999));
 
-    // Test last line boundary
     assert!(sel.contains(4, 7));
     assert!(!sel.contains(4, 8)); // End is exclusive
 }
 
 #[test]
 fn test_selection_equal_after_normalize() {
-    // Two different selections that should be equal after normalization
     let sel1 = Selection::new((1, 5), (3, 10));
     let sel2 = Selection::new((3, 10), (1, 5));
 
@@ -247,7 +239,6 @@ fn test_selection_equal_after_normalize() {
 
 #[test]
 fn test_selection_nonequal_after_normalize() {
-    // Two selections that should remain different after normalization
     let sel1 = Selection::new((1, 5), (3, 10));
     let sel2 = Selection::new((1, 6), (3, 10));
 
@@ -262,10 +253,8 @@ fn test_selection_clone_struct() {
     let original = Selection::new((1, 2), (3, 4));
     let cloned = original;
 
-    // Should be equal
     assert_eq!(original, cloned);
 
-    // Should be independent
     let mut mutated = cloned;
     mutated.start = (5, 6);
     assert_ne!(original, mutated);
@@ -276,9 +265,7 @@ fn test_selection_debug_format() {
     let sel = Selection::new((1, 2), (3, 4));
     let debug_str = format!("{:?}", sel);
 
-    // Should contain "Selection"
     assert!(debug_str.contains("Selection"));
-    // Should contain the coordinates
     assert!(debug_str.contains("1"));
     assert!(debug_str.contains("2"));
     assert!(debug_str.contains("3"));

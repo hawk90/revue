@@ -1,6 +1,4 @@
-//! Skeleton widget integration tests
-//!
-//! 스켈레톤 위젯의 통합 테스트입니다.
+//! Skeleton widget tests
 
 mod view;
 
@@ -13,12 +11,10 @@ use revue::widget::{
 };
 
 // Constructor and Builder Tests
-// 생성자 및 빌더 테스트
 
 #[test]
 fn test_skeleton_new() {
     let s = Skeleton::new();
-    // Verify through rendering behavior
     let mut buffer = Buffer::new(10, 2);
     let area = Rect::new(0, 0, 10, 2);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -30,7 +26,6 @@ fn test_skeleton_new() {
 #[test]
 fn test_skeleton_default_trait() {
     let s = Skeleton::default();
-    // Default should create valid skeleton
     let mut buffer = Buffer::new(10, 1);
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -45,7 +40,6 @@ fn test_skeleton_builder_width() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     s.render(&mut ctx);
-    // Only first 5 cells should be filled
     assert_ne!(buffer.get(4, 0).unwrap().symbol, ' ');
     assert_eq!(buffer.get(5, 0).unwrap().symbol, ' ');
 }
@@ -57,7 +51,6 @@ fn test_skeleton_builder_height() {
     let area = Rect::new(0, 0, 10, 5);
     let mut ctx = RenderContext::new(&mut buffer, area);
     s.render(&mut ctx);
-    // First 3 rows should be filled
     assert_ne!(buffer.get(0, 2).unwrap().symbol, ' ');
     assert_eq!(buffer.get(0, 3).unwrap().symbol, ' ');
 }
@@ -69,7 +62,6 @@ fn test_skeleton_builder_width_height_chain() {
     let area = Rect::new(0, 0, 10, 5);
     let mut ctx = RenderContext::new(&mut buffer, area);
     s.render(&mut ctx);
-    // 5x2 area should be filled
     assert_ne!(buffer.get(4, 1).unwrap().symbol, ' ');
     assert_eq!(buffer.get(5, 1).unwrap().symbol, ' ');
     assert_eq!(buffer.get(0, 2).unwrap().symbol, ' ');
@@ -82,7 +74,6 @@ fn test_skeleton_builder_shape() {
     let area = Rect::new(0, 0, 5, 5);
     let mut ctx = RenderContext::new(&mut buffer, area);
     s.render(&mut ctx);
-    // Circle should render box drawing chars
     assert!(matches!(
         buffer.get(0, 0).unwrap().symbol,
         '╭' | '●' | '╰' | '╮' | '╯'
@@ -96,7 +87,6 @@ fn test_skeleton_builder_shape_rectangle() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     s.render(&mut ctx);
-    // Rectangle renders skeleton chars
     assert!(matches!(buffer.get(0, 0).unwrap().symbol, '░' | '▒' | '▓'));
 }
 
@@ -119,7 +109,6 @@ fn test_skeleton_builder_shape_paragraph() {
     let area = Rect::new(0, 0, 20, 5);
     let mut ctx = RenderContext::new(&mut buffer, area);
     s.render(&mut ctx);
-    // Should have 2 lines
     assert_ne!(buffer.get(0, 0).unwrap().symbol, ' ');
     assert_ne!(buffer.get(0, 1).unwrap().symbol, ' ');
     assert_eq!(buffer.get(0, 2).unwrap().symbol, ' ');
@@ -132,7 +121,6 @@ fn test_skeleton_builder_lines() {
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
     s.render(&mut ctx);
-    // Should have 4 lines
     assert_ne!(buffer.get(0, 3).unwrap().symbol, ' ');
     assert_eq!(buffer.get(0, 4).unwrap().symbol, ' ');
 }
@@ -182,7 +170,6 @@ fn test_skeleton_helper_function() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     s.render(&mut ctx);
-    // Should render with animation
     let ch = buffer.get(0, 0).unwrap().symbol;
     assert!(matches!(ch, '░' | '▒' | '▓'));
 }
@@ -194,7 +181,6 @@ fn test_skeleton_helper_text() {
     let area = Rect::new(0, 0, 20, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     s.render(&mut ctx);
-    // Should fill entire width (height 1)
     for x in 0..20 {
         assert_ne!(buffer.get(x, 0).unwrap().symbol, ' ');
     }
@@ -254,7 +240,6 @@ fn test_skeleton_builder_classes_no_duplicates() {
 }
 
 // SkeletonShape Tests
-// 스켈레톤 모양 테스트
 
 #[test]
 fn test_skeleton_shape_rectangle_default() {
@@ -263,7 +248,6 @@ fn test_skeleton_shape_rectangle_default() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     s.render(&mut ctx);
-    // Default is rectangle
     assert!(matches!(buffer.get(0, 0).unwrap().symbol, '░' | '▒' | '▓'));
 }
 
@@ -284,7 +268,6 @@ fn test_skeleton_shape_paragraph() {
     let area = Rect::new(0, 0, 20, 5);
     let mut ctx = RenderContext::new(&mut buffer, area);
     s.render(&mut ctx);
-    // Paragraph renders multiple lines
     assert_ne!(buffer.get(0, 0).unwrap().symbol, ' ');
     assert_ne!(buffer.get(0, 1).unwrap().symbol, ' ');
 }
@@ -304,7 +287,6 @@ fn test_skeleton_shape_not_equal() {
 }
 
 // Animation Tests
-// 애니메이션 테스트
 
 #[test]
 fn test_skeleton_animate_default_enabled() {
@@ -429,7 +411,6 @@ fn test_skeleton_animation_cycle() {
 }
 
 // Render Tests - Rectangle Shape
-// 렌더링 테스트 - 직사각형 모양
 
 #[test]
 fn test_skeleton_render_rectangle_basic() {
@@ -440,13 +421,11 @@ fn test_skeleton_render_rectangle_basic() {
     let s = skeleton().width(5).height(2).no_animate();
     s.render(&mut ctx);
 
-    // First 5 cells of first 2 rows should be filled
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '░');
     assert_eq!(buffer.get(4, 0).unwrap().symbol, '░');
     assert_eq!(buffer.get(0, 1).unwrap().symbol, '░');
     assert_eq!(buffer.get(4, 1).unwrap().symbol, '░');
 
-    // Cells beyond width should be empty
     assert_eq!(buffer.get(5, 0).unwrap().symbol, ' ');
     assert_eq!(buffer.get(9, 0).unwrap().symbol, ' ');
 }
@@ -460,7 +439,6 @@ fn test_skeleton_render_rectangle_full_width() {
     let s = skeleton().width(0).height(2).no_animate(); // width 0 = fill
     s.render(&mut ctx);
 
-    // All cells should be filled
     for x in 0..10 {
         for y in 0..2 {
             assert_eq!(buffer.get(x, y).unwrap().symbol, '░');
@@ -490,7 +468,6 @@ fn test_skeleton_render_rectangle_animated() {
     let s = skeleton().width(5).height(1).frame(2);
     s.render(&mut ctx);
 
-    // Frame 2 should render '▓'
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '▓');
 }
 
@@ -504,7 +481,6 @@ fn test_skeleton_render_rectangle_clipped_to_area() {
     let s = skeleton().width(20).height(10).no_animate();
     s.render(&mut ctx);
 
-    // Should be clipped to area size
     for x in 0..10 {
         for y in 0..5 {
             assert_eq!(buffer.get(x, y).unwrap().symbol, '░');
@@ -527,14 +503,11 @@ fn test_skeleton_render_rectangle_with_offset() {
     assert_eq!(buffer.get(5, 3).unwrap().symbol, '░');
     assert_eq!(buffer.get(9, 3).unwrap().symbol, '░');
 
-    // Area before skeleton should be empty
     assert_eq!(buffer.get(4, 2).unwrap().symbol, ' ');
-    // Area after skeleton in row should be empty
     assert_eq!(buffer.get(10, 2).unwrap().symbol, ' ');
 }
 
 // Render Tests - Circle Shape
-// 렌더링 테스트 - 원형 모양
 
 #[test]
 fn test_skeleton_render_circle_size_1() {
@@ -574,17 +547,14 @@ fn test_skeleton_render_circle_size_3() {
     let s = skeleton().circle().height(3).no_animate();
     s.render(&mut ctx);
 
-    // Top row
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╭');
     assert_eq!(buffer.get(1, 0).unwrap().symbol, '─');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '╮');
 
-    // Middle row
     assert_eq!(buffer.get(0, 1).unwrap().symbol, '│');
     assert_eq!(buffer.get(1, 1).unwrap().symbol, '░');
     assert_eq!(buffer.get(2, 1).unwrap().symbol, '│');
 
-    // Bottom row
     assert_eq!(buffer.get(0, 2).unwrap().symbol, '╰');
     assert_eq!(buffer.get(1, 2).unwrap().symbol, '─');
     assert_eq!(buffer.get(2, 2).unwrap().symbol, '╯');
@@ -616,7 +586,6 @@ fn test_skeleton_render_circle_animated() {
     let s = skeleton().circle().height(3).frame(2);
     s.render(&mut ctx);
 
-    // Frame 2 should render '▓' in the middle
     assert_eq!(buffer.get(1, 1).unwrap().symbol, '▓');
 }
 
@@ -630,7 +599,6 @@ fn test_skeleton_render_circle_clipped() {
     let s = skeleton().circle().height(3).no_animate();
     s.render(&mut ctx);
 
-    // Should render 2x2 circle
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╭');
     assert_eq!(buffer.get(1, 0).unwrap().symbol, '╮');
     assert_eq!(buffer.get(0, 1).unwrap().symbol, '╰');
@@ -638,7 +606,6 @@ fn test_skeleton_render_circle_clipped() {
 }
 
 // Render Tests - Paragraph Shape
-// 렌더링 테스트 - 문단 모양
 
 #[test]
 fn test_skeleton_render_paragraph_basic() {
@@ -649,12 +616,10 @@ fn test_skeleton_render_paragraph_basic() {
     let s = skeleton_paragraph().lines(3);
     s.render(&mut ctx);
 
-    // Should have 3 lines
     assert!(buffer.get(0, 0).unwrap().symbol != ' ');
     assert!(buffer.get(0, 1).unwrap().symbol != ' ');
     assert!(buffer.get(0, 2).unwrap().symbol != ' ');
 
-    // 4th line should be empty
     assert_eq!(buffer.get(0, 3).unwrap().symbol, ' ');
 }
 
@@ -704,12 +669,10 @@ fn test_skeleton_render_paragraph_with_custom_lines() {
     let s = skeleton().paragraph().lines(5).no_animate();
     s.render(&mut ctx);
 
-    // Should have 5 lines
     for y in 0..5 {
         assert!(buffer.get(0, y).unwrap().symbol != ' ');
     }
 
-    // 6th line should be empty
     assert_eq!(buffer.get(0, 5).unwrap().symbol, ' ');
 }
 
@@ -739,7 +702,6 @@ fn test_skeleton_render_paragraph_animated() {
     let s = skeleton().paragraph().lines(2).frame(1);
     s.render(&mut ctx);
 
-    // Frame 1 should render '▒'
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '▒');
 }
 
@@ -753,13 +715,11 @@ fn test_skeleton_render_paragraph_clipped_to_area() {
     let s = skeleton().paragraph().lines(5).no_animate();
     s.render(&mut ctx);
 
-    // Should only render 2 lines
     assert!(buffer.get(0, 0).unwrap().symbol != ' ');
     assert!(buffer.get(0, 1).unwrap().symbol != ' ');
 }
 
 // Edge Cases Tests
-// 엣지 케이스 테스트
 
 #[test]
 fn test_skeleton_render_zero_width() {
@@ -810,7 +770,6 @@ fn test_skeleton_render_large_dimension_small_area() {
     let s = skeleton().width(100).height(100).no_animate();
     s.render(&mut ctx);
 
-    // Should be clipped to area size
     for x in 0..5 {
         for y in 0..5 {
             assert_eq!(buffer.get(x, y).unwrap().symbol, '░');
@@ -820,14 +779,12 @@ fn test_skeleton_render_large_dimension_small_area() {
 
 #[test]
 fn test_skeleton_frame_wrap_around() {
-    // Test that animation frames wrap correctly
     for frame in 0..10 {
         let s = Skeleton::new().frame(frame);
         let mut buffer = Buffer::new(10, 1);
         let area = Rect::new(0, 0, 10, 1);
         let mut ctx = RenderContext::new(&mut buffer, area);
         s.render(&mut ctx);
-        // Should not panic and should produce valid chars
         let ch = buffer.get(0, 0).unwrap().symbol;
         assert!(matches!(ch, '░' | '▒' | '▓'));
     }
@@ -845,7 +802,6 @@ fn test_skeleton_large_frame_value() {
 }
 
 // StyledView Trait Tests
-// StyledView 트레이트 테스트
 
 #[test]
 fn test_skeleton_styled_view_set_id() {
@@ -912,7 +868,6 @@ fn test_skeleton_styled_view_has_class() {
 }
 
 // View Trait Tests
-// View 트레이트 테스트
 
 #[test]
 fn test_skeleton_view_widget_type() {
@@ -963,7 +918,6 @@ fn test_skeleton_view_children_default() {
 }
 
 // Color Tests
-// 색상 테스트
 
 #[test]
 fn test_skeleton_custom_color() {
@@ -986,7 +940,6 @@ fn test_skeleton_render_with_custom_color() {
 
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::MAGENTA));
     assert_eq!(buffer.get(4, 0).unwrap().fg, Some(Color::MAGENTA));
-    // Cells beyond width should not have color set
     assert_eq!(buffer.get(5, 0).unwrap().fg, None);
 }
 
@@ -1003,7 +956,6 @@ fn test_skeleton_render_circle_with_custom_color() {
         .no_animate();
     s.render(&mut ctx);
 
-    // All circle elements should have the custom color
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::YELLOW));
     assert_eq!(buffer.get(1, 1).unwrap().fg, Some(Color::YELLOW));
     assert_eq!(buffer.get(2, 2).unwrap().fg, Some(Color::YELLOW));
@@ -1028,7 +980,6 @@ fn test_skeleton_render_paragraph_with_custom_color() {
 }
 
 // Complex Builder Chain Tests
-// 복합 빌더 체인 테스트
 
 #[test]
 fn test_skeleton_complex_builder_chain() {
@@ -1049,9 +1000,7 @@ fn test_skeleton_complex_builder_chain() {
     assert_eq!(View::id(&s), Some("complex-skeleton"));
     assert!(s.has_class("loading"));
     assert!(s.has_class("animated"));
-    // Frame 2 should render '▓'
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '▓');
-    // Check color
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::BLUE));
 }
 
@@ -1064,7 +1013,6 @@ fn test_skeleton_avatar_helper_render() {
     let s = skeleton_avatar();
     s.render(&mut ctx);
 
-    // Avatar should be circle with height 3
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╭');
 }
 
@@ -1077,14 +1025,12 @@ fn test_skeleton_text_helper_render() {
     let s = skeleton_text();
     s.render(&mut ctx);
 
-    // Text skeleton should fill width
     for x in 0..20 {
         assert!(buffer.get(x, 0).unwrap().symbol != ' ');
     }
 }
 
 // Paragraph Edge Cases
-// 문단 엣지 케이스
 
 #[test]
 fn test_skeleton_paragraph_last_line_shorter() {
@@ -1092,7 +1038,6 @@ fn test_skeleton_paragraph_last_line_shorter() {
     let area = Rect::new(0, 0, 30, 5);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    // Paragraph with 3 lines, last should be 2/3 width
     let s = skeleton().paragraph().width(30).lines(3).no_animate();
     s.render(&mut ctx);
 
@@ -1131,7 +1076,6 @@ fn test_skeleton_paragraph_zero_width_fills() {
     let s = skeleton().paragraph().width(0).lines(2).no_animate();
     s.render(&mut ctx);
 
-    // Should fill buffer width
     for x in 0..20 {
         assert_eq!(buffer.get(x, 0).unwrap().symbol, '░');
     }

@@ -6,7 +6,6 @@
 
 use revue::prelude::*;
 
-/// Editor mode
 #[derive(Clone, Copy, PartialEq)]
 enum Mode {
     Normal,
@@ -35,11 +34,8 @@ impl Mode {
     }
 }
 
-/// Text editor application state
 struct TextEditor {
-    /// Current mode
     mode: Mode,
-    /// File name
     filename: String,
     /// Editor lines
     lines: Vec<String>,
@@ -47,23 +43,16 @@ struct TextEditor {
     cursor_row: usize,
     /// Cursor column (0-indexed)
     cursor_col: usize,
-    /// Scroll offset
     scroll_offset: usize,
     /// Visual selection start (row, col)
     visual_start: Option<(usize, usize)>,
-    /// Command input
     command_input: String,
-    /// Status message
     status_message: String,
-    /// Modified flag
     modified: bool,
     /// Clipboard content
     clipboard: String,
-    /// Undo stack
     undo_stack: Vec<Vec<String>>,
-    /// Redo stack
     redo_stack: Vec<Vec<String>>,
-    /// Search query
     search_query: String,
     /// Search matches (row, col)
     search_matches: Vec<(usize, usize)>,
@@ -71,7 +60,7 @@ struct TextEditor {
     search_index: usize,
     /// Show line numbers
     show_line_numbers: bool,
-    /// Word wrap enabled
+    /// Word wrap setting (`:set wrap`); stored only, `render` does not read it
     word_wrap: bool,
     /// `q` or `:q` asked to quit; `main` quits the app
     quit_requested: bool,
@@ -500,7 +489,7 @@ impl Default for Config {
                 true
             }
             Key::Char('r') if key == &Key::Char('r') => {
-                // Ctrl+R for redo (simplified)
+                // Redo. (Vim uses Ctrl+R; here plain `r` does it.)
                 self.redo();
                 true
             }
@@ -767,7 +756,6 @@ impl Default for Config {
                 self.command_input.clear();
 
                 if self.status_message.starts_with('/') {
-                    // Search
                     self.search_query = cmd.clone();
                     self.search_matches.clear();
                     for (row, line) in self.lines.iter().enumerate() {
@@ -787,7 +775,6 @@ impl Default for Config {
                         self.status_message = format!("{} matches", self.search_matches.len());
                     }
                 } else {
-                    // Execute command
                     self.execute_command(&cmd);
                 }
                 true
@@ -951,12 +938,10 @@ impl View for TextEditor {
                 line_content.push(ch);
             }
 
-            // Show cursor position
             let line_char_len = line.chars().count();
             let text = if is_cursor_row && self.mode == Mode::Normal {
                 // Highlight cursor position
                 let before = Self::substr_before(line, self.cursor_col.min(line_char_len));
-                // Use skip().next() for O(n) instead of O(n²) with .chars().nth()
                 let cursor_char = line.chars().nth(self.cursor_col).unwrap_or(' ');
                 let after = if self.cursor_col < line_char_len {
                     Self::substr_from(line, self.cursor_col + 1)

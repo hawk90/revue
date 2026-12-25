@@ -5,7 +5,6 @@ use std::time::Duration;
 
 use revue::style::{widget_animations, AnimationFillMode, KeyframeAnimation};
 
-// Helper to check fill_mode on a KeyframeAnimation
 fn fill_mode(anim: &KeyframeAnimation) -> AnimationFillMode {
     anim.fill_mode
 }

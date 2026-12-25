@@ -1,6 +1,6 @@
 //! CSS Features Showcase
 //!
-//! Demonstrates all CSS features supported by revue:
+//! Demonstrates part of the CSS revue supports:
 //! - Named colors (50+), HSL, hex, rgb
 //! - CSS variables with fallback
 //! - text-align, font-weight, text-decoration

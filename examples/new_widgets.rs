@@ -8,7 +8,6 @@ use revue::widget::{
     SelectionList, SelectionStyle, ValidationState,
 };
 
-/// Current demo tab
 #[derive(Clone, Copy, PartialEq)]
 enum DemoTab {
     Digits,
@@ -40,21 +39,14 @@ impl DemoTab {
     }
 }
 
-/// Demo application state
 struct NewWidgetsDemo {
-    /// Current tab
     tab: DemoTab,
     /// Timer seconds
     timer_secs: u64,
-    /// Digit style index
     digit_style: usize,
-    /// Password input
     password: MaskedInput,
-    /// PIN input
     pin: MaskedInput,
-    /// Selection list
     features: SelectionList,
-    /// Option list
     menu: OptionList,
     /// Active input (for MaskedInput tab)
     active_input: usize,

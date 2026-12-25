@@ -13,7 +13,6 @@
 
 use revue::prelude::*;
 
-/// Sample presentation content
 const SAMPLE_PRESENTATION: &str = r#"
 # Welcome to Revue Slides
 

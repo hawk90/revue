@@ -1059,7 +1059,6 @@ fn test_sidebar_item_count() {
             vec![SidebarItem::new("a", "A")],
         ))
         .items(vec![SidebarItem::new("b", "B")]);
-    // item_count excludes sections
     assert_eq!(sb.item_count(), 2);
 }
 
@@ -1096,7 +1095,6 @@ fn test_sidebar_hover_down_skips_disabled() {
         SidebarItem::new("c", "C"),
     ]);
     sb.hover_down();
-    // Should skip disabled item B and go to C
     assert_eq!(sb.hovered_index(), 2);
 }
 
@@ -1104,7 +1102,6 @@ fn test_sidebar_hover_down_skips_disabled() {
 fn test_sidebar_select_hovered_disabled() {
     let mut sb = Sidebar::new().items(vec![SidebarItem::new("a", "A").disabled(true)]);
     sb.select_hovered();
-    // Should not select disabled item
     assert!(sb.selected_id().is_none());
 }
 
@@ -1396,7 +1393,6 @@ fn test_sidebar_deeply_nested() {
     let items = sb.visible_items();
     assert_eq!(items.len(), 4);
 
-    // Check depths
     if let FlattenedItem::Item { depth, .. } = &items[3] {
         assert_eq!(*depth, 3);
     }

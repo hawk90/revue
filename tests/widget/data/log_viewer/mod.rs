@@ -63,7 +63,7 @@ fn test_log_level_parse_all_variants() {
 
 #[test]
 fn test_log_level_color() {
-    // Each level should return a color (smoke test)
+    // Only checks that asking for each color does not panic
     let _ = LogLevel::Trace.color();
     let _ = LogLevel::Debug.color();
     let _ = LogLevel::Info.color();
@@ -452,7 +452,7 @@ Line 2
 Line 3",
     );
 
-    // Bookmark first and last
+    // The first and the last line; where the jumps land is not checked
     viewer.toggle_bookmark();
     viewer.select_next();
     viewer.select_next();
@@ -662,7 +662,7 @@ fn test_log_viewer_render_empty() {
 
     let viewer = LogViewer::new();
     viewer.render(&mut ctx);
-    // Should show "No log entries" message
+    // Only must not panic; the text drawn is not checked
 }
 
 #[test]

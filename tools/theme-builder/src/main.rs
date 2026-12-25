@@ -13,7 +13,6 @@ fn main() -> revue::Result<()> {
         .run()
 }
 
-/// Theme color configuration
 #[derive(Clone, Debug)]
 struct ThemeColors {
     bg_primary: Color,
@@ -139,7 +138,6 @@ fn color_to_hex(color: &Color) -> String {
     format!("#{:02x}{:02x}{:02x}", color.r, color.g, color.b)
 }
 
-/// Theme Builder application
 struct ThemeBuilder {
     colors: ThemeColors,
     selected_color: usize,
@@ -269,7 +267,6 @@ impl View for ThemeBuilder {
     fn render(&self, ctx: &mut RenderContext) {
         let area = ctx.area();
 
-        // Main layout
         hstack()
             .child(
                 // Left panel: Color editor

@@ -17,17 +17,14 @@ fn test_debouncer_new() {
 fn test_debouncer_trailing_edge() {
     let mut d = Debouncer::new(Duration::from_millis(50));
 
-    // First call should not execute (trailing edge)
+    // Trailing edge: the first call only starts the wait
     assert!(!d.call());
     assert!(d.is_pending());
 
-    // Not ready yet
     assert!(!d.is_ready());
 
-    // Wait for debounce period
     sleep(Duration::from_millis(60));
 
-    // Now should be ready
     assert!(d.is_ready());
     assert!(!d.is_pending());
 }
@@ -36,17 +33,15 @@ fn test_debouncer_trailing_edge() {
 fn test_debouncer_leading_edge() {
     let mut d = Debouncer::leading(Duration::from_millis(50));
 
-    // First call should execute immediately
+    // Leading edge: the first call goes at once
     assert!(d.call());
     assert!(!d.is_pending());
 
-    // Second call should not execute
     assert!(!d.call());
     assert!(!d.is_pending()); // Leading doesn't have trailing
 
-    // Wait and call again
     sleep(Duration::from_millis(60));
-    // After is_ready resets, next call should execute
+    // Past the window or reset, the next call goes
     d.reset();
     assert!(d.call());
 }
@@ -55,17 +50,15 @@ fn test_debouncer_leading_edge() {
 fn test_debouncer_both_edges() {
     let mut d = Debouncer::both_edges(Duration::from_millis(50));
 
-    // First call should execute (leading)
+    // The leading edge goes at once
     assert!(d.call());
 
-    // Second call should not execute immediately
+    // A second call inside the window waits for the trailing edge
     assert!(!d.call());
     assert!(d.is_pending());
 
-    // Wait for trailing edge
     sleep(Duration::from_millis(60));
 
-    // Trailing edge should fire
     assert!(d.is_ready());
 }
 
@@ -104,16 +97,12 @@ fn test_throttle_new() {
 fn test_throttle_leading_edge() {
     let mut t = Throttle::new(Duration::from_millis(50));
 
-    // First call should execute
     assert!(t.call());
 
-    // Second call should not execute (within interval)
     assert!(!t.call());
 
-    // Wait for interval
     sleep(Duration::from_millis(60));
 
-    // Now should execute
     assert!(t.call());
 }
 
@@ -125,7 +114,7 @@ fn test_throttle_trailing_edge() {
     assert!(!t.call());
     assert!(t.is_pending());
 
-    // Check is_ready immediately - should execute since no last_exec
+    // Nothing ran yet, so there is no interval to wait out
     assert!(t.is_ready());
     assert!(!t.is_pending());
 }
@@ -134,17 +123,13 @@ fn test_throttle_trailing_edge() {
 fn test_throttle_both_edges() {
     let mut t = Throttle::both_edges(Duration::from_millis(50));
 
-    // First call should execute (leading)
     assert!(t.call());
 
-    // Second call should mark pending
     assert!(!t.call());
     assert!(t.is_pending());
 
-    // Wait for interval
     sleep(Duration::from_millis(60));
 
-    // Trailing should fire
     assert!(t.is_ready());
 }
 
@@ -167,7 +152,7 @@ fn test_throttle_reset() {
     assert!(!t.call()); // Throttled
 
     t.reset();
-    assert!(t.call()); // Can call again after reset
+    assert!(t.call());
 }
 
 #[test]
@@ -225,24 +210,19 @@ fn test_throttle_cancel() {
 fn test_edge_enum() {
     assert_eq!(Edge::default(), Edge::Trailing);
 
-    // Test that with_edge creates functional debouncers with different edge behaviors
+    // `with_edge` changes the first call: leading and both go at once, trailing waits
     let mut d_leading = Debouncer::new(Duration::from_millis(100)).with_edge(Edge::Leading);
-    // Leading edge should execute immediately on first call
     assert!(d_leading.call());
 
     let mut d_trailing = Debouncer::new(Duration::from_millis(100));
-    // Trailing edge should not execute immediately
     assert!(!d_trailing.call());
 
     let mut d_both = Debouncer::new(Duration::from_millis(100)).with_edge(Edge::Both);
-    // Both edges should execute on leading edge
     assert!(d_both.call());
 
-    // Test throttle with different edges
     let mut t_leading = Throttle::new(Duration::from_millis(100)).with_edge(Edge::Leading);
     assert!(t_leading.call());
 
     let mut t_both = Throttle::new(Duration::from_millis(100)).with_edge(Edge::Both);
-    // Both edges should execute on leading edge
     assert!(t_both.call());
 }

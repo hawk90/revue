@@ -37,7 +37,6 @@ fn test_init_with_logging() {
 #[test]
 #[serial]
 fn test_announce_does_not_panic() {
-    // Should not panic with various message types
     announce("Test message");
     announce("".to_string());
     announce("Message with unicode: 你好");
@@ -108,7 +107,6 @@ fn test_announce_now_with_numbers() {
 #[serial]
 fn test_is_available_returns_bool() {
     let result = is_available();
-    // Should return a boolean value (true or false is fine)
     match result {
         true | false => {}
     }
@@ -118,7 +116,6 @@ fn test_is_available_returns_bool() {
 #[serial]
 fn test_active_screen_reader_returns_option() {
     let result = active_screen_reader();
-    // Should return Some(String) or None
     match result {
         Some(_) | None => {}
     }

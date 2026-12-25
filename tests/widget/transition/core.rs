@@ -423,7 +423,6 @@ fn test_transition_multiple_hide_calls() {
     t.hide();
     assert!(!t.is_visible());
 
-    // Calling hide again when already hidden should not cause issues
     t.hide();
     assert!(!t.is_visible());
 }
@@ -434,7 +433,6 @@ fn test_transition_multiple_show_calls() {
     t.show();
     assert!(t.is_visible());
 
-    // Calling show again when already visible should not cause issues
     t.show();
     assert!(t.is_visible());
 }
@@ -445,8 +443,7 @@ fn test_transition_with_all_animations() {
     let leave = Animation::fade_out().duration(200);
     let t = AnimationTransition::new("Content").animations(enter, leave);
 
-    // With animations set, hide() starts the leave animation tween
-    // The widget remains visible until the animation completes
+    // Only that setting animations leaves it visible: hide() is not called
     assert!(t.is_visible());
 }
 

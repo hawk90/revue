@@ -22,10 +22,8 @@ fn test_highlight_rust() {
     let tokens = highlighter.highlight_line("fn main() {", Language::Rust);
 
     assert!(!tokens.is_empty());
-    // "fn" should be a keyword
     assert_eq!(tokens[0].text, "fn");
     assert_eq!(tokens[0].token_type, TokenType::Keyword);
-    // "main" should be a function
     assert_eq!(tokens[2].text, "main");
     assert_eq!(tokens[2].token_type, TokenType::Function);
 }
@@ -35,7 +33,6 @@ fn test_highlight_string() {
     let highlighter = SyntaxHighlighter::new();
     let tokens = highlighter.highlight_line("let s = \"hello\";", Language::Rust);
 
-    // Find string token
     let string_token = tokens.iter().find(|t| t.text == "\"hello\"");
     assert!(string_token.is_some());
     assert_eq!(string_token.unwrap().token_type, TokenType::String);
@@ -46,7 +43,6 @@ fn test_highlight_number() {
     let highlighter = SyntaxHighlighter::new();
     let tokens = highlighter.highlight_line("let x = 42;", Language::Rust);
 
-    // Find number token
     let num_token = tokens.iter().find(|t| t.text == "42");
     assert!(num_token.is_some());
     assert_eq!(num_token.unwrap().token_type, TokenType::Number);
@@ -57,7 +53,6 @@ fn test_highlight_comment() {
     let highlighter = SyntaxHighlighter::new();
     let tokens = highlighter.highlight_line("let x = 1; // comment", Language::Rust);
 
-    // Find comment token
     let comment_token = tokens.iter().find(|t| t.text.contains("comment"));
     assert!(comment_token.is_some());
     assert_eq!(comment_token.unwrap().token_type, TokenType::Comment);
@@ -115,7 +110,6 @@ fn test_highlight_function() {
 fn test_highlight_line_function() {
     let tokens = highlight_line("for i in range(10):", "python");
     assert!(!tokens.is_empty());
-    // "for" should be keyword
     assert_eq!(tokens[0].token_type, TokenType::Keyword);
 }
 
@@ -124,7 +118,6 @@ fn test_block_comment_single_line() {
     let highlighter = SyntaxHighlighter::new();
     let tokens = highlighter.highlight_line("let x /* comment */ = 1;", Language::Rust);
 
-    // Find block comment token
     let comment_token = tokens.iter().find(|t| t.text.contains("comment"));
     assert!(comment_token.is_some());
     assert_eq!(comment_token.unwrap().token_type, TokenType::Comment);
@@ -139,11 +132,9 @@ end */
 let x = 1;";
     let tokens = highlighter.highlight(code, Language::Rust);
 
-    // First 3 lines should be comments
     assert!(tokens[0].iter().all(|t| t.token_type == TokenType::Comment));
     assert!(tokens[1].iter().all(|t| t.token_type == TokenType::Comment));
     assert!(tokens[2].iter().all(|t| t.token_type == TokenType::Comment));
-    // Fourth line should have non-comment tokens
     assert!(tokens[3].iter().any(|t| t.token_type == TokenType::Keyword));
 }
 
@@ -229,7 +220,6 @@ fn test_syntax_theme_clone() {
 
 #[test]
 fn test_language_from_fence_all() {
-    // Test all supported language fence strings
     assert_eq!(Language::from_fence("rust"), Language::Rust);
     assert_eq!(Language::from_fence("rs"), Language::Rust);
     assert_eq!(Language::from_fence("python"), Language::Python);
@@ -283,9 +273,6 @@ fn test_language_copy() {
     let copied = lang; // Copy, not move
     assert_eq!(lang, copied);
 }
-
-// Tests for keywords() and types() removed - these are private methods
-// Tests for comment_patterns() removed - this is a private method
 
 #[test]
 fn test_syntax_highlighter_default() {
@@ -348,7 +335,6 @@ fn test_highlight_escaped_string() {
     let highlighter = SyntaxHighlighter::new();
     let tokens = highlighter.highlight_line(r#"let s = "hello \"world\"";"#, Language::Rust);
 
-    // Should have a string token containing the escaped quotes
     let string_token = tokens.iter().find(|t| t.text.contains("hello"));
     assert!(string_token.is_some());
     assert_eq!(string_token.unwrap().token_type, TokenType::String);
@@ -359,12 +345,10 @@ fn test_highlight_rust_type() {
     let highlighter = SyntaxHighlighter::new();
     let tokens = highlighter.highlight_line("let v: Vec<i32> = Vec::new();", Language::Rust);
 
-    // Vec should be a Type
     let vec_token = tokens.iter().find(|t| t.text == "Vec");
     assert!(vec_token.is_some());
     assert_eq!(vec_token.unwrap().token_type, TokenType::Type);
 
-    // i32 should be a Type
     let i32_token = tokens.iter().find(|t| t.text == "i32");
     assert!(i32_token.is_some());
     assert_eq!(i32_token.unwrap().token_type, TokenType::Type);
@@ -375,7 +359,7 @@ fn test_highlight_rust_lifetime() {
     let highlighter = SyntaxHighlighter::new();
     let tokens = highlighter.highlight_line("fn foo<'a>(x: &'a str) {}", Language::Rust);
 
-    // 'a should be a Type (lifetime)
+    // A lifetime starts with a quote; its token type is not checked
     let lifetime_token = tokens.iter().find(|t| t.text.starts_with('\''));
     assert!(lifetime_token.is_some());
 }
@@ -499,7 +483,6 @@ fn test_highlight_whitespace_only() {
     let highlighter = SyntaxHighlighter::new();
     let tokens = highlighter.highlight_line("   ", Language::Rust);
 
-    // Should have tokens for whitespace
     assert!(tokens.iter().all(|t| t.token_type == TokenType::Normal));
 }
 
@@ -532,7 +515,7 @@ fn test_highlight_nested_block_comment() {
     let highlighter = SyntaxHighlighter::new();
     let tokens = highlighter.highlight_line("/* outer /* inner */ */", Language::Rust);
 
-    // The outer comment should start as a comment
+    // Only that some of the line is a comment; where it ends is not checked
     assert!(tokens.iter().any(|t| t.token_type == TokenType::Comment));
 }
 
@@ -547,7 +530,7 @@ fn test_highlight_empty_code() {
 #[test]
 fn test_highlight_empty_lang() {
     let tokens = highlight("let x = 5;", "");
-    // Should handle gracefully with default language
+    // Checks only that it does not panic
     let _ = tokens;
 }
 
@@ -583,7 +566,7 @@ fn test_highlight_javascript_code() {
 fn test_highlight_with_unknown_language() {
     let code = "some code";
     let tokens = highlight(code, "unknown-language-xyz");
-    // Should handle gracefully, may return plain tokens
+    // Checks only that it does not panic
     let _ = tokens;
 }
 
@@ -596,8 +579,7 @@ fn test_highlight_code_with_special_chars() {
 
 #[test]
 fn test_highlight_code_with_unicode() {
-    // Note: Current implementation has issues with multi-byte Unicode
-    // This test uses ASCII-only string to avoid the bug
+    // ASCII only; multi_byte_text_before_comments_and_strings has multi-byte text
     let code = "let message = \"hello world\";";
     let tokens = highlight(code, "rust");
     assert!(!tokens.is_empty());
@@ -688,8 +670,7 @@ fn test_highlight_line_with_special_chars() {
 
 #[test]
 fn test_highlight_line_with_unicode() {
-    // Note: Current implementation has issues with multi-byte Unicode
-    // This test uses ASCII-only string to avoid the bug
+    // ASCII only; multi_byte_text_before_comments_and_strings has multi-byte text
     let tokens = highlight_line("let s = \"crab\";", "rust");
     assert!(!tokens.is_empty());
 }
@@ -697,14 +678,14 @@ fn test_highlight_line_with_unicode() {
 #[test]
 fn test_highlight_line_whitespace_only() {
     let tokens = highlight_line("   \t  ", "rust");
-    // May return empty or whitespace tokens
+    // Checks only that it does not panic
     let _ = tokens;
 }
 
 #[test]
 fn test_highlight_line_unknown_language() {
     let tokens = highlight_line("some code", "unknown");
-    // Should handle gracefully
+    // Checks only that it does not panic
     let _ = tokens;
 }
 
@@ -728,7 +709,6 @@ fn test_helpers_consistency() {
     let code = "let x = 5;";
     let multi_tokens = highlight(code, "rust");
     let single_tokens = highlight_line(code, "rust");
-    // Both should produce tokens
     assert_eq!(multi_tokens.len(), 1);
     assert!(!single_tokens.is_empty());
 }
@@ -744,8 +724,8 @@ fn test_helpers_do_not_panic() {
 }
 
 /// Comment detection sliced the line with a char index as if it were a byte
-/// index: anything multi-byte before a comment, a string or the end of the
-/// line panicked (markdown code blocks included).
+/// index: multi-byte text before a comment, a string or the end of the line
+/// panicked (markdown code blocks included).
 #[test]
 fn multi_byte_text_before_comments_and_strings() {
     let h = SyntaxHighlighter::new();

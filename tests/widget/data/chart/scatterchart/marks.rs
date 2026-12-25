@@ -72,8 +72,9 @@ proptest! {
     ) {
         let chart = bare().series(ScatterSeries::new("s").data(points).marker(Marker::Star));
         let buffer = render(&chart, w, h);
-        // The Y labels are left-aligned and hold no spaces (the last row is
-        // the X labels')
+        // The leading label glyphs of each row (the last row is the X
+        // labels'). Y labels are right-aligned (#1659), so this can measure
+        // less than the label column
         let label_end = (0..h - 1)
             .map(|y| {
                 (0..w)

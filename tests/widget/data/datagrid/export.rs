@@ -24,7 +24,6 @@ fn test_export_csv_escaping() {
         .row(GridRow::new().cell("name", "Hello, World"));
 
     let csv = grid.export_csv();
-    // Comma in value should be quoted
     assert!(csv.contains("\"Hello, World\""));
 }
 
@@ -35,7 +34,7 @@ fn test_export_csv_quote_escaping() {
         .row(GridRow::new().cell("quote", "He said \"Hello\""));
 
     let csv = grid.export_csv();
-    // Quotes should be escaped with double quotes
+    // Quotes are doubled
     assert!(csv.contains("\"He said \"\"Hello\"\"\""));
 }
 
@@ -57,7 +56,6 @@ fn test_export_options() {
         .column(GridColumn::new("name", "Name"))
         .row(GridRow::new().cell("name", "Test"));
 
-    // Without headers
     let csv = grid.export(&ExportOptions::new().include_headers(false));
     assert!(!csv.contains("Name"));
     assert!(csv.contains("Test"));
@@ -93,7 +91,8 @@ fn test_export_tsv_with_special_chars() {
         .row(GridRow::new().cell("text", "has\ttab\nand\nnewline"));
 
     let tsv = grid.export_tsv();
-    // Tabs and newlines should be replaced with spaces
+    // The tab and newline in the values must not add fields or records. This
+    // only bounds the line count, and passes with a stray tab
     assert!(!tsv.contains('\t') || tsv.lines().count() <= 2);
 }
 
@@ -101,7 +100,7 @@ fn test_export_tsv_with_special_chars() {
 fn test_copy_cell_empty() {
     let grid = DataGrid::new().column(GridColumn::new("a", "A"));
 
-    // No rows, should return empty string
+    // No rows: an empty string
     let cell = grid.copy_cell();
     assert!(cell.is_empty());
 }

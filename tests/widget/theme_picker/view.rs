@@ -199,8 +199,8 @@ fn a_long_name_is_cut_before_the_swatch() {
     let row = rows(&buffer, 40, 1).remove(0);
     set_theme_by_id("dark");
 
-    // The name is cut, and no letter reaches the six columns before the
-    // 35-column width (the swatch and arrow need more: #1097)
+    // The name is cut, and no letter reaches the last six columns of the
+    // 35-column width, where the swatch and the arrow are (#1097)
     assert!(row.starts_with("Theme: Abcdefghijklmnop"), "{row:?}");
     for (x, ch) in row.chars().enumerate().skip(29) {
         assert!(

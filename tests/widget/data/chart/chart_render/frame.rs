@@ -63,7 +63,7 @@ fn test_fill_background_zero_area() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     fill_background(&mut ctx, area, Color::RED);
-    // Should not crash
+    // Only checks that nothing panics
 }
 
 #[test]

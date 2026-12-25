@@ -245,8 +245,7 @@ fn test_get_selection() {
     editor.set_cursor(0, 0);
     editor.start_selection();
     editor.set_cursor(0, 5);
-    // Selection from (0,0) to (0,5)
-    // Note: get_selection returns text between anchor and cursor
+    // From (0, 0) to (0, 5)
     let sel = editor.get_selection();
     assert!(sel.is_some());
     assert_eq!(sel.unwrap(), "hello");

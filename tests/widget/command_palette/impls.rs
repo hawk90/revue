@@ -387,7 +387,6 @@ fn test_highlight_match_empty_query() {
     let palette = CommandPalette::new();
     let result = palette.highlight_match("Save");
     assert_eq!(result.len(), 4);
-    // All chars should not be highlighted
     assert!(!result[0].1);
     assert!(!result[1].1);
     assert!(!result[2].1);

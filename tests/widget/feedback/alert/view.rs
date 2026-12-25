@@ -159,9 +159,7 @@ fn variant() -> impl Strategy<Value = AlertVariant> {
 
 proptest! {
     /// Every variant draws its frame, the icon, the title and the message cut
-    /// at its width, and the dismiss button in its own columns. The outlined
-    /// and minimal variants are checked with ASCII text: they draw wide glyphs
-    /// without continuation cells (#974).
+    /// at its width, and the dismiss button in its own columns (ASCII text only).
     #[test]
     fn prop_alert_rows_follow_the_model(
         variant in variant(),

@@ -215,7 +215,7 @@ fn test_grid_render_mixed_tracks() {
 
 #[test]
 fn test_grid_render_out_of_bounds_item() {
-    let grid = Grid::new().item(GridItem::new(Text::new("A")).at(100, 100)); // Way out of bounds
+    let grid = Grid::new().item(GridItem::new(Text::new("A")).at(100, 100));
     let buffer = render(&grid, 10, 10);
 
     // A hundred tracks in ten columns are all empty: nothing is drawn
@@ -241,7 +241,7 @@ fn test_grid_render_zero_size_cell() {
 #[test]
 fn test_grid_render_alignment() {
     // Start/Start puts the item at its cell's top-left corner. Center and
-    // End are stored but not applied (#799 comment from the #930 audit).
+    // End are stored but not applied (#799).
     let grid = Grid::new()
         .cols(2)
         .rows_count(2)

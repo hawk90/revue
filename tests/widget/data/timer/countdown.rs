@@ -356,7 +356,6 @@ fn test_timer_toggle_from_paused() {
 fn test_timer_toggle_from_completed() {
     let mut timer = Timer::countdown(0); // Already complete
     timer.toggle();
-    // Should start
     assert_eq!(timer.state(), TimerState::Running);
 }
 
@@ -364,7 +363,6 @@ fn test_timer_toggle_from_completed() {
 fn test_timer_resume_from_pause() {
     let mut timer = Timer::countdown(60);
     timer.start();
-    // Wait for timer to advance
     poll_until(
         || {
             timer.update();
@@ -378,7 +376,6 @@ fn test_timer_resume_from_pause() {
     timer.start();
 
     assert_eq!(timer.state(), TimerState::Running);
-    // Should resume from where it paused
     assert!(timer.remaining_seconds() <= paused_remaining);
 }
 
@@ -392,12 +389,9 @@ fn test_timer_progress_initial() {
 
 #[test]
 fn test_timer_progress_half() {
-    // Cannot directly set remaining_ms (private field)
-    // Progress can only be tested indirectly through timer running
     let mut timer = Timer::countdown(60);
     let initial = timer.progress();
     timer.start();
-    // Wait for progress to increase
     poll_until(
         || {
             timer.update();
@@ -405,14 +399,12 @@ fn test_timer_progress_half() {
         },
         500,
     );
-    // Progress should increase as time passes
     assert!(timer.progress() > initial);
 }
 
 #[test]
 fn test_timer_progress_completed() {
-    // Cannot directly set remaining_ms (private field)
-    // Test with a timer that completes quickly
+    // A zero-length timer is complete after one update
     let mut timer = Timer::countdown(0);
     timer.start();
     timer.update();
@@ -431,7 +423,6 @@ fn test_timer_progress_increases() {
     let initial_progress = timer.progress();
 
     timer.start();
-    // Wait for progress to increase
     poll_until(
         || {
             timer.update();
@@ -467,7 +458,6 @@ fn test_timer_update_when_paused() {
 fn test_timer_update_decrements_time() {
     let mut timer = Timer::countdown(60);
     timer.start();
-    // Wait for timer to decrement
     poll_until(
         || {
             timer.update();
@@ -506,28 +496,23 @@ fn test_timer_auto_restart() {
 
 #[test]
 fn test_timer_color_normal() {
-    let timer = Timer::countdown(120); // Above warning threshold
-                                       // Default warning is 60s
-                                       // current_color returns white when above warning
+    let timer = Timer::countdown(120); // above the default warning threshold (60 s)
+                                       // The color is not checked here; test_timer_fg does
     assert_eq!(timer.remaining_seconds(), 120);
 }
 
 #[test]
 fn test_timer_color_warning() {
-    // Cannot directly set remaining_ms (private field)
-    // Test warning threshold with a timer that has less time remaining
+    // 45 s is above a threshold of 30 s; the color is not checked here
     let timer = Timer::countdown(45).warning_threshold(30);
-    // 45 seconds is within the warning threshold (30s)
-    assert!(timer.remaining_seconds() > 30); // Above warning threshold
+    assert!(timer.remaining_seconds() > 30);
 }
 
 #[test]
 fn test_timer_color_danger() {
-    // Cannot directly set remaining_ms (private field)
-    // Test danger threshold with a timer that has very little time
+    // 10 s is under a danger threshold of 15 s; the color is not checked here
     let timer = Timer::countdown(10).danger_threshold(15);
-    // 10 seconds is within the danger threshold (15s)
-    assert!(timer.remaining_seconds() <= 15); // At or below danger threshold
+    assert!(timer.remaining_seconds() <= 15);
 }
 
 // Rendering Tests
@@ -541,8 +526,7 @@ fn test_timer_render_basic() {
     let timer = Timer::countdown(60);
     timer.render(&mut ctx);
 
-    // Should render without panic
-    // Check that time is rendered (contains digits or colons)
+    // Some digit or colon is drawn
     let mut found_time = false;
     for y in 0..5 {
         for x in 0..20 {
@@ -566,7 +550,6 @@ fn test_timer_render_with_title() {
     let timer = Timer::countdown(60).title("Test");
     timer.render(&mut ctx);
 
-    // Should render title
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'T');
     assert_eq!(buffer.get(1, 0).unwrap().symbol, 'e');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 's');
@@ -582,7 +565,7 @@ fn test_timer_render_stopped_state() {
     let timer = Timer::countdown(60);
     timer.render(&mut ctx);
 
-    // Should render "Stopped" indicator
+    // Only looks for an `S`, as in `Stopped`
     let mut found_stopped = false;
     for y in 0..5 {
         for x in 0..20 {
@@ -607,7 +590,7 @@ fn test_timer_render_running_state() {
     timer.start();
     timer.render(&mut ctx);
 
-    // Should render "Running" indicator
+    // Only looks for an `R`, as in `Running`
     let mut found_running = false;
     for y in 0..5 {
         for x in 0..20 {
@@ -633,7 +616,7 @@ fn test_timer_render_paused_state() {
     timer.pause();
     timer.render(&mut ctx);
 
-    // Should render "Paused" indicator
+    // Only looks for a `P`, as in `Paused`
     let mut found_paused = false;
     for y in 0..5 {
         for x in 0..20 {
@@ -659,7 +642,7 @@ fn test_timer_render_completed_state() {
     timer.update();
     timer.render(&mut ctx);
 
-    // Should render "Completed!" indicator
+    // Only looks for a `C`, as in `Completed!`
     let mut found_completed = false;
     for y in 0..5 {
         for x in 0..20 {
@@ -690,8 +673,7 @@ fn test_timer_render_with_offset() {
 
 #[test]
 fn test_timer_helper_function() {
-    // Test the helper function by using Timer::countdown directly
-    // (the `timer()` function from digits module is a different type)
+    // The countdown constructor; the digits module's `timer()` is another type
     let t = Timer::countdown(120);
     assert_eq!(t.remaining_seconds(), 120);
     assert_eq!(t.state(), TimerState::Stopped);
@@ -726,7 +708,6 @@ fn test_timer_multiple_starts() {
     timer.start();
     timer.start();
 
-    // Should remain running
     assert_eq!(timer.state(), TimerState::Running);
 }
 
@@ -737,7 +718,6 @@ fn test_timer_multiple_pauses() {
     timer.pause();
     timer.pause();
 
-    // Should remain paused
     assert_eq!(timer.state(), TimerState::Paused);
 }
 
@@ -756,20 +736,18 @@ fn test_timer_format_precise_zero() {
 
 #[test]
 fn test_timer_threshold_edge_case() {
-    // Test with timer exactly at warning threshold
+    // Exactly at the warning threshold; only the time is checked, not the color
     let timer = Timer::countdown(10)
         .warning_threshold(10)
         .danger_threshold(5);
     assert_eq!(timer.remaining_seconds(), 10);
-    // Exactly at warning threshold
 }
 
 #[test]
 fn test_timer_danger_threshold_edge_case() {
-    // Test with timer exactly at danger threshold
+    // Exactly at the danger threshold; only the time is checked, not the color
     let timer = Timer::countdown(5).danger_threshold(5);
     assert_eq!(timer.remaining_seconds(), 5);
-    // Exactly at danger threshold
 }
 
 #[test]
@@ -780,7 +758,6 @@ fn test_timer_format_compact_zero() {
 
 #[test]
 fn test_timer_progress_clamp() {
-    // Progress should be 0.0 to 1.0
     let timer = Timer::countdown(60);
     let progress = timer.progress();
     assert!(progress >= 0.0);
@@ -945,8 +922,7 @@ fn test_timer_clone() {
 
     let cloned = timer.clone();
     assert_eq!(cloned.remaining_seconds(), 60);
-    // Cannot directly access private fields like title and fg
-    // These are verified through rendering and behavior
+    // The copied title and color are not checked here
     assert_eq!(View::id(&cloned), Some("test-id"));
     assert!(cloned.has_class("test-class"));
 }
@@ -1018,7 +994,6 @@ fn test_timer_tick_integration() {
         500,
     );
 
-    // Should have progressed but not completed
     assert!(timer.remaining_seconds() < 1);
     assert!(!timer.is_completed());
 }
@@ -1066,8 +1041,7 @@ fn test_timer_chained_builder_methods() {
         .class("countdown");
 
     assert_eq!(timer.remaining_seconds(), 120);
-    // Verify format affects output
-    assert_eq!(timer.format_remaining(), "02:00"); // Short format
+    assert_eq!(timer.format_remaining(), "02:00");
     assert_eq!(View::id(&timer), Some("chained"));
     assert!(timer.has_class("timer"));
     assert!(timer.has_class("countdown"));
@@ -1174,7 +1148,6 @@ fn test_timer_progress_calculation() {
     let timer = Timer::countdown(100);
     assert_eq!(timer.progress(), 0.0);
 
-    // Progress is based on remaining_ms / total_ms
     assert!(timer.progress() >= 0.0);
     assert!(timer.progress() <= 1.0);
 }

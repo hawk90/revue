@@ -43,7 +43,6 @@ fn test_braille_grid_new_single_cell() {
 fn test_braille_grid_set_single_dot() {
     let mut grid = BrailleGrid::new(10, 10);
     grid.set(0, 0, Color::RED);
-    // Cell (0,0) should have the dot pattern set
     assert_eq!(grid.cells()[0], 0x01); // First dot
     assert_eq!(grid.colors()[0], Some(Color::RED));
 }
@@ -104,8 +103,7 @@ fn test_braille_grid_set_out_of_bounds() {
     grid.set(100, 100, Color::RED);
     grid.set(20, 0, Color::RED); // width is 20
     grid.set(0, 40, Color::RED); // height is 40
-                                 // Should not panic, dots should be ignored
-                                 // All cells should remain 0
+                                 // Ignored, without a panic
     assert!(grid.cells().iter().all(|&c| c == 0));
 }
 
@@ -126,7 +124,6 @@ fn test_braille_grid_set_different_cells() {
     grid.set(0, 0, Color::RED); // cell (0,0)
     grid.set(2, 0, Color::BLUE); // cell (1,0)
     grid.set(0, 4, Color::GREEN); // cell (0,1)
-                                  // Different cells should be set
     assert_ne!(grid.cells()[0], 0);
     assert_ne!(grid.cells()[1], 0);
     assert_ne!(grid.cells()[10], 0); // cell (0,1) is at index 10
@@ -140,21 +137,19 @@ fn test_braille_grid_clear() {
     grid.set(0, 0, Color::RED);
     grid.set(1, 1, Color::BLUE);
     grid.clear();
-    // All cells should be cleared
     assert!(grid.cells().iter().all(|&c| c == 0));
     assert!(grid.colors().iter().all(|c| c.is_none()));
 
     let mut grid = BrailleGrid::new(10, 10);
     grid.set(5, 5, Color::RED);
     grid.clear();
-    // Grid should be cleared
+    // Only that it runs again: the result is not checked
 }
 
 #[test]
 fn test_braille_grid_clear_empty() {
     let mut grid = BrailleGrid::new(10, 10);
     grid.clear();
-    // Should not panic
     assert!(grid.cells().iter().all(|&c| c == 0));
 }
 
@@ -164,7 +159,6 @@ fn test_braille_grid_clear_multiple_times() {
     grid.set(5, 5, Color::RED);
     grid.clear();
     grid.clear();
-    // Should not panic
     assert!(grid.cells().iter().all(|&c| c == 0));
 }
 
@@ -281,7 +275,6 @@ fn test_braille_grid_composite_layer() {
     layer.set(0, 0, Color::RED);
     layer.set(7, 9, Color::GREEN);
     grid.composite_layer(&layer);
-    // Grid has the layer's dots and colors
     assert_eq!(grid.cells(), layer.cells());
     assert_eq!(grid.colors()[0], Some(Color::RED));
     assert_eq!(grid.get_char(3, 2), '\u{2810}');
@@ -294,7 +287,6 @@ fn test_braille_grid_composite_layer_invisible() {
     layer.set_visible(false);
     layer.set(0, 0, Color::RED);
     grid.composite_layer(&layer);
-    // Grid should not have the layer's dots
     assert!(grid.cells().iter().all(|&c| c == 0));
 }
 
@@ -305,7 +297,6 @@ fn test_braille_grid_composite_layer_zero_opacity() {
     layer.set_opacity(0.0);
     layer.set(0, 0, Color::RED);
     grid.composite_layer(&layer);
-    // Grid should not have the layer's dots
     assert!(grid.cells().iter().all(|&c| c == 0));
 }
 
@@ -328,7 +319,6 @@ fn test_braille_grid_composite_layer_or_dots() {
     let mut layer = Layer::new(10, 10);
     layer.set(1, 0, Color::RED);
     grid.composite_layer(&layer);
-    // Grid should have both dots OR'd together
     assert_eq!(grid.cells()[0], 0x01 | 0x08);
     assert_eq!(grid.colors()[0], Some(Color::RED)); // Layer color wins
 }
@@ -367,7 +357,6 @@ fn test_braille_grid_composite_empty_layer() {
     let mut grid = BrailleGrid::new(10, 10);
     let layer = Layer::new(10, 10);
     grid.composite_layer(&layer);
-    // Grid should remain unchanged
     assert!(grid.cells().iter().all(|&c| c == 0));
 }
 
@@ -402,7 +391,6 @@ fn test_braille_grid_set_same_dot_multiple_times() {
     grid.set(0, 0, Color::RED);
     grid.set(0, 0, Color::BLUE);
     grid.set(0, 0, Color::GREEN);
-    // Dot should remain set (OR with itself)
     assert_eq!(grid.cells()[0], 0x01);
     assert_eq!(grid.colors()[0], Some(Color::GREEN));
 }
@@ -442,7 +430,6 @@ fn test_braille_grid_composite_preserves_existing_dots() {
     layer.set(5, 5, Color::RED); // Different cell
     grid.composite_layer(&layer);
 
-    // Original pattern should be preserved
     assert_eq!(grid.cells()[0], original_pattern);
 }
 
@@ -457,7 +444,7 @@ fn test_braille_grid_creation() {
 fn test_braille_grid_set() {
     let mut grid = BrailleGrid::new(10, 10);
     grid.set(5, 5, Color::RED);
-    // Dot should be set
+    // Only that it does not panic: test_braille_grid_set_single_dot checks the dot
 }
 
 #[test]

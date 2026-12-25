@@ -234,7 +234,6 @@ fn test_cursor_selection_none() {
 fn test_cursor_selection_reversed() {
     let cursor = Cursor::with_selection(CursorPos::new(1, 0), CursorPos::new(1, 5));
     let sel = cursor.selection().unwrap();
-    // Should normalize
     assert_eq!(sel.start, (1, 0));
     assert_eq!(sel.end, (1, 5));
 }

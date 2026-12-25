@@ -133,7 +133,6 @@ fn test_spinner_builder_classes() {
 fn test_spinner_builder_classes_no_duplicates() {
     let s = Spinner::new().class("test").classes(vec!["test", "other"]);
     let classes = View::classes(&s);
-    // Should only have one "test" class (other is also there, so total 2)
     assert!(classes.contains(&"test".to_string()));
     assert!(classes.contains(&"other".to_string()));
 }
@@ -196,7 +195,6 @@ fn test_spinner_style_bounce_render() {
 
 #[test]
 fn test_spinner_style_frames_dots() {
-    // Test all Dots frames
     let frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
     for (i, expected) in frames.iter().enumerate() {
         let mut test_s = Spinner::new().style(SpinnerStyle::Dots);
@@ -322,7 +320,6 @@ fn test_spinner_styled_view_add_class_no_duplicates() {
     StyledView::add_class(&mut s, "test");
     StyledView::add_class(&mut s, "test");
     let classes = View::classes(&s);
-    // Should only have one "test" class
     assert_eq!(classes.len(), 1);
     assert!(classes.contains(&"test".to_string()));
 }
@@ -492,7 +489,7 @@ fn test_spinner_render_empty_width() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     s.render(&mut ctx);
-    // Should not panic
+    // Only must not panic
 }
 
 #[test]
@@ -503,7 +500,7 @@ fn test_spinner_render_empty_height() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     s.render(&mut ctx);
-    // Should not panic
+    // Only must not panic
 }
 
 #[test]
@@ -515,12 +512,11 @@ fn test_spinner_render_label_truncation() {
 
     s.render(&mut ctx);
 
-    // Spinner at 0, space at 1-2, label starts at 2
-    // Only 8 chars for label (10 - 2)
+    // The spinner at 0, a space at 1, the label from 2: 8 columns of it
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '⠋');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'V');
     assert_eq!(buffer.get(3, 0).unwrap().symbol, 'e');
-    // Last char position should be filled
+    // Only that the last cell exists, not what it holds
     assert!(buffer.get(9, 0).is_some());
 }
 
@@ -547,7 +543,7 @@ fn test_spinner_render_no_space_for_label() {
 
     s.render(&mut ctx);
 
-    // Spinner should render, label should be truncated
+    // Only the spinner is checked, not the cut label
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '⠋');
 }
 
@@ -560,7 +556,6 @@ fn test_spinner_render_with_offset() {
 
     s.render(&mut ctx);
 
-    // Spinner at x=5, y=2
     assert_eq!(buffer.get(5, 2).unwrap().symbol, '⠋');
     // Label starts at x=7 (5 + 2)
     assert_eq!(buffer.get(7, 2).unwrap().symbol, 'T');
@@ -629,7 +624,6 @@ fn test_spinner_multiple_fg_calls() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     s.render(&mut ctx);
-    // Last call wins
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::RED));
 }
 
@@ -667,7 +661,7 @@ fn test_spinner_emoji_label() {
 
     s.render(&mut ctx);
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '⠋');
-    // Emoji renders correctly
+    // Only the spinner is checked, not the emoji
 }
 
 #[test]
@@ -679,7 +673,7 @@ fn test_spinner_very_long_label() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     s.render(&mut ctx);
-    // Should truncate to fit buffer
+    // Only the spinner is checked, not the cut label
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '⠋');
 }
 
@@ -691,7 +685,7 @@ fn test_spinner_label_with_spaces() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     s.render(&mut ctx);
-    // Spaces should be preserved
+    // The label's leading space is kept
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '⠋');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, ' ');
 }
@@ -743,7 +737,6 @@ fn test_spinner_all_styles_frame_count() {
             assert_eq!(s.frame(), i, "Frame {} for {:?}", i, style);
             s.tick();
         }
-        // Should be back to 0 after full cycle
         assert_eq!(
             s.frame(),
             0,
@@ -769,7 +762,6 @@ fn test_spinner_multiple_wraps() {
 fn test_spinner_state_transitions() {
     let mut s = Spinner::new().style(SpinnerStyle::Line);
 
-    // Test each state transition
     let expected_frames = ['|', '/', '-', '\\', '|'];
     for (i, expected) in expected_frames.iter().enumerate() {
         let mut buffer = Buffer::new(5, 1);
@@ -809,12 +801,10 @@ fn test_spinner_reset_after_multiple_ticks() {
 
 #[test]
 fn test_spinner_style_change_preserves_frame() {
-    // Create new instance with different style
     let mut s1 = Spinner::new().style(SpinnerStyle::Line);
     let mut s2 = Spinner::new().style(SpinnerStyle::Circle);
     s1.set_frame(2);
     s2.set_frame(2);
-    // Both should have same frame regardless of style
     assert_eq!(s1.frame(), 2);
     assert_eq!(s2.frame(), 2);
 }
@@ -850,7 +840,6 @@ fn test_spinner_render_at_different_areas() {
         buffer.clear();
         let mut ctx = RenderContext::new(&mut buffer, area);
         s.render(&mut ctx);
-        // Should render at each area
         assert_eq!(buffer.get(area.x, area.y).unwrap().symbol, '⠋');
     }
 }
@@ -895,7 +884,7 @@ fn test_spinner_zero_area() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     s.render(&mut ctx);
-    // Should not panic
+    // Only must not panic
 }
 
 #[test]
@@ -917,7 +906,7 @@ fn test_spinner_label_with_newline() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     s.render(&mut ctx);
-    // Should handle newlines
+    // Only the spinner is checked, not the label
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '⠋');
 }
 
@@ -929,7 +918,7 @@ fn test_spinner_label_with_tabs() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     s.render(&mut ctx);
-    // Should handle tabs
+    // Only the spinner is checked, not the label
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '⠋');
 }
 
@@ -951,7 +940,6 @@ fn test_spinner_all_styles_with_label() {
         let mut ctx = RenderContext::new(&mut buffer, area);
 
         s.render(&mut ctx);
-        // All should render spinner and label
         assert_eq!(buffer.get(2, 0).unwrap().symbol, 'T');
         assert_eq!(buffer.get(3, 0).unwrap().symbol, 'e');
     }

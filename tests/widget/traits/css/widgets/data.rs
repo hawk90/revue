@@ -1,5 +1,5 @@
-//! Continues the paint sweep into `src/widget/data/` - twenty-three widgets
-//! carrying DOM nodes, none of which read a computed style.
+//! Continues the paint sweep into `src/widget/data/`, whose widgets carried DOM
+//! nodes but read no computed style.
 //!
 //! Same rule as the rest of the sweep: assert against the painted buffer.
 

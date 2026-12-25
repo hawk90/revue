@@ -278,7 +278,6 @@ fn test_autocomplete_accept_selection_with_suggestions() {
     a.focus();
     assert!(a.accept_selection());
     assert_eq!(a.get_value(), "apple");
-    // Dropdown closes after accepting
     assert!(dropdown(&a, 20, 6).is_empty());
 }
 

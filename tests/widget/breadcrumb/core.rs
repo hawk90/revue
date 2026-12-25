@@ -372,27 +372,21 @@ fn test_breadcrumb_set_selected_last() {
 fn test_breadcrumb_navigation_cycle() {
     let mut bc = Breadcrumb::new().push("A").push("B").push("C");
 
-    // Start at 0
     bc.set_selected(0);
 
-    // Go forward
     bc.select_next();
     assert_eq!(bc.selected(), 1);
 
-    // Go back
     bc.select_prev();
     assert_eq!(bc.selected(), 0);
 
-    // Go forward twice
     bc.select_next();
     bc.select_next();
     assert_eq!(bc.selected(), 2);
 
-    // Try to go past end
     bc.select_next();
     assert_eq!(bc.selected(), 2);
 
-    // Go back to start
     bc.select_prev();
     bc.select_prev();
     assert_eq!(bc.selected(), 0);
@@ -1024,12 +1018,10 @@ fn test_breadcrumb_navigation_chain() {
         .push("D")
         .push("E");
 
-    // Navigate back to C
     bc.navigate_to(2);
     assert_eq!(bc.len(), 3);
     assert_eq!(bc.selected(), 2);
 
-    // Navigate back to A
     bc.navigate_to(0);
     assert_eq!(bc.len(), 1);
     assert_eq!(bc.selected(), 0);
@@ -1039,13 +1031,11 @@ fn test_breadcrumb_navigation_chain() {
 fn test_breadcrumb_pop_and_rebuild() {
     let mut bc = Breadcrumb::new().push("A").push("B").push("C");
 
-    // Pop everything
     bc.pop();
     bc.pop();
     bc.pop();
     assert!(bc.is_empty());
 
-    // Rebuild
     bc = bc.push("X").push("Y");
     assert_eq!(bc.len(), 2);
 }
@@ -1154,11 +1144,9 @@ fn test_breadcrumb_vim_keys_navigation() {
 
     bc.set_selected(0);
 
-    // Vim 'l' key
     assert!(bc.handle_key(&Key::Char('l')));
     assert_eq!(bc.selected(), 1);
 
-    // Vim 'h' key
     assert!(bc.handle_key(&Key::Char('h')));
     assert_eq!(bc.selected(), 0);
 }

@@ -5,7 +5,6 @@
 use revue::prelude::*;
 use revue::widget::{card, BorderType, CardVariant, Text};
 
-/// Current view mode
 #[derive(Clone, Copy, PartialEq)]
 enum ViewTab {
     Variants,
@@ -27,9 +26,7 @@ impl ViewTab {
     }
 }
 
-/// Demo application state
 struct CardDemo {
-    /// Current tab
     tab: ViewTab,
     /// Collapsible card states
     card1_expanded: bool,

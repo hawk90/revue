@@ -81,14 +81,12 @@ fn test_scroll_alignment_debug() {
 
 #[test]
 fn test_item_renderer_type() {
-    // Verify ItemRenderer is a boxed function
     let renderer: ItemRenderer<&str> = Box::new(|item, _idx, _sel| item.to_string());
     assert_eq!(renderer(&"test", 0, false), "test");
 }
 
 #[test]
 fn test_height_calculator_type() {
-    // Verify HeightCalculator is a boxed function
     let calculator: HeightCalculator<&str> = Box::new(|item, _idx| item.len() as u16);
     assert_eq!(calculator(&"hello", 0), 5);
 }

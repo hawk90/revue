@@ -22,13 +22,11 @@ fn test_effect_disposal_prevents_leaks() {
 
         signal.set(1);
         assert_eq!(call_count.load(Ordering::SeqCst), 2);
-
-        // Effect dropped here
     }
 
     // After effect is dropped, signal updates should not trigger it
     signal.set(2);
-    assert_eq!(call_count.load(Ordering::SeqCst), 2); // Still 2, not 3
+    assert_eq!(call_count.load(Ordering::SeqCst), 2);
 }
 
 #[test]
@@ -48,12 +46,10 @@ fn test_manual_effect_stop() {
     signal.set(1);
     assert_eq!(call_count.load(Ordering::SeqCst), 2);
 
-    // Manually stop the effect
     effect.stop();
 
-    // Updates should not trigger effect anymore
     signal.set(2);
-    assert_eq!(call_count.load(Ordering::SeqCst), 2); // Still 2
+    assert_eq!(call_count.load(Ordering::SeqCst), 2);
 }
 
 #[test]
@@ -84,7 +80,6 @@ fn test_multiple_effects_cleanup() {
         c3.fetch_add(1, Ordering::SeqCst);
     });
 
-    // All effects run initially
     assert_eq!(count1.load(Ordering::SeqCst), 1);
     assert_eq!(count2.load(Ordering::SeqCst), 1);
     assert_eq!(count3.load(Ordering::SeqCst), 1);
@@ -94,7 +89,6 @@ fn test_multiple_effects_cleanup() {
     assert_eq!(count2.load(Ordering::SeqCst), 2);
     assert_eq!(count3.load(Ordering::SeqCst), 2);
 
-    // Stop first two effects
     effect1.stop();
     effect2.stop();
 

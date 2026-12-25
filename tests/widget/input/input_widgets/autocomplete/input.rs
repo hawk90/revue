@@ -267,7 +267,7 @@ fn test_autocomplete_handle_key_edit_and_navigate() {
     type_str(&mut a, "abc");
     key(&mut a, Key::Left);
     key(&mut a, Key::Left);
-    type_str(&mut a, "x"); // Insert at cursor position
+    type_str(&mut a, "x");
     assert_eq!(a.get_value(), "axbc");
 }
 
@@ -326,7 +326,7 @@ fn test_autocomplete_mix_edit_and_navigation() {
     let mut a = Autocomplete::new();
     type_str(&mut a, "abc");
     key(&mut a, Key::Left);
-    key(&mut a, Key::Backspace); // Deletes 'b'
+    key(&mut a, Key::Backspace);
     type_str(&mut a, "x");
     assert_eq!(a.get_value(), "axc");
 }

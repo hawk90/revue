@@ -1,9 +1,4 @@
 //! Chart type tests (`ChartType`, `LineStyle`, `Series`)
-//!
-//! This file contains tests for chart type definitions:
-//! - ChartType enum (Line, Scatter, Area, StepAfter, StepBefore)
-//! - LineStyle enum (Solid, Dashed, Dotted, None)
-//! - Series struct and builder methods
 
 use revue::style::Color;
 use revue::widget::data::chart::chart_common::Marker;
@@ -388,7 +383,7 @@ fn test_series_empty_data_with_styling() {
 
     assert!(series.data.is_empty());
     assert_eq!(series.color, Color::RED);
-    assert_eq!(series.line_style, LineStyle::None); // scatter() sets this
+    assert_eq!(series.line_style, LineStyle::None); // set by scatter()
     assert_eq!(series.chart_type, ChartType::Scatter);
 }
 

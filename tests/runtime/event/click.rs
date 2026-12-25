@@ -1,13 +1,12 @@
 //! Contracts for click-to-focus.
 //!
-//! `DomRenderer::set_focus` had no production caller either - the same defect
-//! `:hover` had, recorded in <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/phase2-hit-test.md>. A click now
-//! resolves through the paint-time hit test to the nearest enclosing focusable
-//! node, which is what makes `:focus` rules match in a running application.
+//! A click resolves through the paint-time hit test to the nearest enclosing
+//! focusable node, which is what makes `:focus` rules match in a running
+//! application. Background:
+//! <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/phase2-hit-test.md>.
 //!
 //! This sets `NodeState.focused` and nothing else. Widgets still read their own
-//! `focused` field, so no widget *behavior* changes here - handing widgets the
-//! node's state is Phase 2-2.
+//! `focused` field, so no widget *behavior* changes here.
 
 use revue::dom::WidgetMeta;
 use revue::prelude::*;

@@ -20,7 +20,6 @@ fn test_command_palette_helper() {
 #[test]
 fn test_command_palette_initial_state() {
     let cp = command_palette();
-    // Query should be empty initially
     assert!(cp.query.is_empty());
 }
 
@@ -28,7 +27,6 @@ fn test_command_palette_initial_state() {
 fn test_command_palette_multiple_instances() {
     let cp1 = command_palette();
     let cp2 = command_palette();
-    // Each should be independent
     assert!(cp1.query.is_empty());
     assert!(cp2.query.is_empty());
 }
@@ -51,7 +49,6 @@ fn test_command_palette_is_chainable() {
 
 #[test]
 fn test_command_palette_can_be_created_repeatedly() {
-    // Create multiple palettes in sequence
     for _ in 0..10 {
         let cp = command_palette();
         assert!(cp.query.is_empty());
@@ -61,7 +58,6 @@ fn test_command_palette_can_be_created_repeatedly() {
 #[test]
 fn test_command_palette_initial_filter_state() {
     let cp = command_palette();
-    // Filtered indices should be empty initially
     assert!(cp.filtered.is_empty());
 }
 
@@ -76,14 +72,12 @@ fn test_command_palette_initial_visible_state() {
 #[test]
 fn test_command_palette_initial_width() {
     let cp = command_palette();
-    // Should have a default width
     assert!(cp.width > 0);
 }
 
 #[test]
 fn test_command_palette_initial_max_visible() {
     let cp = command_palette();
-    // Should have a default max visible items setting
     assert!(cp.max_visible > 0);
 }
 
@@ -99,7 +93,6 @@ fn test_command_palette_initial_placeholder() {
 #[test]
 fn test_command_palette_initial_title() {
     let cp = command_palette();
-    // Title should be None initially
     assert!(cp.title.is_none());
 }
 
@@ -136,7 +129,6 @@ fn test_command_palette_initial_show_icons() {
 #[test]
 fn test_command_palette_empty_initially() {
     let cp = command_palette();
-    // Commands list should be empty initially
     assert!(cp.commands.is_empty());
 }
 
@@ -174,11 +166,9 @@ fn test_command_palette_initial_props() {
 
 #[test]
 fn test_command_palette_clone_behavior() {
-    // Test that multiple palettes are independent
     let cp1 = command_palette();
     let cp2 = command_palette();
 
-    // Both should have independent state
     assert_eq!(cp1.query, cp2.query);
     assert!(cp1.commands.is_empty());
     assert!(cp2.commands.is_empty());
@@ -187,7 +177,6 @@ fn test_command_palette_clone_behavior() {
 #[test]
 fn test_command_palette_initial_width_is_reasonable() {
     let cp = command_palette();
-    // Width should be a reasonable value
     assert!(cp.width >= 20);
     assert!(cp.width <= 200);
 }
@@ -195,7 +184,6 @@ fn test_command_palette_initial_width_is_reasonable() {
 #[test]
 fn test_command_palette_initial_max_visible_is_reasonable() {
     let cp = command_palette();
-    // Max visible should be a reasonable value
     assert!(cp.max_visible >= 5);
     assert!(cp.max_visible <= 50);
 }

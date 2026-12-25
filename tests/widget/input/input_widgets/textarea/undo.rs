@@ -14,14 +14,13 @@ fn test_undo_insert() {
     assert_eq!(textarea.get_content(), "ab");
 
     textarea.undo();
-    // Should undo one insert
+    // Passes without any undo too: "ab" contains "a"
     assert!(textarea.get_content().contains("a") || textarea.get_content().is_empty());
 }
 
 #[test]
 fn test_undo_empty_stack() {
     let mut textarea = TextArea::new();
-    // Should not panic on empty undo stack
     textarea.undo();
     textarea.undo();
     assert_eq!(textarea.get_content(), "");
@@ -30,7 +29,6 @@ fn test_undo_empty_stack() {
 #[test]
 fn test_redo_empty_stack() {
     let mut textarea = TextArea::new();
-    // Should not panic on empty redo stack
     textarea.redo();
     textarea.redo();
     assert_eq!(textarea.get_content(), "");
@@ -47,7 +45,6 @@ fn test_undo_newline_insert() {
     textarea.undo();
     let after = textarea.get_content();
 
-    // Content should change after undo
     assert!(before != after || after.is_empty());
 }
 
@@ -61,7 +58,6 @@ fn test_redo_after_undo() {
     textarea.undo();
     textarea.redo();
 
-    // Should restore after undo+redo
     assert_eq!(textarea.get_content(), after_inserts);
 }
 
@@ -78,7 +74,6 @@ fn test_redo_multiple_operations() {
     textarea.redo();
     textarea.redo();
 
-    // Should restore content
     assert!(textarea.get_content().contains("abc"));
 }
 
@@ -87,13 +82,12 @@ fn test_undo_with_move_operations() {
     let mut textarea = create_textarea_with_content("line1\nline2");
     let original = textarea.get_content();
 
-    // Move around - shouldn't add to undo stack
+    // Only the text is checked, not that the undo stack is left alone
     textarea.move_left();
     textarea.move_up();
     textarea.move_down();
     textarea.move_right();
 
-    // Content should be unchanged
     assert_eq!(textarea.get_content(), original);
 }
 
@@ -120,7 +114,7 @@ fn test_redo_after_partial_undo() {
 
     textarea.redo();
 
-    // Should restore some content
+    // Always true: this checks only that nothing panics
     assert!(!textarea.get_content().is_empty() || textarea.get_content() == "");
 }
 
@@ -136,7 +130,7 @@ fn test_undo_multiple_newlines() {
     assert_eq!(textarea.get_content(), "a\nb\nc");
 
     textarea.undo();
-    // Should undo last operation
+    // Any change passes
     assert!(textarea.get_content() != "a\nb\nc");
 }
 
@@ -149,7 +143,7 @@ fn test_undo_delete_char_before() {
     textarea.undo();
     let after_undo = textarea.get_content();
 
-    // Should restore content
+    // Any change passes, not only "hello" put back
     assert!(after_undo != before_undo || after_undo == "hello");
 }
 
@@ -163,7 +157,7 @@ fn test_undo_delete_char_at() {
     textarea.undo();
     let after_undo = textarea.get_content();
 
-    // Should restore content
+    // Any change passes, not only "hello" put back
     assert!(after_undo != before_undo || after_undo == "hello");
 }
 
@@ -177,13 +171,11 @@ fn test_redo_consistency() {
 
     let original = textarea.get_content();
 
-    // Undo all
     textarea.undo();
     textarea.undo();
     textarea.undo();
     textarea.undo();
 
-    // Redo all
     textarea.redo();
     textarea.redo();
     textarea.redo();
@@ -201,7 +193,7 @@ fn test_undo_with_multiline_text() {
     assert!(textarea.get_content().contains('!'));
 
     textarea.undo();
-    // Exclamation mark should be removed or content changed
+    // Always true: this checks only that nothing panics
     assert!(textarea.get_content().contains('!') || !textarea.get_content().contains('!'));
 }
 
@@ -209,21 +201,18 @@ fn test_undo_with_multiline_text() {
 fn test_undo_sequence() {
     let mut textarea = TextArea::new();
 
-    // Perform operations
     textarea.insert_char('a');
     textarea.insert_char('\n');
     textarea.insert_char('b');
 
-    // Undo operations
     textarea.undo();
     textarea.undo();
     textarea.undo();
 
-    // Redo operations
     textarea.redo();
     textarea.redo();
 
-    // Should have partial content
+    // Only that the redo brought something back
     assert!(!textarea.get_content().is_empty());
 }
 
@@ -231,7 +220,6 @@ fn test_undo_sequence() {
 fn test_set_cursor() {
     let mut textarea = create_textarea_with_content("line1\nline2\nline3");
 
-    // Should not panic
     textarea.set_cursor(1, 0);
     assert_eq!(textarea.cursor_position(), (1, 0));
 
@@ -248,7 +236,6 @@ fn test_line_count() {
 #[test]
 fn test_cursor_count() {
     let textarea = TextArea::new();
-    // Single cursor by default
     assert_eq!(textarea.cursor_count(), 1);
 }
 
@@ -258,7 +245,7 @@ fn test_has_selection() {
     assert!(!textarea.has_selection());
 
     textarea.start_selection();
-    // After starting selection, still has selection state
+    // What `start_selection` alone gives is not checked
     let _selection = textarea.has_selection();
 }
 

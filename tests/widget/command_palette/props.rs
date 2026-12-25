@@ -214,8 +214,8 @@ proptest! {
         for op in &ops {
             match op {
                 Op::Key(k) => {
-                    // j and k move the selection instead of being typed
-                    // while the query is empty (#889); not modeled.
+                    // j and k on an empty query are left out here:
+                    // test_command_palette_j_and_k_are_typed checks them (#889).
                     if m.visible && m.query.is_empty() && matches!(k, Key::Char('j' | 'k')) {
                         continue;
                     }

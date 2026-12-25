@@ -300,9 +300,8 @@ proptest! {
             line += w;
             if y < height as usize && x < width as usize {
                 if w == 2 && x + 1 == width as usize {
-                    // A wide glyph starting in the last column is drawn there
-                    // with no room for its right half (#974);
-                    // that cell is not checked.
+                    // A wide glyph starting in the last column has no room for its
+                    // right half: what that cell shows is not checked here
                     skip[y][x] = true;
                 } else {
                     want[y][x] = c;

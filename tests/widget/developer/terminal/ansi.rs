@@ -110,8 +110,7 @@ fn test_ansi_parser_reset_fg() {
 #[test]
 fn test_ansi_parser_reset_bg() {
     // default_bg is the background of plain text and of the empty cells;
-    // a background code overrides it for the cells after it.
-    // (What a reset restores is #878: it hard-sets black.)
+    // a background code overrides it for the cells after it
     let mut term = Terminal::new(20, 3).default_bg(Color::BLUE);
     term.write("p\x1b[41mr");
     let buffer = screen(&term, 20, 3);
@@ -286,7 +285,7 @@ fn test_ansi_parse_csi_multiple_params() {
 
 #[test]
 fn test_ansi_parse_osc_start() {
-    // `ESC ]` starts a command that swallows everything up to BEL or `\`
+    // `ESC ]` starts a command that swallows everything up to BEL or ST
     let mut term = Terminal::new(20, 3);
     term.write("\x1b]");
     term.write("0;still the title");
@@ -303,8 +302,7 @@ fn test_ansi_parse_osc_with_bel() {
 
 #[test]
 fn test_ansi_parse_osc_with_st() {
-    // ST is `ESC \`; the ESC inside the command is swallowed with it.
-    // (A `\` alone also ends the command, so a payload with one leaks: #878.)
+    // ST is `ESC \`: both bytes are swallowed with the command
     let buffer = written("\x1b]0;title\x1b\\after");
     assert_eq!(row(&buffer, 0).trim_end(), "after");
 }

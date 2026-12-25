@@ -326,7 +326,7 @@ mod tests {
     #[test]
     fn test_update_interval() {
         let monitor = ProcessMonitor::new().update_interval(500);
-        // Verify it doesn't need update immediately after creation with large interval
+        // Just created: the 500 ms are not over yet
         assert!(!monitor.needs_update());
     }
 
@@ -412,7 +412,6 @@ mod tests {
         monitor.toggle_sort(ProcessSort::Cpu);
         assert!(row_text(&screen(&monitor, 70, 5), 1).contains("CPU%▲"));
         monitor.toggle_sort(ProcessSort::Cpu);
-        // Two toggles return to the original direction
         assert!(row_text(&screen(&monitor, 70, 5), 1).contains("CPU%▼"));
     }
 

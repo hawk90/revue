@@ -1,8 +1,5 @@
 //! JsonViewer rendering: empty input, the row layout and colors, a matrix
 //! over random documents and options, and the widget in a stack
-//!
-//! Only behavior that holds today is asserted. Open bugs (#860 speed, wide
-//! characters #974) stay with their issues.
 
 use proptest::prelude::*;
 use revue::layout::Rect;

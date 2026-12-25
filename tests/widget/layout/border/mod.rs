@@ -387,7 +387,6 @@ fn test_border_render_with_color() {
     let b = Border::single().fg(Color::RED);
     b.render(&mut ctx);
 
-    // Check color was applied
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::RED));
 }
 
@@ -400,7 +399,6 @@ fn test_border_render_with_bg_color() {
     let b = Border::single().bg(Color::BLUE);
     b.render(&mut ctx);
 
-    // Check background was applied
     assert_eq!(buffer.get(0, 0).unwrap().bg, Some(Color::BLUE));
 }
 
@@ -476,7 +474,6 @@ fn test_border_with_title_truncated() {
     let b = Border::single().title("Very Long Title");
     b.render(&mut ctx);
 
-    // Title should be truncated
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'V');
     assert_eq!(buffer.get(3, 0).unwrap().symbol, 'e');
     assert_eq!(buffer.get(4, 0).unwrap().symbol, 'r');
@@ -494,7 +491,7 @@ fn test_border_with_title_color() {
     let b = Border::single().title("Test").fg(Color::YELLOW);
     b.render(&mut ctx);
 
-    // Title should have the border color
+    // The title takes the border's color
     assert_eq!(buffer.get(2, 0).unwrap().fg, Some(Color::YELLOW));
 }
 
@@ -526,7 +523,6 @@ fn test_border_with_child() {
     let b = Border::single().child(Text::new("Hi"));
     b.render(&mut ctx);
 
-    // Child rendered at (1, 1) inside border
     assert_eq!(buffer.get(1, 1).unwrap().symbol, 'H');
     assert_eq!(buffer.get(2, 1).unwrap().symbol, 'i');
 }
@@ -540,7 +536,6 @@ fn test_border_with_child_no_child() {
     let b = Border::single();
     b.render(&mut ctx);
 
-    // Inside area should be empty (no child)
     assert_eq!(buffer.get(1, 1).unwrap().symbol, ' ');
 }
 
@@ -553,9 +548,7 @@ fn test_border_child_area() {
     let b = Border::single().child(Text::new("X"));
     b.render(&mut ctx);
 
-    // Child should be rendered with 1 cell padding on all sides
     assert_eq!(buffer.get(1, 1).unwrap().symbol, 'X');
-    // Border corners should still be correct
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
     assert_eq!(buffer.get(11, 0).unwrap().symbol, '┐');
     assert_eq!(buffer.get(0, 7).unwrap().symbol, '└');
@@ -588,7 +581,6 @@ fn test_draw_border_none_type() {
 
     draw_border(&mut buffer, area, BorderType::None, None, None);
 
-    // Border should not be drawn
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
 }
 
@@ -607,7 +599,6 @@ fn test_draw_border_with_color() {
         None,
     );
 
-    // Check color was applied
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::RED));
     assert_eq!(buffer.get(5, 0).unwrap().fg, Some(Color::RED));
     assert_eq!(buffer.get(0, 2).unwrap().fg, Some(Color::RED));
@@ -628,7 +619,6 @@ fn test_draw_border_with_bg_color() {
         Some(Color::BLUE),
     );
 
-    // Check background was applied
     assert_eq!(buffer.get(0, 0).unwrap().bg, Some(Color::BLUE));
 }
 
@@ -641,7 +631,7 @@ fn test_draw_border_small_area() {
 
     draw_border(&mut buffer, area, BorderType::Single, None, None);
 
-    // Should draw corners only
+    // Only the corners fit
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
     assert_eq!(buffer.get(1, 0).unwrap().symbol, '┐');
     assert_eq!(buffer.get(0, 1).unwrap().symbol, '└');
@@ -657,7 +647,6 @@ fn test_draw_border_too_small() {
 
     draw_border(&mut buffer, area, BorderType::Single, None, None);
 
-    // Should not draw anything
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
 }
 
@@ -679,7 +668,6 @@ fn test_draw_border_all_types() {
 
         draw_border(&mut buffer, area, bt, None, None);
 
-        // All types except None should draw borders
         assert_ne!(buffer.get(0, 0).unwrap().symbol, ' ');
         assert_ne!(buffer.get(9, 0).unwrap().symbol, ' ');
     }
@@ -696,7 +684,6 @@ fn test_border_offset_area() {
     let b = Border::single();
     b.render(&mut ctx);
 
-    // Border should be at offset position
     assert_eq!(buffer.get(5, 3).unwrap().symbol, '┌');
     assert_eq!(buffer.get(14, 3).unwrap().symbol, '┐');
     assert_eq!(buffer.get(5, 7).unwrap().symbol, '└');
@@ -712,7 +699,6 @@ fn test_border_large_area() {
     let b = Border::double();
     b.render(&mut ctx);
 
-    // Check corners on large area
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╔');
     assert_eq!(buffer.get(99, 0).unwrap().symbol, '╗');
     assert_eq!(buffer.get(0, 49).unwrap().symbol, '╚');

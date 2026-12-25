@@ -51,7 +51,7 @@ fn test_slide_content_no_title() {
 #[test]
 fn test_slide_content_title_with_formatting() {
     let slide = SlideContent::new("# **Bold** and *italic*");
-    // Title extraction preserves markdown formatting
+    // Only that there is a title: its text is not checked
     assert!(slide.title().is_some());
 }
 
@@ -131,7 +131,6 @@ fn test_parse_slides_multiple() {
 #[test]
 fn test_parse_slides_empty() {
     let slides = parse_slides("");
-    // Empty input returns 0 slides
     assert_eq!(slides.len(), 0);
 }
 
@@ -208,7 +207,7 @@ Thank you!
 fn test_parse_slides_empty_slides_filtered() {
     let markdown = "# A\n\n---\n\n---\n\n# B";
     let slides = parse_slides(markdown);
-    // Empty slide between delimiters should be filtered
+    // The empty slide is dropped, though `>= 2` would pass if it were kept
     assert!(slides.len() >= 2);
 }
 
@@ -265,7 +264,7 @@ fn test_parse_slides_trailing_delimiter() {
 fn test_parse_slides_consecutive_delimiters() {
     let markdown = "# A\n\n---\n\n---\n\n# B";
     let slides = parse_slides(markdown);
-    // Should handle consecutive delimiters gracefully
+    // The same input as test_parse_slides_empty_slides_filtered
     assert!(slides.len() >= 2);
 }
 
@@ -314,8 +313,8 @@ fn test_parse_slides_unicode_content() {
 fn test_parse_slides_newlines_in_delimiter() {
     let markdown = "# A\n\n*\n*\n*\n# B";
     let slides = parse_slides(markdown);
-    // The asterisks are treated as content, not a delimiter
-    // So this becomes one slide with all the content
+    // `*` on separate lines is no delimiter: one slide, though the count is
+    // not checked
     assert!(!slides.is_empty());
 }
 
@@ -466,7 +465,7 @@ Content
 
 <!-- notes: Second note -->"#;
     let slides = parse_slides(markdown);
-    // Should handle multiple notes blocks (implementation dependent)
+    // Only that a slide is left: which notes are read is not checked
     assert!(!slides.is_empty());
 }
 
@@ -507,8 +506,7 @@ fn test_parse_slides_inline_code() {
 fn test_parse_slides_mixed_delimiter_styles() {
     let markdown = "# A\n\n---\n\n# B\n\n***\n\n# C\n\n___";
     let slides = parse_slides(markdown);
-    // Different delimiter styles may or may not work
-    // At minimum, dashes should work
+    // Only `---` is a delimiter, though the count is not checked
     assert!(!slides.is_empty());
 }
 
@@ -529,8 +527,8 @@ fn test_parse_slides_delimiter_at_end() {
 #[test]
 fn test_parse_slides_only_delimiters() {
     let slides = parse_slides("---\n\n---\n\n---");
-    // Should handle gracefully
-    let _ = slides.len(); // usize is always valid; just verify it doesn't panic
+    // Only that it does not panic
+    let _ = slides.len();
 }
 
 #[test]
@@ -608,7 +606,8 @@ fn test_parse_slides_tab_indentation() {
 fn test_parse_slides_atx_heading_with_closing() {
     let markdown = "# Title With Closing #\n\nContent";
     let slides = parse_slides(markdown);
-    // Closing hashes should be handled
+    // Only that there is a title: whether the closing hashes are dropped is
+    // not checked
     assert!(slides[0].title().is_some());
 }
 
@@ -630,7 +629,7 @@ fn test_parse_slides_autolinks() {
 fn test_parse_slides_empty_title_h1() {
     let markdown = "#\n\nContent without title";
     let slides = parse_slides(markdown);
-    // Empty heading should be handled
+    // Only that the slide is kept
     assert!(!slides.is_empty());
 }
 
@@ -747,7 +746,7 @@ fn test_parse_slides_indented_code_block() {
 fn test_parse_slides_notes_empty() {
     let markdown = "# Title\n\n<!-- notes: -->";
     let slides = parse_slides(markdown);
-    // Empty notes should be handled
+    // Only that the slide is kept: the notes are not checked
     assert!(!slides.is_empty());
 }
 
@@ -762,7 +761,7 @@ fn test_parse_slides_notes_with_html_tags() {
 fn test_parse_slides_slides_with_metadata() {
     let markdown = "# Title\n\nkey: value\nanother: data";
     let slides = parse_slides(markdown);
-    // Metadata-like content should be preserved
+    // Only the slide count: the content is not checked
     assert_eq!(slides.len(), 1);
 }
 
@@ -770,7 +769,7 @@ fn test_parse_slides_slides_with_metadata() {
 fn test_parse_slides_frontmatter_like_content() {
     let markdown = "---\nkey: value\n---\n\n# Title";
     let slides = parse_slides(markdown);
-    // Frontmatter-like content should be handled
+    // Only that a slide is left: how the front matter is read is not checked
     assert!(!slides.is_empty());
 }
 
@@ -1004,7 +1003,7 @@ Multi-line note here
 -->
 "#;
     let slide = SlideContent::new(md);
-    // Note: This format is not parsed as notes by the current implementation
+    // A blank line before `notes:`: not read as notes
     assert!(slide.notes().is_none());
 }
 

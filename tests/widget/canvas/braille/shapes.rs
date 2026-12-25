@@ -160,12 +160,12 @@ fn test_circle_draw() {
     for p in [(15, 10), (5, 10), (10, 15), (10, 5)] {
         assert!(dots.contains(&p), "missing {p:?}");
     }
-    // An outline: every dot is about one radius from the centre
+    // An outline: every dot is about one radius from the center
     for &p in &dots {
         let d = dist(p, (10.0, 10.0));
         assert!((4.0..=6.0).contains(&d), "{p:?} at {d}");
     }
-    // Symmetric under reflection through the centre
+    // Symmetric under reflection through the center
     for &(x, y) in &dots {
         assert!(dots.contains(&(20 - x, 20 - y)), "no mirror for ({x}, {y})");
     }
@@ -550,7 +550,7 @@ fn test_arc_draw() {
 #[test]
 fn test_arc_reverse_direction() {
     let mut grid = BrailleGrid::new(20, 10);
-    // End angle less than start angle should still work
+    // Only that it does not panic: test_arc_end_before_start_wraps checks the dots
     let arc = Arc::new(20.0, 20.0, 10.0, std::f64::consts::PI, 0.0, Color::YELLOW);
     arc.draw(&mut grid);
 }
@@ -579,7 +579,7 @@ fn test_polygon_draw_empty() {
     let mut grid = BrailleGrid::new(20, 10);
     let polygon = Polygon::new(vec![], Color::RED);
     polygon.draw(&mut grid);
-    // Should not crash with empty vertices
+    // Only that no vertices do not panic
 }
 
 #[test]
@@ -587,7 +587,7 @@ fn test_polygon_draw_single_point() {
     let mut grid = BrailleGrid::new(20, 10);
     let polygon = Polygon::new(vec![(10.0, 10.0)], Color::RED);
     polygon.draw(&mut grid);
-    // Should not crash with single point
+    // Only that a single point does not panic
 }
 
 #[test]
@@ -611,7 +611,7 @@ fn test_line_draw() {
     let mut grid = BrailleGrid::new(20, 10);
     let line = Line::new(0.0, 0.0, 10.0, 10.0, Color::WHITE);
     line.draw(&mut grid);
-    // Line should be drawn (visual verification would require more setup)
+    // Only that it does not panic: test_line_horizontal checks the dots
 }
 
 #[test]

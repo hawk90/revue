@@ -42,7 +42,6 @@ fn test_stopwatch_basic() {
 #[test]
 fn test_stopwatch_format_elapsed() {
     let sw = Stopwatch::new();
-    // format_elapsed uses internal state
     assert!(sw.format_elapsed().contains(":"));
 }
 
@@ -50,7 +49,6 @@ fn test_stopwatch_format_elapsed() {
 fn test_stopwatch_state_transitions() {
     let mut sw = Stopwatch::new();
 
-    // Initially not running
     assert!(!sw.is_running());
 
     sw.start();
@@ -90,7 +88,7 @@ fn test_stopwatch_stop() {
 fn test_stopwatch_reset() {
     let mut sw = Stopwatch::new();
     sw.start();
-    sw.lap(); // Add a lap first
+    sw.lap();
 
     sw.reset();
     assert_eq!(sw.elapsed_millis(), 0);
@@ -104,10 +102,9 @@ fn test_stopwatch_reset() {
 #[test]
 fn test_stopwatch_laps() {
     let mut sw = Stopwatch::new();
-    // Start and update to add laps
     sw.start();
     sw.update();
-    sw.lap(); // Can add lap through the public method
+    sw.lap();
 
     let laps = sw.laps();
     assert!(!laps.is_empty());

@@ -132,7 +132,7 @@ fn test_announcement_public_priority() {
 fn test_announcement_public_timestamp() {
     let ann = Announcement::polite("Test");
     std::thread::sleep(Duration::from_millis(10));
-    // timestamp should be set at creation time
+    // Set at creation, so the sleep counts
     assert!(ann.timestamp.elapsed() >= Duration::from_millis(10));
 }
 

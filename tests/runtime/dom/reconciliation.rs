@@ -1,12 +1,13 @@
-//! Phase 1: keyed reconciliation and per-frame DOM updates.
+//! Keyed reconciliation and per-frame DOM updates.
 //!
 //! The contract these tests pin:
 //!
 //! - Matching priority is `key` > element id > position + widget type.
 //! - A node that survives reconciliation keeps its [`DomId`], its state and
 //!   its place in the DOM's id/class/type indices.
-//! - Per-frame reconciliation is opt-in via
-//!   [`AppBuilder::incremental_dom`](revue::app::AppBuilder::incremental_dom).
+//! - With `dom_from_render` off, per-frame reconciliation is opt-in via
+//!   [`AppBuilder::incremental_dom`](revue::app::AppBuilder::incremental_dom);
+//!   the render-built DOM, the default, always reconciles.
 //!
 //! Companion to `tests/e2e/invariants.rs`, which pins the rules that must hold
 //! regardless of reconciliation.
@@ -20,8 +21,7 @@ use revue::widget::{RenderContext, View};
 
 /// A leaf identified *only* by its key - no element id to fall back on.
 ///
-/// This is the case that separates keyed matching from the id matching that
-/// already worked: if identity survives here, it survived on the key alone.
+/// If identity survives here, it survived on the key alone, not on an id.
 struct KeyedLeaf {
     label: String,
     key: WidgetKey,

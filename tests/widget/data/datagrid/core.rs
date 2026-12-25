@@ -189,7 +189,7 @@ fn test_datagrid_row_height() {
 #[test]
 fn test_datagrid_row_height_minimum() {
     let grid = DataGrid::new().row_height(0);
-    assert_eq!(grid.options.row_height, 1); // Clamped to 1
+    assert_eq!(grid.options.row_height, 1);
 }
 
 #[test]

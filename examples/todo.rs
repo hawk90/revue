@@ -56,7 +56,6 @@ struct ReactiveTodoList {
     filter: Signal<Filter>,
     /// Input buffer for new items
     input: Signal<String>,
-    /// Selected index
     selected: Signal<usize>,
 
     // Computed values (automatically update when dependencies change)
@@ -66,7 +65,6 @@ struct ReactiveTodoList {
     active_count: Computed<usize>,
     /// Count of completed items
     completed_count: Computed<usize>,
-    /// Total count
     total_count: Computed<usize>,
 }
 

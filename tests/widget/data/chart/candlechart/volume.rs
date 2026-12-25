@@ -29,8 +29,8 @@ fn test_volume_without_data() {
     ];
     let chart = CandleChart::new(data).show_volume(true);
 
-    // Volume bars sit under the candles, right of the price labels
-    // (`112.85` and a gap column): the candle without volume has none, the
+    // Volume bars sit under the candles, right of the price labels (six
+    // columns and a gap column): the candle without volume has none, the
     // others are half and full height
     let rows = render_rows(&chart, 80, 30);
     let bars: Vec<String> = rows[16..20]
@@ -67,7 +67,7 @@ fn the_volume_separator_starts_at_the_candles() {
         .iter()
         .map(|r| r.trim_end().to_string())
         .collect();
-    // 97.5..108.5 labeled `108.50`: candles from column 7
+    // The price labels are six columns wide: candles from column 7
     assert_eq!(rows[5], "       ──");
     assert_eq!(
         rows[6..10],

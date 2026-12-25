@@ -349,7 +349,6 @@ fn test_transition_group_items_reference() {
     let group = TransitionGroup::new(["a", "b"]);
     let items = group.items();
 
-    // items() returns a reference, so we can read from it
     assert_eq!(items[0], "a");
     assert_eq!(items[1], "b");
 }

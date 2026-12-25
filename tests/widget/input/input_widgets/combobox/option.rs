@@ -56,7 +56,6 @@ fn test_combo_option_get_value_without_explicit() {
 #[test]
 fn test_combo_option_value_chain() {
     let opt = ComboOption::new("A").value("a").value("b");
-    // Builder pattern should override
     assert_eq!(opt.value, Some("b".to_string()));
 }
 
@@ -77,7 +76,6 @@ fn test_combo_option_disabled_false() {
 #[test]
 fn test_combo_option_disabled_chain() {
     let opt = ComboOption::new("Test").disabled(true).disabled(false);
-    // Builder pattern should override
     assert!(!opt.disabled);
 }
 
@@ -92,7 +90,6 @@ fn test_combo_option_group() {
 #[test]
 fn test_combo_option_group_chain() {
     let opt = ComboOption::new("Test").group("A").group("B");
-    // Builder pattern should override
     assert_eq!(opt.group, Some("B".to_string()));
 }
 

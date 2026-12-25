@@ -95,10 +95,9 @@ fn test_column_order() {
         .column(GridColumn::new("c", "C"))
         .row(GridRow::new().cell("a", "1").cell("b", "2").cell("c", "3"));
 
-    // Initial order
-    assert!(grid.column_order.is_empty()); // empty means default order
+    assert!(grid.column_order.is_empty()); // empty: the default order
 
-    // Simulate drag reorder (move column 0 to position 2)
+    // A drag of column 0 to position 2
     grid.dragging_col = Some(0);
     grid.drop_target_col = Some(2);
     grid.handle_mouse(
@@ -108,7 +107,6 @@ fn test_column_order() {
         revue::layout::Rect::new(0, 0, 80, 24),
     );
 
-    // Check new order
     assert_eq!(grid.column_order, vec![1, 0, 2]);
 }
 
@@ -121,7 +119,6 @@ fn test_move_column_left() {
         .column(GridColumn::new("c", "C"))
         .row(GridRow::new().cell("a", "1").cell("b", "2").cell("c", "3"));
 
-    // Select column 1 (B)
     grid.selected_col = 1;
     grid.move_column_left();
 
@@ -140,7 +137,6 @@ fn test_move_column_right() {
         .column(GridColumn::new("c", "C"))
         .row(GridRow::new().cell("a", "1").cell("b", "2").cell("c", "3"));
 
-    // Select column 0 (A)
     grid.selected_col = 0;
     grid.move_column_right();
 
@@ -181,23 +177,22 @@ fn test_hit_test_header() {
         .column(GridColumn::new("b", "B").width(15))
         .row(GridRow::new().cell("a", "1").cell("b", "2"));
 
-    // Set column widths explicitly for predictable hit testing
     grid.set_column_width(0, 10);
     grid.set_column_width(1, 15);
 
     let area = revue::layout::Rect::new(0, 0, 80, 24);
 
-    // Test hit on first column header (y=0, x within first column 0-9)
+    // x = 5 is in the first header (columns 0..10)
     grid.handle_mouse(MouseEventKind::Down(MouseButton::Left), 5, 0, area);
-    assert_eq!(grid.dragging_col, Some(0)); // First column header
+    assert_eq!(grid.dragging_col, Some(0));
     grid.handle_mouse(MouseEventKind::Up(MouseButton::Left), 5, 0, area);
 
-    // Test hit on second column header (x=11-25)
+    // x = 15 is in the second (11..26)
     grid.handle_mouse(MouseEventKind::Down(MouseButton::Left), 15, 0, area);
-    assert_eq!(grid.dragging_col, Some(1)); // Second column header
+    assert_eq!(grid.dragging_col, Some(1));
     grid.handle_mouse(MouseEventKind::Up(MouseButton::Left), 15, 0, area);
 
-    // Test hit on data row (y=1) - should return None
+    // A press on a data row starts no drag
     assert!(!grid.handle_mouse(MouseEventKind::Down(MouseButton::Left), 5, 1, area));
     assert!(grid.dragging_col.is_none());
 }

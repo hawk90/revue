@@ -75,7 +75,7 @@ fn test_markdown_heading_color() {
     let area = Rect::new(0, 0, 30, 5);
     let mut ctx = RenderContext::new(&mut buffer, area);
     md.render(&mut ctx);
-    // Should render without error
+    // Only that it does not panic: the color is not checked
 }
 
 // Text formatting tests
@@ -414,7 +414,7 @@ fn test_markdown_figlet_render() {
 
     let md = Markdown::new("# Test").figlet_headings(true);
     md.render(&mut ctx);
-    // Should render without error
+    // Only that it does not panic
 }
 
 // 목차(Table of Contents) 테스트
@@ -513,7 +513,7 @@ fn test_markdown_render_with_offset() {
 
     let md = Markdown::new("# Offset Test");
     md.render(&mut ctx);
-    // Should render without error
+    // Only that it does not panic: the position is not checked
 }
 
 #[test]

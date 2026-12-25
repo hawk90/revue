@@ -187,7 +187,6 @@ fn test_toggle_when_collapsible() {
 fn test_toggle_when_not_collapsible() {
     let mut callout = Callout::new("Test").collapsible(false).expanded(true);
     callout.toggle();
-    // Should remain expanded since not collapsible
     assert!(callout.expanded);
 }
 

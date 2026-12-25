@@ -8,7 +8,6 @@ use revue::widget::{
     Text,
 };
 
-/// Current view mode
 #[derive(Clone, Copy, PartialEq)]
 enum ViewTab {
     Levels,
@@ -30,7 +29,6 @@ impl ViewTab {
     }
 }
 
-/// Demo application state
 struct AlertDemo {
     tab: ViewTab,
     dismissed: [bool; 4],

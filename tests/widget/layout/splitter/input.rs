@@ -263,12 +263,11 @@ mod model {
         ///
         /// A step that keeps both ratios at the divider inside 0.1..0.9
         /// moves that divider by the step and no divider before it (the
-        /// ones after it by at most a rounding cell). Steps that clamp move
-        /// other panes too (#885), so
-        /// widths are not checked after the first one.
+        /// ones after it by at most a rounding cell). The widths are not
+        /// checked after a step that clamps: the model does not follow those.
         ///
-        /// Collapsing the focused pane leaves the focus stuck on it (#885),
-        /// so those toggles are skipped.
+        /// The focused pane is never collapsed here: that is checked in
+        /// `test_splitter_focus_leaves_a_collapsed_pane` (#885).
         #[test]
         fn prop_splitter_keys_match_the_model(
             ratios in prop::collection::vec(0.15f32..=0.85, 1..6),
@@ -299,7 +298,7 @@ mod model {
                 match op {
                     Op::Toggle(i) => {
                         if i == m.focused && i < n && m.collapsible[i] && !m.collapsed[i] {
-                            continue; // #885
+                            continue; // not checked here, see above
                         }
                         s.toggle_pane(i);
                         if i < n && m.collapsible[i] {

@@ -59,7 +59,7 @@ fn test_variant_info_colors() {
 #[test]
 fn test_badge_new() {
     let b = Badge::new("Test");
-    // Verify it renders correctly
+    // Only that the cell exists
     let mut buffer = Buffer::new(20, 1);
     let area = Rect::new(0, 0, 20, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -70,7 +70,6 @@ fn test_badge_new() {
 #[test]
 fn test_badge_variant_method() {
     let b = badge("Test").variant(BadgeVariant::Success);
-    // Verify it renders with success colors
     let mut buffer = Buffer::new(20, 1);
     let area = Rect::new(0, 0, 20, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -221,7 +220,7 @@ fn test_badge_bold() {
 #[test]
 fn test_badge_max_width() {
     let b = badge("Test").max_width(10);
-    // Verify it renders without panicking
+    // Only that the cell exists; the width is not checked
     let mut buffer = Buffer::new(20, 1);
     let area = Rect::new(0, 0, 20, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -307,7 +306,6 @@ fn test_badge_render_default() {
     let b = badge("Test");
     b.render(&mut ctx);
 
-    // Check that badge renders with padding
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.symbol, ' '); // Padding
     assert_eq!(cell.bg, Some(Color::rgb(80, 80, 80))); // Default bg
@@ -340,8 +338,8 @@ fn test_badge_render_primary() {
 
     let cell = buffer.get(1, 0).unwrap();
     assert_eq!(cell.symbol, 'T');
-    assert_eq!(cell.bg, Some(Color::rgb(50, 100, 200))); // Primary bg
-    assert_eq!(cell.fg, Some(Color::WHITE)); // Primary fg
+    assert_eq!(cell.bg, Some(Color::rgb(50, 100, 200)));
+    assert_eq!(cell.fg, Some(Color::WHITE));
 }
 
 #[test]
@@ -354,7 +352,7 @@ fn test_badge_render_success() {
     b.render(&mut ctx);
 
     let cell = buffer.get(1, 0).unwrap();
-    assert_eq!(cell.bg, Some(Color::rgb(40, 160, 80))); // Success bg
+    assert_eq!(cell.bg, Some(Color::rgb(40, 160, 80)));
 }
 
 #[test]
@@ -367,7 +365,7 @@ fn test_badge_render_warning() {
     b.render(&mut ctx);
 
     let cell = buffer.get(1, 0).unwrap();
-    assert_eq!(cell.bg, Some(Color::rgb(200, 150, 40))); // Warning bg
+    assert_eq!(cell.bg, Some(Color::rgb(200, 150, 40)));
     assert_eq!(cell.fg, Some(Color::BLACK)); // Warning fg (black for contrast)
 }
 
@@ -381,7 +379,7 @@ fn test_badge_render_error() {
     b.render(&mut ctx);
 
     let cell = buffer.get(1, 0).unwrap();
-    assert_eq!(cell.bg, Some(Color::rgb(200, 60, 60))); // Error bg
+    assert_eq!(cell.bg, Some(Color::rgb(200, 60, 60)));
 }
 
 #[test]
@@ -394,7 +392,7 @@ fn test_badge_render_info() {
     b.render(&mut ctx);
 
     let cell = buffer.get(1, 0).unwrap();
-    assert_eq!(cell.bg, Some(Color::rgb(60, 160, 180))); // Info bg
+    assert_eq!(cell.bg, Some(Color::rgb(60, 160, 180)));
 }
 
 #[test]
@@ -421,7 +419,6 @@ fn test_badge_render_pill() {
     let b = badge("Tag").pill();
     b.render(&mut ctx);
 
-    // Pill has 2 spaces padding on each side
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.symbol, ' '); // Left padding
     let cell = buffer.get(1, 0).unwrap();
@@ -439,7 +436,6 @@ fn test_badge_render_square() {
     let b = badge("Box").square();
     b.render(&mut ctx);
 
-    // Square has 1 space padding on each side
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.symbol, ' '); // Left padding
     let cell = buffer.get(1, 0).unwrap();
@@ -479,11 +475,11 @@ fn test_badge_render_max_width() {
     let area = Rect::new(0, 0, 20, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    // Text is 10 chars, but max_width is 8
+    // Nine letters in a width of 8
     let b = badge("LongText!").max_width(8);
     b.render(&mut ctx);
 
-    // Should be truncated to 8 width
+    // Only that something is drawn; the cut is not checked
     let mut found_text = false;
     for x in 0..8 {
         if let Some(cell) = buffer.get(x, 0) {
@@ -499,16 +495,16 @@ fn test_badge_render_max_width() {
 #[test]
 fn test_badge_render_area_constraint() {
     let mut buffer = Buffer::new(20, 1);
-    // Area is only 5 wide
+    // The area is narrower than the text
     let area = Rect::new(0, 0, 5, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     let b = badge("VeryLongText");
     b.render(&mut ctx);
 
-    // Should only render within area bounds
+    // The last column inside; what is past the area is not checked
     let cell = buffer.get(4, 0).unwrap();
-    assert!(cell.bg.is_some()); // Should have background
+    assert!(cell.bg.is_some());
 }
 
 #[test]
@@ -520,7 +516,7 @@ fn test_badge_render_empty_text() {
     let b = badge("");
     b.render(&mut ctx);
 
-    // Should render just the background with padding
+    // Just the padding, on the background
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.symbol, ' ');
     assert!(cell.bg.is_some());
@@ -608,7 +604,6 @@ fn test_badge_inline_override_css() {
     let mut ctx = RenderContext::with_style(&mut buffer, area, &style);
     b.render(&mut ctx);
 
-    // Inline styles should override CSS
     let cell = buffer.get(1, 0).unwrap();
     assert_eq!(cell.fg, Some(Color::GREEN));
     assert_eq!(cell.bg, Some(Color::YELLOW));
@@ -619,7 +614,6 @@ fn test_badge_inline_override_css() {
 #[test]
 fn test_badge_shape_default_is_rounded() {
     let b = Badge::new("Test");
-    // Default shape is Rounded, which has 1 space padding
     let mut buffer = Buffer::new(20, 1);
     let area = Rect::new(0, 0, 20, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -634,34 +628,27 @@ fn test_all_shape_variants_render() {
     let mut buffer = Buffer::new(20, 1);
     let area = Rect::new(0, 0, 20, 1);
 
-    // Test Rounded (default)
     let b = badge("Test");
     let mut ctx = RenderContext::new(&mut buffer, area);
     b.render(&mut ctx);
     assert!(buffer.get(0, 0).is_some());
 
-    // Clear buffer
     buffer = Buffer::new(20, 1);
 
-    // Test Square
     let b = badge("Test").square();
     let mut ctx = RenderContext::new(&mut buffer, area);
     b.render(&mut ctx);
     assert!(buffer.get(0, 0).is_some());
 
-    // Clear buffer
     buffer = Buffer::new(20, 1);
 
-    // Test Pill
     let b = badge("Test").pill();
     let mut ctx = RenderContext::new(&mut buffer, area);
     b.render(&mut ctx);
     assert!(buffer.get(0, 0).is_some());
 
-    // Clear buffer
     buffer = Buffer::new(20, 1);
 
-    // Test Dot
     let b = badge("Test").shape(BadgeShape::Dot);
     let mut ctx = RenderContext::new(&mut buffer, area);
     b.render(&mut ctx);
@@ -679,7 +666,7 @@ fn test_badge_render_unicode() {
     let b = badge("日本語");
     b.render(&mut ctx);
 
-    // Should render without panicking
+    // Only that the cell has a background, not the glyphs
     let cell = buffer.get(1, 0).unwrap();
     assert!(cell.bg.is_some());
 }
@@ -693,7 +680,7 @@ fn test_badge_render_emoji() {
     let b = badge("🎉");
     b.render(&mut ctx);
 
-    // Should render without panicking
+    // Only that the cell has a background, not the glyphs
     let cell = buffer.get(1, 0).unwrap();
     assert!(cell.bg.is_some());
 }
@@ -709,11 +696,10 @@ fn test_badge_builder_chain() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     b.render(&mut ctx);
 
-    // Verify all chained properties applied
     let cell = buffer.get(2, 0).unwrap(); // Pill has 2 padding
     assert_eq!(cell.symbol, 'C');
-    assert_eq!(cell.bg, Some(Color::rgb(50, 100, 200))); // Primary
-    assert!(cell.modifier.contains(Modifier::BOLD)); // Bold
+    assert_eq!(cell.bg, Some(Color::rgb(50, 100, 200)));
+    assert!(cell.modifier.contains(Modifier::BOLD));
 }
 
 // BadgeShape Dot with all variants
@@ -723,13 +709,11 @@ fn test_dot_badge_all_variants() {
     let mut buffer = Buffer::new(5, 1);
     let area = Rect::new(0, 0, 5, 1);
 
-    // Test default dot
     let b = dot_badge();
     let mut ctx = RenderContext::new(&mut buffer, area);
     b.render(&mut ctx);
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('●'));
 
-    // Test primary dot
     buffer = Buffer::new(5, 1);
     let b = dot_badge().primary();
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -737,7 +721,6 @@ fn test_dot_badge_all_variants() {
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.fg, Some(Color::rgb(50, 100, 200)));
 
-    // Test error dot
     buffer = Buffer::new(5, 1);
     let b = dot_badge().error();
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -746,7 +729,7 @@ fn test_dot_badge_all_variants() {
     assert_eq!(cell.fg, Some(Color::rgb(200, 60, 60)));
 }
 
-// Additional Edge Cases
+// Edge cases
 
 #[test]
 fn test_badge_very_long_text() {
@@ -1062,7 +1045,6 @@ fn test_badge_newline_in_text() {
     b.render(&mut ctx);
 }
 
-/// Test Badge edge cases
 mod edge_cases {
     use revue::layout::Rect;
     use revue::render::Buffer;

@@ -497,9 +497,9 @@ proptest! {
         width in 5u16..32,
         height in 3u16..22,
     ) {
-        // Without inline errors the helper text is not drawn either (#1072);
-        // keep helpers out of those cases so the model does
-        // not encode it.
+        // Without inline errors a touched invalid field shows its helper (#1072),
+        // which `test_form_helper_text_in_every_error_style` checks; the model
+        // leaves helpers out of those cases.
         let mut specs = specs;
         if !show_errors || style == ErrorDisplayStyle::Summary {
             for s in &mut specs {

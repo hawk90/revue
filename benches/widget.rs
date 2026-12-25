@@ -85,7 +85,6 @@ fn bench_table_render(c: &mut Criterion) {
             BenchmarkId::from_parameter(format!("{}x{}", rows, cols)),
             &(rows, cols),
             |b, (rows, cols)| {
-                // Create columns
                 let columns: Vec<revue::widget::Column> = (0..*cols)
                     .map(|c| revue::widget::column(format!("Col{}", c)))
                     .collect();

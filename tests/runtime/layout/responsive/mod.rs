@@ -131,16 +131,13 @@ fn test_responsive_helpers() {
     let medium = ResponsiveLayout::new(100, 30);
     let large = ResponsiveLayout::new(150, 40);
 
-    // Columns - use the re-exported module
     assert_eq!(responsive_value::columns(&small), 1);
     assert_eq!(responsive_value::columns(&medium), 3);
     assert_eq!(responsive_value::columns(&large), 4);
 
-    // Sidebar
     assert!(!responsive_value::show_sidebar(&small));
     assert!(responsive_value::show_sidebar(&medium));
 
-    // Compact mode
     assert!(responsive_value::compact_mode(&small));
     assert!(!responsive_value::compact_mode(&medium));
 }

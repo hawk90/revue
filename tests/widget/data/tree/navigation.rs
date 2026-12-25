@@ -1,9 +1,6 @@
-//! Tree navigation: non-selectable nodes, the multi-selection, keys, and an
-//! empty tree
-//!
-//! Only behaviour that holds today is asserted. The multi-selection and the
-//! matches drifting after expand/collapse (#859, #975) and the view not
-//! following the selection (#973) are left to their issues.
+//! Tree navigation: non-selectable nodes, the multi-selection, keys, an empty
+//! tree, and the selection, matches and view when the rows change (#859,
+//! #973)
 
 use revue::event::Key;
 use revue::widget::data::tree::{Tree, TreeNode};

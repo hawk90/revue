@@ -139,8 +139,7 @@ fn test_button_width() {
 
     btn.render(&mut ctx);
 
-    // Button with width 20 renders successfully
-    // Verify the button text appears somewhere
+    // Only looks for the `O` of the label; the width is not checked
     let mut found_ok = false;
     for x in 0..area.width {
         if let Some(cell) = buffer.get(x, area.y) {
@@ -1117,7 +1116,6 @@ fn test_button_debug_format() {
     assert!(debug_str.contains("Button"));
 }
 
-/// Test Button edge cases
 mod edge_cases {
     use revue::layout::Rect;
     use revue::render::Buffer;
@@ -1130,7 +1128,7 @@ mod edge_cases {
         let area = Rect::new(0, 0, 10, 10);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Should not panic with empty label
+        // Only must not panic
         button.render(&mut ctx);
     }
 
@@ -1142,7 +1140,7 @@ mod edge_cases {
         let area = Rect::new(0, 0, 10, 10);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Should clip to buffer width
+        // Only must not panic; that the label is clipped is not checked
         button.render(&mut ctx);
     }
 

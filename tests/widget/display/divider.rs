@@ -224,7 +224,7 @@ fn test_divider_style_thick_vertical() {
 
 #[test]
 fn test_divider_styles_render() {
-    // Test that all divider styles render without panic
+    // Every style renders without a panic
     let styles = [
         divider(),
         divider().dashed(),
@@ -246,7 +246,6 @@ fn test_divider_styles_render() {
 #[test]
 fn test_divider_orientation_horizontal_default() {
     let d = Divider::new();
-    // Default is Horizontal
     let mut buffer = Buffer::new(10, 1);
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -313,7 +312,6 @@ fn test_divider_builder_color() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     d.render(&mut ctx);
-    // Check that color is applied
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::RED));
 }
 
@@ -339,7 +337,7 @@ fn test_divider_builder_label_color() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     d.render(&mut ctx);
 
-    // Find the label position and check color
+    // The first `T`; passes too if the label is not drawn
     for x in 0..20 {
         if let Some(cell) = buffer.get(x, 0) {
             if cell.symbol == 'T' {
@@ -358,8 +356,8 @@ fn test_divider_builder_margin() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     d.render(&mut ctx);
 
-    // Margin creates space at start - implementation fills with spaces
-    assert_eq!(buffer.get(0, 0).unwrap().symbol, ' '); // Margin (space)
+    // The margin is left blank
+    assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '─'); // Line starts
 }
 
@@ -371,10 +369,9 @@ fn test_divider_builder_length() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     d.render(&mut ctx);
 
-    // Should render 5 chars
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '─');
     assert_eq!(buffer.get(4, 0).unwrap().symbol, '─');
-    // Implementation may render additional space or padding after the divider
+    // Only that the cell exists, not that it is blank
     assert!(buffer.get(5, 0).is_some());
 }
 
@@ -458,7 +455,7 @@ fn test_divider_render_empty_width() {
     let area = Rect::new(0, 0, 0, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     d.render(&mut ctx);
-    // Should not panic
+    // Only must not panic
 }
 
 #[test]
@@ -468,7 +465,7 @@ fn test_divider_render_empty_height() {
     let area = Rect::new(0, 0, 10, 0);
     let mut ctx = RenderContext::new(&mut buffer, area);
     d.render(&mut ctx);
-    // Should not panic
+    // Only must not panic
 }
 
 #[test]
@@ -479,10 +476,10 @@ fn test_divider_margin_full_width() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     d.render(&mut ctx);
 
-    // 5 margin on each side = 10 chars for line
+    // A margin of 5 on each side leaves 10 columns for the line
     assert_eq!(buffer.get(5, 0).unwrap().symbol, '─');
     assert_eq!(buffer.get(14, 0).unwrap().symbol, '─');
-    // Implementation fills remaining area with spaces
+    // Only that the cell exists, not that it is blank
     assert!(buffer.get(15, 0).is_some());
 }
 
@@ -494,11 +491,11 @@ fn test_divider_length_with_margin() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     d.render(&mut ctx);
 
-    // Margin 2 (spaces), then 5 chars of line
-    assert_eq!(buffer.get(0, 0).unwrap().symbol, ' '); // Margin
+    // A margin of 2, then 5 columns of line
+    assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '─');
     assert_eq!(buffer.get(6, 0).unwrap().symbol, '─');
-    // Implementation fills remaining area with spaces
+    // Only that the cell exists, not that it is blank
     assert!(buffer.get(7, 0).is_some());
 }
 
@@ -510,15 +507,13 @@ fn test_divider_label_centered() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     d.render(&mut ctx);
 
-    // Label should be centered
     let text: String = (0..20)
         .filter_map(|x| buffer.get(x, 0).map(|c| c.symbol))
         .collect();
 
-    // Count chars before and after "Test"
     let test_pos = text.find("Test").unwrap();
-    assert!(test_pos > 0); // Space before
-    assert!(test_pos + 4 < text.len()); // Space after
+    assert!(test_pos > 0); // the line before
+    assert!(test_pos + 4 < text.len()); // the line after
 }
 
 #[test]
@@ -529,7 +524,6 @@ fn test_divider_label_with_margin() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     d.render(&mut ctx);
 
-    // Should have margin (spaces) before the line
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
     assert_eq!(buffer.get(1, 0).unwrap().symbol, ' ');
 }
@@ -542,11 +536,9 @@ fn test_divider_vertical_with_margin() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     d.render(&mut ctx);
 
-    // Margin at top - implementation fills with spaces
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
     assert_eq!(buffer.get(0, 1).unwrap().symbol, ' ');
     assert_eq!(buffer.get(0, 2).unwrap().symbol, '│');
-    // Margin at bottom
     assert_eq!(buffer.get(0, 17).unwrap().symbol, '│');
     assert_eq!(buffer.get(0, 18).unwrap().symbol, ' ');
     assert_eq!(buffer.get(0, 19).unwrap().symbol, ' ');
@@ -560,10 +552,9 @@ fn test_divider_vertical_with_length() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     d.render(&mut ctx);
 
-    // Should render 5 chars
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '│');
     assert_eq!(buffer.get(0, 4).unwrap().symbol, '│');
-    // Implementation fills remaining area with spaces
+    // Only that the cell exists, not that it is blank
     assert!(buffer.get(0, 5).is_some());
 }
 
@@ -745,7 +736,7 @@ fn test_divider_multiple_colors() {
 
     d.render(&mut ctx);
 
-    // Find divider and check its color
+    // Passes too if no line is drawn
     for x in 0..20 {
         if let Some(cell) = buffer.get(x, 0) {
             if cell.symbol == '─' {
@@ -793,7 +784,6 @@ fn test_divider_multiple_renders() {
         let mut ctx = RenderContext::new(&mut buffer, area);
         d.render(&mut ctx);
 
-        // Should render consistently
         let cell = buffer.get(0, 0).unwrap();
         assert!(cell.symbol != ' ');
     }
@@ -913,7 +903,7 @@ fn test_divider_tabs_in_label() {
     d.render(&mut ctx);
 }
 
-// Additional Edge Cases
+// More edge cases
 
 #[test]
 fn test_divider_very_small_length() {
@@ -934,7 +924,7 @@ fn test_divider_zero_length() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     d.render(&mut ctx);
-    // Should handle gracefully
+    // Only must not panic
 }
 
 #[test]
@@ -945,7 +935,7 @@ fn test_divider_large_margin() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     d.render(&mut ctx);
-    // Margin should be respected
+    // Only must not panic
 }
 
 #[test]
@@ -997,7 +987,7 @@ fn test_divider_all_styles_vertical() {
         let area = Rect::new(0, 0, 1, 10);
         let mut ctx = RenderContext::new(&mut buffer, area);
         d.render(&mut ctx);
-        // Should render without panic
+        // Only must not panic
     }
 }
 
@@ -1078,7 +1068,7 @@ fn test_divider_label_all_colors() {
         let mut ctx = RenderContext::new(&mut buffer, area);
         d.render(&mut ctx);
 
-        // Find label and check color
+        // Passes too if the label is not drawn
         for x in 0..20 {
             if let Some(cell) = buffer.get(x, 0) {
                 if cell.symbol == 'X' {
@@ -1125,14 +1115,12 @@ fn test_divider_orientation_with_all_styles() {
     ];
 
     for style in styles {
-        // Horizontal
         let d1 = Divider::new().style(style);
         let mut buffer = Buffer::new(10, 1);
         let area = Rect::new(0, 0, 10, 1);
         let mut ctx = RenderContext::new(&mut buffer, area);
         d1.render(&mut ctx);
 
-        // Vertical
         let d2 = Divider::new()
             .orientation(Orientation::Vertical)
             .style(style);
@@ -1154,7 +1142,7 @@ fn test_divider_width_variations() {
         let mut ctx = RenderContext::new(&mut buffer, area);
         d.render(&mut ctx);
 
-        // First char should always be the divider (solid by default)
+        // The first cell is always the line, solid by default
         let cell = buffer.get(0, 0).unwrap();
         assert_eq!(cell.symbol, '─', "width {width}");
     }
@@ -1173,13 +1161,12 @@ fn test_divider_height_variations() {
         let mut ctx = RenderContext::new(&mut buffer, area);
         d.render(&mut ctx);
 
-        // First char should always be the divider (solid by default)
+        // The first cell is always the line, solid by default
         let cell = buffer.get(0, 0).unwrap();
         assert_eq!(cell.symbol, '│', "height {height}");
     }
 }
 
-/// Test Divider edge cases
 mod edge_cases {
     use revue::layout::Rect;
     use revue::render::Buffer;

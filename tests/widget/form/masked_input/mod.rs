@@ -57,8 +57,6 @@ fn test_masked_input_password() {
     assert!(pwd.get_show_strength());
 
     let _input = MaskedInput::password();
-
-    // Password preset was created successfully
 }
 
 #[test]
@@ -72,8 +70,6 @@ fn test_masked_input_pin() {
     assert_eq!(pin.get_mask_style(), MaskStyle::Full);
 
     let _input = MaskedInput::pin(4);
-
-    // PIN preset was created successfully
 }
 
 #[test]
@@ -87,8 +83,6 @@ fn test_masked_input_credit_card() {
     assert!(matches!(card.get_mask_style(), MaskStyle::ShowLast(4)));
 
     let _input = MaskedInput::credit_card();
-
-    // Credit card preset was created successfully
 }
 
 #[test]
@@ -109,8 +103,6 @@ fn test_masked_input_mask_char() {
     assert_eq!(input.get_mask_char(), '*');
 
     let _input = MaskedInput::new().mask_char('•');
-
-    // Mask char was set successfully
 }
 
 #[test]
@@ -133,8 +125,6 @@ fn test_masked_input_placeholder() {
     assert_eq!(input.get_placeholder(), Some(&"Enter password".to_string()));
 
     let _input = MaskedInput::new().placeholder("Enter password");
-
-    // Placeholder was set successfully
 }
 
 #[test]
@@ -146,8 +136,6 @@ fn test_masked_input_label() {
     assert_eq!(input.get_label(), Some(&"Password".to_string()));
 
     let _input = MaskedInput::new().label("Password:");
-
-    // Label was set successfully
 }
 
 #[test]
@@ -159,8 +147,6 @@ fn test_masked_input_max_length() {
     assert_eq!(input.get_max_length(), 10);
 
     let _input = MaskedInput::new().max_length(10);
-
-    // Max length was set successfully
 }
 
 #[test]
@@ -172,8 +158,6 @@ fn test_masked_input_min_length() {
     assert_eq!(input.get_min_length(), 8);
 
     let _input = MaskedInput::new().min_length(5);
-
-    // Min length was set successfully
 }
 
 #[test]
@@ -185,8 +169,6 @@ fn test_masked_input_focused() {
     assert!(input.get_focused());
 
     let _input = MaskedInput::new().focused(true);
-
-    // Focus state was set successfully
 }
 
 #[test]
@@ -198,8 +180,6 @@ fn test_masked_input_disabled() {
     assert!(input.get_disabled());
 
     let _input = MaskedInput::new().disabled(true);
-
-    // Disabled state was set successfully
 }
 
 #[test]
@@ -209,7 +189,7 @@ fn test_masked_input_colors() {
 
     let _input = MaskedInput::new().fg(Color::CYAN).bg(Color::BLUE);
 
-    // Colors were set successfully
+    // That the field takes the colors: test_masked_input_render_with_colors
 }
 
 #[test]
@@ -221,8 +201,6 @@ fn test_masked_input_width() {
     assert_eq!(input.get_width(), Some(30));
 
     let _input = MaskedInput::new().width(30);
-
-    // Width was set successfully
 }
 
 #[test]
@@ -234,8 +212,6 @@ fn test_masked_input_show_strength() {
     assert!(input.get_show_strength());
 
     let _input = MaskedInput::new().show_strength(true);
-
-    // Show strength was set successfully
 }
 
 #[test]
@@ -247,8 +223,6 @@ fn test_masked_input_allow_reveal() {
     assert!(input.get_allow_reveal());
 
     let _input = MaskedInput::new().allow_reveal(true);
-
-    // Allow reveal was set successfully
 }
 
 #[test]
@@ -422,7 +396,7 @@ fn test_masked_input_insert_respects_max_length() {
     input.insert_char('c');
     input.insert_char('d');
     input.insert_char('e');
-    input.insert_char('f'); // 초과 분은 무시됨
+    input.insert_char('f');
     assert_eq!(input.get_value(), "abcde");
 }
 
@@ -530,8 +504,8 @@ fn test_masked_input_delete_forward() {
     assert_eq!(input.get_cursor(), 2);
 
     let mut input = MaskedInput::new().value("abc");
-    input.move_left(); // Move cursor back
-    input.delete_forward(); // Delete character at cursor
+    input.move_left();
+    input.delete_forward();
 
     // After moving left from end of "abc", cursor is at 'c'
     // delete_forward removes 'c', leaving "ab"
@@ -597,7 +571,6 @@ fn test_masked_input_delete_forward_empty() {
 fn test_masked_input_move_left() {
     let mut input = MaskedInput::new().value("hello");
     input.move_left();
-    // 커서가 왼쪽으로 이동 (내부 상태)
     assert_eq!(input.get_value(), "hello");
 
     let mut input = MaskedInput::new().value("hello");
@@ -606,8 +579,6 @@ fn test_masked_input_move_left() {
 
     let mut input = MaskedInput::new().value("abc");
     input.move_left();
-
-    // Move left was called successfully
 }
 
 #[test]
@@ -616,7 +587,6 @@ fn test_masked_input_move_right() {
     input.move_start();
     input.move_right();
     input.move_right();
-    // 커서가 오른쪽으로 이동 (내부 상태)
     assert_eq!(input.get_value(), "hello");
 
     let mut input = MaskedInput::new().value("hello");
@@ -627,8 +597,6 @@ fn test_masked_input_move_right() {
     let mut input = MaskedInput::new().value("abc");
     input.move_left();
     input.move_right();
-
-    // Move right was called successfully
 }
 
 #[test]
@@ -644,8 +612,6 @@ fn test_masked_input_move_start() {
 
     let mut input = MaskedInput::new().value("abc");
     input.move_start();
-
-    // Move to start was called successfully
 }
 
 #[test]
@@ -663,8 +629,6 @@ fn test_masked_input_move_end() {
     let mut input = MaskedInput::new().value("abc");
     input.move_start();
     input.move_end();
-
-    // Move to end was called successfully
 }
 
 #[test]
@@ -706,7 +670,6 @@ fn test_masked_input_move_right_at_end() {
 #[test]
 fn test_masked_input_mask_style_full() {
     let input = MaskedInput::new().mask_char('*').value("secret");
-    // Full 마스크 스타일 설정
     assert_eq!(input.get_value(), "secret");
 }
 
@@ -748,7 +711,6 @@ fn test_masked_input_toggle_reveal_allowed() {
 
     input.toggle_reveal();
     input.toggle_reveal();
-    // 토글 가능 (내부 상태 변경)
     assert_eq!(input.get_value(), "secret");
 }
 
@@ -757,7 +719,7 @@ fn test_masked_input_toggle_reveal_not_allowed() {
     let mut input = MaskedInput::new().allow_reveal(false).value("secret");
 
     input.toggle_reveal();
-    // allow_reveal이 false면 토글되지 않음
+    // Only the value: that nothing is revealed is in test_masked_input_toggle_reveal
     assert_eq!(input.get_value(), "secret");
 }
 
@@ -929,7 +891,6 @@ fn test_masked_input_validate_zero_min_length() {
 fn test_masked_input_update() {
     let mut input = MaskedInput::new();
     input.update();
-    // Peek 모드에서 카운트다운 감소
     assert_eq!(input.get_value(), "");
 
     let mut input = MaskedInput::new().mask_style(MaskStyle::Peek).value("a");
@@ -950,7 +911,6 @@ fn test_masked_input_update_multiple() {
     for _ in 0..10 {
         input.update();
     }
-    // 여러 호출해도 안전
     assert_eq!(input.get_value(), "");
 }
 
@@ -1313,8 +1273,6 @@ fn test_masked_input_max_length_zero() {
 
 #[test]
 fn test_masked_input_unicode_chars() {
-    // Note: insert_char() has issues with multi-byte chars
-    // Use set_value() instead for unicode content
     let mut input = MaskedInput::new();
     input.set_value("한글");
     assert_eq!(input.get_value(), "한글");
@@ -1322,8 +1280,6 @@ fn test_masked_input_unicode_chars() {
 
 #[test]
 fn test_masked_input_emoji_chars() {
-    // Note: insert_char() has issues with multi-byte chars
-    // Use set_value() instead for emoji content
     let input = MaskedInput::new().value("😀🎉");
     assert!(input.get_value().contains('😀'));
     assert!(input.get_value().contains('🎉'));
@@ -1335,7 +1291,6 @@ fn test_masked_input_cursor_beyond_value() {
     input.set_value("test");
     input.move_end();
     input.move_right();
-    // 끝을 벗어나지 않음
     assert_eq!(input.get_value(), "test");
 }
 
@@ -1895,7 +1850,6 @@ fn test_masked_display_peek() {
     input.set_cursor(3);
     input.set_peek_countdown(5);
 
-    // Last character should be visible
     let display = input.masked_display();
     assert_eq!(display, "●●c");
 }
@@ -2040,7 +1994,7 @@ fn test_password_strength_strong() {
 #[test]
 fn test_password_strength_very_strong() {
     let input = MaskedInput::new().value("Abcdefgh1!ghjk");
-    // len=15 >=8: +1, >=12: +1, has_lower+upper: +1, has_digit: +1, has_special: +1 = 5 (capped to 4)
+    // len=14 >=8: +1, >=12: +1, has_lower+upper: +1, has_digit: +1, has_special: +1 = 5 (capped to 4)
     assert_eq!(input.password_strength(), 4);
 }
 
@@ -2168,8 +2122,6 @@ fn test_credit_card_input_helper() {
 #[test]
 fn test_masked_input_unicode() {
     let mut input = MaskedInput::new();
-    // Note: The implementation uses String::insert with byte-based cursor
-    // This test verifies the behavior is predictable
     input.insert_char('a');
     input.insert_char('b');
     assert_eq!(input.get_value(), "ab");
@@ -2221,7 +2173,6 @@ fn test_masked_input_zero_max_length() {
     for _ in 0..100 {
         input.insert_char('a');
     }
-    // Max length 0 means unlimited
     assert_eq!(input.get_value(), "a".repeat(100));
 }
 
@@ -2607,7 +2558,6 @@ fn test_masked_input_credit_card_with_props() {
 fn test_masked_input_styled_operations_while_disabled() {
     let mut input = MaskedInput::new().disabled(true);
 
-    // Styled operations should work regardless of disabled state
     input.add_class("disabled");
     input.set_id("disabled-input");
     input.toggle_class("toggle");
@@ -2621,7 +2571,6 @@ fn test_masked_input_styled_operations_while_disabled() {
 fn test_masked_input_styled_operations_while_focused() {
     let mut input = MaskedInput::new().focused(true);
 
-    // Styled operations should work regardless of focused state
     input.add_class("focused");
     input.remove_class("focused");
     input.toggle_class("active");
@@ -2764,7 +2713,6 @@ fn test_masked_input_clone_preserves_props() {
 fn test_masked_input_debug_includes_props() {
     let input = MaskedInput::new().element_id("test-id").class("test-class");
     let debug_str = format!("{:?}", input);
-    // Debug should contain structural information
     assert!(debug_str.contains("MaskedInput"));
 }
 
@@ -2775,7 +2723,7 @@ fn test_masked_input_validation_with_class_changes() {
     let mut input = MaskedInput::new().min_length(8);
 
     input.add_class("initial");
-    assert!(!input.validate()); // Too short
+    assert!(!input.validate());
     input.add_class("invalid");
 
     input.set_value("longenough");
@@ -2938,14 +2886,14 @@ fn test_masked_input_validate_empty() {
 fn test_masked_input_with_min_length() {
     let mut input = MaskedInput::new().min_length(5).value("abc");
 
-    assert!(!input.validate()); // Too short
+    assert!(!input.validate());
 }
 
 #[test]
 fn test_masked_input_with_min_length_valid() {
     let mut input = MaskedInput::new().min_length(5).value("abcdefgh");
 
-    assert!(input.validate()); // Long enough
+    assert!(input.validate());
 }
 
 /// A password shorter than 8 characters is Weak at most, whatever classes

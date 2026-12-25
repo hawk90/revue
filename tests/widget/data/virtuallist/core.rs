@@ -1,6 +1,4 @@
 //! Public API tests for VirtualList core
-//!
-//! These tests use only public APIs of the VirtualList widget.
 
 use revue::widget::data::virtuallist::{ScrollAlignment, ScrollMode, VirtualList};
 
@@ -54,7 +52,7 @@ fn test_item_height() {
 #[test]
 fn test_item_height_minimum() {
     let list = VirtualList::new(vec!["A"]).item_height(0);
-    assert_eq!(list.item_height, 1); // Minimum is 1
+    assert_eq!(list.item_height, 1);
 }
 
 // VirtualList::selected tests
@@ -68,7 +66,7 @@ fn test_selected_valid() {
 #[test]
 fn test_selected_out_of_bounds() {
     let list = VirtualList::new(vec!["A", "B"]).selected(10);
-    assert_eq!(list.selected, Some(0)); // Original selection preserved
+    assert_eq!(list.selected, Some(0)); // an index past the end is ignored
 }
 
 #[test]
@@ -185,7 +183,6 @@ fn test_jump_to_updates_scroll_offset() {
 fn test_jump_to_out_of_bounds() {
     let mut list = VirtualList::new(vec!["A", "B"]);
     list.jump_to(10);
-    // Should not change selection if out of bounds
     assert_eq!(list.selected, Some(0));
 }
 
@@ -202,7 +199,7 @@ fn test_jump_to_with_alignment_start() {
 fn test_jump_to_with_alignment_center() {
     let mut list = VirtualList::new(vec!["A", "B", "C", "D", "E"]);
     list.jump_to_with_alignment(3, ScrollAlignment::Center);
-    // Center alignment should adjust scroll offset
+    // Only bounds the offset; where the item lands is not checked
     assert!(list.scroll_offset <= 3);
 }
 
@@ -303,7 +300,7 @@ fn test_set_scroll_position() {
 #[test]
 fn test_set_scroll_position_clamped() {
     let mut list = VirtualList::new(vec!["A", "B", "C"]);
-    list.set_scroll_position(1.5); // Over 1.0
+    list.set_scroll_position(1.5);
     assert_eq!(list.scroll_offset, 2); // Clamped to max
 }
 
@@ -750,8 +747,8 @@ fn test_large_list() {
 fn test_rebuild_height_cache() {
     let items = vec!["A", "BB", "CCC"];
     let list = VirtualList::new(items).variable_height(|item, _| item.len() as u16);
-    // height_calculator is private, so we just verify the cache was built
-    assert_eq!(list.height_cache.len(), 3); // Cache has original size
+    // Only the length of the cache is checked
+    assert_eq!(list.height_cache.len(), 3);
 }
 
 // Tests with different item types

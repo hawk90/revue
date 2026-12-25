@@ -8,7 +8,7 @@ use std::sync::Arc;
 #[test]
 #[serial]
 fn test_multiple_signal_updates_batch() {
-    // Test that multiple updates in sequence work correctly
+    // Updates in sequence, outside `batch`
     let a = signal(0);
     let b = signal(0);
     let c = signal(0);
@@ -32,15 +32,13 @@ fn test_multiple_signal_updates_batch() {
     assert_eq!(sum.load(Ordering::SeqCst), 0);
     assert_eq!(run_count.load(Ordering::SeqCst), 1);
 
-    // Update all three signals
     a.set(10);
     b.set(20);
     c.set(30);
 
-    // Final sum should be correct
     assert_eq!(sum.load(Ordering::SeqCst), 60);
 
-    // Effect runs once per signal update (no batching in current impl)
+    // Outside a batch the effect runs once per update
     assert!(run_count.load(Ordering::SeqCst) >= 4); // Initial + 3 updates
 }
 
@@ -60,14 +58,11 @@ fn test_rapid_signal_updates() {
         rc.fetch_add(1, Ordering::SeqCst);
     });
 
-    // Rapidly update signal
     for i in 1..=100 {
         signal.set(i);
     }
 
-    // Should see final value
     assert_eq!(last_value.load(Ordering::SeqCst), 100);
 
-    // Should have run 101 times (initial + 100 updates)
     assert_eq!(run_count.load(Ordering::SeqCst), 101);
 }

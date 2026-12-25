@@ -282,8 +282,8 @@ fn the_highlight_fill_covers_the_background() {
     for (x, y) in [(0, 0), (2, 1), (19, 2)] {
         assert_eq!(bg(&rest, x, y), Some(Color::BLUE), "({x}, {y})");
     }
-    // The verdict's own cells lose the fill (#982); the cells
-    // around it are checked.
+    // Cells around the verdict; its own are checked in
+    // test_drop_zone_highlight_verdict_keeps_the_fill (#982).
     zone.set_hovered(true, true);
     let accept = render(&zone, 20, 3);
     for (x, y) in [(0, 0), (1, 1), (19, 1), (19, 2)] {

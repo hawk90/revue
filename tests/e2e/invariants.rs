@@ -1,8 +1,8 @@
-//! Design invariants that must hold before *and* after the 3.0 refactor.
+//! Design invariants of the runtime.
 //!
 //! Unlike render snapshots, these do not encode current output - they encode
-//! rules the architecture must never break. That makes them the right net for
-//! a refactor whose whole point is that some output changes.
+//! rules the architecture must never break, so they still hold when a change
+//! alters the output on purpose.
 //!
 //! IDs refer to `docs/anti-patterns/catalog.yaml` (`invariants:` section).
 //!
@@ -219,7 +219,7 @@ fn inv06_focus_change_dirties_only_the_nodes_involved() {
     );
 }
 
-// Phase 1 계약: reconcile을 통과한 노드는 DomId를 보존한다
+// reconcile을 통과한 노드는 DomId를 보존한다
 
 #[test]
 fn node_id_survives_an_unchanged_redraw() {
@@ -235,9 +235,8 @@ fn node_id_survives_an_unchanged_redraw() {
 
 /// Inserting a sibling must not re-identify the nodes that were already there.
 ///
-/// This passes today because every child carries an element id, so
-/// `update_children_internal` matches through its id map. The keyless case is
-/// covered separately below.
+/// Every child carries an element id, which matching goes by first. The keyless
+/// case is covered separately below.
 #[test]
 fn node_id_survives_sibling_insertion() {
     let mut h = PipelineHarness::new(30, 6);
@@ -277,9 +276,8 @@ fn focus_survives_sibling_insertion() {
 // REV-TREE-003: identity by position
 //
 // Children with no element id fall back to positional matching, so inserting
-// at the front shifts every widget onto its neighbor's node. Phase 1 closes
-// this gap for widgets that opt in via `View::key`; the fallback below is what
-// everything else still gets.
+// at the front shifts every widget onto its neighbor's node. A widget opts out
+// with `View::key`; the fallback below is what everything else gets.
 
 /// Leaf with no element id - the common case inside a dynamic list.
 struct AnonLeaf {
@@ -341,11 +339,10 @@ impl View for AnonContainer {
 /// Keyless children are matched by position, so prepending re-identifies every
 /// existing widget.
 ///
-/// This stays true after Phase 1: `View::key` is opt-in, and a widget that
-/// claims no identity gets the positional one. The point of pinning it is that
-/// the fallback must keep working unchanged - the positive contract lives in
-/// `tests/runtime/dom/reconciliation.rs::keyed_children_survive_a_prepend`, which is this
-/// same scenario with a key attached.
+/// `View::key` is opt-in, and a widget that claims no identity gets the
+/// positional one. That fallback must keep working unchanged; the same scenario
+/// with a key attached is
+/// `tests/runtime/dom/reconciliation.rs::keyed_children_survive_a_prepend`.
 #[test]
 fn keyless_children_are_identified_by_position_today() {
     let mut h = PipelineHarness::new(30, 6);

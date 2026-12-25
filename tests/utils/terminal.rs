@@ -4,9 +4,9 @@ use revue::utils::terminal::{terminal_type, TerminalType};
 
 #[test]
 fn test_terminal_type_default() {
-    // In most test environments, this will be Unknown
+    // The answer depends on the terminal the tests run in,
     let term = terminal_type();
-    // Just verify it doesn't panic
+    // so this checks only that it does not panic
     let _ = term;
 }
 

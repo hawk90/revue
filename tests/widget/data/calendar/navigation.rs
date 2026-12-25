@@ -51,13 +51,11 @@ fn test_calendar_prev_year() {
 fn test_calendar_navigation_cycle() {
     let mut cal = Calendar::new(2025, 6);
 
-    // 여러 달 앞으로 이동 (Navigate forward several months)
     for _ in 0..8 {
         cal.next_month();
     }
     assert_eq!(header(&cal), "February 2026");
 
-    // 여러 달 뒤로 이동 (Navigate backward several months)
     for _ in 0..15 {
         cal.prev_month();
     }
@@ -294,12 +292,10 @@ fn test_calendar_handle_key_unknown() {
 fn test_month_boundary_navigation_february() {
     let mut cal = Calendar::new(2025, 1);
 
-    // 1월 31일에서 다음 달로 (From Jan 31 to next month)
     cal.select(Date::new(2025, 1, 31));
     cal.select_next_day();
     assert_eq!(cal.get_selected(), Some(Date::new(2025, 2, 1)));
 
-    // 2월 28일에서 다음 달로 (From Feb 28 to next month)
     cal.select(Date::new(2025, 2, 28));
     cal.select_next_day();
     assert_eq!(cal.get_selected(), Some(Date::new(2025, 3, 1)));
@@ -309,7 +305,6 @@ fn test_month_boundary_navigation_february() {
 fn test_month_boundary_navigation_leap_february() {
     let mut cal = Calendar::new(2024, 2);
 
-    // 윤년 2월 29일에서 다음 달로 (From leap year Feb 29 to next month)
     cal.select(Date::new(2024, 2, 29));
     cal.select_next_day();
     assert_eq!(cal.get_selected(), Some(Date::new(2024, 3, 1)));
@@ -319,7 +314,6 @@ fn test_month_boundary_navigation_leap_february() {
 fn test_month_30_days() {
     let mut cal = Calendar::new(2025, 4);
 
-    // 4월 30일에서 다음 달로 (From April 30 to next month)
     cal.select(Date::new(2025, 4, 30));
     cal.select_next_day();
     assert_eq!(cal.get_selected(), Some(Date::new(2025, 5, 1)));
@@ -329,12 +323,10 @@ fn test_month_30_days() {
 fn test_year_boundary_navigation() {
     let mut cal = Calendar::new(2025, 12);
 
-    // 12월 31일에서 다음 해로 (From Dec 31 to next year)
     cal.select(Date::new(2025, 12, 31));
     cal.select_next_day();
     assert_eq!(cal.get_selected(), Some(Date::new(2026, 1, 1)));
 
-    // 1월 1일에서 이전 해로 (From Jan 1 to previous year)
     cal.select(Date::new(2026, 1, 1));
     cal.select_prev_day();
     assert_eq!(cal.get_selected(), Some(Date::new(2025, 12, 31)));
@@ -346,27 +338,21 @@ fn test_calendar_full_navigation_cycle() {
         .selected(Date::new(2025, 6, 15))
         .focused(true);
 
-    // 다음 주로 이동 (Move to next week)
     cal.handle_key(&Key::Down);
     assert_eq!(cal.get_selected(), Some(Date::new(2025, 6, 22)));
 
-    // 다음 달로 이동 (Move to next month) - using API method
-    // Note: next_month() changes calendar view but selection stays in original month
+    // next_month() changes the shown month but not the selection
     cal.next_month();
-    // Select a date in the new month
     cal.select(Date::new(2025, 7, 22));
     assert_eq!(cal.get_selected(), Some(Date::new(2025, 7, 22)));
 
-    // 다음 해로 이동 (Move to next year)
     cal.next_year();
     cal.select(Date::new(2026, 7, 22));
     assert_eq!(cal.get_selected(), Some(Date::new(2026, 7, 22)));
 
-    // 이전 주로 이동 (Move to previous week)
     cal.handle_key(&Key::Up);
     assert_eq!(cal.get_selected(), Some(Date::new(2026, 7, 15)));
 
-    // 이전 달로 이동 (Move to previous month)
     cal.prev_month();
     cal.select(Date::new(2026, 6, 15));
     assert_eq!(cal.get_selected(), Some(Date::new(2026, 6, 15)));
@@ -376,13 +362,12 @@ fn test_calendar_full_navigation_cycle() {
 fn test_calendar_select_and_navigate() {
     let mut cal = Calendar::new(2025, 1);
 
-    // 날짜 선택 후 달력 탐색 (Select date then navigate calendar)
     cal.select(Date::new(2025, 1, 15));
     assert_eq!(cal.get_selected(), Some(Date::new(2025, 1, 15)));
 
     cal.next_month();
 
-    // 선택은 유지됨 (Selection is preserved)
+    // The selection stays when the shown month changes
     assert_eq!(cal.get_selected(), Some(Date::new(2025, 1, 15)));
 }
 
@@ -392,11 +377,9 @@ fn test_calendar_selection_across_months() {
         .selected(Date::new(2025, 1, 31))
         .focused(true);
 
-    // 1월 31일에서 오른쪽으로 이동하면 2월 1일 (Right from Jan 31 goes to Feb 1)
     cal.handle_key(&Key::Right);
     assert_eq!(cal.get_selected(), Some(Date::new(2025, 2, 1)));
 
-    // 2월 1일에서 왼쪽으로 이동하면 1월 31일 (Left from Feb 1 goes to Jan 31)
     cal.handle_key(&Key::Left);
     assert_eq!(cal.get_selected(), Some(Date::new(2025, 1, 31)));
 }
@@ -405,13 +388,11 @@ fn test_calendar_selection_across_months() {
 fn test_calendar_full_year_navigation() {
     let mut cal = Calendar::new(2025, 6);
 
-    // 1년 뒤로 이동 (Navigate back 1 year)
     for _ in 0..12 {
         cal.prev_month();
     }
     assert_eq!(header(&cal), "June 2024");
 
-    // 1년 앞으로 이동 (Navigate forward 1 year)
     for _ in 0..12 {
         cal.next_month();
     }
@@ -422,7 +403,6 @@ fn test_calendar_full_year_navigation() {
 fn test_calendar_multiple_selections() {
     let mut cal = Calendar::new(2025, 1);
 
-    // 여러 날짜 순차 선택 (Sequential selection of multiple dates)
     cal.select(Date::new(2025, 1, 5));
     assert_eq!(cal.get_selected(), Some(Date::new(2025, 1, 5)));
 
@@ -437,12 +417,10 @@ fn test_calendar_multiple_selections() {
 fn test_calendar_rapid_navigation() {
     let mut cal = Calendar::new(2025, 6).focused(true);
 
-    // 빠른 연속 탐색 (Rapid consecutive navigation)
     for _ in 0..100 {
         cal.handle_key(&Key::Right);
     }
 
-    // 선택이 계속 유효해야 함 (Selection should still be valid)
     if let Some(date) = cal.get_selected() {
         let date: Date = date;
         assert!(date.is_valid());
@@ -458,7 +436,6 @@ fn test_calendar_clear_then_select() {
     cal.clear_selection();
     assert_eq!(cal.get_selected(), None);
 
-    // 선택 후 탐색 가능 (Can navigate after selection)
     cal.handle_key(&Key::Right);
     assert!(cal.get_selected().is_some());
 }

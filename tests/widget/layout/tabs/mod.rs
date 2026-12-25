@@ -112,7 +112,6 @@ fn test_tabs_render() {
 
     t.render(&mut ctx);
 
-    // Check first tab label
     assert_eq!(buffer.get(1, 0).unwrap().symbol, 'F');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'i');
 }
@@ -141,11 +140,9 @@ fn test_tabs_default() {
 fn test_tabs_handle_key_h_l() {
     let mut t = Tabs::new().tabs(vec!["A", "B", "C"]);
 
-    // l for right
     t.handle_key(&Key::Char('l'));
     assert_eq!(t.selected_index(), 1);
 
-    // h for left
     t.handle_key(&Key::Char('h'));
     assert_eq!(t.selected_index(), 0);
 }
@@ -187,15 +184,12 @@ fn test_tabs_render_small_area() {
     assert_eq!(row(&draw(&t, 3, 1), 0), " Te");
 }
 
-// Additional comprehensive tests for improved coverage
-
 #[test]
 fn test_tabs_single_tab() {
     let t = Tabs::new().tab("Only");
     assert_eq!(t.len(), 1);
     assert_eq!(t.selected_label(), Some("Only"));
 
-    // Navigation should stay on the only tab
     let mut t = Tabs::new().tab("Only");
     t.select_next();
     assert_eq!(t.selected_index(), 0);
@@ -243,9 +237,9 @@ fn test_tabs_select_method() {
     t.select(0);
     assert_eq!(t.selected_index(), 0);
 
-    // Select out of bounds - Selection should handle this
+    // Past the end: only must not panic here; where it goes is checked in
+    // test_tabs_select_out_of_bounds
     t.select(100);
-    // Selection wraps around or clamps depending on implementation
 }
 
 #[test]
@@ -263,7 +257,6 @@ fn test_tabs_render_with_colors() {
 
     t.render(&mut ctx);
 
-    // Check that tabs are rendered
     assert_eq!(buffer.get(1, 0).unwrap().symbol, 'F');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'i');
 }
@@ -278,7 +271,6 @@ fn test_tabs_render_single_tab() {
 
     t.render(&mut ctx);
 
-    // Should render the single tab
     assert_eq!(buffer.get(1, 0).unwrap().symbol, 'S');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'i');
 }
@@ -293,7 +285,6 @@ fn test_tabs_render_multiple_tabs_with_divider() {
 
     t.render(&mut ctx);
 
-    // Check that first tab is rendered
     assert_eq!(buffer.get(1, 0).unwrap().symbol, 'T');
 
     // Find the divider (after " Tab1 " which is 6 chars: space + T + a + b + 1 + space)
@@ -346,8 +337,7 @@ fn test_tabs_render_truncates_on_width() {
 
     t.render(&mut ctx);
 
-    // Should not panic, just truncate
-    // Check that something was rendered
+    // Only the first letter is checked, not where the label is cut
     assert_eq!(buffer.get(1, 0).unwrap().symbol, 'V');
 }
 
@@ -383,14 +373,14 @@ fn test_tabs_css_classes() {
     let t = Tabs::new()
         .class("navigation")
         .class("interactive")
-        .class("navigation"); // Duplicate, should not be added
+        .class("navigation"); // a duplicate: not added
 
     assert!(t.has_class("navigation"));
     assert!(t.has_class("interactive"));
     assert!(!t.has_class("active"));
 
     let meta = t.meta();
-    assert_eq!(meta.classes.len(), 2); // Only 2 unique classes
+    assert_eq!(meta.classes.len(), 2);
 }
 
 #[test]
@@ -431,21 +421,18 @@ fn test_tabs_styled_view_trait() {
 fn test_tabs_handle_key_returns_false_when_no_change() {
     let mut t = Tabs::new().tabs(vec!["A", "B"]);
 
-    // Navigate to index 1 first
     t.handle_key(&Key::Right);
     assert_eq!(t.selected_index(), 1);
 
-    // Now at index 1, pressing Left should change back to 0
     let changed = t.handle_key(&Key::Left);
     assert!(changed);
     assert_eq!(t.selected_index(), 0);
 
-    // Now at index 0, pressing Left again wraps to last
+    // Left again, from the first, wraps to the last
     let changed = t.handle_key(&Key::Left);
-    assert!(changed); // Wraps around, so it changes
+    assert!(changed);
     assert_eq!(t.selected_index(), 1);
 
-    // Pressing a non-handled key
     let changed = t.handle_key(&Key::Up);
     assert!(!changed);
     assert_eq!(t.selected_index(), 1);
@@ -455,16 +442,13 @@ fn test_tabs_handle_key_returns_false_when_no_change() {
 fn test_tabs_handle_key_wraps_around() {
     let mut t = Tabs::new().tabs(vec!["A", "B", "C"]);
 
-    // Go to last
     t.handle_key(&Key::End);
     assert_eq!(t.selected_index(), 2);
 
-    // Right should wrap to first
     let changed = t.handle_key(&Key::Right);
     assert!(changed);
     assert_eq!(t.selected_index(), 0);
 
-    // Left should wrap to last
     let changed = t.handle_key(&Key::Left);
     assert!(changed);
     assert_eq!(t.selected_index(), 2);
@@ -490,11 +474,9 @@ fn test_tabs_handle_key_home_end() {
 fn test_tabs_handle_key_number_keys() {
     let mut t = Tabs::new().tabs(vec!["One", "Two", "Three", "Four", "Five"]);
 
-    // Press '2' should select index 1 (1-indexed)
     t.handle_key(&Key::Char('2'));
     assert_eq!(t.selected_index(), 1);
 
-    // Press '5' should select index 4
     t.handle_key(&Key::Char('5'));
     assert_eq!(t.selected_index(), 4);
 }
@@ -503,12 +485,10 @@ fn test_tabs_handle_key_number_keys() {
 fn test_tabs_handle_key_vim_keys() {
     let mut t = Tabs::new().tabs(vec!["A", "B", "C"]);
 
-    // 'h' for left
     t.select(1);
     t.handle_key(&Key::Char('h'));
     assert_eq!(t.selected_index(), 0);
 
-    // 'l' for right
     t.handle_key(&Key::Char('l'));
     assert_eq!(t.selected_index(), 1);
 }
@@ -541,7 +521,6 @@ fn test_tabs_whitespace_tabs() {
 fn test_tabs_select_boundary() {
     let mut t = Tabs::new().tabs(vec!["A", "B", "C"]);
 
-    // Select at boundaries
     t.select(0);
     assert_eq!(t.selected_index(), 0);
 
@@ -575,20 +554,18 @@ fn test_tabs_render_very_long_label() {
 
     t.render(&mut ctx);
 
-    // First character should be rendered
     assert_eq!(buffer.get(1, 0).unwrap().symbol, 'T');
 }
 
 #[test]
 fn test_tabs_multiple_invocations() {
-    // Build up tabs gradually - each call creates a new Tabs
     let t = Tabs::new().tab("A");
     assert_eq!(t.len(), 1);
 
     let t = t.tab("B");
     assert_eq!(t.len(), 2);
 
-    // tabs() replaces existing tabs, so it only has 2 tabs
+    // `tabs()` replaces the tabs
     let t = t.tabs(vec!["C", "D"]);
     assert_eq!(t.len(), 2);
     assert_eq!(t.selected_label(), Some("C"));
@@ -619,7 +596,6 @@ fn test_tabs_chained_builders() {
 fn test_tabs_handle_key_on_empty() {
     let mut t = Tabs::new();
 
-    // Should not crash on empty tabs
     let changed = t.handle_key(&Key::Right);
     assert!(!changed);
 
@@ -653,8 +629,7 @@ fn test_tabs_render_offset_area() {
 
     t.render(&mut ctx);
 
-    // Tabs should be rendered at offset position
-    // Area starts at x=5, so first tab content at x=6
+    // The area starts at x = 5, so the first label is at 6
     assert_eq!(buffer.get(6, 3).unwrap().symbol, 'T');
 }
 
@@ -682,13 +657,12 @@ fn test_tabs_render_multiple_rows() {
 
     t.render(&mut ctx);
 
-    // Should render at y=2
     assert_eq!(buffer.get(1, 2).unwrap().symbol, 'R');
 }
 
 #[test]
 fn test_tabs_render_just_enough_width() {
-    // Exactly minimum width (3)
+    // The minimum width, 3
     let mut buffer = Buffer::new(3, 3);
     let area = Rect::new(0, 0, 3, 3);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -697,7 +671,6 @@ fn test_tabs_render_just_enough_width() {
 
     t.render(&mut ctx);
 
-    // Should render: space + 'A' + space
     assert_eq!(buffer.get(1, 0).unwrap().symbol, 'A');
 }
 
@@ -715,7 +688,7 @@ fn test_tabs_meta() {
     assert!(meta.classes.contains("class2"));
 }
 
-// Additional Edge Cases
+// Edge cases
 
 #[test]
 fn test_tabs_unicode_labels() {
@@ -791,8 +764,7 @@ fn test_tabs_render_with_focused() {
 fn test_tabs_width_divider_calculation() {
     let t = Tabs::new().tab("A").tab("B").tab("C").divider('|');
 
-    // Each tab: space + label + space + divider
-    // Total: 3 tabs * (1 + 1 + 1 + 1) = 12 chars minimum
+    // Only the number of tabs is checked, not the drawn width
     assert_eq!(t.len(), 3);
 }
 
@@ -957,7 +929,6 @@ fn test_tabs_preserves_selection_after_tabs() {
 fn test_tabs_builder_consumes_self() {
     let t1 = Tabs::new().tab("A").selected(0);
 
-    // Create a new Tabs - tab() consumes self
     let t2 = t1.tab("B");
     assert_eq!(t2.len(), 2);
 }

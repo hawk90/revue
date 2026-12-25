@@ -63,7 +63,7 @@ fn test_gradient_three() {
 #[test]
 fn test_gradient_from_colors_empty() {
     let gradient = Gradient::from_colors(&[]);
-    // Should return default gradient
+    // Falls back to the default gradient
     assert!(!gradient.is_empty());
 }
 
@@ -177,7 +177,7 @@ fn test_gradient_at_end() {
 fn test_gradient_at_middle() {
     let gradient = Gradient::linear(Color::BLACK, Color::WHITE);
     let _color = gradient.at(0.5);
-    // Just verify it doesn't panic - exact color depends on interpolation
+    // Checks only that it does not panic
 }
 
 #[test]
@@ -200,7 +200,6 @@ fn test_gradient_at_single_stop() {
 fn test_gradient_clamp_below_range() {
     let gradient = Gradient::linear(Color::RED, Color::BLUE).spread(SpreadMode::Clamp);
     let color = gradient.at(-0.5);
-    // Should clamp to RED
     assert_eq!(color, Color::RED);
 }
 
@@ -208,7 +207,6 @@ fn test_gradient_clamp_below_range() {
 fn test_gradient_clamp_above_range() {
     let gradient = Gradient::linear(Color::RED, Color::BLUE).spread(SpreadMode::Clamp);
     let color = gradient.at(1.5);
-    // Should clamp to BLUE
     assert_eq!(color, Color::BLUE);
 }
 
@@ -216,14 +214,14 @@ fn test_gradient_clamp_above_range() {
 fn test_gradient_repeat_mode() {
     let gradient = Gradient::linear(Color::RED, Color::BLUE).spread(SpreadMode::Repeat);
     let _color = gradient.at(1.5);
-    // Should wrap around - just verify no panic
+    // Checks only that it does not panic; mod.rs checks the wrap
 }
 
 #[test]
 fn test_gradient_reflect_mode() {
     let gradient = Gradient::linear(Color::RED, Color::BLUE).spread(SpreadMode::Reflect);
     let _color = gradient.at(1.5);
-    // Should reflect - just verify no panic
+    // Checks only that it does not panic; mod.rs checks the reflection
 }
 
 // Colors generation tests
@@ -256,7 +254,6 @@ fn test_gradient_reversed() {
     let gradient = Gradient::linear(Color::RED, Color::BLUE);
     let reversed = gradient.reversed();
 
-    // Check that start and end are swapped
     let start_color = gradient.at(0.0);
     let end_color = reversed.at(0.0);
     assert_eq!(start_color, Color::RED);

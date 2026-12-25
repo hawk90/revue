@@ -190,7 +190,6 @@ fn test_callout_type_different_icons() {
         CalloutType::Danger.icon(),
         CalloutType::Info.icon(),
     ];
-    // All icons should be unique
     assert_eq!(icons.len(), 6);
     let unique: std::collections::HashSet<_> = icons.iter().collect();
     assert_eq!(unique.len(), 6);
@@ -206,7 +205,6 @@ fn test_callout_type_different_titles() {
         CalloutType::Danger.default_title(),
         CalloutType::Info.default_title(),
     ];
-    // All titles should be unique
     assert_eq!(titles.len(), 6);
     let unique: std::collections::HashSet<_> = titles.iter().collect();
     assert_eq!(unique.len(), 6);

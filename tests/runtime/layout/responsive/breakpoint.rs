@@ -42,22 +42,17 @@ fn test_breakpoint_xl_const() {
 #[test]
 fn test_breakpoints_new() {
     let _bp = Breakpoints::new();
-    // Empty breakpoints returns a reference that may be invalid
-    // Skip this test for now as it requires understanding the fallback behavior
+    // Checks only that it builds; what `current` gives with no breakpoints is not
+    // tested here
 }
 
 #[test]
 fn test_breakpoints_terminal() {
     let bp = Breakpoints::terminal();
-    // Width 30 should be xs
     assert_eq!(bp.current(30).name, "xs");
-    // Width 50 should be sm
     assert_eq!(bp.current(50).name, "sm");
-    // Width 100 should be md
     assert_eq!(bp.current(100).name, "md");
-    // Width 140 should be lg
     assert_eq!(bp.current(140).name, "lg");
-    // Width 180 should be xl
     assert_eq!(bp.current(180).name, "xl");
 }
 

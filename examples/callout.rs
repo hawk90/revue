@@ -5,7 +5,6 @@
 use revue::prelude::*;
 use revue::widget::{Callout, CalloutVariant};
 
-/// Current view mode
 #[derive(Clone, Copy, PartialEq)]
 enum ViewTab {
     Types,
@@ -27,9 +26,7 @@ impl ViewTab {
     }
 }
 
-/// Demo application state
 struct CalloutDemo {
-    /// Current tab
     tab: ViewTab,
     /// Collapsible callouts
     note_callout: Callout,

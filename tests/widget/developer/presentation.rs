@@ -94,7 +94,7 @@ fn test_slide_align_right() {
 #[test]
 fn test_slide_code() {
     let s = Slide::new("Test").code("let x = 1;");
-    assert!(s.content.len() > 2); // Has content
+    assert!(s.content.len() > 2);
 }
 
 #[test]
@@ -163,14 +163,14 @@ fn test_goto_valid() {
 fn test_goto_out_of_bounds() {
     let mut pres = Presentation::new().slide(slide("A")).slide(slide("B"));
 
-    pres.goto(10); // Out of bounds
-    assert_eq!(pres.current_index(), 0); // Unchanged
+    pres.goto(10);
+    assert_eq!(pres.current_index(), 0);
 }
 
 #[test]
 fn test_goto_empty() {
     let mut pres = Presentation::new();
-    pres.goto(0); // Should not panic
+    pres.goto(0);
     assert_eq!(pres.current_index(), 0);
 }
 
@@ -185,7 +185,7 @@ fn test_first() {
 #[test]
 fn test_first_empty() {
     let mut pres = Presentation::new();
-    pres.first(); // Should not panic
+    pres.first();
     assert_eq!(pres.current_index(), 0);
 }
 
@@ -202,7 +202,7 @@ fn test_last() {
 #[test]
 fn test_last_empty() {
     let mut pres = Presentation::new();
-    pres.last(); // Should not panic
+    pres.last();
     assert_eq!(pres.current_index(), 0);
 }
 
@@ -245,7 +245,7 @@ fn test_current_notes_no_notes() {
     let pres = Presentation::new().slide(slide("Test"));
     let notes = pres.current_notes();
     assert!(notes.is_some());
-    assert_eq!(notes.unwrap(), ""); // Empty notes
+    assert_eq!(notes.unwrap(), "");
 }
 
 #[test]
@@ -266,7 +266,7 @@ fn test_next_slide_empty() {
 #[test]
 fn test_next_slide_at_end() {
     let mut pres = Presentation::new().slide(slide("Only"));
-    assert!(!pres.next_slide()); // Already at end
+    assert!(!pres.next_slide());
 }
 
 #[test]
@@ -278,7 +278,7 @@ fn test_prev_empty() {
 #[test]
 fn test_prev_at_start() {
     let mut pres = Presentation::new().slide(slide("A"));
-    assert!(!pres.prev()); // Already at 0
+    assert!(!pres.prev());
 }
 
 // Builder chain tests

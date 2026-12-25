@@ -87,19 +87,19 @@ fn test_progress_builder() {
 #[test]
 fn test_progress_filled_color() {
     let _p = Progress::new(0.5).filled_color(Color::CYAN);
-    // Private field - verify it compiles
+    // Only builds; the color is not checked
 }
 
 #[test]
 fn test_progress_empty_color() {
     let _p = Progress::new(0.5).empty_color(Color::rgb(128, 128, 128));
-    // Private field - verify it compiles
+    // Only builds; the color is not checked
 }
 
 #[test]
 fn test_progress_show_percentage() {
     let _p = Progress::new(0.5).show_percentage(true);
-    // Private field - verify it compiles
+    // Only builds; the percentage is not checked
 }
 
 #[test]
@@ -379,7 +379,7 @@ fn test_progress_render_zero_width() {
 
     let p = Progress::new(0.5);
     p.render(&mut ctx);
-    // Should handle zero width gracefully
+    // Only must not panic
 }
 
 #[test]
@@ -390,7 +390,7 @@ fn test_progress_render_zero_height() {
 
     let p = Progress::new(0.5);
     p.render(&mut ctx);
-    // Should handle zero height gracefully
+    // Only must not panic
 }
 
 // Edge Cases
@@ -434,7 +434,7 @@ fn test_progress_narrow_bar() {
 
     let p = Progress::new(0.5);
     p.render(&mut ctx);
-    // Should render in narrow bar
+    // Only must not panic
 }
 
 #[test]
@@ -445,7 +445,7 @@ fn test_progress_very_narrow_with_percentage() {
 
     let p = Progress::new(0.5).show_percentage(true);
     p.render(&mut ctx);
-    // Bar width would be 0, but should still render
+    // No room is left for a bar; only must not panic
 }
 
 #[test]
@@ -467,7 +467,6 @@ fn test_progress_width_with_percentage() {
 #[test]
 fn test_progress_block_chars() {
     let p = Progress::new(0.5).style(ProgressStyle::Block);
-    // get_chars is private but we can verify rendering
     let mut buffer = Buffer::new(10, 1);
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -575,12 +574,10 @@ fn test_progress_render_with_colors() {
 
     p.render(&mut ctx);
 
-    // First cell should be filled with green color
     if let Some(cell) = buffer.get(0, 0) {
         assert_eq!(cell.fg, Some(Color::GREEN));
     }
 
-    // Last cell should be gray
     if let Some(cell) = buffer.get(9, 0) {
         assert_eq!(cell.fg, Some(Color::rgb(128, 128, 128)));
     }
@@ -598,7 +595,6 @@ fn test_progress_render_same_colors() {
 
     p.render(&mut ctx);
 
-    // All cells should have white color
     for x in 0..10 {
         if let Some(cell) = buffer.get(x, 0) {
             assert_eq!(cell.fg, Some(Color::WHITE));
@@ -705,7 +701,7 @@ fn test_progress_width_1() {
     let p = Progress::new(0.5);
     p.render(&mut ctx);
 
-    // Single character should be filled or empty based on value
+    // Either glyph passes
     assert!(buffer.get(0, 0).unwrap().symbol == '█' || buffer.get(0, 0).unwrap().symbol == '░');
 }
 
@@ -779,7 +775,6 @@ fn test_progress_oscillating_value() {
 #[test]
 fn test_progress_floating_point_precision() {
     let p = Progress::new(0.333333);
-    // Value should be stored with reasonable precision
     assert!((p.value() - 0.333333).abs() < 0.0001);
 }
 
@@ -798,14 +793,12 @@ fn test_progress_very_small_increment() {
 fn test_progress_boundary_clamp() {
     let mut p = Progress::new(0.5);
 
-    // Test exact boundary values
     p.set_progress(0.0);
     assert_eq!(p.value(), 0.0);
 
     p.set_progress(1.0);
     assert_eq!(p.value(), 1.0);
 
-    // Test values just outside boundaries
     p.set_progress(-0.0001);
     assert_eq!(p.value(), 0.0);
 
@@ -852,7 +845,6 @@ fn test_progress_all_styles_render() {
         let p = Progress::new(0.5).style(style);
         p.render(&mut ctx);
 
-        // Should render without panic
         let mut has_content = false;
         for x in 0..10 {
             if let Some(cell) = buffer.get(x, 0) {
@@ -877,7 +869,6 @@ fn test_progress_render_offset_area() {
     let p = Progress::new(0.5);
     p.render(&mut ctx);
 
-    // Should render at offset position
     if let Some(cell) = buffer.get(10, 2) {
         assert!(cell.symbol != ' ');
     }
@@ -895,7 +886,7 @@ fn test_progress_render_multiple_times() {
         let mut ctx = RenderContext::new(&mut buffer, area);
         p.set_progress(i as f32 / 10.0);
         p.render(&mut ctx);
-        // Should render without panic
+        // Only must not panic
     }
 }
 
@@ -904,21 +895,19 @@ fn test_progress_render_multiple_times() {
 #[test]
 fn test_progress_infinity() {
     let p = Progress::new(f32::INFINITY);
-    // Should clamp to 1.0
     assert_eq!(p.value(), 1.0);
 }
 
 #[test]
 fn test_progress_neg_infinity() {
     let p = Progress::new(f32::NEG_INFINITY);
-    // Should clamp to 0.0
     assert_eq!(p.value(), 0.0);
 }
 
 #[test]
 fn test_progress_nan() {
     let p = Progress::new(f32::NAN);
-    // NaN is stored as-is - just verify it doesn't crash
+    // NaN is kept as it is
     assert!(p.value().is_nan());
 }
 
@@ -929,7 +918,6 @@ fn test_progress_builder_preserves_value() {
     let p1 = Progress::new(0.75);
     let p2 = p1.style(ProgressStyle::Line);
 
-    // Builder should preserve value
     assert!((p2.value() - 0.75).abs() < f32::EPSILON);
 }
 
@@ -1013,8 +1001,7 @@ fn test_progress_percentage_with_narrow_bar() {
     let p = Progress::new(0.5).show_percentage(true);
     p.render(&mut ctx);
 
-    // With very narrow area, percentage might not fit
-    // Should still render without panic
+    // The percentage may not fit; only must not panic
 }
 
 #[test]
@@ -1026,7 +1013,6 @@ fn test_progress_percentage_with_wide_bar() {
     let p = Progress::new(0.5).show_percentage(true);
     p.render(&mut ctx);
 
-    // Percentage should be at the end
     assert_eq!(buffer.get(26, 0).unwrap().symbol, ' ');
     assert_eq!(buffer.get(27, 0).unwrap().symbol, '5');
     assert_eq!(buffer.get(28, 0).unwrap().symbol, '0');
@@ -1048,12 +1034,11 @@ fn test_progress_colors_with_percentage() {
 
     p.render(&mut ctx);
 
-    // Filled portion should be green
     if let Some(cell) = buffer.get(0, 0) {
         assert_eq!(cell.fg, Some(Color::GREEN));
     }
 
-    // Percentage text should also be colored
+    // Only that the percentage has some color
     if let Some(cell) = buffer.get(12, 0) {
         assert!(cell.fg.is_some());
     }
@@ -1070,7 +1055,7 @@ fn test_progress_unicode_labels() {
     let p = Progress::new(0.5);
     p.render(&mut ctx);
 
-    // Should render unicode characters correctly
+    // Only that a bar glyph is drawn
     let text: String = (0..20)
         .filter_map(|x| buffer.get(x, 0).map(|c| c.symbol))
         .collect();

@@ -27,7 +27,7 @@ fn test_cursor_clamp_on_content_change() {
     let mut editor = CodeEditor::new().content("hello world");
     editor.set_cursor(0, 11);
     editor.set_content("hi");
-    // Cursor should be clamped to new content bounds
+    // New content puts the cursor back at the start
     assert_eq!(editor.cursor_position(), (0, 0));
 }
 
@@ -36,7 +36,6 @@ fn test_delete_at_start() {
     let mut editor = CodeEditor::new().content("hello");
     editor.set_cursor(0, 0);
     editor.delete_char_before();
-    // Should do nothing
     assert_eq!(editor.get_content(), "hello");
 }
 
@@ -45,7 +44,6 @@ fn test_delete_at_end() {
     let mut editor = CodeEditor::new().content("hello");
     editor.set_cursor(0, 5);
     editor.delete_char_at();
-    // Should do nothing
     assert_eq!(editor.get_content(), "hello");
 }
 

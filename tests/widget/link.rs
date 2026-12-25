@@ -421,7 +421,7 @@ mod edge_cases {
         let area = Rect::new(0, 0, 20, 10);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Should clip to buffer width
+        // Longer than the area: only that it does not panic
         link.render(&mut ctx);
     }
 

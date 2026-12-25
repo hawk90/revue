@@ -64,7 +64,7 @@ fn test_csv_viewer_column_navigation() {
     assert_eq!(viewer.selected_col(), 1);
     viewer.select_right();
     assert_eq!(viewer.selected_col(), 2);
-    viewer.select_right(); // Should stay at max
+    viewer.select_right(); // already at the last column
     assert_eq!(viewer.selected_col(), 2);
     viewer.select_left();
     assert_eq!(viewer.selected_col(), 1);
@@ -75,11 +75,10 @@ fn test_csv_viewer_sorting() {
     let csv = "Name,Value\nBob,20\nAlice,10\nCharlie,30";
     let mut viewer = CsvViewer::from_content(csv);
 
-    viewer.sort_by(0); // Sort by Name ascending
-                       // We can verify sorting works by checking selected value after sorting
+    viewer.sort_by(0); // ascending, then descending, then none: nothing is asserted here
 
-    viewer.sort_by(0); // Toggle to descending
-    viewer.sort_by(0); // Toggle to none
+    viewer.sort_by(0);
+    viewer.sort_by(0);
     viewer.reset_sort();
 }
 
@@ -203,7 +202,7 @@ fn test_csv_viewer_styling() {
         .fg(Color::WHITE)
         .bg(Color::BLACK);
 
-    // Verify the viewer was created successfully
+    // Only builds; the colors are not checked
     assert_eq!(viewer.row_count(), 0);
 }
 
@@ -278,15 +277,14 @@ fn test_csv_header_only() {
     assert_eq!(viewer.get_header(1), Some("Age"));
 }
 
-// Sorting verification
+// Sort state
 
 #[test]
 fn test_csv_sort_ascending_order() {
     let csv = "Name\nCharlie\nAlice\nBob";
     let mut viewer = CsvViewer::from_content(csv);
 
-    viewer.sort_by(0); // Ascending
-                       // Check sorted_indices after sort
+    viewer.sort_by(0);
     assert_eq!(viewer.sort_order, revue::widget::CsvSortOrder::Ascending);
     assert_eq!(viewer.sort_column, Some(0));
 }
@@ -296,7 +294,7 @@ fn test_csv_sort_toggle_cycle() {
     let csv = "Name\nA\nB";
     let mut viewer = CsvViewer::from_content(csv);
 
-    // Initial: None
+    // not sorted yet
     assert_eq!(viewer.sort_order, revue::widget::CsvSortOrder::None);
 
     viewer.sort_by(0); // None → Ascending
@@ -328,7 +326,6 @@ fn test_csv_sort_empty_cells() {
     let csv = "Val\n\nAlpha\n\nBravo";
     let mut viewer = CsvViewer::from_content(csv);
     viewer.sort_by(0);
-    // Should not panic with empty cells
     assert_eq!(viewer.sort_order, revue::widget::CsvSortOrder::Ascending);
 }
 
@@ -340,7 +337,7 @@ fn test_csv_select_up_at_top() {
     let mut viewer = CsvViewer::from_content(csv);
 
     assert_eq!(viewer.selected_row(), 0);
-    viewer.select_up(); // Already at top
+    viewer.select_up(); // already at the top
     assert_eq!(viewer.selected_row(), 0);
 }
 
@@ -351,7 +348,7 @@ fn test_csv_select_down_at_bottom() {
 
     viewer.select_last_row();
     let last = viewer.selected_row();
-    viewer.select_down(); // Already at bottom
+    viewer.select_down(); // already at the bottom
     assert_eq!(viewer.selected_row(), last);
 }
 
@@ -361,7 +358,7 @@ fn test_csv_select_left_at_leftmost() {
     let mut viewer = CsvViewer::from_content(csv);
 
     assert_eq!(viewer.selected_col(), 0);
-    viewer.select_left(); // Already at leftmost
+    viewer.select_left(); // already at the leftmost
     assert_eq!(viewer.selected_col(), 0);
 }
 
@@ -370,8 +367,8 @@ fn test_csv_page_down_beyond_end() {
     let csv = "A\n1\n2\n3";
     let mut viewer = CsvViewer::from_content(csv);
 
-    viewer.page_down(100); // Way past end
-    assert_eq!(viewer.selected_row(), 2); // Clamped to last row
+    viewer.page_down(100);
+    assert_eq!(viewer.selected_row(), 2);
 }
 
 #[test]
@@ -380,7 +377,7 @@ fn test_csv_page_up_beyond_start() {
     let mut viewer = CsvViewer::from_content(csv);
 
     viewer.select_last_row();
-    viewer.page_up(100); // Way past start
+    viewer.page_up(100);
     assert_eq!(viewer.selected_row(), 0);
 }
 
@@ -423,9 +420,8 @@ fn test_csv_search_next_wraps() {
     viewer.search("alice");
     assert_eq!(viewer.match_count(), 2);
 
-    // Navigate through all matches and wrap around
-    viewer.next_match(); // go to second match
-    viewer.next_match(); // wrap to first match
+    viewer.next_match(); // to the second match
+    viewer.next_match(); // wraps to the first
     assert_eq!(viewer.current_match, 0);
 }
 
@@ -437,7 +433,7 @@ fn test_csv_search_prev_wraps() {
     viewer.search("alice");
     assert_eq!(viewer.match_count(), 2);
 
-    // prev_match from first should wrap to last
+    // From the first match back to the last
     viewer.prev_match();
     assert_eq!(viewer.current_match, 1);
 }
@@ -448,8 +444,8 @@ fn test_csv_next_match_no_matches() {
     let mut viewer = CsvViewer::from_content(csv);
 
     viewer.search("zzz");
-    viewer.next_match(); // Should not panic
-    viewer.prev_match(); // Should not panic
+    viewer.next_match(); // Only checks that nothing panics
+    viewer.prev_match();
 }
 
 // Column width / row number width
@@ -457,7 +453,7 @@ fn test_csv_next_match_no_matches() {
 #[test]
 fn test_csv_column_widths_clamped() {
     // Minimum width is 3, max is 40
-    let csv = "A\nx"; // Very short column
+    let csv = "A\nx";
     let viewer = CsvViewer::from_content(csv);
     assert!(viewer.column_widths.iter().all(|&w| w >= 3));
 }

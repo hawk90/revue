@@ -50,7 +50,6 @@ fn test_drag_context_basic() {
     ctx.start_drag(DragData::text("Test"), 10, 10);
     assert_eq!(ctx.state(), DragState::Pending);
 
-    // Move beyond threshold
     ctx.update_position(20, 10);
     assert_eq!(ctx.state(), DragState::Dragging);
     assert!(ctx.is_dragging());
@@ -66,7 +65,6 @@ fn test_drag_context_threshold() {
     ctx.update_position(12, 10);
     assert_eq!(ctx.state(), DragState::Pending);
 
-    // Move beyond threshold
     ctx.update_position(16, 10);
     assert_eq!(ctx.state(), DragState::Dragging);
 }
@@ -100,19 +98,15 @@ fn test_drop_target_accepts_all() {
 fn test_drag_context_with_targets() {
     let mut ctx = DragContext::new().threshold(0);
 
-    // Register a target
     ctx.register_target(DropTarget::new(1, Rect::new(50, 50, 20, 10)).accepts(&["text"]));
 
-    // Start drag
     ctx.start_drag(DragData::text("Test"), 10, 10);
     ctx.update_position(11, 10); // Trigger dragging state
 
-    // Move to target
     ctx.update_position(55, 55);
     assert_eq!(ctx.state(), DragState::OverTarget);
     assert_eq!(ctx.hovered_target(), Some(1));
 
-    // Move away
     ctx.update_position(10, 10);
     assert_eq!(ctx.state(), DragState::Dragging);
     assert_eq!(ctx.hovered_target(), None);

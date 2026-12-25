@@ -8,7 +8,7 @@ use revue::utils::gradient::presets::*;
 #[test]
 fn test_preset_rainbow() {
     let gradient = rainbow();
-    // Should get valid colors at different positions
+    // The colors are not checked, only that it does not panic
     let _ = gradient.at(0.0);
     let _ = gradient.at(0.5);
     let _ = gradient.at(1.0);
@@ -304,7 +304,7 @@ fn test_preset_matrix_ends_bright() {
 #[test]
 fn test_preset_matrix_all_green() {
     let gradient = matrix();
-    // All colors in matrix gradient should be green (R=0, B=0)
+    // Shades of green only (R=0, B=0)
     let color1 = gradient.at(0.0);
     let color2 = gradient.at(0.5);
     let color3 = gradient.at(1.0);

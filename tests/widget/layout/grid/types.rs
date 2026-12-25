@@ -237,8 +237,7 @@ fn test_grid_item_col() {
 fn test_grid_item_col_preserves_end() {
     let item = GridItem::new(Text::new("Test")).at(1, 1).col_span(3).col(5);
     assert_eq!(item.placement.col_start, 5);
-    // The span moves with the start (it used to leave the end at 4,
-    // before the start)
+    // The span moves with the start: the end does not stay at 4
     assert_eq!(item.placement.col_end, 8);
 }
 

@@ -24,14 +24,11 @@ fn cols(text: &str) -> u16 {
 // Demo App
 
 struct DragDropDemo {
-    // Sortable list items
     tasks: Vec<String>,
     // Drop zone received items
     completed: Vec<String>,
     trash: Vec<String>,
-    // Selected tab
     active_tab: usize,
-    // Status message
     status: String,
 }
 
@@ -286,7 +283,7 @@ impl View for SortableDemo {
             .selected_color(Color::CYAN)
             .handles(true);
 
-        // For the demo, we'll render a simulated view
+        // The list above is not rendered; this view imitates it
         let view = vstack()
             .gap(1)
             .child_sized(Text::new("SortableList API Demo").bold(), 1)
@@ -337,7 +334,7 @@ impl View for DropZoneDemo {
         // This demonstrates the DropZone widget API
         let _dropzone = DropZone::new("Drop items here").accepts(&["text", "file", "list_item"]);
 
-        // For the demo, we'll render a simulated view
+        // The zone above is not rendered; this view imitates it
         let view = vstack()
             .gap(1)
             .child_sized(Text::new("DropZone API Demo").bold(), 1)
@@ -365,7 +362,6 @@ impl View for DropZoneDemo {
 // DragContext Demo (manual drag API showcase)
 
 fn demonstrate_drag_context_api() {
-    // Create a drag context
     let mut ctx = DragContext::new();
 
     // Start a drag operation with text data

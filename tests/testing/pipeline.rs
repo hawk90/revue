@@ -1,8 +1,7 @@
 //! Proves that `PipelineHarness` drives the real draw pipeline.
 //!
-//! These tests are the foundation of the 3.0 refactor's safety net: if the
-//! harness ever stops going through DOM -> cascade -> layout -> render, the
-//! snapshot and invariant suites built on it become meaningless.
+//! If the harness ever stops going through DOM -> cascade -> layout -> render,
+//! the snapshot and invariant suites built on it become meaningless.
 
 use revue::dom::NodeState;
 use revue::layout::Rect;
@@ -133,8 +132,7 @@ fn dom_node_is_reachable_by_element_id() {
     assert!(h.node_id("probe-1").is_some());
 }
 
-/// The identity contract Phase 1 depends on: a node that survives a redraw
-/// keeps its `DomId`. Locked in now so a reconciliation regression is loud.
+/// A node that survives a redraw keeps its `DomId`.
 #[test]
 fn node_id_is_stable_across_redraws() {
     let probe = Probe::new("probe-1", "hello");

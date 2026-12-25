@@ -1,9 +1,4 @@
-//! Calendar type tests
-//!
-//! This file contains tests for calendar type definitions:
-//! - CalendarMode enum (Month, Year, Week)
-//! - FirstDayOfWeek enum (Sunday, Monday)
-//! - DateMarker struct
+//! Calendar type tests: CalendarMode, FirstDayOfWeek and DateMarker
 
 use revue::style::Color;
 #[allow(deprecated)]
@@ -85,8 +80,6 @@ fn test_first_day_of_week_partial_ne() {
     assert_ne!(day1, day2);
 }
 
-// DateMarker::new tests
-
 #[test]
 fn test_date_marker_clone() {
     let date = Date {
@@ -100,8 +93,6 @@ fn test_date_marker_clone() {
     assert_eq!(marker2.color, marker1.color);
     assert_eq!(marker2.symbol, Some('*'));
 }
-
-// DateMarker::symbol tests
 
 #[test]
 fn test_date_marker_builder_chain() {

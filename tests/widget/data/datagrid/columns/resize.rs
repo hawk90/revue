@@ -21,7 +21,6 @@ fn test_column_resize_state() {
         .column(GridColumn::new("b", "B").width(15).resizable(true))
         .row(GridRow::new().cell("a", "1").cell("b", "2"));
 
-    // Initially no resize state
     assert!(grid.resizing_col.is_none());
     assert!(grid.hovered_resize.is_none());
 }
@@ -38,17 +37,14 @@ fn test_column_width_constraints() {
         )
         .row(GridRow::new().cell("a", "test"));
 
-    // Set custom width
     grid.set_column_width(0, 15);
     assert_eq!(grid.column_widths.first(), Some(&15));
 
-    // Test min constraint
     grid.set_column_width(0, 2);
-    assert_eq!(grid.column_widths.first(), Some(&5)); // constrained to min
+    assert_eq!(grid.column_widths.first(), Some(&5)); // raised to the minimum
 
-    // Test max constraint
     grid.set_column_width(0, 100);
-    assert_eq!(grid.column_widths.first(), Some(&20)); // constrained to max
+    assert_eq!(grid.column_widths.first(), Some(&20)); // cut to the maximum
 }
 
 #[test]
@@ -78,10 +74,9 @@ fn test_get_display_widths() {
         .column(GridColumn::new("b", "B").width(15))
         .row(GridRow::new().cell("a", "1").cell("b", "2"));
 
-    // Before any custom widths, should use calculated widths
+    // The computed widths
     assert_eq!(header_separators(&grid, 100), vec![10, 26]);
 
-    // After setting custom width
     grid.set_column_width(0, 20);
     assert_eq!(header_separators(&grid, 100)[0], 20);
 }
@@ -93,7 +88,6 @@ fn test_hit_test_resize_handle() {
         .column(GridColumn::new("b", "B").width(15).resizable(true))
         .row(GridRow::new().cell("a", "1").cell("b", "2"));
 
-    // Set column widths explicitly for predictable hit testing
     grid.set_column_width(0, 10);
     grid.set_column_width(1, 15);
 
@@ -115,7 +109,6 @@ fn test_hit_test_resize_handle() {
         assert_eq!(grid.hovered_resize, hovered, "x = {x}");
     }
 
-    // Not on border
     grid.handle_mouse(MouseEventKind::Move, 5, 0, area);
     assert!(grid.hovered_resize.is_none());
 }

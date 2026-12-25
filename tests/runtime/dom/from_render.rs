@@ -1,13 +1,14 @@
 //! Contracts for building the DOM from the render traversal.
 //!
-//! `App::builder().dom_from_render(true)` makes the frame render twice - once to
-//! discover the tree, once to paint it - so the DOM describes what was actually
-//! rendered and every widget gets its own computed style.
+//! With `App::builder().dom_from_render(true)`, the default since 3.0, a frame
+//! renders twice - once to discover the tree, once to paint it - so the DOM
+//! describes what was actually rendered and every widget gets its own computed
+//! style.
 //!
-//! Without it the DOM comes from [`View::children`], which almost nothing
-//! implements: the idiomatic widget assembles its tree inside `render`. That
-//! left a real application with a DOM of one node. `tests/runtime/render/pipeline.rs`
-//! pins that older behavior, which is still the default.
+//! With it off the DOM comes from [`View::children`], which almost nothing
+//! implements: the idiomatic widget assembles its tree inside `render`, so a real
+//! application has a DOM of one node. `tests/runtime/render/pipeline.rs` pins that
+//! 2.x behavior.
 
 use revue::prelude::*;
 use revue::testing::PipelineHarness;

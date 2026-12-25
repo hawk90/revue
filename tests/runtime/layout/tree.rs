@@ -1,8 +1,8 @@
 //! Contracts for the layout tree.
 //!
-//! The first group is what `fix(layout): link the layout tree to the DOM tree`
-//! established. The rest **pin behavior that is wrong**, so it fails loudly
-//! when fixed - the same pattern as `tests/runtime/render/pipeline.rs`.
+//! The first group pins that the layout tree mirrors the DOM tree. The rest **pin
+//! behavior that is wrong**, so it fails loudly when fixed - the same pattern as
+//! `tests/runtime/render/pipeline.rs`.
 //!
 //! Background: <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/findings-layout.md>.
 
@@ -102,8 +102,8 @@ fn it_stays_mirrored_after_a_structural_change() {
     );
 }
 
-/// A CSS layout property reaches the engine, which is the half that always
-/// worked - the cascade computes it and `style_to_layout_node` reads it.
+/// A CSS layout property reaches the engine: the cascade computes it and
+/// `style_to_layout_node` reads it.
 #[test]
 fn a_css_layout_property_reaches_the_engine() {
     let mut h = harness("#a { height: 4; }");
@@ -183,9 +183,8 @@ fn the_engine_and_the_screen_disagree_today() {
 }
 
 /// With `dom_from_render` the DOM is built *during* the render pass, so the
-/// layout pass runs after it - in the same frame. It used to run before, on
-/// whatever the previous frame produced, and the first frame had nothing to
-/// lay out at all (L-4).
+/// layout pass runs after it - in the same frame. Run before, it had nothing to
+/// lay out in the first frame (L-4).
 #[test]
 fn layout_follows_the_dom_the_same_frame_built() {
     let mut h = PipelineHarness::with_css("#a { height: 4; }", 20, 8).dom_from_render(true);

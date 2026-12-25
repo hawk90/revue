@@ -45,7 +45,6 @@ fn test_pool_config_queue_capacity() {
     let pool = WorkerPool::with_config(config.clone());
     assert_eq!(pool.thread_count(), 2);
 
-    // Submit up to capacity
     for _ in 0..100 {
         assert!(pool.submit(|| {}));
     }
@@ -54,7 +53,7 @@ fn test_pool_config_queue_capacity() {
 #[test]
 fn test_pool_default() {
     let pool = WorkerPool::default();
-    // Should use available parallelism or default to 4
+    // The available parallelism, or 4 if it is unknown
     assert!(pool.thread_count() >= 1);
 }
 
@@ -75,7 +74,7 @@ fn test_pool_submit_full_queue() {
     };
     let pool = WorkerPool::with_config(config);
 
-    // Hold the worker with a long task
+    // Hold the worker until `barrier` is set
     let barrier = Arc::new(AtomicUsize::new(0));
     let barrier_clone = barrier.clone();
 
@@ -85,10 +84,9 @@ fn test_pool_submit_full_queue() {
         }
     });
 
-    // Give worker time to start the barrier task
+    // Let the worker take that task off the queue
     thread::sleep(Duration::from_millis(50));
 
-    // Fill the queue (capacity is 3)
     for _ in 0..3 {
         assert!(pool.submit(|| {}));
     }
@@ -96,7 +94,7 @@ fn test_pool_submit_full_queue() {
     // Queue is now full, next submission should fail
     assert!(!pool.submit(|| {}));
 
-    // Release the worker to prevent hang
+    // Release the worker
     barrier.store(1, Ordering::SeqCst);
 }
 
@@ -105,7 +103,7 @@ fn test_pool_submit_priority_ordering() {
     let pool = WorkerPool::new(1);
     let order = Arc::new(std::sync::Mutex::new(Vec::new()));
 
-    // Hold worker initially
+    // Hold the worker until `barrier` is set
     let barrier = Arc::new(AtomicUsize::new(0));
     let barrier_clone = barrier.clone();
 
@@ -115,7 +113,8 @@ fn test_pool_submit_priority_ordering() {
         }
     });
 
-    // Wait for barrier task to start
+    // Returns at once (`barrier` is 0 until released), so it does not wait for
+    // the worker to take the task
     poll_until(|| barrier.load(Ordering::SeqCst) == 0, 50);
 
     // Queue tasks with different priorities
@@ -143,10 +142,8 @@ fn test_pool_submit_priority_ordering() {
         Priority::High,
     );
 
-    // Release barrier
     barrier.store(1, Ordering::SeqCst);
 
-    // Wait for completion
     poll_until(
         || {
             let result = order.lock().unwrap();
@@ -168,7 +165,6 @@ fn test_pool_submit_many_tasks() {
     let pool = WorkerPool::new(4);
     let counter = Arc::new(AtomicUsize::new(0));
 
-    // Submit many tasks
     for _ in 0..100 {
         let counter = counter.clone();
         pool.submit(move || {
@@ -176,7 +172,6 @@ fn test_pool_submit_many_tasks() {
         });
     }
 
-    // Wait for completion
     poll_until(|| counter.load(Ordering::SeqCst) == 100, 2000);
 
     assert_eq!(counter.load(Ordering::SeqCst), 100);
@@ -187,7 +182,6 @@ fn test_pool_shutdown_graceful() {
     let pool = WorkerPool::new(2);
     let counter = Arc::new(AtomicUsize::new(0));
 
-    // Submit some tasks
     for _ in 0..10 {
         let counter = counter.clone();
         pool.submit(move || {
@@ -196,13 +190,13 @@ fn test_pool_shutdown_graceful() {
         });
     }
 
-    // Shutdown should wait for tasks to complete
+    // Returns at once; the workers finish the queued tasks
     pool.shutdown();
 
-    // Wait a bit for shutdown to complete
+    // Waits for the first task only
     poll_until(|| counter.load(Ordering::SeqCst) > 0, 500);
 
-    // Most tasks should have completed
+    // Weak: that all 10 tasks run is not asserted
     assert!(counter.load(Ordering::SeqCst) > 0);
 }
 
@@ -211,7 +205,6 @@ fn test_pool_submit_after_shutdown() {
     let pool = WorkerPool::new(1);
     pool.shutdown();
 
-    // Should fail to submit after shutdown
     assert!(!pool.submit(|| {}));
     assert!(!pool.submit_with_priority(|| {}, Priority::High));
 }
@@ -223,7 +216,7 @@ fn test_priority_fifo_same_priority() {
     let pool = WorkerPool::new(1);
     let order = Arc::new(std::sync::Mutex::new(Vec::new()));
 
-    // Hold worker
+    // Hold the worker until `barrier` is set
     let barrier = Arc::new(AtomicUsize::new(0));
     let barrier_clone = barrier.clone();
 
@@ -233,10 +226,9 @@ fn test_priority_fifo_same_priority() {
         }
     });
 
-    // Wait for barrier task to start
+    // Returns at once, as in test_pool_submit_priority_ordering
     poll_until(|| barrier.load(Ordering::SeqCst) == 0, 50);
 
-    // Queue multiple normal priority tasks
     for i in 0..5 {
         let order = order.clone();
         pool.submit_with_priority(
@@ -247,10 +239,8 @@ fn test_priority_fifo_same_priority() {
         );
     }
 
-    // Release
     barrier.store(1, Ordering::SeqCst);
 
-    // Wait for all tasks to complete
     poll_until(
         || {
             let result = order.lock().unwrap();
@@ -270,7 +260,7 @@ fn test_priority_high_preempts_low() {
     let pool = WorkerPool::new(1);
     let order = Arc::new(std::sync::Mutex::new(Vec::new()));
 
-    // Hold worker
+    // Hold the worker until `barrier` is set
     let barrier = Arc::new(AtomicUsize::new(0));
     let barrier_clone = barrier.clone();
 
@@ -280,7 +270,7 @@ fn test_priority_high_preempts_low() {
         }
     });
 
-    // Wait for barrier task to start
+    // Returns at once, as in test_pool_submit_priority_ordering
     poll_until(|| barrier.load(Ordering::SeqCst) == 0, 50);
 
     // Queue: low, high, low
@@ -310,7 +300,6 @@ fn test_priority_high_preempts_low() {
 
     barrier.store(1, Ordering::SeqCst);
 
-    // Wait for tasks to complete
     poll_until(
         || {
             let result = order.lock().unwrap();
@@ -331,8 +320,7 @@ fn test_priority_high_preempts_low() {
 fn test_pool_active_workers() {
     let pool = WorkerPool::new(4);
 
-    // All workers should be active (waiting for tasks)
-    // Just check that the method works, actual count is implementation-dependent
+    // How many are active depends on timing: only the call is checked
     let _active = pool.active_workers();
 }
 
@@ -345,7 +333,7 @@ fn test_pool_queue_length() {
     };
     let pool = WorkerPool::with_config(config);
 
-    // Hold worker
+    // Hold the worker until `barrier` is set
     let barrier = Arc::new(AtomicUsize::new(0));
     let barrier_clone = barrier.clone();
 
@@ -355,15 +343,13 @@ fn test_pool_queue_length() {
         }
     });
 
-    // Wait for barrier task to start
+    // Returns at once, as in test_pool_submit_priority_ordering
     poll_until(|| barrier.load(Ordering::SeqCst) == 0, 50);
 
-    // Queue some tasks
     for _ in 0..10 {
         pool.submit(|| {});
     }
 
-    // Should have tasks in queue
     let queue_len = pool.queue_len();
     assert!(queue_len > 0);
 
@@ -384,7 +370,7 @@ fn test_pool_multiple_shutdowns() {
     let pool = WorkerPool::new(2);
 
     pool.shutdown();
-    pool.shutdown(); // Should be safe to call multiple times
+    pool.shutdown();
 
     assert!(pool.is_shutdown());
 }
@@ -396,7 +382,6 @@ fn test_pool_concurrent_submissions() {
     let pool = Arc::new(WorkerPool::new(4));
     let counter = Arc::new(AtomicUsize::new(0));
 
-    // Submit from multiple threads
     let mut handles = Vec::new();
     for _ in 0..4 {
         let pool = pool.clone();
@@ -418,7 +403,6 @@ fn test_pool_concurrent_submissions() {
         handle.join().unwrap();
     }
 
-    // Wait for all tasks to complete
     poll_until(|| counter.load(Ordering::SeqCst) == 100, 2000);
     assert_eq!(counter.load(Ordering::SeqCst), 100);
 }

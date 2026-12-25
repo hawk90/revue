@@ -10,7 +10,6 @@ use revue::widget::data::chart::timeseries::{
 #[test]
 fn test_time_series_with_data_helper() {
     let chart = time_series_with_data(TimeSeriesData::new("Data").point(100, 50.0));
-    // One series with a data point: value bounds should reflect it
     let (min, max) = chart.get_value_bounds();
     assert!(min <= 50.0);
     assert!(max >= 50.0);
@@ -31,7 +30,6 @@ fn test_cpu_chart_helper() {
     assert_eq!(rows[0].trim(), "CPU Usage");
     assert_eq!(rows[1].trim(), "─ CPU");
     assert_eq!(rows[2].trim(), "%");
-    // y_range is set to 0..100
     let (min, max) = chart.get_value_bounds();
     assert_eq!(min, 0.0);
     assert_eq!(max, 100.0);

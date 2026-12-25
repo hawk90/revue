@@ -87,10 +87,10 @@ fn test_number_input_value_builder() {
 #[test]
 fn test_number_input_value_with_clamping() {
     let input = NumberInput::new().min(0.0).max(100.0).value(150.0);
-    assert_eq!(input.get_value(), 100.0); // Clamped to max
+    assert_eq!(input.get_value(), 100.0);
 
     let input = NumberInput::new().min(0.0).max(100.0).value(-50.0);
-    assert_eq!(input.get_value(), 0.0); // Clamped to min
+    assert_eq!(input.get_value(), 0.0);
 }
 
 #[test]
@@ -103,7 +103,7 @@ fn test_number_input_min_builder() {
 #[test]
 fn test_number_input_min_clamps_current_value() {
     let input = NumberInput::new().value(5.0).min(10.0);
-    assert_eq!(input.get_value(), 10.0); // Clamped up to min
+    assert_eq!(input.get_value(), 10.0);
 }
 
 #[test]
@@ -116,7 +116,7 @@ fn test_number_input_max_builder() {
 #[test]
 fn test_number_input_max_clamps_current_value() {
     let input = NumberInput::new().value(150.0).max(100.0);
-    assert_eq!(input.get_value(), 100.0); // Clamped down to max
+    assert_eq!(input.get_value(), 100.0);
 }
 
 #[test]
@@ -278,14 +278,14 @@ fn test_number_input_decrement() {
 fn test_number_input_increment_with_max() {
     let mut input = NumberInput::new().value(95.0).max(100.0).step(10.0);
     input.increment();
-    assert_eq!(input.get_value(), 100.0); // Clamped to max
+    assert_eq!(input.get_value(), 100.0);
 }
 
 #[test]
 fn test_number_input_decrement_with_min() {
     let mut input = NumberInput::new().value(5.0).min(0.0).step(10.0);
     input.decrement();
-    assert_eq!(input.get_value(), 0.0); // Clamped to min
+    assert_eq!(input.get_value(), 0.0);
 }
 
 #[test]
@@ -313,7 +313,7 @@ fn test_number_input_set_to_min() {
 fn test_number_input_set_to_min_without_min() {
     let mut input = NumberInput::new().value(50.0);
     input.set_to_min();
-    assert_eq!(input.get_value(), 50.0); // No change when no min
+    assert_eq!(input.get_value(), 50.0);
 }
 
 #[test]
@@ -327,7 +327,7 @@ fn test_number_input_set_to_max() {
 fn test_number_input_set_to_max_without_max() {
     let mut input = NumberInput::new().value(50.0);
     input.set_to_max();
-    assert_eq!(input.get_value(), 50.0); // No change when no max
+    assert_eq!(input.get_value(), 50.0);
 }
 
 // Editing Mode Tests
@@ -347,7 +347,7 @@ fn test_number_input_start_editing_already_editing() {
     let mut input = editing(42.0, "100");
     input.handle_key(&Key::Left);
 
-    input.start_editing(); // Should not reset
+    input.start_editing(); // does not reset the edit
     assert!(input.is_editing());
     assert_eq!(input.display_string(), "100");
     assert_eq!(at_cursor(&input), "1090");
@@ -368,7 +368,7 @@ fn test_number_input_commit_edit_invalid() {
     let mut input = editing(42.0, "-.");
     input.commit_edit();
     assert!(!input.is_editing());
-    assert_eq!(input.get_value(), 42.0); // Value unchanged
+    assert_eq!(input.get_value(), 42.0);
     assert_eq!(input.display_string(), "42");
 }
 
@@ -377,7 +377,7 @@ fn test_number_input_commit_edit_with_clamping() {
     let mut input = NumberInput::new().value(50.0).min(0.0).max(100.0);
     type_keys(&mut input, "150");
     input.commit_edit();
-    assert_eq!(input.get_value(), 100.0); // Clamped to max
+    assert_eq!(input.get_value(), 100.0);
 }
 
 #[test]
@@ -385,7 +385,7 @@ fn test_number_input_cancel_edit() {
     let mut input = editing(42.0, "100");
     input.cancel_edit();
     assert!(!input.is_editing());
-    assert_eq!(input.get_value(), 42.0); // Original value preserved
+    assert_eq!(input.get_value(), 42.0);
     assert_eq!(input.display_string(), "42");
 }
 
@@ -546,7 +546,7 @@ fn test_number_input_handle_key_home_without_min() {
     let mut input = NumberInput::new().value(50.0);
     let handled = input.handle_key(&Key::Home);
     assert!(handled);
-    assert_eq!(input.get_value(), 50.0); // No change
+    assert_eq!(input.get_value(), 50.0);
 }
 
 #[test]
@@ -562,7 +562,7 @@ fn test_number_input_handle_key_end_without_max() {
     let mut input = NumberInput::new().value(50.0);
     let handled = input.handle_key(&Key::End);
     assert!(handled);
-    assert_eq!(input.get_value(), 50.0); // No change
+    assert_eq!(input.get_value(), 50.0);
 }
 
 #[test]
@@ -589,7 +589,7 @@ fn test_number_input_handle_key_escape_cancels_edit() {
     let handled = input.handle_key(&Key::Escape);
     assert!(handled);
     assert!(!input.is_editing());
-    assert_eq!(input.get_value(), 42.0); // Original value
+    assert_eq!(input.get_value(), 42.0);
 }
 
 #[test]
@@ -631,7 +631,7 @@ fn test_number_input_handle_key_decimal_point() {
 fn test_number_input_handle_key_decimal_point_only_once() {
     let mut input = editing(42.0, "5.5");
     assert!(input.handle_key(&Key::Char('.')));
-    assert_eq!(input.display_string(), "5.5"); // No second decimal
+    assert_eq!(input.display_string(), "5.5");
 }
 
 #[test]
@@ -648,7 +648,7 @@ fn test_number_input_handle_key_minus_at_start() {
 fn test_number_input_handle_key_minus_not_at_start() {
     let mut input = editing(42.0, "10");
     input.handle_key(&Key::Char('-'));
-    assert_eq!(input.display_string(), "10"); // No minus added
+    assert_eq!(input.display_string(), "10");
 }
 
 #[test]
@@ -658,7 +658,7 @@ fn test_number_input_handle_key_minus_only_once() {
     input.handle_key(&Key::Left);
     input.handle_key(&Key::Left);
     input.handle_key(&Key::Char('-'));
-    assert_eq!(input.display_string(), "-10"); // No second minus
+    assert_eq!(input.display_string(), "-10");
 }
 
 #[test]

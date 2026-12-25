@@ -8,15 +8,12 @@ use revue::layout::{LayoutEngine, Rect};
 use revue::style::Style;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-/// Counter for unique DomIds
 static DOM_ID_COUNTER: AtomicU64 = AtomicU64::new(1);
 
-/// Generate a unique DomId
 fn next_dom_id() -> DomId {
     DomId::new(DOM_ID_COUNTER.fetch_add(1, Ordering::Relaxed))
 }
 
-/// Benchmark layout engine creation
 fn bench_layout_engine(c: &mut Criterion) {
     let mut group = c.benchmark_group("layout_engine");
 
@@ -51,14 +48,12 @@ fn bench_layout_children(c: &mut Criterion) {
                         let mut engine = LayoutEngine::new();
                         let mut children = Vec::new();
 
-                        // Create children
                         for _ in 0..count {
                             let id = next_dom_id();
                             let _ = engine.create_node(id, &Style::default());
                             children.push(id);
                         }
 
-                        // Create parent
                         let parent_id = next_dom_id();
                         let _ = engine.create_node_with_children(
                             parent_id,

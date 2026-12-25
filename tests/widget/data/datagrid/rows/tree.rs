@@ -17,7 +17,7 @@ fn test_tree_grid_basic() {
         .tree_mode(true);
 
     assert!(grid.is_tree_mode());
-    // Tree cache should have 3 items: Parent + 2 children (expanded)
+    // Parent and its two children
     assert_eq!(grid.tree_cache.len(), 3);
 }
 
@@ -35,7 +35,7 @@ fn test_tree_grid_collapsed() {
         )
         .tree_mode(true);
 
-    // Tree cache should have 1 item: only Parent (collapsed)
+    // Only the collapsed parent
     assert_eq!(grid.tree_cache.len(), 1);
 }
 
@@ -52,13 +52,10 @@ fn test_tree_grid_toggle_expand() {
         )
         .tree_mode(true);
 
-    // Initially collapsed
     assert_eq!(grid.tree_cache.len(), 1);
 
-    // Toggle expand
     grid.toggle_expand();
 
-    // Now expanded
     assert_eq!(grid.tree_cache.len(), 2);
 }
 
@@ -81,16 +78,14 @@ fn test_tree_grid_expand_collapse_all() {
         )
         .tree_mode(true);
 
-    // Initially collapsed (2 parents only)
+    // The two collapsed parents
     assert_eq!(grid.tree_cache.len(), 2);
 
-    // Expand all
     grid.expand_all();
-    assert_eq!(grid.tree_cache.len(), 4); // 2 parents + 2 children
+    assert_eq!(grid.tree_cache.len(), 4);
 
-    // Collapse all
     grid.collapse_all();
-    assert_eq!(grid.tree_cache.len(), 2); // 2 parents only
+    assert_eq!(grid.tree_cache.len(), 2);
 }
 
 #[allow(deprecated)]
@@ -101,7 +96,7 @@ fn test_tree_indent_depth_zero() {
         .row(GridRow::new().cell("name", "Root"))
         .tree_mode(true);
 
-    // Root level node (depth 0) should have no indent
+    // A root node has no indent
     let node = &grid.tree_cache[0];
     let indent = grid.get_tree_indent(node);
     assert!(indent.is_empty());
@@ -122,10 +117,9 @@ fn test_tree_indent_nested() {
         )
         .tree_mode(true);
 
-    // Check that we have 3 nodes
     assert_eq!(grid.tree_cache.len(), 3);
 
-    // Child (depth 1) should have branch
+    // A child (depth 1) has a branch
     let child_node = &grid.tree_cache[1];
     let indent = grid.get_tree_indent(child_node);
     assert!(indent.contains('└') || indent.contains('├'));
@@ -184,21 +178,17 @@ fn test_get_row_by_path() {
         )
         .tree_mode(true);
 
-    // Get root row
     let root = grid.get_row_by_path(&[0]);
     assert!(root.is_some());
     assert_eq!(root.unwrap().get("name"), Some("Parent"));
 
-    // Get child row
     let child = grid.get_row_by_path(&[0, 0]);
     assert!(child.is_some());
     assert_eq!(child.unwrap().get("name"), Some("Child"));
 
-    // Invalid path
     let invalid = grid.get_row_by_path(&[99]);
     assert!(invalid.is_none());
 
-    // Empty path
     let empty = grid.get_row_by_path(&[]);
     assert!(empty.is_none());
 }
@@ -211,7 +201,6 @@ fn test_expand_on_leaf_node() {
         .row(GridRow::new().cell("name", "Leaf"))
         .tree_mode(true);
 
-    // Expand on leaf should do nothing
     let count_before = grid.tree_cache.len();
     grid.expand();
     assert_eq!(grid.tree_cache.len(), count_before);
@@ -225,7 +214,6 @@ fn test_collapse_on_leaf_node() {
         .row(GridRow::new().cell("name", "Leaf"))
         .tree_mode(true);
 
-    // Collapse on leaf should do nothing
     let count_before = grid.tree_cache.len();
     grid.collapse();
     assert_eq!(grid.tree_cache.len(), count_before);
@@ -239,16 +227,14 @@ fn test_tree_mode_disabled_operations() {
             .cell("name", "Parent")
             .child(GridRow::new().cell("name", "Child")),
     );
-    // Tree mode is disabled by default
+    // Tree mode is off by default: none of these do anything
 
-    // These should be no-ops
     grid.toggle_expand();
     grid.expand();
     grid.collapse();
     grid.expand_all();
     grid.collapse_all();
 
-    // Tree cache should be empty
     assert!(grid.tree_cache.is_empty());
 }
 
@@ -269,10 +255,8 @@ fn test_tree_grid_deep_nesting() {
         )
         .tree_mode(true);
 
-    // Should have 4 nodes (all expanded)
     assert_eq!(grid.tree_cache.len(), 4);
 
-    // Check depths
     assert_eq!(grid.tree_cache[0].depth, 0);
     assert_eq!(grid.tree_cache[1].depth, 1);
     assert_eq!(grid.tree_cache[2].depth, 2);
@@ -287,10 +271,8 @@ fn test_toggle_expand_out_of_bounds() {
         .row(GridRow::new().cell("name", "Only"))
         .tree_mode(true);
 
-    // Select out of bounds
     grid.selected_row = 999;
 
-    // Should not panic
     grid.toggle_expand();
     assert_eq!(grid.tree_cache.len(), 1);
     assert!(!grid.rows[0].expanded);

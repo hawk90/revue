@@ -278,7 +278,6 @@ fn test_block_type_markdown_prefix() {
 
 #[test]
 fn test_formatted_span_all_formats() {
-    // Test span with all format combinations
     let span = FormattedSpan::new("text").with_format(TextFormat {
         bold: true,
         italic: true,

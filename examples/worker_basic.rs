@@ -98,7 +98,6 @@ impl WorkerDemo {
                     self.status = "Task running...".to_string();
                 }
                 WorkerState::Completed => {
-                    // Take ownership and get result
                     if let Some(h) = self.handle.take() {
                         match h.join() {
                             Ok(result) => {

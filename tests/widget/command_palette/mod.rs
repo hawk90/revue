@@ -97,7 +97,6 @@ fn test_command_palette_command_builder() {
         .command(Command::new("cmd1", "Command 1"))
         .command(Command::new("cmd2", "Command 2"));
 
-    // Verify commands were added via selected_command
     palette.show();
     assert!(palette.selected_command().is_some());
 }
@@ -255,7 +254,6 @@ fn test_command_palette_full_builder_chain() {
         )
         .command(Command::new("test", "Test"));
 
-    // Verify the palette was built successfully and commands work
     palette.show();
     assert!(palette.selected_command().is_some());
 }
@@ -316,7 +314,6 @@ fn test_command_palette_show_resets_selection() {
     palette.select_next();
 
     palette.show();
-    // After showing again, first command should be selected
     assert_eq!(palette.selected_id(), Some("a"));
 }
 
@@ -369,7 +366,6 @@ fn test_command_filter_empty_query() {
     ]);
 
     palette.show();
-    // With empty query, all commands should be available
     assert!(palette.selected_id().is_some());
 }
 
@@ -381,7 +377,6 @@ fn test_command_filter_exact_match() {
     ]);
 
     palette.set_query("save");
-    // Should find the save command
     assert_eq!(palette.selected_id(), Some("save"));
 }
 
@@ -394,7 +389,6 @@ fn test_command_filter_partial_match() {
     ]);
 
     palette.set_query("save");
-    // Should find a save-related command
     let id = palette.selected_id();
     assert!(id.is_some());
     assert!(id.unwrap().starts_with("save"));
@@ -408,7 +402,6 @@ fn test_command_filter_no_match() {
     ]);
 
     palette.set_query("xyz");
-    // No match - no command selected
     assert_eq!(palette.selected_id(), None);
 }
 
@@ -420,7 +413,6 @@ fn test_command_filter_description() {
     ]);
 
     palette.set_query("disk");
-    // Should match command with "disk" in description
     assert!(palette.selected_id().is_some());
 }
 
@@ -432,7 +424,6 @@ fn test_command_filter_category() {
     ]);
 
     palette.set_query("file");
-    // Should match command with "file" in category
     assert_eq!(palette.selected_id(), Some("save"));
 }
 
@@ -487,7 +478,7 @@ fn test_command_match_score_pinned_vs_recent() {
     let cmd_pinned = Command::new("test", "Test").pinned();
     let cmd_recent = Command::new("test", "Test").recent();
 
-    // Pinned gives 50 bonus, recent gives 25 bonus
+    // On an empty query pinned scores 100 and recent 50
     assert!(cmd_pinned.match_score("") > cmd_recent.match_score(""));
 }
 
@@ -502,7 +493,6 @@ fn test_command_filter_sorts_by_score() {
     ]);
 
     palette.set_query("test");
-    // Pinned command should be selected first
     assert_eq!(palette.selected_id(), Some("test_a"));
 }
 
@@ -742,7 +732,6 @@ fn test_command_palette_handle_key_navigation_with_query() {
     palette.show();
     palette.set_query("save");
 
-    // Should still be able to navigate when query is not empty
     palette.handle_key(&Key::Down);
     assert_eq!(palette.selected_id(), Some("save_b"));
 }
@@ -764,7 +753,6 @@ fn test_command_palette_arrows_move_with_an_empty_query() {
 fn test_command_palette_handle_key_ignored_when_hidden() {
     let mut palette = CommandPalette::new().command(Command::new("test", "Test"));
 
-    // Don't show palette
     assert!(!palette.handle_key(&Key::Char('t')));
     assert_eq!(palette.get_query(), "");
 }
@@ -803,7 +791,6 @@ fn test_command_palette_remove_nonexistent() {
     let mut palette = CommandPalette::new().command(Command::new("test", "Test"));
 
     palette.remove_command("nonexistent");
-    // Should not crash
     palette.show();
     assert!(palette.selected_command().is_some());
 }
@@ -816,7 +803,6 @@ fn test_command_palette_clear_commands() {
     palette.clear_commands();
     palette.show();
 
-    // No commands after clear
     assert!(palette.selected_command().is_none());
 }
 
@@ -825,8 +811,7 @@ fn test_command_palette_mark_recent() {
     let mut palette = CommandPalette::new().command(Command::new("test", "Test"));
 
     palette.mark_recent("test");
-    // Command should be marked as recent (affects scoring)
-    // We can verify this indirectly through behavior
+    // Only that a command is still selected: the recent mark is not checked
     palette.show();
     assert!(palette.selected_command().is_some());
 }
@@ -836,7 +821,6 @@ fn test_command_palette_mark_recent_nonexistent() {
     let mut palette = CommandPalette::new().command(Command::new("test", "Test"));
 
     palette.mark_recent("nonexistent");
-    // Should not crash
     palette.show();
     assert!(palette.selected_command().is_some());
 }
@@ -870,7 +854,7 @@ fn test_command_palette_render_visible() {
     palette.show();
     palette.render(&mut ctx);
 
-    // Verify some cells were modified (has border)
+    // Only that a piece of the border is drawn
     let mut has_border = false;
     for y in area.y..area.y + area.height {
         for x in area.x..area.x + area.width {
@@ -901,7 +885,7 @@ fn test_command_palette_render_with_title() {
     palette.show();
     palette.render(&mut ctx);
 
-    // Verify border exists
+    // Only that a corner of the border is drawn: the title is not checked
     let mut has_border = false;
     for y in area.y..area.y + area.height {
         for x in area.x..area.x + area.width {
@@ -962,7 +946,7 @@ fn test_command_palette_render_query() {
     palette.set_query("save");
     palette.render(&mut ctx);
 
-    // Check if query text appears
+    // Any 's' or 'a' on the screen counts, not the whole query
     let mut has_query = false;
     for y in area.y..area.y + area.height {
         for x in area.x..area.x + area.width {
@@ -1071,7 +1055,7 @@ fn test_command_palette_render_empty_commands() {
     palette.show();
     palette.render(&mut ctx);
 
-    // Should render empty palette (no items, just border)
+    // Only that a corner of the border is drawn
     let mut has_border = false;
     for y in area.y..area.y + area.height {
         for x in area.x..area.x + area.width {
@@ -1101,7 +1085,7 @@ fn test_command_palette_render_no_results() {
     palette.set_query("xyz"); // No matches
     palette.render(&mut ctx);
 
-    // Should render without crashing
+    // Only that a corner of the border is drawn
     let mut has_border = false;
     for y in area.y..area.y + area.height {
         for x in area.x..area.x + area.width {
@@ -1176,7 +1160,6 @@ fn test_command_palette_unicode_label() {
     let mut palette = CommandPalette::new().command(Command::new("test", "테스트 명령"));
 
     palette.set_query("테");
-    // Should find the command
     assert_eq!(palette.selected_id(), Some("test" as &str));
 }
 
@@ -1235,7 +1218,6 @@ fn test_command_palette_query_updates_filter() {
     assert_eq!(palette.selected_id(), Some("save"));
 
     palette.clear_query();
-    // Should show first command again
     assert!(palette.selected_id().is_some());
 }
 
@@ -1279,7 +1261,6 @@ fn test_command_palette_navigation_with_no_commands() {
     palette.select_next();
     palette.select_prev();
 
-    // Should not crash with empty command list
     assert!(palette.selected_command().is_none());
 }
 
@@ -1321,7 +1302,7 @@ fn test_command_palette_filter_after_add_command() {
     assert_eq!(palette.selected_id(), Some("save"));
 
     palette.add_command(Command::new("save_all", "Save All"));
-    // Filter should update and still find a save command
+    // A save command is still selected
     assert!(palette.selected_id().is_some());
 }
 
@@ -1336,7 +1317,7 @@ fn test_command_palette_filter_after_remove_command() {
     assert!(palette.selected_id().is_some());
 
     palette.remove_command("save");
-    // Filter should update and still find the other save command
+    // The other save command is left
     assert!(palette.selected_id().is_some());
 }
 

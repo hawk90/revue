@@ -63,7 +63,7 @@ fn test_visible_collapsed_root() {
 
     viewer.collapse();
     assert!(viewer.is_collapsed("$"));
-    assert_eq!(viewer.visible_count(), 1); // Only the root, children hidden
+    assert_eq!(viewer.visible_count(), 1);
 }
 
 #[test]

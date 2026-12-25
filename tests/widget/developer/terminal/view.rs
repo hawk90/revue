@@ -239,7 +239,6 @@ fn test_terminal_input_line_clipped_at_the_area() {
     // In a wider area it takes two columns
     let buffer = screen(&term, 9, 2);
     assert_eq!(buffer.get(5, 1).unwrap().symbol, '한');
-    // (The cell after it is not checked: wide characters are #974.)
 
     // One column: only the prompt's first character
     assert_eq!(row(&screen(&term, 1, 2), 1), ">");

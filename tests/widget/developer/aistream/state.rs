@@ -108,7 +108,7 @@ fn test_pause() {
 #[test]
 fn test_pause_when_not_streaming() {
     let mut stream = AiStream::new();
-    stream.pause(); // Should not change status
+    stream.pause();
     assert_eq!(stream.status(), StreamStatus::Idle);
 }
 
@@ -139,7 +139,7 @@ fn test_resume() {
 fn test_resume_when_not_paused() {
     let mut stream = AiStream::new();
     stream.append("test");
-    stream.resume(); // Should not change status
+    stream.resume();
     assert_eq!(stream.status(), StreamStatus::Streaming);
 
     let mut idle = AiStream::new();
@@ -396,7 +396,7 @@ fn test_append_unicode() {
 fn test_multiple_completes() {
     let mut stream = AiStream::new();
     stream.complete();
-    stream.complete(); // Should stay complete
+    stream.complete();
     assert!(stream.is_complete());
 }
 

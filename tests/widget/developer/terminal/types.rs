@@ -93,7 +93,7 @@ fn test_term_line_with_capacity() {
     let line = TermLine::with_capacity(10);
     assert!(line.cells.is_empty());
     assert!(!line.wrapped);
-    // Can't test capacity directly in Rust without relying on internal Vec
+    // The capacity itself is not checked
 }
 
 #[test]

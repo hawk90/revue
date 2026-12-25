@@ -24,7 +24,7 @@ fn test_timeline_render_vertical_single_event() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Verify title appears
+    // Only looks for the first letter of the title
     let mut found_title = false;
     for x in 0..area.width {
         if let Some(cell) = buffer.get(x, area.y) {
@@ -49,11 +49,10 @@ fn test_timeline_render_vertical_multiple_events() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Verify line characters are drawn
     let mut found_line = false;
     for y in 0..area.height {
         if let Some(cell) = buffer.get(12, y) {
-            // Icon position (timestamp_width = 12)
+            // The icon column, after the 12 of the timestamps
             if cell.symbol == '│' {
                 found_line = true;
                 break;
@@ -76,7 +75,7 @@ fn test_timeline_render_vertical_with_description() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Verify description appears
+    // Only looks for the first letter of the description
     let mut found_desc = false;
     for y in 0..area.height {
         if let Some(cell) = buffer.get(15, y) {
@@ -102,9 +101,8 @@ fn test_timeline_render_vertical_without_timestamps() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Icon should be at x=0 (no timestamp)
     let cell = buffer.get(0, area.y).unwrap();
-    assert_eq!(cell.symbol, '●'); // Info icon
+    assert_eq!(cell.symbol, '●');
 }
 
 #[test]
@@ -119,7 +117,7 @@ fn test_timeline_render_vertical_without_descriptions() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Events should still render
+    // Only the icon is checked, not that the description is left out
     let cell = buffer.get(12, area.y).unwrap();
     assert_eq!(cell.symbol, '●');
 }
@@ -171,7 +169,6 @@ fn test_timeline_render_vertical_line_style() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Should have line characters
     let cell = buffer.get(12, area.y + 1).unwrap();
     assert_eq!(cell.symbol, '│');
 }
@@ -188,7 +185,6 @@ fn test_timeline_render_vertical_minimal_style() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Should not have line characters
     let cell = buffer.get(12, area.y + 1).unwrap();
     assert_ne!(cell.symbol, '│');
 }
@@ -258,7 +254,6 @@ fn test_timeline_render_with_event_custom_color() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Icon should have custom color
     let cell = buffer.get(12, area.y).unwrap();
     assert_eq!(cell.fg, Some(Color::YELLOW));
 }
@@ -325,7 +320,6 @@ fn test_timeline_render_vertical_line_connects_events() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Count vertical line characters
     let mut line_count = 0;
     for y in area.y..area.y + area.height {
         if let Some(cell) = buffer.get(12, y) {
@@ -352,7 +346,6 @@ fn test_timeline_render_timestamp_left_aligned() {
 
 #[test]
 fn test_timeline_complex_scenario() {
-    // Build a complex timeline with various event types
     let mut tl = Timeline::new()
         .style(TimelineStyle::Line)
         .timestamps(true)
@@ -395,7 +388,6 @@ fn test_timeline_complex_scenario() {
 
     assert_eq!(tl.len(), 5);
 
-    // Navigate through events
     tl.select_next();
     assert_eq!(tl.selected_event().unwrap().title, "Application Started");
 
@@ -406,13 +398,12 @@ fn test_timeline_complex_scenario() {
     tl.select_prev();
     assert_eq!(tl.selected_event().unwrap().title, "User Login");
 
-    // Render and verify
     let mut buffer = Buffer::new(60, 15);
     let area = Rect::new(0, 0, 60, 15);
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Verify all events rendered
+    // Counts the event icons
     let mut found_events = 0;
     for y in 0..area.height {
         for x in 0..area.width {
@@ -429,7 +420,7 @@ fn test_timeline_complex_scenario() {
             }
         }
     }
-    assert!(found_events >= 4); // At least some events should be visible
+    assert!(found_events >= 4); // four of the five are enough here
 }
 
 #[test]
@@ -457,7 +448,6 @@ fn test_timeline_minimal_style_no_lines() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Minimal style should not have line characters
     let mut found_line = false;
     for y in 0..area.height {
         if let Some(cell) = buffer.get(12, y) {
@@ -482,7 +472,6 @@ fn test_timeline_alternating_style_has_lines() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Alternating style should have line characters
     let cell = buffer.get(12, area.y + 1).unwrap();
     assert_eq!(cell.symbol, '│');
 }
@@ -701,7 +690,7 @@ fn test_timeline_selected_event_bold_modifier() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Selected event should render with BOLD modifier somewhere
+    // Looks for a bold cell anywhere, not where it is
     let mut found_bold = false;
     for y in 0..10 {
         for x in 0..40 {
@@ -750,7 +739,6 @@ fn test_timeline_selected_title_uses_event_color() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Selected title should use event color
     let title_cell = buffer.get(15, area.y).unwrap(); // Content starts at x=15
     assert_eq!(title_cell.fg, Some(Color::MAGENTA));
 }

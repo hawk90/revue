@@ -560,11 +560,10 @@ fn test_datetime_picker_vim_keys_time_mode() {
 fn test_datetime_picker_time_field_navigation() {
     let mut picker = time_picker().selected_time(Time::new(10, 30, 0));
 
-    // Start with Hour field (default)
+    // Nothing is asserted: only that moving between the fields does not panic
     picker.handle_key(&Key::Right); // Move to Minute
-    picker.handle_key(&Key::Right); // Should cycle based on show_seconds
+    picker.handle_key(&Key::Right); // Back to Hour: no seconds field
 
-    // Without show_seconds, cycles back to Hour
     picker.handle_key(&Key::Left); // Back to Minute
 }
 
@@ -574,7 +573,7 @@ fn test_datetime_picker_time_field_navigation_with_seconds() {
         .selected_time(Time::new(10, 30, 45))
         .show_seconds(true);
 
-    // Hour -> Minute -> Second -> Hour cycle
+    // Hour -> Minute -> Second -> Hour; nothing is asserted, only that it does not panic
     picker.handle_key(&Key::Right);
     picker.handle_key(&Key::Right);
     picker.handle_key(&Key::Right); // Back to Hour
@@ -750,7 +749,7 @@ fn test_datetime_picker_render_small_area() {
     let area = Rect::new(0, 0, 10, 3);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    // Should return early for small area
+    // Too small to draw in: must not panic
     picker.render(&mut ctx);
 }
 
@@ -852,8 +851,7 @@ fn test_datetime_picker_unhandled_key() {
 
 #[test]
 fn test_datetime_picker_disabled_state() {
-    // DateTimePicker doesn't have a disabled() method
-    // Just verify normal operation works
+    // There is no disabled state: this only checks that Enter is handled
     let mut picker = datetime_picker();
     let handled = picker.handle_key(&Key::Enter);
     assert!(handled);
@@ -942,16 +940,13 @@ fn test_datetime_picker_time_operations_sequence() {
         .show_seconds(true)
         .selected_time(Time::new(12, 30, 45));
 
-    // Increment hour
     picker.handle_key(&Key::Up);
     assert_eq!(picker.get_time().hour, 13);
 
-    // Move to minute and increment
     picker.handle_key(&Key::Right);
     picker.handle_key(&Key::Up);
     assert_eq!(picker.get_time().minute, 31);
 
-    // Move to second and increment
     picker.handle_key(&Key::Right);
     picker.handle_key(&Key::Up);
     assert_eq!(picker.get_time().second, 46);

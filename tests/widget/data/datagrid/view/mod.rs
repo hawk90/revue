@@ -176,14 +176,12 @@ fn test_virtual_scroll_disabled() {
 
 #[test]
 fn test_large_dataset_100k_rows() {
-    // Create grid with 100,000 rows
     let mut grid = DataGrid::new()
         .virtual_scroll(true)
         .overscan(5)
         .column(GridColumn::new("id", "ID"))
         .column(GridColumn::new("name", "Name"));
 
-    // Add 100,000 rows
     let mut rows = Vec::with_capacity(100_000);
     for i in 0..100_000 {
         rows.push(
@@ -194,26 +192,22 @@ fn test_large_dataset_100k_rows() {
     }
     grid = grid.rows(rows);
 
-    // Verify row count
     assert_eq!(grid.row_count(), 100_000);
 
-    // Navigation should work
     grid.select_last();
     assert_eq!(grid.selected_row, 99_999);
 
     grid.select_first();
     assert_eq!(grid.selected_row, 0);
 
-    // Page navigation
     grid.page_down(100);
     assert_eq!(grid.selected_row, 100);
 
-    // Render should only process visible rows (smoke test)
+    // The render only must not panic; what it draws is not checked
     let mut buffer = Buffer::new(80, 24);
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     grid.render(&mut ctx);
-    // If this completes quickly, virtual scroll is working
 }
 
 #[test]
@@ -223,19 +217,17 @@ fn test_virtual_scroll_render_range() {
         .overscan(3)
         .column(GridColumn::new("id", "ID"));
 
-    // Add 100 rows
     let rows: Vec<_> = (0..100)
         .map(|i| GridRow::new().cell("id", i.to_string()))
         .collect();
     grid = grid.rows(rows);
 
-    // Scroll to middle
     grid.selected_row = 50;
     grid.scroll_row = 45;
 
-    // With viewport of 20 rows and overscan of 3:
-    // render_start = 45 - 3 = 42
-    // render_end = 45 + 20 + 3 = 68 (capped at 100)
+    // A viewport of 20 rows and an overscan of 3: rows 45 - 3 = 42 to
+    // 45 + 20 + 3 = 68. The arithmetic is done here, not by the grid, so
+    // only the `overscan` option is really checked
     let total = grid.filtered_count();
     let visible_height = 20;
     let overscan = grid.options.overscan;
@@ -252,7 +244,6 @@ fn test_row_height_calculation() {
     let grid = DataGrid::new().row_height(2);
     assert_eq!(grid.options.row_height, 2);
 
-    // Row height of 0 should be clamped to 1
     let grid = DataGrid::new().row_height(0);
     assert_eq!(grid.options.row_height, 1);
 }

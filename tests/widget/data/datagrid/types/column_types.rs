@@ -42,8 +42,8 @@ fn test_column_type_clone() {
 #[test]
 fn test_column_type_copy() {
     let ct = ColumnType::Text;
-    let _ct_copy = ct; // Copy trait allows this
-    assert_eq!(ct, ColumnType::Text); // Original still valid
+    let _ct_copy = ct; // needs Copy: `ct` is used again below
+    assert_eq!(ct, ColumnType::Text);
 }
 
 #[test]
@@ -126,8 +126,8 @@ fn test_sort_direction_clone() {
 #[test]
 fn test_sort_direction_copy() {
     let sd = SortDirection::Ascending;
-    let _sd_copy = sd; // Copy trait allows this
-    assert_eq!(sd, SortDirection::Ascending); // Original still valid
+    let _sd_copy = sd; // needs Copy: `sd` is used again below
+    assert_eq!(sd, SortDirection::Ascending);
 }
 
 #[test]
@@ -172,8 +172,8 @@ fn test_alignment_clone() {
 #[test]
 fn test_alignment_copy() {
     let align = Alignment::Right;
-    let _align_copy = align; // Copy trait allows this
-    assert_eq!(align, Alignment::Right); // Original still valid
+    let _align_copy = align; // needs Copy: `align` is used again below
+    assert_eq!(align, Alignment::Right);
 }
 
 #[test]
@@ -332,12 +332,11 @@ fn test_sort_direction_icon_is_printable() {
     let icon_asc = SortDirection::Ascending.icon();
     let icon_desc = SortDirection::Descending.icon();
 
-    // Sort icons are Unicode symbols (▲▼), not ASCII, but should be printable
-    assert!(!icon_asc.is_ascii()); // Verify they're not ASCII
-    assert!(!icon_desc.is_ascii()); // Verify they're not ASCII
-                                    // They are valid single characters
-    assert!(icon_asc.is_alphanumeric() || !icon_asc.is_ascii()); // Unicode arrow
-    assert!(icon_desc.is_alphanumeric() || !icon_desc.is_ascii()); // Unicode arrow
+    // Not ASCII; which glyphs (▲ and ▼) is not checked here
+    assert!(!icon_asc.is_ascii());
+    assert!(!icon_desc.is_ascii());
+    assert!(icon_asc.is_alphanumeric() || !icon_asc.is_ascii());
+    assert!(icon_desc.is_alphanumeric() || !icon_desc.is_ascii());
 }
 
 // Public field access tests

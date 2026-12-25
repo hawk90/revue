@@ -97,7 +97,7 @@ fn test_char_width() {
 
 #[test]
 fn test_zero_width_chars() {
-    // Combining character shouldn't add width
+    // A combining character adds no width
     assert_eq!(char_width('\u{0301}'), 0); // Combining acute accent
 }
 
@@ -137,7 +137,6 @@ fn control_characters_take_no_column() {
 
 #[test]
 fn test_fullwidth_chars() {
-    // Full-width ASCII characters
     assert_eq!(display_width("ＡＢＣ"), 6); // Full-width ABC
     assert_eq!(char_width('Ａ'), 2);
 }
@@ -314,24 +313,22 @@ fn test_char_width_ascii_printable() {
 
 #[test]
 fn test_truncate_preserves_valid_utf8() {
-    // Test that truncated strings are always valid UTF-8
     let s = "Hello世界안녕🎉";
 
     for width in 0..=20 {
         let truncated = truncate_to_width(s, width);
-        // Verify it's valid UTF-8 by trying to count chars
         let _ = truncated.chars().count();
     }
 }
 
 #[test]
 fn test_split_preserves_valid_utf8() {
-    // Test that both parts of split are valid UTF-8
+    // A cut inside a char would panic
     let s = "Hello世界안녕🎉";
 
     for width in 0..=20 {
         let (left, right) = split_at_width(s, width);
-        // Verify both are valid UTF-8
+        // Counting chars only uses the parts; a `&str` is always valid UTF-8
         let _ = left.chars().count();
         let _ = right.chars().count();
     }

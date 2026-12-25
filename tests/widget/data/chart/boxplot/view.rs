@@ -218,8 +218,9 @@ fn test_boxplot_draws_its_legend() {
 
 /// The grid is drawn in its `GridStyle` (#1720): dashed lines keep their
 /// `├` and `┴` tick marks, under the boxes and the whisker caps of b (on
-/// rows 0 and 5), to the last row and column of the plot; every style matches the solid grid cell by cell, upright and
-/// on its side, at an offset and in a narrow area
+/// rows 0 and 5), to the last row and column of the plot; every style
+/// matches the solid grid cell by cell, upright and on its side, at an
+/// offset and in a narrow area
 #[test]
 fn test_boxplot_grid_in_every_style() {
     use super::super::{assert_grid_in_every_style, GRID_COLOR};

@@ -28,7 +28,7 @@ fn test_layer_set_dot() {
 
     let mut layer = Layer::new(40, 20);
     layer.set(10, 10, Color::BLUE);
-    // Dot should be set
+    // The second dot is not checked
 }
 
 #[test]
@@ -82,7 +82,7 @@ fn test_layer_clear() {
     let mut layer = Layer::new(40, 20);
     layer.draw(&Circle::new(20.0, 20.0, 10.0, Color::RED));
     layer.clear();
-    // Layer should be cleared
+    // The second layer is not checked
 }
 
 #[test]
@@ -98,7 +98,7 @@ fn test_layer_draw_shape() {
 
     let mut layer = Layer::new(40, 20);
     layer.draw(&Circle::new(20.0, 20.0, 10.0, Color::RED));
-    // Shape should be drawn on the layer
+    // The circle is not checked
 }
 
 #[test]
@@ -159,7 +159,7 @@ fn test_layer_composite() {
 
     layer.draw(&Circle::new(20.0, 20.0, 10.0, Color::RED));
     grid.composite_layer(&layer);
-    // Layer should be composited onto grid
+    // Only that it does not panic: braille/grid_impl.rs checks the composited dots
 }
 
 #[test]
@@ -170,11 +170,10 @@ fn test_layer_composite_invisible() {
     layer.draw(&Circle::new(20.0, 20.0, 10.0, Color::RED));
     layer.set_visible(false);
 
-    // Pre-draw something on the grid
     grid.draw(&Line::new(0.0, 0.0, 10.0, 10.0, Color::WHITE));
 
     grid.composite_layer(&layer);
-    // Invisible layer should not affect grid
+    // Only that it does not panic: braille/grid_impl.rs checks that nothing is drawn
 }
 
 #[test]
@@ -186,5 +185,5 @@ fn test_layer_composite_zero_opacity() {
     layer.set_opacity(0.0);
 
     grid.composite_layer(&layer);
-    // Zero opacity layer should not affect grid
+    // Only that it does not panic: braille/grid_impl.rs checks that nothing is drawn
 }

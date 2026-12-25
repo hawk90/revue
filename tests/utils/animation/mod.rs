@@ -87,16 +87,13 @@ fn test_spring_update() {
     let mut spring = Spring::new(0.0, 100.0);
     let dt = 1.0 / 60.0;
 
-    // Spring should move towards target
     let v1 = spring.update(dt);
     assert!(v1 > 0.0);
 
-    // Keep updating
     for _ in 0..200 {
         spring.update(dt);
     }
 
-    // Should eventually settle near target
     assert!(spring.is_settled());
     assert!((spring.value() - 100.0).abs() < 1.0);
 }
@@ -104,13 +101,10 @@ fn test_spring_update() {
 #[test]
 #[serial]
 fn test_spring_presets() {
-    // Test that presets create valid springs
+    // Checks only that the presets build: stiffness and damping are private
     let _snappy = Spring::snappy();
     let _gentle = Spring::gentle();
     let _bouncy = Spring::bouncy();
-
-    // Note: We can't test internal stiffness/damping values as they're private
-    // The presets are tested indirectly through their behavior in other tests
 }
 
 #[test]

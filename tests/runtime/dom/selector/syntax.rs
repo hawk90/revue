@@ -15,8 +15,7 @@ fn an_operator_sign_without_its_equals_is_invalid() {
 
 #[test]
 fn each_operator_parses_to_its_kind() {
-    // `AttributeOp` cannot be named outside the crate (#1905), so the kind is
-    // read back through the selector's printed form
+    // The kind is read back through the selector's printed form
     for (css, printed) in [
         ("[a=b]", "[a=b]"),
         ("[a~=b]", "[a~=b]"),

@@ -175,8 +175,7 @@ fn test_step_builder_chain() {
 
 #[test]
 fn test_step_display_icon_with_custom() {
-    // display_icon is private; verify indirectly: a step with a custom icon
-    // renders without panic and the icon field is set
+    // Only that the icon is kept, and that drawing it does not panic
     let s = Step::new("Title").icon('🔧');
     assert_eq!(s.icon, Some('🔧'));
 
@@ -188,7 +187,8 @@ fn test_step_display_icon_with_custom() {
 
 #[test]
 fn test_step_display_icon_default() {
-    // display_icon is private; verify indirectly: completed step renders without panic
+    // Only that drawing it does not panic; the default icons are checked in
+    // test_step_status_icons
     let s = Step::new("Title").status(StepStatus::Completed);
     assert_eq!(s.status, StepStatus::Completed);
     assert_eq!(s.icon, None);
@@ -303,8 +303,7 @@ fn test_stepper_style_all_variants() {
 fn test_stepper_new() {
     let s = Stepper::new();
     assert!(s.is_empty());
-    // Verify default orientation and style by checking that horizontal rendering
-    // is used (smoke test - should not panic with default settings)
+    // Only must not panic
     let mut buf = Buffer::new(60, 5);
     let area = Rect::new(0, 0, 60, 5);
     let mut ctx = RenderContext::new(&mut buf, area);
@@ -773,7 +772,7 @@ fn test_stepper_debug() {
 fn test_stepper_helper() {
     let s = stepper();
     assert!(s.is_empty());
-    // Default orientation is Horizontal; smoke test rendering
+    // Only must not panic
     let mut buf = Buffer::new(60, 5);
     let area = Rect::new(0, 0, 60, 5);
     let mut ctx = RenderContext::new(&mut buf, area);
@@ -834,9 +833,8 @@ fn test_render_horizontal_too_narrow() {
     // Under 3 columns, nothing is drawn
     let s = Stepper::new().add_step("Step 1").add_step("Step 2");
     assert!(rows(&s, 2, 5).iter().all(|r| r.is_empty()));
-    // No room for both with a column between: the current step, and "…"
-    // for the one cut off (#1028)
-    // in the last column
+    // No room for both with a column between: the current step, and "…" in
+    // the last column for the one cut off (#1028)
     assert_eq!(rows(&s, 3, 5)[0], "○ …");
     // Four columns hold both, apart
     assert_eq!(rows(&s, 4, 5)[0], "○ ○");
@@ -1013,7 +1011,7 @@ fn test_builder_pattern_chain() {
     assert_eq!(s.len(), 3);
     assert_eq!(s.current_step().unwrap().status, StepStatus::Active);
 
-    // Smoke test: rendering should not panic
+    // Only must not panic
     let mut buf = Buffer::new(60, 10);
     let area = Rect::new(0, 0, 60, 10);
     let mut ctx = RenderContext::new(&mut buf, area);
@@ -1027,7 +1025,6 @@ fn test_step_builder() {
         .status(StepStatus::Completed)
         .icon('✓');
 
-    // Step was created successfully
     assert_eq!(step.title, "Step 1");
 }
 
@@ -1106,7 +1103,7 @@ fn test_stepper_progress() {
         .add_step("Step 3")
         .current(1);
 
-    // Progress at step 1 of 3 = 1/3 = ~0.33
+    // One of three steps done; only that it is between 0 and 1 is checked
     let progress = stepper.progress();
     assert!(progress > 0.0 && progress < 1.0);
 }

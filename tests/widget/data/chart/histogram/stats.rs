@@ -34,8 +34,8 @@ fn test_histogram_show_stats() {
 #[test]
 fn test_histogram_horizontal_show_stats() {
     // On the rows of the bars and bin labels, 0..30 over rows 0..17
-    // (#1627): mean 10 -> row 5, median 7 -> row 3, each across the whole
-    // plot at 5..39
+    // (#1627): mean 10 -> row 5, median 7 -> row 3, across the plot
+    // (3..39; checked from column 5 on)
     let buffer = render(&three_bins().horizontal().show_stats(true), 40, 20);
     for x in 5..39 {
         assert_eq!(sym(&buffer, x, 5), '─', "mean x={x}");

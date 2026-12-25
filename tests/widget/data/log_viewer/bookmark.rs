@@ -19,11 +19,11 @@ fn test_log_viewer_bookmark_navigation() {
     viewer.load("Line 1\nLine 2\nLine 3\nLine 4\nLine 5");
 
     viewer.scroll_to_top();
-    viewer.toggle_bookmark(); // Bookmark first
+    viewer.toggle_bookmark(); // the first; where the jumps below land is not checked
 
     viewer.select_next();
     viewer.select_next();
-    viewer.toggle_bookmark(); // Bookmark third
+    viewer.toggle_bookmark(); // the third
 
     viewer.scroll_to_top();
     viewer.next_bookmark();

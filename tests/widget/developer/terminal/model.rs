@@ -1,8 +1,8 @@
 //! Proptests against plain models: the screen any written bytes leave, the
 //! command line after any keys, and the lines shown after any scrolling.
 //!
-//! Left out of the generators, each with its issue: wide characters
-//! (#974), and output written while scrolled up (#973).
+//! Left out of the generators: wide characters, and output written while
+//! scrolled up. pending_wrap.rs and view.rs have cases of each.
 
 use proptest::prelude::*;
 use revue::event::{Key, KeyEvent};

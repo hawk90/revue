@@ -24,7 +24,7 @@ fn draw(rt: &RichText, width: u16) -> Buffer {
 fn test_markup_unclosed_tag() {
     let rt = RichText::markup("[bold]Unclosed text");
 
-    // Should treat unclosed tag as applying to rest
+    // The text is kept; that all of it is bold is not checked
     assert!(!rt.is_empty());
     assert_eq!(rt.width(), 13); // "Unclosed text" = 13 chars
 }
@@ -52,7 +52,6 @@ fn test_markup_empty_tag() {
 fn test_markup_nested_tags() {
     let rt = RichText::markup("[b][i]Nested[/i][/b]");
 
-    // Should apply both styles
     assert_eq!(rt.width(), 6);
     let cell = *draw(&rt, 8).get(0, 0).unwrap();
     assert!(cell.modifier.contains(Modifier::BOLD | Modifier::ITALIC));
@@ -64,7 +63,6 @@ fn test_markup_deep_nesting() {
     let closing = "[/]".repeat(10);
     let rt = RichText::markup(&format!("{}Text{}", tags, closing));
 
-    // Should handle deep nesting
     assert!(!rt.is_empty());
     assert_eq!(rt.width(), 4);
 }
@@ -116,7 +114,6 @@ fn test_markup_whitespace_in_tags() {
 fn test_markup_special_chars_in_tags() {
     let rt = RichText::markup("[b]Test@#$%^&*()Text[/]");
 
-    // Should handle special characters in content
     assert_eq!(rt.width(), 17);
 }
 
@@ -198,7 +195,6 @@ fn test_markup_link_with_formatting() {
 fn test_markup_link_empty_url() {
     let rt = RichText::markup("[link=]Text[/]");
 
-    // Should handle empty URL
     assert_eq!(rt.len(), 1);
     assert_eq!(row(&draw(&rt, 6), 0, 6), "Text");
 }
@@ -219,7 +215,7 @@ fn test_markup_link_special_chars() {
 
 #[test]
 fn test_span_width_wide_chars() {
-    let span = Span::new("日本語"); // Japanese characters
+    let span = Span::new("日本語");
 
     // CJK characters are width 2
     assert_eq!(span.width(), 6);
@@ -227,7 +223,7 @@ fn test_span_width_wide_chars() {
 
 #[test]
 fn test_span_width_emoji() {
-    let span = Span::new("😀😃"); // Emoji
+    let span = Span::new("😀😃");
 
     // Emoji are width 2
     assert_eq!(span.width(), 4);
@@ -235,9 +231,8 @@ fn test_span_width_emoji() {
 
 #[test]
 fn test_span_width_combining() {
-    let span = Span::new("café"); // With combining accent
+    let span = Span::new("café"); // é as one char, no combining accent
 
-    // Should count correctly
     assert_eq!(span.width(), 4);
 }
 
@@ -275,7 +270,6 @@ fn test_render_hyperlink_registration() {
 
     rt.render(&mut ctx);
 
-    // Check hyperlink was registered
     assert!(buffer.get(0, 0).unwrap().hyperlink_id.is_some());
 }
 
@@ -292,7 +286,6 @@ fn test_render_modifier_application() {
 
     rt.render(&mut ctx);
 
-    // Check modifiers were applied
     assert!(buffer.get(0, 0).unwrap().modifier.contains(Modifier::BOLD));
     assert!(buffer
         .get(6, 0)
@@ -324,7 +317,7 @@ fn test_render_color_application() {
 
 #[test]
 fn test_render_wide_char_continuation() {
-    let rt = RichText::new().text("日本"); // Two wide characters
+    let rt = RichText::new().text("日本");
 
     let mut buffer = Buffer::new(10, 1);
     let area = Rect::new(0, 0, 10, 1);
@@ -332,8 +325,6 @@ fn test_render_wide_char_continuation() {
 
     rt.render(&mut ctx);
 
-    // First wide char at 0, continuation at 1
-    // Second wide char at 2, continuation at 3
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '日');
     assert!(buffer.get(1, 0).unwrap().is_continuation());
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '本');
@@ -609,7 +600,6 @@ fn test_span_href_method() {
 
     assert_eq!(span.text, "Link");
     assert_eq!(span.link, Some("https://example.com".to_string()));
-    // href() doesn't modify style, so these should be default
     assert!(!span.style.underline);
 }
 
@@ -730,7 +720,6 @@ fn test_render_markup_colors() {
 
     rt.render(&mut ctx);
 
-    // First part should be red
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::RED));
 }
 
@@ -744,7 +733,6 @@ fn test_render_markup_bold() {
 
     rt.render(&mut ctx);
 
-    // Should have bold modifier
     assert!(buffer.get(0, 0).unwrap().modifier.contains(Modifier::BOLD));
 }
 
@@ -758,7 +746,6 @@ fn test_render_markup_italic() {
 
     rt.render(&mut ctx);
 
-    // Should have italic modifier
     assert!(buffer
         .get(0, 0)
         .unwrap()
@@ -776,7 +763,6 @@ fn test_render_link_from_markup() {
 
     rt.render(&mut ctx);
 
-    // Should have hyperlink
     assert!(buffer.get(0, 0).unwrap().hyperlink_id.is_some());
 }
 
@@ -826,7 +812,6 @@ fn test_span_clone_independent() {
     let span1 = Span::styled("Test", Style::new().bold());
     let mut span2 = span1.clone();
 
-    // Modifying one should not affect the other
     span2.text.push('!');
     span2.style.bold = false;
     assert_eq!(span1.text, "Test");
@@ -892,7 +877,6 @@ fn test_rich_text_multiple_renders() {
         let mut ctx = RenderContext::new(&mut buffer, area);
         rt.render(&mut ctx);
 
-        // Should render consistently
         assert_eq!(buffer.get(0, 0).unwrap().symbol, 'T');
     }
 }
@@ -903,14 +887,12 @@ fn test_rich_text_render_after_append() {
     let mut buffer = Buffer::new(20, 1);
     let area = Rect::new(0, 0, 20, 1);
 
-    // Render original
     {
         let mut ctx = RenderContext::new(&mut buffer, area);
         rt.render(&mut ctx);
     }
     assert_eq!(rt.width(), 5);
 
-    // Append and render again
     rt.append(" Second", Style::new());
     buffer.clear();
     {
@@ -980,7 +962,7 @@ fn test_rich_text_view_children() {
     assert!(View::children(&rt).is_empty());
 }
 
-// Additional Rendering Edge Cases
+// Rendering edge cases
 
 #[test]
 fn test_render_single_char() {
@@ -1162,7 +1144,6 @@ fn test_render_multiple_links() {
 
     rt.render(&mut ctx);
 
-    // Both links should have hyperlinks
     assert!(buffer.get(0, 0).unwrap().hyperlink_id.is_some());
     assert!(buffer.get(7, 0).unwrap().hyperlink_id.is_some());
 }
@@ -1193,14 +1174,12 @@ fn test_width_multiple_spans() {
 #[test]
 fn test_width_with_emoji() {
     let rt = RichText::new().text("Hi😀");
-    // Emoji has width 2
     assert_eq!(rt.width(), 4);
 }
 
 #[test]
 fn test_width_with_cjk() {
     let rt = RichText::new().text("日本語");
-    // CJK characters are width 2
     assert_eq!(rt.width(), 6);
 }
 
@@ -1328,7 +1307,6 @@ fn test_markup_many_nested_tags() {
 #[test]
 fn test_markup_tag_uppercase() {
     let rt = RichText::markup("[B]Bold[/B]");
-    // Tags should work regardless of case
     assert!(draw(&rt, 6)
         .get(0, 0)
         .unwrap()

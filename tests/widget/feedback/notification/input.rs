@@ -229,9 +229,9 @@ proptest! {
     /// order, so Down moves one box down the screen (and wraps).
     ///
     /// When a notification at or before the selected one is removed by a
-    /// tick or by id, the selection is kept as a position and lands on
-    /// another notification (#975); the model then takes the selection the
-    /// center shows instead of checking it.
+    /// tick or by id, the model takes the selection the center shows instead
+    /// of checking it: that it stays on its notification (#975) is checked by
+    /// `test_notification_expiry_keeps_the_selected_notification`.
     #[test]
     fn prop_center_model(ops in prop::collection::vec(op(), 1..40)) {
         let mut c = notification_center()
@@ -397,8 +397,7 @@ fn test_notification_moves_follow_the_screen_at_the_bottom() {
 
 /// At the top positions the newest is the top box. Up and Down follow the
 /// screen there too: Down moves one box down, not to the next newer
-/// notification, which is drawn above (#1048; fixed with #882's move to the
-/// screen order, pinned here)
+/// notification, which is drawn above (#1048)
 #[test]
 fn test_notification_down_moves_down_the_screen_at_the_top() {
     let c = &mut center_with(3);

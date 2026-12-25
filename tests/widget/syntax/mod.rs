@@ -192,7 +192,6 @@ fn test_syntax_theme_monokai() {
 fn test_syntax_theme_dark_vs_light() {
     let dark = SyntaxTheme::dark();
     let light = SyntaxTheme::light();
-    // Themes should have different colors
     assert_ne!(dark.keyword, light.keyword);
     assert_ne!(dark.string, light.string);
     assert_ne!(dark.comment, light.comment);
@@ -303,7 +302,6 @@ fn test_rust_string_highlighting() {
     let hl = SyntaxHighlighter::new(Language::Rust);
     let spans = hl.highlight_line("let s = \"hello world\";");
     assert!(!spans.is_empty());
-    // Check for string span
     let string_span = spans.iter().find(|s| {
         let line = "let s = \"hello world\";";
         &line[s.start..s.end] == "\"hello world\""
@@ -346,7 +344,6 @@ fn test_rust_code_with_comment() {
     let hl = SyntaxHighlighter::new(Language::Rust);
     let spans = hl.highlight_line("let x = 5; // comment");
     assert!(!spans.is_empty());
-    // Check for italic comment span
     assert!(spans.iter().any(|s| s.italic));
 }
 
@@ -1253,7 +1250,6 @@ fn test_all_languages_are_distinct() {
         Language::Go,
     ];
 
-    // Ensure all language variants can be created and are distinct
     for i in 0..languages.len() {
         for j in (i + 1)..languages.len() {
             assert_ne!(
@@ -1275,7 +1271,7 @@ fn test_syntax_rust() {
 }"#;
 
     let highlighter = SyntaxHighlighter::new(Language::Rust);
-    // Just test that highlighting produces spans
+    // Only that there are spans
     let spans = highlighter.highlight_line("fn main() {");
     assert!(!spans.is_empty());
 }

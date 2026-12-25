@@ -473,7 +473,7 @@ fn test_accordion_handle_key_invalid() {
     assert!(!acc.handle_key(&Key::Tab));
     assert!(!acc.handle_key(&Key::Char('x')));
     assert!(!acc.handle_key(&Key::Char('z')));
-    assert_eq!(acc.selected(), 0); // Should not change
+    assert_eq!(acc.selected(), 0);
 }
 
 // AccordionSection Tests
@@ -667,7 +667,7 @@ fn test_accordion_render_zero_area() {
 #[test]
 fn test_accordion_render_small_area() {
     let mut buffer = Buffer::new(10, 5);
-    let area = Rect::new(0, 0, 2, 1); // Too small for border
+    let area = Rect::new(0, 0, 2, 1); // under the minimum of 3 columns
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     let acc = Accordion::new().section(AccordionSection::new("Test"));

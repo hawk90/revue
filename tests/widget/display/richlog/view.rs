@@ -384,8 +384,8 @@ proptest! {
         start in 0usize..5,
         ops in proptest::collection::vec(op(), 0..40),
     ) {
-        // Entries are never trimmed or filtered here: a selection kept as a
-        // position drifts when they are (#884, #975).
+        // Entries are never trimmed or filtered here; what a filter does to the
+        // selection is checked below (#1370).
         let mut log = bare().auto_scroll(false).max_entries(0);
         // (has a detail, expanded)
         let mut model: Vec<(bool, bool)> = Vec::new();

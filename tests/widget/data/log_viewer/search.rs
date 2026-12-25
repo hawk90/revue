@@ -29,7 +29,6 @@ fn test_log_viewer_search_navigation() {
     viewer.next_match();
     assert_eq!(viewer.current_search_index(), 2);
 
-    // Wrap around
     viewer.next_match();
     assert_eq!(viewer.current_search_index(), 0);
 }

@@ -31,7 +31,6 @@ fn test_animation_builder() {
     assert_eq!(anim.get_duration().as_millis(), 500);
     assert_eq!(anim.get_delay().as_millis(), 100);
 
-    // Test that easing function works
     let result = anim.get_easing()(0.5);
     assert_eq!(result, 0.5); // linear returns same value
 }
@@ -89,7 +88,6 @@ fn test_animation_clone() {
 
     assert_eq!(anim1.preset(), anim2.preset());
     assert_eq!(anim1.get_duration(), anim2.get_duration());
-    // Compare easing results
     assert_eq!(anim1.get_easing()(0.5), anim2.get_easing()(0.5));
 }
 
@@ -132,7 +130,7 @@ fn test_transition_show_hide() {
     assert!(transition.is_visible());
 
     transition.hide();
-    // Phase changes but visible remains true until animation completes
+    // Hidden at once without a leave animation: checked in core.rs
 
     transition.show();
     assert!(transition.is_visible());

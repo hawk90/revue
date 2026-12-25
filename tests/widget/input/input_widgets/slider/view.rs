@@ -267,8 +267,7 @@ fn style() -> impl Strategy<Value = SliderStyle> {
 
 proptest! {
     /// The painted cells fit the measured size, for any style, value,
-    /// length and orientation. (ASCII labels: wide ones move the ticks,
-    /// #1010.)
+    /// length and orientation.
     #[test]
     fn prop_slider_draws_within_its_measure(
         style in style(),

@@ -11,14 +11,12 @@ fn test_split_with_max_ratio() {
 #[test]
 fn test_splitter_ratio_zero() {
     let split = HSplit::new(0.0);
-    // Should clamp to minimum
     assert!(split.ratio >= 0.1);
 }
 
 #[test]
 fn test_splitter_ratio_one() {
     let split = HSplit::new(1.0);
-    // Should clamp to maximum
     assert!(split.ratio <= 0.9);
 }
 

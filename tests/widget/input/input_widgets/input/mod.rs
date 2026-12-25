@@ -66,7 +66,7 @@ fn test_input_value_builder_with_empty_string() {
 fn test_input_value_builder_with_unicode() {
     let input = Input::new().value("안녕🎉");
     assert_eq!(input.text(), "안녕🎉");
-    assert_eq!(input.cursor(), 3); // 3 characters
+    assert_eq!(input.cursor(), 3);
 }
 
 // editing.rs public API tests: clear(), set_value()

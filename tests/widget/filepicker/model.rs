@@ -238,8 +238,7 @@ fn pick() -> impl Strategy<Value = Pick> {
 proptest! {
     /// Multi-select keeps the files toggled on, in the order chosen, marks
     /// their rows and counts them; `confirm` returns their paths. A directory
-    /// of files only: entering a directory refreshes the listing, which
-    /// drops the marks (#894).
+    /// of files only, so `enter` never changes directory.
     #[test]
     fn prop_filepicker_multi_select_follows_the_model(ops in prop::collection::vec(pick(), 0..40)) {
         let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("filepicker-multi");

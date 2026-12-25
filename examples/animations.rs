@@ -14,7 +14,6 @@ use revue::utils::{Spring, Ticker};
 use std::cell::RefCell;
 use std::time::Duration;
 
-/// Demo mode selector
 #[derive(Clone, Copy, PartialEq, Default)]
 enum DemoMode {
     #[default]
@@ -67,7 +66,6 @@ struct AnimationState {
     widget_anim: KeyframeAnimation,
 }
 
-/// Main animation showcase widget
 struct AnimationShowcase {
     mode: DemoMode,
     tween_easing_idx: usize,
@@ -100,7 +98,6 @@ const WIDGET_PRESETS: &[&str] = &[
 
 impl AnimationShowcase {
     fn new() -> Self {
-        // Create tween animation
         let mut tween =
             Tween::new(0.0, 100.0, Duration::from_millis(1000)).easing(easing::ease_out);
         tween.start();
@@ -116,10 +113,8 @@ impl AnimationShowcase {
             .fill_mode(AnimationFillMode::Forwards);
         keyframe_anim.start();
 
-        // Create spring
         let spring = Spring::new(0.0, 50.0).stiffness(180.0).damping(12.0);
 
-        // Create stagger animations
         let stagger = Stagger::new(5, Duration::from_millis(100));
         let mut stagger_anims = stagger.apply(|i| {
             KeyframeAnimation::new(format!("item-{}", i))
@@ -389,7 +384,6 @@ impl AnimationShowcase {
         let mut state = self.state.borrow_mut();
         let preset_name = WIDGET_PRESETS[self.widget_preset_idx];
 
-        // Get animation values
         let opacity = state.widget_anim.get("opacity");
         let x = state.widget_anim.get("x");
         let y = state.widget_anim.get("y");

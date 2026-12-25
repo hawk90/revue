@@ -463,8 +463,8 @@ fn test_delete_selection() {
 #[test]
 fn test_read_only_mode() {
     let editor = CodeEditor::new().content("hello").read_only(true);
-    // In read-only mode, inserts should be ignored by the handle_key method
-    // But insert_char itself doesn't check read_only (that's done in handle_key)
+    // Only that the content is kept: nothing is typed here. That edits do
+    // nothing is checked in edit.rs
     assert_eq!(editor.get_content(), "hello");
 }
 

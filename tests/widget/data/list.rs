@@ -164,7 +164,7 @@ fn test_list_select_next_wraps() {
     list.select_next();
     assert_eq!(list.selected_index(), 2);
 
-    list.select_next(); // Should wrap to 0
+    list.select_next(); // wraps to the first
     assert_eq!(list.selected_index(), 0);
 }
 
@@ -185,7 +185,7 @@ fn test_list_select_prev_wraps() {
     let mut list = List::new(vec!["A", "B", "C"]);
     assert_eq!(list.selected_index(), 0);
 
-    list.select_prev(); // Should wrap to 2
+    list.select_prev(); // wraps to the last
     assert_eq!(list.selected_index(), 2);
 }
 
@@ -195,7 +195,7 @@ fn test_list_select_next_single_item() {
     assert_eq!(list.selected_index(), 0);
 
     list.select_next();
-    assert_eq!(list.selected_index(), 0); // Stays at 0
+    assert_eq!(list.selected_index(), 0);
 }
 
 #[test]
@@ -204,7 +204,7 @@ fn test_list_select_prev_single_item() {
     assert_eq!(list.selected_index(), 0);
 
     list.select_prev();
-    assert_eq!(list.selected_index(), 0); // Stays at 0
+    assert_eq!(list.selected_index(), 0);
 }
 
 #[test]
@@ -213,14 +213,14 @@ fn test_list_select_next_empty() {
     assert_eq!(list.selected_index(), 0);
 
     list.select_next();
-    assert_eq!(list.selected_index(), 0); // Stays at 0 (no-op)
+    assert_eq!(list.selected_index(), 0);
 }
 
 #[test]
 fn test_list_select_prev_empty() {
     let mut list: List<&str> = List::new(vec![]);
     list.select_prev();
-    assert_eq!(list.selected_index(), 0); // No-op
+    assert_eq!(list.selected_index(), 0);
 }
 
 // Rendering Tests
@@ -234,11 +234,9 @@ fn test_list_render_basic() {
 
     list.render(&mut ctx);
 
-    // Check first item is rendered
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.symbol, 'I');
 
-    // Check second item is rendered
     let cell = buffer.get(0, 1).unwrap();
     assert_eq!(cell.symbol, 'I');
 }
@@ -252,9 +250,8 @@ fn test_list_render_with_selection() {
 
     list.render(&mut ctx);
 
-    // Second row (index 1) should have highlight background
     let cell = buffer.get(0, 1).unwrap();
-    assert_eq!(cell.bg, Some(Color::BLUE)); // Default highlight color
+    assert_eq!(cell.bg, Some(Color::BLUE)); // the default highlight
 }
 
 #[test]
@@ -269,7 +266,6 @@ fn test_list_render_custom_highlight() {
 
     list.render(&mut ctx);
 
-    // First row should have custom highlight
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.bg, Some(Color::RED));
     assert_eq!(cell.fg, Some(Color::YELLOW));
@@ -280,12 +276,11 @@ fn test_list_render_truncates_to_height() {
     let items = vec!["One", "Two", "Three", "Four", "Five"];
     let list = List::new(items);
     let mut buffer = Buffer::new(20, 2);
-    let area = Rect::new(0, 0, 20, 2); // Only 2 rows visible
+    let area = Rect::new(0, 0, 20, 2); // two rows
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     list.render(&mut ctx);
 
-    // Only first 2 items should be rendered
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.symbol, 'O'); // "One"
 
@@ -339,7 +334,6 @@ fn test_list_render_fill_selected_row() {
 
     list.render(&mut ctx);
 
-    // Selected row should be filled with highlight color
     for x in 0..20 {
         let cell = buffer.get(x, 1).unwrap();
         assert_eq!(cell.bg, Some(Color::BLUE));
@@ -349,13 +343,12 @@ fn test_list_render_fill_selected_row() {
 #[test]
 fn test_list_render_with_offset() {
     let list = List::new(vec!["A", "B", "C"]);
-    let mut buffer = Buffer::new(20, 10); // Larger buffer
-    let area = Rect::new(5, 2, 10, 3); // Offset position, can render 3 items
+    let mut buffer = Buffer::new(20, 10);
+    let area = Rect::new(5, 2, 10, 3); // room for three items, at an offset
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     list.render(&mut ctx);
 
-    // Items should be rendered at offset position
     let cell = buffer.get(5, 2).unwrap();
     assert_eq!(cell.symbol, 'A');
 
@@ -455,7 +448,7 @@ fn test_list_classes_from_view() {
 fn test_list_duplicate_class_not_added() {
     let mut list = List::new(vec!["A", "B"]);
     list.add_class("test");
-    list.add_class("test"); // Duplicate
+    list.add_class("test");
 
     let classes = View::classes(&list);
     assert_eq!(classes.len(), 1);
@@ -494,7 +487,7 @@ fn test_list_empty_string_items() {
     let area = Rect::new(0, 0, 10, 3);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    list.render(&mut ctx); // Should render without panic
+    list.render(&mut ctx); // Only must not panic
 }
 
 #[test]
@@ -506,7 +499,7 @@ fn test_list_unicode_characters() {
     let area = Rect::new(0, 0, 20, 3);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    list.render(&mut ctx); // Should handle unicode properly
+    list.render(&mut ctx); // Only must not panic; the text drawn is not checked
 }
 
 #[test]
@@ -561,9 +554,8 @@ fn test_list_scroll_follows_navigation() {
 
 #[test]
 fn test_list_selection_beyond_last() {
-    // Selection is clamped internally by Selection::set()
+    // An index past the end is clamped to the last item
     let list = List::new(vec!["A", "B", "C"]).selected(100);
-    // The Selection::set() will clamp to len - 1 = 2
     assert_eq!(list.selected_index(), 2);
 }
 
@@ -581,7 +573,6 @@ fn test_list_navigation_with_preserved_selection() {
 
 #[test]
 fn test_list_render_with_none_highlight_colors() {
-    // List with default highlight (None fg, Some BLUE bg)
     let list = List::new(vec!["A", "B"]).selected(0);
     let mut buffer = Buffer::new(10, 2);
     let area = Rect::new(0, 0, 10, 2);
@@ -590,7 +581,6 @@ fn test_list_render_with_none_highlight_colors() {
     list.render(&mut ctx);
 
     let cell = buffer.get(0, 0).unwrap();
-    // fg should be None, bg should be BLUE
     assert_eq!(cell.fg, None);
     assert_eq!(cell.bg, Some(Color::BLUE));
 }
@@ -643,7 +633,7 @@ fn test_list_rapid_navigation() {
         list.select_next();
         list.select_prev();
     }
-    // Should not panic and selection should be valid
+    // Only the range is checked
     assert!(list.selected_index() < 100);
 }
 
@@ -698,7 +688,6 @@ fn test_list_multiple_renders() {
         let mut ctx = RenderContext::new(&mut buffer, area);
         list.render(&mut ctx);
 
-        // Selection should be consistent
         let cell = buffer.get(0, 1).unwrap();
         assert_eq!(cell.bg, Some(Color::BLUE));
     }
@@ -710,7 +699,6 @@ fn test_list_render_after_selection_change() {
     let mut buffer = Buffer::new(20, 3);
     let area = Rect::new(0, 0, 20, 3);
 
-    // Render with selection at 0
     {
         let mut ctx = RenderContext::new(&mut buffer, area);
         list.render(&mut ctx);
@@ -718,7 +706,6 @@ fn test_list_render_after_selection_change() {
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.bg, Some(Color::BLUE));
 
-    // Change selection and render again
     list.select_next();
     buffer.clear();
     {
@@ -735,41 +722,34 @@ fn test_list_render_after_selection_change() {
 fn test_list_full_selection_cycle() {
     let mut list = List::new(vec!["A", "B", "C"]);
 
-    // Start at 0
     assert_eq!(list.selected_index(), 0);
 
-    // Move to end
     list.select_next();
     assert_eq!(list.selected_index(), 1);
     list.select_next();
     assert_eq!(list.selected_index(), 2);
 
-    // Wrap to start
     list.select_next();
     assert_eq!(list.selected_index(), 0);
 
-    // Wrap to end
     list.select_prev();
     assert_eq!(list.selected_index(), 2);
 }
 
 #[test]
 fn test_list_selection_boundaries() {
-    // Select middle item
     let mut list = List::new(vec!["A", "B", "C", "D", "E"]).selected(2);
     assert_eq!(list.selected_index(), 2);
 
-    // Navigate to boundaries
     for _ in 0..10 {
         list.select_prev();
     }
-    // Should be somewhere valid due to wrapping
+    // Moving wraps around, so only the range is checked here
     assert!(list.selected_index() < 5);
 
     for _ in 0..10 {
         list.select_next();
     }
-    // Should be somewhere valid due to wrapping
     assert!(list.selected_index() < 5);
 }
 
@@ -786,7 +766,6 @@ fn test_list_selection_last_item() {
 
     list.render(&mut ctx);
 
-    // Last row should have highlight
     let cell = buffer.get(0, 2).unwrap();
     assert_eq!(cell.bg, Some(Color::BLUE));
 }
@@ -801,7 +780,6 @@ fn test_list_selection_middle_item() {
 
     list.render(&mut ctx);
 
-    // Middle row should have highlight
     let cell = buffer.get(0, 2).unwrap();
     assert_eq!(cell.bg, Some(Color::BLUE));
 }
@@ -871,7 +849,7 @@ fn test_list_emoji_items() {
 
     list.render(&mut ctx);
 
-    // First character should render
+    // Only that something is drawn
     let cell = buffer.get(0, 0).unwrap();
     assert_ne!(cell.symbol, ' ');
 }
@@ -887,7 +865,7 @@ fn test_list_mixed_unicode() {
 
     list.render(&mut ctx);
 
-    // All should render
+    // Only that something is drawn on each row
     for y in 0..4 {
         let cell = buffer.get(0, y).unwrap();
         assert_ne!(cell.symbol, ' ');
@@ -955,7 +933,6 @@ fn test_list_single_item_render() {
 
     list.render(&mut ctx);
 
-    // First row should have highlight
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.bg, Some(Color::BLUE));
 }
@@ -996,7 +973,6 @@ fn test_list_render_at_different_offsets() {
 
         list.render(&mut ctx);
 
-        // Check that first item is rendered at offset
         let cell = buffer.get(area.x, area.y).unwrap();
         assert_eq!(cell.symbol, 'A');
     }

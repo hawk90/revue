@@ -223,7 +223,7 @@ fn test_render_status_row_fills_background() {
 
     render_status_row(&mut entry, "Loading...", 20, None, None, None);
 
-    // Should have cells for background + text
+    // Only that some cells are drawn
     assert!(!entry.cells.is_empty());
 }
 
@@ -234,7 +234,6 @@ fn test_render_status_row_text_starts_at_label_col() {
 
     render_status_row(&mut entry, "Hi", 20, None, None, None);
 
-    // First character 'H' should land at LABEL_COL
     let h_cell = entry
         .cells
         .iter()
@@ -248,7 +247,7 @@ fn test_render_status_row_zero_width() {
     let area = Rect::new(0, 0, 0, 1);
     let mut entry = OverlayEntry::new(100, area);
 
-    // Should not panic with width=0
+    // Only must not panic
     render_status_row(&mut entry, "text", 0, None, None, None);
 }
 
@@ -257,7 +256,7 @@ fn test_render_status_row_width_one() {
     let area = Rect::new(0, 0, 1, 1);
     let mut entry = OverlayEntry::new(100, area);
 
-    // Should not panic with width=1
+    // Only must not panic
     render_status_row(&mut entry, "text", 1, None, None, None);
 }
 
@@ -328,7 +327,6 @@ fn test_render_options_indicator_at_indicator_col() {
 
     render_options(&mut entry, &options, 20, &colors, 0);
 
-    // Indicator char should be at INDICATOR_COL on row 0
     let indicator_cell = entry
         .cells
         .iter()
@@ -359,7 +357,6 @@ fn test_render_options_label_starts_at_label_col() {
 
     render_options(&mut entry, &options, 20, &colors, 0);
 
-    // 'X' should land at LABEL_COL on row 0
     let x_cell = entry
         .cells
         .iter()
@@ -393,7 +390,7 @@ fn test_render_options_highlighted() {
 
     render_options(&mut entry, &options, 20, &colors, 0);
 
-    // Check indicator cell exists at (INDICATOR_COL, 0)
+    // Only that the indicator's cell is there, not how a highlighted row looks
     let indicator_cell = entry
         .cells
         .iter()
@@ -430,7 +427,7 @@ fn test_render_options_with_match_indices() {
 
     render_options(&mut entry, &options, 20, &colors, 0);
 
-    // Label cells live at x >= LABEL_COL
+    // Only that the label is drawn, not how its matches look
     let text_cells: Vec<_> = entry.cells.iter().filter(|c| c.x >= LABEL_COL).collect();
     assert!(!text_cells.is_empty());
 }

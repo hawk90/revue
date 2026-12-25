@@ -194,7 +194,7 @@ both_directions!(
 case!(
     GaugeNamed,
     GaugeSilent,
-    // `value` is normalised 0..1, and the warning/critical thresholds are unset
+    // `value` is normalized 0..1, and the warning/critical thresholds are unset
     // by default, so this paints the ordinary fill.
     Gauge::new()
         .value(0.5)

@@ -34,9 +34,8 @@ fn test_calendar_helper() {
 
 #[test]
 fn test_calendar_month_clamping() {
-    // 월이 12를 초과하면 12로 제한됨 (월 > 12는 12로 제한)
+    // Months out of range are clamped to 1..=12
     assert_eq!(header(&Calendar::new(2025, 13)), "December 2025");
-    // 월이 1 미만이면 1로 제한됨 (월 < 1은 1로 제한)
     assert_eq!(header(&Calendar::new(2025, 0)), "January 2025");
 }
 
@@ -111,7 +110,6 @@ fn test_calendar_builder_border() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     cal.render(&mut ctx);
 
-    // 테두리 렌더링 확인 (Verify border is rendered)
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
 }
 

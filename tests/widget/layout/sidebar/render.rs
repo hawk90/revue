@@ -140,7 +140,6 @@ fn test_render_sidebar_background() {
 
     sidebar.render(&mut ctx);
 
-    // Background should be rendered
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.bg, Some(revue::style::Color::rgb(0, 0, 255)));
 }

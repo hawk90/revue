@@ -30,7 +30,7 @@ fn test_spring_snappy() {
     let spring = Spring::snappy();
     assert_eq!(spring.value(), 0.0);
     assert_eq!(spring.target(), 0.0);
-    // Stiffness and damping are private fields - presets tested via behavior
+    // Stiffness and damping are private, so nothing here is specific to `snappy`
     assert!(spring.is_settled());
 }
 
@@ -119,12 +119,8 @@ fn test_spring_update_settled() {
     let mut spring = Spring::at(50.0);
     spring.set_target(50.0);
     let value = spring.update(0.016);
-    // Already at target
     assert_eq!(value, 50.0);
 }
-
-// Removed test_spring_default_fields - it accessed private fields (stiffness, damping, mass, threshold)
-// Default values are tested indirectly through behavior tests
 
 #[test]
 #[serial]
@@ -159,14 +155,12 @@ fn test_spring_velocity_from_target() {
 #[serial]
 fn test_spring_is_settled_near_target() {
     let mut spring = Spring::new(0.0, 10.0);
-    // Move close to target
     for _ in 0..1000 {
         spring.update(0.016);
         if spring.is_settled() {
             break;
         }
     }
-    // Should eventually settle
     assert!(spring.is_settled());
     assert!((spring.value() - 10.0).abs() < 0.1);
 }

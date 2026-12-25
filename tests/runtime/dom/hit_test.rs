@@ -1,9 +1,8 @@
 //! Contracts for hit testing and pointer-driven `:hover`.
 //!
 //! The paint pass records where every node landed; the event loop asks that
-//! record what is under the mouse and moves `:hover` there. Before this, no
-//! production code path ever called `set_hover`, so `:hover` rules matched
-//! nothing in a running application - they were only reachable from tests.
+//! record what is under the mouse and moves `:hover` there. Without that,
+//! `:hover` rules match nothing in a running application.
 //!
 //! Why the paint record rather than the layout engine's rects:
 //! <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/findings-layout.md>.

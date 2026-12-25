@@ -105,7 +105,7 @@ fn test_chart_axis_formats() {
 fn test_chart_grid_lines() {
     let chart = Chart::new().no_legend().series(diagonal());
     let buffer = render(&chart, 40, 20);
-    // Default axes draw 4 inner grid lines each way
+    // Default axes draw grid lines both ways, `plain` none
     assert!(count_char(&buffer, '┄') > 0);
     assert!(count_char(&buffer, '┊') > 0);
 
@@ -158,10 +158,10 @@ fn test_chart_y_labels_and_x_title_wider_than_u16() {
         .x_axis(Axis::new().grid(false).title("t".repeat(65_536)));
     let rows = rows(&render_at(&chart, Rect::new(3, 2, 30, 12)));
     // The area is columns 3..33, rows 2..14; ticks on plot rows 0, 1, 3,
-    // 4, 6 and 7 (the nice ticks 1.0 down to 0.0, #1691), each label, wider than the label column, a third of the
-    // area (#1606), a lone `…` at its right end: a custom label is opaque
-    // (#1659); the plot blank after it; then a free row, the X labels and
-    // the X title
+    // 4, 6 and 7 (the nice ticks 1.0 down to 0.0, #1691). Each label is
+    // wider than the label column, a third of the area (#1606), so it is a
+    // lone `…` at its right end: a custom label is opaque (#1659). The
+    // plot is blank after it; then a free row, the X labels and the X title
     assert!(rows[11].trim().is_empty(), "{rows:#?}");
     for y in [2, 3, 5, 6, 8, 9] {
         assert_eq!(
@@ -201,10 +201,10 @@ fn test_chart_x_labels_and_y_title_wider_than_u16() {
     let column: String = (0..16).map(|y| sym(&buffer, 3, y)).collect();
     assert_eq!(column, format!("  {}…  ", "v".repeat(11)));
     // The X label row (area row 11, under a free row): the title in
-    // column 0, then, past the Y label column (#1708), the labels, wider than any slot, thinned to both ends
-    // (the last on the plot's last column, the frame's free column after
-    // it) and each a lone `…`: a custom label is opaque and never cut
-    // (#1659)
+    // column 0, then, past the Y label column (#1708), the labels. They
+    // are wider than any slot, thinned to both ends (the last on the
+    // plot's last column, the frame's free column after it) and each a
+    // lone `…`: a custom label is opaque and never cut (#1659)
     assert_eq!(rows[12].trim(), "v", "{:?}", rows[12]);
     assert_eq!(
         rows[13], "   …    …                      …   ",
@@ -214,7 +214,7 @@ fn test_chart_x_labels_and_y_title_wider_than_u16() {
 }
 
 // #1606: the Y label column fits the widest Y label, up to a third of the
-// area, and the X labels are cut to their slots
+// area; X labels too wide for their slots are never cut
 
 /// A 30x12 chart whose two Y labels are `format` of 0 and 1 (in red), with
 /// X labels "0" and "1" on row 11, under a free row: "0" marks the plot's

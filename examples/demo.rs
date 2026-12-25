@@ -10,7 +10,6 @@ use revue::{
     widget::{hstack, vstack, Border, Input, List, Progress, RenderContext, Text, View},
 };
 
-/// Main application state
 struct AppState {
     items: Vec<String>,
     selected: usize,
@@ -37,7 +36,6 @@ impl Default for AppState {
     }
 }
 
-/// Main view component
 struct MainView {
     state: AppState,
 }
@@ -100,7 +98,6 @@ impl View for MainView {
         let instructions = Text::new("j/k: Nav | g/G: Top/Bot | +/-: Counter/Progress | q: Quit")
             .fg(Color::rgb(128, 128, 128));
 
-        // Counter display
         let counter_text = format!("Counter: {}", self.state.counter);
         let counter = Text::new(&counter_text).fg(Color::YELLOW);
 

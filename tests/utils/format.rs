@@ -284,9 +284,8 @@ fn test_format_rate() {
 
 #[test]
 fn test_format_size_petabyte_range() {
-    // Test very large values that might lose precision with f64
+    // 1 PB in bytes: only the unit is checked, and TB or EB would pass too
     let pb = 1_000_000_000_000_000_u64; // 1 PB
     let result = format_size(pb);
-    // Should handle without panic, format may vary
     assert!(result.contains("PB") || result.contains("TB") || result.contains("EB"));
 }

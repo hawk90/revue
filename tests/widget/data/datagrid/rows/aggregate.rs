@@ -69,13 +69,11 @@ fn test_footer_with_filter() {
         .row(GridRow::new().cell("name", "Cherry").cell("value", "30"))
         .add_sum("value");
 
-    // Sum all
     assert_eq!(footer_cells(&grid, 0)[1], "Sum: 60");
 
-    // Filter to "Ap" items (only Apple matches)
+    // Only Apple (10) matches
     grid.set_filter("Ap");
 
-    // Sum only filtered items (Apple=10)
     assert_eq!(footer_cells(&grid, 0)[1], "Sum: 10");
 }
 
@@ -87,7 +85,7 @@ fn test_aggregation_non_numeric() {
         .row(GridRow::new().cell("name", "Bob"))
         .add_sum("name");
 
-    // Non-numeric values should return None for sum/avg
+    // No cell parses as a number
     assert_eq!(footer_cells(&grid, 0)[0], "Sum: —");
 }
 
@@ -99,7 +97,7 @@ fn test_footer_values() {
         .row(GridRow::new().cell("value", "20"))
         .footer(FooterRow::new("Totals").sum("value"));
 
-    assert_eq!(footer_cells(&grid, 0)[0], "Sum: 30"); // Sum of 10+20
+    assert_eq!(footer_cells(&grid, 0)[0], "Sum: 30");
 }
 
 #[test]
@@ -121,7 +119,6 @@ fn test_aggregation_empty_data() {
         .column(GridColumn::new("value", "Value"))
         .add_sum("value");
 
-    // No rows, should return None
     assert_eq!(footer_cells(&grid, 0)[0], "Sum: —");
 }
 

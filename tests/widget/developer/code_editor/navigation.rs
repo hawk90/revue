@@ -47,7 +47,6 @@ fn test_set_cursor_extends_selection() {
     editor.start_selection();
     editor.move_right();
     editor.set_cursor(0, 3);
-    // set_cursor should extend selection when in selection mode
     assert!(editor.has_selection());
 }
 
@@ -104,7 +103,6 @@ fn test_move_left_extends_selection() {
     editor.move_right();
     editor.move_right();
     editor.move_left();
-    // Movement should extend selection when in selection mode
     assert!(editor.has_selection());
 }
 
@@ -139,7 +137,6 @@ fn test_move_right_extends_selection() {
     editor.start_selection();
     editor.move_right();
     editor.move_right();
-    // Movement should extend selection when in selection mode
     assert!(editor.has_selection());
 }
 
@@ -176,7 +173,6 @@ fn test_move_up_extends_selection() {
     editor.set_cursor(1, 0);
     editor.start_selection();
     editor.move_up();
-    // Movement should extend selection when in selection mode
     assert!(editor.has_selection());
 }
 
@@ -212,7 +208,6 @@ fn test_move_down_extends_selection() {
     let mut editor = CodeEditor::new().content("a\nb");
     editor.start_selection();
     editor.move_down();
-    // Movement should extend selection when in selection mode
     assert!(editor.has_selection());
 }
 
@@ -250,7 +245,6 @@ fn test_move_home_extends_selection() {
     let mut editor = CodeEditor::new().content("  test");
     editor.start_selection();
     editor.move_home();
-    // Movement should extend selection when in selection mode
     assert!(editor.has_selection());
 }
 
@@ -277,7 +271,6 @@ fn test_move_end_extends_selection() {
     let mut editor = CodeEditor::new().content("test");
     editor.start_selection();
     editor.move_end();
-    // Movement should extend selection when in selection mode
     assert!(editor.has_selection());
 }
 
@@ -297,7 +290,6 @@ fn test_move_document_start_extends_selection() {
     editor.set_cursor(2, 0);
     editor.start_selection();
     editor.move_document_start();
-    // Movement should extend selection when in selection mode
     assert!(editor.has_selection());
 }
 
@@ -322,7 +314,6 @@ fn test_move_document_end_extends_selection() {
     let mut editor = CodeEditor::new().content("a\nb");
     editor.start_selection();
     editor.move_document_end();
-    // Movement should extend selection when in selection mode
     assert!(editor.has_selection());
 }
 
@@ -367,7 +358,6 @@ fn test_move_word_left_extends_selection() {
     editor.set_cursor(0, 11);
     editor.start_selection();
     editor.move_word_left();
-    // Movement should extend selection when in selection mode
     assert!(editor.has_selection());
 }
 
@@ -414,7 +404,6 @@ fn test_move_word_right_extends_selection() {
     let mut editor = CodeEditor::new().content("hello world");
     editor.start_selection();
     editor.move_word_right();
-    // Movement should extend selection when in selection mode
     assert!(editor.has_selection());
 }
 
@@ -442,7 +431,6 @@ fn test_page_up_extends_selection() {
     editor.set_cursor(4, 0);
     editor.start_selection();
     editor.page_up(2);
-    // Movement should extend selection when in selection mode
     assert!(editor.has_selection());
 }
 
@@ -469,7 +457,6 @@ fn test_page_down_extends_selection() {
     let mut editor = CodeEditor::new().content("1\n2\n3\n4\n5");
     editor.start_selection();
     editor.page_down(2);
-    // Movement should extend selection when in selection mode
     assert!(editor.has_selection());
 }
 
@@ -493,7 +480,6 @@ fn test_cursor_move_left() {
     editor.move_left();
     editor.move_left();
     editor.move_left();
-    // Should stop at 0
     assert_eq!(editor.cursor_position(), (0, 0));
 }
 
@@ -517,7 +503,6 @@ fn test_cursor_move_up() {
     assert_eq!(editor.cursor_position(), (1, 0));
     editor.move_up();
     assert_eq!(editor.cursor_position(), (0, 0));
-    // Should stop at first line
     editor.move_up();
     assert_eq!(editor.cursor_position(), (0, 0));
 }
@@ -576,10 +561,8 @@ fn test_cursor_wrap_between_lines() {
     let mut editor = CodeEditor::new().content("ab\ncd");
     editor.set_cursor(0, 2);
     editor.move_right();
-    // Should wrap to next line
     assert_eq!(editor.cursor_position(), (1, 0));
 
     editor.move_left();
-    // Should wrap back to previous line
     assert_eq!(editor.cursor_position(), (0, 2));
 }

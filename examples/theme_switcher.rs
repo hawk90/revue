@@ -7,7 +7,6 @@
 use revue::prelude::*;
 use revue::utils::unicode::display_width;
 
-/// Themes offered by the picker.
 const THEMES: [&str; 6] = [
     "dark",
     "light",

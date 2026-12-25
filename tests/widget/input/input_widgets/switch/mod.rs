@@ -81,7 +81,6 @@ fn test_switch_on() {
 
 #[test]
 fn test_switch_checked_alias() {
-    // Test checked() is an alias for on()
     let s = Switch::new().checked(true);
     assert!(s.is_on());
     assert!(s.is_checked());
@@ -119,10 +118,10 @@ fn test_switch_disabled_toggle() {
     let mut s = Switch::new().disabled(true);
 
     s.toggle();
-    assert!(!s.is_on()); // Should not change when disabled
+    assert!(!s.is_on());
 
     s.set(true);
-    assert!(!s.is_on()); // set() also respects disabled
+    assert!(!s.is_on()); // `set` respects disabled too
 }
 
 // Builder Tests
@@ -367,7 +366,7 @@ fn test_switch_render_with_label_right() {
     let s = Switch::new().label_right().label("Dark Mode");
     s.render(&mut ctx);
 
-    // Label should be on the right
+    // Only that the label is drawn, not on which side
     let text: String = (0..30)
         .filter_map(|x| buffer.get(x, 0).map(|c| c.symbol))
         .collect();
@@ -652,7 +651,7 @@ fn test_switch_render_emoji_style_on() {
     let text: String = (0..20)
         .filter_map(|x| buffer.get(x, 0).map(|c| c.symbol))
         .collect();
-    // Emoji style should render with emoji characters
+    // Any of the four marks passes, the off ones too
     assert!(text.contains('✓') || text.contains('✗') || text.contains('✅') || text.contains('❌'));
 }
 
@@ -668,7 +667,7 @@ fn test_switch_render_emoji_style_off() {
     let text: String = (0..20)
         .filter_map(|x| buffer.get(x, 0).map(|c| c.symbol))
         .collect();
-    // Should show off state emoji
+    // Any of the four marks passes, the on ones too
     assert!(text.contains('✓') || text.contains('✗') || text.contains('✅') || text.contains('❌'));
 }
 
@@ -684,7 +683,7 @@ fn test_switch_render_block_style_on() {
     let text: String = (0..20)
         .filter_map(|x| buffer.get(x, 0).map(|c| c.symbol))
         .collect();
-    // Block style should use block characters
+    // Any of the block glyphs
     assert!(text.contains('█') || text.contains('▓') || text.contains('▒'));
 }
 
@@ -700,7 +699,7 @@ fn test_switch_render_block_style_off() {
     let text: String = (0..20)
         .filter_map(|x| buffer.get(x, 0).map(|c| c.symbol))
         .collect();
-    // Block style should show empty block
+    // Proves nothing: a blank cell is enough to pass
     assert!(text.contains('░') || text.contains(' ') || text.contains('○'));
 }
 
@@ -803,7 +802,6 @@ fn test_switch_render_text_style_unicode_text() {
 #[test]
 fn test_switch_multiple_state_changes() {
     let mut s = Switch::new();
-    // Initial state is off
     assert!(!s.is_on());
 
     s.toggle();
@@ -839,7 +837,6 @@ fn test_switch_toggle_chain() {
     for _ in 0..100 {
         s.toggle();
     }
-    // After 100 toggles (even number), should be off
     assert!(!s.is_on());
 }
 
@@ -871,16 +868,16 @@ fn test_switch_toggle_while_disabled() {
     let mut s = Switch::new().on(true).disabled(true);
 
     s.toggle();
-    assert!(s.is_on()); // Should not change
+    assert!(s.is_on());
 
     s.toggle();
-    assert!(s.is_on()); // Still should not change
+    assert!(s.is_on());
 }
 
 #[test]
 fn test_switch_render_disabled_with_colors() {
-    // The label grays out whatever the colors (the switch itself does not
-    // yet, #1018)
+    // The label is gray whatever the colors; the switch itself is checked
+    // in view.rs (#1018)
     let s = Switch::new()
         .disabled(true)
         .label("L")
@@ -992,7 +989,8 @@ fn test_switch_helper_variants() {
 
 #[test]
 fn test_switch_clone_not_implemented() {
-    // Switch doesn't implement Clone - verify it compiles without clone
+    // Despite the name, `Switch` is `Clone`: this only compares two switches
+    // built alike
     let s1 = Switch::new().on(true).focused(true).disabled(false);
     let s2 = Switch::new().on(true).focused(true).disabled(false);
 
@@ -1078,19 +1076,17 @@ fn test_switch_render_off_then_on() {
     let mut buffer = Buffer::new(20, 1);
     let area = Rect::new(0, 0, 20, 1);
 
-    // Render off state
     let s_off = Switch::new().on(false);
     let mut ctx = RenderContext::new(&mut buffer, area);
     s_off.render(&mut ctx);
 
     buffer.clear();
 
-    // Render on state
     let s_on = Switch::new().on(true);
     let mut ctx = RenderContext::new(&mut buffer, area);
     s_on.render(&mut ctx);
 
-    // Both should render successfully
+    // Only that something is left after the second render
     let mut has_content = false;
     for x in 0..20 {
         if let Some(cell) = buffer.get(x, 0) {
@@ -1159,7 +1155,6 @@ fn test_switch_render_all_styles_with_colors() {
     assert_eq!(screen(&s, 30, 1).get(2, 0).unwrap().bg, Some(Color::GREEN));
 }
 
-/// Test Switch edge cases
 mod edge_cases {
     use revue::layout::Rect;
     use revue::render::Buffer;
@@ -1208,7 +1203,6 @@ mod edge_cases {
     fn test_switch_toggle_multiple_times() {
         let mut switch = Switch::new();
 
-        // Toggle many times
         for i in 0..100 {
             switch = switch.on(i % 2 == 1);
         }

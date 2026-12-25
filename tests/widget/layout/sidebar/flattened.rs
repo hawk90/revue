@@ -18,7 +18,6 @@ fn test_sidebar_visible_items() {
     assert_eq!(items.len(), 4);
     assert!(matches!(items[2], FlattenedItem::Section(None)));
 
-    // First should be section
     assert!(matches!(items[0], FlattenedItem::Section(_)));
 }
 

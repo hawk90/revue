@@ -22,15 +22,11 @@ fn cols(text: &str) -> u16 {
     display_width(text) as u16
 }
 
-/// Main IDE application state
 struct IdeApp {
     /// Command palette visibility
     command_palette_open: bool,
-    /// Command palette state
     command_palette: CommandPalette,
-    /// File tree items
     files: Vec<FileItem>,
-    /// Selected file index
     selected_file: usize,
     /// Open files, one editor tab each
     open: Vec<OpenFile>,
@@ -40,7 +36,6 @@ struct IdeApp {
     status_message: String,
     /// Mode (Normal, Insert, Command)
     mode: EditorMode,
-    /// Notifications
     notifications: Vec<String>,
     /// `:q` or `:wq` asked to quit; `main` quits the app
     quit_requested: bool,

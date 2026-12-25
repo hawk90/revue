@@ -231,7 +231,7 @@ fn test_table_selection() {
     t.select_next();
     assert_eq!(t.selected_index(), 2);
 
-    t.select_next(); // Should stay at last
+    t.select_next(); // stops at the last
     assert_eq!(t.selected_index(), 2);
 
     t.select_prev();
@@ -251,11 +251,11 @@ fn test_table_no_wrap_navigation() {
         .row(vec!["b"]);
 
     t.select_prev();
-    assert_eq!(t.selected_index(), 0); // Stays at 0
+    assert_eq!(t.selected_index(), 0); // stops at the first
 
     t.select_last();
     t.select_next();
-    assert_eq!(t.selected_index(), 1); // Stays at 1
+    assert_eq!(t.selected_index(), 1); // stops at the last
 }
 
 #[test]
@@ -298,7 +298,7 @@ fn test_table_selection_bounds() {
     let t = Table::new(vec![Column::new("X")])
         .row(vec!["a"])
         .row(vec!["b"])
-        .selected(10); // Out of bounds
+        .selected(10);
 
     // Clamped to the last row
     assert_eq!(t.selected_index(), 1);

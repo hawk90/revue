@@ -34,7 +34,6 @@ fn test_batch_operations() {
 fn test_batch_optimize() {
     let mut batch = RenderBatch::new();
 
-    // Add consecutive cells on same row with same style
     batch.set_cell(0, 0, 'H', Some(Color::WHITE), None);
     batch.set_cell(1, 0, 'e', Some(Color::WHITE), None);
     batch.set_cell(2, 0, 'l', Some(Color::WHITE), None);
@@ -45,7 +44,6 @@ fn test_batch_optimize() {
 
     batch.optimize();
 
-    // Should be merged into a single Text operation
     assert_eq!(batch.len(), 1);
 }
 

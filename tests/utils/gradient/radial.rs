@@ -81,7 +81,7 @@ fn test_radial_gradient_chained_builders() {
 #[test]
 fn test_radial_gradient_at_center() {
     let radial = RadialGradient::circular(Color::RED, Color::BLUE);
-    // At exact center (5, 5) in a 11x11 grid, should be RED (center color)
+    // The exact center of an 11x11 grid is (5, 5)
     let color = radial.at(5, 5, 11, 11);
     assert_eq!(color, Color::RED);
 }
@@ -89,10 +89,8 @@ fn test_radial_gradient_at_center() {
 #[test]
 fn test_radial_gradient_at_corner() {
     let radial = RadialGradient::circular(Color::RED, Color::BLUE);
-    // At corner (0, 0) in 11x11, should be close to BLUE (edge color)
+    // The corner's color is not checked, only that it does not panic
     let color = radial.at(0, 0, 11, 11);
-    // Corner is far from center, so should be close to edge color
-    // Just verify we get a valid color (not panic)
     let _ = color;
 }
 
@@ -100,8 +98,7 @@ fn test_radial_gradient_at_corner() {
 fn test_radial_gradient_at_opposite_corner() {
     let radial = RadialGradient::circular(Color::RED, Color::BLUE);
     let color = radial.at(10, 10, 11, 11);
-    // Opposite corner also far from center
-    // Just verify we get a valid color
+    // The corner's color is not checked, only that it does not panic
     let _ = color;
 }
 
@@ -109,7 +106,7 @@ fn test_radial_gradient_at_opposite_corner() {
 fn test_radial_gradient_at_zero_dimensions() {
     let radial = RadialGradient::circular(Color::RED, Color::BLUE);
     let color = radial.at(0, 0, 0, 0);
-    // Should return gradient at 0.0
+    // Checks only that a zero size does not panic
     let _ = color;
 }
 
@@ -117,7 +114,7 @@ fn test_radial_gradient_at_zero_dimensions() {
 fn test_radial_gradient_at_single_width() {
     let radial = RadialGradient::circular(Color::RED, Color::BLUE);
     let color = radial.at(0, 5, 1, 11);
-    // Should handle width of 1
+    // Checks only that a width of 1 does not panic
     let _ = color;
 }
 
@@ -125,14 +122,13 @@ fn test_radial_gradient_at_single_width() {
 fn test_radial_gradient_at_single_height() {
     let radial = RadialGradient::circular(Color::RED, Color::BLUE);
     let color = radial.at(5, 0, 11, 1);
-    // Should handle height of 1
+    // Checks only that a height of 1 does not panic
     let _ = color;
 }
 
 #[test]
 fn test_radial_gradient_offset_center() {
     let radial = RadialGradient::circular(Color::RED, Color::BLUE).center(0.0, 0.0);
-    // With center at top-left, top-left corner should be RED
     let color = radial.at(0, 0, 10, 10);
     assert_eq!(color, Color::RED);
 }
@@ -140,7 +136,7 @@ fn test_radial_gradient_offset_center() {
 #[test]
 fn test_radial_gradient_small_radius() {
     let radial = RadialGradient::circular(Color::RED, Color::BLUE).radius(0.3);
-    // With small radius, most of the area should be BLUE (edge)
+    // With a small radius the far corner is past the edge color
     let corner_color = radial.at(9, 9, 10, 10);
     assert_eq!(corner_color, Color::BLUE);
 }
@@ -148,10 +144,8 @@ fn test_radial_gradient_small_radius() {
 #[test]
 fn test_radial_gradient_large_radius() {
     let radial = RadialGradient::circular(Color::RED, Color::BLUE).radius(2.0);
-    // With large radius, center area should be close to RED
+    // The color is not checked, only that it does not panic
     let center_color = radial.at(5, 5, 10, 10);
-    // Large radius means more area gets center color
-    // Just verify we get a valid color
     let _ = center_color;
 }
 
@@ -193,7 +187,7 @@ fn test_radial_gradient_colors_2d_single_column() {
 #[test]
 fn test_radial_gradient_distance_center() {
     let radial = RadialGradient::circular(Color::RED, Color::BLUE);
-    // Center pixel should have distance 0
+    // The distance is not checked, only that it does not panic
     let _ = radial.at(5, 5, 11, 11);
 }
 

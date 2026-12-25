@@ -105,7 +105,6 @@ fn test_markdown_with_task_lists() {
 
 #[test]
 fn test_markdown_helpers_do_not_panic() {
-    // All helper variations should work without panicking
     let _ = markdown("test");
     let _ = markdown("test".to_string());
     let _ = markdown(String::from("test"));

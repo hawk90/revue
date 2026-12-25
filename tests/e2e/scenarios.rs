@@ -45,10 +45,8 @@ fn test_counter_app_render_cycle() {
     assert_eq!(buf.get(0, 0).unwrap().symbol, 'C');
     assert_eq!(buf.get(7, 0).unwrap().symbol, '0');
 
-    // Update state
     view.count.set(42);
 
-    // Re-render
     let mut buf2 = Buffer::new(40, 10);
     {
         let mut ctx = RenderContext::new(&mut buf2, area);
@@ -112,7 +110,7 @@ fn test_css_parse_and_apply() {
 
     assert_eq!(style.visual.text_align, revue::style::TextAlign::Center);
     assert_eq!(style.visual.font_weight, revue::style::FontWeight::Bold);
-    // HSL(220, 90%, 56%) should produce a blue-ish color
+    // HSL(220, 90%, 56%) is a blue; checked only to differ from the default color
     assert!(style.visual.color != revue::style::Color::default());
 
     let muted = sheet.apply(".muted", &revue::style::Style::default());
@@ -154,29 +152,25 @@ fn test_css_variable_fallback_chain() {
 fn test_csv_viewer_full_workflow() {
     use revue::widget::CsvViewer;
 
-    // Parse
     let csv = "Name,Age,City\nAlice,30,Seoul\nBob,25,Tokyo\nCharlie,35,Beijing";
     let mut viewer = CsvViewer::from_content(csv);
 
-    // Navigate
     assert_eq!(viewer.selected_value(), Some("Alice"));
     viewer.select_down();
     assert_eq!(viewer.selected_value(), Some("Bob"));
     viewer.select_right();
     assert_eq!(viewer.get_cell(1, 1), Some("25"));
 
-    // Sort
-    viewer.sort_by(1); // Sort by Age ascending
+    viewer.sort_by(1);
     assert_eq!(
         viewer.sort_order,
         revue::widget::csv_viewer::SortOrder::Ascending
     );
 
-    // Search
     viewer.search("tokyo");
     assert_eq!(viewer.match_count(), 1);
 
-    // Render without panic
+    // The cells drawn are not checked, only that this does not panic
     let mut buf = Buffer::new(60, 20);
     let area = Rect::new(0, 0, 60, 20);
     {
@@ -201,11 +195,9 @@ fn test_tabs_navigation_and_render() {
     tabs.select_next(); // wraps
     assert_eq!(tabs.selected_label(), Some("Home"));
 
-    // Handle key
     tabs.handle_key(&revue::event::Key::End);
     assert_eq!(tabs.selected_label(), Some("About"));
 
-    // Render
     let mut buf = Buffer::new(40, 3);
     let area = Rect::new(0, 0, 40, 3);
     {
@@ -250,16 +242,13 @@ fn test_command_palette_workflow() {
         .command(Command::new("open", "Open File").shortcut("Ctrl+O"))
         .command(Command::new("quit", "Quit Application"));
 
-    // Show and search
     palette.show();
     assert!(palette.is_visible());
     assert_eq!(palette.filtered.len(), 3);
 
-    // Type to filter
     palette.set_query("save");
     assert_eq!(palette.selected_id(), Some("save"));
 
-    // Execute
     let id = palette.execute();
     assert_eq!(id, Some("save".to_string()));
     assert!(!palette.is_visible()); // hidden after execute
@@ -273,19 +262,16 @@ fn test_sortable_list_reorder_workflow() {
 
     let mut list = SortableList::new(vec!["First", "Second", "Third", "Fourth"]);
 
-    // Select and move
     list.set_selected(Some(0));
     list.move_down();
     assert_eq!(list.items()[0].label, "Second");
     assert_eq!(list.items()[1].label, "First");
     assert_eq!(list.selected(), Some(1));
 
-    // Move back
     list.move_up();
     assert_eq!(list.items()[0].label, "First");
     assert_eq!(list.selected(), Some(0));
 
-    // Check order tracking
     assert_eq!(list.order(), vec![0, 1, 2, 3]);
 }
 
@@ -305,7 +291,6 @@ fn test_collapsible_toggle_render() {
     assert!(c.is_expanded());
     assert!(c.height() > 1);
 
-    // Render expanded
     let mut buf = Buffer::new(30, 10);
     let area = Rect::new(0, 0, 30, 10);
     {
@@ -314,7 +299,6 @@ fn test_collapsible_toggle_render() {
     }
     assert_eq!(buf.get(0, 0).unwrap().symbol, '▼'); // expanded icon
 
-    // Collapse
     c.handle_key(&revue::event::Key::Enter);
     assert!(!c.is_expanded());
 
@@ -350,11 +334,9 @@ fn test_modal_focus_trap_workflow() {
     assert!(fm.is_trapped());
     assert_eq!(fm.current(), Some(10));
 
-    // Navigate buttons
     modal.handle_key(&Key::Right);
     assert_eq!(modal.selected_button(), 1);
 
-    // Confirm and release
     let result = modal.handle_key_with_focus(&Key::Enter, &mut fm);
     assert_eq!(result, Some(1)); // "No" button
     assert!(!fm.is_trapped());
@@ -370,7 +352,6 @@ fn test_buffer_diff_pipeline() {
     let old = Buffer::new(20, 5);
     let mut new = Buffer::new(20, 5);
 
-    // Make some changes
     new.set(5, 2, Cell::new('X'));
     new.set(6, 2, Cell::new('Y'));
 

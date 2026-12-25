@@ -305,7 +305,6 @@ Hello world.",
     );
     md.render(&mut ctx);
 
-    // Check that heading was rendered with bold modifier
     let mut found_bold = false;
     for x in 0..10 {
         if let Some(cell) = buffer.get(x, 0) {

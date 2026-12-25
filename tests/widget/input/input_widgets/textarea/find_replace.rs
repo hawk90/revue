@@ -198,7 +198,6 @@ fn test_find_replace_state_current_match_index() {
         ..Default::default()
     };
 
-    // Test boundary conditions
     assert_eq!(state.current_match_display(), 0); // No current match
 
     state.current_match = Some(0);
@@ -207,7 +206,7 @@ fn test_find_replace_state_current_match_index() {
     state.current_match = Some(1);
     assert_eq!(state.current_match_display(), 2);
 
-    // Should handle out of bounds
+    // An index past the matches is shown as it is
     state.current_match = Some(99);
     assert_eq!(state.current_match_display(), 100);
 }
@@ -221,7 +220,6 @@ fn test_find_replace_state_clear_matches() {
     )];
     state.current_match = Some(0);
 
-    // Clear all matches
     state.matches.clear();
     state.current_match = None;
 
@@ -234,7 +232,6 @@ fn test_find_replace_state_update_query() {
     let mut state = FindReplaceState::new(FindReplaceMode::Find);
     state.query = "old query".to_string();
 
-    // Update query
     state.query = "new query".to_string();
 
     assert_eq!(state.query, "new query");
@@ -245,7 +242,6 @@ fn test_find_replace_state_update_replace_text() {
     let mut state = FindReplaceState::new(FindReplaceMode::Replace);
     state.replace_with = "old replacement".to_string();
 
-    // Update replacement text
     state.replace_with = "new replacement".to_string();
 
     assert_eq!(state.replace_with, "new replacement");
@@ -256,15 +252,12 @@ fn test_find_replace_state_toggle_options() {
     let mut state = FindReplaceState::new(FindReplaceMode::Find);
     state.options = FindOptions::default();
 
-    // Toggle case sensitivity
     state.options.case_sensitive = !state.options.case_sensitive;
     assert!(state.options.case_sensitive);
 
-    // Toggle whole word
     state.options.whole_word = !state.options.whole_word;
     assert!(state.options.whole_word);
 
-    // Toggle regex
     state.options.use_regex = !state.options.use_regex;
     assert!(state.options.use_regex);
 }

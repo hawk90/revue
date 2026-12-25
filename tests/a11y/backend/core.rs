@@ -14,7 +14,7 @@ fn test_screen_reader_backend_new() {
 #[test]
 fn test_screen_reader_backend_auto() {
     let backend = ScreenReaderBackend::new(BackendType::Auto);
-    // Should resolve to some backend type
+    // Any concrete backend type: which one depends on the machine
     let _ = backend.backend_type();
 }
 
@@ -42,14 +42,13 @@ fn test_screen_reader_backend_with_config() {
 #[test]
 fn test_screen_reader_backend_is_available() {
     let backend = ScreenReaderBackend::new(BackendType::None);
-    // Just verify the method is callable - actual availability depends on backend
     let _ = backend.is_available();
 }
 
 #[test]
 fn test_screen_reader_backend_active_screen_reader() {
     let backend = ScreenReaderBackend::new(BackendType::None);
-    // NullBackend returns None for active screen reader
+    // NullBackend has no active screen reader
     assert!(backend.active_screen_reader().is_none());
 }
 

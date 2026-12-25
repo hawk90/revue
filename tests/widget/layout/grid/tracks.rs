@@ -132,9 +132,8 @@ fn test_calculate_tracks_overflow_protection() {
     let grid = Grid::new();
     let tracks = &[TrackSize::Fixed(150), TrackSize::Fixed(150)];
     let result = grid.test_calculate_tracks(100, tracks, TrackSize::Fr(1.0), 0);
-    // Saturating subtraction should handle this
+    // Fixed tracks keep their size past the 100 available
     assert_eq!(result[0], 150);
-    // Second value also set even though it exceeds available
     assert_eq!(result[1], 150);
 }
 

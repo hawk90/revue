@@ -293,17 +293,15 @@ fn test_recognizer_set_drag_threshold() {
 fn test_recognizer_reset() {
     let mut recognizer = GestureRecognizer::new();
 
-    // Press a button
     let down_event = MouseEvent::new(10, 10, MouseEventKind::Down(MouseButton::Left));
     recognizer.handle_mouse_event(&down_event);
 
-    // Reset should clear state
     recognizer.reset();
 
-    // After reset, the button should be considered released
+    // The reset forgot the press, so this release is nothing
     let up_event = MouseEvent::new(10, 10, MouseEventKind::Up(MouseButton::Left));
     let result = recognizer.handle_mouse_event(&up_event);
-    assert!(result.is_none()); // Should be None because button wasn't tracked
+    assert!(result.is_none());
 }
 
 #[test]
@@ -469,7 +467,7 @@ fn test_generic_gesture_handler() {
 fn test_move_event() {
     let mut recognizer = GestureRecognizer::new();
 
-    // Move events just update position, don't trigger gestures
+    // Move events update the position and give no gesture
     let move_event = MouseEvent {
         x: 20,
         y: 30,
@@ -486,7 +484,7 @@ fn test_move_event() {
 fn test_horizontal_scroll_events() {
     let mut recognizer = GestureRecognizer::new();
 
-    // Horizontal scroll events don't trigger gestures currently
+    // Horizontal scroll events give no gesture
     let scroll_left = MouseEvent {
         x: 10,
         y: 10,
@@ -534,7 +532,6 @@ fn test_check_long_press_no_button_down() {
 fn test_button_up_wrong_button() {
     let mut recognizer = GestureRecognizer::new();
 
-    // Press left button
     let down_event = MouseEvent::new(10, 10, MouseEventKind::Down(MouseButton::Left));
     recognizer.handle_mouse_event(&down_event);
 
@@ -548,7 +545,6 @@ fn test_button_up_wrong_button() {
 fn test_drag_wrong_button() {
     let mut recognizer = GestureRecognizer::new();
 
-    // Press left button
     let down_event = MouseEvent::new(10, 10, MouseEventKind::Down(MouseButton::Left));
     recognizer.handle_mouse_event(&down_event);
 

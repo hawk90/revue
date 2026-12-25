@@ -388,7 +388,6 @@ fn test_draw_context_dimensions() {
     use revue::widget::View;
 
     let c = canvas(|ctx| {
-        // Just verify we can call these methods without panicking
         let w = ctx.width();
         let h = ctx.height();
         assert!(w > 0);

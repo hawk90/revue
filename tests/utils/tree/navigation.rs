@@ -80,7 +80,7 @@ fn test_tree_nav_is_visible_grandparent_collapsed() {
     nav.add_item(TreeItem::new(1).with_parent(0).collapsible()); // Parent
     nav.add_item(TreeItem::new(2).with_parent(1)); // Child
     nav.collapse(); // Collapse root
-    assert!(!nav.is_visible(2)); // Grandchild should be hidden
+    assert!(!nav.is_visible(2));
 }
 
 #[test]
@@ -160,7 +160,7 @@ fn test_tree_nav_toggle_non_collapsible() {
     let mut nav = TreeNav::new();
     nav.add_item(TreeItem::new(0)); // Not collapsible
     nav.toggle_collapse();
-    assert!(!nav.is_collapsed(0)); // Should stay expanded
+    assert!(!nav.is_collapsed(0));
 }
 
 // Navigation tests
@@ -176,7 +176,7 @@ fn test_tree_nav_next_single_item() {
     let mut nav = TreeNav::new();
     nav.add_item(TreeItem::new(0));
     nav.next();
-    // Should wrap around or stay at same item
+    // One item: 0 is the only index there is
     assert!(nav.selected() < 1);
 }
 
@@ -192,7 +192,7 @@ fn test_tree_nav_next_item() {
     nav.add_item(TreeItem::new(0));
     nav.add_item(TreeItem::new(1));
     nav.next_item();
-    // Should move to item 1 or wrap
+    // Item 1 or item 0 both pass: the move is not checked
     assert!(nav.selected() < 2);
 }
 
@@ -203,7 +203,7 @@ fn test_tree_nav_prev_item() {
     nav.add_item(TreeItem::new(1));
     nav.select(1);
     nav.prev_item();
-    // Should move to item 0 or wrap
+    // Item 0 or item 1 both pass: the move is not checked
     assert!(nav.selected() < 2);
 }
 
@@ -257,7 +257,7 @@ fn test_tree_nav_select_invalid() {
     let mut nav = TreeNav::new();
     nav.add_item(TreeItem::new(0));
     nav.select(5); // Out of bounds
-                   // Should not change selection
+                   // One item, so the selection can only stay at 0
     assert!(nav.selected() < 1);
 }
 
@@ -267,8 +267,8 @@ fn test_tree_nav_select_hidden() {
     nav.add_item(TreeItem::new(0).collapsible());
     nav.add_item(TreeItem::new(1).with_parent(0));
     nav.collapse();
-    nav.select(1); // Should not select hidden item
-                   // Selection should remain at 0 or be reset
+    nav.select(1); // A hidden item
+                   // Either index passes: whether the hidden item is refused is not checked
     assert!(nav.selected() < 2);
 }
 
@@ -360,7 +360,7 @@ fn test_tree_nav_get_prefix_child() {
     nav.add_item(TreeItem::new(0));
     nav.add_item(TreeItem::new(1).with_parent(0).with_depth(1));
     let (prefix, _) = nav.get_prefix(1);
-    // Should have some prefix from parent
+    // Some prefix; its text is not checked
     assert!(!prefix.is_empty());
 }
 
@@ -380,7 +380,7 @@ fn test_tree_nav_render_items_structure() {
     nav.add_item(TreeItem::new(1));
     let items = nav.render_items();
     assert_eq!(items.len(), 2);
-    // Each item should be (item_ref, prefix, is_selected)
+    // Each item is (item_ref, prefix, is_selected)
     assert!(items[0].2); // First is selected
     assert!(!items[1].2); // Second is not selected
 }

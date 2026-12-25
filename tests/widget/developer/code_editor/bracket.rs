@@ -216,6 +216,5 @@ fn test_bracket_matching_multiline() {
 fn test_auto_close_bracket() {
     let mut editor = CodeEditor::new().bracket_matching(true);
     editor.insert_char('(');
-    // Auto-close should insert matching bracket
     assert_eq!(editor.get_content(), "()");
 }

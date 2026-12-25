@@ -27,13 +27,13 @@ fn test_keyframe_new() {
 #[test]
 fn test_keyframe_new_clamps_time_low() {
     let kf = Keyframe::new(-0.5, TestValue(5.0));
-    assert_eq!(kf.time, 0.0); // Clamped to 0
+    assert_eq!(kf.time, 0.0);
 }
 
 #[test]
 fn test_keyframe_new_clamps_time_high() {
     let kf = Keyframe::new(1.5, TestValue(15.0));
-    assert_eq!(kf.time, 1.0); // Clamped to 1
+    assert_eq!(kf.time, 1.0);
 }
 
 // Keyframe::easing() tests
@@ -78,8 +78,7 @@ fn test_keyframes_add() {
     assert_eq!(kfs.len(), 3);
 }
 
-// Note: test_keyframes_add_sorts removed - it accessed private keyframes field
-// The sorting behavior is tested indirectly through the at() method tests
+// That `add` sorts by time has no test here: the at() tests add their frames in order
 
 #[test]
 fn test_keyframes_add_duplicate_time() {
@@ -91,8 +90,7 @@ fn test_keyframes_add_duplicate_time() {
 
 // Keyframes::add_eased() tests
 
-// Note: test_keyframes_add_eased removed - it accessed private keyframes field
-// The easing behavior is tested through test_keyframes_at_with_easing
+// The easing `add_eased` stores is private; test_keyframes_at_with_easing checks its effect
 
 // Keyframes::len() / is_empty() tests
 

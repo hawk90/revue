@@ -134,7 +134,7 @@ fn test_json_viewer_navigation() {
 #[test]
 fn test_json_viewer_toggle() {
     let mut viewer = JsonViewer::from_content(r#"{"obj": {"a": 1}}"#);
-    viewer.select_down(); // Select the "obj" node
+    viewer.select_down();
 
     let before = viewer.is_collapsed("$.obj");
     viewer.toggle();
@@ -148,11 +148,9 @@ fn test_json_viewer_expand_collapse_all() {
     let mut viewer = JsonViewer::from_content(r#"{"a": {"b": {"c": 1}}}"#);
 
     viewer.collapse_all();
-    // After collapse_all, nested containers should be collapsed
     assert!(viewer.is_collapsed("$"));
 
     viewer.expand_all();
-    // After expand_all, nothing should be collapsed
     assert!(!viewer.is_collapsed("$"));
     assert!(!viewer.is_collapsed("$.a"));
 
@@ -243,10 +241,10 @@ fn test_json_viewer_selected_path() {
 #[test]
 fn test_json_viewer_selected_value() {
     let mut viewer = JsonViewer::from_content(r#"{"name": "test"}"#);
-    viewer.select_down(); // Move to "name" key
+    viewer.select_down();
     let value = viewer.selected_value();
-    // Value depends on node structure
-    assert!(value.is_some() || value.is_none()); // May or may not have value
+    // This always holds: the value itself is not checked
+    assert!(value.is_some() || value.is_none());
 }
 
 // Builder tests
@@ -308,27 +306,22 @@ fn test_json_viewer_collapse_expand_nested() {
 
 #[test]
 fn test_parse_json_primitives() {
-    // Test string
     let viewer = JsonViewer::from_content(r#""hello""#);
     assert!(viewer.has_data());
     assert_eq!(viewer.root_type(), Some(&JsonType::String));
 
-    // Test number
     let viewer = JsonViewer::from_content("42");
     assert!(viewer.has_data());
     assert_eq!(viewer.root_type(), Some(&JsonType::Number));
 
-    // Test boolean true
     let viewer = JsonViewer::from_content("true");
     assert!(viewer.has_data());
     assert_eq!(viewer.root_type(), Some(&JsonType::Boolean));
 
-    // Test boolean false
     let viewer = JsonViewer::from_content("false");
     assert!(viewer.has_data());
     assert_eq!(viewer.root_type(), Some(&JsonType::Boolean));
 
-    // Test null
     let viewer = JsonViewer::from_content("null");
     assert!(viewer.has_data());
     assert_eq!(viewer.root_type(), Some(&JsonType::Null));
@@ -389,15 +382,12 @@ fn test_json_viewer_expand_collapse() {
     let json = r#"{"items": [1, 2, 3]}"#;
     let mut viewer = JsonViewer::from_content(json);
 
-    // Initially expanded
     let initial_count = viewer.visible_count();
 
-    // Collapse root
     viewer.toggle();
     let collapsed_count = viewer.visible_count();
     assert!(collapsed_count < initial_count);
 
-    // Expand again
     viewer.toggle();
     let expanded_count = viewer.visible_count();
     assert_eq!(expanded_count, initial_count);
@@ -422,22 +412,18 @@ fn test_json_viewer_default() {
 
 #[test]
 fn test_json_type_parsing() {
-    // String
     let json = r#""hello""#;
     let viewer = JsonViewer::from_content(json);
     assert_eq!(viewer.root_type(), Some(&JsonType::String));
 
-    // Number
     let json = "42.5";
     let viewer = JsonViewer::from_content(json);
     assert_eq!(viewer.root_type(), Some(&JsonType::Number));
 
-    // Boolean
     let json = "true";
     let viewer = JsonViewer::from_content(json);
     assert_eq!(viewer.root_type(), Some(&JsonType::Boolean));
 
-    // Null
     let json = "null";
     let viewer = JsonViewer::from_content(json);
     assert_eq!(viewer.root_type(), Some(&JsonType::Null));
@@ -456,7 +442,7 @@ fn test_json_viewer_styling() {
         .fg(Color::WHITE)
         .bg(Color::BLACK);
 
-    // Verify widget was created
+    // Only builds; the colors are not checked
     assert!(!viewer.has_data());
 }
 

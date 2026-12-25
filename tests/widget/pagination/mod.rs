@@ -672,23 +672,18 @@ fn test_pagination_builder_pattern() {
 fn test_pagination_navigation_sequence() {
     let mut p = Pagination::new(10);
 
-    // Go to middle
     p.goto(5);
     assert_eq!(p.get_current(), 5);
 
-    // Go back
     p.prev_page();
     assert_eq!(p.get_current(), 4);
 
-    // Go forward
     p.next_page();
     assert_eq!(p.get_current(), 5);
 
-    // Jump to first
     p.first();
     assert_eq!(p.get_current(), 1);
 
-    // Jump to last
     p.last();
     assert_eq!(p.get_current(), 10);
 }

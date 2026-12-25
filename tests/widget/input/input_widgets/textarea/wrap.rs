@@ -1,9 +1,6 @@
-//! Soft-wrap rendering tests for TextArea.
-//!
-//! Regression coverage for the previously-stubbed `wrap` flag: with `wrap(true)`
-//! a logical line longer than the viewport width must flow onto additional visual
-//! rows instead of being truncated, and `wrap(false)` must keep the original
-//! single-row (horizontally-scrolled) behavior.
+//! Soft wrap in TextArea: with `wrap(true)` a line longer than the view
+//! goes on on the next row instead of being cut (the flag used to do
+//! nothing); with `wrap(false)` it stays on one row, scrolled sideways.
 
 use revue::layout::Rect;
 use revue::render::Buffer;
@@ -99,12 +96,10 @@ fn wrap_true_line_numbers_only_on_first_visual_row() {
         r0.trim_start().starts_with('1'),
         "row0 shows line number: {r0:?}"
     );
-    // Continuation row must NOT start with the digit '1' in the gutter.
     assert!(
         !r1.trim_start().starts_with('1'),
         "continuation row must not repeat the line number: {r1:?}"
     );
-    // But it must still contain wrapped text.
     assert!(!r1.is_empty(), "continuation row should carry wrapped text");
 }
 

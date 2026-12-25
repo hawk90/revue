@@ -107,7 +107,7 @@ fn test_table_row_with_missing_values() {
         .col_right("VALUE", 8)
         .spacing(1);
 
-    // Missing values should be filled with empty strings (no panic)
+    // Missing values are filled with empty strings
     // Empty values: 10 spaces + 1 space + 8 spaces = 19 spaces
     assert_eq!(table.row(&[]), "                   ");
     // One value: "only_one" padded to 10, spacing 1, 8 spaces for empty VALUE
@@ -120,7 +120,6 @@ fn test_table_row_with_missing_values() {
 fn test_table_row_empty_values() {
     let table = Table::new().col_left("A", 4).col_right("B", 4).spacing(1);
 
-    // Empty values array should not panic
     // Column 0: 4 spaces, spacing: 1 space, Column 1: 4 spaces = 9 total
     assert_eq!(table.row(&[]), "         ");
 }
@@ -455,7 +454,7 @@ fn test_table_column_offset_second() {
 #[test]
 fn test_table_column_offset_out_of_bounds() {
     let table = Table::new().col_left("A", 5);
-    // Returns offset after last column
+    // The offset after the last column; only a lower bound is checked
     let offset = table.column_offset(10);
     assert!(offset >= 5);
 }
@@ -488,9 +487,8 @@ fn test_align_text_zero_width() {
 
 #[test]
 fn test_align_text_unicode_wide_chars() {
-    // Test with wide unicode characters
     let result = align_text("ab", 4, Align::Left);
-    // Should pad to width 4
+    // ASCII, padded to width 4; the wide case is test_align_left_unicode
     assert_eq!(result.len(), 4);
 }
 
@@ -565,7 +563,7 @@ fn test_table_row_owned_empty() {
 fn test_table_row_owned_extra_values() {
     let table = Table::new().col_left("A", 5);
     let result = table.row_owned(&[String::from("x"), String::from("y"), String::from("z")]);
-    // Extra values should be ignored
+    // Extra values are ignored
     // Column A (width 5, left): "x    " (x + 4 spaces = 5 chars)
     assert_eq!(result, "x    ");
 }
@@ -615,6 +613,6 @@ fn test_table_row_with_unicode_values() {
         .col("Value", 10, Align::Right);
 
     let result = table.row(&["テスト", "値"]);
-    // Should not panic and produce some output
+    // Only that some text comes out, not its width
     assert!(!result.is_empty());
 }

@@ -238,7 +238,6 @@ fn test_timeline_event_clone_independent() {
     let event1 = TimelineEvent::new("Event").meta("key", "value1");
     let event2 = event1.clone().meta("key", "value2");
 
-    // Cloning creates independent instances
     assert_eq!(event1.metadata[0].1, "value1");
     assert_eq!(event2.metadata[1].1, "value2");
 }
@@ -391,21 +390,20 @@ fn test_timeline_orientation_different_not_equal() {
 #[test]
 fn test_timeline_event_color_priority_over_type() {
     let event = TimelineEvent::new("Event")
-        .error() // Red
-        .color(Color::BLUE); // Override to blue
+        .error() // red
+        .color(Color::BLUE); // wins over the type's color
 
     assert_eq!(event.display_color(), Color::BLUE);
 }
 
 #[test]
 fn test_timeline_event_default_color_from_type() {
-    let event = TimelineEvent::new("Event").warning(); // Yellow
+    let event = TimelineEvent::new("Event").warning();
     assert_eq!(event.display_color(), Color::YELLOW);
 }
 
 #[test]
 fn test_timeline_multiple_events_different_colors() {
-    // Verify display_color on individual events before adding to timeline
     let event0 = TimelineEvent::new("Info").color(Color::CYAN);
     let event1 = TimelineEvent::new("Warning").color(Color::YELLOW);
     let event2 = TimelineEvent::new("Error").color(Color::RED);

@@ -43,7 +43,6 @@ fn test_linear_gradient_clone() {
 fn test_linear_gradient_at_left() {
     let linear = LinearGradient::horizontal(Color::RED, Color::BLUE);
     let color = linear.at(0, 0, 10, 10);
-    // Should be RED at left edge
     assert_eq!(color, Color::RED);
 }
 
@@ -51,7 +50,6 @@ fn test_linear_gradient_at_left() {
 fn test_linear_gradient_at_right() {
     let linear = LinearGradient::horizontal(Color::RED, Color::BLUE);
     let color = linear.at(9, 0, 10, 10);
-    // Should be BLUE at right edge
     assert_eq!(color, Color::BLUE);
 }
 
@@ -73,7 +71,7 @@ fn test_linear_gradient_at_bottom() {
 fn test_linear_gradient_at_center() {
     let linear = LinearGradient::horizontal(Color::BLACK, Color::WHITE);
     let color = linear.at(5, 5, 11, 11);
-    // Center should be interpolated - just verify no panic
+    // Checks only that it does not panic
     let _ = color;
 }
 
@@ -81,7 +79,7 @@ fn test_linear_gradient_at_center() {
 fn test_linear_gradient_at_zero_dimensions() {
     let linear = LinearGradient::horizontal(Color::RED, Color::BLUE);
     let color = linear.at(0, 0, 0, 0);
-    // Should return gradient at 0.0
+    // Checks only that a zero size does not panic
     let _ = color;
 }
 
@@ -89,7 +87,7 @@ fn test_linear_gradient_at_zero_dimensions() {
 fn test_linear_gradient_at_single_width() {
     let linear = LinearGradient::horizontal(Color::RED, Color::BLUE);
     let color = linear.at(0, 0, 1, 10);
-    // Should handle width of 1
+    // Checks only that a width of 1 does not panic
     let _ = color;
 }
 
@@ -97,7 +95,7 @@ fn test_linear_gradient_at_single_width() {
 fn test_linear_gradient_at_single_height() {
     let linear = LinearGradient::vertical(Color::RED, Color::BLUE);
     let color = linear.at(0, 0, 10, 1);
-    // Should handle height of 1
+    // Checks only that a height of 1 does not panic
     let _ = color;
 }
 
@@ -109,7 +107,7 @@ fn test_linear_gradient_to_left() {
     let linear = LinearGradient::new(gradient, GradientDirection::ToLeft);
     let color_left = linear.at(0, 0, 10, 10);
     let color_right = linear.at(9, 0, 10, 10);
-    // ToLeft: left should be BLUE, right should be RED (reversed)
+    // The colors are not checked: this passes whichever way ToLeft runs
     let _ = color_left;
     let _ = color_right;
 }
@@ -120,7 +118,7 @@ fn test_linear_gradient_to_top() {
     let linear = LinearGradient::new(gradient, GradientDirection::ToTop);
     let color_top = linear.at(0, 0, 10, 10);
     let color_bottom = linear.at(0, 9, 10, 10);
-    // ToTop: top should be BLUE, bottom should be RED (reversed)
+    // The colors are not checked: this passes whichever way ToTop runs
     let _ = color_top;
     let _ = color_bottom;
 }
@@ -130,7 +128,7 @@ fn test_linear_gradient_diagonal_bottom_right() {
     let linear = LinearGradient::diagonal(Color::BLACK, Color::WHITE);
     let color_tl = linear.at(0, 0, 10, 10); // Top-left
     let color_br = linear.at(9, 9, 10, 10); // Bottom-right
-                                            // Diagonal should interpolate from TL to BR
+                                            // The colors are not checked
     let _ = color_tl;
     let _ = color_br;
 }
@@ -174,7 +172,7 @@ fn test_linear_gradient_colors_2d_single_column() {
 fn test_linear_gradient_angle_0() {
     let gradient = Gradient::linear(Color::RED, Color::BLUE);
     let linear = LinearGradient::new(gradient, GradientDirection::Angle(0.0));
-    // 0 degrees = right
+    // 0 degrees = right; the colors are not checked
     let color_left = linear.at(0, 5, 10, 10);
     let color_right = linear.at(9, 5, 10, 10);
     let _ = color_left;
@@ -185,7 +183,7 @@ fn test_linear_gradient_angle_0() {
 fn test_linear_gradient_angle_90() {
     let gradient = Gradient::linear(Color::RED, Color::BLUE);
     let linear = LinearGradient::new(gradient, GradientDirection::Angle(90.0));
-    // 90 degrees = down
+    // 90 degrees = down; the colors are not checked
     let color_top = linear.at(5, 0, 10, 10);
     let color_bottom = linear.at(5, 9, 10, 10);
     let _ = color_top;
@@ -196,7 +194,7 @@ fn test_linear_gradient_angle_90() {
 fn test_linear_gradient_angle_45() {
     let gradient = Gradient::linear(Color::RED, Color::BLUE);
     let linear = LinearGradient::new(gradient, GradientDirection::Angle(45.0));
-    // 45 degrees = diagonal
+    // 45 degrees = diagonal; the color is not checked
     let color_center = linear.at(5, 5, 10, 10);
     let _ = color_center;
 }

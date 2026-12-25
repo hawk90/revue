@@ -198,7 +198,7 @@ fn test_match_score_empty_query_recent() {
 fn test_match_score_empty_query_pinned_and_recent() {
     let cmd = Command::new("id", "Save File").pinned().recent();
     let score = cmd.match_score("");
-    // Pinned bonus (100) should take precedence, recent adds 25
+    // On an empty query a pinned command scores 100, recent or not
     assert!(score >= 100);
 }
 

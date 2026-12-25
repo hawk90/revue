@@ -23,7 +23,6 @@ fn test_rect_with_max_height() {
 
 #[test]
 fn test_rect_coordinates_near_max() {
-    // Coordinates near u16::MAX
     let x = u16::MAX - 10;
     let y = u16::MAX - 10;
     let rect = Rect::new(x, y, 10, 10);
@@ -51,7 +50,7 @@ fn test_rect_with_large_values() {
 fn test_rect_saturating_add() {
     let rect = Rect::new(u16::MAX - 5, u16::MAX - 5, 10, 10);
 
-    // Adding to x should saturate, not overflow
+    // Checks `u16::saturating_add`, not a `Rect` method
     let new_x = rect.x.saturating_add(100);
     assert_eq!(new_x, u16::MAX);
 }
@@ -60,7 +59,7 @@ fn test_rect_saturating_add() {
 fn test_rect_saturating_sub() {
     let rect = Rect::new(5, 5, 10, 10);
 
-    // Subtracting from x should saturate to 0
+    // Checks `u16::saturating_sub`, not a `Rect` method
     let new_x = rect.x.saturating_sub(100);
     assert_eq!(new_x, 0);
 }
@@ -69,7 +68,7 @@ fn test_rect_saturating_sub() {
 fn test_width_saturating_sub() {
     let rect = Rect::new(0, 0, 10, 10);
 
-    // Subtracting more than width should give 0
+    // Checks `u16::saturating_sub`, not a `Rect` method
     let new_width = rect.width.saturating_sub(20);
     assert_eq!(new_width, 0);
 }

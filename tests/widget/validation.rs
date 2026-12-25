@@ -227,8 +227,7 @@ fn test_validator_require_empty_string() {
 #[test]
 fn test_validator_require_whitespace_only() {
     let result = validators::require(&"   ", "Field");
-    // Non-whitespace characters are detected
-    // The implementation uses to_string().is_empty(), so whitespace is NOT empty
+    // The check is to_string().is_empty(), so whitespace is not empty
     assert!(result.is_ok());
 }
 
@@ -673,10 +672,8 @@ fn test_form_validation_scenario() {
 
 #[test]
 fn test_validator_chain_scenario() {
-    // Test multiple validators in sequence
     let password = "password123";
 
-    // Chain should pass all validators
     assert!(validators::require(&password, "Password").is_ok());
     assert!(validators::min_length(password, 8, "Password").is_ok());
 }

@@ -6,7 +6,7 @@ use revue::layout::Rect;
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(1000))]
 
-    /// Rect area calculation matches width * height
+    /// The stored width and height multiply to `w * h` (`Rect` has no area method here)
     #[test]
     fn rect_area_correct(x: u16, y: u16, w: u16, h: u16) {
         let rect = Rect::new(x, y, w, h);
@@ -14,7 +14,7 @@ proptest! {
         prop_assert_eq!(area, w as u32 * h as u32);
     }
 
-    /// Rect contains its own origin
+    /// The origin is stored as given (`contains` is not called)
     #[test]
     fn rect_contains_origin(x: u16, y: u16, w in 1u16..1000, h in 1u16..1000) {
         let rect = Rect::new(x, y, w, h);

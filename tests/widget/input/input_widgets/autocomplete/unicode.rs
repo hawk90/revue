@@ -1,7 +1,5 @@
-//! Autocomplete Unicode handling tests
-//!
-//! Tests for char-index-based cursor with multi-byte characters.
-//! Verifies fix for byte/char index confusion that caused panics.
+//! Autocomplete keys on multi-byte text: the cursor is a character index
+//! (mixing it up with a byte index used to panic)
 
 use revue::event::{Key, KeyEvent};
 use revue::widget::autocomplete::Autocomplete;
