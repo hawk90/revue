@@ -673,8 +673,6 @@ fn test_aria_builder_from_node_non_aria_property_ignored() {
     assert_eq!(map.get("data-custom"), None);
 }
 
-// Helper function tests
-
 #[test]
 fn test_aria_attributes() {
     let node = AccessibleNode::new(Role::Button).label("Test");
@@ -690,8 +688,6 @@ fn test_aria_pairs() {
     assert!(!pairs.is_empty());
     assert!(pairs.iter().any(|(k, v)| k == "role" && v == "button"));
 }
-
-// AriaAttribute trait implementation tests
 
 #[test]
 fn test_aria_attribute_clone() {

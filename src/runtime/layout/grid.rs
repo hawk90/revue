@@ -54,7 +54,6 @@ pub fn compute_grid(
         template_rows.len().min(MAX_GRID_SIZE)
     };
 
-    // Calculate track sizes
     let col_sizes = calculate_track_sizes(content_width, template_columns, num_cols, col_gap);
     let row_sizes = calculate_track_sizes(content_height, template_rows, num_rows, row_gap);
 

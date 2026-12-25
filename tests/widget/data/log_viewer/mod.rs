@@ -587,8 +587,6 @@ fn test_log_viewer_toggle_expanded() {
     viewer.toggle_selected_expanded();
 }
 
-// Helper function tests
-
 #[test]
 fn test_log_viewer_helper() {
     let viewer = log_viewer();

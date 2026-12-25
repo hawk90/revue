@@ -100,8 +100,6 @@ fn test_context_menu_function() {
     assert!((0..4).all(|y| row(&buffer, y).trim().is_empty()));
 }
 
-// Additional helper function tests
-
 #[test]
 fn test_menu_empty_title() {
     // An empty title still takes its two padding columns

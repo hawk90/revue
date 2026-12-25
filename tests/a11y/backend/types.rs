@@ -12,8 +12,6 @@ fn test_backend_type_name() {
     assert_eq!(BackendType::None.name(), "None");
 }
 
-// BackendType trait implementations tests
-
 #[test]
 fn test_backend_type_default() {
     let default = BackendType::default();

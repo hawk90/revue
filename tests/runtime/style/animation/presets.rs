@@ -181,8 +181,6 @@ fn test_preset_modal_exit() {
     assert_eq!(fill_mode(&anim), AnimationFillMode::Forwards);
 }
 
-// shimmer
-
 #[test]
 fn test_preset_shimmer() {
     let anim = widget_animations::shimmer(1500);
@@ -190,8 +188,6 @@ fn test_preset_shimmer() {
     assert_eq!(anim.duration, Duration::from_millis(1500));
     assert_eq!(iterations(&anim), 0); // infinite
 }
-
-// All preset names unique
 
 #[test]
 fn test_all_preset_names_unique() {

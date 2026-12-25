@@ -180,8 +180,6 @@ fn test_selection_list_builder_chain() {
     assert!(list.is_selected(0));
 }
 
-// Helper function tests
-
 #[test]
 fn test_selection_list_helper() {
     let list = selection_list(vec!["A", "B", "C"]);
@@ -584,8 +582,6 @@ fn test_selection_list_render_empty() {
     list.render(&mut ctx);
     assert!((0..3).all(|y| (0..20).all(|x| buffer.get(x, y).unwrap().symbol == ' ')));
 }
-
-// Rendering tests: styles
 
 #[test]
 fn test_selection_list_render_checkbox_style() {
@@ -1539,8 +1535,6 @@ fn test_item_icon_follows_prefix() {
     assert!(rows[0].ends_with("Apple"), "{rows:?}");
     assert_eq!(rows[1], "[ ] *Banana");
 }
-
-// Helper function tests
 
 #[test]
 fn test_selection_list_helper_with_strings() {

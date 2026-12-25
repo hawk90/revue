@@ -336,7 +336,6 @@ fn process_items(sender: WorkerSender<String>) {
     let total_items = 20;
 
     for i in 0..total_items {
-        // Check for commands
         if let Some(cmd) = sender.check_command() {
             match cmd {
                 WorkerCommand::Cancel => {

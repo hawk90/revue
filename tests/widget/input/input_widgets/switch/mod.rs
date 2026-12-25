@@ -940,8 +940,6 @@ fn test_switch_multiple_builders() {
     assert!(!s2.is_on());
 }
 
-// Helper Function Tests
-
 #[test]
 fn test_toggle_helper_with_state() {
     let s_on = toggle("Feature").on(true);

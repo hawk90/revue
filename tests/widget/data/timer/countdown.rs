@@ -761,8 +761,6 @@ fn test_timer_progress_clamp() {
     assert!(progress <= 1.0);
 }
 
-// StyledView Trait Tests
-
 #[test]
 fn test_timer_styled_view_set_id() {
     let mut timer = Timer::countdown(60);
@@ -826,8 +824,6 @@ fn test_timer_styled_view_has_class() {
     assert!(StyledView::has_class(&timer, "present"));
     assert!(!StyledView::has_class(&timer, "absent"));
 }
-
-// View Trait Tests
 
 #[test]
 fn test_timer_view_widget_type() {

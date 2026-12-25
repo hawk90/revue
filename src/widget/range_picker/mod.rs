@@ -285,8 +285,6 @@ mod tests {
         assert_eq!(picker.get_end(), Date::new(2025, 7, 15));
     }
 
-    // is_in_range
-
     #[test]
     fn test_range_picker_is_in_range() {
         let picker = RangePicker::new()
@@ -310,8 +308,6 @@ mod tests {
         assert!(!picker.is_in_range(&Date::new(2025, 1, 14)));
         assert!(!picker.is_in_range(&Date::new(2025, 1, 16)));
     }
-
-    // apply_preset
 
     #[test]
     fn test_range_picker_preset_apply() {
@@ -355,8 +351,6 @@ mod tests {
         assert_eq!(picker.start_cursor_day, 15);
         assert_eq!(picker.end_cursor_day, 15);
     }
-
-    // PresetRange tests
 
     #[test]
     fn test_preset_names() {
@@ -504,8 +498,6 @@ mod tests {
         assert!(picker.show_presets);
         assert!(picker.presets.len() > 3);
     }
-
-    // swap_if_needed behavior
 
     #[test]
     fn test_range_picker_swap_if_needed_already_ordered() {

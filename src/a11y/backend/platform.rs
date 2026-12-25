@@ -508,7 +508,6 @@ mod tests {
         backend.announce("test", Priority::Polite);
     }
 
-    // LoggingBackend tests
     #[test]
     fn test_logging_backend_new() {
         let backend = LoggingBackend::new();

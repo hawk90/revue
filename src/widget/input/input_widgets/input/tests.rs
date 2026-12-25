@@ -311,11 +311,9 @@ fn test_input_undo_redo_delete() {
     input.handle_key(&Key::Backspace);
     assert_eq!(input.text(), "hell");
 
-    // Undo
     input.undo();
     assert_eq!(input.text(), "hello");
 
-    // Redo
     input.redo();
     assert_eq!(input.text(), "hell");
 }
@@ -332,7 +330,6 @@ fn test_input_undo_selection_delete() {
     input.handle_key(&Key::Backspace);
     assert_eq!(input.text(), "world");
 
-    // Undo
     input.undo();
     assert_eq!(input.text(), "hello world");
 }

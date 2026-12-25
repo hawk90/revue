@@ -198,7 +198,6 @@ fn test_cursor_set_clear_secondary_with_many() {
     assert_eq!(set.primary().pos, CursorPos::new(0, 0));
 }
 
-// Cursor trait tests
 #[test]
 fn test_cursor_clone() {
     let cursor1 = Cursor::with_selection(CursorPos::new(1, 5), CursorPos::new(1, 0));
@@ -246,7 +245,6 @@ fn test_cursor_selection_multiline() {
     assert_eq!(sel.end, (3, 10));
 }
 
-// CursorSet trait tests
 #[test]
 fn test_cursor_set_clone() {
     let mut set1 = CursorSet::new(CursorPos::new(0, 0));

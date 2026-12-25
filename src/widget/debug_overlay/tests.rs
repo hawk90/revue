@@ -78,8 +78,6 @@ fn test_debug_overlay_position_bottom_right() {
     assert_eq!(overlay.config.position, DebugPosition::BottomRight);
 }
 
-// DebugOverlay method tests
-
 #[test]
 fn test_debug_overlay_metrics_mut() {
     let text = Text::new("test");

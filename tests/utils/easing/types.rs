@@ -11,8 +11,6 @@ fn test_easing_fn_type() {
     assert_eq!(linear(0.5), 0.5);
 }
 
-// Easing trait tests
-
 #[test]
 fn test_easing_default() {
     let easing = Easing::default();

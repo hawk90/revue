@@ -295,7 +295,6 @@ pub use edit::{EditCursor, EditMotion, EditOutcome, EditPos, EditState};
 pub use scroll::{ScrollAlign, ScrollState};
 pub use selection::{wrap_next, wrap_prev, KeyedSelection, SectionedSelection, Selection};
 
-// Box layout
 pub use layout::BoxLayout;
 
 // Browser utilities
@@ -304,7 +303,6 @@ pub use browser::{
     NO_LAUNCH_ENV,
 };
 
-// Profiler
 #[allow(deprecated)] // FlameNode: kept re-exported until 4.0 so users see the warning
 pub use profiler::{
     profile, profiler_report, start_profile, thread_profiler, FlameNode, ProfileGuard, Profiler,
@@ -377,11 +375,9 @@ mod tests {
         // This test ensures that importing and using the utility API compiles correctly.
         // The actual functionality is tested in each module's own test suite.
 
-        // Filter modes
         let mode = FilterMode::default();
         assert_eq!(mode, FilterMode::Fuzzy);
 
-        // Terminal type
         let term = terminal_type();
         match term {
             TerminalType::Kitty | TerminalType::Iterm2 | TerminalType::Unknown => {}
@@ -392,7 +388,6 @@ mod tests {
         assert!(once.call());
         assert!(!once.call());
 
-        // Text sizing
         let _ = text_sizing_supported();
 
         // Shell escaping
@@ -435,18 +430,15 @@ mod tests {
         let _darker = darken(c, 0.2);
         let _lighter = lighten(c, 0.2);
 
-        // Border chars
         let border = BorderChars::ROUNDED;
         let _ = border.top_left;
         let _ = border.top_right;
         let _ = border.bottom_left;
         let _ = border.bottom_right;
 
-        // Figlet
         let art = figlet("Hi");
         assert!(!art.is_empty());
 
-        // I18n
         let mut i18n = I18n::new();
         i18n.add_translation("en", "test", "Test");
         assert_eq!(i18n.t("test"), "Test");
@@ -496,23 +488,18 @@ mod tests {
         let result = open_browser("https://example.com");
         let _ = result; // Just verify it compiles
 
-        // Profiler
         let _ = profiler_report();
 
-        // Text buffer
         let buffer = TextBuffer::new();
         assert!(buffer.is_empty());
 
-        // Undo history
         let history: UndoHistory<String> = UndoHistory::new();
         assert!(!history.can_undo());
         assert!(!history.can_redo());
 
-        // Selection
         let selection = Selection::new(10);
         assert_eq!(selection.index, 0);
 
-        // Table
         let table = Table::new();
         assert_eq!(table.total_width(), 0);
 
@@ -552,7 +539,6 @@ mod tests {
         let _ = vim_preset();
         let _ = KeymapConfig::default();
 
-        // Box layout
         let layout = BoxLayout::new(0, 0, 20, 10);
         let _ = layout;
 
@@ -570,7 +556,6 @@ mod tests {
         let dir2 = dir1;
         assert_eq!(dir1, dir2);
 
-        // `LocaleId` is a `String`
         let id: LocaleId = "en".to_string();
         assert_eq!(id, "en");
     }

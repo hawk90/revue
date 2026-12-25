@@ -569,8 +569,6 @@ fn test_palette_colors() {
     assert_eq!(material.len(), 30);
 }
 
-// Helper function tests
-
 #[test]
 fn test_helper() {
     let cp = color_picker().palette(ColorPalette::Material);

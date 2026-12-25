@@ -258,8 +258,6 @@ proptest! {
     }
 }
 
-// Selection
-
 /// A step of the selection proptest: a key, a call that starts or extends
 /// the selection, or one that edits or replaces the blocks
 #[derive(Clone, Debug)]
@@ -325,8 +323,6 @@ proptest! {
         prop_assert!(!editor.has_selection());
     }
 }
-
-// Dialogs
 
 fn dialog_key() -> impl Strategy<Value = Key> {
     prop_oneof![

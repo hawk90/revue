@@ -194,7 +194,6 @@ mod tests {
         assert_eq!(manager.depth(), 0);
     }
 
-    // Helper function tests
     #[test]
     fn test_screen_manager_helper() {
         let manager = screen_manager();

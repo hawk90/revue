@@ -735,8 +735,6 @@ mod tests {
         );
     }
 
-    // Additional screen manager core tests
-
     #[test]
     fn test_register_with_string() {
         let mut manager = ScreenManager::new();

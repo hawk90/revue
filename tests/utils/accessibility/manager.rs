@@ -387,8 +387,6 @@ fn test_accessibility_manager_clear() {
     assert!(mgr.focus().is_none());
 }
 
-// Helper function tests
-
 #[test]
 fn test_accessibility_manager_helper() {
     let mgr = accessibility_manager();

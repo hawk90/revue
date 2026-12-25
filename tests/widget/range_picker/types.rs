@@ -56,8 +56,6 @@ fn test_preset_range_common_length() {
     assert_eq!(common.len(), 8);
 }
 
-// PresetRange::calculate() tests - Today
-
 #[test]
 fn test_preset_range_calculate_today() {
     let today = Date::new(2024, 6, 15);
@@ -81,8 +79,6 @@ fn test_preset_range_calculate_today_last_of_month() {
     assert_eq!(start, today);
     assert_eq!(end, today);
 }
-
-// PresetRange::calculate() tests - Yesterday
 
 #[test]
 fn test_preset_range_calculate_yesterday_mid_month() {
@@ -169,8 +165,6 @@ fn test_preset_range_calculate_last_30_days_february_leap_year() {
     assert_eq!(start, Date::new(2024, 2, 15));
 }
 
-// PresetRange::calculate() tests - ThisWeek
-
 #[test]
 fn test_preset_range_calculate_this_week_sunday() {
     let today = Date::new(2024, 6, 12); // Wednesday
@@ -196,8 +190,6 @@ fn test_preset_range_calculate_this_week_saturday() {
     // Sunday June 9
     assert_eq!(start, Date::new(2024, 6, 9));
 }
-
-// PresetRange::calculate() tests - LastWeek
 
 #[test]
 fn test_preset_range_calculate_last_week() {
@@ -228,8 +220,6 @@ fn test_preset_range_calculate_last_week_month_boundary() {
     assert_eq!(start, Date::new(2024, 2, 25));
     assert_eq!(end, Date::new(2024, 3, 2));
 }
-
-// PresetRange::calculate() tests - ThisMonth
 
 #[test]
 fn test_preset_range_calculate_this_month() {
@@ -270,8 +260,6 @@ fn test_preset_range_calculate_this_month_february_non_leap_year() {
     assert_eq!(start, Date::new(2023, 2, 1));
     assert_eq!(end, today);
 }
-
-// PresetRange::calculate() tests - LastMonth
 
 #[test]
 fn test_preset_range_calculate_last_month_mid_year() {
@@ -315,8 +303,6 @@ fn test_preset_range_calculate_last_month_april() {
     assert_eq!(start, Date::new(2024, 4, 1));
     assert_eq!(end, Date::new(2024, 4, 30));
 }
-
-// PresetRange::calculate() tests - ThisYear
 
 #[test]
 fn test_preset_range_calculate_this_year() {

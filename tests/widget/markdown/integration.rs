@@ -580,8 +580,6 @@ fn test_markdown_builder_classes() {
     assert!(md.has_class("third"));
 }
 
-// View trait tests
-
 #[test]
 fn test_markdown_view_widget_type() {
     let md = Markdown::new("# Test");
@@ -721,8 +719,6 @@ fn test() {\n\
     let md = Markdown::new(content);
     assert!(md.line_count() >= 10);
 }
-
-// Builder method chaining tests
 
 #[test]
 fn test_markdown_builder_chain_complete() {

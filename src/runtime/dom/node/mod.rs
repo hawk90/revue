@@ -264,8 +264,6 @@ mod tests {
         assert_eq!(id.inner(), 42);
     }
 
-    // DomNode tests
-
     #[test]
     fn test_dom_node_new() {
         let meta = WidgetMeta::new("Text");

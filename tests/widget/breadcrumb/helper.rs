@@ -2,8 +2,6 @@
 
 use revue::widget::{breadcrumb, crumb};
 
-// Helper Function Tests
-
 #[test]
 fn test_breadcrumb_function() {
     let bc = breadcrumb();

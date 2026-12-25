@@ -460,8 +460,6 @@ fn test_pagination_default() {
     assert_eq!(p.get_current(), 1);
 }
 
-// Helper function tests
-
 #[test]
 fn test_helper_function() {
     let p = pagination(15);

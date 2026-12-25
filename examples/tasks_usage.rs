@@ -110,7 +110,6 @@ impl TasksDemo {
     fn tick(&mut self) -> bool {
         let mut updated = false;
 
-        // Poll tasks
         while let Some(result) = self.tasks.poll() {
             if result.id == "fetch_data" {
                 match result.result {
@@ -128,7 +127,6 @@ impl TasksDemo {
             }
         }
 
-        // Poll timers
         while let Some(id) = self.timer.poll_expired() {
             match id {
                 "clear_message" => {
@@ -144,7 +142,6 @@ impl TasksDemo {
             }
         }
 
-        // Poll event bus
         while let Some(event) = self.bus.poll() {
             match event.id {
                 "task:started" => {

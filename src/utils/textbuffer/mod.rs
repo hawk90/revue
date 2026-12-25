@@ -533,8 +533,6 @@ impl TextBuffer {
 mod tests {
     use super::*;
 
-    // Basic Tests
-
     #[test]
     fn test_new() {
         let buf = TextBuffer::new();

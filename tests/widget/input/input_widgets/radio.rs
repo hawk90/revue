@@ -539,8 +539,6 @@ fn test_radio_group_empty_string_option() {
     assert_eq!(rg.selected_value(), Some(""));
 }
 
-// Helper Function Tests
-
 #[test]
 fn test_radio_group_helper() {
     let rg = revue::widget::radio_group(vec!["A", "B"]);

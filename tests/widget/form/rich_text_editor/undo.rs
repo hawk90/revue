@@ -98,11 +98,9 @@ fn test_undo_redo_undo_cycle() {
     let mut editor = RichTextEditor::new();
     editor.insert_str("xyz");
     editor.undo();
-    // Content is "xy"
     editor.redo();
     // Content is "xyz"
     editor.undo();
-    // Content is "xy"
     assert_eq!(editor.get_content(), "xy");
 }
 

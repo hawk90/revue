@@ -997,8 +997,6 @@ fn test_invert_colors() {
     assert_eq!(cell.bg, Some(fg));
 }
 
-// Additional shape tests
-
 #[test]
 fn test_draw_box_no_top() {
     let mut buffer = test_buffer();

@@ -160,7 +160,6 @@ fn bench_dom_invalidate(c: &mut Criterion) {
         });
     });
 
-    // Invalidate + rebuild
     group.bench_function("invalidate_rebuild", |b| {
         let mut renderer = DomRenderer::new();
         renderer.build(&view);

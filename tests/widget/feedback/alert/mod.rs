@@ -457,8 +457,6 @@ fn test_alert_variant_all_variants() {
     assert!(row(&minimal, 1).trim().is_empty() && row(&minimal, 2).trim().is_empty());
 }
 
-// Helper Functions Tests
-
 #[test]
 fn test_alert_helper_function() {
     // The free helpers build the same alerts as the constructors

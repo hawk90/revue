@@ -56,8 +56,6 @@ fn test_search_bar_helper_function() {
     assert!(s.is_valid());
 }
 
-// Builder Method Tests
-
 #[test]
 fn test_search_bar_placeholder_builder() {
     let s = SearchBar::new().placeholder("Type here...");

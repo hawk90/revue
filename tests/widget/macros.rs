@@ -147,8 +147,6 @@ fn test_nested_layout() {
     );
 }
 
-// text!
-
 #[test]
 fn test_text_macro() {
     let t = text!("Hello");
@@ -248,8 +246,6 @@ fn test_text_macro_lowercase_color_without_semantic_arm() {
     assert_eq!(buffer.get(4, 0).unwrap().fg, None);
 }
 
-// bordered!
-
 #[test]
 fn test_bordered_macro() {
     let b = bordered![Text::new("Content")];
@@ -295,8 +291,6 @@ fn test_bordered_macro_rounded() {
     );
     assert!(rows(&render(&b, 20, 5))[0].starts_with('╭'));
 }
-
-// ui!
 
 #[test]
 #[allow(unused_parens)]

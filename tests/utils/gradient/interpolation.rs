@@ -108,8 +108,6 @@ fn test_lerp_hsl_long_takes_long_path() {
     let _ = result;
 }
 
-// interpolate function tests
-
 #[test]
 fn test_interpolate_rgb_mode() {
     let from = Color::rgb(255, 0, 0);

@@ -280,8 +280,6 @@ fn test_diagram_colors_clone() {
     assert_eq!(colors1.title, colors2.title);
 }
 
-// DiagramDirection
-
 #[test]
 fn test_diagram_direction_default_is_top_down() {
     assert_eq!(DiagramDirection::default(), DiagramDirection::TopDown);

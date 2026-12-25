@@ -541,8 +541,6 @@ CD",
         assert!(colors_match(&c1, &c2, 10));
     }
 
-    // VisualCapture tests
-
     #[test]
     fn test_capture_get_out_of_bounds() {
         let buffer = make_buffer("AB");

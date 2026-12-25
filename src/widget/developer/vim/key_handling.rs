@@ -252,8 +252,6 @@ impl VimState {
     }
 }
 
-// KEEP HERE - Private field access tests (the pending operator and count are private)
-
 #[cfg(test)]
 mod tests {
     use super::*;

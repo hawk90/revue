@@ -83,8 +83,6 @@ fn assert_height_agrees<V: View>(label: &str, view: &V, height: u16, must_show: 
     }
 }
 
-// Alert
-
 #[test]
 fn alert_height_matches_what_each_variant_paints() {
     for variant in [
@@ -118,8 +116,6 @@ fn outlined_alert_is_one_row_per_line_of_text() {
         2
     );
 }
-
-// Callout
 
 #[test]
 fn callout_height_matches_what_each_variant_paints() {
@@ -175,8 +171,6 @@ fn filled_callout_has_no_top_or_bottom_border_rows() {
         4
     );
 }
-
-// Card
 
 const BORDER_GLYPHS: &[char] = &[
     '┌', '┐', '└', '┘', '╭', '╮', '╰', '╯', '│', '├', '┤', '═', '║', '╔', '╗', '╚', '╝', '┃', '┏',
@@ -242,8 +236,6 @@ fn flat_card_still_takes_an_explicit_border_set_after_it() {
     let buffer = render_into(&c, 20, 4);
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╭');
 }
-
-// EmptyState
 
 #[test]
 fn empty_state_height_matches_what_each_variant_paints() {
@@ -318,8 +310,6 @@ fn figlet_fonts_render_as_many_lines_as_font_height_says() {
         );
     }
 }
-
-// Digits
 
 #[test]
 fn digits_height_matches_the_glyph_rows_it_paints() {

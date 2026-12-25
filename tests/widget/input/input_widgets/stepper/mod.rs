@@ -758,8 +758,6 @@ fn test_stepper_debug() {
     assert!(debug_str.contains("Stepper"));
 }
 
-// Helper Function Tests
-
 #[test]
 fn test_stepper_helper() {
     let s = stepper();

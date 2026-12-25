@@ -274,8 +274,6 @@ fn test_sidebar_width_zero() {
     );
 }
 
-// Sidebar::selected_id tests
-
 #[test]
 fn test_selected_id_none() {
     let sidebar = Sidebar::new();
@@ -287,8 +285,6 @@ fn test_selected_id_some() {
     let sidebar = Sidebar::new().selected("test_id");
     assert_eq!(sidebar.selected_id(), Some("test_id"));
 }
-
-// Sidebar::hovered_index tests
 
 #[test]
 fn test_hovered_index_default() {
@@ -309,8 +305,6 @@ fn test_hovered_index_custom() {
     assert_eq!(sidebar.hovered_index(), 5);
 }
 
-// Sidebar::is_collapsed tests
-
 #[test]
 fn test_is_collapsed_expanded_mode() {
     let sidebar = Sidebar::new().collapse_mode(CollapseMode::Expanded);
@@ -329,8 +323,6 @@ fn test_is_collapsed_auto_mode() {
     // Auto mode returns false in is_collapsed (determined at render time)
     assert!(!sidebar.is_collapsed());
 }
-
-// Sidebar::current_width tests
 
 #[test]
 fn test_current_width_expanded() {
@@ -359,8 +351,6 @@ fn test_current_width_auto() {
     // Auto mode returns expanded_width (actual determination at render time)
     assert_eq!(sidebar.current_width(), 20);
 }
-
-// Sidebar::visible_items tests
 
 #[test]
 fn test_visible_items_empty() {
@@ -460,8 +450,6 @@ fn test_visible_items_nested_depth() {
     );
 }
 
-// Sidebar::item_count tests
-
 #[test]
 fn test_item_count_empty() {
     let sidebar = Sidebar::new();
@@ -511,8 +499,6 @@ fn test_item_count_includes_expanded_children() {
     assert_eq!(sidebar.item_count(), 2);
 }
 
-// Sidebar::hover_down tests
-
 #[test]
 fn test_hover_down_empty() {
     let mut sidebar = Sidebar::new();
@@ -560,8 +546,6 @@ fn test_hover_down_skips_disabled() {
     assert_eq!(sidebar.hovered_index(), 2);
 }
 
-// Sidebar::hover_up tests
-
 #[test]
 fn test_hover_up_empty() {
     let mut sidebar = Sidebar::new();
@@ -607,8 +591,6 @@ fn test_hover_up_skips_disabled() {
     assert_eq!(sidebar.hovered_index(), 0);
 }
 
-// Sidebar::select_hovered tests
-
 #[test]
 fn test_select_hovered_empty() {
     let mut sidebar = Sidebar::new();
@@ -634,8 +616,6 @@ fn test_select_hovered_disabled() {
     sidebar.select_hovered();
     assert!(sidebar.selected_id().is_none());
 }
-
-// Sidebar::toggle_hovered tests
 
 #[test]
 fn test_toggle_hovered_empty() {
@@ -670,8 +650,6 @@ fn test_toggle_hovered_without_children() {
     // Toggling a leaf changes nothing
     assert_eq!(item_depths(&sidebar), vec![("item1".to_string(), 0)]);
 }
-
-// Sidebar::toggle_item tests
 
 #[test]
 fn test_toggle_item_by_id() {

@@ -233,8 +233,6 @@ fn test_http_client_clear() {
     assert_eq!(client.request().url(), "https://example.com");
 }
 
-// Scroll
-
 /// The scroll is bounded by the shown view's lines (#973): with no response
 /// there is nothing to scroll.
 #[test]
@@ -259,8 +257,6 @@ fn test_http_client_scroll() {
     client.scroll_up(20);
     assert_eq!(client.body_scroll_for_testing(), 0);
 }
-
-// History
 
 /// A client that has sent `urls` in order.
 fn sent(urls: &[&str]) -> HttpClient {

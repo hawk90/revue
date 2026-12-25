@@ -600,8 +600,6 @@ fn test_span_clone() {
     assert_eq!(span1.style.bold, span2.style.bold);
 }
 
-// Helper Functions Tests
-
 #[test]
 fn test_rich_text_helper() {
     let rt = rich_text();

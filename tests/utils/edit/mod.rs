@@ -98,8 +98,6 @@ fn backspace_and_delete_cross_line_breaks() {
     assert!(!at("ab", p(0, 2)).delete());
 }
 
-// Words
-
 fn word_stops(text: &str, forward: bool) -> Vec<usize> {
     let mut s = at(
         text,
@@ -460,8 +458,6 @@ fn read_only_text_moves_and_selects_but_does_not_change() {
     assert!(!s.undo());
 }
 
-// Keys
-
 #[test]
 fn the_standard_keys() {
     let mut s = EditState::multi_line().with_text("foo bar");
@@ -596,8 +592,6 @@ fn positions_convert_to_char_indices_and_back() {
     assert_eq!(s.pos_at_char(0, 99), EditPos::new(0, 4));
     assert_eq!(s.pos_at_char(9, 1), EditPos::new(1, 1));
 }
-
-// Pairs
 
 /// A closed pair goes in at every cursor over the selection, the cursor
 /// between; one undo step with the typing around it, and redo puts the

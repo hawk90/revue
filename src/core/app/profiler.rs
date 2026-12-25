@@ -615,7 +615,6 @@ pub struct MetricDiff {
     /// Sample count change
     pub count_change: i64,
 }
-// KEEP HERE - Private implementation tests (accesses private fields)
 
 #[cfg(test)]
 mod tests {
@@ -774,8 +773,6 @@ mod tests {
         assert!(summary.contains("FPS"));
         assert!(summary.contains("render"));
     }
-
-    // Additional profiler tests
 
     #[test]
     fn test_profiler_default() {

@@ -338,8 +338,6 @@ mod tests {
     use super::*;
     use crate::widget::data::calendar::Date;
 
-    // Focus navigation tests
-
     #[test]
     fn test_next_focus_start_to_end() {
         let mut picker = RangePicker::new();
@@ -523,8 +521,6 @@ mod tests {
         assert_eq!(picker.end_cursor_day, 21);
     }
 
-    // Month navigation tests
-
     #[test]
     fn test_prev_month_start_focus() {
         let mut picker = RangePicker::new()
@@ -571,8 +567,6 @@ mod tests {
         assert_eq!(picker.start.date.month, 2);
         assert_eq!(picker.start_cursor_day, 29);
     }
-
-    // Year navigation tests
 
     #[test]
     fn test_prev_year_start_focus() {
@@ -667,8 +661,6 @@ mod tests {
         // Should swap to ensure start <= end
         assert!(picker.start.date <= picker.end.date);
     }
-
-    // Preset navigation tests
 
     #[test]
     fn test_preset_up() {
@@ -822,8 +814,6 @@ mod tests {
         assert_eq!(picker.start_cursor_day, 22);
     }
 
-    // Key handling tests - Preset navigation
-
     #[test]
     fn test_handle_key_up_presets_focus() {
         let mut picker = RangePicker::new();
@@ -937,8 +927,6 @@ mod tests {
         assert!(!picker.handle_key(&Key::Enter));
     }
 
-    // Key handling tests - Preset focus ignores navigation keys
-
     #[test]
     fn test_handle_key_left_presets_focus_ignored() {
         let mut picker = RangePicker::new();
@@ -958,8 +946,6 @@ mod tests {
         assert!(!picker.handle_key(&Key::Char('[')));
         assert_eq!(picker.start.date.month, original_month);
     }
-
-    // Key handling tests - Unhandled keys
 
     #[test]
     fn test_handle_key_unhandled_char() {

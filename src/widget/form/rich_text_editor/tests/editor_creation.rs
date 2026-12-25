@@ -101,8 +101,6 @@ fn test_rich_text_editor_classes_with_spaces() {
         .contains(&"class1 class2 class3".to_string()));
 }
 
-// Builder method chain tests
-
 #[test]
 fn test_rich_text_editor_builder_chain_full() {
     let editor = RichTextEditor::new()

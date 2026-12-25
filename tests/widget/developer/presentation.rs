@@ -326,8 +326,6 @@ fn test_slide_align_default() {
     assert_eq!(SlideAlign::default(), SlideAlign::Center);
 }
 
-// Helper function tests
-
 #[test]
 fn test_presentation_helper() {
     let pres = presentation();

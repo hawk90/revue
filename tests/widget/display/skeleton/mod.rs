@@ -799,8 +799,6 @@ fn test_skeleton_large_frame_value() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '▒');
 }
 
-// StyledView Trait Tests
-
 #[test]
 fn test_skeleton_styled_view_set_id() {
     let mut s = Skeleton::new();

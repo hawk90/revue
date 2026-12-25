@@ -5,8 +5,6 @@ use revue::text::{
     BidiInfo, BidiRun, ResolvedDirection, RtlLayout, TextAlign, TextDirection,
 };
 
-// helpers.rs — detect_direction
-
 #[test]
 fn detect_direction_latin_text_returns_ltr() {
     assert_eq!(detect_direction("Hello world"), ResolvedDirection::Ltr);
@@ -59,8 +57,6 @@ fn detect_direction_digits_then_hebrew_returns_rtl() {
     assert_eq!(detect_direction("123 שלום"), ResolvedDirection::Rtl);
 }
 
-// helpers.rs — is_rtl_char
-
 #[test]
 fn is_rtl_char_arabic_returns_true() {
     assert!(is_rtl_char('م'));
@@ -86,8 +82,6 @@ fn is_rtl_char_digit_returns_false() {
     assert!(!is_rtl_char('5'));
 }
 
-// helpers.rs — contains_rtl
-
 #[test]
 fn contains_rtl_with_arabic_returns_true() {
     assert!(contains_rtl("Hello مرحبا world"));
@@ -102,8 +96,6 @@ fn contains_rtl_latin_only_returns_false() {
 fn contains_rtl_empty_returns_false() {
     assert!(!contains_rtl(""));
 }
-
-// helpers.rs — mirror_char
 
 #[test]
 fn mirror_char_parentheses() {
@@ -167,8 +159,6 @@ fn mirror_char_no_mirror_returns_same() {
     assert_eq!(mirror_char('Z'), 'Z');
     assert_eq!(mirror_char('5'), '5');
 }
-
-// helpers.rs — reverse_graphemes
 
 #[test]
 fn reverse_graphemes_ascii() {

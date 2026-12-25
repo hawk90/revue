@@ -190,8 +190,6 @@ impl super::CodeEditor {
     }
 }
 
-// KEEP HERE - Private helper method tests (handle_goto_input, handle_find_input)
-
 #[cfg(test)]
 mod tests {
     use super::super::CodeEditor;

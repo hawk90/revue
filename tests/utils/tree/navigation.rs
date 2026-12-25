@@ -163,8 +163,6 @@ fn test_tree_nav_toggle_non_collapsible() {
     assert!(!nav.is_collapsed(0));
 }
 
-// Navigation tests
-
 #[test]
 fn test_tree_nav_next_empty() {
     let mut nav = TreeNav::new();

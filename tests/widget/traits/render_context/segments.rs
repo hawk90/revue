@@ -89,8 +89,6 @@ fn test_draw_segments_sep_multi_char_separator() {
     assert_eq!(buffer.get(4, 0).unwrap().fg, Some(Color::CYAN));
 }
 
-// draw_key_hints
-
 #[test]
 fn test_draw_key_hints_empty() {
     let (buffer, end) = draw(10, |ctx| {

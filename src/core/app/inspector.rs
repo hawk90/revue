@@ -499,7 +499,6 @@ impl View for Inspector {
 pub fn inspector() -> Inspector {
     Inspector::new()
 }
-// KEEP HERE - Private implementation tests (accesses private fields)
 
 #[cfg(test)]
 mod tests {
@@ -611,8 +610,6 @@ mod tests {
 
         // Nothing is asserted: this only checks that render does not panic
     }
-
-    // Additional inspector tests
 
     #[test]
     fn test_inspector_default() {

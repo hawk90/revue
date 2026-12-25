@@ -30,8 +30,6 @@ fn x_anim() -> KeyframeAnimation {
         .keyframe(100, |k| k.set("x", 100.0))
 }
 
-// KeyframeAnimation
-
 #[test]
 fn test_keyframe_holds_at_zero_during_its_delay() {
     let time = MockTime::new();
@@ -168,8 +166,6 @@ fn test_keyframe_pause_and_resume_only_from_the_right_state() {
     assert_near(a.progress(), 0.5);
     assert_near(a.get("x"), 50.0);
 }
-
-// Tween
 
 #[test]
 fn test_tween_repeat_runs_the_same_way_again() {

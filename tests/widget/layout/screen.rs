@@ -703,8 +703,6 @@ fn test_screen_stack_view_meta() {
     assert!(meta.classes.contains("test-class"));
 }
 
-// StyledView trait tests
-
 #[test]
 fn test_screen_stack_styled_view_set_id() {
     let mut stack = ScreenStack::new();

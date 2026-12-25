@@ -55,7 +55,6 @@ impl View for CssShowcase {
     fn render(&self, ctx: &mut RenderContext) {
         vstack()
             .gap(1)
-            // Title
             .child(Text::new("CSS Features Showcase").class("title"))
             .child(Divider::new())
             // Colors section

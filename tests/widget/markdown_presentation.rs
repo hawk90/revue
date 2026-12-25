@@ -323,8 +323,6 @@ fn test_view_mode_partial_eq() {
     assert_ne!(ViewMode::Preview, ViewMode::Slides);
 }
 
-// MarkdownPresentation::from_slides tests
-
 #[test]
 fn test_from_slides() {
     let slides = vec![
@@ -382,8 +380,6 @@ fn test_code_fg() {
     assert_eq!(buffer.get(x, y).unwrap().fg, Some(Color::GREEN));
 }
 
-// MarkdownPresentation::current_slide tests
-
 #[test]
 fn test_current_slide() {
     let pres = MarkdownPresentation::new("# A\n---\n# B");
@@ -397,8 +393,6 @@ fn test_current_slide_empty() {
     assert!(pres.current_slide().is_none());
 }
 
-// MarkdownPresentation::slides tests
-
 #[test]
 fn test_slides() {
     let pres = MarkdownPresentation::new("# A\n---\n# B\n---\n# C");
@@ -411,16 +405,12 @@ fn test_slides_empty() {
     assert_eq!(pres.slides().len(), 0); // No slides for empty markdown
 }
 
-// MarkdownPresentation::source tests
-
 #[test]
 fn test_source() {
     let markdown = "# Hello\n\nWorld";
     let pres = MarkdownPresentation::new(markdown);
     assert_eq!(pres.source(), markdown);
 }
-
-// MarkdownPresentation::prev_slide tests
 
 #[test]
 fn test_prev_slide() {
@@ -438,15 +428,11 @@ fn test_prev_slide() {
     assert_eq!(pres.current_index(), 0);
 }
 
-// Helper function tests
-
 #[test]
 fn test_markdown_presentation_helper() {
     let pres = markdown_presentation("# Test");
     assert_eq!(pres.source(), "# Test");
 }
-
-// MarkdownPresentation Default tests
 
 #[test]
 fn test_default() {
@@ -487,8 +473,6 @@ fn test_clone() {
         Some(Color::BLACK)
     );
 }
-
-// Debug trait tests
 
 #[test]
 fn test_view_mode_debug() {

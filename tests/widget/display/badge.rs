@@ -10,8 +10,6 @@ use revue::widget::StyledView;
 use revue::widget::View;
 use revue::widget::{badge, dot_badge, Badge, BadgeShape, BadgeVariant};
 
-// BadgeVariant tests
-
 #[test]
 fn test_variant_default_colors() {
     let (bg, fg) = BadgeVariant::Default.colors();
@@ -270,8 +268,6 @@ fn test_badge_dot_with_custom_color() {
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.fg, Some(Color::MAGENTA));
 }
-
-// Helper function tests
 
 #[test]
 fn test_helper_badge() {
@@ -605,8 +601,6 @@ fn test_badge_inline_override_css() {
     assert_eq!(cell.bg, Some(Color::YELLOW));
 }
 
-// BadgeShape tests
-
 #[test]
 fn test_badge_shape_default_is_rounded() {
     let b = Badge::new("Test");
@@ -680,8 +674,6 @@ fn test_badge_render_emoji() {
     let cell = buffer.get(1, 0).unwrap();
     assert!(cell.bg.is_some());
 }
-
-// Chaining builder methods
 
 #[test]
 fn test_badge_builder_chain() {

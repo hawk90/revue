@@ -71,8 +71,6 @@ fn test_toast_priority_ordering() {
     );
 }
 
-// ToastEntry
-
 #[test]
 fn test_toast_entry_defaults() {
     let entry = ToastEntry::new(String::from("Owned message"), ToastLevel::Success);
@@ -373,8 +371,6 @@ fn test_toast_queue_paused_toasts_do_not_expire() {
     queue.tick();
     assert_eq!(queue.visible_count(), 0);
 }
-
-// Rendering
 
 #[test]
 fn test_toast_queue_render_empty_draws_nothing() {

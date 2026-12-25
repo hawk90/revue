@@ -457,13 +457,10 @@ mod tests {
             called_clone.fetch_add(1, Ordering::SeqCst);
         });
 
-        // Start tracking
         tracker.start_tracking(subscriber);
 
-        // Track a read
         tracker.track_read(signal_id);
 
-        // Stop tracking
         tracker.stop_tracking();
 
         assert_eq!(tracker.dependent_count(signal_id), 1);
@@ -546,7 +543,6 @@ mod tests {
 
         assert_eq!(tracker.dependent_count(signal_id), 1);
 
-        // Dispose the subscriber
         tracker.dispose_subscriber(sub_id);
 
         assert_eq!(tracker.dependent_count(signal_id), 0);

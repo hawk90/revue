@@ -342,8 +342,6 @@ fn test_role_table_not_landmark() {
     assert!(!Role::Table.is_landmark());
 }
 
-// Role trait implementation tests
-
 #[test]
 fn test_role_partial_eq() {
     assert_eq!(Role::Button, Role::Button);

@@ -450,8 +450,6 @@ mod tests {
         assert!(matches!(cloned, WorkerMessage::Complete(42)));
     }
 
-    // WorkerChannel tests
-
     #[test]
     fn test_channel_default() {
         let channel: WorkerChannel<i32> = WorkerChannel::default();
@@ -545,8 +543,6 @@ mod tests {
         let cloned = cmd.clone();
         assert!(matches!(cloned, WorkerCommand::Custom(s) if s == "test"));
     }
-
-    // WorkerSender tests
 
     #[test]
     fn test_sender_progress() {
@@ -643,8 +639,6 @@ mod tests {
         // Both senders share the same queue
         assert_eq!(channel.message_count(), 1);
     }
-
-    // WorkerReceiver tests
 
     #[test]
     fn test_receiver_recv_all() {

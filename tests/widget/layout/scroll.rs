@@ -664,8 +664,6 @@ fn test_scrollbar_position_middle() {
     assert!(thumb_found);
 }
 
-// View trait tests
-
 #[test]
 fn test_scroll_view_widget_type() {
     let sv = ScrollView::new();

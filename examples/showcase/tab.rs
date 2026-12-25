@@ -140,7 +140,6 @@ pub enum SubTab {
 }
 
 impl SubTab {
-    // Input sub-tabs
     pub const INPUT: [SubTab; 10] = [
         SubTab::Button,
         SubTab::InputField,
@@ -154,7 +153,6 @@ impl SubTab {
         SubTab::Masked,
     ];
 
-    // Display sub-tabs
     pub const DISPLAY: [SubTab; 8] = [
         SubTab::Text,
         SubTab::Status,
@@ -166,7 +164,6 @@ impl SubTab {
         SubTab::Typography,
     ];
 
-    // Chart sub-tabs
     pub const CHART: [SubTab; 6] = [
         SubTab::Bar,
         SubTab::Line,
@@ -176,7 +173,6 @@ impl SubTab {
         SubTab::Special,
     ];
 
-    // Data sub-tabs
     pub const DATA: [SubTab; 6] = [
         SubTab::Table,
         SubTab::Tree,
@@ -186,7 +182,6 @@ impl SubTab {
         SubTab::Viewer,
     ];
 
-    // Layout sub-tabs
     pub const LAYOUT: [SubTab; 6] = [
         SubTab::Border,
         SubTab::Stack,
@@ -196,7 +191,6 @@ impl SubTab {
         SubTab::Nav,
     ];
 
-    // Feedback sub-tabs
     pub const FEEDBACK: [SubTab; 5] = [
         SubTab::Modal,
         SubTab::Toast,
@@ -205,7 +199,6 @@ impl SubTab {
         SubTab::Overlay,
     ];
 
-    // Developer sub-tabs
     pub const DEVELOPER: [SubTab; 6] = [
         SubTab::Code,
         SubTab::Terminal,

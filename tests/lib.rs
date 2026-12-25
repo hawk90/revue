@@ -52,8 +52,6 @@ fn test_git_sha_is_valid() {
     }
 }
 
-// is_dev_build() function tests
-
 #[test]
 fn test_is_dev_build_returns_bool() {
     let result = is_dev_build();

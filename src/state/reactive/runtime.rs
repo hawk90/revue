@@ -79,7 +79,6 @@ mod tests {
         assert!(runtime.pending_effects.is_empty()); // accesses private field
     }
 
-    // Public API tests
     #[test]
     fn test_reactive_runtime_new() {
         let runtime = ReactiveRuntime::new();

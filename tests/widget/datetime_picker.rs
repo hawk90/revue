@@ -810,8 +810,6 @@ fn test_datetime_format_datetime12() {
     picker.render(&mut ctx);
 }
 
-// Helper Function Tests
-
 #[test]
 fn test_datetime_helper_datetime() {
     let picker = datetime_picker();

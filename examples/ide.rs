@@ -528,7 +528,6 @@ impl View for IdeApp {
             .tab_bar(Center, TabBar::Always)
             .tab_bar(Bottom, TabBar::Always);
 
-        // Header
         let header = hstack()
             .child_sized(
                 Text::new(" Revue IDE ").fg(Color::CYAN).bold(),
@@ -541,7 +540,6 @@ impl View for IdeApp {
                 .fg(Color::rgb(100, 100, 100)),
             );
 
-        // Main view
         let main_view = vstack()
             .child_sized(header, 1)
             .child(workbench)

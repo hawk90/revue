@@ -191,8 +191,6 @@ fn test_series_step() {
     assert_eq!(series.chart_type, ChartType::StepAfter);
 }
 
-// Series Clone trait
-
 #[test]
 fn test_series_clone() {
     let series1 = Series::new("Test")
@@ -206,8 +204,6 @@ fn test_series_clone() {
     assert_eq!(series1.color, series2.color);
     assert_eq!(series1.line_style, series2.line_style);
 }
-
-// Series Debug trait
 
 #[test]
 fn test_series_debug() {

@@ -236,8 +236,6 @@ fn test_tree_render_custom_bg() {
     assert_eq!(buffer.get(1, 1).unwrap().bg, Some(Color::BLACK));
 }
 
-// Indent
-
 #[test]
 fn test_tree_render_default_indent() {
     let tree = parent_with(vec![TreeNode::new("Child")]);

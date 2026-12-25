@@ -43,8 +43,6 @@ fn corner(buffer: &Buffer) -> Option<(u16, u16)> {
     })
 }
 
-// Enums
-
 #[test]
 fn test_popover_enum_defaults() {
     assert_eq!(PopoverPosition::default(), PopoverPosition::Bottom);

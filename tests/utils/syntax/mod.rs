@@ -519,8 +519,6 @@ fn test_highlight_nested_block_comment() {
     assert!(tokens.iter().any(|t| t.token_type == TokenType::Comment));
 }
 
-// highlight() helper tests
-
 #[test]
 fn test_highlight_empty_code() {
     let tokens = highlight("", "rust");
@@ -605,8 +603,6 @@ fn test_highlight_large_code() {
     let tokens = highlight(&code, "rust");
     assert_eq!(tokens.len(), 100);
 }
-
-// highlight_line() helper tests
 
 #[test]
 fn test_highlight_line_empty() {

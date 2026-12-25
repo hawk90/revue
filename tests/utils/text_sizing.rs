@@ -60,8 +60,6 @@ fn test_is_supported_caching() {
     assert_eq!(first, second);
 }
 
-// Additional text sizing tests
-
 #[test]
 fn test_size_ratio_all_tiers() {
     for tier in 1..=6 {

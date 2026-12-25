@@ -351,8 +351,6 @@ fn test_cursor_hidden_once_complete() {
     assert_eq!(render_rows(&stream, 5, 1)[0], "abc  ");
 }
 
-// Helper function tests
-
 #[test]
 fn test_ai_stream_helper() {
     let stream = ai_stream();

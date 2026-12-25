@@ -621,7 +621,6 @@ fn test_form_validation_scenario() {
         }
     }
 
-    // Valid form
     let valid_form = FormData {
         username: "john_doe".to_string(),
         email: "john@example.com".to_string(),
@@ -678,8 +677,6 @@ fn test_validation_error_display_for_user_messages() {
     assert!(messages[2].contains("not a valid email"));
     assert!(messages[3].contains("between 1 and 120"));
 }
-
-// ValidationError — new()
 
 #[test]
 fn validation_error_new_custom() {
@@ -948,8 +945,6 @@ fn custom_with_string_validation() {
     assert!(result.is_ok());
 }
 
-// Validatable trait
-
 /// Marker type to satisfy `Validatable::Error` bound (requires std::error::Error).
 /// The trait signature uses `ValidationResult<Self::Error>` = `Result<Self::Error, ValidationError>`,
 /// so the associated type is the *success* payload.
@@ -1017,8 +1012,6 @@ fn validatable_is_valid_delegates_to_validate() {
     assert!(valid.is_valid());
     assert!(!invalid.is_valid());
 }
-
-// ValidationError — clone
 
 #[test]
 fn validation_error_clone() {

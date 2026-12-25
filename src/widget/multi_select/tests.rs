@@ -166,7 +166,6 @@ fn test_multi_select_key_handling() {
     select.handle_key(&Key::Down);
     assert_eq!(select.dropdown_cursor, 1);
 
-    // Select
     select.handle_key(&Key::Enter);
     assert!(select.is_selected(1));
 

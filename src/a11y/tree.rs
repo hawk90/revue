@@ -570,8 +570,6 @@ impl Default for AccessibilityTreeBuilder {
     }
 }
 
-// KEEP HERE - Tests access private fields (TreeNode.id, role, name, state, etc.)
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -803,8 +801,6 @@ mod tests {
         assert!(tree.root().is_none());
         assert!(tree.focus_id().is_none());
     }
-
-    // Additional a11y tree tests
 
     #[test]
     fn test_tree_node_new_with_string_id() {

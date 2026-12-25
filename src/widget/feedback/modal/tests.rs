@@ -288,8 +288,6 @@ mod types {
         }
     }
 
-    // ModalButton Clone trait tests
-
     #[test]
     fn test_modal_button_clone() {
         let btn1 = ModalButton::new("Test").style(ModalButtonStyle::Primary);

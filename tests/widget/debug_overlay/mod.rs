@@ -468,8 +468,6 @@ fn test_perf_metrics_metrics_mut() {
     assert!(text(&render(&overlay)).contains("Layout: 5.00ms"));
 }
 
-// DebugConfig
-
 #[test]
 #[allow(deprecated)]
 fn test_debug_config_default() {
@@ -484,8 +482,6 @@ fn test_debug_config_default() {
     assert_eq!(config.max_height, 20);
     assert_eq!(config.opacity, 220);
 }
-
-// PerfMetrics
 
 #[test]
 fn test_perf_metrics_new() {
@@ -660,8 +656,6 @@ fn test_debug_event_clone() {
     assert!(matches!(cloned, DebugEvent::StateChange(ref s) if s == "focus"));
     assert_eq!(event_text(&event), event_text(&cloned));
 }
-
-// WidgetInfo
 
 #[test]
 fn test_widget_info_id() {

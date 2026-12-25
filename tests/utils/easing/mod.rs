@@ -382,8 +382,6 @@ fn test_interpolator_clone() {
     assert_eq!(cloned.easing, Easing::OutQuad);
 }
 
-// Easing behavior tests
-
 #[test]
 fn test_ease_in_slower_at_start() {
     // All ease-in functions should be slower at the start

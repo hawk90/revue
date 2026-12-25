@@ -34,8 +34,6 @@ fn march_2025() -> RangePicker {
     range_picker().range(Date::new(2025, 3, 1), Date::new(2025, 3, 31))
 }
 
-// Rendering
-
 #[test]
 fn test_range_picker_render_headers_and_summary() {
     let buffer = render(&march_2025(), 80, 12);

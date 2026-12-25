@@ -2,8 +2,6 @@
 
 use revue::widget::{StreamCursor, StreamStatus, TypingStyle};
 
-// TypingStyle enum trait tests
-
 #[test]
 fn test_typing_style_default() {
     assert_eq!(TypingStyle::default(), TypingStyle::Character);
@@ -36,8 +34,6 @@ fn test_typing_style_debug() {
     assert!(debug_str.contains("Chunk"));
 }
 
-// StreamCursor enum trait tests
-
 #[test]
 fn test_stream_cursor_default() {
     assert_eq!(StreamCursor::default(), StreamCursor::Block);
@@ -69,8 +65,6 @@ fn test_stream_cursor_debug() {
     let debug_str = format!("{:?}", StreamCursor::None);
     assert!(debug_str.contains("None"));
 }
-
-// StreamStatus enum trait tests
 
 #[test]
 fn test_stream_status_default() {

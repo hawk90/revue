@@ -41,8 +41,6 @@ fn test_backend_type_clone_copy() {
     assert_eq!(backend_type, copied);
 }
 
-// LoggingBackend Tests
-
 #[test]
 fn test_logging_backend_announce_order() {
     let backend = LoggingBackend::new();

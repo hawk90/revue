@@ -567,8 +567,6 @@ fn test_digits_render_lines_with_separator_formatted() {
     assert!(lines[0].contains(' '));
 }
 
-// Helper function tests
-
 #[test]
 fn test_helper_digits() {
     let d = digits(42);

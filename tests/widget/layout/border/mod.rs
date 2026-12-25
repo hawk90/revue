@@ -264,8 +264,6 @@ fn test_border_success_box() {
     assert_eq!(b.get_fg(), Some(Color::GREEN));
 }
 
-// Helper function tests
-
 #[test]
 fn test_border_helper() {
     let b = border();

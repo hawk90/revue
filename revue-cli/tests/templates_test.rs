@@ -136,8 +136,6 @@ fn unknown_project_template_has_no_files() {
     assert!(templates::project_files("").is_none());
 }
 
-// Theme templates
-
 #[test]
 fn theme_dracula_valid_css() {
     let css = templates::theme_dracula();
@@ -168,8 +166,6 @@ fn theme_catppuccin_valid_css() {
     let css = templates::theme_catppuccin();
     assert!(!css.is_empty());
 }
-
-// Component templates
 
 #[test]
 fn component_search_valid() {

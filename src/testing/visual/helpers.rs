@@ -17,8 +17,6 @@ pub fn parse_hex_color(s: &str) -> Option<(u8, u8, u8)> {
 mod tests {
     use super::*;
 
-    // parse_hex_color() helper tests
-
     #[test]
     fn test_parse_hex_color_rejects_non_ascii_and_signs() {
         // Six bytes, but slicing at 2 would split the 'é' (#863)

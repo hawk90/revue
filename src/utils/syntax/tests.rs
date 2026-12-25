@@ -12,7 +12,6 @@ fn test_language_keywords() {
     assert!(keywords.contains(&"let"));
     assert!(keywords.contains(&"mut"));
 
-    // Python keywords
     let keywords = Language::Python.keywords();
     assert!(keywords.contains(&"def"));
     assert!(keywords.contains(&"class"));
@@ -26,7 +25,6 @@ fn test_language_types() {
     assert!(types.contains(&"String"));
     assert!(types.contains(&"Vec"));
 
-    // Python types
     let types = Language::Python.types();
     assert!(types.contains(&"int"));
     assert!(types.contains(&"str"));

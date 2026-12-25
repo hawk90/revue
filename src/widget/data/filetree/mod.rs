@@ -1282,8 +1282,6 @@ mod tests {
         tree.render(&mut ctx);
     }
 
-    // Helper function tests
-
     #[test]
     fn test_file_tree_helper() {
         let tree = file_tree().entry(FileEntry::file("test", "/test"));

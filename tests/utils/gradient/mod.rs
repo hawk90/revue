@@ -115,8 +115,6 @@ fn test_gradient_alpha_interpolation() {
     assert!(mid.a > 120 && mid.a < 135);
 }
 
-// Spread Mode Tests
-
 #[test]
 fn test_spread_repeat() {
     let gradient = Gradient::linear(Color::RED, Color::BLUE).spread(SpreadMode::Repeat);

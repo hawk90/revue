@@ -458,8 +458,6 @@ fn test_sgr_bg_rgb_color() {
     );
 }
 
-// Terminal Behavior Tests
-
 #[test]
 fn test_terminal_line_wrapping() {
     let mut term = Terminal::new(10, 24);

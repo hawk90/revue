@@ -682,8 +682,6 @@ fn test_key_hint_helper() {
     assert_eq!(hint.description, "Save");
 }
 
-// Update Methods Tests
-
 #[test]
 fn test_update_left() {
     let mut bar = StatusBar::new().left_text("Original").left_text("Second");
@@ -799,8 +797,6 @@ fn test_update_right_invalid_index() {
     assert!(found);
 }
 
-// Clear Method Tests
-
 #[test]
 fn test_clear() {
     let mut bar = StatusBar::new()
@@ -817,8 +813,6 @@ fn test_clear() {
     bar.render(&mut ctx);
     assert!(buffer.get(0, 23).is_some());
 }
-
-// Render Tests - Basic
 
 #[test]
 fn test_statusbar_render_basic() {
@@ -1002,8 +996,6 @@ fn test_statusbar_render_all_alignments() {
     let cell_right = buffer.get(79, 23);
     assert!(cell_right.is_some());
 }
-
-// Render Tests - Key Hints
 
 #[test]
 fn test_statusbar_render_key_hints_two_row() {

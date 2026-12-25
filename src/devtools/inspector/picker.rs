@@ -438,8 +438,6 @@ mod tests {
         picker.render_overlay(&mut buffer, area, &nodes);
     }
 
-    // Additional picker tests
-
     #[test]
     fn test_component_picker_default() {
         let picker = ComponentPicker::default();

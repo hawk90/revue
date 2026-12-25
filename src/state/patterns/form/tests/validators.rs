@@ -41,7 +41,6 @@ fn test_email_validator_edge_cases() {
     assert!(validator("missing.at.com").is_err()); // no @
 }
 
-// Min length validator tests
 #[test]
 fn test_min_length() {
     let validator = Validators::min_length(3);
@@ -64,7 +63,6 @@ fn test_min_length_error_message() {
     assert!(err.message.contains("at least"));
 }
 
-// Max length validator tests
 #[test]
 fn test_max_length() {
     let validator = Validators::max_length(5);
@@ -88,7 +86,6 @@ fn test_max_length_error_message() {
     assert!(err.message.contains("at most"));
 }
 
-// Numeric validator tests
 #[test]
 fn test_numeric_validator() {
     let validator = Validators::numeric();
@@ -111,7 +108,6 @@ fn test_numeric_error_message() {
     assert!(err.message.contains("number"));
 }
 
-// Integer validator tests
 #[test]
 fn test_integer_validator() {
     let validator = Validators::integer();
@@ -134,7 +130,6 @@ fn test_integer_error_message() {
     assert!(err.message.contains("integer"));
 }
 
-// Min value validator tests
 #[test]
 fn test_min_value() {
     let validator = Validators::min_value(10.0);
@@ -164,7 +159,6 @@ fn test_min_value_error_message() {
     assert!(err.message.contains("at least"));
 }
 
-// Max value validator tests
 #[test]
 fn test_max_value() {
     let validator = Validators::max_value(10.0);
@@ -194,7 +188,6 @@ fn test_max_value_error_message() {
     assert!(err.message.contains("at most"));
 }
 
-// Contains validator tests
 #[test]
 fn test_contains_validator() {
     let validator = Validators::contains("@", "Must contain @");
@@ -215,7 +208,6 @@ fn test_contains_error_message() {
     assert_eq!(err.message, "Custom error message");
 }
 
-// Alphanumeric validator tests
 #[test]
 fn test_alphanumeric_validator() {
     let validator = Validators::alphanumeric();

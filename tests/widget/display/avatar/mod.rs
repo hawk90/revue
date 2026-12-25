@@ -579,8 +579,6 @@ fn test_avatar_render_large_middle_row() {
     assert_eq!(buffer.get(1, 1).map(|c| c.symbol), Some('J'));
 }
 
-// Render Tests - Icons
-
 #[test]
 fn test_avatar_render_icon_medium() {
     let mut buffer = Buffer::new(10, 1);

@@ -575,8 +575,6 @@ fn test_empty_state_render_minimal_custom_icon() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '●');
 }
 
-// Render tests - All state types
-
 #[test]
 fn test_empty_state_render_all_types_full() {
     let types = [
@@ -682,8 +680,6 @@ fn test_empty_state_render_all_types_minimal() {
         );
     }
 }
-
-// Render tests - All variants
 
 #[test]
 fn test_empty_state_render_all_variants() {

@@ -327,7 +327,6 @@ macro_rules! assert_snapshot {
         }
     }};
 }
-// KEEP HERE - Private implementation tests (accesses private fields)
 
 #[cfg(test)]
 mod tests {
@@ -440,8 +439,6 @@ mod tests {
         let snap = snapshot();
         assert!(!snap.config.snapshot_dir.as_os_str().is_empty());
     }
-
-    // Additional snapshot tests
 
     #[test]
     fn test_snapshot_config_snapshot_dir_builder() {

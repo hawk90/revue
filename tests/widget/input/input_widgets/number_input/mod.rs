@@ -818,8 +818,6 @@ fn test_number_input_clone() {
     assert_eq!(input.get_value(), 42.0);
 }
 
-// Helper Function Tests
-
 #[test]
 fn test_number_input_helper_basic() {
     let input = number_input().value(42.0);

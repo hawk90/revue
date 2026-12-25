@@ -79,8 +79,6 @@ fn assert_box(buffer: &Buffer, (x, y, w, h): (u16, u16, u16, u16)) {
     assert_eq!(box_cells(buffer), (w * h) as usize);
 }
 
-// Enums
-
 #[test]
 fn test_tooltip_enum_defaults() {
     assert_eq!(TooltipPosition::default(), TooltipPosition::Top);
@@ -370,8 +368,6 @@ fn test_tooltip_reset_delay_on_show() {
     }
     assert!(t.is_visible());
 }
-
-// Builder Methods Tests
 
 #[test]
 fn test_tooltip_builder_text() {
@@ -1158,8 +1154,6 @@ fn test_tooltip_tick_beyond_delay() {
     }
     assert!(t.is_visible());
 }
-
-// Helper Function Tests
 
 #[test]
 fn test_tooltip_helper_with_builder() {

@@ -301,8 +301,6 @@ impl View for Presentation {
     }
 }
 
-// KEEP HERE - tests of private render methods
-
 #[cfg(test)]
 mod tests {
     use super::*;

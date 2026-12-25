@@ -461,8 +461,6 @@ fn test_table_full_builder_chain() {
     assert_eq!(buffer.get(0, 1).unwrap().bg, Some(Color::BLUE));
 }
 
-// Column
-
 #[test]
 fn test_column_builder() {
     let col = Column::new("Test").width(15);

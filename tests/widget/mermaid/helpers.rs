@@ -16,8 +16,6 @@ fn edges(d: &Diagram) -> Vec<(&str, &str, Option<&str>)> {
         .collect()
 }
 
-// diagram()
-
 #[test]
 fn test_diagram_function() {
     let d = diagram();
@@ -40,8 +38,6 @@ fn test_diagram_builders() {
     assert_eq!(nodes(&d), vec![("A", "Start"), ("B", "End")]);
     assert_eq!(edges(&d), vec![("A", "B", None)]);
 }
-
-// flowchart()
 
 #[test]
 fn test_flowchart_with_simple_edge() {

@@ -154,8 +154,6 @@ fn test_boxed_view_delegates_render() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '#');
 }
 
-// Interactive defaults
-
 struct TestInteractive;
 
 impl View for TestInteractive {

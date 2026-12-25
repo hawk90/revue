@@ -581,7 +581,6 @@ pub fn router() -> Router {
 pub fn routes() -> RouteBuilder {
     RouteBuilder::new()
 }
-// KEEP HERE - Private implementation tests (accesses private fields)
 
 #[cfg(test)]
 mod tests {
@@ -770,8 +769,6 @@ mod tests {
         assert_eq!(route.meta.get("auth"), Some(&"required".to_string()));
         assert_eq!(route.meta.get("role"), Some(&"admin".to_string()));
     }
-
-    // Additional router tests
 
     #[test]
     fn test_route_new_with_string() {

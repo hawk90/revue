@@ -555,8 +555,6 @@ mod tests {
         assert_eq!(cloned.value(), 200);
     }
 
-    // Helper function tests
-
     #[test]
     fn test_mock_key_helper() {
         let event = mock_key(Key::Enter);

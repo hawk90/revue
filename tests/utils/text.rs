@@ -11,8 +11,6 @@ use revue::utils::text::{
     truncate, truncate_start, wrap_text,
 };
 
-// char_to_byte_index
-
 #[test]
 fn char_to_byte_index_ascii() {
     {
@@ -79,8 +77,6 @@ fn char_to_byte_index_out_of_bounds() {
     }
 }
 
-// char_to_byte_index_with_char
-
 #[test]
 fn char_to_byte_index_with_char_valid() {
     let s = "hello";
@@ -106,8 +102,6 @@ fn char_to_byte_index_with_char_korean() {
         assert_eq!(ch, Some('나'));
     }
 }
-
-// byte_to_char_index
 
 #[test]
 fn byte_to_char_index_ascii() {
@@ -159,8 +153,6 @@ fn byte_to_char_index_mid_char_boundary() {
     }
 }
 
-// char_count
-
 #[test]
 fn char_count_ascii() {
     assert_eq!(char_count("hello"), 5);
@@ -177,8 +169,6 @@ fn char_count_empty() {
 fn char_count_mixed() {
     assert_eq!(char_count("a😀b"), 3);
 }
-
-// char_slice
 
 #[test]
 fn char_slice_ascii() {
@@ -227,8 +217,6 @@ fn char_slice_end_beyond_len() {
     assert_eq!(char_slice("abc", 1, 100), "bc");
 }
 
-// insert_at_char
-
 #[test]
 fn insert_at_char_beginning() {
     let mut s = String::from("world");
@@ -257,8 +245,6 @@ fn insert_at_char_multibyte() {
     assert_eq!(s, "안녕하세요");
     assert_eq!(cursor, 2);
 }
-
-// remove_char_at
 
 #[test]
 fn remove_char_at_beginning() {
@@ -295,8 +281,6 @@ fn remove_char_at_multibyte() {
     assert_eq!(removed, Some('안'));
     assert_eq!(s, "녕");
 }
-
-// remove_char_range
 
 #[test]
 fn remove_char_range_middle() {
@@ -335,8 +319,6 @@ fn remove_char_range_korean() {
         assert_eq!(s, "안녕요");
     }
 }
-
-// truncate
 
 #[test]
 fn truncate_no_change() {
@@ -414,8 +396,6 @@ fn truncate_start_empty_input() {
     assert_eq!(truncate_start("", 5), "");
 }
 
-// center
-
 #[test]
 fn center_shorter_text() {
     let result = center("hi", 10);
@@ -440,8 +420,6 @@ fn center_exact_width() {
     assert_eq!(result, "abc");
 }
 
-// pad_left
-
 #[test]
 fn pad_left_shorter_text() {
     let result = pad_left("hi", 6);
@@ -458,8 +436,6 @@ fn pad_left_exact_width() {
     assert_eq!(result, "abc");
 }
 
-// pad_right
-
 #[test]
 fn pad_right_shorter_text() {
     let result = pad_right("hi", 6);
@@ -475,8 +451,6 @@ fn pad_right_exact_width() {
     let result = pad_right("abc", 3);
     assert_eq!(result, "abc");
 }
-
-// wrap_text
 
 #[test]
 fn wrap_text_empty() {
@@ -527,8 +501,6 @@ fn wrap_text_multiple_words_per_line() {
     // "a b c" fits in 5, "d e f" fits in 5
     assert_eq!(result, vec!["a b c", "d e f"]);
 }
-
-// split_fixed_width
 
 #[test]
 fn split_fixed_width_normal() {
@@ -616,8 +588,6 @@ fn wrap_text_cjk() {
     }
 }
 
-// repeat_char
-
 #[test]
 fn repeat_char_basic() {
     {
@@ -633,8 +603,6 @@ fn repeat_char_basic() {
 fn repeat_char_zero() {
     assert_eq!(repeat_char('x', 0), "");
 }
-
-// progress_bar
 
 #[test]
 fn progress_bar_zero() {
@@ -678,8 +646,6 @@ fn progress_bar_clamps_below_0() {
     assert!(result.chars().all(|c| c == '░'));
 }
 
-// progress_bar_precise
-
 #[test]
 fn progress_bar_precise_zero() {
     let result = progress_bar_precise(0.0, 10);
@@ -709,8 +675,6 @@ fn progress_bar_precise_partial_block() {
     assert_eq!(result.chars().count(), 10);
 }
 
-// More cases
-
 #[test]
 fn char_to_byte_index_mixed() {
     let s = "a한b";
@@ -718,8 +682,6 @@ fn char_to_byte_index_mixed() {
     assert_eq!(char_to_byte_index(s, 1), 1); // '한'
     assert_eq!(char_to_byte_index(s, 2), 4); // 'b'
 }
-
-// char_to_byte_index_with_char
 
 #[test]
 fn char_to_byte_index_with_char_basic() {
@@ -757,8 +719,6 @@ fn char_slice_out_of_bounds_start() {
     assert_eq!(char_slice("hi", 10, 20), "");
 }
 
-// insert_at_char
-
 #[test]
 fn insert_at_char_ascii() {
     let mut s = String::from("hllo");
@@ -782,8 +742,6 @@ fn insert_at_char_at_end() {
     assert_eq!(s, "abcd");
     assert_eq!(pos, 4);
 }
-
-// remove_char_at
 
 #[test]
 fn remove_char_at_ascii() {
@@ -809,8 +767,6 @@ fn remove_char_at_out_of_bounds() {
     assert_eq!(s, "abc");
 }
 
-// remove_char_range
-
 #[test]
 fn remove_char_range_basic() {
     let mut s = String::from("hello world");
@@ -825,14 +781,10 @@ fn remove_char_range_noop() {
     assert_eq!(s, "abc");
 }
 
-// truncate
-
 #[test]
 fn truncate_short_text() {
     assert_eq!(truncate("hi", 10), "hi");
 }
-
-// truncate_start
 
 #[test]
 fn truncate_start_short_text() {
@@ -866,8 +818,6 @@ fn pad_right_basic() {
     assert_eq!(display_width(&result), 5);
     assert!(result.starts_with("hi"));
 }
-
-// wrap_text
 
 #[test]
 fn wrap_text_basic() {

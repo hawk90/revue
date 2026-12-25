@@ -23,7 +23,6 @@ fn test_complete_form_workflow() {
     // Now valid (auto-computed)
     assert!(form.is_valid());
 
-    // Submit
     assert!(form.submit());
 
     let values = form.values();

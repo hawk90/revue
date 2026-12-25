@@ -287,8 +287,6 @@ fn test_draw_context_text_bold_truncated() {
     assert_eq!(row(&buffer, 0), "   bol    ");
 }
 
-// clear
-
 #[test]
 fn test_draw_context_clear() {
     let mut buffer = Buffer::new(10, 10);

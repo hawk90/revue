@@ -109,8 +109,6 @@ fn test_channel_split_behavior() {
     assert_eq!(receiver2.message_count(), 1);
 }
 
-// WorkerSender Tests
-
 #[test]
 fn test_sender_all_methods() {
     let channel: WorkerChannel<i32> = WorkerChannel::new();
@@ -169,8 +167,6 @@ fn test_sender_clone_independent() {
 
     assert_eq!(channel.message_count(), 2);
 }
-
-// WorkerReceiver Tests
 
 #[test]
 fn test_receiver_recv_all() {
@@ -250,8 +246,6 @@ fn test_receiver_clone() {
     assert_eq!(receiver1.message_count(), 1);
     assert_eq!(receiver2.message_count(), 1);
 }
-
-// WorkerCommand Tests
 
 #[test]
 fn test_command_all_variants() {

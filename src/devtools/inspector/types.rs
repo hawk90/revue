@@ -268,8 +268,6 @@ mod tests {
         assert_ne!(PickerMode::Active, PickerMode::Hovering);
     }
 
-    // Additional inspector types tests
-
     #[test]
     fn test_widget_node_clone() {
         let mut node = WidgetNode::new(1, "Button").widget_id("test").class("btn");

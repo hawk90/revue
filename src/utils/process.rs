@@ -25,8 +25,6 @@ pub(crate) fn spawn_reaped(
         .spawn(move || child.wait())
 }
 
-// KEEP HERE - `spawn_reaped` is crate-private
-
 #[cfg(test)]
 mod tests {
     use super::*;

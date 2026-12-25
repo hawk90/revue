@@ -10,8 +10,6 @@ use revue::widget::OptionItem;
 use revue::widget::OptionList;
 use revue::widget::OptionSeparatorStyle as SeparatorStyle;
 
-// Basic OptionList tests
-
 #[test]
 fn test_separators() {
     let list = OptionList::new()

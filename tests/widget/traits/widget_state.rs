@@ -53,8 +53,6 @@ fn test_widget_props_classes_vec() {
     assert_eq!(vec.len(), 2);
 }
 
-// WidgetState tests
-
 #[test]
 fn test_widget_state_new() {
     let state = WidgetState::new();
@@ -178,13 +176,11 @@ fn test_widget_state_state_colors() {
     assert_eq!(fg, base_fg);
     assert_eq!(bg, base_bg);
 
-    // Hovered state
     let state = WidgetState::new().hovered(true);
     let (fg, bg) = state.state_colors(base_fg, base_bg, hover_bg);
     assert_eq!(fg, base_fg);
     assert_eq!(bg, hover_bg);
 
-    // Disabled state
     let state = WidgetState::new().disabled(true);
     let (fg, bg) = state.state_colors(base_fg, base_bg, hover_bg);
     assert_eq!(fg, DISABLED_FG);

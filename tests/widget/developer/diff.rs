@@ -1452,8 +1452,6 @@ fn test_diff_list_like_content() {
     assert!(viewer.change_count() > 0);
 }
 
-// Large diffs
-
 #[test]
 fn test_diff_large_content_performance() {
     let left: Vec<String> = (1..=100).map(|i| format!("Line {}", i)).collect();

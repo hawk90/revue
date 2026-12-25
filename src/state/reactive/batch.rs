@@ -473,7 +473,6 @@ mod tests {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
 
-    // batch function tests
     #[test]
     fn test_batch_basic() {
         let mut executed = false;
