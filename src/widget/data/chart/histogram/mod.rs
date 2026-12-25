@@ -148,7 +148,7 @@ impl Histogram {
         self
     }
 
-    /// Set legend configuration
+    /// Set legend configuration. The histogram draws no legend.
     pub fn legend(mut self, legend: Legend) -> Self {
         self.legend = legend;
         self

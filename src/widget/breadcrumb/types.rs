@@ -28,7 +28,8 @@ impl BreadcrumbItem {
         self
     }
 
-    /// Set clickable state
+    /// Set whether the item is clickable, for the app to read: the widget does
+    /// not
     pub fn clickable(mut self, clickable: bool) -> Self {
         self.clickable = clickable;
         self

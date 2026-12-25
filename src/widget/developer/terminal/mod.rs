@@ -152,7 +152,7 @@ impl Terminal {
         self
     }
 
-    /// Set title
+    /// Set title. It is kept for the app and not drawn.
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.title = Some(title.into());
         self

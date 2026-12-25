@@ -25,7 +25,7 @@ impl Legend {
         self
     }
 
-    /// Set legend orientation
+    /// Set legend orientation. No chart reads it.
     pub fn orientation(mut self, orientation: LegendOrientation) -> Self {
         self.orientation = orientation;
         self

@@ -104,13 +104,15 @@ impl Grid {
         self
     }
 
-    /// Set horizontal alignment
+    /// Set horizontal alignment. The layout does not read it: an item always
+    /// fills its cell.
     pub fn justify_items(mut self, align: GridAlign) -> Self {
         self.justify_items = align;
         self
     }
 
-    /// Set vertical alignment
+    /// Set vertical alignment. The layout does not read it: an item always
+    /// fills its cell.
     pub fn align_items(mut self, align: GridAlign) -> Self {
         self.align_items = align;
         self

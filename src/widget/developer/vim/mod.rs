@@ -129,7 +129,8 @@ impl VimState {
         &self.register
     }
 
-    /// Set register content
+    /// Set register content. The key handling neither fills nor reads the
+    /// register: the app keeps it when it runs a yank or paste action.
     pub fn set_register(&mut self, content: impl Into<String>) {
         self.register = content.into();
     }

@@ -393,7 +393,7 @@ items:
     source:
       - FEATURES.md §2 Flexbox Layout / Justify & Align
     notes: 'Engine computes justify/align offsets, but Stack has no justify/align API and engine rects are not painted
-      from. Grid has justify_items/align_items for cells.'
+      from. Grid stores justify_items/align_items and does not read them.'
   - id: LAY-003
     title: Gap between children
     area: layout
