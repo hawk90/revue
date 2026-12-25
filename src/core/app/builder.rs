@@ -220,7 +220,7 @@ impl AppBuilder {
     /// Add a CSS stylesheet from file
     ///
     /// A file that cannot be read, is over
-    /// [`MAX_CSS_FILE_SIZE`](crate::constants::MAX_CSS_FILE_SIZE) or does not parse
+    /// [`MAX_CSS_FILE_SIZE`] or does not parse
     /// is logged and skipped.
     pub fn style(mut self, path: impl Into<PathBuf>) -> Self {
         let path = path.into();

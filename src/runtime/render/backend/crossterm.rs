@@ -28,7 +28,7 @@ use crate::Result;
 
 /// Crossterm-based terminal backend
 ///
-/// The [`Backend`](super::Backend) that ships with revue, for Windows, macOS, and
+/// The [`Backend`] that ships with revue, for Windows, macOS, and
 /// Linux. `App` does not use it: it draws through `Terminal`.
 pub struct CrosstermBackend<W: Write> {
     writer: W,
