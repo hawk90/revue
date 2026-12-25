@@ -11,7 +11,7 @@ revue = "3"  # enables: async, config
 
 | Feature | Dependencies | Purpose |
 |---------|-------------|---------|
-| `async` | `tokio` | Async runtime for background tasks, event loops |
+| `async` | `tokio` | `WorkerHandle::spawn` and the other helpers that run futures (the event loop itself does not use tokio) |
 | `config` | `serde`, `toml`, `dirs` | Configuration file loading and persistence |
 
 ## Preset Groups
@@ -38,7 +38,7 @@ revue = { version = "3", features = ["gui"] }
 |---------|-------------|---------|
 | `markdown` | `pulldown-cmark` | Markdown widget for rendering rich text |
 | `syntax-highlighting` | `tree-sitter-highlight` + 12 language parsers | Code syntax highlighting (Rust, Python, JS, Go, Bash, HTML, CSS, TOML, YAML, SQL, JSON, Markdown) |
-| `image` | `image`, `base64` | Terminal image display via Kitty protocol |
+| `image` | `image`, `base64` | Decodes and scales images, and encodes them for the Kitty protocol. The `Image` widget paints a placeholder; the app sends `Image::kitty_escape` itself (#2031) |
 | `qrcode` | `qrcode` | QR code generation widget |
 
 ### Utilities
@@ -57,7 +57,7 @@ revue = { version = "3", features = ["gui"] }
 | Feature | Dependencies | Purpose |
 |---------|-------------|---------|
 | `tracing` | `tracing` | Structured logging and diagnostics (the app installs its own subscriber) |
-| `devtools` | (none) | Developer tools UI overlay |
+| `devtools` | (none) | Turns the app's devtools flag on by default. The panels in `revue::devtools` compile without it, and the app draws them (see [App Builder](app-builder.md#devtoolsenabled)) |
 
 ## Recommendations by Use Case
 
@@ -101,15 +101,18 @@ revue = { version = "3", features = ["full"] }
 
 ## Build Impact
 
-The `syntax-highlighting` feature is the heaviest, pulling in 12 tree-sitter language parsers. If you only need a few languages, consider using the base framework and adding tree-sitter parsers manually.
+The `syntax-highlighting` feature pulls in 12 tree-sitter language parsers, which are C code to compile.
 
-| Configuration | Approximate Dependencies |
-|--------------|------------------------|
-| Default (`async`, `config`) | ~6 crates |
-| `std` | ~10 crates |
-| `gui` | ~15 crates |
-| `all-gui` | ~35 crates |
-| `full` | ~40+ crates |
+Crates in the whole dependency tree (`cargo tree` on macOS, 3.19.0; other platforms differ a little):
+
+| Configuration | Crates |
+|--------------|-------:|
+| No features | ~60 |
+| Default (`async`, `config`) | ~75 |
+| `std` | ~80 |
+| `all-gui` | ~140 |
+| `gui` | ~155 |
+| `full` | ~200 |
 
 ## Disabling Defaults
 

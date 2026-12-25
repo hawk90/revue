@@ -9,6 +9,10 @@ The animation system consists of two main modules:
 - **Style Animations** (`revue::style::animation`) - CSS-like keyframe animations, tweens, and widget presets
 - **Utility Animations** (`revue::utils`) - Spring physics, sequences, and timing utilities
 
+An animation here is a value that changes with time: it draws nothing and does not
+ask for a redraw. Read the value when an `Event::Tick` arrives, store it in the
+view, and return `true` from the event handler while the animation runs.
+
 ## Tween Animations
 
 Tweens interpolate between two values over time.
@@ -33,7 +37,7 @@ let progress = tween.progress(); // 0.0 to 1.0
 Easing controls the rate of change during animation:
 
 ```rust
-use revue::style::animation::easing;
+use revue::style::easing;
 
 let tween = Tween::new(0.0, 100.0, Duration::from_millis(500))
     .easing(easing::ease_out);  // Slow end
@@ -85,7 +89,7 @@ CSS @keyframes-style animations with multiple property interpolation.
 ### Basic Keyframes
 
 ```rust
-use revue::style::animation::{KeyframeAnimation, AnimationFillMode};
+use revue::style::{KeyframeAnimation, AnimationFillMode};
 
 let mut anim = KeyframeAnimation::new("fade-slide")
     .keyframe(0, |kf| kf
@@ -111,7 +115,7 @@ let x = anim.get("x");
 ### Animation Direction
 
 ```rust
-use revue::style::animation::AnimationDirection;
+use revue::style::AnimationDirection;
 
 let anim = KeyframeAnimation::new("bounce")
     .keyframe(0, |kf| kf.set("y", 0.0))
@@ -132,7 +136,7 @@ let anim = KeyframeAnimation::new("bounce")
 Controls behavior before/after animation:
 
 ```rust
-use revue::style::animation::AnimationFillMode;
+use revue::style::AnimationFillMode;
 
 let anim = KeyframeAnimation::new("appear")
     .keyframe(0, |kf| kf.set("opacity", 0.0))
@@ -193,7 +197,7 @@ if spring.is_settled() {
 ### Spring Presets
 
 ```rust
-let snappy = Spring::snappy();   // Fast, no bounce
+let snappy = Spring::snappy();   // Fast, almost no bounce
 let gentle = Spring::gentle();   // Slow, smooth
 let bouncy = Spring::bouncy();   // Oscillating
 let slow = Spring::slow();       // Very slow
@@ -216,13 +220,13 @@ spring.set_value(50.0);
 Animate multiple elements with cascading delays.
 
 ```rust
-use revue::style::animation::Stagger;
+use revue::style::Stagger;
 
 // 5 items, 100ms delay between each
 let stagger = Stagger::new(5, Duration::from_millis(100));
 
 // Create animations with staggered delays
-let animations = stagger.apply(|i| {
+let mut animations = stagger.apply(|i| {
     KeyframeAnimation::new(format!("item-{}", i))
         .keyframe(0, |kf| kf.set("opacity", 0.0).set("x", -20.0))
         .keyframe(100, |kf| kf.set("opacity", 1.0).set("x", 0.0))
@@ -255,7 +259,7 @@ Run multiple animations in parallel or sequence.
 ### Parallel Animations
 
 ```rust
-use revue::style::animation::AnimationGroup;
+use revue::style::AnimationGroup;
 
 let mut group = AnimationGroup::parallel()
     .with_animation(KeyframeAnimation::new("fade")
@@ -293,7 +297,7 @@ let total = group.total_duration();  // 500ms
 Manage complex animation sequences with named groups.
 
 ```rust
-use revue::style::animation::Choreographer;
+use revue::style::{widget_animations, Choreographer};
 
 let mut choreo = Choreographer::new();
 
@@ -332,7 +336,7 @@ if choreo.is_completed("list-items") {
 Pre-built animations for common widget effects.
 
 ```rust
-use revue::style::animation::widget_animations;
+use revue::style::widget_animations;
 
 // Fade animations
 let fade_in = widget_animations::fade_in(300);
@@ -474,8 +478,9 @@ Every built-in animation follows it: keyframe animations, CSS transitions, `Twee
 
 ```rust
 use revue::prelude::*;
-use revue::style::animation::{Stagger, KeyframeAnimation, AnimationFillMode, easing};
+use revue::style::{Stagger, KeyframeAnimation, AnimationFillMode, easing};
 use std::cell::RefCell;
+use std::time::Duration;
 
 struct AnimatedList {
     items: Vec<String>,
@@ -487,7 +492,8 @@ impl AnimatedList {
         let stagger = Stagger::new(items.len(), Duration::from_millis(50));
         let mut animations = stagger.apply(|i| {
             KeyframeAnimation::new(format!("item-{}", i))
-                .keyframe(0, |kf| kf.set("opacity", 0.0).set("x", -20.0))
+                // Each row slides in from 20 columns to the right
+                .keyframe(0, |kf| kf.set("opacity", 0.0).set("x", 20.0))
                 .keyframe(100, |kf| kf.set("opacity", 1.0).set("x", 0.0))
                 .duration(Duration::from_millis(300))
                 .easing(easing::ease_out_cubic)
@@ -527,6 +533,9 @@ impl View for AnimatedList {
     }
 }
 ```
+
+Return `true` for `Event::Tick` in the app's event handler, so that the list is
+drawn again while it moves.
 
 ## See Also
 

@@ -96,6 +96,15 @@ after:2024-01-01     // date after 2024-01-01
 before:2024-12-31    // date before 2024-12-31
 ```
 
+### Sorting and Paging
+
+```
+sort:name            // sort ascending by name
+sort:views:desc      // sort descending by views
+limit:10             // at most 10 results
+offset:20            // skip the first 20 (also `skip:20`)
+```
+
 ### Boolean Values
 
 ```
@@ -137,7 +146,7 @@ let query = Query::new()
 | `.matches_with(item, case)` | Same, with a [`Case`](#case-sensitivity) rule |
 | `.filter_items(items)` | Filter, sort, and paginate a slice |
 | `.filter_items_with(items, case)` | Same, with a [`Case`](#case-sensitivity) rule |
-| `.is_empty()` | True if no filters, sort, or limit set |
+| `.is_empty()` | True if no filters, sort, limit, or offset set |
 
 ## Filter Combinators
 
@@ -251,7 +260,8 @@ let query = Query::new()
     .sort_desc("created"); // Newest first
 ```
 
-Sorting works with String, Int, Float, and Date values. Items with missing field values sort after items with values.
+Sorting works with String, Int, Float, and Date values. In ascending order, items with a missing
+field value come last; `sort_desc` reverses the whole order, so there they come first.
 Strings sort ignoring case (`apple`, `Banana`, `cherry`), with strings that
 differ only in case in a fixed order; `Case::Sensitive` sorts by code point.
 
@@ -332,10 +342,11 @@ let list = VirtualList::new(items);
 
 ## Error Handling
 
-`Query::parse` returns a `Result<Query, ParseError>`:
+`Query::parse` returns a `Result<Query, ParseError>`. Only a malformed sort
+(a direction other than `asc` or `desc`, or no field) is an error today; other text it cannot read as a filter does not fail:
 
 ```rust
-match Query::parse("invalid:>:>syntax") {
+match Query::parse("sort:name:up") {
     Ok(query) => { /* use query */ }
     Err(e) => eprintln!("Parse error: {}", e),
 }

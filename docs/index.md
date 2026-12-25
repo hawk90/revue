@@ -62,10 +62,8 @@ impl Counter {
 impl View for Counter {
     fn render(&self, ctx: &mut RenderContext) {
         vstack()
-            .class("container")
-            .gap(1)
-            .child(Text::new(format!("Count: {}", self.count.get())).bold())
-            .child(Text::new("↑/↓ to change, q to quit").muted())
+            .child(Text::new(format!("Count: {}", self.count.get())).bold().class("count"))
+            .child(Text::new("↑/↓ to change, q to quit").class("hint"))
             .render(ctx);
     }
 }
@@ -73,10 +71,13 @@ impl View for Counter {
 
 ```css
 /* styles.css */
-.container {
-    padding: 2;
-    border: rounded cyan;
-    align-items: center;
+.count {
+    color: cyan;
+}
+
+.hint {
+    color: gray;
+    margin-top: 1;
 }
 ```
 
@@ -86,10 +87,10 @@ impl View for Counter {
 
 | Feature | Description |
 |:--------|:------------|
-| **CSS Styling** | External CSS files with variables, selectors, transitions, and hot reload |
-| **Reactive State** | Vue-inspired Signal/Computed/Effect system for automatic UI updates |
-| **100+ Widgets** | Inputs, tables, charts, markdown, images, and more |
-| **Hot Reload** | See CSS changes instantly without restarting |
+| **CSS Styling** | External CSS files with variables, selectors, and pseudo-classes |
+| **Reactive State** | Vue-inspired Signal/Computed/Effect system: derived values and side effects follow your state |
+| **100+ Widgets** | Inputs, tables, charts, markdown, and more |
+| **Hot Reload** | See CSS changes instantly without restarting (`hot-reload` feature) |
 | **Developer Tools** | Widget inspector, snapshot testing, and performance profiler |
 | **Single Binary** | Pure Rust, no runtime dependencies |
 
@@ -122,8 +123,8 @@ impl View for Counter {
 | [Animations](guides/animations.md) | Tween and keyframe animations |
 | [Drag & Drop](guides/drag-drop.md) | Drag and drop system |
 | [Plugins](guides/plugins.md) | Create and use plugins |
-| [CLI](guides/cli.md) | Command-line interface patterns |
-| [Error Handling](guides/error-handling.md) | Error management strategies |
+| [CLI](guides/cli.md) | The `revue` command: new projects, templates, dev server |
+| [Error Handling](guides/error-handling.md) | Errors, panics and terminal restoration |
 | [Routing](guides/routing.md) | Navigation and routing |
 | [Store](guides/store.md) | Centralized state management |
 | [Query](guides/query.md) | Query DSL for filtering, sorting and searching items |
@@ -150,16 +151,8 @@ impl View for Counter {
 
 ## Widget Catalog
 
-| Category | Widgets |
-|:---------|:--------|
-| **Layout** | vstack, hstack, grid, scroll, tabs, accordion, splitter, layers |
-| **Input** | input, textarea, select, checkbox, radio, switch, slider |
-| **Display** | text, markdown, table, tree, list, progress, badge, image |
-| **Feedback** | modal, toast, notification, tooltip, popover, alert |
-| **Charts** | barchart, line_chart, sparkline, heatmap, gauge |
-| **Advanced** | rich_text_editor, json_viewer, csv_viewer, diagram |
-
-> **100+ Widgets** — See the [feature registry](specs/features.yaml) for the complete list and status ([overview](FEATURES.md))
+100+ widgets. The [README](../README.md#widgets) lists the common ones by category; the
+[feature registry](specs/features.yaml) has the complete list and status ([overview](FEATURES.md)).
 
 ---
 

@@ -34,12 +34,12 @@ pub fn widget_preset() -> Widget {
 let btn = button("Click me");
 let chk = checkbox("Enable feature");
 let txt = text("Hello, world!");
-let img = image_from_file("path.png");
+let img = image_from_file("path.png")?; // `image` feature
 
 // With chaining
 let btn = button("Click")
     .variant(ButtonVariant::Primary)
-    .on_click(|_| println!("Clicked!"));
+    .icon('+');
 ```
 
 ### Implementation Template
@@ -119,14 +119,14 @@ impl ComplexWidget {
 let grid = DataGrid::new()
     .columns(vec![...])
     .data(data)
-    .selectable(true)
-    .sortable(true)
-    .filterable(true)
+    .row_numbers(true)
+    .zebra(true)
+    .multi_select(true)
     .virtual_scroll(true);
 
 let editor = CodeEditor::new()
     .language(Language::Rust)
-    .theme(SyntaxTheme::Dark)
+    .theme(SyntaxTheme::dark())
     .line_numbers(true)
     .auto_indent(true)
     .bracket_matching(true);
@@ -228,13 +228,11 @@ impl Widget {
         self.disabled = disabled;
         self
     }
-
-    pub fn on_click(mut self, f: impl Fn() + 'static) -> Self {
-        self.on_click = Some(Box::new(f));
-        self
-    }
 }
 ```
+
+There is no `on_click` builder: a widget reports a press as the return value of
+`handle_key` / `handle_mouse`, and the app's event handler acts on it.
 
 ## Migration Guide
 
@@ -290,7 +288,7 @@ The shape `Button` has, in `src/widget/input/input_widgets/button.rs`:
 pub struct Button {
     label: String,
     variant: ButtonVariant,
-    on_click: Option<Box<dyn Fn() + 'static>>,
+    // icon, colors, state, props ...
 }
 
 impl Button {
@@ -298,11 +296,6 @@ impl Button {
 
     pub fn variant(mut self, variant: ButtonVariant) -> Self {
         self.variant = variant;
-        self
-    }
-
-    pub fn on_click(mut self, f: impl Fn() + 'static) -> Self {
-        self.on_click = Some(Box::new(f));
         self
     }
 
@@ -320,25 +313,8 @@ pub fn button(label: impl Into<String>) -> Button {
 
 ### Complex Widget Implementation
 
-```rust
-// src/widget/data/datagrid/mod.rs
-
-impl DataGrid {
-    pub fn new() -> Self {
-        Self {
-            columns: Vec::new(),
-            data: Vec::new(),
-            selectable: false,
-            sortable: false,
-            filterable: false,
-            virtual_scroll: false,
-            // ... many more options
-        }
-    }
-
-    // Many builder methods...
-}
-```
+`DataGrid` (`src/widget/data/datagrid/core.rs`) has one `new()` that fills every
+option with its default, and a builder method for each option.
 
 ## Testing
 

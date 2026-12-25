@@ -105,8 +105,7 @@ Replace the current route (no history entry):
 
 ```rust
 router.replace("/login");
-// Cannot go back to previous route
-assert!(!router.can_go_back());
+// back() now skips the route that was replaced
 ```
 
 ### Back / Forward
@@ -131,7 +130,7 @@ if router.can_go_back() {
 Guards can prevent navigation:
 
 ```rust
-let router = DeclarativeRouter::new()
+let mut router = DeclarativeRouter::new()
     .route("/", "home", |_, _| {})
     .route("/admin", "admin", |_, _| {})
     .guard(|path, _params| {
@@ -144,7 +143,7 @@ let navigated = router.push("/admin");
 assert!(!navigated);
 ```
 
-Guards receive the target path, without its query, and the target's route parameters. They are asked by `push`, `replace`, `back`, `forward` and `go`. Multiple guards can be chained - all must return `true` for navigation to proceed.
+Guards receive the target path, without its query, and the target's route parameters. They are asked by `push`, `replace`, `back` and `forward` (and by `go`, which only the core `Router` has). Multiple guards can be chained - all must return `true` for navigation to proceed.
 
 ## Reactive State
 
@@ -161,7 +160,7 @@ let state = signal.get();
 // state.name    - Route name if matched (Option<String>)
 ```
 
-This integrates with Revue's reactive system - components that read the signal will automatically update when the route changes.
+Computed values and effects that read the signal follow the route. The screen shows the new route on the next draw, so return `true` from the event handler after navigating.
 
 ## Hook Helpers
 

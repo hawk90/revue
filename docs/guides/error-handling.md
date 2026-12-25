@@ -1,6 +1,10 @@
 # Error Handling Guidelines
 
-This guide defines the standard error handling patterns for revue.
+This guide defines the standard error handling patterns for revue, and what revue
+does with panics and signals.
+
+The functions in the pattern examples (`load_config`, `process_file`, ...) are
+made up to show the pattern; they are not part of revue.
 
 ## Overview
 
@@ -28,7 +32,7 @@ pub fn read_file(path: &Path) -> io::Result<String> {
 
 ### Custom Error Types
 
-Use `thiserror` for domain-specific errors:
+Use `thiserror` for domain-specific errors. This is revue's own, in `src/lib.rs`:
 
 ```rust
 use thiserror::Error;
@@ -79,7 +83,7 @@ pub fn parse_css(input: &str) -> Result<StyleSheet> {
 
 /// Render a widget to a buffer
 pub fn render(widget: &dyn View, buffer: &mut Buffer) -> Result<()> {
-    if buffer.is_empty() {
+    if buffer.width() == 0 || buffer.height() == 0 {
         return Err(Error::Render("Buffer cannot be empty".to_string()));
     }
     // ...
@@ -94,23 +98,21 @@ For internal functions, use the most appropriate type:
 ```rust
 // Recoverable error - use Result
 fn parse_color(value: &str) -> Result<Color> {
-    if value.starts_with('#') {
-        Color::from_hex(value)
-            .map_err(|_| Error::Other(anyhow::anyhow!("Invalid hex color: {}", value)))
-    } else {
-        Color::from_name(value)
-            .ok_or_else(|| Error::Other(anyhow::anyhow!("Unknown color name: {}", value)))
-    }
+    let hex = value.strip_prefix('#')
+        .ok_or_else(|| Error::Other(anyhow::anyhow!("Not a hex color: {}", value)))?;
+    u32::from_str_radix(hex, 16)
+        .map(Color::hex)
+        .map_err(|_| Error::Other(anyhow::anyhow!("Invalid hex color: {}", value)))
 }
 
 // Optional value - use Option
-fn get_widget(id: WidgetId) -> Option<&Widget> {
-    widgets.get(&id)
+fn get_widget(&self, id: WidgetId) -> Option<&Widget> {
+    self.widgets.get(&id)
 }
 
 // Truly invariant - use expect (with clear message)
 fn get_parent(&self) -> &Widget {
-    self.parent.expect("Widget must have a parent (invariant violated)")
+    self.parent.as_ref().expect("Widget must have a parent (invariant violated)")
 }
 ```
 
@@ -119,14 +121,11 @@ fn get_parent(&self) -> &Widget {
 Provide context when converting errors:
 
 ```rust
-use anyhow::Context;
-
 pub fn load_config(path: &Path) -> Result<Config> {
-    let content = std::fs::read_to_string(path)
-        .map_err(|e| Error::Io(e))?
+    let content = std::fs::read_to_string(path)?; // becomes Error::Io
+    content
         .parse::<Config>()
-        .map_err(|e| Error::Other(anyhow::anyhow!("Failed to parse config from {}: {}", path.display(), e)))?;
-    Ok(content)
+        .map_err(|e| Error::Other(anyhow::anyhow!("Failed to parse config from {}: {}", path.display(), e)))
 }
 ```
 
@@ -150,10 +149,10 @@ pub fn process_file(input: &Path) -> Result<Output> {
 Convert errors with `map_err`:
 
 ```rust
-fn read_user_config() -> Result<Config> {
+fn read_user_config() -> Result<String> {
     let path = get_config_path();
     std::fs::read_to_string(&path)
-        .map_err(|e| Error::Io(e))
+        .map_err(|e| Error::Other(anyhow::anyhow!("{}: {}", path.display(), e)))
 }
 ```
 
@@ -164,14 +163,14 @@ For complex error chains, use `anyhow`:
 ```rust
 use anyhow::Context;
 
-pub fn load_theme(path: &Path) -> Result<Theme> {
+pub fn load_settings(path: &Path) -> Result<MyConfig> {
     let content = std::fs::read_to_string(path)
-        .context("Failed to read theme file")?;
+        .context("Failed to read settings file")?;
 
-    let theme: Theme = serde_json::from_str(&content)
-        .context("Failed to parse theme JSON")?;
+    let settings: MyConfig = serde_json::from_str(&content)
+        .context("Failed to parse settings JSON")?;
 
-    Ok(theme)
+    Ok(settings)
 }
 ```
 
@@ -246,10 +245,10 @@ fn test_parse_css_success() {
 Provide fallbacks when possible:
 
 ```rust
-pub fn load_or_default_theme(path: &Path) -> Theme {
-    load_theme(path).unwrap_or_else(|e| {
-        eprintln!("Warning: failed to load theme from {:?}: {}, using default", path, e);
-        Theme::default()
+pub fn load_or_default_settings(path: &Path) -> MyConfig {
+    load_settings(path).unwrap_or_else(|e| {
+        eprintln!("Warning: failed to load settings from {:?}: {}, using default", path, e);
+        MyConfig::default()
     })
 }
 ```

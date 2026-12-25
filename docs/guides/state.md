@@ -87,6 +87,8 @@ An effect runs once when created, then after every change to what it read.
 them:
 
 ```rust
+use revue::reactive::batch;
+
 let first = signal("Ada".to_string());
 let last = signal("Lovelace".to_string());
 let _greeting = effect({
@@ -103,7 +105,7 @@ batch(|| {
 Inside a batch, values change at once: reading a signal, or a computed value
 derived from it, gives the new value. Effects and `Signal::subscribe`
 callbacks wait until the outermost batch ends and then run once each.
-`flush()` runs them early without ending the batch. `SignalVec` diff
+`flush()` (also in `revue::reactive`) runs them early without ending the batch. `SignalVec` diff
 subscribers are not deferred, since each diff describes its own change.
 
 ## Async State
@@ -116,6 +118,9 @@ let (data, reload) = use_async(|| {
     fetch_data()
 });
 
+// Nothing runs until the trigger is called; call it again to reload
+reload();
+
 // Check state
 match data.get() {
     AsyncState::Idle => {},
@@ -127,12 +132,18 @@ match data.get() {
 
 ### Polling
 
-For periodic updates:
+`use_async_poll` hands the result over only when you ask for it. It does not repeat
+by itself; call `start()` again for a new run:
 
 ```rust
-let stats = use_async_poll(Duration::from_secs(1), || {
+let (stats, start, poll) = use_async_poll(|| {
     fetch_system_stats()
 });
+
+start();
+
+// In the event handler, on `Event::Tick`: true once the result is in `stats`
+let done = poll();
 ```
 
 ### Immediate Execution
@@ -168,9 +179,9 @@ if form.submit() {
 ### Search State
 
 ```rust
-use revue::patterns::SearchState;
+use revue::patterns::{SearchMode, SearchState};
 
-let search = SearchState::new()
+let mut search = SearchState::new()
     .mode(SearchMode::Fuzzy);
 
 search.set_query("hello");
@@ -182,9 +193,8 @@ let results = search.filter(&items, |i| i.name.clone());
 ```rust
 use revue::patterns::NavigationState;
 
-let nav = NavigationState::new("/home");
+let mut nav = NavigationState::new("/home");
 
-nav.push("/home");
 nav.push("/settings");
 nav.back();  // Returns to /home
 ```
@@ -252,7 +262,7 @@ let _render = effect(move || {
 
 ## Stores
 
-For application-wide state management with actions and getters, see the [Store Guide](store.md). Stores build on Signals to provide a Pinia-inspired pattern for organizing related state into singleton containers with devtools integration.
+For application-wide state management with actions and getters, see the [Store Guide](store.md). Stores build on Signals to provide a Pinia-inspired pattern for organizing related state into singleton containers.
 
 ## Example: Todo App State
 
@@ -272,11 +282,11 @@ impl TodoApp {
         }
     }
 
-    fn filtered_todos(&self) -> Vec<&Todo> {
+    fn filtered_todos(&self) -> Vec<Todo> {
         let todos = self.todos.get();
         let filter = self.filter.get();
 
-        todos.iter().filter(|t| match filter {
+        todos.into_iter().filter(|t| match filter {
             Filter::All => true,
             Filter::Active => !t.completed,
             Filter::Completed => t.completed,

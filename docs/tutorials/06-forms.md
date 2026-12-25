@@ -192,7 +192,7 @@ impl View for MyForm {
         // Render each field
         for name in self.form.field_names() {
             if let Some(field) = self.form.get(name) {
-                let is_focused = self.form.focused().as_deref() == Some(name);
+                let is_focused = self.form.focused().as_deref() == Some(name.as_str());
                 let value = field.value();
                 let errors = field.errors();
                 let is_valid = field.is_valid();
@@ -214,7 +214,7 @@ impl View for MyForm {
                 let mut field_view = vstack()
                     .child(hstack().gap(1)
                         .child(status)
-                        .child(Text::new(field.label).bold()))
+                        .child(Text::new(&field.label).bold()))
                     .child(Text::new(if value.is_empty() {
                         &field.placeholder
                     } else {
@@ -363,6 +363,7 @@ For complex forms, break them into steps:
 ```rust
 use revue::prelude::*;
 use revue::patterns::form::FormState;
+use std::collections::HashMap;
 
 struct MultiStepForm {
     step: usize,
@@ -440,139 +441,113 @@ impl MultiStepForm {
 
 ### Dynamic Fields
 
-Add or remove fields at runtime:
+A `FormState` has a fixed set of fields. To add or remove one, build the form
+again from your own data. A field does not give its validators back, so declare
+them again too:
 
 ```rust
 use revue::prelude::*;
-use revue::patterns::form::{FormState, FormFieldBuilder};
+use revue::patterns::form::FormState;
+use std::collections::HashMap;
 
 struct DynamicForm {
     form: FormState,
-    field_count: usize,
+    items: usize,
 }
 
 impl DynamicForm {
     fn new() -> Self {
-        let mut form = FormState::new()
-            .field("title", |f| f.label("Title").required())
-            .build();
+        Self { form: Self::build(0, &HashMap::new()), items: 0 }
+    }
 
-        Self {
-            form,
-            field_count: 0,
+    /// Build the form with `items` item fields, keeping the values typed so far
+    fn build(items: usize, values: &HashMap<String, String>) -> FormState {
+        let value = |name: &str| values.get(name).cloned().unwrap_or_default();
+
+        let mut builder = FormState::new().field("title", |f| f
+            .label("Title")
+            .required()
+            .initial_value(value("title")));
+        for i in 1..=items {
+            let name = format!("item_{i}");
+            builder = builder.field(&name, |f| f
+                .label(format!("Item {i}"))
+                .initial_value(value(&name)));
         }
+        builder.build()
     }
 
     fn add_field(&mut self) {
-        self.field_count += 1;
-        let name = format!("item_{}", self.field_count);
-
-        // Rebuild form with new field
-        let mut builder = FormState::new();
-        for (field_name, field) in self.form.iter() {
-            builder = builder.field(field_name, |f| {
-                let f = f.label(field.label)
-                    .placeholder(&field.placeholder)
-                    .initial_value(&field.value());
-                if field.field_type == FieldType::Integer {
-                    f.integer()
-                } else {
-                    f.text()
-                }
-            });
-        }
-
-        builder = builder.field(&name, |f| f
-            .label(format!("Item {}", self.field_count))
-            .text());
-
-        self.form = builder.build();
+        self.items += 1;
+        self.form = Self::build(self.items, &self.form.values());
     }
 
     fn remove_field(&mut self) {
-        if self.field_count > 0 {
-            let name = format!("item_{}", self.field_count);
-            // Note: FormState doesn't support direct field removal
-            // You would need to rebuild the form without that field
-            self.field_count -= 1;
-        }
+        self.items = self.items.saturating_sub(1);
+        self.form = Self::build(self.items, &self.form.values());
     }
 }
 ```
 
+The new form starts untouched and without focus, and `reset()` now goes back to
+the kept values.
+
 ### Conditional Validation
 
-Validate fields based on other field values:
-
-```rust
-use revue::patterns::form::FormState;
-use revue::validation::{ValidationError, Validator};
-
-let form = FormState::new()
-    .field("has_shipping", |f| f.label("Require shipping?"))
-    .field("address", |f| f
-        .label("Shipping Address")
-        .rule(Validator::new(|value| {
-            // Only validate if has_shipping is "true"
-            if let Ok(shipping) = std::env::var("has_shipping") {
-                if shipping == "true" && value.is_empty() {
-                    return Err(ValidationError::new(
-                        "required",
-                        "Address required when shipping is enabled",
-                    ));
-                }
-            }
-            Ok(())
-        })))
-    .build();
-
-// In your handler, set the environment variable or use shared state
-// when has_shipping changes
-```
-
-### Form with Hot Reload
-
-Integrate forms with CSS hot reload for instant styling updates:
+Validate a field based on other state. Errors are a computed value, so a
+validator that reads a `Signal` runs again when that signal changes:
 
 ```rust
 use revue::prelude::*;
 use revue::patterns::form::FormState;
+use revue::validation::{ValidationError, Validator};
 
-fn main() -> Result<()> {
-    let mut app = App::builder()
-        .style("styles.css")
-        .hot_reload(true)  // Enable hot reload
-        .devtools(true)    // Set the devtools flag (see revue::devtools)
-        .build();
+let needs_shipping = signal(false);
 
-    app.run(MyForm::new(), handler)?;
-    Ok(())
-}
+let form = FormState::new()
+    .field("address", |f| {
+        let needs_shipping = needs_shipping.clone();
+        f.label("Shipping Address")
+            .rule(Validator::new(move |value| {
+                if needs_shipping.get() && value.is_empty() {
+                    Err(ValidationError::new(
+                        "required",
+                        "Address required when shipping is enabled",
+                    ))
+                } else {
+                    Ok(())
+                }
+            }))
+    })
+    .build();
+
+assert!(form.is_valid());
+needs_shipping.set(true);
+assert!(!form.is_valid());
 ```
 
+### Styling a Form
+
+Give the widgets of the form classes, such as
+`Border::single().class("form-field")` and
+`Text::new(error.message).class("form-error")`, and style them in the app's
+stylesheet:
+
 ```css
-/* styles.css */
 .form-field {
     border: rounded gray;
-    padding: 1;
     margin: 1 0;
-}
-
-.form-field:focus {
-    border: double cyan;
 }
 
 .form-error {
     color: red;
-    margin: 0 0 0 2;
-}
-
-.form-valid {
-    color: green;
+    margin-left: 2;
 }
 ```
 
-Now when you edit `styles.css`, the form styling updates instantly without restarting!
+`:focus` does not follow `form.focus(..)`, which is the form's own focus. Add a
+class to the focused field instead. For editing the stylesheet while the app
+runs, see [App Builder › hot_reload](../guides/app-builder.md#hot_reloadenabled).
 
 ### Form Sections
 
@@ -582,6 +557,7 @@ Group related fields together:
 use revue::prelude::*;
 use revue::patterns::form::FormState;
 use revue::validation::Validator;
+use std::collections::HashMap;
 
 struct SectionedForm {
     personal: FormState,
@@ -638,21 +614,20 @@ impl LargeForm {
     }
 }
 
-// 2. Batch updates to avoid multiple re-renders
+// 2. Set several fields, then redraw once: `set_value` does not redraw, and
+// errors are computed only when they are read
 impl LargeForm {
     fn update_multiple_fields(&mut self) {
-        // Collect all changes
         let updates = vec![
             ("field1", "value1"),
             ("field2", "value2"),
             ("field3", "value3"),
         ];
 
-        // Apply all at once
         for (field, value) in updates {
             self.form.set_value(field, value);
         }
-        // Single re-render after all updates
+        // Return `true` from the event handler for the one redraw
     }
 }
 

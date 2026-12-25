@@ -8,9 +8,12 @@ Revue's reactive system is inspired by Vue.js:
 
 | Primitive | Purpose |
 |-----------|---------|
-| `Signal<T>` | Reactive value that triggers updates when changed |
-| `Computed<T>` | Derived value that auto-updates when dependencies change |
+| `Signal<T>` | Reactive value: a change reaches everything that depends on it |
+| `Computed<T>` | Derived value, computed again when read after a dependency changed |
 | `Effect` | Side effect that runs when dependencies change |
+
+A signal does not redraw the screen by itself: the event handler returns `true`
+to ask for a redraw.
 
 ## Signal
 
@@ -165,6 +168,9 @@ let _announcer = effect(move || {
 Here's a complete example using all three:
 
 ```rust
+use revue::prelude::*;
+use revue::reactive::Effect; // not in the prelude
+
 struct Form {
     name: Signal<String>,
     email: Signal<String>,

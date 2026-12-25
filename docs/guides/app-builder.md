@@ -11,7 +11,7 @@ fn main() -> Result<()> {
     let mut app = App::builder()
         .plugin(MyPlugin::new())
         .style("styles.css")
-        .hot_reload(true)
+        .hot_reload(true)  // needs the `hot-reload` feature
         .devtools(true)
         .build();
 
@@ -34,13 +34,17 @@ let builder = App::builder();
 - `hot_reload`: `false`
 - `devtools`: `true` (when `devtools` feature is enabled)
 - `mouse_capture`: `true`
+- `dom_from_render`: `true`
+- `css_layout`: `true`
+- `incremental_dom`: `false`
+- `tab_navigation`: `false`
 
 ### plugin(P)
 
 Registers a plugin to extend application functionality.
 
 ```rust
-use revue::plugin::LoggerPlugin;
+use revue::plugin::{LoggerPlugin, PerformancePlugin};
 
 App::builder()
     .plugin(LoggerPlugin::new().verbose(true))
@@ -69,7 +73,7 @@ Adds inline CSS styles directly.
 App::builder()
     .css(r#"
         .container {
-            padding: 2;
+            margin: 1;
             border: rounded cyan;
         }
     "#)
@@ -252,9 +256,19 @@ from outside. All three track whether the stylesheet specified them, so
 `gap: 0` closes a gap the builder opened rather than reading as "said nothing".
 
 Not applied: `padding`, which insets a widget's content and would move the
-border of a widget that draws one; and `flex-*` / `grid-template-*`, which the
-container computes itself. 4.0 moves them onto one layout engine
+border of a widget that draws one; and `flex-*` (other than `flex-wrap`) /
+`grid-template-*`, which the container computes itself. 4.0 moves them onto one layout engine
 ([#1144](https://github.com/hawk90/revue/issues/1144)).
+
+### size(width, height)
+
+Sets the initial size instead of asking the terminal. Tests, snapshots and CI need
+it, because there the terminal size is missing or not fixed.
+
+```rust
+App::builder()
+    .size(80, 24)
+```
 
 ### build()
 
@@ -414,7 +428,6 @@ fn main() -> Result<()> {
 
 ```rust
 use revue::prelude::*;
-use revue::plugin::MyPlugin;
 
 fn main() -> Result<()> {
     let mut app = App::builder()
@@ -442,11 +455,9 @@ let mut app = App::builder()
 let mut app = App::builder()
     .css(r#"
         .header { background: blue; color: white; }
-        .content { padding: 2; }
-        button {
-            padding: 0 2;
-            background: var(--primary);
-        }
+        .content { margin: 1; }
+        Button { background: var(--primary); }
+        :root { --primary: #bd93f9; }
     "#)
     .build();
 ```
@@ -543,7 +554,7 @@ App::builder()
     .build()
 ```
 
-### 4. Handle Build Errors
+### 4. Propagate Run Errors
 
 ```rust
 use revue::prelude::*;
@@ -558,9 +569,12 @@ fn main() -> Result<()> {
 }
 ```
 
-The `?` operator propagates any errors that occur during app construction or execution.
+`run()` returns an error when the terminal fails. `build()` returns the `App` itself, not a `Result`: a problem with a stylesheet or a plugin is only logged (see below).
 
 ## Error Handling
+
+These warnings go to the `tracing` crate, so they are only visible with the
+`tracing` feature and a subscriber installed by the app.
 
 ### Missing CSS Files
 
@@ -594,13 +608,13 @@ let app = App::builder()
 | Feature | Default | Description |
 |---------|:-------:|-------------|
 | `devtools` | No | Turn the devtools flag on by default |
-| `hot-reload` | Yes | Enable CSS hot reload |
+| `hot-reload` | No | Enable CSS hot reload |
 
 ```toml
 # Enable all features
 revue = { version = "3", features = ["full"] }
 
-# Minimal (no devtools, no hot reload)
+# Minimal (not even the default `async` and `config`)
 revue = { version = "3", default-features = false }
 
 # Selective
@@ -612,4 +626,4 @@ revue = { version = "3", features = ["devtools"] }
 - [Getting Started Tutorial](../tutorials/01-getting-started.md)
 - [Plugin System Guide](./plugins.md)
 - [Styling Guide](./styling.md)
-- [DevTools Guide](../tutorials/05-styling.md#developer-tools)
+- [devtools(enabled)](#devtoolsenabled)

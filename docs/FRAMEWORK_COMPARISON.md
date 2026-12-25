@@ -90,8 +90,8 @@ Streamline, Heatmap are revue-unique** (neither Textual nor ratatui has them).
 ### 2.4 Layout / Feedback / Navigation / Rich content
 
 Broadly at parity with Textual, with revue extras: Splitter, Positioned,
-ContextMenu, Pagination, Stepper, Timeline, Timer, Avatar, Sixel Image,
-full PTY Terminal widget. (Textual has no equivalents.)
+ContextMenu, Pagination, Stepper, Timeline, Timer, Avatar,
+Terminal output widget (no PTY). (Textual has no equivalents.)
 
 ---
 
@@ -145,7 +145,7 @@ full PTY Terminal widget. (Textual has no equivalents.)
 |---------|-------|---------|-------|
 | DevTools / Inspector | ✅ | ✅ textual-dev 1.8.0 | Both live |
 | Snapshot testing | ✅ | ✅ pytest-textual-snapshot | — |
-| **Pilot-style test driver** | ✅ | ✅ | **Revue HAS this** (doc previously wrong) — `testing/pilot`, ~35 tests |
+| **Pilot-style test driver** | ✅ | ✅ | `testing/pilot` |
 | Hot reload | ✅ | ✅ | — |
 | Screen stack / modes | ✅ (manager; app-driven) | ✅ (+ modes/signals v8) | Revue has it; not auto-wired into run loop |
 | **Web deployment** | ❌ | textual-serve v1.1.3 (live) | **Genuine gap** — see §9 |
@@ -163,8 +163,8 @@ full PTY Terminal widget. (Textual has no equivalents.)
 | Syntax highlight (tree-sitter) | ✅ | ✅ | parity |
 | **Soft wrap** | ✅ | ✅ | parity — word-boundary soft wrap in `view.rs` (was a stub; now flows long lines onto multiple visual rows) |
 | **Find / Replace** | ✅ (regex via `regex` feature) | ❌ core (3rd-party pkg) | **Revue leads** — engine in `find_impl.rs`, key-wired via `handle_key_event` (Ctrl+F/H, F3/Shift+F3); real regex behind the optional `regex` feature, literal fallback when off |
-| **Multiple cursors** | ⚠️ PARTIAL | ❌ | Data + render + key wiring exist (Ctrl+D, Ctrl+Alt+↑/↓); editing still applies to primary cursor only |
-| Suggestion / placeholder | ? (verify) | ✅ (v6) | Textual added; confirm revue status |
+| **Multiple cursors** | ✅ | ❌ | Ctrl+D, Ctrl+Alt+↑/↓; typing, Enter, Tab, Backspace and Delete apply at every cursor, as one undo step |
+| Suggestion / placeholder | placeholder only | ✅ (v6) | `TextArea::placeholder`; no suggestion API |
 | Bracket matching | (CodeEditor widget) | ✅ | Textual in TextArea; revue's is in separate CodeEditor |
 
 ### 7.2 DataGrid vs Textual DataTable
@@ -200,7 +200,7 @@ Two real, wired-up implementations (both were previously mislabeled "missing"):
 |---|-----|---------------|--------|--------|
 | 1 | ~~**DataGrid column freeze render**~~ | ✅ DONE — render reads `frozen_*`/`scroll_col` (pin left/right + horizontal scroll), tested | — | — |
 | 2 | ~~**Key bindings for find/replace & multi-cursor**~~ | ✅ DONE — wired via `handle_key_event` (Ctrl+F/H, F3/Shift+F3, Ctrl+D, Ctrl+Alt+↑/↓, Esc) | — | — |
-| 3 | **Multi-cursor editing** | Editing applies to primary cursor only | Low–Medium | Medium–Hard |
+| 3 | ~~**Multi-cursor editing**~~ | ✅ DONE — edits apply at every cursor (#1006) | — | — |
 | 4 | ~~**Regex search** in find/replace~~ | ✅ DONE — real regex behind the optional `regex` feature (literal fallback when off) | — | — |
 | 5 | **Web deployment** (textual-serve analog) | Missing entirely | Strategic | Very Hard |
 | 6 | **Streaming content** (LLM output into Markdown/RichLog) | Verify — Textual added `Markdown.append`/`get_stream` | Medium (modern use case) | Medium |
@@ -254,10 +254,8 @@ adoption, ergonomics, and docs — not raw feature count.
 
 **Bottom line:** Revue is **not "far behind" Textual** — that impression came
 from a stale comparison. On breadth and several depth features it already leads.
-The real, verified work is a short list: wire up column-freeze rendering, bind
-keys for find/replace & multi-cursor, and decide whether to pursue
-streaming-content and web-serve as strategic bets. (Soft wrap — previously a
-stub — is now implemented.)
+The real, verified work is a short list: decide whether to pursue
+streaming-content and web-serve as strategic bets.
 
 ---
 
@@ -267,12 +265,10 @@ stub — is now implemented.)
   (`widget/data/datagrid/`, `widget/input/input_widgets/textarea/`,
   `testing/pilot/`, `core/app/screen/`, `state/worker/`, `runtime/event/custom/`)
   and confirming wiring into render/event/key paths and tests — not from prior
-  docs. DataGrid: 207 tests pass. "PARTIAL" = real API/state but a missing
-  render/edit/key link, documented inline above.
+  docs.
 - **Competitor side:** versions/dates/features from PyPI, crates.io, GitHub
   release notes, and official docs (mid-2026). Download counts are cumulative
   crates.io figures (skewed by CI/transitive pulls) — relative, not user counts.
 - **Unverified leads:** Textual's DataTable column resize/reorder in any
-  unreleased branch (docs show none); Textualize's corporate status; whether
-  revue's TextArea has a `suggestion`/`placeholder` analog; exact revue widget
+  unreleased branch (docs show none); Textualize's corporate status; exact revue widget
   count vs the "100+" claim. Treat these as follow-ups, not settled facts.

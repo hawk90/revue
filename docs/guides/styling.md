@@ -9,7 +9,7 @@ Revue uses CSS for styling, bringing familiar web development patterns to termin
 ```rust
 let mut app = App::builder()
     .style("styles.css")
-    .hot_reload(true)  // Auto-reload on file changes
+    .hot_reload(true)  // Auto-reload on file changes (`hot-reload` feature)
     .build();
 ```
 
@@ -359,12 +359,30 @@ let rows = ["alpha", "beta", "gamma", "delta"]
 
 ## Themes
 
-### Built-in Themes
+### Theme Stylesheets
+
+A built-in theme stylesheet defines CSS variables and rules. Load it when the
+app is built:
+
+```rust
+use revue::style::BuiltinTheme;
+
+App::builder()
+    .css(BuiltinTheme::Dracula.css())
+    .build();
+```
+
+The others are `Nord`, `Monokai`, `Gruvbox`, `Catppuccin`, `HighContrastDark`
+and `HighContrastLight`.
+
+### The Current Theme
+
+`set_theme` sets the current `Theme`, a set of colors a view can read. It does
+not change CSS variables or the loaded stylesheet:
 
 ```rust
 use revue::style::Themes;
 
-// Apply a theme
 set_theme(Themes::dracula());
 set_theme(Themes::nord());
 set_theme(Themes::monokai());
@@ -377,7 +395,7 @@ set_theme(Themes::solarized_dark());
 // Get current theme as signal
 let theme = use_theme();
 
-// Toggle between themes
+// Toggle between dark and light
 toggle_theme();
 
 // Cycle through themes
@@ -387,9 +405,9 @@ cycle_theme();
 ### Custom Themes
 
 ```rust
-use revue::style::{Theme, ThemeBuilder};
+use revue::style::Theme;
 
-let my_theme = Themes::custom("my-theme")
+let my_theme = Theme::custom("my-theme")
     .background(Color::rgb(26, 27, 38))
     .text(Color::rgb(192, 202, 245))
     .primary(Color::rgb(122, 162, 247))

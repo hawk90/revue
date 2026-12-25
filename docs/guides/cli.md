@@ -23,10 +23,10 @@ This builds the `main` branch. To install the CLI of a release, add its tag
 |---------|-------------|
 | `revue new` | Create a new project |
 | `revue dev` | Run the app; rebuild and restart it on change |
-| `revue build` | Build for release |
+| `revue build` | Build the project (`--release` for a release build) |
 | `revue add` | Add components/patterns |
 | `revue snapshot` | Run snapshot tests |
-| `revue inspect` | Launch widget inspector |
+| `revue inspect` | Run the app with `REVUE_INSPECTOR` set |
 | `revue themes` | List available themes |
 | `revue theme` | Install a theme |
 | `revue docs` | Generate documentation |
@@ -247,7 +247,7 @@ use search::SearchComponent;
 
 ### `revue snapshot`
 
-Run snapshot tests for UI consistency.
+Runs `cargo test`, so all tests of the project and not only the snapshot tests.
 
 ```bash
 revue snapshot [options]
@@ -257,7 +257,7 @@ revue snapshot [options]
 
 | Option | Description |
 |--------|-------------|
-| `-u, --update` | Update snapshots instead of comparing |
+| `-u, --update` | Set `UPDATE_SNAPSHOTS=1`, so `revue::assert_snapshot!` rewrites its files |
 | `-f, --filter` | Filter tests by name |
 
 **Examples:**
@@ -273,9 +273,14 @@ revue snapshot --update
 revue snapshot --filter button
 ```
 
+`--update` does not reach the snapshots of `Pilot` and `SnapshotManager`. They read
+`REVUE_UPDATE_SNAPSHOTS=1` (see the [Testing Guide](testing.md#snapshot-testing)).
+
 ### `revue inspect`
 
-Launch the widget inspector for debugging.
+Runs the app with `cargo run` and the mode in the `REVUE_INSPECTOR` environment
+variable. Nothing in revue reads that variable yet, so no inspector appears unless
+your app reads it and mounts `revue::devtools::DevTools` itself.
 
 ```bash
 revue inspect [options]
@@ -291,8 +296,8 @@ revue inspect [options]
 
 | Mode | Description |
 |------|-------------|
-| `overlay` | Shows inspector as overlay |
-| `panel` | Side panel inspector |
+| `overlay` | Passed on as `REVUE_INSPECTOR=overlay` |
+| `panel` | Passed on as `REVUE_INSPECTOR=panel` |
 
 **Example:**
 
@@ -404,8 +409,8 @@ revue benchmark [options]
 
 | Option | Description |
 |--------|-------------|
-| `-f, --filter` | Specific benchmark to run |
-| `-s, --save` | Save results to file |
+| `-f, --filter` | Bench target to run (`cargo bench --bench <name>`) |
+| `-s, --save` | Print where Criterion put its report; Criterion writes it either way |
 
 **Prerequisites:**
 
@@ -426,10 +431,10 @@ harness = false
 # Run all benchmarks
 revue benchmark
 
-# Filter specific benchmark
-revue benchmark --filter rendering
+# Run one bench target
+revue benchmark --filter my_bench
 
-# Save results
+# Also print the path of the report
 revue benchmark --save
 ```
 
@@ -439,7 +444,7 @@ revue benchmark --save
 
 ### `revue plugin list`
 
-List installed plugins.
+List the `revue-plugin-*` dependencies in `Cargo.toml`.
 
 ```bash
 revue plugin list
@@ -525,11 +530,13 @@ revue-plugin-my-feature/
 └── README.md
 ```
 
-**Plugin template:**
+**Plugin template** (shortened: the file also has `new()`, `Default`, the other
+hooks and a test):
 
 ```rust
 use revue::plugin::{Plugin, PluginContext};
 use revue::Result;
+use std::time::Duration;
 
 pub struct MyFeaturePlugin {
     // Plugin state
@@ -550,7 +557,7 @@ impl Plugin for MyFeaturePlugin {
     }
 
     fn styles(&self) -> Option<&str> {
-        Some(r#".my-widget { border: solid blue; }"#)
+        Some(r#".myfeature-widget { border: solid blue; }"#)
     }
 }
 ```

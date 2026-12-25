@@ -7,7 +7,7 @@ In this tutorial, you'll build an interactive counter application that demonstra
 - Managing application state
 - Handling keyboard events
 - Using reactive signals
-- Styling with themes
+- Styling with borders and colors
 
 ## The Basic Counter
 
@@ -103,7 +103,8 @@ impl View for Counter {
 
 ## Using Reactive Signals
 
-For more complex apps, use reactive signals for automatic UI updates:
+For more complex apps, use reactive signals. Values derived from a
+signal follow it by themselves; the handler still returns `true` to redraw:
 
 ```rust
 use revue::prelude::*;

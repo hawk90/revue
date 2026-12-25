@@ -14,8 +14,9 @@ use revue::testing::{Pilot, TestApp, TestConfig};
 
 #[test]
 fn test_counter() {
-    // Create test app with your widget
-    let mut app = TestApp::new(Counter::new());
+    // Create test app with your widget, and pass key presses to it
+    let mut app = TestApp::new(Counter::new())
+        .on_key(|event, view| view.handle_key(&event.key));
     let mut pilot = Pilot::new(&mut app);
 
     // Simulate interactions
@@ -58,7 +59,9 @@ TestApp::with_config(view, config)          // Full config
 
 ### Event Handlers
 
-Register custom event handlers for testing interactive widgets:
+Register the handlers that pass events to the view, as the closure given to
+`App::run` does. Without `.on_key`, a key press only renders again and never
+reaches the view:
 
 ```rust
 let app = TestApp::new(MyWidget::new())
@@ -121,12 +124,13 @@ pilot.click_text("Submit");          // Find and click text
 ### Content Assertions
 
 ```rust
-pilot
-    .assert_contains("Hello")               // Text exists
-    .assert_not_contains("Error")           // Text doesn't exist
-    .assert_line_contains(0, "Title")       // Line contains text
-    .assert_cell(0, 0, 'H');               // Specific cell character
+pilot.assert_contains("Hello");               // Text exists
+pilot.assert_not_contains("Error");           // Text doesn't exist
+pilot.assert_line_contains(0, "Title");       // Line contains text
+pilot.assert_cell(0, 0, 'H');                 // Specific cell character
 ```
+
+Assertions return nothing, so one can end a chain of actions but not continue it.
 
 ### Screen Comparison
 
@@ -297,7 +301,8 @@ if diff.has_differences() {
 
 ## Action Sequences
 
-Create reusable sequences of test actions:
+`ActionSequence` builds a list of test actions. Nothing plays it on a `Pilot`
+yet: the test reads the actions and runs them itself.
 
 ```rust
 use revue::testing::ActionSequence;
@@ -308,7 +313,6 @@ let login_sequence = ActionSequence::new()
     .type_text("password")
     .press(Key::Enter);
 
-// Reuse across tests
 let nav_sequence = ActionSequence::new()
     .press(Key::Down)
     .press(Key::Down)
@@ -381,11 +385,11 @@ future cannot borrow the pilot.
 ### Waiting
 
 ```rust
-// Wait fixed duration
+// Sleep for a fixed duration; this does not render again
 pilot.wait_ms(500);
 
-// Wait until condition
-pilot.wait_until(|buffer| buffer.contains("Ready"));
+// Render again every 10 ms until the condition holds; panics after a timeout
+pilot.wait_until(|buffer| buffer.get(0, 0).is_some_and(|c| c.symbol == 'R'));
 ```
 
 ## Mock Utilities
@@ -554,7 +558,7 @@ report.add_failed("modal_close", "Expected 'Closed' but found 'Open'");
 report.add_metadata("duration", "1.5s");
 
 println!("{}", report.summary());
-// Passed: 1, Failed: 1, Total: 2
+// Visual Tests: 1 passed, 1 failed, 2 total
 
 // Output as markdown
 let md = report.to_markdown();
@@ -572,14 +576,16 @@ report.save_artifacts(&ci).ok();
 ```rust
 #[test]
 fn test_navigation() {
-    let mut app = TestApp::new(List::new(items));
+    // A view that shows "Selected: <item>" and moves on Up and Down
+    let mut app = TestApp::new(MyWidget::new())
+        .on_key(|event, view| view.handle_key(&event.key));
     let mut pilot = Pilot::new(&mut app);
 
     pilot.press_down();
-    pilot.assert_contains("Item 2");  // Second item highlighted
+    pilot.assert_contains("Selected: Item 2");
 
     pilot.press_up();
-    pilot.assert_contains("Item 1");  // Back to first
+    pilot.assert_contains("Selected: Item 1");  // Back to first
 }
 ```
 
@@ -588,7 +594,8 @@ fn test_navigation() {
 ```rust
 #[test]
 fn test_form_validation() {
-    let mut app = TestApp::new(LoginForm::new());
+    let mut app = TestApp::new(LoginForm::new())
+        .on_key(|event, view| view.handle_key(&event.key));
     let mut pilot = Pilot::new(&mut app);
 
     // Empty submit shows error
@@ -615,7 +622,8 @@ fn test_async_loading() {
     let mut pilot = Pilot::new(&mut app);
 
     pilot.assert_contains("Loading");
-    pilot.wait_ms(1000);
+    // 'D' of "Data loaded" in the first cell
+    pilot.wait_until(|buf| buf.get(0, 0).is_some_and(|c| c.symbol == 'D'));
     pilot.assert_contains("Data loaded");
 }
 ```
@@ -639,22 +647,8 @@ fn test_responsive_layout() {
 
 ## DevTools for Debugging
 
-`.devtools(true)` sets a flag the app reads with `app.is_devtools_enabled()`.
-revue does not draw the panel or bind a key to it: the app mounts
-`revue::devtools::DevTools`, toggles it from its own key handler and renders it
-over the view (see the `revue::devtools` module docs).
-
-```rust
-let mut app = App::builder()
-    .devtools(true)  // app.is_devtools_enabled() returns true
-    .build();
-```
-
-DevTools panels:
-- **Inspector**: Widget tree viewer
-- **State Debugger**: Signal values
-- **Style Inspector**: Applied CSS
-- **Event Logger**: Event stream
+The app mounts and draws the panels in `revue::devtools` itself; see
+[App Builder › devtools](app-builder.md#devtoolsenabled).
 
 ## Environment Variables
 
@@ -691,7 +685,8 @@ pilot.snapshot("test1");
 ```rust
 #[test]
 fn test_empty_list() {
-    let mut app = TestApp::new(List::new(vec![]));
+    // The view shows "No items" itself: an empty `List` draws nothing
+    let mut app = TestApp::new(MyWidget::new());
     let mut pilot = Pilot::new(&mut app);
     pilot.assert_contains("No items");
 }
@@ -734,11 +729,11 @@ fn test_animation() {
     let time = mock_time();
     let _clock = time.install();
     let mut app = TestApp::new(AnimatedWidget::new());
-    let mut pilot = Pilot::new(&mut app);
 
-    pilot.assert_contains("Frame 1");
+    Pilot::new(&mut app).assert_contains("Frame 1");
     time.advance_ms(500);
-    pilot.assert_contains("Frame 2");
+    app.render(); // advancing the clock does not render by itself
+    Pilot::new(&mut app).assert_contains("Frame 2");
 }
 ```
 

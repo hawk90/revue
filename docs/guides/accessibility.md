@@ -99,7 +99,7 @@ let duration = effective_duration(Duration::from_millis(300));
 use revue::widget::FocusStyle;
 
 // Focus ring appearance is described by the FocusStyle enum
-// (Solid, Double, Dotted, Bold, Rounded). These variants are applied
+// (Solid, Double, Dotted, Bold, Rounded, Ascii). These variants are applied
 // when drawing a focus ring (see "Drawing Focus Rings" below), not
 // through a per-widget builder method.
 let style = FocusStyle::Double;
@@ -229,6 +229,9 @@ fm.pop_trap();
 
 ### Focus Restoration
 
+`pop_trap` restores the focus that `push_trap` saved.
+`release_trap_and_restore` is the pair of `trap_focus`, not of `push_trap`.
+
 ```rust
 // Save current focus and trap within the modal
 fm.push_trap(modal_id, &modal_children);
@@ -236,7 +239,7 @@ fm.push_trap(modal_id, &modal_children);
 // ... modal interaction
 
 // Restore focus to the previously focused element
-fm.release_trap_and_restore();
+fm.pop_trap();
 ```
 
 ## Keyboard Navigation
@@ -273,8 +276,8 @@ fn handle_key(&mut self, key: &Key) -> bool {
 For complex layouts:
 
 ```rust
-fn handle_key(&mut self, key: &Key) -> bool {
-    match key {
+fn handle_key(&mut self, event: &KeyEvent) -> bool {
+    match event.key {
         // Skip to main content
         Key::Char('m') if event.ctrl => {
             self.focus_main_content();
@@ -320,9 +323,9 @@ if error {
 
 // Good: Color + symbol
 if error {
-    text.fg(Color::RED).prefix("✗ ")
+    Text::new(format!("✗ {message}")).fg(Color::RED)
 } else {
-    text.fg(Color::GREEN).prefix("✓ ")
+    Text::new(format!("✓ {message}")).fg(Color::GREEN)
 }
 ```
 
@@ -333,20 +336,27 @@ if error {
 ```rust
 #[test]
 fn test_focus_management() {
-    let mut app = TestApp::new(MyApp::new());
+    // `on_key` passes the keys to the view, which moves its own focus
+    let mut app = TestApp::new(MyApp::new())
+        .on_key(|event, view| view.handle_key(&event.key));
     let mut pilot = Pilot::new(&mut app);
 
-    // Tab cycles forward through focusable elements
+    // Tab moves forward through the focusable elements
     pilot.press_tab();
     pilot.press_tab();
+    pilot.assert_contains("> Cancel");
 
-    // Shift+Tab (backtab) cycles backward
+    // Shift+Tab (backtab) moves backward
     pilot.press_backtab();
+    pilot.assert_contains("> OK");
 }
 
 #[test]
 fn test_announcements() {
-    let mut app = TestApp::new(MyApp::new());
+    // Enter presses the view's "Submit" button, which calls
+    // announce_button_clicked("Submit")
+    let mut app = TestApp::new(MyApp::new())
+        .on_key(|event, view| view.handle_key(&event.key));
     let mut pilot = Pilot::new(&mut app);
 
     pilot.press_key(Key::Enter);
@@ -355,7 +365,7 @@ fn test_announcements() {
         .into_iter()
         .map(|announcement| announcement.message)
         .collect();
-    assert!(messages.contains(&"Button clicked".to_string()));
+    assert!(messages.contains(&"Submit activated".to_string()));
 }
 ```
 
@@ -382,10 +392,10 @@ impl Interactive for MyWidget {
 ### 2. Provide Text Alternatives
 
 ```rust
-// Button::icon() takes a single char
-Button::icon('🔍')
+// An icon with its label: `icon()` takes a single char
+Button::new("Search").icon('🔍')
 
-// Announce the button's purpose to screen readers
+// When it is pressed, queue "Search activated" for the app to show
 announce_button_clicked("Search");
 ```
 

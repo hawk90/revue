@@ -24,12 +24,15 @@ line there, and its `main` is `pub fn main` so the test can call it.
 |---------|-------------|
 | [gallery](gallery.rs) | Interactive widget gallery |
 | [new_widgets](new_widgets.rs) | Showcase of new widget types |
+| [showcase](showcase/) | 92+ widgets on 7 tabs (`--features full`) |
 | [demo](demo.rs) | Mixed feature demonstration |
 | [alert](alert.rs) | Alert levels and variants |
 | [callout](callout.rs) | Callout types and variants |
 | [card](card.rs) | Card layouts and variants |
 | [datetime_picker](datetime_picker.rs) | Date and time picker widget |
 | [status_indicator](status_indicator.rs) | Status states and styles |
+| [qrcode_generator](qrcode_generator.rs) | Type a URL, see its QR code (`--features qrcode`) |
+| [qrcode_showcase](qrcode_showcase.rs) | QR code rendering styles (`--features qrcode`) |
 
 ## Forms & State
 
@@ -51,6 +54,7 @@ line there, and its `main` is `pub fn main` so the test can call it.
 
 | Example | Description |
 |---------|-------------|
+| [css_features](css_features.rs) | CSS colors, variables, text and border properties, selectors |
 | [animations](animations.rs) | Tween, keyframes, spring physics, stagger |
 
 ## Applications
@@ -62,7 +66,7 @@ line there, and its `main` is `pub fn main` so the test can call it.
 | [data_explorer](data_explorer.rs) | Data grid with filtering/sorting |
 | [text_editor](text_editor.rs) | Full-featured text editor |
 | [ide](ide.rs) | Mini IDE on `dock()`: file explorer, editor tabs, terminal |
-| [slideshow](slideshow.rs) | Markdown presentation slides |
+| [slideshow](slideshow.rs) | Markdown presentation slides (`--features markdown`) |
 
 ## Workers & Async
 
@@ -79,5 +83,5 @@ line there, and its `main` is `pub fn main` so the test can call it.
 | [drag_drop](drag_drop.rs) | Drag-and-drop with sortable lists and drop zones |
 | [tasks_usage](tasks_usage.rs) | TaskRunner, Timer, and EventBus |
 | [benchmark_rendering](benchmark_rendering.rs) | Performance stress test |
-| [test_helper_functions](test_helper_functions.rs) | API helper functions |
+| [test_helper_functions](test_helper_functions.rs) | Helper functions of the input and list widgets |
 | [version](version.rs) | Display version and build info |

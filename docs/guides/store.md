@@ -1,6 +1,6 @@
 # Store Guide
 
-Revue provides a Pinia-inspired centralized state management system using reactive signals with actions, getters, and devtools integration.
+Revue provides a Pinia-inspired centralized state management system using reactive signals with actions and getters.
 
 ## Overview
 
@@ -9,7 +9,7 @@ Stores are singleton state containers that organize related state, actions, and 
 ### Store or plain signal
 
 Put the application's domain state in a store: the data it loads, edits and
-saves, which several views read and which you want to follow in devtools. Keep
+saves, which several views read. Keep
 state that belongs to one view in a plain `Signal` next to that view: hover,
 an animation's progress, a field's validation message, whether a panel is
 expanded.
@@ -65,11 +65,13 @@ impl Default for CounterStore {
 | Method | Purpose |
 |--------|---------|
 | `id()` | Key the registry keeps this store under |
-| `name()` | Human-readable name (used in devtools) |
+| `name()` | Human-readable name (`find_by_name` looks it up) |
 | `get_state()` | Snapshot of all state as string key-value pairs |
 | `get_getters()` | Snapshot of all computed/derived values |
 
-`#[derive(Store)]` writes these four for you. Its `id()` is
+`#[derive(Store)]` writes these four for you, but its `get_state()` and
+`get_getters()` return empty maps: implement the trait by hand to fill them. Its
+`id()` is
 `StoreId::from_path` of the type's full path, so every store type gets its
 own id and every instance of one type shares it, as Pinia keys a store by
 its `defineStore` id. A hand-written store can do the same:
@@ -141,13 +143,12 @@ counter.increment();
 counter.add(10);
 ```
 
-## Getters (Computed Values)
+## Getters (Derived Values)
 
-Use `Computed` signals for derived values:
+Define getters as methods that read the signals. For a value that is costly to
+derive, keep a `Computed` field in the store instead:
 
 ```rust
-use revue::reactive::computed;
-
 impl CounterStore {
     fn doubled(&self) -> i32 {
         self.count.get() * 2
@@ -161,7 +162,8 @@ impl CounterStore {
 
 ## Store Registry
 
-The global `StoreRegistry` tracks all active stores for devtools and debugging:
+The global `StoreRegistry` holds the stores you register, for inspection and
+debugging. `use_store` and `create_store` do not register anything:
 
 ```rust
 use revue::reactive::store::{store_registry, StoreRegistry};

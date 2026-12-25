@@ -83,7 +83,7 @@ Plugins receive lifecycle callbacks in this order:
 |------|-------------|----------|
 | `on_init` | App is built | Load config, set up resources |
 | `on_mount` | App starts running | Initialize runtime state |
-| `on_tick` | Each frame | Periodic tasks, metrics |
+| `on_tick` | Each `Event::Tick`, about 60 times a second | Periodic tasks, metrics |
 | `on_unmount` | App shutting down | Cleanup, save state |
 
 ### Lifecycle Example
@@ -106,7 +106,7 @@ impl Plugin for MyPlugin {
     }
 
     fn on_tick(&mut self, ctx: &mut PluginContext, delta: Duration) -> Result<()> {
-        // Called every frame - keep lightweight
+        // Called on every tick - keep lightweight
         self.elapsed += delta;
         Ok(())
     }
@@ -160,7 +160,7 @@ fn on_init(&mut self, ctx: &mut PluginContext) -> Result<()> {
 fn on_tick(&mut self, ctx: &mut PluginContext, _delta: Duration) -> Result<()> {
     // Read data
     if let Some(counter) = ctx.get_data::<i32>("counter") {
-        println!("Counter: {}", counter);
+        ctx.log(&format!("Counter: {}", counter));
     }
     Ok(())
 }
@@ -184,7 +184,7 @@ fn on_tick(&mut self, ctx: &mut PluginContext, _delta: Duration) -> Result<()> {
 fn on_tick(&mut self, ctx: &mut PluginContext, _delta: Duration) -> Result<()> {
     // Read data from another plugin (read-only)
     if let Some(fps) = ctx.get_plugin_data::<f64>("performance", "fps") {
-        println!("FPS: {:.1}", fps);
+        ctx.log(&format!("FPS: {:.1}", fps));
     }
     Ok(())
 }
@@ -201,6 +201,10 @@ fn on_mount(&mut self, ctx: &mut PluginContext) -> Result<()> {
 ```
 
 ### Logging
+
+The messages go to the `tracing` crate, prefixed with the plugin's name. They are
+dropped unless the `tracing` feature is on and the app installs a subscriber. Do
+not use `println!` in a hook: it writes over the screen.
 
 ```rust
 fn on_tick(&mut self, ctx: &mut PluginContext, _delta: Duration) -> Result<()> {
@@ -261,7 +265,6 @@ impl Plugin for MyPlugin {
         Some(r#"
 .my-plugin-widget {
     border: solid cyan;
-    padding: 1;
 }
 
 .my-plugin-highlight {
@@ -282,7 +285,7 @@ built with, so they win a tie, and a hot reload keeps them.
 
 ### LoggerPlugin
 
-Simple logging for debugging:
+Simple logging for debugging (see [Logging](#logging) for where it goes):
 
 ```rust
 use revue::plugin::LoggerPlugin;
@@ -296,10 +299,12 @@ App::builder()
 
 ### PerformancePlugin
 
-Performance monitoring:
+Performance monitoring. It measures the time between ticks, not the time a draw
+takes:
 
 ```rust
 use revue::plugin::PerformancePlugin;
+use std::time::Duration;
 
 App::builder()
     .plugin(PerformancePlugin::new()
@@ -425,8 +430,11 @@ revue plugin install my-feature
 
 ## Example: State Persistence Plugin
 
+The app and the plugin share the state to save through a `Signal`:
+
 ```rust
 use revue::plugin::{Plugin, PluginContext};
+use revue::prelude::Signal;
 use revue::Result;
 use std::fs;
 use std::path::PathBuf;
@@ -434,14 +442,16 @@ use std::time::Duration;
 
 pub struct PersistencePlugin {
     save_path: PathBuf,
+    state: Signal<String>,
     auto_save_interval: Duration,
     last_save: std::time::Instant,
 }
 
 impl PersistencePlugin {
-    pub fn new(path: impl Into<PathBuf>) -> Self {
+    pub fn new(path: impl Into<PathBuf>, state: Signal<String>) -> Self {
         Self {
             save_path: path.into(),
+            state,
             auto_save_interval: Duration::from_secs(30),
             last_save: std::time::Instant::now(),
         }
@@ -466,7 +476,7 @@ impl Plugin for PersistencePlugin {
         // Load saved state
         if self.save_path.exists() {
             let data = fs::read_to_string(&self.save_path)?;
-            ctx.set_data("loaded_state", data);
+            self.state.set(data);
             ctx.log("Loaded saved state");
         }
         Ok(())
@@ -475,21 +485,17 @@ impl Plugin for PersistencePlugin {
     fn on_tick(&mut self, ctx: &mut PluginContext, _delta: Duration) -> Result<()> {
         // Auto-save periodically
         if self.last_save.elapsed() >= self.auto_save_interval {
-            if let Some(state) = ctx.get_data::<String>("app_state") {
-                fs::write(&self.save_path, state)?;
-                self.last_save = std::time::Instant::now();
-                ctx.log("Auto-saved state");
-            }
+            fs::write(&self.save_path, self.state.get())?;
+            self.last_save = std::time::Instant::now();
+            ctx.log("Auto-saved state");
         }
         Ok(())
     }
 
     fn on_unmount(&mut self, ctx: &mut PluginContext) -> Result<()> {
         // Final save on shutdown
-        if let Some(state) = ctx.get_data::<String>("app_state") {
-            fs::write(&self.save_path, state)?;
-            ctx.log("Saved state on shutdown");
-        }
+        fs::write(&self.save_path, self.state.get())?;
+        ctx.log("Saved state on shutdown");
         Ok(())
     }
 }

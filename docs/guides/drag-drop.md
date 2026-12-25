@@ -11,6 +11,9 @@ The drag-and-drop system consists of:
 - **DropTarget** - Defines drop zones
 - **DragState** - Tracks operation state
 
+For a reorderable list or a drop area, start with the built-in `SortableList` and
+`DropZone` widgets (`revue::widget`); see `examples/drag_drop.rs`.
+
 ## Basic Usage
 
 ### Starting a Drag
@@ -185,16 +188,17 @@ ctx.is_over_target(); // OverTarget only
 
 ### Drag Threshold
 
-Set minimum distance before drag starts:
+Set the minimum distance before a drag starts:
 
 ```rust
-// Require 5 pixels of movement
+// Require 5 cells of movement in one direction (the default is 3)
 let ctx = DragContext::new().threshold(5);
 ```
 
 ### Drag Preview
 
-Enable/disable visual preview:
+`should_show_preview()` tells the app whether to draw a preview. The context draws
+nothing itself. It is on by default:
 
 ```rust
 let ctx = DragContext::new().preview(true);
@@ -210,7 +214,9 @@ if ctx.should_show_preview() {
 For simple applications, use the global drag context:
 
 ```rust
-use revue::event::drag::{start_drag, update_drag_position, end_drag, cancel_drag, is_dragging};
+use revue::event::drag::{
+    cancel_drag, end_drag, is_dragging, start_drag, update_drag_position, DragData,
+};
 
 // Start drag
 start_drag(DragData::text("Hello"), 10, 10);
@@ -245,10 +251,23 @@ struct SortableList {
 
 impl SortableList {
     fn new(items: Vec<String>) -> Self {
-        Self {
+        let mut list = Self {
             items,
-            drag_ctx: DragContext::new().threshold(3),
+            drag_ctx: DragContext::new().threshold(1),
             dragging_index: None,
+        };
+        list.register_targets();
+        list
+    }
+
+    /// One drop target per row. The list is at the top left of the screen here.
+    fn register_targets(&mut self) {
+        self.drag_ctx.clear_targets();
+        for i in 0..self.items.len() {
+            self.drag_ctx.register_target(
+                DropTarget::new(i as u64, Rect::new(0, i as u16, 40, 1))
+                    .accepts(&["list_item"]),
+            );
         }
     }
 
@@ -256,20 +275,20 @@ impl SortableList {
         match event.kind {
             MouseEventKind::Down(MouseButton::Left) => {
                 // Find which item was clicked
-                let index = (event.row as usize).saturating_sub(1);
+                let index = event.y as usize;
                 if index < self.items.len() {
                     let label = self.items[index].clone();
                     self.drag_ctx.start_drag(
                         DragData::list_item(index, &label),
-                        event.column,
-                        event.row,
+                        event.x,
+                        event.y,
                     );
                     self.dragging_index = Some(index);
                 }
                 true
             }
             MouseEventKind::Drag(MouseButton::Left) => {
-                self.drag_ctx.update_position(event.column, event.row);
+                self.drag_ctx.update_position(event.x, event.y);
                 true
             }
             MouseEventKind::Up(MouseButton::Left) => {
@@ -295,40 +314,30 @@ impl SortableList {
 
 impl View for SortableList {
     fn render(&self, ctx: &mut RenderContext) {
-        // Register drop targets for each item slot
-        for (i, _) in self.items.iter().enumerate() {
-            let y = i as u16 + 1;
-            let target = DropTarget::new(i as u64, Rect::new(0, y, 40, 1))
-                .accepts(&["list_item"]);
-            // Note: In real code, register through a mutable reference
-        }
-
         let mut list = vstack();
 
         for (i, item) in self.items.iter().enumerate() {
             let is_dragging = self.dragging_index == Some(i);
             let is_drop_target = self.drag_ctx.is_target_hovered(i as u64);
 
-            let style = if is_dragging {
-                "opacity: 0.5"
+            let mut row = Text::new(format!("  {}  ", item));
+            if is_dragging {
+                row = row.dim();
             } else if is_drop_target {
-                "background: blue"
-            } else {
-                ""
-            };
-
-            list = list.child(Text::new(format!("  {}  ", item)).style(style));
-        }
-
-        // Render drag preview
-        if self.drag_ctx.should_show_preview() {
-            if let Some(data) = self.drag_ctx.data() {
-                let (x, y) = self.drag_ctx.position();
-                // Render floating preview at (x, y)
+                row = row.bg(Color::BLUE);
             }
+            list = list.child(row);
         }
 
         list.render(ctx);
+
+        // Draw a preview at the pointer, over the list
+        if self.drag_ctx.should_show_preview() {
+            if let Some(data) = self.drag_ctx.data() {
+                let (x, y) = self.drag_ctx.position();
+                ctx.draw_text(x, y, data.display_label(), Color::CYAN);
+            }
+        }
     }
 }
 ```
@@ -337,12 +346,11 @@ impl View for SortableList {
 
 ```rust
 use revue::prelude::*;
-use revue::event::drag::{DragContext, DragData, DropTarget, DragState};
+use revue::event::drag::{DragContext, DragData, DropTarget};
 
 struct FileDropZone {
     files: Vec<String>,
     drag_ctx: DragContext,
-    is_hovered: bool,
 }
 
 impl FileDropZone {
@@ -358,7 +366,6 @@ impl FileDropZone {
         Self {
             files: Vec::new(),
             drag_ctx,
-            is_hovered: false,
         }
     }
 

@@ -83,7 +83,8 @@ batch.apply_to_buffer(&mut buffer);
 Reuse allocations:
 
 ```rust
-use revue::dom::{ObjectPool, BufferPool, StringPool};
+use revue::dom::{BufferPool, StringPool};
+use std::sync::Arc;
 
 // Reuse buffers
 let pool = BufferPool::new();
@@ -95,20 +96,30 @@ pool.release(buffer);  // Returns to pool
 let strings = StringPool::new();
 let s1 = strings.intern("hello");
 let s2 = strings.intern("hello");
-assert!(std::ptr::eq(s1.as_str(), s2.as_str()));
+assert!(Arc::ptr_eq(&s1, &s2));
 ```
 
 ### Avoid Allocations in Render
 
 ```rust
+use std::cell::RefCell;
+use std::fmt::Write;
+
+struct MyWidget {
+    count: i32,
+    text: RefCell<String>, // `render` takes `&self`
+}
+
 impl View for MyWidget {
     fn render(&self, ctx: &mut RenderContext) {
-        // Bad: Allocates every frame
-        let text = format!("Count: {}", self.count);
+        // Allocates every frame:
+        //     let text = format!("Count: {}", self.count);
 
-        // Good: Reuse buffer
-        self.buffer.clear();
-        write!(&mut self.buffer, "Count: {}", self.count);
+        // Reuses one allocation
+        let mut text = self.text.borrow_mut();
+        text.clear();
+        let _ = write!(text, "Count: {}", self.count);
+        ctx.draw_text(0, 0, &text, Color::WHITE);
     }
 }
 ```
@@ -222,8 +233,9 @@ let mut child_ctx = RenderContext::new(ctx.buffer, child_area);
 child.render(&mut child_ctx);
 ```
 
-`Stack`, `Border`, `Positioned` and `Grid` are migrated. A container that is not
-keeps painting exactly as before, but its children have no nodes.
+The built-in containers that place child views (`Stack`, `Border`, `Grid`, `Card`,
+`Positioned`, `Layers`, `Modal`, ...) do this. A container that does not still
+paints, but its children have no nodes.
 
 **Known limit.** A view that delegates its whole body to another widget merges
 with it rather than nesting under it:
@@ -239,8 +251,8 @@ context is the caller's own rendering. Put the id on the view itself.
 
 **Layout properties ride on it.** `display`, `width`, `height`, `margin`,
 `min-*`/`max-*` and `gap` take effect through
-[`css_layout`](#css-box-properties), also on by default, which needs this one. `flex-*` and
-`grid-template-*` still do nothing — the container computes those itself.
+[`css_layout`](#css-box-properties), also on by default, which needs this one. `flex-*` (other than
+`flex-wrap`) and `grid-template-*` still do nothing — the container computes those itself.
 4.0 moves them onto one layout engine ([#1144](https://github.com/hawk90/revue/issues/1144)).
 
 ### CSS box properties
@@ -278,8 +290,8 @@ nothing leaves the builder's value alone; `gap: 0` closes a gap the builder
 opened.
 
 `padding` is not applied: it insets a widget's *content*, and a widget that
-draws its own border would have the border move instead. `flex-*` and
-`grid-template-*` stay with the container.
+draws its own border would have the border move instead. `flex-*`
+(other than `flex-wrap`) and `grid-template-*` stay with the container.
 
 **Why not the layout engine.** Making its computed rects authoritative would
 first need every widget's layout intent — `vstack()`'s direction, its gap, its
@@ -388,14 +400,14 @@ if should_skip_animation() {
 
 ### Efficient Easing
 
-Use built-in easing functions:
+Use the built-in easing functions. They are plain functions of the progress
+`t` (0.0 to 1.0) and allocate nothing:
 
 ```rust
 use revue::style::easing;
 
-// Pre-computed curves
-easing::ease_in_out(t)
-easing::ease_out_cubic(t)
+let slow_ends = easing::ease_in_out(t);
+let slow_end = easing::ease_out_cubic(t);
 ```
 
 ## Benchmarking
@@ -415,46 +427,53 @@ git switch main && cargo bench --bench frame -- --save-baseline main
 git switch -   && cargo bench --bench frame -- --baseline main
 ```
 
-Revue includes benchmarks for:
-- DOM building
-- CSS parsing
-- Layout computation
-- Rendering
+Revue's own benchmarks are in `benches/`: DOM building, CSS parsing, layout,
+rendering, whole frames, reactive updates, widgets and utilities.
 
 Example benchmark:
 
 ```rust
-use criterion::{criterion_group, Criterion};
+use criterion::{criterion_group, criterion_main, Criterion};
+use revue::prelude::*;
+use revue::render::Buffer;
 
 fn bench_render(c: &mut Criterion) {
+    let list = List::new((0..1000).collect());
+    let mut buffer = Buffer::new(80, 24);
     c.bench_function("render_list_1000", |b| {
-        let items: Vec<_> = (0..1000).collect();
         b.iter(|| {
-            let list = List::new(&items);
-            render(&list);
+            let mut ctx = RenderContext::new(&mut buffer, Rect::new(0, 0, 80, 24));
+            list.render(&mut ctx);
         });
     });
 }
+
+criterion_group!(benches, bench_render);
+criterion_main!(benches);
 ```
 
 ## Best Practices
 
-### 1. Minimize Signal Updates
+### 1. Debounce Expensive Work
 
 ```rust
-// Bad: Updates signal on every keystroke
-input.on_change(|text| {
-    search_signal.set(text);
-    perform_search();  // Expensive!
-});
-
-// Good: Debounce updates
-input.on_change(|text| {
-    debounce(Duration::from_millis(300), || {
-        search_signal.set(text);
-        perform_search();
-    });
-});
+// The view keeps `debouncer: Debouncer::new(Duration::from_millis(300))`
+// (`revue::utils::Debouncer`)
+app.run(view, |event, view, _app| match event {
+    Event::Key(key) => {
+        let changed = view.input.handle_key_event(key);
+        if changed {
+            view.debouncer.call(); // starts the 300 ms again
+        }
+        changed
+    }
+    // True once, 300 ms after the last call
+    Event::Tick if view.debouncer.is_ready() => {
+        view.perform_search(); // expensive
+        true
+    }
+    _ => false,
+})
 ```
 
 ### 2. Use Keys for Lists
@@ -507,7 +526,7 @@ let _guard = start_profile("suspected_slow_code");
 
 ### High Memory Usage
 
-1. Enable object pooling
+1. Reuse buffers and strings with the pools in `revue::dom`
 2. Check for signal leaks
 3. Use lazy loading
 
@@ -515,4 +534,4 @@ let _guard = start_profile("suspected_slow_code");
 
 1. Check reduced motion setting
 2. Simplify animated properties
-3. Use hardware-friendly durations (16ms multiples)
+3. Remember that `Event::Tick` comes about every 16 ms, so a very short animation shows only a few steps

@@ -7,7 +7,7 @@ Learn how to style your Revue apps using CSS.
 ```rust
 let mut app = App::builder()
     .style("styles.css")
-    .hot_reload(true)  // Changes apply without restart
+    .hot_reload(true)  // Changes apply without restart (`hot-reload` feature)
     .build();
 ```
 
@@ -200,16 +200,10 @@ Button.primary {
 
 ## Pseudo-Classes
 
-> `:hover` and `:focus` follow the mouse because the app builds its DOM from
-> the render traversal ([`dom_from_render`](../guides/app-builder.md#dom_from_renderenabled),
-> on by default since 3.0). That is what associates every widget with a screen
-> area, so the pointer can find it; a left click focuses the nearest enclosing
-> input widget, which is what makes `:focus` match. With
-> `dom_from_render(false)` no widget below the root has an area and these rules
-> never match.
->
-> Keyboard is the primary modality in a terminal - treat hover as an
-> enhancement, and never put information only there.
+> `:hover` follows the mouse, and `:focus` moves with a click (and with Tab, if
+> the app turns on `tab_navigation`). Treat hover as an enhancement, and never
+> put information only there. See the
+> [Styling Guide](../guides/styling.md#pseudo-classes) for how it works.
 
 ### Interactive States
 
@@ -233,42 +227,19 @@ Button:disabled {
 
 ## Themes
 
-### Built-in Themes
+Load a built-in theme stylesheet when the app is built. It defines CSS variables
+and rules:
 
 ```rust
-use revue::style::Themes;
+use revue::style::BuiltinTheme;
 
-set_theme(Themes::dracula());
-set_theme(Themes::nord());
-set_theme(Themes::monokai());
-set_theme(Themes::solarized_dark());
-```
-
-### Theme Switching
-
-```rust
-// Toggle between light/dark
-toggle_theme();
-
-// Cycle through themes
-cycle_theme();
-
-// Get current theme
-let theme = use_theme();
-```
-
-### Custom Themes
-
-```rust
-let my_theme = Themes::custom("my-theme")
-    .primary(Color::rgb(122, 162, 247))
-    .background(Color::rgb(26, 27, 38))
-    .text(Color::rgb(192, 202, 245))
+App::builder()
+    .css(BuiltinTheme::Dracula.css())
     .build();
-
-register_theme(my_theme);
-set_theme_by_id("my-theme");
 ```
+
+The [Styling Guide](../guides/styling.md#themes) covers `set_theme`, which
+switches the current `Theme` value at runtime, and custom themes.
 
 ## Complete Example
 
