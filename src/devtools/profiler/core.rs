@@ -209,7 +209,12 @@ impl Profiler {
 
     fn render_flamegraph(&self, buffer: &mut Buffer, area: Rect, config: &DevToolsConfig) {
         if self.frames.is_empty() {
-            self.render_empty(buffer, area, config, "No data. Press R to start recording.");
+            self.render_empty(
+                buffer,
+                area,
+                config,
+                "No data. Call start_recording() to record.",
+            );
             return;
         }
 
@@ -282,7 +287,12 @@ impl Profiler {
 
     fn render_timeline(&self, buffer: &mut Buffer, area: Rect, config: &DevToolsConfig) {
         if self.frames.is_empty() {
-            self.render_empty(buffer, area, config, "No data. Press R to start recording.");
+            self.render_empty(
+                buffer,
+                area,
+                config,
+                "No data. Call start_recording() to record.",
+            );
             return;
         }
 
@@ -385,7 +395,12 @@ impl Profiler {
 
     fn render_ranked(&self, buffer: &mut Buffer, area: Rect, config: &DevToolsConfig) {
         if self.stats.is_empty() {
-            self.render_empty(buffer, area, config, "No data. Press R to start recording.");
+            self.render_empty(
+                buffer,
+                area,
+                config,
+                "No data. Call start_recording() to record.",
+            );
             return;
         }
 
@@ -461,7 +476,12 @@ impl Profiler {
 
     fn render_counts(&self, buffer: &mut Buffer, area: Rect, config: &DevToolsConfig) {
         if self.stats.is_empty() {
-            self.render_empty(buffer, area, config, "No data. Press R to start recording.");
+            self.render_empty(
+                buffer,
+                area,
+                config,
+                "No data. Call start_recording() to record.",
+            );
             return;
         }
 
