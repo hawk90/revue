@@ -498,3 +498,26 @@ fn start_frame_after_start_recording_adds_no_empty_frame() {
     profiler.end_frame();
     assert_eq!(profiler.frame_count(), 0);
 }
+
+/// The empty-state hint in every view names the call that starts recording;
+/// no key starts it, so the hint must not tell the user to press R
+#[test]
+fn empty_profiler_hint_names_start_recording() {
+    for view in [
+        ProfilerView::Flamegraph,
+        ProfilerView::Timeline,
+        ProfilerView::Ranked,
+        ProfilerView::Counts,
+    ] {
+        let mut profiler = Profiler::new();
+        profiler.set_view(view);
+        let mut buffer = Buffer::new(70, 12);
+        profiler.render_content(&mut buffer, AREA, &DevToolsConfig::default());
+        let text: String = (AREA.y..AREA.y + AREA.height)
+            .flat_map(|y| (AREA.x..AREA.x + AREA.width).map(move |x| (x, y)))
+            .map(|(x, y)| buffer.get(x, y).unwrap().symbol)
+            .collect();
+        assert!(text.contains("start_recording()"), "{view:?}: {text}");
+        assert!(!text.contains("Press R"), "{view:?}: {text}");
+    }
+}
