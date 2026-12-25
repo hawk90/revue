@@ -51,15 +51,12 @@ pub struct SelectionList {
     selected: Vec<usize>,
     /// Currently highlighted index
     highlighted: usize,
-    /// Selection style
     style: SelectionStyle,
     /// Maximum selections (0 = unlimited)
     max_selections: usize,
     /// Minimum selections
     min_selections: usize,
-    /// Show descriptions
     show_descriptions: bool,
-    /// Title
     title: Option<String>,
     /// Foreground color
     fg: Option<Color>,

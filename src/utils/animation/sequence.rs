@@ -42,7 +42,6 @@ pub struct Sequence {
     current_step: usize,
     /// Timer for current step
     timer: Timer,
-    /// Current value
     value: f64,
     /// Whether sequence has started
     started: bool,

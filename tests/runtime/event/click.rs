@@ -69,8 +69,6 @@ fn an_input_widget_is_focusable_and_a_label_is_not() {
     );
 }
 
-// Clicking
-
 #[test]
 fn clicking_a_control_focuses_it() {
     let mut h = harness("");

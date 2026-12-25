@@ -457,13 +457,10 @@ mod tests {
             called_clone.fetch_add(1, Ordering::SeqCst);
         });
 
-        // Start tracking
         tracker.start_tracking(subscriber);
 
-        // Track a read
         tracker.track_read(signal_id);
 
-        // Stop tracking
         tracker.stop_tracking();
 
         assert_eq!(tracker.dependent_count(signal_id), 1);
@@ -546,7 +543,6 @@ mod tests {
 
         assert_eq!(tracker.dependent_count(signal_id), 1);
 
-        // Dispose the subscriber
         tracker.dispose_subscriber(sub_id);
 
         assert_eq!(tracker.dependent_count(signal_id), 0);
@@ -555,7 +551,6 @@ mod tests {
     #[test]
     #[serial]
     fn test_notify_depth_resets_after_normal_notify() {
-        // Verify depth tracking works correctly for normal (non-recursive) notifications
         let signal_id = SignalId::new();
         let sub_id = SubscriberId::new();
 
@@ -575,11 +570,9 @@ mod tests {
             t.stop_tracking();
         });
 
-        // Notify should work and depth should reset to 0 after
         notify_dependents(signal_id);
         assert_eq!(called.load(Ordering::SeqCst), 1);
 
-        // Verify depth is back to 0 (by doing another notify which should work)
         notify_dependents(signal_id);
         assert_eq!(called.load(Ordering::SeqCst), 2);
 

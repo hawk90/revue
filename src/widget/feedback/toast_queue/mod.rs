@@ -45,7 +45,6 @@ pub struct ToastQueue {
     visible: Vec<ToastEntry>,
     /// Queue position
     position: ToastPosition,
-    /// Stack direction
     stack_direction: StackDirection,
     /// Maximum visible toasts
     max_visible: usize,
@@ -53,11 +52,9 @@ pub struct ToastQueue {
     default_duration: Duration,
     /// Gap between toasts
     gap: u16,
-    /// Toast width
     toast_width: u16,
     /// Enable deduplication
     deduplicate: bool,
-    /// Pause on hover
     pause_on_hover: bool,
     /// Whether toast timers are currently paused
     paused: bool,

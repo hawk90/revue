@@ -245,8 +245,6 @@ mod tests {
         );
     }
 
-    // Merge Tests
-
     #[test]
     fn test_push_merge() {
         let mut history = UndoHistory::new();
@@ -310,8 +308,6 @@ mod tests {
         // Non-consecutive inserts can't merge
         assert_eq!(history.undo_count(), 2);
     }
-
-    // Group Tests
 
     #[test]
     fn test_grouped_history() {

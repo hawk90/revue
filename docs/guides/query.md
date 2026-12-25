@@ -1,7 +1,5 @@
 # Query Guide
 
-Revue provides a powerful query DSL for filtering, sorting, and paginating data collections.
-
 ## Overview
 
 The Query system lets you filter items using a string-based query language or a programmatic builder API. It supports free-text search, field comparisons, boolean combinators, sorting, and pagination.

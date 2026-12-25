@@ -190,11 +190,9 @@ pub struct Router {
     history: Vec<HistoryEntry>,
     /// Current position in history
     position: usize,
-    /// Route guards
     guards: Vec<RouteGuard>,
     /// Default route (fallback)
     default_route: Option<String>,
-    /// Navigation listeners
     listeners: Vec<Box<dyn Fn(&NavigationEvent) + Send + Sync>>,
 }
 
@@ -481,7 +479,6 @@ impl Router {
         None
     }
 
-    /// Check all guards
     fn check_guards(&self, path: &str, params: &RouteParams) -> bool {
         self.guards.iter().all(|guard| guard(path, params))
     }
@@ -584,7 +581,6 @@ pub fn router() -> Router {
 pub fn routes() -> RouteBuilder {
     RouteBuilder::new()
 }
-// KEEP HERE - Private implementation tests (accesses private fields)
 
 #[cfg(test)]
 mod tests {
@@ -773,8 +769,6 @@ mod tests {
         assert_eq!(route.meta.get("auth"), Some(&"required".to_string()));
         assert_eq!(route.meta.get("role"), Some(&"admin".to_string()));
     }
-
-    // Additional router tests
 
     #[test]
     fn test_route_new_with_string() {

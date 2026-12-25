@@ -7,8 +7,6 @@ use revue::layout::Rect;
 use revue::render::Buffer;
 use revue::widget::{RenderContext, Text, View};
 
-// Large buffer stress tests
-
 #[test]
 fn test_large_buffer_creation() {
     // 100,000 cells, a large terminal
@@ -165,8 +163,6 @@ fn test_csv_viewer_search_large() {
     assert_eq!(viewer.match_count(), 1);
 }
 
-// Scroll stress tests
-
 #[test]
 fn test_scroll_view_large_content() {
     let mut scroll = revue::widget::scroll_view().content_height(10000);
@@ -181,8 +177,6 @@ fn test_scroll_view_large_content() {
     }
     assert!(scroll.offset() <= 10000 - 24);
 }
-
-// Command palette stress tests
 
 #[test]
 fn test_command_palette_many_commands() {
@@ -204,8 +198,6 @@ fn test_command_palette_many_commands() {
     assert!(palette.filtered.len() < 500);
     assert!(!palette.filtered.is_empty()); // "Command Number 42" etc.
 }
-
-// Sortable list stress tests
 
 #[test]
 fn test_sortable_list_many_items() {

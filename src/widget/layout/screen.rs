@@ -105,7 +105,6 @@ pub struct ScreenStack {
     transition: ScreenTransition,
     /// Transition progress (0.0 - 1.0)
     transition_progress: f32,
-    /// Whether transitioning
     transitioning: bool,
     /// Ids of the screens pushed over (recorded, not read: going back pops)
     history: Vec<ScreenId>,

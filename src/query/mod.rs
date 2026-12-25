@@ -759,7 +759,6 @@ mod tests {
                 smart,
                 "{filter:?} Smart"
             );
-            // The default is Insensitive.
             assert_eq!(filter.matches(&bob), insensitive, "{filter:?} default");
         }
     }
@@ -996,7 +995,6 @@ mod tests {
         assert_eq!(result[0].name, "B");
     }
 
-    // QueryValue method tests
     #[test]
     fn test_query_value_string() {
         let val = QueryValue::string("hello");

@@ -313,8 +313,6 @@ fn test_priority_high_preempts_low() {
     assert_eq!(result[0], "high");
 }
 
-// Pool State Tests
-
 #[test]
 fn test_pool_active_workers() {
     let pool = WorkerPool::new(4);

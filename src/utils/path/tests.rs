@@ -452,8 +452,6 @@ fn test_validate_within_base_traversal_via_relative() {
     assert!(result.is_err());
 }
 
-// validate_relative_only Tests
-
 #[test]
 fn test_validate_relative_only_accepts_relative() {
     assert!(validate_relative_only(Path::new("foo/bar")).is_ok());
@@ -479,8 +477,6 @@ fn test_validate_relative_only_accepts_dots_in_filename() {
     assert!(validate_relative_only(Path::new("file..txt")).is_ok());
     assert!(validate_relative_only(Path::new("backup...old")).is_ok());
 }
-
-// Non-existent Base Tests
 
 #[test]
 fn test_validate_within_base_non_existent_base_absolute_path_outside() {

@@ -88,32 +88,27 @@ impl MainView {
 
 impl View for MainView {
     fn render(&self, ctx: &mut RenderContext) {
-        // Title with border
         let title = Border::rounded()
             .title("Revue")
             .fg(Color::CYAN)
             .child(Text::new("TUI Framework Demo").fg(Color::WHITE).bold());
 
-        // Instructions
         let instructions = Text::new("j/k: Nav | g/G: Top/Bot | +/-: Counter/Progress | q: Quit")
             .fg(Color::rgb(128, 128, 128));
 
         let counter_text = format!("Counter: {}", self.state.counter);
         let counter = Text::new(&counter_text).fg(Color::YELLOW);
 
-        // Progress bar with border
         let progress_bar = Border::single().title("Progress").child(
             Progress::new(self.state.progress)
                 .filled_color(Color::GREEN)
                 .show_percentage(true),
         );
 
-        // Input with border
         let input_box = Border::single()
             .title("Input")
             .child(self.state.input.clone());
 
-        // List with border
         let list = Border::double().title("Items").fg(Color::BLUE).child(
             List::new(self.state.items.clone())
                 .selected(self.state.selected)

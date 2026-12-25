@@ -5,7 +5,7 @@
 //!
 //! # Overview
 //!
-//! The DOM system enables powerful CSS styling:
+//! Selectors a stylesheet can use:
 //!
 //! ```css
 //! /* Type selectors */

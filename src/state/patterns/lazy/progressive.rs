@@ -8,7 +8,6 @@ pub struct ProgressiveLoader<T> {
     items: Vec<T>,
     /// Number of items loaded so far
     loaded: RefCell<usize>,
-    /// Chunk size
     chunk_size: usize,
 }
 

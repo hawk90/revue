@@ -101,8 +101,6 @@ fn text_decoration_underline_reaches_the_cell() {
     assert!(m.contains(Modifier::UNDERLINE), "got {m:?}");
 }
 
-// Visibility
-
 #[test]
 fn visibility_hidden_stops_the_paint() {
     let plain = drawn("");

@@ -2,8 +2,6 @@
 
 use revue::utils::easing::*;
 
-// Linear tests
-
 #[test]
 fn test_linear() {
     assert_eq!(linear(0.0), 0.0);
@@ -45,8 +43,6 @@ fn test_ease_in_out_quad() {
     assert_eq!(ease_in_out_quad(0.75), 0.875);
     assert_eq!(ease_in_out_quad(1.0), 1.0);
 }
-
-// Cubic tests
 
 #[test]
 fn test_ease_in_cubic() {
@@ -112,8 +108,6 @@ fn test_ease_in_out_quint() {
     assert_eq!(ease_in_out_quint(0.0), 0.0);
     assert_eq!(ease_in_out_quint(1.0), 1.0);
 }
-
-// Sine tests
 
 #[test]
 fn test_ease_in_sine() {
@@ -195,8 +189,6 @@ fn test_ease_in_out_circ() {
     assert_eq!(ease_in_out_circ(1.0), 1.0);
 }
 
-// Back tests
-
 #[test]
 fn test_ease_in_back() {
     let result = ease_in_back(0.0);
@@ -217,8 +209,6 @@ fn test_ease_in_out_back() {
     let _ = ease_in_out_back(1.0);
 }
 
-// Elastic tests
-
 #[test]
 fn test_ease_in_elastic_edges() {
     assert_eq!(ease_in_elastic(0.0), 0.0);
@@ -236,8 +226,6 @@ fn test_ease_in_out_elastic_edges() {
     assert_eq!(ease_in_out_elastic(0.0), 0.0);
     assert_eq!(ease_in_out_elastic(1.0), 1.0);
 }
-
-// Bounce tests
 
 #[test]
 fn test_ease_out_bounce() {

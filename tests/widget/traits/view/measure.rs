@@ -555,8 +555,6 @@ fn an_error_boundary_measures_its_fallback_after_a_panic() {
     assert_eq!(boundary.measure(W, H), Some((6, 1)));
 }
 
-// fills
-
 #[test]
 fn stretchy_widgets_say_they_fill_the_width() {
     assert_eq!(Input::new().fills(), Fill::WIDTH);

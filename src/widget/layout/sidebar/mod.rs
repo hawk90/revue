@@ -41,11 +41,9 @@ pub struct Sidebar {
     /// The hovered row of the flattened list, by item id (`None` for a
     /// section row). Nothing hovered reads as row 0.
     hover: KeyedSelection<Option<String>>,
-    /// Collapse mode
     collapse_mode: CollapseMode,
     /// Auto-collapse width threshold
     collapse_threshold: u16,
-    /// Expanded width
     expanded_width: u16,
     /// Collapsed width (icon-only)
     collapsed_width: u16,

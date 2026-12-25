@@ -56,8 +56,6 @@ fn test_search_bar_helper_function() {
     assert!(s.is_valid());
 }
 
-// Builder Method Tests
-
 #[test]
 fn test_search_bar_placeholder_builder() {
     let s = SearchBar::new().placeholder("Type here...");
@@ -559,8 +557,6 @@ fn test_search_bar_clear_can_be_called_on_empty() {
     assert!(s.get_input().is_empty());
 }
 
-// Key Handling Tests
-
 #[test]
 fn test_search_bar_handle_key_char_inserts() {
     let mut s = SearchBar::new();
@@ -663,8 +659,6 @@ fn test_search_bar_handle_key_page_down_returns_false() {
     let handled = s.handle_key(&Key::PageDown);
     assert!(!handled);
 }
-
-// Rendering Tests
 
 #[test]
 fn test_search_bar_render_without_panic() {

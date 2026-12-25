@@ -1,6 +1,6 @@
-//! Advanced Log Viewer widget
+//! Log viewer widget
 //!
-//! Provides a feature-rich log viewer with case-insensitive text search, filtering, bookmarks,
+//! Case-insensitive text search, filtering, bookmarks,
 //! JSON log parsing, live tail mode, and timestamp navigation.
 
 mod entry;

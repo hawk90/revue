@@ -13,7 +13,6 @@ use std::time::{Duration, Instant};
 
 /// Performance profiler for tracking render performance
 pub struct Profiler {
-    /// Is recording
     recording: bool,
     /// Recorded frames
     frames: Vec<Frame>,
@@ -21,7 +20,6 @@ pub struct Profiler {
     current_frame: Option<Frame>,
     /// Component statistics
     stats: HashMap<String, ComponentStats>,
-    /// Frame counter
     frame_counter: u64,
     /// Recording start time
     recording_start: Option<Instant>,
@@ -29,7 +27,6 @@ pub struct Profiler {
     view: ProfilerView,
     /// Selected frame index (for timeline)
     selected_frame: Option<usize>,
-    /// Scroll offset
     scroll_offset: usize,
 }
 

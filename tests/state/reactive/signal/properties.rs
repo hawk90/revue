@@ -15,7 +15,6 @@ proptest! {
         prop_assert_eq!(sig.get(), new_value);
     }
 
-    /// Signal update modifies value correctly
     #[test]
     fn signal_update_works(initial: i32, delta: i32) {
         let sig = signal(initial);

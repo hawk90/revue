@@ -47,8 +47,6 @@ fn test_tree_prefix_clone() {
     assert_eq!(cloned.depth(), 1);
 }
 
-// TreePrefix depth tests
-
 #[test]
 fn test_tree_prefix_depth() {
     let mut prefix = TreePrefix::new();
@@ -83,8 +81,6 @@ fn test_tree_prefix_depth_after_clear() {
     prefix.clear();
     assert_eq!(prefix.depth(), 0);
 }
-
-// TreePrefix prefix tests
 
 #[test]
 fn test_tree_prefix_root_level() {
@@ -133,8 +129,6 @@ fn test_tree_prefix_two_levels() {
     assert_eq!(result, "│   ├─");
 }
 
-// TreePrefix continuation tests
-
 #[test]
 fn test_tree_prefix_continuation_root() {
     let prefix = TreePrefix::new();
@@ -159,8 +153,6 @@ fn test_tree_prefix_continuation_mixed_levels() {
     assert_eq!(result, "│     ");
 }
 
-// TreePrefix pop tests
-
 #[test]
 fn test_tree_prefix_pop() {
     let mut prefix = TreePrefix::new();
@@ -178,8 +170,6 @@ fn test_tree_prefix_pop_empty() {
     prefix.pop(); // Should not panic
     assert_eq!(prefix.depth(), 0);
 }
-
-// TreePrefix clear tests
 
 #[test]
 fn test_tree_prefix_clear() {

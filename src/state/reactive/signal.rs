@@ -441,7 +441,7 @@ mod tests {
         signal.set(1);
     }
 
-    /// Test that nested notifications work correctly
+    /// A callback that sets another signal does not deadlock
     #[test]
     fn test_nested_notifications() {
         let signal1 = Signal::new(0);
@@ -463,7 +463,6 @@ mod tests {
         signal1.set(1);
     }
 
-    /// Test that subscription cleanup works correctly
     #[test]
     fn test_subscription_cleanup() {
         use std::sync::atomic::{AtomicUsize, Ordering};

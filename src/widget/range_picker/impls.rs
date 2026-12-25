@@ -696,8 +696,6 @@ mod tests {
         assert_eq!(picker.end_cursor_day, 15);
     }
 
-    // swap_if_needed tests
-
     #[test]
     fn test_swap_if_needed_already_ordered() {
         let mut picker = RangePicker::new()
@@ -810,8 +808,6 @@ mod tests {
         assert_eq!(month_name(0), "???");
         assert_eq!(month_name(13), "???");
     }
-
-    // Builder chaining tests
 
     #[test]
     fn test_builder_chain_start_end_range() {

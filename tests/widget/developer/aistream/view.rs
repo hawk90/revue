@@ -137,8 +137,6 @@ fn an_empty_answer_completes_on_its_first_tick_and_the_spinner_goes() {
     assert_eq!(screen(&stream, 13, 1)[0].trim(), "");
 }
 
-// Cursor
-
 #[test]
 fn the_cursor_blinks_with_the_tick_frame() {
     // Paused after each tick, so the text stays put while the frame turns

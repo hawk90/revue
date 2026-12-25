@@ -288,8 +288,6 @@ fn test_streamline_render_empty() {
     }
 }
 
-// StreamLayer Tests
-
 #[test]
 fn test_stream_layer_new() {
     let layer = StreamLayer::new("Test");
@@ -400,8 +398,6 @@ fn test_stream_order_traits() {
     assert_ne!(o1, o3);
 }
 
-// Helper Function Tests
-
 #[test]
 fn test_streamline_helper() {
     let s = streamline();
@@ -493,16 +489,13 @@ fn test_streamline_layer_name_types() {
 
 #[test]
 fn test_streamline_title_types() {
-    // &str
     let s1 = Streamline::new().title("String slice");
     assert_eq!(s1.title, Some("String slice".to_string()));
 
-    // String
     let title = String::from("Owned");
     let s2 = Streamline::new().title(title.clone());
     assert_eq!(s2.title, Some(title));
 
-    // &String
     let title = String::from("Ref");
     let s3 = Streamline::new().title(&title);
     assert_eq!(s3.title, Some("Ref".to_string()));

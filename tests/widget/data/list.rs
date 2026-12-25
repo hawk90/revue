@@ -223,8 +223,6 @@ fn test_list_select_prev_empty() {
     assert_eq!(list.selected_index(), 0);
 }
 
-// Rendering Tests
-
 #[test]
 fn test_list_render_basic() {
     let list = List::new(vec!["Item1", "Item2"]);

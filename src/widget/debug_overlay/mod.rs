@@ -55,11 +55,9 @@ pub struct DebugOverlay<V: View> {
     config: DebugConfig,
     /// Performance metrics
     metrics: PerfMetrics,
-    /// Event log
     events: EventLog,
     /// Widget tree
     widgets: Vec<WidgetInfo>,
-    /// Is visible
     visible: bool,
 }
 

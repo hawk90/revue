@@ -240,8 +240,6 @@ fn test_outside_directory_error() {
     assert_eq!(picker.current_dir, root.join("a"));
 }
 
-// Additional security hardening tests
-
 #[test]
 fn test_reject_null_byte_in_path() {
     let picker = FilePicker::new();

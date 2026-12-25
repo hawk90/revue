@@ -400,8 +400,6 @@ fn test_divider_default_trait() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '─');
 }
 
-// Helper Function Tests
-
 #[test]
 fn test_divider_helper() {
     let d = divider();
@@ -558,8 +556,6 @@ fn test_divider_vertical_with_length() {
     assert!(buffer.get(0, 5).is_some());
 }
 
-// StyledView Trait Tests
-
 #[test]
 fn test_divider_styled_view_set_id() {
     let mut d = Divider::new();
@@ -594,8 +590,6 @@ fn test_divider_styled_view_toggle_class() {
     StyledView::toggle_class(&mut d, "test");
     assert!(!StyledView::has_class(&d, "test"));
 }
-
-// View Trait Tests
 
 #[test]
 fn test_divider_view_widget_type() {

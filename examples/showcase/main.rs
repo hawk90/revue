@@ -1,6 +1,6 @@
 //! Revue Showcase — Complete Widget Gallery
 //!
-//! A comprehensive demo showcasing 92+ widgets across 7 tabs with two-level navigation.
+//! Widget examples on 7 tabs with two-level navigation.
 //!
 //! Run with: cargo run --example showcase --features full
 //!

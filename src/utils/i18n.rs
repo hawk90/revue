@@ -54,7 +54,6 @@ pub struct Locale {
     pub native_name: String,
     /// Direction (ltr or rtl)
     pub direction: Direction,
-    /// Plural rule
     plural_rule: PluralRule,
 }
 
@@ -254,9 +253,7 @@ pub struct I18n {
     locales: HashMap<LocaleId, Locale>,
     /// Translations per locale
     translations: HashMap<LocaleId, HashMap<TranslationKey, Translation>>,
-    /// Current locale
     current_locale: LocaleId,
-    /// Fallback locale
     fallback_locale: LocaleId,
 }
 

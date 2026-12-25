@@ -1,8 +1,5 @@
 //! Markdown widget for rendering markdown content
 //!
-//! This module provides a comprehensive markdown renderer with syntax highlighting,
-//! table of contents generation, and support for CommonMark syntax.
-//!
 //! ## Features
 //!
 //! - **CommonMark** parsed by pulldown-cmark, with tables and strikethrough;

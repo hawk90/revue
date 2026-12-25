@@ -47,11 +47,8 @@ use std::time::Duration;
 pub struct GradientBox {
     /// Gradient to render
     gradient: Gradient,
-    /// Gradient direction
     direction: GradientDirection,
-    /// Width
     width: u16,
-    /// Height
     height: u16,
     /// Character to use for rendering (default: '█' full block)
     fill_char: char,

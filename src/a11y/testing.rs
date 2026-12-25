@@ -389,7 +389,6 @@ impl Default for A11yTestRunner {
 
 /// Keyboard-only navigation simulator
 pub struct KeyboardNavigator {
-    /// Current focus index
     focus_index: usize,
     /// Interactive widget IDs in tab order
     tab_order: Vec<String>,
@@ -485,8 +484,6 @@ macro_rules! a11y_assert {
         $runner.assert_enabled($widget)
     };
 }
-
-// KEEP HERE - Tests access private fields (A11yTestRunner.widgets, announcements, etc.)
 
 #[cfg(test)]
 mod tests {

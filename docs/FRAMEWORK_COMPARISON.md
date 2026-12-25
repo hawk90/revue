@@ -1,10 +1,7 @@
 # Revue vs Reference TUI Frameworks
 
-> **Last updated:** 2026-07 — verified against the revue source tree and the
-> current (mid-2026) releases of competing frameworks. Prior revisions of this
-> doc were written ~late 2025 and had drifted badly out of date on **both**
-> sides (revue had shipped features still marked "TODO", and the competitor
-> landscape had reshuffled). See §12 for the verification method.
+> **Last updated:** 2026-07, against the revue source tree and the mid-2026
+> releases of the other frameworks. See §12 for the verification method.
 
 ## Overview
 
@@ -50,16 +47,13 @@ half-wired features, and the genuine absence of browser deployment.
 
 ## 2. Widget Comparison (vs Textual)
 
-Roster unchanged from Textual's side — the tables below are still broadly
-accurate. Corrections from source-tree verification are called out.
-
 ### 2.1 Form Widgets
 
 | Widget | Revue | Textual | ratatui | Notes |
 |--------|-------|---------|---------|-------|
 | Text/Label | ✅ | ✅ | ✅ Paragraph | All have |
 | Button | ✅ | ✅ | ❌ | — |
-| Input | ✅ | ✅ | ❌ | Copy/paste + shift-selection now done in revue |
+| Input | ✅ | ✅ | ❌ | Copy/paste + shift-selection |
 | MaskedInput | ✅ | ✅ | ❌ | — |
 | TextArea | ✅ | ✅ | ❌ | See §7.1 for depth |
 | Checkbox / Radio / Switch | ✅ | ✅ | ❌ | — |
@@ -105,7 +99,7 @@ Terminal output widget (no PTY). (Textual has no equivalents.)
 | Color: hex/rgb/hsl/named | ✅ (50+ named) | ✅ | ✅ | ❌ |
 | Themes | ✅ | ✅ (many added 2025-26) | ✅ | ❌ |
 | Hot reload | ✅ | ✅ | ❌ | ❌ |
-| Transitions | ✅ (partial) | ✅ | ❌ | ❌ |
+| Transitions | partial: parsed, started only from code | ✅ | ❌ | ❌ |
 | **Content markup / Visual system** | ❌ | ✅ (new; replaced Rich) | ❌ | ❌ |
 
 > **New Textual capability worth tracking:** the **Content markup / Visual
@@ -152,7 +146,7 @@ Terminal output widget (no PTY). (Textual has no equivalents.)
 
 ---
 
-## 7. Feature-Depth Analysis (corrected)
+## 7. Feature-Depth Analysis
 
 ### 7.1 TextArea
 
@@ -161,7 +155,7 @@ Terminal output widget (no PTY). (Textual has no equivalents.)
 | Basic editing / undo / selection | ✅ | ✅ | parity |
 | Line numbers | ✅ | ✅ | parity |
 | Syntax highlight (tree-sitter) | ✅ | ✅ | parity |
-| **Soft wrap** | ✅ | ✅ | parity — word-boundary soft wrap in `view.rs` (was a stub; now flows long lines onto multiple visual rows) |
+| **Soft wrap** | ✅ | ✅ | parity — word-boundary soft wrap |
 | **Find / Replace** | ✅ (regex via `regex` feature) | ❌ core (3rd-party pkg) | **Revue leads** — engine in `find_impl.rs`, key-wired via `handle_key_event` (Ctrl+F/H, F3/Shift+F3); real regex behind the optional `regex` feature, literal fallback when off |
 | **Multiple cursors** | ✅ | ❌ | Ctrl+D, Ctrl+Alt+↑/↓; typing, Enter, Tab, Backspace and Delete apply at every cursor, as one undo step |
 | Suggestion / placeholder | placeholder only | ✅ (v6) | `TextArea::placeholder`; no suggestion API |
@@ -182,37 +176,23 @@ Terminal output widget (no PTY). (Textual has no equivalents.)
 
 ## 8. Message / Event systems in Revue
 
-Two real, wired-up implementations (both were previously mislabeled "missing"):
+Two implementations:
 
 1. **`runtime/event/custom/`** — `CustomEventBus` + `EventDispatcher`: TypeId-keyed
    callback dispatch with capture/target phases, propagation-stop, cancellation,
-   `once` handlers, history ring buffer. This is a genuine callback message system.
+   `once` handlers, history ring buffer.
 2. **`state/tasks/event_bus.rs`** — a polling pub/sub queue (type-erased payloads,
    `emit`/`poll`/`subscribe`). Simpler, queue-based.
 
 ---
 
-## 9. Gap Analysis (verified, mid-2026)
+## 9. Gap Analysis vs Textual (mid-2026)
 
-### 9.1 Real remaining gaps vs Textual — prioritized
-
-| # | Gap | Current state | Impact | Effort |
-|---|-----|---------------|--------|--------|
-| 1 | ~~**DataGrid column freeze render**~~ | ✅ DONE — render reads `frozen_*`/`scroll_col` (pin left/right + horizontal scroll), tested | — | — |
-| 2 | ~~**Key bindings for find/replace & multi-cursor**~~ | ✅ DONE — wired via `handle_key_event` (Ctrl+F/H, F3/Shift+F3, Ctrl+D, Ctrl+Alt+↑/↓, Esc) | — | — |
-| 3 | ~~**Multi-cursor editing**~~ | ✅ DONE — edits apply at every cursor (#1006) | — | — |
-| 4 | ~~**Regex search** in find/replace~~ | ✅ DONE — real regex behind the optional `regex` feature (literal fallback when off) | — | — |
-| 5 | **Web deployment** (textual-serve analog) | Missing entirely | Strategic | Very Hard |
-| 6 | **Streaming content** (LLM output into Markdown/RichLog) | Verify — Textual added `Markdown.append`/`get_stream` | Medium (modern use case) | Medium |
-| 7 | **Screen stack auto-wiring** | Manager exists but app author must drive it | Low | Medium |
-
-### 9.2 Already done — remove from any "TODO" list
-
-DataGrid virtual scroll / column resize / column reorder / column freeze render
-(pin left/right + horizontal scroll); TextArea find-replace
-engine; TextArea soft wrap (word-boundary); Pilot testing; Worker system;
-message/event bus; CSS Grid; Input copy-paste & shift-selection. **These are
-shipped and tested** — the old doc's "❌ TODO" markers were wrong.
+| Gap | Current state | Impact | Effort |
+|-----|---------------|--------|--------|
+| **Web deployment** (textual-serve analog) | Missing entirely | Strategic | Very Hard |
+| **Streaming Markdown** | `AiStream` draws streamed text as plain text; Textual has `Markdown.append`/`get_stream` | Medium | Medium |
+| **Screen stack auto-wiring** | Manager exists but the app must drive it | Low | Medium |
 
 ---
 
@@ -225,7 +205,7 @@ The Rust TUI space moved toward reactive-component + CSS/flexbox models:
   a `ratatui::run()` entry point. Still immediate-mode and still dominant
   (~36M downloads); explicitly stays low-level and leaves higher-level
   abstractions to downstream crates.
-- **New credible reactive peers** (all absent from the old doc):
+- **Credible reactive peers**:
   - **r3bl_tui** (~367K dl) — "React + Elm + Flexbox + CSS", editor component, ~82K LOC.
   - **tui-realm** (~204K dl, v4.1.0) — React/Elm component framework on ratatui.
   - **iocraft** (~129K dl, v0.8.3) — Ink-like React model, `element!`/`#[component]`,
@@ -252,10 +232,8 @@ adoption, ergonomics, and docs — not raw feature count.
 | vs **r3bl_tui / tui-realm / iocraft** | Feature-ahead, adoption-behind | Revue ships far more widgets + CSS; peers have more users/momentum. |
 | vs **reratui / reactive_tui / Cursive** | Not live competition | Negligible / dead / inactive. |
 
-**Bottom line:** Revue is **not "far behind" Textual** — that impression came
-from a stale comparison. On breadth and several depth features it already leads.
-The real, verified work is a short list: decide whether to pursue
-streaming-content and web-serve as strategic bets.
+**Bottom line:** On breadth and several depth features Revue leads Textual. The
+open questions are whether to pursue streaming content and web serving.
 
 ---
 
@@ -264,8 +242,7 @@ streaming-content and web-serve as strategic bets.
 - **Revue side:** claims in §7–§9 were verified by reading the actual source
   (`widget/data/datagrid/`, `widget/input/input_widgets/textarea/`,
   `testing/pilot/`, `core/app/screen/`, `state/worker/`, `runtime/event/custom/`)
-  and confirming wiring into render/event/key paths and tests — not from prior
-  docs.
+  and confirming wiring into render/event/key paths and tests.
 - **Competitor side:** versions/dates/features from PyPI, crates.io, GitHub
   release notes, and official docs (mid-2026). Download counts are cumulative
   crates.io figures (skewed by CI/transitive pulls) — relative, not user counts.

@@ -10,8 +10,6 @@ use revue::widget::StyledView;
 use revue::widget::View;
 use revue::widget::{badge, dot_badge, Badge, BadgeShape, BadgeVariant};
 
-// BadgeVariant tests
-
 #[test]
 fn test_variant_default_colors() {
     let (bg, fg) = BadgeVariant::Default.colors();
@@ -238,8 +236,6 @@ fn test_badge_default() {
     assert!(buffer.get(0, 0).is_some());
 }
 
-// Dot badge tests
-
 #[test]
 fn test_badge_dot() {
     let b = Badge::dot();
@@ -273,8 +269,6 @@ fn test_badge_dot_with_custom_color() {
     assert_eq!(cell.fg, Some(Color::MAGENTA));
 }
 
-// Helper function tests
-
 #[test]
 fn test_helper_badge() {
     let b = badge("Hi");
@@ -294,8 +288,6 @@ fn test_helper_dot_badge() {
     d.render(&mut ctx);
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('●'));
 }
-
-// Render tests
 
 #[test]
 fn test_badge_render_default() {
@@ -609,8 +601,6 @@ fn test_badge_inline_override_css() {
     assert_eq!(cell.bg, Some(Color::YELLOW));
 }
 
-// BadgeShape tests
-
 #[test]
 fn test_badge_shape_default_is_rounded() {
     let b = Badge::new("Test");
@@ -684,8 +674,6 @@ fn test_badge_render_emoji() {
     let cell = buffer.get(1, 0).unwrap();
     assert!(cell.bg.is_some());
 }
-
-// Chaining builder methods
 
 #[test]
 fn test_badge_builder_chain() {

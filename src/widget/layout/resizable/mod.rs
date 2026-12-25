@@ -45,9 +45,7 @@ pub struct Resizable<F = fn(u16, u16)>
 where
     F: FnMut(u16, u16),
 {
-    /// Current width
     width: u16,
-    /// Current height
     height: u16,
     /// Minimum width
     min_width: u16,
@@ -72,7 +70,6 @@ where
     resizing: bool,
     /// Active resize direction
     resize_direction: ResizeDirection,
-    /// Hovered handle
     hovered_handle: Option<ResizeHandle>,
     /// Resize callback
     on_resize: Option<F>,
@@ -80,11 +77,8 @@ where
     preserve_aspect: bool,
     /// Initial aspect ratio (width/height)
     aspect_ratio: f32,
-    /// Snap to grid
     snap_to_grid: Option<(u16, u16)>,
-    /// Widget state
     state: WidgetState,
-    /// Widget props
     props: WidgetProps,
 }
 

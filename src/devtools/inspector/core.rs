@@ -13,7 +13,6 @@ use std::collections::HashMap;
 /// Widget tree inspector
 #[derive(Debug, Default)]
 pub struct Inspector {
-    /// Widget nodes
     nodes: HashMap<usize, WidgetNode>,
     /// Root node IDs
     roots: Vec<usize>,
@@ -25,7 +24,6 @@ pub struct Inspector {
     config: InspectorConfig,
     /// Scroll offset
     scroll: usize,
-    /// Component picker
     picker: ComponentPicker,
 }
 
@@ -711,10 +709,8 @@ mod tests {
         assert!(!inspector.is_picker_active());
 
         inspector.toggle_picker();
-        // The picker state might be internal, just check it doesn't crash
 
         inspector.toggle_picker();
-        // Just check it doesn't crash
     }
 
     #[test]

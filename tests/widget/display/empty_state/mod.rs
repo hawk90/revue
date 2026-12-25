@@ -41,8 +41,6 @@ fn same(a: &Buffer, b: &Buffer) -> bool {
     (0..a.height()).all(|y| (0..a.width()).all(|x| a.get(x, y) == b.get(x, y)))
 }
 
-// EmptyStateType tests
-
 #[test]
 fn test_empty_state_type_empty_icon() {
     assert_eq!(EmptyStateType::Empty.icon(), '📭');
@@ -108,8 +106,6 @@ fn test_empty_state_type_first_use_color() {
     let color = EmptyStateType::FirstUse.color();
     assert_eq!(color, Color::rgb(100, 200, 100));
 }
-
-// EmptyStateVariant tests
 
 #[test]
 fn test_empty_state_variant_default() {
@@ -579,8 +575,6 @@ fn test_empty_state_render_minimal_custom_icon() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '●');
 }
 
-// Render tests - All state types
-
 #[test]
 fn test_empty_state_render_all_types_full() {
     let types = [
@@ -686,8 +680,6 @@ fn test_empty_state_render_all_types_minimal() {
         );
     }
 }
-
-// Render tests - All variants
 
 #[test]
 fn test_empty_state_render_all_variants() {

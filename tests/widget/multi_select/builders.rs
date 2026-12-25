@@ -60,8 +60,6 @@ fn test_multiselect_clone() {
     assert_eq!(labels(&select1), labels(&select2));
 }
 
-// MultiSelect tests - Builder methods
-
 #[test]
 fn test_multiselect_options() {
     let select = MultiSelect::new().options(vec!["Apple", "Banana", "Cherry"]);
@@ -232,8 +230,6 @@ fn test_multiselect_tag_bg() {
     let select = MultiSelect::new().tag_bg(Color::BLUE);
     assert_eq!(select.get_tag_bg(), Some(Color::BLUE));
 }
-
-// MultiSelect tests - Chained builders
 
 #[test]
 fn test_multiselect_builder_chain() {

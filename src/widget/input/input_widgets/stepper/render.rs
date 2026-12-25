@@ -20,7 +20,6 @@ impl StepStatus {
 }
 
 impl Step {
-    /// Get display icon
     fn display_icon(&self) -> char {
         self.icon.unwrap_or_else(|| self.status.icon())
     }

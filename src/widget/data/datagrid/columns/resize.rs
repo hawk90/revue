@@ -29,7 +29,6 @@ impl DataGrid {
         self.resize_start_width = self.column_widths.get(col).copied().unwrap_or(10);
     }
 
-    /// Apply resize delta
     pub(crate) fn apply_resize_delta(&mut self, current_x: u16) {
         let col_idx = match self.resizing_col {
             Some(idx) => idx,
@@ -56,7 +55,6 @@ impl DataGrid {
         }
     }
 
-    /// End resizing
     pub(crate) fn end_resize(&mut self) {
         self.resizing_col = None;
     }

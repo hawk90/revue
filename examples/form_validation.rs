@@ -1,6 +1,6 @@
 //! Form Validation example
 //!
-//! Demonstrates a complete signup form with various validation rules:
+//! Demonstrates a signup form with these rules:
 //! - Required fields
 //! - Email format validation
 //! - Password strength requirements

@@ -21,9 +21,7 @@ pub use stats::{BoxStats, WhiskerStyle};
 /// Box plot widget
 #[derive(Clone)]
 pub struct BoxPlot {
-    /// Box groups
     groups: Vec<BoxGroup>,
-    /// Orientation
     orientation: ChartOrientation,
     /// Value axis configuration
     value_axis: Axis,
@@ -35,7 +33,6 @@ pub struct BoxPlot {
     grid: ChartGrid,
     /// Color palette
     colors: ColorScheme,
-    /// Show outliers
     show_outliers: bool,
     /// Notched box plot
     notched: bool,

@@ -8,7 +8,7 @@
 //! # Features
 //!
 //! - Multiple stacked layers with smooth transitions
-//! - Various baseline modes (zero, symmetric, weighted)
+//! - Baseline modes: zero, symmetric, wiggle, expand
 //! - Automatic color assignment for layers
 //! - Labels for each stream
 //!

@@ -41,9 +41,7 @@ pub struct Collapsible {
     content: Vec<String>,
     /// Whether the content is visible
     expanded: bool,
-    /// Icon when collapsed
     collapsed_icon: char,
-    /// Icon when expanded
     expanded_icon: char,
     /// Header foreground color
     /// The color the builder named, if it named one - see #656.
@@ -56,7 +54,6 @@ pub struct Collapsible {
     content_bg: Option<Color>,
     /// Show border around content
     show_border: bool,
-    /// Border color
     border_color: Color,
     /// Widget state (focused, disabled, etc.)
     state: WidgetState,

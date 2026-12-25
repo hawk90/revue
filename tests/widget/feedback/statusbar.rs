@@ -668,8 +668,6 @@ fn test_section_builder_chain() {
     assert_eq!(section.priority, 3);
 }
 
-// KeyHint Tests
-
 #[test]
 fn test_key_hint_new() {
     let hint = KeyHint::new("^X", "Exit");
@@ -683,8 +681,6 @@ fn test_key_hint_helper() {
     assert_eq!(hint.key, "^S");
     assert_eq!(hint.description, "Save");
 }
-
-// Update Methods Tests
 
 #[test]
 fn test_update_left() {
@@ -801,8 +797,6 @@ fn test_update_right_invalid_index() {
     assert!(found);
 }
 
-// Clear Method Tests
-
 #[test]
 fn test_clear() {
     let mut bar = StatusBar::new()
@@ -819,8 +813,6 @@ fn test_clear() {
     bar.render(&mut ctx);
     assert!(buffer.get(0, 23).is_some());
 }
-
-// Render Tests - Basic
 
 #[test]
 fn test_statusbar_render_basic() {
@@ -1004,8 +996,6 @@ fn test_statusbar_render_all_alignments() {
     let cell_right = buffer.get(79, 23);
     assert!(cell_right.is_some());
 }
-
-// Render Tests - Key Hints
 
 #[test]
 fn test_statusbar_render_key_hints_two_row() {
@@ -1309,8 +1299,6 @@ fn test_statusbar_inline_override_css() {
     assert_eq!(cell.bg, Some(Color::YELLOW));
 }
 
-// Meta Tests
-
 #[test]
 fn test_statusbar_meta() {
     let bar = StatusBar::new()
@@ -1379,8 +1367,6 @@ fn test_statusbar_full_builder_chain() {
     assert!(bar.has_class("status"));
     assert!(bar.has_class("complex"));
 }
-
-// Clone Tests
 
 #[test]
 fn test_status_section_clone() {

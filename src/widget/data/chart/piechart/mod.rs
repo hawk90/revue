@@ -17,7 +17,6 @@ use crate::{impl_props_builders, impl_styled_view};
 /// Pie chart widget
 #[derive(Clone)]
 pub struct PieChart {
-    /// Pie slices
     slices: Vec<PieSlice>,
     /// Chart style (pie or donut)
     style: PieStyle,
@@ -31,7 +30,6 @@ pub struct PieChart {
     explode: Option<usize>,
     /// Explode distance (0.0-1.0)
     explode_distance: f64,
-    /// Label style
     labels: PieLabelStyle,
     /// Donut hole ratio (0.0-0.9) when one was given; a donut without one
     /// draws 0.5, whatever order `donut` and `style` come in (#1011)

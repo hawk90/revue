@@ -49,7 +49,6 @@ pub struct Tag {
     /// Text color of a filled tag (the stylesheet's, else white, if not
     /// set); the other styles draw the text in the tag's color
     text_color: Option<Color>,
-    /// Style
     style: TagStyle,
     /// Is closable (shows x)
     closable: bool,
@@ -57,7 +56,6 @@ pub struct Tag {
     icon: Option<char>,
     /// Is selected/active
     selected: bool,
-    /// Is disabled
     disabled: bool,
     /// Widget props for CSS integration
     props: WidgetProps,

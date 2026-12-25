@@ -44,17 +44,14 @@ pub struct EmptyState {
     title: String,
     /// Optional description text
     description: Option<String>,
-    /// State type
     state_type: EmptyStateType,
     /// Visual variant
     variant: EmptyStateVariant,
-    /// Show icon
     show_icon: bool,
     /// Custom icon override
     custom_icon: Option<char>,
     /// Optional action button text
     action: Option<String>,
-    /// Widget state
     state: WidgetState,
     /// Widget properties
     props: WidgetProps,

@@ -525,8 +525,6 @@ fn run_case(screen: &Screen, size: (u16, u16), cfg: Config) -> Vec<(Kind, String
     out
 }
 
-// The matrix
-
 /// Every combination, as index tuples: (screen, size, dom, layout, sized,
 /// tab, css).
 fn case_set(n_screens: usize) -> Vec<Vec<usize>> {

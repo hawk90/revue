@@ -104,8 +104,6 @@ fn ratchet(rule: &str, failing: Vec<&'static str>, known: &[(&str, &str)]) {
     );
 }
 
-// A widget given a text shows it
-
 /// Widgets the text rule does not apply to
 const SHOWS_NO_TEXT: &[(&str, &str)] = &[
     // The factory gives it no text
@@ -155,8 +153,6 @@ fn a_widget_given_a_text_shows_it() {
         .collect();
     ratchet("shows text", failing, SHOWS_TEXT_BUGS);
 }
-
-// A wide text lays out like a narrow one
 
 type Masked = (char, Option<Color>, Option<Color>, u8);
 
@@ -214,8 +210,6 @@ fn a_wide_text_lays_out_like_a_narrow_one() {
     ratchet("width", failing, WIDTH_BUGS);
 }
 
-// Drawing again draws the same
-
 #[test]
 fn drawing_again_draws_the_same() {
     let mut failing = Vec::new();
@@ -236,8 +230,6 @@ fn drawing_again_draws_the_same() {
     }
     ratchet("draws the same", failing, &[]);
 }
-
-// A wider area keeps the text
 
 #[test]
 fn a_wider_area_keeps_the_text() {

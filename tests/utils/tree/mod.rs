@@ -6,8 +6,6 @@ mod types;
 
 use revue::utils::tree::{tree_chars, Indent, TreeIcons, TreeItem, TreeNav, TreePrefix};
 
-// TreePrefix tests
-
 #[test]
 fn test_tree_prefix_new() {
     let prefix = TreePrefix::new();
@@ -92,8 +90,6 @@ fn test_tree_prefix_default() {
     assert_eq!(prefix.depth(), 0);
 }
 
-// Indent tests
-
 #[test]
 fn test_indent_new() {
     let indent = Indent::new(4);
@@ -123,8 +119,6 @@ fn test_indent_at() {
     assert_eq!(indent.at(4), 12);
 }
 
-// TreeIcons tests
-
 #[test]
 fn test_tree_icons_default() {
     let icons = TreeIcons::default();
@@ -147,8 +141,6 @@ fn test_tree_icons_collapse() {
     assert_eq!(icons.collapse(true), "▶");
     assert_eq!(icons.collapse(false), "▼");
 }
-
-// TreeItem tests
 
 #[test]
 fn test_tree_item_new() {
@@ -198,8 +190,6 @@ fn test_tree_item_builder_chain() {
     assert!(item.collapsible);
     assert_eq!(item.row_count, 3);
 }
-
-// TreeNav tests
 
 #[test]
 fn test_tree_nav_new() {
@@ -413,8 +403,6 @@ fn test_tree_nav_empty() {
     // An empty nav takes every move without a panic
     assert_eq!(nav.selected(), 0);
 }
-
-// tree_chars tests
 
 #[test]
 fn test_tree_chars() {

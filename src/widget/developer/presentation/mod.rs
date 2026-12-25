@@ -1,7 +1,6 @@
 //! Presentation Mode widget for terminal slideshows
 //!
-//! Create beautiful terminal-based presentations with slides,
-//! transitions, and speaker notes.
+//! Slides with transitions and speaker notes.
 //!
 //! Slides are built in code, and their lines are drawn as given (see
 //! [`Slide::content`]). To present a markdown file, split into slides at
@@ -49,7 +48,6 @@ pub struct Presentation {
     title: String,
     /// Author name
     author: String,
-    /// All slides
     slides: Vec<Slide>,
     /// Current slide index
     current: usize,
@@ -71,7 +69,6 @@ pub struct Presentation {
     /// Background color
     /// The color the builder named, if it named one - see #656.
     bg: Option<Color>,
-    /// Accent color
     accent: Color,
     /// Widget properties
     props: WidgetProps,

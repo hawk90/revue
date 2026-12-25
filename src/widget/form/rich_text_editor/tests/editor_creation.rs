@@ -101,8 +101,6 @@ fn test_rich_text_editor_classes_with_spaces() {
         .contains(&"class1 class2 class3".to_string()));
 }
 
-// Builder method chain tests
-
 #[test]
 fn test_rich_text_editor_builder_chain_full() {
     let editor = RichTextEditor::new()
@@ -250,8 +248,6 @@ fn test_get_content_with_markdown() {
     let content = editor.get_content();
     assert!(content.contains("Title") || content.contains("Paragraph"));
 }
-
-// Block count tests
 
 #[test]
 fn test_block_count_empty() {

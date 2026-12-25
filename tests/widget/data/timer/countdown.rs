@@ -379,8 +379,6 @@ fn test_timer_resume_from_pause() {
     assert!(timer.remaining_seconds() <= paused_remaining);
 }
 
-// Progress Tests
-
 #[test]
 fn test_timer_progress_initial() {
     let timer = Timer::countdown(60);
@@ -669,7 +667,6 @@ fn test_timer_render_with_offset() {
     let timer = Timer::countdown(60).title("Tea").progress_width(12);
     super::super::chart::assert_same_when_offset(timer, 20, 5);
 }
-// Helper Functions Tests
 
 #[test]
 fn test_timer_helper_function() {
@@ -764,8 +761,6 @@ fn test_timer_progress_clamp() {
     assert!(progress <= 1.0);
 }
 
-// StyledView Trait Tests
-
 #[test]
 fn test_timer_styled_view_set_id() {
     let mut timer = Timer::countdown(60);
@@ -829,8 +824,6 @@ fn test_timer_styled_view_has_class() {
     assert!(StyledView::has_class(&timer, "present"));
     assert!(!StyledView::has_class(&timer, "absent"));
 }
-
-// View Trait Tests
 
 #[test]
 fn test_timer_view_widget_type() {
@@ -909,8 +902,6 @@ fn test_timer_state_ne() {
     assert_ne!(TimerState::Running, TimerState::Paused);
     assert_ne!(TimerState::Paused, TimerState::Completed);
 }
-
-// Clone Tests
 
 #[test]
 fn test_timer_clone() {

@@ -72,7 +72,7 @@ impl Diagram {
         self
     }
 
-    /// Set diagram type
+    /// Set diagram type. Every type is drawn as a flowchart.
     pub fn diagram_type(mut self, dt: DiagramType) -> Self {
         self.diagram_type = dt;
         self

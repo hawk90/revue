@@ -3,8 +3,6 @@
 use revue::widget::slides::is_slide_delimiter;
 use revue::widget::{parse_slides, SlideContent, SlideNav};
 
-// SlideContent Tests
-
 #[test]
 fn test_slide_content_new() {
     let slide = SlideContent::new("# Hello World\n\nSome content");
@@ -928,8 +926,6 @@ fn test_progress() {
     nav.last();
     assert!((nav.progress() - 1.0).abs() < 0.01); // 4/4
 }
-
-// is_slide_delimiter Tests
 
 #[test]
 fn test_is_slide_delimiter_exactly_three() {

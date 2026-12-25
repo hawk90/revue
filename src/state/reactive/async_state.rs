@@ -498,7 +498,6 @@ mod tests {
     use std::sync::Arc;
     use std::time::Duration;
 
-    // AsyncState tests
     #[test]
     fn test_async_state_default() {
         let state: AsyncState<i32> = AsyncState::default();
@@ -605,7 +604,6 @@ mod tests {
         assert_eq!(state.unwrap_or_else(|| 99), 99);
     }
 
-    // Display tests
     #[test]
     fn test_async_state_display_idle() {
         let state = AsyncState::<i32>::Idle;
@@ -630,7 +628,6 @@ mod tests {
         assert_eq!(format!("{}", state), "Error(error)");
     }
 
-    // Clone tests
     #[test]
     fn test_async_state_clone_ready() {
         let state1 = AsyncState::Ready(42);
@@ -645,7 +642,6 @@ mod tests {
         assert_eq!(state2, AsyncState::Error("error".to_string()));
     }
 
-    // PartialEq tests
     #[test]
     fn test_async_state_partial_eq() {
         let state1 = AsyncState::Ready(42);
@@ -653,7 +649,6 @@ mod tests {
         assert_eq!(state1, state2);
     }
 
-    // use_async tests
     #[test]
     fn test_use_async() {
         let (state, trigger) = use_async(|| {
@@ -693,7 +688,6 @@ mod tests {
         assert_eq!(state.get().value(), Some(&42));
     }
 
-    // use_async_poll tests
     #[test]
     fn test_use_async_poll() {
         let (state, start, poll) = use_async_poll(|| Ok::<i32, String>(42));
@@ -738,7 +732,6 @@ mod tests {
         assert!(state.get().is_error());
     }
 
-    // use_async_immediate tests
     #[test]
     fn test_use_async_immediate() {
         let state = use_async_immediate(|| Ok::<i32, String>(42));
@@ -758,7 +751,6 @@ mod tests {
         assert!(state.get().is_error());
     }
 
-    // AsyncResource tests
     #[test]
     fn test_async_resource_new() {
         let _resource = AsyncResource::new(|| Ok::<i32, String>(42));

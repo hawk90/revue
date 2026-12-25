@@ -3,7 +3,7 @@
 //! This module contains the core runtime systems that power Revue applications:
 //! - **event**: Event handling and input processing
 //! - **render**: Terminal rendering and display
-//! - **layout**: Layout engine for flexible UI
+//! - **layout**: Layout engine
 //! - **dom**: DOM/CSS system for styled components
 //! - **style**: Styling and theming system
 

@@ -193,8 +193,6 @@ fn test_richlog_chained_builders() {
     assert_eq!(buffer.get(29, 0).unwrap().bg, Some(Color::BLACK));
 }
 
-// LogEntry tests
-
 #[test]
 fn test_log_entry_new() {
     let entry = LogEntry::new("Test message");
@@ -303,8 +301,6 @@ fn test_log_entry_chained_builders() {
     assert_eq!(entry.source, Some("module.rs".to_string()));
     assert_eq!(entry.details.len(), 2);
 }
-
-// LogLevel tests
 
 #[test]
 fn test_log_level_partial_ord() {
@@ -460,8 +456,6 @@ fn test_richlog_max_entries_zero() {
     assert_eq!(log.len(), 2);
 }
 
-// Scrolling tests
-
 #[test]
 fn test_richlog_scroll_up() {
     let mut log = bare().auto_scroll(false);
@@ -576,8 +570,6 @@ fn test_richlog_scroll_to_top_disables_auto_scroll() {
     log.info("new");
     assert_eq!(text(&log, 10, 3), ["m0", "m1", "m2"]);
 }
-
-// Key handling tests
 
 #[test]
 fn test_richlog_handle_key_up() {
@@ -770,8 +762,6 @@ fn test_richlog_toggle_selected_no_selection() {
     log.toggle_selected();
     assert_eq!(rows(&log, 20, 2), ["Message", ""]);
 }
-
-// Rendering tests
 
 #[test]
 fn test_richlog_render_empty() {

@@ -346,8 +346,6 @@ fn test_push_pop_trap() {
     assert_eq!(fm.trap_depth(), 0);
 }
 
-// FocusTrap Helper Tests
-
 #[test]
 fn test_focus_trap_helper() {
     let mut fm = FocusManager::new();
@@ -535,8 +533,6 @@ fn test_move_focus_without_position() {
     // No position, so no 2D navigation: false, not a panic
     assert!(!fm.move_focus(Direction::Right));
 }
-
-// Single Widget Tests
 
 #[test]
 fn test_focus_next_with_single_widget() {
@@ -949,8 +945,6 @@ fn test_unregister_during_navigation() {
     fm.next();
     assert_eq!(fm.current(), Some(1));
 }
-
-// Default Implementation
 
 #[test]
 fn test_focus_manager_default() {

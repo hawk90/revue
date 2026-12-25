@@ -40,13 +40,11 @@ pub struct SearchState {
     query: String,
     /// Cached lowercase query for case-insensitive search
     query_lowercased: String,
-    /// Search mode
     mode: SearchMode,
     /// Whether search is active (input visible)
     active: bool,
     /// Debounce timer for search updates
     last_update: Option<Instant>,
-    /// Debounce duration
     debounce: Duration,
     /// Case sensitive search
     case_sensitive: bool,

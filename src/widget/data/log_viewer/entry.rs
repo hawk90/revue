@@ -76,7 +76,7 @@ impl LogEntry {
         self
     }
 
-    /// Set JSON fields
+    /// Set JSON fields. The viewer does not draw them.
     pub fn json_fields(mut self, fields: Vec<(String, String)>) -> Self {
         self.json_fields = Some(fields);
         self

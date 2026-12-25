@@ -180,8 +180,6 @@ fn test_toggle_during_leave_reverses_it() {
     assert!(t.is_visible());
 }
 
-// Rendering
-
 #[test]
 fn test_render_visible_draws_content() {
     let t = Transition::new("Hello");
@@ -272,8 +270,6 @@ fn test_render_mid_animation_is_dimmed() {
     assert_eq!(row(&buffer, 0, 10), "Hello     ");
     assert!(buffer.get(0, 0).unwrap().modifier.contains(Modifier::DIM));
 }
-
-// Transition Widget Tests
 
 #[test]
 fn test_transition_new() {

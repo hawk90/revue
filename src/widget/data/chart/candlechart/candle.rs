@@ -13,7 +13,7 @@ pub struct Candle {
     pub close: f64,
     /// Volume (optional)
     pub volume: Option<f64>,
-    /// Timestamp (optional, for display)
+    /// Timestamp (optional, kept for the app: the chart does not draw it)
     pub timestamp: Option<i64>,
 }
 

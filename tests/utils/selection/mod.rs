@@ -410,8 +410,6 @@ fn test_sectioned_next_section_zero_count() {
     assert_eq!(sel.get(), (0, 0)); // unchanged
 }
 
-// Wrap helper function tests
-
 #[test]
 fn test_wrap_next_basic() {
     assert_eq!(wrap_next(0, 5), 1);
@@ -463,8 +461,6 @@ fn test_wrap_next_prev_roundtrip() {
         }
     }
 }
-
-// Additional wrap tests
 
 #[test]
 fn test_wrap_next_large_index() {

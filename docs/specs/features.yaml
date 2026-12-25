@@ -3,7 +3,7 @@
 # Verified against the code on 2026-10-05 (code wins over docs). `source` § refers to the
 # pre-2026-10-05 docs/FEATURES.md layout (see git history / docs narrative).
 schema: 1
-updated: '2026-12-11'
+updated: '2026-12-25'
 sources:
   - 'docs/FEATURES.md (pre-2026-10-05 layout: §1–§11, Advanced Widgets, Feature Comparison)'
 statuses:
@@ -80,7 +80,7 @@ items:
       - tests/runtime/dom/cascade/combinators.rs::a_child_rule_still_means_direct_child_only
     source:
       - FEATURES.md §1 CSS Styling / Selectors
-    notes: Code also supports + and ~ sibling combinators and attribute selectors (docs/guides/styling.md, Attribute Selectors).
+    notes: 'Attribute selectors work too (docs/guides/styling.md, Attribute Selectors).'
   - id: CSS-005
     title: ':nth-child() with full An+B syntax'
     area: css
@@ -113,8 +113,8 @@ items:
       - src/runtime/style/parser/mod.rs::test_var_inside_margin_shorthand
     source:
       - FEATURES.md §1 CSS Styling / CSS Variables
-    notes: 'Variables are a single global map filled only from :root blocks. The doc example "Override in specific context"
-      (.dark-theme { --color-bg: … }) does not work: custom properties inside ordinary rules are not scoped/inherited.'
+    notes: 'Variables are a single global map filled only from :root blocks. Custom properties inside ordinary rules
+      (.dark-theme { --color-bg: … }) are not scoped or inherited.'
   - id: CSS-007
     title: var() fallback value
     area: css
@@ -151,8 +151,8 @@ items:
     source:
       - FEATURES.md §1 CSS Styling / Color Formats
       - FEATURES.md §1 CSS Styling / Colors
-    notes: 'BUG: parse_color maps "transparent" to Color::rgb(0,0,0) = opaque black (Color::TRANSPARENT exists but is not
-      used). hsla() alpha is parsed past and discarded. rgba() is not accepted.'
+    notes: 'rgba() is accepted too, and an alpha is kept in the style, but a cell has no alpha and paints the color opaque.
+      transparent parses to Color::TRANSPARENT, which painting reads as unset, so the widget''s own color shows.'
   - id: CSS-009
     title: Extended CSS named colors (50+)
     area: css
@@ -179,7 +179,7 @@ items:
     evidence: []
     source:
       - FEATURES.md §1 CSS Styling / Colors
-    notes: Doc shows ansi(196); parse_color has no ansi() branch, the value is rejected.
+    notes: 'parse_color has no ansi() branch, the value is rejected.'
   - id: CSS-011
     title: Paint properties reach every widget (color, background, font-weight, text-decoration, text-align, visibility)
     area: css
@@ -293,9 +293,9 @@ items:
       - tests/widget/layout/stack/content_sized/flex_wrap.rs::a_wrapped_line_is_as_tall_as_its_tallest_item
     source:
       - FEATURES.md §1 CSS Styling / Supported Properties
-    notes: 'Doc table lists them as supported, doc note says they are not applied. Code: all parse; only flex-wrap is read
-      (Stack row wrap: each line as tall as its tallest item in a content-sized row; an equal-share row keeps the
-      2.x half-height lines). The rest are the container''s own builder state (layout finding L-2; 4.0: #1144).'
+    notes: 'All parse; only flex-wrap is read (Stack row wrap: each line as tall as its tallest item in a content-sized
+      row; an equal-share row keeps the 2.x half-height lines). The rest are the container''s own builder state (4.0:
+      #1144).'
   - id: CSS-017
     title: opacity
     area: css
@@ -358,9 +358,8 @@ items:
       - tests/runtime/style/transition/mod.rs::test_transitions_parse
     source:
       - FEATURES.md §1 CSS Styling / Transitions
-    notes: Parsing and a TransitionManager ticked by App::run exist, but nothing starts a transition when a selector state
-      changes and no widget reads transition values at paint; only manual App::start_transition/transition_value. Doc example
-      animates opacity, which is not applied at all (CSS-017).
+    notes: 'Parsing and a TransitionManager ticked by App::run exist, but nothing starts a transition when a selector state
+      changes and no widget reads transition values at paint; only manual App::start_transition/transition_value.'
   - id: LAY-001
     title: Row/column stacking (hstack/vstack)
     area: layout
@@ -393,8 +392,8 @@ items:
       - src/widget/layout/grid/core.rs::justify_items
     source:
       - FEATURES.md §2 Flexbox Layout / Justify & Align
-    notes: Engine computes justify/align offsets, but Stack has no justify/align API and engine rects are not painted from
-      (findings-layout L-2). Grid has justify_items/align_items for cells.
+    notes: 'Engine computes justify/align offsets, but Stack has no justify/align API and engine rects are not painted
+      from. Grid stores justify_items/align_items and does not read them.'
   - id: LAY-003
     title: Gap between children
     area: layout
@@ -446,9 +445,9 @@ items:
       - tests/runtime/layout/mod.rs
     source:
       - FEATURES.md §2 Flexbox Layout
-    notes: 'Engine exists and is tested, and the tree-linking bug (L-1) is fixed, but widgets still lay out their own children;
-      engine rects only feed css_layout overrides. Open: L-2 (widget intent not in node style), L-3 (auto cross size collapses),
-      L-4 (layout before paint; the one-frame lag readers saw is fixed); 4.0 work in #1144.'
+    notes: 'Engine exists and is tested, but widgets still lay out their own children; engine rects only feed css_layout
+      overrides. Open: widget intent is not in the node style, an auto cross size collapses, layout runs before paint;
+      4.0 work in #1144.'
   - id: LAY-006
     title: Content-sized stack children (View::measure, Stack::content_sized)
     area: layout
@@ -502,11 +501,10 @@ items:
       - tests/widget/layout/stack/content_sized/flex_wrap.rs::a_wrapping_row_takes_as_many_lines_as_it_needs
     source:
       - PR #687
-    notes: Opt-in in 2.x; on by default since 3.0 (docs/migration/v3.0.0.md section 2). Widgets without an obvious
-      natural size (lists, tables, editors, charts, Positioned, Gauge Arc/Circle) fill by design. Widgets that measure are
-      pinned by tests/widget/traits/view/measure.rs; the ones that still fill are tracked (#1100).
-      Nested stacks are measured through the crate-internal View::measure_styled hook with the paint pass's
-      styled subtree (docs/refactor/design-content-sized-stack.md section 3, as of 8f9dcb2e).
+    notes: 'On by default since 3.0 (docs/migration/v3.0.0.md section 2). Widgets without an obvious natural size (lists,
+      tables, editors, charts, Positioned, Gauge Arc/Circle) fill by design. Widgets that measure are pinned by
+      tests/widget/traits/view/measure.rs. Nested stacks are measured through the crate-internal View::measure_styled
+      hook with the paint pass''s styled subtree.'
   - id: RX-001
     title: 'signal(): get / set / update'
     area: reactive
@@ -627,8 +625,7 @@ items:
       - tests/widget/traits/css/widgets/data.rs
     source:
       - FEATURES.md §4 Widgets / Basic Widgets / List
-    notes: Doc API .on_select(closure) does not exist; selection is state (selected/selected_index/handle_key), the app reacts
-      in its handler.
+    notes: 'Selection is state (selected/selected_index/handle_key); the app reacts in its handler.'
   - id: WID-004
     title: Table widget
     area: widget
@@ -645,7 +642,7 @@ items:
       - tests/widget/data/table.rs
     source:
       - FEATURES.md §4 Widgets / Basic Widgets / Table
-    notes: Doc .headers([...]) / .on_select do not exist; headers come from table(columns) / Column.
+    notes: 'Headers come from table(columns) / Column.'
   - id: WID-005
     title: Input (single-line text field)
     area: widget
@@ -666,7 +663,7 @@ items:
       - tests/widget/input/input_widgets/wide_chars.rs
     source:
       - FEATURES.md §4 Widgets / Input Widgets / Input
-    notes: Doc .on_change(closure) does not exist; read get_value() in the handler.
+    notes: 'Read get_value() in the handler; there is no change callback.'
   - id: WID-006
     title: Select (dropdown)
     area: widget
@@ -682,8 +679,8 @@ items:
       - tests/widget/input/input_widgets/select.rs::test_select_search_query_is_edited_like_a_field
     source:
       - FEATURES.md §4 Widgets / Input Widgets / Select
-    notes: No .on_change; state-based. The search query is edited with the shared EditState (UTIL-008) and drawn with
-      its cursor.
+    notes: 'State-based, no change callback. The search query is edited with the shared EditState (UTIL-008) and drawn with
+      its cursor.'
   - id: WID-007
     title: Checkbox
     area: widget
@@ -698,7 +695,7 @@ items:
       - tests/widget/input/input_widgets/checkbox/basic.rs
     source:
       - FEATURES.md §4 Widgets / Input Widgets / Checkbox
-    notes: Label is the constructor argument; no .label()/.on_change.
+    notes: 'The label is the constructor argument.'
   - id: WID-008
     title: DateTimePicker / date_picker / time_picker
     area: widget
@@ -742,7 +739,7 @@ items:
       - examples/text_editor.rs
     source:
       - FEATURES.md §4 Widgets / Input Widgets / TextArea
-    notes: Doc .language("rust").theme("one-dark") is .syntax(Language)/.syntax_with_theme(Language, SyntaxTheme); no .on_change.
+    notes: 'Highlighting is turned on with .syntax(Language) or .syntax_with_theme(Language, SyntaxTheme).'
   - id: WID-010
     title: TextArea undo/redo and line operations
     area: widget
@@ -767,8 +764,8 @@ items:
       - FEATURES.md §4 Widgets / Input Widgets / TextArea
     notes: 'Edits with the shared EditState (UTIL-008): Shift with any move selects, Ctrl+arrows go by word, undo restores
       the cursors and selections, and typing in quick succession is one undo step. Ctrl+Shift+K deletes every line the
-      cursors touch; an unbound Ctrl or Alt letter is left to the app, not typed (#888). Not yet: a key for duplicate_line
-      - the doc assigns Ctrl+D to both duplicate-line and select-next-occurrence; code binds select-next-occurrence.'
+      cursors touch; an unbound Ctrl or Alt letter is left to the app, not typed (#888). Not yet: a key for
+      duplicate_line; Ctrl+D selects the next occurrence.'
   - id: WID-011
     title: TextArea find/replace
     area: widget
@@ -821,7 +818,7 @@ items:
       - tests/e2e/scenarios.rs
     source:
       - FEATURES.md §4 Widgets / Navigation Widgets / Tabs
-    notes: Doc .active()/.on_change()/.content() do not exist (selected/selected_index/select); the app renders the tab body.
+    notes: 'State-based (selected/selected_index/select); the app renders the tab body.'
   - id: WID-014
     title: Menu bar with items and separators
     area: widget
@@ -838,7 +835,7 @@ items:
       - tests/widget/feedback/menu/mod.rs
     source:
       - FEATURES.md §4 Widgets / Navigation Widgets / Menu Bar
-    notes: Doc menu_separator() does not exist; use MenuItem::separator().
+    notes: 'Separators are MenuItem::separator().'
   - id: WID-015
     title: Card with variants, collapsible body, header/footer
     area: widget
@@ -901,7 +898,7 @@ items:
       - tests/widget/traits/css/widgets/display.rs
     source:
       - FEATURES.md §4 Widgets / Feedback Widgets / Progress
-    notes: Doc .max(100).label(..) do not exist; value is a 0.0–1.0 fraction, show_percentage(true).
+    notes: 'The value is a 0.0–1.0 fraction; show_percentage(true) prints it.'
   - id: WID-019
     title: Alert (levels, variants, dismissible, icon, title)
     area: widget
@@ -954,9 +951,8 @@ items:
     source:
       - FEATURES.md §4 Widgets / Feedback Widgets / StatusIndicator
       - FEATURES.md §Advanced Widgets / Status Indicator
-    notes: 'Merged duplicate section. Doc status_indicator().status(..) form: constructor takes the Status. The pulse
-      does not advance by itself: the app owns the clock and must redraw on Event::Tick (#689). label() on the default
-      Dot style drew nothing until #1528; it now draws the dot and the label, as DotWithLabel does.'
+    notes: 'The constructor takes the Status. The pulse does not advance by itself: the app owns the clock and must redraw
+      on Event::Tick (#689).'
   - id: WID-022
     title: EmptyState (no-results/error/first-use, variants)
     area: widget
@@ -1050,9 +1046,8 @@ items:
       - tests/widget/image.rs
     source:
       - FEATURES.md §4 Widgets / Content Widgets / Image (Kitty Protocol)
-    notes: Render paints placeholder cells only ("For now, render placeholder characters"); kitty_escape() is built but nothing
-      emits it. Doc image(path).width().height() does not exist (Image::from_file / image_from_file; width()/height() are
-      getters). Feature-comparison row "Image ✅ Kitty" overstated.
+    notes: 'Render draws only the placeholder character, in every terminal (#2031); kitty_escape() is built but nothing
+      emits it. Constructors: Image::from_file / image_from_file; width()/height() are getters.'
   - id: WID-026
     title: Command palette widget (fuzzy search)
     area: widget
@@ -1069,7 +1064,6 @@ items:
     source:
       - FEATURES.md §4 Widgets / Special Widgets / Command Palette
       - FEATURES.md §Advanced Widgets / Command Palette
-    notes: Merged the two doc sections (widget part).
   - id: WID-027
     title: App-level built-in Ctrl+P command palette
     area: widget
@@ -1101,8 +1095,8 @@ items:
       - examples/form_validation.rs
     source:
       - FEATURES.md §Advanced Widgets / Form System
-    notes: 'Doc API differs (revue::widget::form::{Form, FormField, FormState}; FormField::new(..).checkbox(); form.state()):
-      no checkbox field type, state is FormState built separately.'
+    notes: 'revue::widget::form::{Form, FormField}; the state is a FormState built separately. There is no checkbox field
+      type.'
   - id: WID-029
     title: File / directory / save pickers
     area: widget
@@ -1119,7 +1113,7 @@ items:
       - tests/widget/filepicker/mod.rs
     source:
       - FEATURES.md §Advanced Widgets / File Pickers
-    notes: No .on_select closure; filter takes FileFilter, not a glob string.
+    notes: 'The filter is a FileFilter, not a glob string.'
   - id: WID-030
     title: Color picker
     area: widget
@@ -1133,7 +1127,6 @@ items:
       - tests/widget/traits/css/widgets/picker.rs
     source:
       - FEATURES.md §Advanced Widgets / Color Picker
-    notes: No .on_change.
   - id: WID-031
     title: Process monitor (htop-style)
     area: widget
@@ -1196,7 +1189,6 @@ items:
       - tests/widget/traits/css/widgets/input.rs
     source:
       - FEATURES.md §Advanced Widgets / Rating
-    notes: No .interactive()/.on_change.
   - id: WID-035
     title: Drop zone (drag and drop)
     area: widget
@@ -1212,7 +1204,7 @@ items:
       - examples/drag_drop.rs
     source:
       - FEATURES.md §Advanced Widgets / Drop Zone
-    notes: Placeholder is the constructor argument (no .label()).
+    notes: 'The placeholder is the constructor argument.'
   - id: WID-036
     title: Search bar
     area: widget
@@ -1226,7 +1218,7 @@ items:
       - tests/widget/traits/css/widgets/input.rs
     source:
       - FEATURES.md §Advanced Widgets / Search Bar
-    notes: Doc .suggestions()/.on_select() do not exist on SearchBar; suggestion lists are the Autocomplete/Combobox widgets.
+    notes: 'Suggestion lists are the Autocomplete and Combobox widgets.'
   - id: WID-037
     title: Multi select
     area: widget
@@ -1240,7 +1232,6 @@ items:
       - tests/widget/multi_select/navigation.rs
     source:
       - FEATURES.md §Advanced Widgets / Multi Select
-    notes: Doc .items()/.selected()/.on_change() names differ.
   - id: WID-038
     title: Big text (h1/h2/h3, bigtext tier)
     area: widget
@@ -1296,7 +1287,6 @@ items:
       - tests/widget/input/input_widgets/number_input
     source:
       - FEATURES.md §Advanced Widgets / Number Input
-    notes: No .on_change.
   - id: WID-042
     title: Date range picker
     area: widget
@@ -1311,7 +1301,6 @@ items:
       - tests/widget/range_picker/integration.rs
     source:
       - FEATURES.md §Advanced Widgets / Range Picker
-    notes: No .on_change.
   - id: WID-043
     title: Zen mode (distraction-free wrapper)
     area: widget
@@ -1340,8 +1329,8 @@ items:
       - tests/e2e/invariants.rs::inv09_a_panic_revue_catches_does_not_restore_the_terminal
     source:
       - FEATURES.md §7 Developer Experience / Error Handling
-    notes: Catches a child's render panic without restoring the terminal (tests/e2e/invariants.rs); no test checks the fallback content. Doc .fallback(|err| ..) takes a closure; real
-      fallback() takes a View.
+    notes: 'Catches a child''s render panic without restoring the terminal (tests/e2e/invariants.rs); no test checks the
+      fallback content. fallback() takes a View, not a closure.'
   - id: WID-045
     title: Split view holding widgets (resizable, collapsible panes)
     area: widget
@@ -1359,7 +1348,8 @@ items:
       - tests/widget/layout/split_view.rs::dragging_a_divider_moves_it_to_the_pointer
     source:
       - 'issue #836 (dock rebuild, step 1)'
-    notes: State (sizes, collapsed panes, the divider being moved) lives in a SplitState the app keeps; the view is rebuilt from it each frame. Tab view and dock() are steps 2 and 3 of #836.
+    notes: 'State (sizes, collapsed panes, the divider being moved) lives in a SplitState the app keeps; the view is
+      rebuilt from it each frame.'
   - id: WID-046
     title: Tab view holding widgets (tab bar plus the selected tab's content)
     area: widget
@@ -1378,7 +1368,7 @@ items:
       - tests/widget/layout/tab_view.rs::the_bar_can_always_show
     source:
       - 'issue #836 (dock rebuild, step 2)'
-    notes: The selection lives in a TabState the app keeps, like SplitState (WID-045). dock() is step 3 of #836.
+    notes: 'The selection lives in a TabState the app keeps, like SplitState (WID-045).'
   - id: WID-047
     title: Dock (IDE-style left/right/top/bottom/center areas)
     area: widget
@@ -1484,7 +1474,6 @@ items:
       - src/widget/data/chart/sparkline.rs::sparkline
     source:
       - FEATURES.md §Overview
-    notes: Only named in the Overview table.
   - id: CHART-003
     title: Pie and donut charts
     area: chart
@@ -1501,7 +1490,7 @@ items:
       - tests/widget/data/chart/piechart
     source:
       - FEATURES.md §4 Widgets / Chart Widgets / PieChart
-    notes: Doc .donut_ratio(0.5) is .donut(ratio).
+    notes: 'A donut is .donut(ratio).'
   - id: CHART-004
     title: Scatter and bubble charts
     area: chart
@@ -1608,7 +1597,9 @@ items:
       - src/core/app/router.rs::push
     source:
       - FEATURES.md §5 Navigation / Screen Routing
-    notes: Doc shows the plain signal pattern; a Router also exists (docs/guides/routing.md). The screen stacks (core::app::ScreenManager, widget::ScreenStack) store screen transitions but never draw them; those are deprecated in 3.17 (#845).
+    notes: 'Either a signal matched in the view or a Router (docs/guides/routing.md). The screen stacks
+      (core::app::ScreenManager, widget::ScreenStack) store screen transitions but never draw them; those are
+      deprecated in 3.17 (#845).'
   - id: NAV-002
     title: 'Focus management: Tab ring in document order, click-to-focus'
     area: navigation
@@ -1645,7 +1636,7 @@ items:
       - tests/runtime/dom/container_children.rs
     source:
       - FEATURES.md §5 Navigation / Layers (z-index)
-    notes: Doc layer(0, view) function does not exist; use layers().child_z(view, z). CSS z-index is not applied (CSS-018).
+    notes: 'layers().child_z(view, z). CSS z-index is not applied (CSS-018).'
   - id: TEXT-001
     title: Wide-character width (CJK, emoji = 2 cells)
     area: unicode
@@ -1665,8 +1656,8 @@ items:
       - tests/text/width.rs::defaults_are_the_width_revue_draws_with
     source:
       - FEATURES.md §6 Unicode & Font Support / Supported Characters
-    notes: display_width sums per-char widths, so a ZWJ emoji sequence like the family emoji measures 8, not the doc's 2 (no
-      grapheme clustering).
+    notes: 'display_width sums per-char widths, so a ZWJ emoji sequence like the family emoji measures 8, not 2 (no
+      grapheme clustering).'
   - id: TEXT-002
     title: 'CharWidthTable: detect / configure CJK, emoji, Nerd Font widths'
     area: unicode
@@ -1724,8 +1715,7 @@ items:
       - PR #695
       - PR #710
       - PR #711
-    notes: Remaining gaps listed in those PRs - Presentation/MarkdownPresentation/AiStream/Transition/Collapsible/Canvas text
-      and StatusBar key hints still place by char index; no grapheme clustering (TEXT-001).
+    notes: No grapheme clustering (TEXT-001).
   - id: TEXT-005
     title: Input method (IME) composition opens at the focused field
     area: unicode
@@ -1769,10 +1759,9 @@ items:
       - examples/text_editor.rs
     source:
       - FEATURES.md §7 Developer Experience / Hot Reload
-    notes: Needs `hot-reload` feature. Also turned on by the REVUE_HOT_RELOAD env var (what `revue dev` sets). Watches the
-      .style() files' directories and rebuilds the stylesheet from its sources, so deleted declarations revert (before,
-      a reload merged the file on top and only ever added rules). The file watcher itself is not under automated test;
-      verified by hand with `revue dev`.
+    notes: 'Needs `hot-reload` feature. Also turned on by the REVUE_HOT_RELOAD env var (what `revue dev` sets). Watches the
+      .style() files'' directories and rebuilds the stylesheet from its sources, so deleted declarations revert. The
+      file watcher itself is not under automated test; verified by hand with `revue dev`.'
   - id: DX-002
     title: '`revue dev` CLI with file watching'
     area: dx
@@ -1790,12 +1779,11 @@ items:
       - revue-cli/src/main.rs::dev_watch_is_a_repeatable_path
     source:
       - FEATURES.md §7 Developer Experience / Hot Reload
-    notes: Watches src/, styles/, Cargo.toml, build.rs and --watch paths with notify (debounced); a Rust change stops the
-      app (SIGTERM, then kill), restores the terminal, rebuilds and restarts; build errors leave it waiting. CSS reloads
-      in place via `--features revue/hot-reload` + REVUE_HOT_RELOAD=1 (DX-001); with a revue that predates the variable
-      (3.0.1 and earlier, detected from the resolved source) CSS changes restart the app instead. The fake "Dev server
-      http://localhost" output and the unused --port flag are gone. End-to-end checked by hand in tmux; the watch loop
-      itself has no automated test.
+    notes: 'Watches src/, styles/, Cargo.toml, build.rs and --watch paths with notify (debounced); a Rust change stops the
+      app (SIGTERM, then kill), restores the terminal, rebuilds and restarts; build errors leave it waiting. CSS
+      reloads in place via `--features revue/hot-reload` + REVUE_HOT_RELOAD=1 (DX-001); with a revue that predates the
+      variable (3.0.1 and earlier, detected from the resolved source) CSS changes restart the app instead. End-to-end
+      checked by hand in tmux; the watch loop itself has no automated test.'
   - id: DX-003
     title: Devtools (inspector, style debugger, event logger, profiler)
     area: dx
@@ -1897,8 +1885,8 @@ items:
       - tests/utils/clipboard/mod.rs
     source:
       - FEATURES.md §9 Clipboard
-    notes: System backend needs `clipboard` feature. Doc clipboard::copy path is utils::clipboard::copy; widget .on_key(Ctrl(..))
-      form does not exist (Input/TextArea have copy/cut/paste built in).
+    notes: 'System backend needs the `clipboard` feature. App code calls utils::clipboard::copy; Input and TextArea have
+      copy/cut/paste built in.'
   - id: KEY-002
     title: Global key handler on App::run
     area: input
@@ -1945,7 +1933,7 @@ items:
       - tests/runtime/event/mod.rs
     source:
       - FEATURES.md §10 Keyboard Shortcuts / Key Modifiers
-    notes: Doc notation Key::Ctrl(..)/Key::Alt(..)/Key::Shift(..) does not exist; modifiers are KeyEvent fields.
+    notes: 'Modifiers are KeyEvent fields.'
   - id: UTIL-001
     title: Debounce
     area: util

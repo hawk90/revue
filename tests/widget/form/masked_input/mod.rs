@@ -665,8 +665,6 @@ fn test_masked_input_move_right_at_end() {
     assert_eq!(input.get_cursor(), 5);
 }
 
-// Mask Style Tests
-
 #[test]
 fn test_masked_input_mask_style_full() {
     let input = MaskedInput::new().mask_char('*').value("secret");
@@ -885,8 +883,6 @@ fn test_masked_input_validate_zero_min_length() {
     assert!(input.validate());
 }
 
-// Update Tests
-
 #[test]
 fn test_masked_input_update() {
     let mut input = MaskedInput::new();
@@ -922,8 +918,6 @@ fn test_masked_input_update_with_value() {
     }
     assert_eq!(input.get_value(), "test");
 }
-
-// Render Tests
 
 #[test]
 fn test_masked_input_render_basic() {
@@ -1834,8 +1828,6 @@ fn test_masked_input_cursor_movement_chain() {
     assert_eq!(input.get_cursor(), 5);
 }
 
-// MaskedInput peek mode tests
-
 #[test]
 fn test_masked_input_insert_starts_peek() {
     let mut input = MaskedInput::new().mask_style(MaskStyle::Peek);
@@ -1861,8 +1853,6 @@ fn test_masked_display_peek_no_countdown() {
     let display = input.masked_display();
     assert_eq!(display, "●●●");
 }
-
-// MaskedInput display tests
 
 #[test]
 fn test_masked_display_full() {
@@ -1921,8 +1911,6 @@ fn test_masked_display_custom_mask_char() {
     let input = MaskedInput::new().mask_char('*').value("test");
     assert_eq!(input.masked_display(), "****");
 }
-
-// MaskedInput reveal tests
 
 #[test]
 fn test_reveal_toggle() {
@@ -2040,8 +2028,6 @@ fn test_strength_color() {
     );
 }
 
-// Validation tests
-
 #[test]
 fn test_validation() {
     let mut input = MaskedInput::new().min_length(8).value("short");
@@ -2082,8 +2068,6 @@ fn test_validation_invalid_message() {
         panic!("Expected Invalid state");
     }
 }
-
-// Helper function tests
 
 #[test]
 fn test_helper_functions() {
@@ -2659,8 +2643,6 @@ fn test_masked_input_many_add_remove_operations() {
     }
     assert!(input.get_classes().is_empty());
 }
-
-// Helper functions with props
 
 #[test]
 fn test_masked_input_helper_with_props() {

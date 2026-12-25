@@ -137,8 +137,6 @@ fn test_spinner_builder_classes_no_duplicates() {
     assert!(classes.contains(&"other".to_string()));
 }
 
-// Spinner Style Tests
-
 #[test]
 fn test_spinner_style_dots_default() {
     let s = Spinner::new();
@@ -295,8 +293,6 @@ fn test_spinner_style_frames_bounce() {
     }
 }
 
-// StyledView Trait Tests
-
 #[test]
 fn test_spinner_styled_view_set_id() {
     let mut s = Spinner::new();
@@ -360,8 +356,6 @@ fn test_spinner_styled_view_has_class() {
     assert!(StyledView::has_class(&s, "present"));
     assert!(!StyledView::has_class(&s, "absent"));
 }
-
-// View Trait Tests
 
 #[test]
 fn test_spinner_view_widget_type() {

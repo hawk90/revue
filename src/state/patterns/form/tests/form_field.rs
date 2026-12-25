@@ -172,7 +172,6 @@ fn test_form_field_errors_auto_update() {
     assert!(field.errors().is_empty());
 }
 
-// FormField method tests
 #[test]
 fn test_form_field_update_value() {
     let field = FormField::text().build();

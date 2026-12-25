@@ -35,9 +35,7 @@ pub struct Avatar {
     name: String,
     /// Custom initials (overrides name-derived)
     initials: Option<String>,
-    /// Size
     size: AvatarSize,
-    /// Shape
     shape: AvatarShape,
     /// Background color
     bg_color: Option<Color>,

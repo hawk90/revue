@@ -281,8 +281,6 @@ fn test_spawn_async_multiple_await() {
     assert_eq!(result.unwrap(), 3);
 }
 
-// Poll Tests
-
 #[test]
 fn test_poll_returns_state() {
     let handle = WorkerHandle::spawn_blocking(|| {
@@ -303,8 +301,6 @@ fn test_poll_returns_state() {
     );
     assert!(completed, "Worker did not complete in time");
 }
-
-// Error Tests
 
 #[test]
 fn test_worker_error_display() {

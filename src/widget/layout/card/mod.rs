@@ -64,7 +64,6 @@ pub struct Card {
     bg_color: Option<Color>,
     /// Border/accent color
     border_color: Option<Color>,
-    /// Title color
     title_color: Option<Color>,
     /// Whether the card is collapsible
     collapsible: bool,
@@ -74,7 +73,6 @@ pub struct Card {
     clickable: bool,
     /// Padding inside the card
     padding: u16,
-    /// Widget state
     state: WidgetState,
     /// Minimum width constraint (0 = no constraint)
     min_width: u16,

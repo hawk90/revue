@@ -297,8 +297,6 @@ fn test_diff_trailing_newlines() {
     assert!(viewer.change_count() > 0);
 }
 
-// Rendering tests
-
 #[test]
 fn test_diff_render_split_mode() {
     let viewer = diff("Original\nContent", "Modified\nContent").mode(DiffMode::Split);
@@ -1453,8 +1451,6 @@ fn test_diff_list_like_content() {
     let viewer = diff(left, right);
     assert!(viewer.change_count() > 0);
 }
-
-// Large diffs
 
 #[test]
 fn test_diff_large_content_performance() {

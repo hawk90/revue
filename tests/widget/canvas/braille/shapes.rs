@@ -50,8 +50,6 @@ fn dist(p: (usize, usize), c: (f64, f64)) -> f64 {
     ((p.0 as f64 - c.0).powi(2) + (p.1 as f64 - c.1).powi(2)).sqrt()
 }
 
-// Line
-
 #[test]
 fn test_line_horizontal() {
     assert_eq!(
@@ -152,8 +150,6 @@ fn test_line_partly_off_grid() {
     assert_eq!(dots, expected);
 }
 
-// Circle
-
 #[test]
 fn test_circle_draw() {
     let dots = draw(&Circle::new(10.0, 10.0, 5.0, Color::BLUE));
@@ -226,8 +222,6 @@ fn test_filled_circle_near_origin_is_clipped() {
         .collect();
     assert_eq!(dots, expected);
 }
-
-// Arc
 
 #[test]
 fn test_arc_draw_quarter() {
@@ -304,8 +298,6 @@ fn test_arc_end_before_start_wraps() {
     assert!(dots.iter().any(|&(_, y)| y >= 14), "{dots:?}");
     assert!(dots.iter().all(|&(x, _)| x >= 9), "{dots:?}");
 }
-
-// Polygon
 
 #[test]
 fn test_polygon_draw() {
@@ -413,8 +405,6 @@ fn test_filled_polygon_two_vertices() {
     ))
     .is_empty());
 }
-
-// Rectangle
 
 #[test]
 fn test_rectangle_draw() {

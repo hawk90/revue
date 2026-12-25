@@ -13,7 +13,6 @@ where
     value: RefCell<Option<T>>,
     /// The loader function
     loader: F,
-    /// Current state
     state: RefCell<LoadState>,
 }
 

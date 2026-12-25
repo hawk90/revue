@@ -674,8 +674,6 @@ fn test_handle_key_hex_tab() {
     // Only that Tab is taken, not the mode it leads to
 }
 
-// Rendering tests
-
 #[test]
 fn test_color_picker_render_palette_mode() {
     let shown = rows(&ColorPicker::new(), 40, 12);

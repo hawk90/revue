@@ -2,8 +2,6 @@
 
 use revue::widget::CodeEditor;
 
-// start_selection tests
-
 #[test]
 fn test_start_selection_basic() {
     let mut editor = CodeEditor::new().content("hello world");
@@ -29,8 +27,6 @@ fn test_start_selection_overwrites() {
     editor.move_right();
     assert_eq!(editor.get_selection(), Some("te".to_string()));
 }
-
-// clear_selection tests
 
 #[test]
 fn test_clear_selection_basic() {
@@ -58,8 +54,6 @@ fn test_clear_selection_after_movement() {
     assert!(!editor.has_selection());
 }
 
-// has_selection tests
-
 #[test]
 fn test_has_selection_false_by_default() {
     let editor = CodeEditor::new();
@@ -80,8 +74,6 @@ fn test_has_selection_false_after_clear() {
     editor.clear_selection();
     assert!(!editor.has_selection());
 }
-
-// get_selection tests
 
 #[test]
 fn test_get_selection_single_line() {
@@ -126,8 +118,6 @@ fn test_get_selection_reverse() {
     // Position 5 to 3: "hello"[3..5] = "lo"
     assert_eq!(selected, Some("lo".to_string()));
 }
-
-// delete_selection tests
 
 #[test]
 fn test_delete_selection_single_line() {

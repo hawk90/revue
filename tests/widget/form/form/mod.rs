@@ -58,8 +58,6 @@ fn test_error_display_style_default_and_variants() {
     assert_ne!(ErrorDisplayStyle::Summary, ErrorDisplayStyle::Both);
 }
 
-// Form
-
 #[test]
 fn test_form_new_defaults() {
     let form = Form::new(FormState::new().build());
@@ -157,8 +155,6 @@ fn test_form_submit_not_called_when_invalid() {
     form.submit();
     assert!(calls.lock().unwrap().is_empty());
 }
-
-// FormFieldWidget
 
 #[test]
 fn test_form_field_new_defaults() {

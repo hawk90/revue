@@ -117,8 +117,6 @@ fn test_markdown_heading_with_special_chars() {
     assert_eq!(editor.blocks[0].block_type, BlockType::Heading1);
 }
 
-// Horizontal rule tests
-
 #[test]
 fn test_markdown_horizontal_rule_dashes() {
     let editor = RichTextEditor::new().from_markdown("---");
@@ -146,8 +144,6 @@ fn test_markdown_horizontal_rule_surrounded_by_content() {
     assert_eq!(editor.block_count(), 3);
     assert_eq!(editor.blocks[1].block_type, BlockType::HorizontalRule);
 }
-
-// Code block tests
 
 #[test]
 fn test_markdown_code_block_empty_language() {
@@ -222,8 +218,6 @@ fn test_markdown_quote_multiple_lines() {
         .all(|b| b.block_type == BlockType::Quote));
 }
 
-// Bullet list tests
-
 #[test]
 fn test_markdown_bullet_list_dash() {
     let editor = RichTextEditor::new().from_markdown("- Item 1");
@@ -264,8 +258,6 @@ fn test_markdown_bullet_list_nested() {
     assert_eq!(editor.block_count(), 2);
     // Only the block count is checked: the indented item is read as a paragraph
 }
-
-// Numbered list tests
 
 #[test]
 fn test_markdown_numbered_list_single_digit() {
@@ -310,8 +302,6 @@ fn test_markdown_numbered_list_non_sequential() {
         .iter()
         .all(|b| b.block_type == BlockType::NumberedList));
 }
-
-// Paragraph tests
 
 #[test]
 fn test_markdown_paragraph_plain() {

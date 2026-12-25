@@ -19,7 +19,6 @@ use crate::{impl_props_builders, impl_styled_view};
 /// Slider widget
 #[derive(Clone)]
 pub struct Slider {
-    /// Current value
     value: f64,
     /// The value the `value` builder was given: the range and step
     /// builders clamp and snap it again, so they may come before or after
@@ -31,7 +30,6 @@ pub struct Slider {
     max: f64,
     /// Step size (0 = continuous)
     step: f64,
-    /// Orientation
     orientation: SliderOrientation,
     /// Visual style
     style: SliderStyle,
@@ -39,20 +37,16 @@ pub struct Slider {
     length: u16,
     /// Show value label
     show_value: bool,
-    /// Value format string
     value_format: Option<String>,
-    /// Track color
     track_color: Color,
     /// Fill color
     /// The color the builder named, if it named one - see #656.
     fill_color: Option<Color>,
-    /// Knob color
     knob_color: Color,
     /// Focused state
     focused: bool,
     /// Disabled state
     disabled: bool,
-    /// Label
     label: Option<String>,
     /// Show tick marks
     show_ticks: bool,

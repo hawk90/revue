@@ -16,7 +16,6 @@ use crate::{impl_props_builders, impl_styled_view};
 /// Accordion widget
 #[derive(Clone)]
 pub struct Accordion {
-    /// Sections
     sections: Vec<AccordionSection>,
     /// Selection state
     selection: Selection,
@@ -35,7 +34,6 @@ pub struct Accordion {
     content_bg: Color,
     /// Content foreground color
     content_fg: Color,
-    /// Border color
     border_color: Option<Color>,
     /// Show dividers between sections
     show_dividers: bool,

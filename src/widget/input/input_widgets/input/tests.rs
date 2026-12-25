@@ -242,7 +242,6 @@ fn test_input_utf8_emoji() {
     input.handle_key(&Key::Left);
     assert_eq!(input.cursor(), 12);
 
-    // Select all should work correctly
     input.select_all();
     assert_eq!(input.selected_text(), Some("Hello 🎉 World"));
 
@@ -311,11 +310,9 @@ fn test_input_undo_redo_delete() {
     input.handle_key(&Key::Backspace);
     assert_eq!(input.text(), "hell");
 
-    // Undo
     input.undo();
     assert_eq!(input.text(), "hello");
 
-    // Redo
     input.redo();
     assert_eq!(input.text(), "hell");
 }
@@ -332,7 +329,6 @@ fn test_input_undo_selection_delete() {
     input.handle_key(&Key::Backspace);
     assert_eq!(input.text(), "world");
 
-    // Undo
     input.undo();
     assert_eq!(input.text(), "hello world");
 }

@@ -229,8 +229,6 @@ fn test_screen_stack_pop_empty() {
     assert_eq!(stack.depth(), 0);
 }
 
-// Pop-to tests
-
 #[test]
 fn test_screen_stack_pop_to() {
     let mut stack = ScreenStack::new();
@@ -290,8 +288,6 @@ fn test_screen_stack_pop_to_root_single_screen() {
     assert_eq!(popped.len(), 0);
     assert_eq!(stack.depth(), 1);
 }
-
-// Replace tests
 
 #[test]
 fn test_screen_stack_replace() {
@@ -435,8 +431,6 @@ fn test_screen_stack_go_back_multiple() {
     assert_eq!(stack.current().unwrap().id, "home");
 }
 
-// Key handling tests
-
 #[test]
 fn test_screen_stack_handle_key_escape() {
     let mut stack = ScreenStack::new();
@@ -476,8 +470,6 @@ fn test_screen_stack_handle_key_empty_stack() {
     let handled = stack.handle_key(&Key::Escape);
     assert!(!handled);
 }
-
-// Transition tests
 
 #[test]
 fn test_screen_stack_update_transition() {
@@ -543,8 +535,6 @@ fn test_screen_stack_no_transition_with_none() {
     stack.render(&mut ctx);
 }
 
-// Modal screen tests
-
 #[test]
 fn test_screen_stack_modal_hides_below() {
     let mut stack = ScreenStack::new();
@@ -587,8 +577,6 @@ fn test_screen_stack_normal_after_modal() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     stack.render(&mut ctx);
 }
-
-// Render tests
 
 #[test]
 fn test_screen_stack_render_empty() {
@@ -647,8 +635,6 @@ fn test_screen_stack_render_multiple_screens() {
 
     stack.render(&mut ctx);
 }
-
-// History tests
 
 #[test]
 fn test_screen_stack_history_on_push() {
@@ -717,8 +703,6 @@ fn test_screen_stack_view_meta() {
     assert!(meta.classes.contains("test-class"));
 }
 
-// StyledView trait tests
-
 #[test]
 fn test_screen_stack_styled_view_set_id() {
     let mut stack = ScreenStack::new();
@@ -776,8 +760,6 @@ fn test_screen_stack_builder_classes() {
     assert!(stack.has_class("second"));
     assert!(stack.has_class("third"));
 }
-
-// ScreenTransition tests
 
 #[test]
 fn test_screen_transition_default() {

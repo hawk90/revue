@@ -10,8 +10,6 @@ use revue::widget::OptionItem;
 use revue::widget::OptionList;
 use revue::widget::OptionSeparatorStyle as SeparatorStyle;
 
-// Basic OptionList tests
-
 #[test]
 fn test_separators() {
     let list = OptionList::new()
@@ -268,8 +266,6 @@ fn test_option_entry_debug() {
     let debug_str = format!("{:?}", entry);
     assert!(debug_str.contains("Option"));
 }
-
-// OptionList::new tests
 
 #[test]
 fn test_option_list_new_default_values() {
@@ -595,8 +591,6 @@ fn test_separator_char_blank() {
     let list = OptionList::new().separator_style(SeparatorStyle::Blank);
     assert_eq!(list.__test_separator_char(), " ");
 }
-
-// OptionList Default tests
 
 #[test]
 fn test_option_list_default() {

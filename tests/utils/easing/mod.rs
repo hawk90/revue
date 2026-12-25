@@ -318,8 +318,6 @@ fn test_ease_in_out_bounce() {
     assert!((ease_in_out_bounce(1.0) - 1.0).abs() < 0.001);
 }
 
-// Lerp tests
-
 #[test]
 fn test_lerp_boundaries() {
     let value_start = lerp(10.0, 100.0, 0.0, Easing::Linear);
@@ -347,8 +345,6 @@ fn test_lerp_fn_custom() {
     let value = lerp_fn(0.0, 100.0, 0.5, always_one);
     assert!((value - 100.0).abs() < 0.001);
 }
-
-// Interpolator tests
 
 #[test]
 fn test_interpolator_new() {
@@ -385,8 +381,6 @@ fn test_interpolator_clone() {
     assert_eq!(cloned.end, 100.0);
     assert_eq!(cloned.easing, Easing::OutQuad);
 }
-
-// Easing behavior tests
 
 #[test]
 fn test_ease_in_slower_at_start() {

@@ -58,7 +58,6 @@ impl AccordionSection {
         self
     }
 
-    /// Get current icon
     pub(crate) fn icon(&self) -> char {
         if self.expanded {
             self.expanded_icon

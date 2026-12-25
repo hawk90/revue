@@ -26,7 +26,6 @@ pub struct Histogram {
     bins: Vec<HistogramBin>,
     /// Bin configuration
     bin_config: BinConfig,
-    /// Orientation
     orientation: ChartOrientation,
     /// X axis configuration
     x_axis: Axis,
@@ -36,9 +35,7 @@ pub struct Histogram {
     legend: Legend,
     /// Grid configuration
     grid: ChartGrid,
-    /// Fill color
     fill_color: Option<Color>,
-    /// Border color for bars
     bar_border: Option<Color>,
     /// Show cumulative distribution
     cumulative: bool,
@@ -151,7 +148,7 @@ impl Histogram {
         self
     }
 
-    /// Set legend configuration
+    /// Set legend configuration. The histogram draws no legend.
     pub fn legend(mut self, legend: Legend) -> Self {
         self.legend = legend;
         self

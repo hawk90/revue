@@ -161,8 +161,6 @@ fn test_apply_position_properties() {
     assert_eq!(style.visual.z_index, 100);
 }
 
-// @keyframes parsing tests
-
 #[test]
 fn test_parse_keyframes_from_to() {
     let css = r#"

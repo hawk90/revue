@@ -65,7 +65,6 @@ mod tests {
         cursor: Option<(u16, u16)>,
     }
 
-    // RenderState tests
     #[test]
     fn test_render_state_default() {
         let state = RenderState::default();
@@ -227,7 +226,6 @@ mod tests {
         assert!(output.contains("8;;"));
     }
 
-    // MockWriter tests
     #[test]
     fn test_mock_writer_write() {
         let mut writer = MockWriter::new();
@@ -253,7 +251,6 @@ mod tests {
         assert!(writer.flush().is_ok());
     }
 
-    // Modifier tests
     #[test]
     fn test_modifier_empty() {
         let modifier = Modifier::empty();

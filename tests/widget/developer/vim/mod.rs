@@ -393,8 +393,6 @@ fn test_motion_search_prev() {
     assert_eq!(action, VimAction::Move(VimMotion::SearchPrev));
 }
 
-// Operator tests
-
 #[test]
 fn test_operator_delete_none() {
     let mut vim = VimState::new();
@@ -442,8 +440,6 @@ fn test_operator_change_with_motion() {
     let action = vim.handle_key(&KeyEvent::new(Key::Char('$')));
     assert_eq!(action, VimAction::Change(Some(VimMotion::LineEnd)));
 }
-
-// Action tests
 
 #[test]
 fn test_action_delete_char() {
@@ -533,8 +529,6 @@ fn test_action_open_above() {
     assert_eq!(vim.mode(), VimMode::Insert);
 }
 
-// Count tests
-
 #[test]
 fn test_count_single_digit() {
     let mut vim = VimState::new();
@@ -581,8 +575,6 @@ fn test_count_with_motion() {
     vim.handle_key(&KeyEvent::new(Key::Char('k')));
     assert_eq!(vim.count(), 1);
 }
-
-// Visual mode tests
 
 #[test]
 fn test_visual_mode_movement() {
@@ -642,8 +634,6 @@ fn test_visual_line_mode_escape() {
     assert_eq!(vim.mode(), VimMode::Normal);
 }
 
-// Command mode tests
-
 #[test]
 fn test_command_mode_input() {
     let mut vim = VimState::new();
@@ -688,8 +678,6 @@ fn test_command_mode_enter_executes() {
     assert_eq!(vim.mode(), VimMode::Normal);
     assert_eq!(vim.command_buffer(), "");
 }
-
-// Search mode tests
 
 #[test]
 fn test_search_mode_input() {
@@ -753,8 +741,6 @@ fn test_search_mode_backward_executes() {
     assert_eq!(vim.mode(), VimMode::Normal);
 }
 
-// Register tests
-
 #[test]
 fn test_register_initially_empty() {
     let vim = VimState::new();
@@ -792,8 +778,6 @@ fn test_set_register_with_str() {
     vim.set_register("str content");
     assert_eq!(vim.register(), "str content");
 }
-
-// Custom mapping tests
 
 #[test]
 fn test_custom_mapping() {
@@ -892,8 +876,6 @@ fn test_command_trim_whitespace() {
     assert_eq!(vim.execute_command("  q  "), VimCommandResult::Quit);
 }
 
-// Set mode tests
-
 #[test]
 fn test_set_mode_directly() {
     let mut vim = VimState::new();
@@ -931,8 +913,6 @@ fn test_set_mode_all_modes() {
         assert_eq!(vim.mode(), mode);
     }
 }
-
-// Insert mode tests
 
 #[test]
 fn test_insert_mode_only_escape_handled() {

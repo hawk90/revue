@@ -606,8 +606,6 @@ fn test_theme_picker_handle_key_unknown() {
     assert_eq!(result, revue::widget::traits::EventResult::Ignored);
 }
 
-// Rendering tests
-
 #[test]
 fn test_theme_picker_render_too_small_width() {
     for width in [5, 9] {

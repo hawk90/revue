@@ -19,11 +19,8 @@ use crate::{impl_props_builders, impl_styled_view};
 /// Splitter widget
 #[derive(Clone)]
 pub struct Splitter {
-    /// Panes
     panes: Vec<Pane>,
-    /// Orientation
     orientation: SplitOrientation,
-    /// Style
     style: SplitterStyle,
     /// Splitter color
     /// The color the builder named, if it named one - see #656.
@@ -34,7 +31,6 @@ pub struct Splitter {
     active_divider: Option<usize>,
     /// Focused pane index
     focused_pane: usize,
-    /// Splitter width
     splitter_width: u16,
     /// Widget props for CSS integration
     props: WidgetProps,

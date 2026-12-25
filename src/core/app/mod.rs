@@ -246,7 +246,6 @@ pub struct App {
     /// output - and nothing in the render path does: containers compute their
     /// own geometry. See <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/findings-layout.md>.
     layout_engine: bool,
-    /// Plugin registry
     plugins: crate::plugin::PluginRegistry,
     /// Whether devtools are enabled for this app instance
     devtools_enabled: bool,
@@ -520,7 +519,6 @@ impl Default for App {
         App::builder().build()
     }
 }
-// KEEP HERE - Private implementation tests (accesses private fields)
 
 #[cfg(test)]
 mod tests {

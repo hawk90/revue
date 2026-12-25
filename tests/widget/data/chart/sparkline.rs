@@ -10,8 +10,6 @@ fn line(sl: &Sparkline, width: u16) -> String {
     render_rows(sl, width, 1).remove(0)
 }
 
-// Data
-
 #[test]
 fn test_sparkline_new_and_get_data() {
     let sl = Sparkline::new(vec![1.0, 2.0, 3.0, 4.0, 5.0]);

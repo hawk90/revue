@@ -506,8 +506,6 @@ fn test_digits_digit_width_braille() {
     assert_eq!(Digits::new(0).style(DigitStyle::Braille).digit_width(), 2);
 }
 
-// render_lines tests
-
 #[test]
 fn test_digits_render_lines_single_digit() {
     let d = Digits::new("5").style(DigitStyle::Block);
@@ -568,8 +566,6 @@ fn test_digits_render_lines_with_separator_formatted() {
     // The comma is drawn as blanks; any blank passes here
     assert!(lines[0].contains(' '));
 }
-
-// Helper function tests
 
 #[test]
 fn test_helper_digits() {

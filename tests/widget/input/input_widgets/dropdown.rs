@@ -40,8 +40,6 @@ fn test_label_width_saturates_on_small_width() {
     assert_eq!(label_width(0, 5), 0);
 }
 
-// dropdown_height
-
 #[test]
 fn test_dropdown_height_zero_items() {
     assert_eq!(dropdown_height(0, None), 1);
@@ -214,8 +212,6 @@ fn test_dropdowns_above_their_header_end_right_above_it() {
     }
 }
 
-// render_status_row
-
 #[test]
 fn test_render_status_row_fills_background() {
     let area = Rect::new(0, 0, 20, 1);
@@ -259,8 +255,6 @@ fn test_render_status_row_width_one() {
     // Only must not panic
     render_status_row(&mut entry, "text", 1, None, None, None);
 }
-
-// render_options
 
 #[test]
 fn test_render_options_empty() {
@@ -467,8 +461,6 @@ fn test_render_options_reserve_right_limits_text() {
         .unwrap_or(0);
     assert!(max_label_x < 10 - 1, "label text leaked into scroll column");
 }
-
-// queue_or_inline_overlay
 
 #[test]
 fn test_queue_or_inline_without_overlay_support() {

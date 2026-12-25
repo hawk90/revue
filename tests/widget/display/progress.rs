@@ -157,8 +157,6 @@ fn test_progress_progress_builder_clamps() {
     assert_eq!(p2.value(), 1.0);
 }
 
-// Style Tests
-
 #[test]
 fn test_progress_style_default() {
     let style = ProgressStyle::default();
@@ -559,8 +557,6 @@ fn test_progress_meta() {
     assert_eq!(meta.id, Some("test".to_string()));
     assert_eq!(meta.classes.len(), 2);
 }
-
-// Color Tests
 
 #[test]
 fn test_progress_render_with_colors() {
@@ -1014,8 +1010,6 @@ fn test_progress_percentage_with_wide_bar() {
     assert_eq!(buffer.get(28, 0).unwrap().symbol, '0');
     assert_eq!(buffer.get(29, 0).unwrap().symbol, '%');
 }
-
-// Color With Percentage Tests
 
 #[test]
 fn test_progress_colors_with_percentage() {

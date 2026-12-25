@@ -32,13 +32,11 @@ pub struct NotificationCenter {
     position: NotificationPosition,
     /// Notification width
     width: u16,
-    /// Show icons
     show_icons: bool,
     /// Show progress timer
     show_timer: bool,
     /// Spacing between notifications
     spacing: u16,
-    /// Current tick counter
     tick_counter: u64,
     /// Selected notification (for dismissal), by id, among the shown ones:
     /// the newest `max_visible`, newest first

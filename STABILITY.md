@@ -44,7 +44,7 @@ These APIs work but may be refined:
 | API | Notes |
 |-----|-------|
 | `image` feature (Sixel/Kitty/iTerm2) | Terminal-dependent |
-| `terminal` widget (PTY) | Platform-dependent |
+| `Terminal` widget | Draws the output an app writes to it; it has no PTY |
 | `sysinfo` feature | System monitoring |
 
 ## Minimum Supported Rust Version (MSRV)

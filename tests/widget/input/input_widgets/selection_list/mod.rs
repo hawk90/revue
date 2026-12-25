@@ -180,8 +180,6 @@ fn test_selection_list_builder_chain() {
     assert!(list.is_selected(0));
 }
 
-// Helper function tests
-
 #[test]
 fn test_selection_list_helper() {
     let list = selection_list(vec!["A", "B", "C"]);
@@ -259,8 +257,6 @@ fn test_selection_item_builder_chain() {
     assert!(!item.disabled);
 }
 
-// Selection tests
-
 #[test]
 fn test_selection_list_is_selected() {
     let list = SelectionList::new(vec!["A", "B", "C"]).selected(vec![0, 2]);
@@ -282,8 +278,6 @@ fn test_selection_list_get_selected_empty() {
     let selected = list.get_selected();
     assert_eq!(selected.len(), 0);
 }
-
-// Toggle tests
 
 #[test]
 fn test_selection_list_toggle_select() {
@@ -550,8 +544,6 @@ fn test_selection_list_highlight_with_scrolling() {
     assert_eq!(highlighted(&list), Some(0));
 }
 
-// Rendering tests
-
 #[test]
 fn test_selection_list_render_basic() {
     let list = SelectionList::new(vec!["A", "B", "C"]);
@@ -590,8 +582,6 @@ fn test_selection_list_render_empty() {
     list.render(&mut ctx);
     assert!((0..3).all(|y| (0..20).all(|x| buffer.get(x, y).unwrap().symbol == ' ')));
 }
-
-// Rendering tests: styles
 
 #[test]
 fn test_selection_list_render_checkbox_style() {
@@ -1190,8 +1180,6 @@ fn highlighted(list: &SelectionList) -> Option<usize> {
     (0..list.get_selected().len() + 100).find(|i| before.contains(i) != after.contains(i))
 }
 
-// SelectionItem tests
-
 #[test]
 fn test_selection_item_new_with_string() {
     let item = SelectionItem::new(String::from("Owned String"));
@@ -1252,8 +1240,6 @@ fn test_selection_item_helper_chain() {
     assert_eq!(item.value, Some("val".to_string()));
     assert_eq!(item.description, Some("desc".to_string()));
 }
-
-// SelectionStyle tests
 
 #[test]
 fn test_selection_style_default() {
@@ -1549,8 +1535,6 @@ fn test_item_icon_follows_prefix() {
     assert!(rows[0].ends_with("Apple"), "{rows:?}");
     assert_eq!(rows[1], "[ ] *Banana");
 }
-
-// Helper function tests
 
 #[test]
 fn test_selection_list_helper_with_strings() {

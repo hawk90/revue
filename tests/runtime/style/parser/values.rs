@@ -7,8 +7,6 @@ use std::time::Duration;
 
 const BEZIER: Easing = Easing::CubicBezier(0.1, 0.7, 1.0, 0.1);
 
-// Transitions
-
 #[test]
 fn a_cubic_bezier_stays_in_one_piece_in_a_transition() {
     let list = Transitions::parse("opacity 0.3s cubic-bezier(0.1, 0.7, 1.0, 0.1)");

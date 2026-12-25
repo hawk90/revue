@@ -84,7 +84,6 @@ impl super::CodeEditor {
         self.refresh_find_matches();
     }
 
-    /// Refresh find matches
     pub(super) fn refresh_find_matches(&mut self) {
         self.find_matches.clear();
 
@@ -143,7 +142,6 @@ impl super::CodeEditor {
         self.jump_to_current_match();
     }
 
-    /// Jump to current match
     pub(super) fn jump_to_current_match(&mut self) {
         if let Some(&(line, col, _)) = self.find_matches.get(self.find_index) {
             self.set_cursor(line, col);
@@ -191,8 +189,6 @@ impl super::CodeEditor {
         }
     }
 }
-
-// KEEP HERE - Private helper method tests (handle_goto_input, handle_find_input)
 
 #[cfg(test)]
 mod tests {

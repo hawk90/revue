@@ -9,7 +9,6 @@ where
 {
     /// Total item count
     total: usize,
-    /// Page size
     page_size: usize,
     /// Loaded pages (page_index -> items)
     pages: RefCell<Vec<Option<Vec<T>>>>,
@@ -133,7 +132,6 @@ where
         }
     }
 
-    /// Ensure a page is loaded
     fn ensure_page_loaded(&self, page: usize) {
         if page >= self.page_count() {
             return;

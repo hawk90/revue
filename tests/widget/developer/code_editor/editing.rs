@@ -2,8 +2,6 @@
 
 use revue::widget::CodeEditor;
 
-// insert_char tests
-
 #[test]
 fn test_insert_char_basic() {
     let mut editor = CodeEditor::new();
@@ -95,8 +93,6 @@ fn test_insert_char_no_auto_close_when_disabled() {
     assert_eq!(editor.get_content(), "(");
 }
 
-// insert_str tests
-
 #[test]
 fn test_insert_str_basic() {
     let mut editor = CodeEditor::new();
@@ -136,8 +132,6 @@ fn test_insert_str_with_selection() {
     editor.insert_str("new");
     assert_eq!(editor.get_content(), "new"); // All content replaced
 }
-
-// delete_char_before tests
 
 #[test]
 fn test_delete_char_before_basic() {
@@ -184,8 +178,6 @@ fn test_delete_char_before_read_only() {
     assert_eq!(editor.get_content(), "abc");
 }
 
-// delete_char_at tests
-
 #[test]
 fn test_delete_char_at_basic() {
     let mut editor = CodeEditor::new().content("abc");
@@ -227,8 +219,6 @@ fn test_delete_char_at_read_only() {
     editor.delete_char_at();
     assert_eq!(editor.get_content(), "abc");
 }
-
-// delete_line tests
 
 #[test]
 fn test_delete_line_basic() {
@@ -273,8 +263,6 @@ fn test_delete_line_read_only() {
     assert_eq!(editor.line_count(), 2);
 }
 
-// duplicate_line tests
-
 #[test]
 fn test_duplicate_line_basic() {
     let mut editor = CodeEditor::new().content("line1\nline2");
@@ -290,8 +278,6 @@ fn test_duplicate_line_read_only() {
     editor.duplicate_line();
     assert_eq!(editor.line_count(), 1);
 }
-
-// undo tests
 
 #[test]
 fn test_undo_insert() {

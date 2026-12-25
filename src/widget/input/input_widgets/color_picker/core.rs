@@ -108,7 +108,8 @@ impl ColorPicker {
         self
     }
 
-    /// Set size
+    /// Set size (at least 20 x 6). Drawing and measuring do not read it: the
+    /// picker takes the area it is given.
     pub fn size(mut self, width: u16, height: u16) -> Self {
         self.width = width.max(20);
         self.height = height.max(6);

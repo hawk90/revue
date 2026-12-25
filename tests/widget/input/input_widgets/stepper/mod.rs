@@ -35,8 +35,6 @@ fn fg_at(s: &Stepper, w: u16, h: u16, x: u16, y: u16) -> Option<Color> {
     buffer.get(x, y).unwrap().fg
 }
 
-// StepStatus Tests
-
 #[test]
 fn test_step_status_default() {
     let status = StepStatus::default();
@@ -91,8 +89,6 @@ fn test_step_status_icons() {
         assert_eq!(rows(&s, 10, 2)[0], icon.to_string(), "{status:?}");
     }
 }
-
-// Step Tests
 
 #[test]
 fn test_step_new() {
@@ -219,8 +215,6 @@ fn test_step_debug() {
     assert!(debug_str.contains("Test"));
 }
 
-// StepperOrientation Tests
-
 #[test]
 fn test_stepper_orientation_default() {
     let orientation = StepperOrientation::default();
@@ -256,8 +250,6 @@ fn test_stepper_orientation_all_variants() {
     let variants = [StepperOrientation::Horizontal, StepperOrientation::Vertical];
     assert_eq!(variants.len(), 2);
 }
-
-// StepperStyle Tests
 
 #[test]
 fn test_stepper_style_default() {
@@ -766,8 +758,6 @@ fn test_stepper_debug() {
     assert!(debug_str.contains("Stepper"));
 }
 
-// Helper Function Tests
-
 #[test]
 fn test_stepper_helper() {
     let s = stepper();
@@ -798,8 +788,6 @@ fn test_helpers_combined() {
     assert_eq!(s.len(), 1);
     assert_eq!(s.current_step().unwrap().title, "Test");
 }
-
-// Rendering Tests
 
 #[test]
 fn test_render_horizontal() {

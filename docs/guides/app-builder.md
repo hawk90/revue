@@ -395,29 +395,6 @@ let app = App::builder()
     .build();
 ```
 
-### Feature Flags
-
-```toml
-# Cargo.toml
-[dependencies]
-revue = { version = "3", features = ["devtools", "hot-reload"] }
-```
-
-### Conditional Hot Reload
-
-```rust
-let mut builder = App::builder()
-    .style("styles.css");
-
-// Only enable hot reload in debug builds
-#[cfg(debug_assertions)]
-{
-    builder = builder.hot_reload(true);
-}
-
-let mut app = builder.build();
-```
-
 ## Best Practices
 
 ### 1. Use `.style()` for Production
@@ -430,23 +407,9 @@ App::builder().style("styles.css")
 App::builder().css(".inline { ... }")
 ```
 
-### 2. Enable Hot Reload in Development
+### 2. Keep a Consistent Order
 
-```rust
-#[cfg(debug_assertions)]
-let builder = App::builder()
-    .style("styles.css")
-    .hot_reload(true);
-
-#[cfg(not(debug_assertions))]
-let builder = App::builder()
-    .style("styles.css")
-    .hot_reload(false);
-```
-
-### 3. Order Matters
-
-Style methods can be called in any order, but a common pattern is:
+The methods can be called in any order, except that later styles win over earlier ones. A common pattern is:
 
 ```rust
 App::builder()
@@ -468,22 +431,9 @@ App::builder()
     .build()
 ```
 
-### 4. Propagate Run Errors
+### 3. Propagate Run Errors
 
-```rust
-use revue::prelude::*;
-
-fn main() -> Result<()> {
-    let mut app = App::builder()
-        .style("styles.css")
-        .build();
-
-    app.run(MyView, handler)?;
-    Ok(())
-}
-```
-
-`run()` returns an error when the terminal fails. `build()` returns the `App` itself, not a `Result`: a problem with a stylesheet or a plugin is only logged (see below).
+`run()` returns an error when the terminal fails: end `main` with `app.run(...)?`. `build()` returns the `App` itself, not a `Result`: a problem with a stylesheet or a plugin is only logged (see below).
 
 ## Error Handling
 

@@ -506,8 +506,6 @@ fn test_button_interactive_handle_mouse_disabled() {
     assert_eq!(result, EventResult::Ignored);
 }
 
-// Focusable Tests
-
 #[test]
 fn test_button_focusable_when_enabled() {
     let btn = Button::new("Test");
@@ -558,8 +556,6 @@ fn test_button_on_blur_preserves_disabled() {
     assert!(!btn.is_focused());
     assert!(btn.is_disabled());
 }
-
-// Render Tests
 
 #[test]
 fn test_button_render_basic() {

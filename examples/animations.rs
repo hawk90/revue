@@ -1,6 +1,5 @@
 //! Animation system showcase
 //!
-//! This example demonstrates the various animation capabilities in Revue:
 //! - Tween animations with easing functions
 //! - CSS @keyframes style animations
 //! - Spring physics for natural motion

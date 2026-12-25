@@ -72,7 +72,6 @@ impl App {
         })
     }
 
-    /// Get the current buffer size
     pub(super) fn get_buffer_size(&self) -> (u16, u16) {
         (
             self.buffers[self.current_buffer].width(),

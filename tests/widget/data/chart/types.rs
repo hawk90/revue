@@ -4,8 +4,6 @@ use revue::style::Color;
 use revue::widget::data::chart::chart_common::Marker;
 use revue::widget::data::chart::types::{ChartType, LineStyle, Series};
 
-// Series::new tests
-
 #[test]
 fn test_series_new() {
     let series = Series::new("Test Series");
@@ -24,8 +22,6 @@ fn test_series_new_string() {
     assert_eq!(series.name, "Owned Name");
 }
 
-// Series::data tests
-
 #[test]
 fn test_series_data() {
     let data = vec![(1.0, 2.0), (3.0, 4.0), (5.0, 6.0)];
@@ -38,8 +34,6 @@ fn test_series_data_empty() {
     let series = Series::new("Test").data(vec![]);
     assert!(series.data.is_empty());
 }
-
-// Series::data_y tests
 
 #[test]
 fn test_series_data_y() {
@@ -57,8 +51,6 @@ fn test_series_data_y_empty() {
     let series = Series::new("Test").data_y(&[]);
     assert!(series.data.is_empty());
 }
-
-// Series::chart_type tests
 
 #[test]
 fn test_series_chart_type_line() {
@@ -90,8 +82,6 @@ fn test_series_chart_type_step_before() {
     assert_eq!(series.chart_type, ChartType::StepBefore);
 }
 
-// Series::color tests
-
 #[test]
 fn test_series_color() {
     let series = Series::new("Test").color(Color::RED);
@@ -105,8 +95,6 @@ fn test_series_color_rgb() {
     assert_eq!(series.color.g, 64);
     assert_eq!(series.color.b, 32);
 }
-
-// Series::line_style tests
 
 #[test]
 fn test_series_line_style_solid() {
@@ -131,8 +119,6 @@ fn test_series_line_style_none() {
     let series = Series::new("Test").line_style(LineStyle::None);
     assert_eq!(series.line_style, LineStyle::None);
 }
-
-// Series::marker tests
 
 #[test]
 fn test_series_marker_dot() {
@@ -164,16 +150,12 @@ fn test_series_marker_none() {
     assert_eq!(series.marker, Marker::None);
 }
 
-// Series::fill tests
-
 #[test]
 fn test_series_fill() {
     let series = Series::new("Test").fill(Color::BLUE);
     assert_eq!(series.fill_color, Some(Color::BLUE));
     assert_eq!(series.chart_type, ChartType::Area);
 }
-
-// Series::scatter tests
 
 #[test]
 fn test_series_scatter() {
@@ -189,16 +171,12 @@ fn test_series_scatter_preserves_custom_marker() {
     assert_eq!(series.marker, Marker::Star);
 }
 
-// Series::line tests
-
 #[test]
 fn test_series_line() {
     let series = Series::new("Test").line();
     assert_eq!(series.chart_type, ChartType::Line);
     assert_eq!(series.line_style, LineStyle::Solid);
 }
-
-// Series::area tests
 
 #[test]
 fn test_series_area() {
@@ -207,15 +185,11 @@ fn test_series_area() {
     assert_eq!(series.fill_color, Some(Color::GREEN));
 }
 
-// Series::step tests
-
 #[test]
 fn test_series_step() {
     let series = Series::new("Test").step();
     assert_eq!(series.chart_type, ChartType::StepAfter);
 }
-
-// Series Clone trait
 
 #[test]
 fn test_series_clone() {
@@ -230,8 +204,6 @@ fn test_series_clone() {
     assert_eq!(series1.color, series2.color);
     assert_eq!(series1.line_style, series2.line_style);
 }
-
-// Series Debug trait
 
 #[test]
 fn test_series_debug() {

@@ -29,8 +29,6 @@ fn fails(validator: &Validator, expected: &str, values: &[&str]) {
     }
 }
 
-// ValidationError
-
 #[test]
 fn error_new_keeps_code_and_message_and_displays_the_message() {
     let err = ValidationError::new("reserved", "This name is taken");
@@ -91,8 +89,6 @@ fn validator_debug_does_not_panic() {
     assert_eq!(format!("{:?}", Validator::required()), "Validator { .. }");
 }
 
-// required
-
 #[test]
 fn required_fails_empty_and_whitespace_only() {
     let v = Validator::required();
@@ -103,8 +99,6 @@ fn required_fails_empty_and_whitespace_only() {
         "This field is required"
     );
 }
-
-// lengths
 
 #[test]
 fn min_length_counts_characters_at_the_boundary() {
@@ -148,8 +142,6 @@ fn length_range_with_min_above_max_passes_nothing() {
     let v = Validator::length_range(3, 2);
     fails(&v, "length_range", &["", "ab", "abc"]);
 }
-
-// email
 
 #[test]
 fn email_accepts_addresses_and_the_empty_value() {
@@ -205,8 +197,6 @@ fn email_length_limits_are_in_bytes() {
         "Invalid email: too long (max 254 characters)"
     );
 }
-
-// url
 
 #[test]
 fn url_needs_an_http_scheme_and_a_host() {
@@ -492,8 +482,6 @@ fn with_message_keeps_the_code() {
     assert_eq!(err.message, "Enter an email or a link");
     passes(&v, &["a@b.c"]);
 }
-
-// pattern
 
 #[cfg(feature = "regex")]
 mod pattern {

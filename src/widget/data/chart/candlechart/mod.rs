@@ -50,17 +50,13 @@ use crate::{impl_props_builders, impl_styled_view};
 pub struct CandleChart {
     /// Candlestick data
     data: Vec<Candle>,
-    /// Chart style
     style: ChartStyle,
     /// Chart height in rows
     height: u16,
     /// Chart width (number of candles)
     width: usize,
-    /// Bullish color
     bullish_color: Color,
-    /// Bearish color
     bearish_color: Color,
-    /// Wick color
     wick_color: Color,
     /// Show volume bars
     show_volume: bool,
@@ -68,11 +64,9 @@ pub struct CandleChart {
     volume_height: u16,
     /// Show price axis
     show_axis: bool,
-    /// Show grid
     show_grid: bool,
     /// The grid lines' style
     grid_style: GridStyle,
-    /// Title
     title: Option<String>,
     /// Show crosshair at index
     crosshair: Option<usize>,

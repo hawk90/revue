@@ -26,8 +26,6 @@ fn harness(css: &str) -> PipelineHarness {
     PipelineHarness::with_css(css, 30, 12).dom_from_render(true)
 }
 
-// Card
-
 struct CardView;
 
 impl View for CardView {
@@ -108,8 +106,6 @@ fn a_card_with_a_body_still_draws_its_footer() {
         h.screen_text()
     );
 }
-
-// Modal
 
 #[test]
 fn a_modals_body_gets_a_node() {

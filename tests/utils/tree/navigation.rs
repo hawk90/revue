@@ -163,8 +163,6 @@ fn test_tree_nav_toggle_non_collapsible() {
     assert!(!nav.is_collapsed(0));
 }
 
-// Navigation tests
-
 #[test]
 fn test_tree_nav_next_empty() {
     let mut nav = TreeNav::new();
@@ -307,8 +305,6 @@ fn test_tree_nav_prev_within_multirow_item() {
     assert_eq!(nav.selected_row(), 1); // Moved up a row
 }
 
-// is_last_sibling tests
-
 #[test]
 fn test_tree_nav_is_last_sibling_only_child() {
     let mut nav = TreeNav::new();
@@ -343,8 +339,6 @@ fn test_tree_nav_is_last_sibling_with_parent() {
     assert!(nav.is_last_sibling(2));
 }
 
-// get_prefix tests
-
 #[test]
 fn test_tree_nav_get_prefix_root() {
     let mut nav = TreeNav::new();
@@ -363,8 +357,6 @@ fn test_tree_nav_get_prefix_child() {
     // Some prefix; its text is not checked
     assert!(!prefix.is_empty());
 }
-
-// render_items tests
 
 #[test]
 fn test_tree_nav_render_items_empty() {

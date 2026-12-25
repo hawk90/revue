@@ -9,7 +9,7 @@ The `DeclarativeRouter` wraps Revue's core `Router` (pattern matching, history, 
 - **Route-to-view mapping**: Associate routes with renderer functions
 - **Reactive state**: `Signal<ReactiveRouteState>` auto-updates on navigation
 - **Link widget**: Styled navigation links with active state
-- **Hook helpers**: Convenient functions for accessing route state
+- **Hook helpers**: Functions for accessing route state
 
 ## Quick Start
 
@@ -164,7 +164,7 @@ Computed values and effects that read the signal follow the route. The screen sh
 
 ## Hook Helpers
 
-Convenient functions for accessing route state:
+Functions for accessing route state:
 
 ```rust
 use revue::core::app::declarative_router::*;

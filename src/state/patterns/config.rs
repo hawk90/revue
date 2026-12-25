@@ -457,7 +457,6 @@ mod tests {
         // Uses all defaults
     }
 
-    // ConfigError tests
     #[test]
     fn test_config_error_not_found_display() {
         let err = ConfigError::NotFound(PathBuf::from("/test/config.toml"));
@@ -609,7 +608,6 @@ mod tests {
         assert_eq!(config.value, 0); // Default i32
     }
 
-    // Helper function tests
     #[test]
     fn test_ensure_config_dir() {
         // This creates a real directory in ~/.config/

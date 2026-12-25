@@ -449,7 +449,6 @@ mod tests {
         backend.announce("test", Priority::Polite);
     }
 
-    // WindowsBackend tests
     #[test]
     fn test_windows_backend_new() {
         let backend = WindowsBackend::new();
@@ -474,7 +473,6 @@ mod tests {
         backend.announce("test", Priority::Polite);
     }
 
-    // LinuxBackend tests
     #[test]
     fn test_linux_backend_new() {
         let backend = LinuxBackend::new();
@@ -510,7 +508,6 @@ mod tests {
         backend.announce("test", Priority::Polite);
     }
 
-    // LoggingBackend tests
     #[test]
     fn test_logging_backend_new() {
         let backend = LoggingBackend::new();

@@ -85,25 +85,20 @@ use crate::widget::traits::WidgetProps;
 /// [`complete`](Self::complete) shows the result.
 #[derive(Clone)]
 pub struct HttpClient {
-    /// Current request
     request: HttpRequest,
     /// Last response
     response: Option<HttpResponse>,
-    /// Request state
     state: RequestState,
     /// Error message
     error: Option<String>,
     /// Response view mode
     view: ResponseView,
-    /// Colors
     colors: HttpColors,
     /// URL cursor position
     url_cursor: usize,
     /// Where the shown view (body, headers or raw) is scrolled to, in lines
     scroll: ScrollState,
-    /// Request history
     history: Vec<HttpRequest>,
-    /// History index
     history_index: usize,
     /// Show headers panel
     show_headers: bool,

@@ -1,6 +1,6 @@
 # Features
 
-> **상태·목록의 정본은 [docs/specs/features.yaml](specs/features.yaml)** — the feature list, per-feature
+> **[docs/specs/features.yaml](specs/features.yaml) is the source of truth** for the feature list, per-feature
 > status (`done` / `partial` / `todo` / `dropped`), acceptance criteria and code evidence live there.
 > This page keeps only the narrative: what Revue is for, and why it behaves the way it does.
 > Schema and update rules: [docs/specs/README.md](specs/README.md). API reference: [docs.rs/revue](https://docs.rs/revue).

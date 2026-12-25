@@ -25,7 +25,6 @@ pub(super) fn to_notify8(error: notify::Error) -> notify8::Error {
     notify8::Error::new(kind).set_paths(paths)
 }
 
-// KEEP HERE - Private implementation tests (the conversion is private)
 #[cfg(test)]
 mod tests {
     use super::*;

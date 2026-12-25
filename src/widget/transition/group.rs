@@ -11,9 +11,7 @@ use crate::{impl_props_builders, impl_styled_view};
 pub struct TransitionGroup {
     /// List of items
     items: Vec<String>,
-    /// Enter animation
     enter_animation: Option<Animation>,
-    /// Leave animation
     leave_animation: Option<Animation>,
     /// Move/Reorder animation
     move_animation: Option<Animation>,

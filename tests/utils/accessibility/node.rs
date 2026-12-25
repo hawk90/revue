@@ -2,8 +2,6 @@
 
 use revue::utils::accessibility::{AccessibleNode, AccessibleState, Role};
 
-// AccessibleNode::new() tests
-
 #[test]
 fn test_accessible_node_new() {
     let node = AccessibleNode::new(Role::Button);
@@ -24,8 +22,6 @@ fn test_accessible_node_new_generates_id() {
     assert!(!node.id.is_empty());
 }
 
-// AccessibleNode::with_id() tests
-
 #[test]
 fn test_accessible_node_with_id_str() {
     let node = AccessibleNode::with_id("test-id", Role::Button);
@@ -39,8 +35,6 @@ fn test_accessible_node_with_id_string() {
     assert_eq!(node.id, "my-id");
 }
 
-// AccessibleNode::label() tests
-
 #[test]
 fn test_accessible_node_label_str() {
     let node = AccessibleNode::new(Role::Button).label("Submit");
@@ -52,8 +46,6 @@ fn test_accessible_node_label_string() {
     let node = AccessibleNode::new(Role::Button).label(String::from("Cancel"));
     assert_eq!(node.label, Some("Cancel".to_string()));
 }
-
-// AccessibleNode::description() tests
 
 #[test]
 fn test_accessible_node_description_str() {
@@ -67,8 +59,6 @@ fn test_accessible_node_description_string() {
     assert_eq!(node.description, Some("Click to activate".to_string()));
 }
 
-// AccessibleNode::shortcut() tests
-
 #[test]
 fn test_accessible_node_shortcut_str() {
     let node = AccessibleNode::new(Role::Button).shortcut("Ctrl+Enter");
@@ -81,16 +71,12 @@ fn test_accessible_node_shortcut_string() {
     assert_eq!(node.shortcut, Some("Alt+S".to_string()));
 }
 
-// AccessibleNode::state() tests
-
 #[test]
 fn test_accessible_node_state() {
     let state = AccessibleState::new().disabled(true);
     let node = AccessibleNode::new(Role::Button).state(state.clone());
     assert!(node.state.disabled);
 }
-
-// AccessibleNode::property() tests
 
 #[test]
 fn test_accessible_node_property() {
@@ -106,8 +92,6 @@ fn test_accessible_node_property_multiple() {
     assert_eq!(node.properties.len(), 2);
 }
 
-// AccessibleNode::child() tests
-
 #[test]
 fn test_accessible_node_child() {
     let node = AccessibleNode::new(Role::Group).child("child-id");
@@ -122,8 +106,6 @@ fn test_accessible_node_child_multiple() {
     assert_eq!(node.children.len(), 2);
 }
 
-// AccessibleNode::parent() tests
-
 #[test]
 fn test_accessible_node_parent_str() {
     let node = AccessibleNode::new(Role::Button).parent("parent-id");
@@ -136,8 +118,6 @@ fn test_accessible_node_parent_string() {
     assert_eq!(node.parent, Some("parent-id".to_string()));
 }
 
-// AccessibleNode::accessible_name() tests
-
 #[test]
 fn test_accessible_node_accessible_name_with_label() {
     let node = AccessibleNode::new(Role::Button).label("Submit");
@@ -149,8 +129,6 @@ fn test_accessible_node_accessible_name_without_label() {
     let node = AccessibleNode::new(Role::Button);
     assert_eq!(node.accessible_name(), "button");
 }
-
-// AccessibleNode::is_focusable() tests
 
 #[test]
 fn test_accessible_node_is_focusable_interactive() {
@@ -177,8 +155,6 @@ fn test_accessible_node_not_focusable_hidden() {
     let node = AccessibleNode::new(Role::Button).state(state);
     assert!(!node.is_focusable());
 }
-
-// AccessibleNode::describe() tests
 
 #[test]
 fn test_accessible_node_describe_role_only() {
@@ -275,8 +251,6 @@ fn test_accessible_node_describe_comprehensive() {
     );
 }
 
-// AccessibleNode builder chain tests
-
 #[test]
 fn test_accessible_node_builder_chain() {
     let node = AccessibleNode::new(Role::Button)
@@ -296,8 +270,6 @@ fn test_accessible_node_builder_chain() {
     assert_eq!(node.children, vec!["child1".to_string()]);
     assert_eq!(node.parent, Some("parent1".to_string()));
 }
-
-// AccessibleNode clone tests
 
 #[test]
 fn test_accessible_node_clone() {

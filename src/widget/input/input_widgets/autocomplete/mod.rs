@@ -26,7 +26,6 @@ pub struct Autocomplete {
     /// Horizontal scroll of the text, in columns, kept between renders so
     /// the view moves only as far as the cursor needs
     scroll_x: std::cell::Cell<usize>,
-    /// All suggestions
     suggestions: Vec<Suggestion>,
     /// Filtered suggestions
     filtered: Vec<usize>,
@@ -34,9 +33,7 @@ pub struct Autocomplete {
     selection: Selection,
     /// Where the dropdown is scrolled to, one row per suggestion
     dropdown_scroll: ScrollState,
-    /// Is dropdown visible
     dropdown_visible: bool,
-    /// Filter mode
     filter_mode: FilterMode,
     /// Minimum characters to trigger suggestions
     min_chars: usize,
@@ -49,7 +46,6 @@ pub struct Autocomplete {
     input_fg: Option<Color>,
     /// Input background
     input_bg: Color,
-    /// Placeholder color
     placeholder_fg: Color,
     /// Dropdown background
     dropdown_bg: Color,
@@ -57,11 +53,9 @@ pub struct Autocomplete {
     selected_bg: Color,
     /// Selected item foreground
     selected_fg: Color,
-    /// Description color
     description_fg: Color,
     /// Highlight color (for matched characters)
     highlight_fg: Color,
-    /// Is focused
     focused: bool,
     /// CSS styling properties (id, classes)
     props: WidgetProps,

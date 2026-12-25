@@ -353,8 +353,6 @@ fn test_command_palette_clear_query() {
     assert_eq!(palette.get_query(), "");
 }
 
-// Command Filtering Tests
-
 #[test]
 fn test_command_filter_empty_query() {
     let mut palette = CommandPalette::new().commands(vec![
@@ -480,8 +478,6 @@ fn test_command_match_score_pinned_vs_recent() {
     assert!(cmd_pinned.match_score("") > cmd_recent.match_score(""));
 }
 
-// Sorting Tests
-
 #[test]
 fn test_command_filter_sorts_by_score() {
     let mut palette = CommandPalette::new().commands(vec![
@@ -602,8 +598,6 @@ fn test_command_palette_selected_command_after_filter() {
     palette.set_query("open");
     assert_eq!(palette.selected_id(), Some("open_file"));
 }
-
-// Execute Tests
 
 #[test]
 fn test_command_palette_execute() {
@@ -822,8 +816,6 @@ fn test_command_palette_mark_recent_nonexistent() {
     palette.show();
     assert!(palette.selected_command().is_some());
 }
-
-// Rendering Tests
 
 #[test]
 fn test_command_palette_render_hidden() {

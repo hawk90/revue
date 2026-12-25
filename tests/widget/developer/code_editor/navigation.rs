@@ -2,8 +2,6 @@
 
 use revue::widget::CodeEditor;
 
-// cursor_position tests
-
 #[test]
 fn test_cursor_position_default() {
     let editor = CodeEditor::new();
@@ -17,8 +15,6 @@ fn test_cursor_position_after_movement() {
     editor.move_down();
     assert_eq!(editor.cursor_position(), (1, 1));
 }
-
-// set_cursor tests
 
 #[test]
 fn test_set_cursor_basic() {
@@ -50,8 +46,6 @@ fn test_set_cursor_extends_selection() {
     assert!(editor.has_selection());
 }
 
-// line_count tests
-
 #[test]
 fn test_line_count_default() {
     let editor = CodeEditor::new();
@@ -69,8 +63,6 @@ fn test_line_count_empty() {
     let editor = CodeEditor::new().content("");
     assert_eq!(editor.line_count(), 1);
 }
-
-// move_left tests
 
 #[test]
 fn test_move_left_basic() {
@@ -106,8 +98,6 @@ fn test_move_left_extends_selection() {
     assert!(editor.has_selection());
 }
 
-// move_right tests
-
 #[test]
 fn test_move_right_basic() {
     let mut editor = CodeEditor::new().content("hello");
@@ -139,8 +129,6 @@ fn test_move_right_extends_selection() {
     editor.move_right();
     assert!(editor.has_selection());
 }
-
-// move_up tests
 
 #[test]
 fn test_move_up_basic() {
@@ -176,8 +164,6 @@ fn test_move_up_extends_selection() {
     assert!(editor.has_selection());
 }
 
-// move_down tests
-
 #[test]
 fn test_move_down_basic() {
     let mut editor = CodeEditor::new().content("line1\nline2\nline3");
@@ -210,8 +196,6 @@ fn test_move_down_extends_selection() {
     editor.move_down();
     assert!(editor.has_selection());
 }
-
-// move_home tests
 
 #[test]
 fn test_move_home_from_middle() {
@@ -248,8 +232,6 @@ fn test_move_home_extends_selection() {
     assert!(editor.has_selection());
 }
 
-// move_end tests
-
 #[test]
 fn test_move_end_basic() {
     let mut editor = CodeEditor::new().content("hello");
@@ -274,8 +256,6 @@ fn test_move_end_extends_selection() {
     assert!(editor.has_selection());
 }
 
-// move_document_start tests
-
 #[test]
 fn test_move_document_start_basic() {
     let mut editor = CodeEditor::new().content("line1\nline2\nline3");
@@ -292,8 +272,6 @@ fn test_move_document_start_extends_selection() {
     editor.move_document_start();
     assert!(editor.has_selection());
 }
-
-// move_document_end tests
 
 #[test]
 fn test_move_document_end_basic() {
@@ -316,8 +294,6 @@ fn test_move_document_end_extends_selection() {
     editor.move_document_end();
     assert!(editor.has_selection());
 }
-
-// move_word_left tests
 
 #[test]
 fn test_move_word_left_basic() {
@@ -360,8 +336,6 @@ fn test_move_word_left_extends_selection() {
     editor.move_word_left();
     assert!(editor.has_selection());
 }
-
-// move_word_right tests
 
 #[test]
 fn test_move_word_right_basic() {
@@ -406,8 +380,6 @@ fn test_move_word_right_extends_selection() {
     editor.move_word_right();
     assert!(editor.has_selection());
 }
-
-// page_up tests
 
 #[test]
 fn test_page_up_basic() {

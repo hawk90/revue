@@ -2,7 +2,6 @@
 
 use crate::patterns::form::FormState;
 
-// Reactive behavior tests
 #[test]
 fn test_form_reactive_validation() {
     let form = FormState::new()

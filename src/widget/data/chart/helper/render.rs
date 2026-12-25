@@ -80,7 +80,6 @@ impl Chart {
         })
     }
 
-    /// Draw border
     fn draw_border(&self, ctx: &mut RenderContext, area: Rect) {
         if let Some(border_color) = self.border_color {
             // Top and bottom

@@ -2,8 +2,6 @@
 
 use revue::utils::easing::{lerp, lerp_fn, Easing, Interpolator};
 
-// lerp() tests
-
 #[test]
 fn test_lerp_linear_start() {
     let result = lerp(0.0, 100.0, 0.0, Easing::Linear);
@@ -55,8 +53,6 @@ fn test_lerp_clamp_high() {
     assert_eq!(result, 100.0);
 }
 
-// lerp_fn() tests
-
 #[test]
 fn test_lerp_fn_linear() {
     let result = lerp_fn(0.0, 100.0, 0.5, |t| t.clamp(0.0, 1.0));
@@ -81,8 +77,6 @@ fn test_lerp_fn_ease_out() {
     assert!((result - 75.0).abs() < 0.001);
 }
 
-// Interpolator::new() tests
-
 #[test]
 fn test_interpolator_new() {
     let interp = Interpolator::new(0.0, 100.0);
@@ -98,8 +92,6 @@ fn test_interpolator_new_negative() {
     assert_eq!(interp.end, 50.0);
 }
 
-// Interpolator::easing() tests
-
 #[test]
 fn test_interpolator_easing_setter() {
     let interp = Interpolator::new(0.0, 100.0).easing(Easing::InQuad);
@@ -113,8 +105,6 @@ fn test_interpolator_easing_chainable() {
         .easing(Easing::InElastic); // Last setter wins
     assert_eq!(interp.easing, Easing::InElastic);
 }
-
-// Interpolator::at() tests
 
 #[test]
 fn test_interpolator_at_zero() {
@@ -182,8 +172,6 @@ fn test_interpolator_at_in_out_ease() {
     assert!((interp.at(0.5) - 50.0).abs() < 0.001);
 }
 
-// Interpolator clone tests
-
 #[test]
 fn test_interpolator_clone() {
     let interp1 = Interpolator::new(0.0, 100.0).easing(Easing::OutBounce);
@@ -192,8 +180,6 @@ fn test_interpolator_clone() {
     assert_eq!(interp1.end, interp2.end);
     assert_eq!(interp1.easing, interp2.easing);
 }
-
-// Interpolator builder chain tests
 
 #[test]
 fn test_interpolator_builder_chain() {

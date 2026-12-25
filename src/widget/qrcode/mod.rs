@@ -54,7 +54,6 @@ pub struct QrCodeWidget {
     fg: Option<Color>,
     /// Background color (light modules)
     bg: Option<Color>,
-    /// Error correction level
     ec_level: ErrorCorrection,
     /// Quiet zone (border) size
     quiet_zone: u8,

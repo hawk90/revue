@@ -3,13 +3,11 @@
 use super::*;
 use crate::style::Color;
 
-// ThemeVariant tests
 #[test]
 fn test_theme_variant_default() {
     assert_eq!(ThemeVariant::default(), ThemeVariant::Dark);
 }
 
-// Palette tests
 #[test]
 fn test_palette_dark() {
     let palette = Palette::dark();
@@ -43,7 +41,6 @@ fn test_palette_high_contrast() {
     assert_eq!(palette.info, Color::BLUE);
 }
 
-// ThemeColors tests
 #[test]
 fn test_theme_colors_dark() {
     let colors = ThemeColors::dark();
@@ -85,7 +82,6 @@ fn test_theme_colors_high_contrast() {
     assert_eq!(colors.focus, Color::CYAN);
 }
 
-// Theme tests
 #[test]
 fn test_theme_default() {
     let theme = Theme::default();
@@ -133,7 +129,6 @@ fn test_theme_is_light() {
     assert!(!light.is_dark());
 }
 
-// ThemeBuilder tests
 #[test]
 fn test_theme_builder_starts_from_the_dark_theme() {
     let theme = ThemeBuilder::new("Custom").build();
@@ -233,7 +228,6 @@ fn test_themes_solarized_light() {
     assert_eq!(theme.palette.primary, Color::rgb(38, 139, 210));
 }
 
-// ThemeManager tests
 #[test]
 fn test_theme_manager_default_is_new() {
     let manager = ThemeManager::default();
@@ -291,7 +285,6 @@ fn test_theme_manager_cycle_wraps() {
     assert_eq!(manager.current_id(), first);
 }
 
-// SharedTheme tests
 #[test]
 fn test_shared_theme_default() {
     let shared = SharedTheme::default();

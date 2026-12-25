@@ -78,8 +78,6 @@ fn test_debug_overlay_position_bottom_right() {
     assert_eq!(overlay.config.position, DebugPosition::BottomRight);
 }
 
-// DebugOverlay method tests
-
 #[test]
 fn test_debug_overlay_metrics_mut() {
     let text = Text::new("test");
@@ -128,8 +126,6 @@ fn test_debug_overlay_clear_widgets() {
     overlay.clear_widgets();
     assert!(overlay.widgets.is_empty());
 }
-
-// Builder chain tests
 
 #[test]
 fn test_debug_overlay_builder_chain() {

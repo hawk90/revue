@@ -110,8 +110,6 @@ fn a_collapsible_keeps_its_header_color_by_default() {
     assert!(!any_fg(&draw("", &CollapsibleView), RED));
 }
 
-// Form
-
 /// `Form` has eight render functions, none of which take colors as arguments -
 /// each reads `self` and paints directly, so each needed its own resolution.
 /// That is the `Slider` shape, not the `Callout` one.

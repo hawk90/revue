@@ -7,17 +7,14 @@
 /// 1) are below that, so it overshoots.
 #[derive(Clone, Debug)]
 pub struct Spring {
-    /// Current value
     value: f64,
     /// Target value
     target: f64,
-    /// Velocity
     velocity: f64,
     /// Stiffness (spring constant)
     stiffness: f64,
     /// Damping coefficient (critical = `2 * sqrt(stiffness * mass)`)
     damping: f64,
-    /// Mass
     mass: f64,
     /// Threshold for settling
     threshold: f64,

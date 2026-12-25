@@ -211,8 +211,6 @@ fn test_radio_group_builder_chain() {
     assert!(!rg.is_disabled());
 }
 
-// Style Tests
-
 #[test]
 fn test_radio_style_default() {
     let style = RadioStyle::default();
@@ -250,8 +248,6 @@ fn test_radio_style_all_variants() {
     let _ = RadioStyle::Brackets;
     let _ = RadioStyle::Diamond;
 }
-
-// Layout Tests
 
 #[test]
 fn test_radio_layout_default() {
@@ -386,8 +382,6 @@ fn test_radio_group_vertical_keys_horizontal_ignored() {
     assert!(rg.handle_key(&Key::Up));
     assert!(rg.handle_key(&Key::Down));
 }
-
-// Rendering Tests
 
 #[test]
 fn test_radio_group_render() {
@@ -544,8 +538,6 @@ fn test_radio_group_empty_string_option() {
     let rg = RadioGroup::new(vec!["", "Non-empty"]);
     assert_eq!(rg.selected_value(), Some(""));
 }
-
-// Helper Function Tests
 
 #[test]
 fn test_radio_group_helper() {

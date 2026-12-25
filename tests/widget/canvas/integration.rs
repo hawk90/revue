@@ -220,8 +220,6 @@ fn test_partial_bar() {
     assert_eq!(sym(&buffer, 6, 0), ' ');
 }
 
-// Braille
-
 #[test]
 fn test_braille_grid_new() {
     let grid = BrailleGrid::new(40, 20);

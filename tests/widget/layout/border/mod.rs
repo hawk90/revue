@@ -72,8 +72,6 @@ fn test_border_type_debug() {
     assert!(debug_str.contains("Single"));
 }
 
-// BorderType::chars tests
-
 #[test]
 fn test_border_type_chars_none() {
     let chars = BorderType::None.chars();
@@ -266,15 +264,11 @@ fn test_border_success_box() {
     assert_eq!(b.get_fg(), Some(Color::GREEN));
 }
 
-// Helper function tests
-
 #[test]
 fn test_border_helper() {
     let b = border();
     assert_eq!(b.get_border_type(), BorderType::Single);
 }
-
-// Border rendering tests
 
 #[test]
 fn test_border_render_single() {
@@ -447,8 +441,6 @@ fn test_border_render_too_small() {
     assert_eq!(buffer.get(0, 0).unwrap().fg, None);
 }
 
-// Border title tests
-
 #[test]
 fn test_border_with_title() {
     let mut buffer = Buffer::new(20, 5);
@@ -511,8 +503,6 @@ fn test_border_with_title_unicode() {
     assert_eq!(buffer.get(5, 0).unwrap().symbol, 'S');
     assert_eq!(row_text(&buffer, 0), "┌─🔧 Settings──────┐");
 }
-
-// Border child tests
 
 #[test]
 fn test_border_with_child() {

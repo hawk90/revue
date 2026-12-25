@@ -153,7 +153,7 @@ impl SlideContent {
 /// Parse markdown content into slides
 ///
 /// Slides are separated by `---` (horizontal rule) on its own line.
-/// Code blocks containing `---` are properly handled and won't split.
+/// Code blocks containing `---` do not split.
 ///
 /// # Arguments
 /// * `source` - The markdown source to parse
@@ -222,7 +222,6 @@ pub fn is_slide_delimiter(line: &str) -> bool {
 /// State for slide navigation
 #[derive(Debug, Clone, Default)]
 pub struct SlideNav {
-    /// All slides
     slides: Vec<SlideContent>,
     /// Current slide index
     current: usize,

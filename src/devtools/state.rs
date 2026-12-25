@@ -463,7 +463,6 @@ mod tests {
         assert_eq!(entry.update_count, 2);
     }
 
-    // Tests for RenderCtx
     #[test]
     fn test_render_ctx_new() {
         let buffer = &mut Buffer::new(10, 5);

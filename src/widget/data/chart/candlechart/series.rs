@@ -26,7 +26,6 @@ impl CandleChart {
         Some((change, percent))
     }
 
-    /// Get visible candles
     pub(super) fn visible_candles(&self) -> &[Candle] {
         &self.data[self.visible_range(self.data.len())]
     }

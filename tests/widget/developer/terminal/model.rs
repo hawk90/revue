@@ -484,8 +484,6 @@ proptest! {
     }
 }
 
-// The command line
-
 fn key() -> impl Strategy<Value = Key> {
     prop_oneof![
         4 => prop::sample::select(vec!['a', 'b', ' ', '한']).prop_map(Key::Char),
@@ -579,8 +577,6 @@ proptest! {
         }
     }
 }
-
-// Scrolling
 
 #[derive(Clone, Copy, Debug)]
 enum Scroll {

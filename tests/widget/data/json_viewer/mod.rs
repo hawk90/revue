@@ -90,8 +90,6 @@ fn test_json_viewer_parse_empty_array() {
     assert_eq!(viewer.root_children_count(), 0);
 }
 
-// Navigation tests
-
 #[test]
 fn test_json_viewer_navigation() {
     let mut viewer = JsonViewer::from_content(r#"{"a": 1, "b": 2, "c": 3}"#);
@@ -165,8 +163,6 @@ fn test_json_viewer_expand_collapse_all() {
 
     assert!(expanded_count > collapsed_count);
 }
-
-// Search tests
 
 #[test]
 fn test_json_viewer_search() {

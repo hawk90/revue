@@ -29,7 +29,6 @@ mod tests {
 
     use super::*;
 
-    // PseudoClass tests
     #[test]
     fn test_pseudo_class_display_focus() {
         assert_eq!(PseudoClass::Focus.to_string(), ":focus");
@@ -107,7 +106,6 @@ mod tests {
         assert_eq!(not.to_string(), ":not(:disabled)");
     }
 
-    // SelectorPart tests
     #[test]
     fn test_selector_part_new() {
         let part = SelectorPart::new();
@@ -202,7 +200,6 @@ mod tests {
         assert_eq!(part.to_string(), "Button#submit.primary");
     }
 
-    // Combinator tests
     #[test]
     fn test_combinator_display_descendant() {
         assert_eq!(Combinator::Descendant.to_string(), " ");
@@ -223,7 +220,6 @@ mod tests {
         assert_eq!(Combinator::GeneralSibling.to_string(), " ~ ");
     }
 
-    // Selector tests
     #[test]
     fn test_selector_empty() {
         let sel = Selector::empty();
@@ -268,7 +264,6 @@ mod tests {
         assert_eq!(target.element, Some("Button".to_string()));
     }
 
-    // SelectorParseError tests
     #[test]
     fn test_selector_parse_error_display() {
         let err = SelectorParseError {

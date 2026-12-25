@@ -2,8 +2,6 @@
 
 use revue::widget::{CalloutType, CalloutVariant};
 
-// CalloutType tests
-
 #[test]
 fn test_callout_type_default() {
     assert_eq!(CalloutType::default(), CalloutType::Note);
@@ -41,8 +39,6 @@ fn test_callout_type_all_variants_unique() {
     assert_ne!(CalloutType::Warning, CalloutType::Info);
     assert_ne!(CalloutType::Danger, CalloutType::Info);
 }
-
-// CalloutVariant tests
 
 #[test]
 fn test_callout_variant_default() {

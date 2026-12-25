@@ -356,7 +356,7 @@ impl RegistrationForm {
 
 ## Best Practices
 
-### 1. Use appropriate field types
+### 1. Use the field type that matches the data
 
 ```rust
 // Good - using semantic field types

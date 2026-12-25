@@ -13,7 +13,6 @@ pub struct AccessibilityManager {
     nodes: HashMap<String, AccessibleNode>,
     /// Root node ID
     root: Option<String>,
-    /// Current focus
     focus: Option<String>,
     /// Announcement queue
     announcements: Vec<Announcement>,

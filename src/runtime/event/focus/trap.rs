@@ -139,7 +139,6 @@ impl Default for FocusTrapConfig {
 /// A focus trap helper for modals and dialogs
 #[derive(Clone, Debug)]
 pub struct FocusTrap {
-    /// Container ID
     container_id: WidgetId,
     /// Child widget IDs
     children: Vec<WidgetId>,

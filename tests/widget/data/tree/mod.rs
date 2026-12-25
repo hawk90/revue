@@ -41,8 +41,6 @@ fn test_tree_helper() {
     assert_eq!(t.selected_label(), Some("Test"));
 }
 
-// TreeNode tests
-
 #[test]
 fn test_tree_node() {
     let node = TreeNode::new("Root")
@@ -72,8 +70,6 @@ fn test_tree_node_expanded_builder() {
     let node = TreeNode::new("Test").expanded(true);
     assert!(node.expanded);
 }
-
-// Navigation tests
 
 #[test]
 fn test_tree_navigation() {
@@ -184,8 +180,6 @@ fn test_tree_selected_label_none() {
     let t = Tree::new();
     assert!(t.selected_label().is_none());
 }
-
-// Key handling tests
 
 #[test]
 fn test_tree_handle_key() {

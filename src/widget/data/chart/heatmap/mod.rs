@@ -1,7 +1,7 @@
 //! Heat map widget
 //!
-//! Displays 2D data as a color-coded grid, useful for visualizing matrices,
-//! activity patterns, correlation data, and more.
+//! Displays 2D data as a color-coded grid, for example a matrix, activity by
+//! day, or correlations.
 
 mod cell;
 mod types;
@@ -28,27 +28,20 @@ pub struct HeatMap {
     pub(crate) min_val: f64,
     /// Max value (for normalization)
     pub(crate) max_val: f64,
-    /// Color scale
     color_scale: ColorScale,
     /// Custom colors (for ColorScale::Custom)
     custom_colors: Option<(Color, Color)>,
     /// Cell display mode
     cell_display: CellDisplay,
-    /// Cell width
     cell_width: usize,
-    /// Cell height
     cell_height: usize,
-    /// Show values
     show_values: bool,
     /// Value format (decimal places)
     value_decimals: usize,
-    /// Row labels
     row_labels: Option<Vec<String>>,
     /// Column labels
     col_labels: Option<Vec<String>>,
-    /// Title
     title: Option<String>,
-    /// Show legend
     show_legend: bool,
     /// Highlighted cell (row, col)
     highlighted: Option<(usize, usize)>,

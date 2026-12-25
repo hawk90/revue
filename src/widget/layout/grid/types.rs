@@ -167,7 +167,8 @@ impl GridItem {
     }
 }
 
-/// Grid alignment for items
+/// Grid alignment for items. No layout reads it: an item always fills its
+/// cell, as with `Stretch`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum GridAlign {
     /// Stretch to fill cell

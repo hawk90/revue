@@ -1,7 +1,6 @@
 //! Grid layout widget for CSS Grid-like layouts
 //!
-//! Provides a flexible grid system with rows, columns, gaps,
-//! and span support for complex layouts.
+//! Rows, columns, gaps and spans.
 
 mod core;
 mod helper;

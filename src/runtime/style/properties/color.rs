@@ -245,8 +245,7 @@ impl ColorType {
 
     /// Apply interaction state to color
     ///
-    /// Convenience method that applies the appropriate color effect
-    /// based on pressed/hovered/focused state.
+    /// The first of pressed, hovered and focused that is set picks the effect.
     ///
     /// # Example
     /// ```rust

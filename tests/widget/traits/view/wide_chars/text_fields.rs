@@ -51,8 +51,6 @@ fn find_in_row(buffer: &Buffer, y: u16, ch: char) -> u16 {
         .unwrap_or_else(|| panic!("{ch:?} not in row {y}: {:?}", row_text(buffer, y)))
 }
 
-// SearchBar
-
 /// Text starts at column 4, after the border and the icon.
 fn search_bar(text: &str) -> SearchBar {
     let mut bar = SearchBar::new().show_hints(false);
@@ -112,8 +110,6 @@ fn search_bar_scrolls_by_columns_and_keeps_text_and_cursor_aligned() {
     assert_eq!(sym(&buf, 6, 0), '요', "row: {:?}", row_text(&buf, 0));
     assert!(is_cont(&buf, 7, 0));
 }
-
-// Autocomplete
 
 fn autocomplete(value: &str) -> Autocomplete {
     let mut ac = Autocomplete::new().value(value);
@@ -187,8 +183,6 @@ fn autocomplete_dropdown_draws_hangul_labels_in_columns() {
     assert_eq!(sym(&buf, 2, 1), '울');
     assert_eq!(row_text(&buf, 1).trim_end(), "서울특별시");
 }
-
-// Form
 
 #[test]
 fn form_draws_hangul_label_placeholder_and_value_in_columns() {

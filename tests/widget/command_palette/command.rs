@@ -2,8 +2,6 @@
 
 use revue::widget::Command;
 
-// Command::new tests
-
 #[test]
 fn test_command_new() {
     let cmd = Command::new("cmd_id", "Command Label");
@@ -90,8 +88,6 @@ fn test_command_builder_chain() {
     assert!(cmd.pinned);
 }
 
-// matches tests
-
 #[test]
 fn test_command_matches_empty_query() {
     let cmd = Command::new("id", "Save File");
@@ -134,8 +130,6 @@ fn test_command_matches_category() {
     assert!(cmd.matches("operations"));
 }
 
-// fuzzy_match tests
-
 #[test]
 fn test_fuzzy_match_empty_query() {
     let cmd = Command::new("id", "Save File");
@@ -170,8 +164,6 @@ fn test_fuzzy_match_category() {
     let result = cmd.fuzzy_match("operations");
     assert!(result.is_some());
 }
-
-// match_score tests
 
 #[test]
 fn test_match_score_empty_query_default() {
@@ -226,8 +218,6 @@ fn test_match_score_recent_bonus() {
     let score2 = cmd2.match_score("save");
     assert!(score1 > score2);
 }
-
-// Clone tests
 
 #[test]
 fn test_command_clone() {

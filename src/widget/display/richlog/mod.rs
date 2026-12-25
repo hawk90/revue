@@ -19,7 +19,6 @@ use std::cell::Cell;
 /// RichLog widget
 #[derive(Clone)]
 pub struct RichLog {
-    /// Log entries
     entries: Vec<LogEntry>,
     /// A sequence id per entry, parallel to `entries`: the selection's key
     ids: Vec<u64>,
@@ -38,9 +37,7 @@ pub struct RichLog {
     min_level: LogLevel,
     /// Display format
     format: LogFormat,
-    /// Show timestamps
     show_timestamps: bool,
-    /// Show sources
     show_sources: bool,
     /// Show level icons
     show_icons: bool,
@@ -50,7 +47,6 @@ pub struct RichLog {
     max_entries: usize,
     /// Wrap long lines
     wrap: bool,
-    /// Colors
     bg: Option<Color>,
     timestamp_fg: Color,
     source_fg: Color,

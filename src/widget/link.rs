@@ -1,7 +1,7 @@
 //! Clickable link widget
 //!
 //! Displays hyperlinks that can be opened in the default browser.
-//! Supports OSC 8 terminal hyperlinks for modern terminals.
+//! Writes OSC 8 hyperlinks, for terminals that support them.
 //!
 //! # Example
 //!
@@ -57,7 +57,6 @@ pub struct Link {
     url: String,
     /// Display text (defaults to URL)
     text: Option<String>,
-    /// Link style
     style: LinkStyle,
     /// Foreground color
     fg: Option<Color>,

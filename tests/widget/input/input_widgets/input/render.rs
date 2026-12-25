@@ -26,8 +26,6 @@ fn text(b: &Buffer, width: u16) -> String {
         .to_string()
 }
 
-// Basic rendering tests
-
 #[test]
 fn test_input_render_empty_unfocused() {
     let i = input().focused(false);

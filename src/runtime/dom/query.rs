@@ -105,7 +105,6 @@ pub trait Query {
 /// DOM Tree - manages the widget hierarchy
 #[derive(Debug, Default)]
 pub struct DomTree {
-    /// All nodes by ID
     nodes: HashMap<DomId, DomNode>,
     /// Root node ID
     root: Option<DomId>,

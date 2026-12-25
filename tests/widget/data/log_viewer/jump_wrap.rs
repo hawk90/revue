@@ -21,8 +21,6 @@ fn test_log_viewer_jump_to_timestamp() {
     viewer.jump_to_timestamp(2000);
 }
 
-// LogViewer Wrap Tests
-
 #[test]
 fn test_log_viewer_wrap_toggle() {
     let mut viewer = log_viewer().wrap(false);
@@ -30,8 +28,6 @@ fn test_log_viewer_wrap_toggle() {
     viewer.toggle_wrap();
     viewer.toggle_wrap();
 }
-
-// LogViewer Expand Tests
 
 #[test]
 fn test_log_viewer_expand_toggle() {

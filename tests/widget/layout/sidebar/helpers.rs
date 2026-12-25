@@ -5,8 +5,6 @@ use revue::widget::sidebar_item;
 use revue::widget::sidebar_section;
 use revue::widget::sidebar_section_titled;
 
-// sidebar helper tests
-
 #[test]
 fn test_sidebar_helper_creates_sidebar() {
     let sb = sidebar();
@@ -18,8 +16,6 @@ fn test_sidebar_helper_creates_sidebar() {
         super::render_rows(&revue::widget::Sidebar::new(), 30, 3)
     );
 }
-
-// sidebar_item helper tests
 
 #[test]
 fn test_sidebar_item_helper_with_string_id() {
@@ -59,8 +55,6 @@ fn test_sidebar_item_helper_chainable() {
     assert_eq!(item.badge.as_deref(), Some("5"));
     assert!(item.expanded);
 }
-
-// sidebar_section helper tests
 
 #[test]
 fn test_sidebar_section_helper_no_title() {

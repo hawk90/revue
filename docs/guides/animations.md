@@ -1,7 +1,5 @@
 # Animation Guide
 
-Revue provides a comprehensive animation system for creating smooth, natural motion in terminal UIs.
-
 ## Overview
 
 The animation system consists of two main modules:

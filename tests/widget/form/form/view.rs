@@ -319,8 +319,6 @@ fn test_form_status_needs_a_row_inside() {
     assert_eq!(row(&buffer, 1), "└──────────────────┘");
 }
 
-// FormFieldWidget
-
 #[test]
 fn test_form_field_rows_name_placeholder_helper() {
     let field = FormFieldWidget::new("email")

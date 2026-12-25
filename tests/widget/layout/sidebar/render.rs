@@ -128,8 +128,6 @@ fn test_render_sidebar_header_truncation() {
     assert_eq!(render_rows(&sidebar, 15, 10)[0], " This is a ver│");
 }
 
-// Background rendering tests
-
 #[test]
 fn test_render_sidebar_background() {
     let sidebar = Sidebar::new().bg(revue::style::Color::rgb(0, 0, 255));
@@ -143,8 +141,6 @@ fn test_render_sidebar_background() {
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.bg, Some(revue::style::Color::rgb(0, 0, 255)));
 }
-
-// Border rendering tests
 
 #[test]
 fn test_render_sidebar_border() {

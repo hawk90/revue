@@ -445,7 +445,7 @@ mod tests {
         registry.tick(Duration::from_millis(16)).unwrap();
         registry.unmount().unwrap();
 
-        // Can't easily check internal state, but this tests the flow doesn't panic
+        // Only checks that no step fails; the plugin's counts are not read back
     }
 
     struct StyledPlugin;
@@ -552,8 +552,6 @@ mod tests {
         assert_eq!(registry.len(), 3);
     }
 
-    // PluginRegistry context tests
-
     #[test]
     fn test_registry_context() {
         let registry = PluginRegistry::new();
@@ -629,8 +627,6 @@ mod tests {
         assert_eq!(w, 120);
         assert_eq!(h, 40);
     }
-
-    // PluginRegistry styles tests
 
     #[test]
     fn test_collect_styles_empty() {

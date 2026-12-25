@@ -1,6 +1,4 @@
-//! Text Editor Example - Demonstrates TextArea widget with full features
-//!
-//! A full-featured text editor showing TextArea, StatusBar, and vim-like keybindings.
+//! Text editor example: TextArea, StatusBar and vim-like keybindings
 //!
 //! Run with: cargo run --example text_editor
 
@@ -58,7 +56,6 @@ struct TextEditor {
     search_matches: Vec<(usize, usize)>,
     /// Current search match index
     search_index: usize,
-    /// Show line numbers
     show_line_numbers: bool,
     /// Word wrap setting (`:set wrap`); stored only, `render` does not read it
     word_wrap: bool,

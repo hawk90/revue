@@ -17,7 +17,6 @@ struct Bar {
 }
 
 impl Sidebar {
-    /// Render the sidebar
     pub(super) fn render_sidebar(&self, ctx: &mut RenderContext) {
         let area = ctx.area;
         if area.width < 3 || area.height < 2 {

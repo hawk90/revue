@@ -2,8 +2,6 @@
 
 use revue::widget::ComboOption;
 
-// ComboOption::new tests
-
 #[test]
 fn test_combo_option_new() {
     let opt = ComboOption::new("Test");
@@ -32,8 +30,6 @@ fn test_combo_option_new_empty() {
     assert_eq!(opt.label, "");
 }
 
-// ComboOption::value tests
-
 #[test]
 fn test_combo_option_value() {
     let opt = ComboOption::new("Label").value("actual_value");
@@ -59,8 +55,6 @@ fn test_combo_option_value_chain() {
     assert_eq!(opt.value, Some("b".to_string()));
 }
 
-// ComboOption::disabled tests
-
 #[test]
 fn test_combo_option_disabled() {
     let opt = ComboOption::new("Test").disabled(true);
@@ -79,8 +73,6 @@ fn test_combo_option_disabled_chain() {
     assert!(!opt.disabled);
 }
 
-// ComboOption::group tests
-
 #[test]
 fn test_combo_option_group() {
     let opt = ComboOption::new("Test").group("Group1");
@@ -93,15 +85,11 @@ fn test_combo_option_group_chain() {
     assert_eq!(opt.group, Some("B".to_string()));
 }
 
-// ComboOption::get_value tests
-
 #[test]
 fn test_combo_option_get_value_empty_string() {
     let opt = ComboOption::new("").value("x");
     assert_eq!(opt.get_value(), "x");
 }
-
-// ComboOption full chain tests
 
 #[test]
 fn test_combo_option_full_chain() {
@@ -114,8 +102,6 @@ fn test_combo_option_full_chain() {
     assert!(opt.disabled);
     assert_eq!(opt.group, Some("Category".to_string()));
 }
-
-// ComboOption public fields tests
 
 #[test]
 fn test_combo_option_public_fields() {
@@ -143,8 +129,6 @@ fn test_combo_option_public_fields_none() {
     assert!(!opt.disabled);
     assert!(opt.group.is_none());
 }
-
-// ComboOption Clone tests
 
 #[test]
 fn test_combo_option_clone() {
@@ -179,8 +163,6 @@ fn test_combo_option_from_vs_new() {
     assert_eq!(opt1.label, opt2.label);
     assert_eq!(opt1.disabled, opt2.disabled);
 }
-
-// ComboOption Debug tests
 
 #[test]
 fn test_combo_option_debug() {

@@ -11,11 +11,9 @@ use crate::{impl_props_builders, impl_styled_view};
 /// Breadcrumb widget
 #[derive(Clone)]
 pub struct Breadcrumb {
-    /// Items in the breadcrumb
     items: Vec<BreadcrumbItem>,
     /// Selection state
     selection: Selection,
-    /// Separator style
     separator: SeparatorStyle,
     /// Item color, if the builder named one. `None` leaves it to the
     /// stylesheet, then to light gray; `Some(LIGHT_GRAY)` outranks the
@@ -23,11 +21,9 @@ pub struct Breadcrumb {
     item_color: Option<Color>,
     /// Selected item color
     selected_color: Color,
-    /// Separator color
     separator_color: Color,
     /// Show home icon
     show_home: bool,
-    /// Home icon
     home_icon: char,
     /// Max width (0 = no limit)
     max_width: u16,

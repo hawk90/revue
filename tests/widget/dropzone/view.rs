@@ -357,8 +357,6 @@ fn a_disabled_zone_is_not_bold_when_focused() {
     assert!(!bold(&buffer, 7, 2));
 }
 
-// Stylesheet
-
 const INK: Color = Color {
     r: 17,
     g: 34,

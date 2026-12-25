@@ -12,8 +12,6 @@ fn sym(buffer: &Buffer, x: u16, y: u16) -> char {
     buffer.get(x, y).map(|c| c.symbol).unwrap_or('\0')
 }
 
-// BrailleGrid::new tests
-
 #[test]
 fn test_braille_grid_new_small() {
     let grid = BrailleGrid::new(5, 5);
@@ -128,8 +126,6 @@ fn test_braille_grid_set_different_cells() {
     assert_ne!(grid.cells()[10], 0); // cell (0,1) is at index 10
 }
 
-// clear tests
-
 #[test]
 fn test_braille_grid_clear() {
     let mut grid = BrailleGrid::new(10, 10);
@@ -160,8 +156,6 @@ fn test_braille_grid_clear_multiple_times() {
     grid.clear();
     assert!(grid.cells().iter().all(|&c| c == 0));
 }
-
-// get_char tests
 
 #[test]
 fn test_braille_grid_get_char_empty() {
@@ -207,8 +201,6 @@ fn test_braille_grid_get_char_different_cells() {
     assert_eq!(ch1, '⠁');
     assert_eq!(ch2, '⠁');
 }
-
-// render tests
 
 #[test]
 fn test_braille_grid_render() {
@@ -264,8 +256,6 @@ fn test_braille_grid_render_with_color() {
     assert_eq!(cell.symbol, '\u{2811}');
     assert_eq!(cell.fg, Some(Color::GREEN));
 }
-
-// composite_layer tests
 
 #[test]
 fn test_braille_grid_composite_layer() {

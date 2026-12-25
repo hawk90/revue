@@ -8,8 +8,6 @@ use revue::widget::validation::ValidationError;
 use revue::widget::validation::ValidationResult;
 use std::fmt::Display;
 
-// ValidationError Tests
-
 #[test]
 fn test_validation_error_new() {
     let err = ValidationError::new("Custom error message", "CUSTOM_CODE");
@@ -163,8 +161,6 @@ fn test_validation_error_partial_eq() {
     assert_ne!(err1, err3);
 }
 
-// Validatable Trait Tests
-
 struct TestValidatable {
     value: String,
     should_fail: bool,
@@ -214,8 +210,6 @@ fn test_validatable_trait_failure_custom() {
     assert!(!v.is_valid());
     assert!(v.validate().is_err());
 }
-
-// Validators::require Tests
 
 #[test]
 fn test_validator_require_empty_string() {
@@ -295,8 +289,6 @@ fn test_validators_length_counts_characters_not_bytes() {
     assert!(validators::min_length("가나다", 4, "Field").is_err());
 }
 
-// Validators::max_length Tests
-
 #[test]
 fn test_validator_max_length_too_long() {
     let result = validators::max_length("abcd", 3, "Field");
@@ -326,8 +318,6 @@ fn test_validator_max_length_various_thresholds() {
     assert!(validators::max_length("abc", 3, "Field").is_ok());
     assert!(validators::max_length("abcd", 10, "Field").is_ok());
 }
-
-// Validators::email Tests
 
 #[test]
 fn test_validator_email_valid() {
@@ -377,8 +367,6 @@ fn test_validator_email_multiple_at() {
     assert!(validators::email("test@user@example.com").is_ok());
 }
 
-// Validators::range Tests
-
 #[test]
 fn test_validator_range_within_bounds() {
     assert!(validators::range(5, 0, 10, "Value").is_ok());
@@ -422,8 +410,6 @@ fn test_validator_range_various_field_names() {
     let result2 = validators::range(-5, 0, 100, "Score");
     assert!(result2.is_err());
 }
-
-// Validators::custom Tests
 
 #[test]
 fn test_validator_custom_predicate_passes() {
@@ -479,8 +465,6 @@ fn test_validator_custom_complex_predicate() {
     );
     assert!(result2.is_err());
 }
-
-// Validators::pattern Tests
 
 #[test]
 fn test_validator_pattern_contains() {
@@ -637,7 +621,6 @@ fn test_form_validation_scenario() {
         }
     }
 
-    // Valid form
     let valid_form = FormData {
         username: "john_doe".to_string(),
         email: "john@example.com".to_string(),
@@ -694,8 +677,6 @@ fn test_validation_error_display_for_user_messages() {
     assert!(messages[2].contains("not a valid email"));
     assert!(messages[3].contains("between 1 and 120"));
 }
-
-// ValidationError — new()
 
 #[test]
 fn validation_error_new_custom() {
@@ -964,8 +945,6 @@ fn custom_with_string_validation() {
     assert!(result.is_ok());
 }
 
-// Validatable trait
-
 /// Marker type to satisfy `Validatable::Error` bound (requires std::error::Error).
 /// The trait signature uses `ValidationResult<Self::Error>` = `Result<Self::Error, ValidationError>`,
 /// so the associated type is the *success* payload.
@@ -1033,8 +1012,6 @@ fn validatable_is_valid_delegates_to_validate() {
     assert!(valid.is_valid());
     assert!(!invalid.is_valid());
 }
-
-// ValidationError — clone
 
 #[test]
 fn validation_error_clone() {

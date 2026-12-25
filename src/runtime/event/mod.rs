@@ -1,7 +1,6 @@
 //! Event handling and keyboard input for TUI applications
 //!
-//! This module provides comprehensive event handling including keyboard, mouse,
-//! drag-and-drop, gestures, focus management, and custom events.
+//! Keyboard, mouse, drag-and-drop, gestures, focus management and custom events.
 //!
 //! # Core Event Types
 //!

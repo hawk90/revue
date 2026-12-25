@@ -148,8 +148,6 @@ fn ratchet(
     );
 }
 
-// Resizing draws what a fresh app draws
-
 /// Known failures of the resize relation
 const RESIZE_BUGS: &[(&str, &str)] = &[];
 
@@ -202,8 +200,6 @@ fn resizing_draws_what_a_fresh_app_draws() {
     }
     ratchet("resize", cases, failing, RESIZE_BUGS);
 }
-
-// A rule that matches nothing changes nothing
 
 /// Rules for no widget. The selector index only checks the rules filed
 /// under the node's type, classes, id, or `*`; the ones for the widget's type
@@ -310,8 +306,6 @@ fn reordering_rules_of_different_specificity_changes_nothing() {
     ratchet("specificity", cases, failing, ORDER_BUGS);
 }
 
-// Drawing again draws the same and writes nothing
-
 /// Known failures of the redraw relation
 const REDRAW_BUGS: &[(&str, &str)] = &[];
 
@@ -342,8 +336,6 @@ fn drawing_again_draws_the_same_and_writes_nothing() {
     }
     ratchet("redraw", cases, failing, REDRAW_BUGS);
 }
-
-// A builder color draws like the same inline style
 
 /// A widget with an inline style: everything else is the widget's. The
 /// crate-internal `measure_styled` is left out; the widget is the root and

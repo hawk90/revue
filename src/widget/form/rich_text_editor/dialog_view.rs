@@ -82,7 +82,6 @@ fn draw_dialog_frame(ctx: &mut RenderContext, frame: Rect) {
 }
 
 impl RichTextEditor {
-    /// Render dialog
     pub(super) fn render_dialog(
         &self,
         ctx: &mut RenderContext,

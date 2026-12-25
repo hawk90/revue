@@ -1,8 +1,7 @@
 //! Option list widget
 //!
-//! A flexible list for displaying options with rich formatting, grouping,
-//! separators, and keyboard navigation. Unlike SelectionList which is for
-//! multi-select, OptionList is for single selection with enhanced display.
+//! A single-selection list with groups, separators, descriptions and keyboard
+//! navigation. For multi-select, use `SelectionList`.
 //!
 //! [`OptionList::handle_key`] handles the keys: `Up`/`k` and `Down`/`j` move
 //! the highlight, `Home` and `End` go to the first and last option, and
@@ -52,21 +51,14 @@ pub struct OptionList {
     highlighted: usize,
     /// Selected option index
     selected: Option<usize>,
-    /// Separator style
     separator_style: SeparatorStyle,
-    /// Title
     title: Option<String>,
-    /// Width
     width: Option<u16>,
-    /// Show descriptions
     show_descriptions: bool,
     /// Foreground color
     fg: Option<Color>,
-    /// Highlighted color
     highlighted_fg: Option<Color>,
-    /// Selected color
     selected_fg: Option<Color>,
-    /// Disabled color
     disabled_fg: Option<Color>,
     /// Background color
     bg: Option<Color>,
@@ -78,7 +70,6 @@ pub struct OptionList {
     scroll: ScrollState,
     /// Whether list is focused
     focused: bool,
-    /// Show icons
     show_icons: bool,
     /// Widget properties
     props: WidgetProps,

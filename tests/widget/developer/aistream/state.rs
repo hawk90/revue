@@ -228,8 +228,6 @@ fn test_content_builder() {
     assert_eq!(stream.progress(), 0.0);
 }
 
-// Render tests
-
 #[test]
 fn test_ai_stream_render() {
     // Nothing typed yet: the block cursor sits at the origin.
@@ -352,8 +350,6 @@ fn test_cursor_hidden_once_complete() {
     stream.complete();
     assert_eq!(render_rows(&stream, 5, 1)[0], "abc  ");
 }
-
-// Helper function tests
 
 #[test]
 fn test_ai_stream_helper() {

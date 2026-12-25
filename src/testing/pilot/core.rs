@@ -11,7 +11,6 @@ pub struct Pilot<'a, V: crate::widget::View> {
     app: &'a mut TestApp<V>,
     /// Test configuration
     config: TestConfig,
-    /// Action history
     history: Vec<Action>,
 }
 

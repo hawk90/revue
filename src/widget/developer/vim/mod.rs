@@ -33,7 +33,6 @@ use std::collections::HashMap;
 /// assert_eq!(vim.mode(), VimMode::Insert);
 /// ```
 pub struct VimState {
-    /// Current mode
     mode: VimMode,
     /// Pending count (for repeat)
     count: Option<usize>,
@@ -50,7 +49,6 @@ pub struct VimState {
     replace_once: bool,
     /// Command buffer (for :commands)
     command_buffer: String,
-    /// Search pattern
     search_pattern: String,
     /// Search direction (true = forward)
     search_forward: bool,
@@ -131,7 +129,8 @@ impl VimState {
         &self.register
     }
 
-    /// Set register content
+    /// Set register content. The key handling neither fills nor reads the
+    /// register: the app keeps it when it runs a yank or paste action.
     pub fn set_register(&mut self, content: impl Into<String>) {
         self.register = content.into();
     }

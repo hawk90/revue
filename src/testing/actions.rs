@@ -274,8 +274,6 @@ mod tests {
         assert!(matches!(cloned, Action::Resize(80, 24)));
     }
 
-    // KeyAction tests
-
     #[test]
     fn test_key_action_press() {
         let action = KeyAction::press(Key::Tab);
@@ -327,8 +325,6 @@ mod tests {
         let cloned = action.clone();
         assert_eq!(cloned.key(), Some(Key::Enter));
     }
-
-    // MouseAction tests
 
     #[test]
     fn test_mouse_action_click() {
@@ -384,8 +380,6 @@ mod tests {
         let cloned = action.clone();
         assert_eq!(cloned.position(), (10, 20));
     }
-
-    // ActionSequence tests
 
     #[test]
     fn test_action_sequence_new() {

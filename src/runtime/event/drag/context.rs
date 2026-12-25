@@ -9,7 +9,6 @@ use std::fmt;
 /// to track drag operations across the widget tree.
 #[derive(Default)]
 pub struct DragContext {
-    /// Current state
     state: DragState,
     /// Data being dragged
     data: Option<DragData>,

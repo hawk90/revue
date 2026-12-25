@@ -14,6 +14,11 @@ Tree-sitter grammar for Revue CSS - the styling language for the Revue TUI frame
 
 ## Installation
 
+The repository has the grammar and its queries, but not `package.json` or the
+generated `src/parser.c` ([#2059](https://github.com/hawk90/revue/issues/2059)). Generate the parser with the
+[tree-sitter CLI](https://tree-sitter.github.io/tree-sitter/) first; the editor
+setups below need it.
+
 ### Neovim
 
 Add to your tree-sitter configuration:
@@ -23,7 +28,8 @@ local parser_config = require("nvim-treesitter.parsers").get_parser_configs()
 
 parser_config.revue_css = {
   install_info = {
-    url = "https://github.com/user/revue/tree-sitter-revue-css",
+    url = "https://github.com/hawk90/revue",
+    location = "tree-sitter-revue-css",
     files = {"src/parser.c"},
   },
   filetype = "css",
@@ -43,27 +49,25 @@ roots = []
 
 [language.grammar]
 name = "revue_css"
-source = { git = "https://github.com/user/revue", subdir = "tree-sitter-revue-css" }
+source = { git = "https://github.com/hawk90/revue", subdir = "tree-sitter-revue-css" }
 ```
 
 ### VS Code
 
-Install the Revue VS Code extension (coming soon).
+There is no extension to install. [`extensions/vscode`](../extensions/vscode) has a
+TextMate grammar and snippets, without the manifest VS Code needs ([#2059](https://github.com/hawk90/revue/issues/2059)).
 
 ## Usage
 
 ```bash
-# Install dependencies
-npm install
-
 # Generate parser
-npm run build
+tree-sitter generate
 
 # Run tests
-npm test
+tree-sitter test
 
 # Parse a file
-npm run parse -- example.css
+tree-sitter parse example.css
 ```
 
 ## Syntax Highlighting

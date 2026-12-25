@@ -16,8 +16,6 @@ use revue::a11y::{
 use revue::utils::accessibility::Priority;
 use serial_test::serial;
 
-// BackendType Tests
-
 #[test]
 fn test_backend_type_name() {
     assert_eq!(BackendType::Auto.name(), "Auto");
@@ -42,8 +40,6 @@ fn test_backend_type_clone_copy() {
     let copied = backend_type;
     assert_eq!(backend_type, copied);
 }
-
-// LoggingBackend Tests
 
 #[test]
 fn test_logging_backend_announce_order() {

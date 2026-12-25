@@ -32,7 +32,6 @@ struct IdeApp {
     open: Vec<OpenFile>,
     /// Area sizes, the collapsed sidebar or terminal, the selected tab
     dock: DockState,
-    /// Status messages
     status_message: String,
     /// Mode (Normal, Insert, Command)
     mode: EditorMode,
@@ -529,7 +528,6 @@ impl View for IdeApp {
             .tab_bar(Center, TabBar::Always)
             .tab_bar(Bottom, TabBar::Always);
 
-        // Header
         let header = hstack()
             .child_sized(
                 Text::new(" Revue IDE ").fg(Color::CYAN).bold(),
@@ -542,7 +540,6 @@ impl View for IdeApp {
                 .fg(Color::rgb(100, 100, 100)),
             );
 
-        // Main view
         let main_view = vstack()
             .child_sized(header, 1)
             .child(workbench)

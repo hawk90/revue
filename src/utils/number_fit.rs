@@ -610,8 +610,6 @@ mod tests {
         format_set(values, width, None)
     }
 
-    // largest remainder
-
     #[test]
     fn largest_remainder_sums_to_the_total() {
         assert_eq!(largest_remainder(&[1.0, 1.0, 1.0], 100), vec![34, 33, 33]);
@@ -637,8 +635,6 @@ mod tests {
             vec![0, 0, 0]
         );
     }
-
-    // a set with a slot for each value
 
     #[test]
     fn format_set_slots_fits_each_value_its_own_slot() {

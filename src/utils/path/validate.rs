@@ -86,10 +86,7 @@ pub(crate) fn find_existing_ancestor(mut path: &Path) -> Option<std::path::PathB
 
 /// Check if a path is properly within a base directory by prefix matching.
 ///
-/// This is a more secure version of `starts_with` that ensures:
-/// 1. The path actually starts with the base prefix
-/// 2. The next character after the prefix is a path separator or end of string
-///    (prevents "/baseevil" from matching "/base")
+/// "/baseevil" is not within "/base".
 fn is_within_base_by_prefix(path: &Path, base: &Path) -> bool {
     // `Path::starts_with` compares whole components, so "/baseevil" is not under "/base"
     if !path.starts_with(base) {

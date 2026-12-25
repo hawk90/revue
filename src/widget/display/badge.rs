@@ -74,9 +74,7 @@ pub enum BadgeShape {
 pub struct Badge {
     /// Content text
     text: String,
-    /// Variant
     variant: BadgeVariant,
-    /// Shape
     shape: BadgeShape,
     /// Custom background color
     bg_color: Option<Color>,

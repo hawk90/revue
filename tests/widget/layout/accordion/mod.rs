@@ -358,8 +358,6 @@ fn test_accordion_multi_expand_mode() {
     assert_eq!(icons(&acc), "▼▶");
 }
 
-// Key Handling Tests
-
 #[test]
 fn test_accordion_handle_key_up() {
     let mut acc = Accordion::new()
@@ -475,8 +473,6 @@ fn test_accordion_handle_key_invalid() {
     assert!(!acc.handle_key(&Key::Char('z')));
     assert_eq!(acc.selected(), 0);
 }
-
-// AccordionSection Tests
 
 #[test]
 fn test_accordion_section_new() {

@@ -119,8 +119,6 @@ mod tests {
         assert!(markdown.contains("version"));
     }
 
-    // CiProvider tests
-
     #[test]
     fn test_ci_provider_equality() {
         assert_eq!(CiProvider::GitHubActions, CiProvider::GitHubActions);
@@ -149,8 +147,6 @@ mod tests {
         ];
         assert_eq!(variants.len(), 8);
     }
-
-    // CiEnvironment tests
 
     #[test]
     fn test_ci_environment_default() {
@@ -215,8 +211,6 @@ mod tests {
         assert_eq!(cloned.branch, Some("main".to_string()));
     }
 
-    // TestResult tests
-
     #[test]
     fn test_test_result_passed() {
         let result = TestResult {
@@ -271,8 +265,6 @@ mod tests {
         assert!(debug.contains("TestResult"));
         assert!(debug.contains("test_debug"));
     }
-
-    // TestReport tests
 
     #[test]
     fn test_report_default() {

@@ -11,11 +11,8 @@ use crate::{impl_props_builders, impl_styled_view};
 pub struct Transition {
     /// Child widget content (stored as boxed renderable)
     child_content: String,
-    /// Enter animation
     enter_animation: Option<Animation>,
-    /// Leave animation
     leave_animation: Option<Animation>,
-    /// Current transition phase
     phase: TransitionPhase,
     /// Animation tween for progress
     tween: Option<crate::style::Tween>,

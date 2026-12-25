@@ -57,9 +57,7 @@ pub struct DiffViewer {
     right_name: String,
     /// Display mode
     mode: DiffMode,
-    /// Colors
     colors: DiffColors,
-    /// Show line numbers
     show_line_numbers: bool,
     /// Where the rows (diff lines and folds) are scrolled to
     scroll: ScrollState,

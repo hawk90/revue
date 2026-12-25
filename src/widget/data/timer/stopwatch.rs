@@ -13,9 +13,7 @@ use std::time::Instant;
 pub struct Stopwatch {
     /// Elapsed time in milliseconds
     elapsed_ms: u64,
-    /// State
     state: TimerState,
-    /// Start instant
     started_at: Option<Instant>,
     /// Accumulated time before pause
     accumulated_ms: u64,
@@ -23,13 +21,10 @@ pub struct Stopwatch {
     format: TimerFormat,
     /// Lap times
     laps: Vec<u64>,
-    /// Show laps
     show_laps: bool,
     /// Max laps to display
     max_laps: usize,
-    /// Colors
     fg: Option<Color>,
-    /// Title
     title: Option<String>,
     /// Show large digits
     large_digits: bool,

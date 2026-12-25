@@ -89,7 +89,6 @@ pub(super) enum EditOp {
     },
 }
 
-/// Dialog type
 #[derive(Clone, Debug)]
 pub(super) enum DialogType {
     None,
@@ -119,19 +118,14 @@ pub struct RichTextEditor {
     scroll: ScrollState,
     /// The toggled formats, shown on the toolbar only: typed text is plain
     current_format: TextFormat,
-    /// Undo stack
     undo_stack: Vec<EditOp>,
-    /// Redo stack
     redo_stack: Vec<EditOp>,
-    /// View mode
     view_mode: EditorViewMode,
-    /// Show toolbar
     show_toolbar: bool,
     /// Focused state
     focused: bool,
     /// Active dialog
     dialog: DialogType,
-    /// Colors
     bg: Option<Color>,
     fg: Option<Color>,
     toolbar_bg: Color,
@@ -144,7 +138,6 @@ pub struct RichTextEditor {
     code_bg: Color,
     quote_fg: Color,
     link_fg: Color,
-    /// Widget props
     props: crate::widget::traits::WidgetProps,
 }
 

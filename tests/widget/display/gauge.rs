@@ -184,8 +184,6 @@ fn test_gauge_value_range_swapped() {
     assert!((g.get_value() - 0.5).abs() < 0.001);
 }
 
-// Style Tests
-
 #[test]
 fn test_gauge_style_default() {
     let style = GaugeStyle::default();
@@ -209,8 +207,6 @@ fn test_gauge_style_builder() {
     let _g = Gauge::new().style(GaugeStyle::Battery);
     // Only builds; the style is not checked
 }
-
-// LabelPosition Tests
 
 #[test]
 fn test_label_position_default() {
@@ -654,8 +650,6 @@ fn test_gauge_view_widget_type() {
     let g = Gauge::new();
     assert_eq!(g.widget_type(), "Gauge");
 }
-
-// Color Tests
 
 #[test]
 fn test_gauge_fill_color_variants() {
