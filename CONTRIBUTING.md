@@ -281,22 +281,7 @@ pub enum ParseError {
 }
 ```
 
-#### 3. Write Tests in the Same File
-
-```rust
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_button_new() {
-        let button = Button::new("Test");
-        assert_eq!(button.label, "Test");
-    }
-}
-```
-
-#### 4. Use `Result` for Fallible Operations
+#### 3. Use `Result` for Fallible Operations
 
 ```rust
 pub fn parse_css(input: &str) -> Result<StyleSheet, ParseError> {
@@ -304,7 +289,7 @@ pub fn parse_css(input: &str) -> Result<StyleSheet, ParseError> {
 }
 ```
 
-#### 5. Prefer Builder Pattern for Widgets
+#### 4. Prefer Builder Pattern for Widgets
 
 ```rust
 pub struct Button {
@@ -332,7 +317,7 @@ impl Button {
 A widget reports what happened as a return value (`Button::handle_key` returns
 `true` when it was pressed), so most widgets take no callbacks.
 
-#### 6. Module Documentation
+#### 5. Module Documentation
 
 Each module should have a top-level doc comment:
 
@@ -350,7 +335,7 @@ Each module should have a top-level doc comment:
 //! ```
 ```
 
-#### 7. Splitting a Large File
+#### 6. Splitting a Large File
 
 Split a file when it holds code that changes for different reasons: a
 widget's types, builders, state changes, input handling and rendering, two or
@@ -387,25 +372,9 @@ revert undoes it.
 
 ### Test Organization
 
-```rust
-// Unit tests
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_basic_functionality() { }
-}
-
-// Integration tests (in tests/ directory)
-// #[cfg(test)]
-// mod integration_tests {
-//     use super::*;
-//
-//     #[test]
-//     fn test_full_workflow() { }
-// }
-```
+Tests that need private fields or functions go in a `#[cfg(test)] mod tests`
+next to the code. Everything that can use the public API goes in `tests/`,
+which mirrors the modules of `src/` (`tests/widget/`, `tests/runtime/`, ...).
 
 ### Property-Based Testing
 
@@ -457,13 +426,6 @@ the fix.
 - Use `//!` for module-level documentation
 - Include examples for all public APIs
 - Use proper markdown formatting
-
-### Markdown Documentation
-
-- Use tables for comparisons
-- Use code blocks for examples
-- Include syntax highlighting
-- Add badges and links where appropriate
 
 ### Examples
 

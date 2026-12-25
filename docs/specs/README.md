@@ -52,11 +52,3 @@ not missing features — the item can still be `done`.
    `path::name` evidence that `name` appears in that file (`tests/docs/features_registry.rs`).
    CI runs it with the other tests.
 6. Bump `updated:` at the top of the file.
-
-Snapshot on 2026-10-05 (after deep verification): 103 items — 82 done, 17 partial, 4 todo, 0 dropped.
-Snapshot on 2026-10-06 (2.76.0, then the ignored-bug sweep): 105 items — 84 done, 17 partial, 4 todo, 0 dropped.
-Snapshot on 2026-10-07 (stacks content-sized by default, LAY-006 done): 105 items — 85 done, 16 partial, 4 todo, 0 dropped.
-Snapshot on 2026-10-07 (`revue dev` watches and restarts, DX-002 done): 105 items — 86 done, 15 partial, 4 todo, 0 dropped.
-Snapshot on 2026-10-09 (SplitView holding widgets, WID-045 done): 107 items — 88 done, 15 partial, 4 todo, 0 dropped.
-Snapshot on 2026-10-09 (TabView holding widgets, WID-046 done): 108 items — 89 done, 15 partial, 4 todo, 0 dropped.
-Snapshot on 2026-10-09 (dock(), WID-047 done): 109 items — 90 done, 15 partial, 4 todo, 0 dropped.
