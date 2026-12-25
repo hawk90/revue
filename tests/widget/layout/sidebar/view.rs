@@ -354,9 +354,7 @@ fn test_sidebar_toggle_item_toggles_one_item_per_id() {
     assert_eq!(ids, ["p", "dup", "n1", "dup"]);
 }
 
-// =========================================================================
 // Proptests
-// =========================================================================
 
 /// A plain model of one item: what the widget's tree should hold
 #[derive(Clone, Debug)]

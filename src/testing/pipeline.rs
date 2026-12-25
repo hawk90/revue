@@ -247,8 +247,7 @@ impl PipelineHarness {
 
     /// [`DomId`] of the node with the given element id.
     ///
-    /// Stable across frames for a node that survives reconciliation - this is
-    /// the identity contract the 3.0 refactor rests on.
+    /// Stable across frames for a node that survives reconciliation.
     pub fn node_id(&self, element_id: &str) -> Option<DomId> {
         self.app.dom().get_by_id(element_id).map(|node| node.id)
     }
@@ -455,11 +454,10 @@ impl PipelineHarness {
             .unwrap_or_default()
     }
 
-    /// Element ids of the nodes matching a CSS selector, in tree order.
+    /// Element ids of the nodes matching a CSS selector, sorted by name.
     ///
-    /// Reads through the DOM's id/class/type indices, so it also catches an
-    /// index left stale by reconciliation - a node whose class changed but
-    /// whose entry in `class_index` still points at the old value.
+    /// Walks every node instead of the class index; compare with
+    /// [`indexed_class_ids`](Self::indexed_class_ids) to catch a stale index.
     pub fn query_ids(&self, selector: &str) -> Vec<String> {
         let mut ids: Vec<String> = self
             .app
@@ -478,7 +476,8 @@ impl PipelineHarness {
         self.app.dom().tree().query_all(selector).len()
     }
 
-    /// Element ids of the nodes the DOM's *class index* lists under `class`.
+    /// Element ids of the nodes the DOM's *class index* lists under `class`,
+    /// sorted by name.
     ///
     /// [`query_ids`](Self::query_ids) walks every node and re-reads its
     /// metadata, so it is always right. This goes through `class_index`, the
@@ -526,6 +525,8 @@ impl PipelineHarness {
     }
 
     /// Force the next draw to rebuild the DOM from scratch.
+    ///
+    /// No effect unless [`dom_from_render`](Self::dom_from_render) is turned off.
     pub fn request_dom_rebuild(&mut self) -> &mut Self {
         self.app.request_dom_rebuild();
         self
@@ -536,8 +537,8 @@ impl PipelineHarness {
     /// Coordinates are **relative to the parent's content box**, not to the
     /// screen - that is what `LayoutEngine` produces.
     ///
-    /// Nothing in the render path reads these yet; widgets still compute their
-    /// own geometry. See <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/findings-layout.md>.
+    /// Nothing in the render path reads these: containers place their children
+    /// themselves. See <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/findings-layout.md>.
     ///
     /// Requires [`layout_engine`](Self::layout_engine), which the harness turns
     /// on by default.
@@ -548,8 +549,7 @@ impl PipelineHarness {
 
     /// Element ids of a node's children **in the layout tree**.
     ///
-    /// The layout tree must mirror the DOM tree. It did not: every node was
-    /// created before its children existed, so it was linked to none of them.
+    /// The layout tree must mirror the DOM tree.
     pub fn layout_child_ids(&self, element_id: &str) -> Vec<String> {
         let Some(id) = self.node_id(element_id) else {
             return Vec::new();

@@ -111,9 +111,7 @@ fn test_center_action_line_clips_long_labels() {
     assert_eq!(chars[0], '│', "{line:?}");
 }
 
-// =========================================================================
 // Colors and modifiers of each row
-// =========================================================================
 
 /// An error notification with every row, 24 wide at the top left
 fn full() -> NotificationCenter {

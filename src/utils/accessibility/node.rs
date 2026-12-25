@@ -113,14 +113,12 @@ impl AccessibleNode {
     pub fn describe(&self) -> String {
         let mut parts = Vec::new();
 
-        // Role and label
         if let Some(label) = &self.label {
             parts.push(format!("{}, {}", label, self.role.name()));
         } else {
             parts.push(self.role.name().to_string());
         }
 
-        // State
         if self.state.disabled {
             parts.push("disabled".to_string());
         }
@@ -134,12 +132,10 @@ impl AccessibleNode {
             parts.push("selected".to_string());
         }
 
-        // Position
         if let (Some(pos), Some(size)) = (self.state.pos_in_set, self.state.set_size) {
             parts.push(format!("{} of {}", pos, size));
         }
 
-        // Value
         if let Some(value) = &self.state.value_text {
             parts.push(value.clone());
         } else if let Some(now) = self.state.value_now {
@@ -149,12 +145,10 @@ impl AccessibleNode {
             }
         }
 
-        // Description
         if let Some(desc) = &self.description {
             parts.push(desc.clone());
         }
 
-        // Shortcut
         if let Some(shortcut) = &self.shortcut {
             parts.push(format!("Press {}", shortcut));
         }

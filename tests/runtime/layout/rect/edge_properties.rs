@@ -36,7 +36,7 @@ proptest! {
         prop_assert_eq!(u1, u2);
     }
 
-    /// Rect contains itself (when non-zero dimensions)
+    /// Rect contains its top-left corner and its center
     #[test]
     fn rect_contains_inner_points(
         x in 0u16..1000, y in 0u16..1000,
@@ -44,10 +44,9 @@ proptest! {
     ) {
         let rect = Rect::new(x, y, w, h);
 
-        // Top-left corner is inside
         prop_assert!(rect.contains(x, y));
 
-        // Center point is inside (if dimensions allow)
+        // The center differs from the corner only above one cell
         if w > 1 && h > 1 {
             prop_assert!(rect.contains(x + w / 2, y + h / 2));
         }
@@ -61,7 +60,6 @@ proptest! {
     ) {
         let rect = Rect::new(x, y, w, h);
 
-        // Points just outside should not be contained
         prop_assert!(!rect.contains(x.saturating_sub(1), y));
         prop_assert!(!rect.contains(x, y.saturating_sub(1)));
     }
@@ -71,7 +69,7 @@ proptest! {
     fn rect_right_edge_correct(x: u16, y: u16, w: u16, h: u16) {
         let rect = Rect::new(x, y, w, h);
 
-        // Avoid overflow
+        // `right()` saturates; `rect_right_saturates` covers that
         if let Some(expected) = x.checked_add(w) {
             prop_assert_eq!(rect.right(), expected);
         }
@@ -82,7 +80,7 @@ proptest! {
     fn rect_bottom_edge_correct(x: u16, y: u16, w: u16, h: u16) {
         let rect = Rect::new(x, y, w, h);
 
-        // Avoid overflow
+        // `bottom()` saturates; `rect_bottom_saturates` covers that
         if let Some(expected) = y.checked_add(h) {
             prop_assert_eq!(rect.bottom(), expected);
         }
@@ -128,13 +126,11 @@ proptest! {
         let r2 = Rect::new(x2, y2, w2, h2);
 
         if let Some(intersection) = r1.intersection(&r2) {
-            // Intersection should be within bounds of both rects
             prop_assert!(intersection.x >= r1.x);
             prop_assert!(intersection.y >= r1.y);
             prop_assert!(intersection.x >= r2.x);
             prop_assert!(intersection.y >= r2.y);
 
-            // Intersection dimensions should not exceed either rect
             prop_assert!(intersection.width <= r1.width);
             prop_assert!(intersection.height <= r1.height);
             prop_assert!(intersection.width <= r2.width);
@@ -152,19 +148,13 @@ proptest! {
         let r2 = Rect::new(x2, y2, w2, h2);
         let union = r1.union(&r2);
 
-        // Union should start at or before both rects
         prop_assert!(union.x <= r1.x);
         prop_assert!(union.y <= r1.y);
         prop_assert!(union.x <= r2.x);
         prop_assert!(union.y <= r2.y);
 
-        // Union should extend to or past both rects' right/bottom edges.
-        //
-        // These used to be guarded by `if r1.right() <= u16::MAX`, which is
-        // always true - `right()` returns a `u16`. The guard was dead and the
-        // assertions ran unconditionally anyway; now they say so. The
-        // generated ranges top out at 599, so saturation is not reachable here
-        // - `rect_right_saturates` below covers that.
+        // The generated ranges top out at 599, so saturation is not reachable here;
+        // `rect_right_saturates` below covers that.
         prop_assert!(union.right() >= r1.right());
         prop_assert!(union.right() >= r2.right());
         prop_assert!(union.bottom() >= r1.bottom());
@@ -190,24 +180,22 @@ proptest! {
         prop_assert!(rect.intersects(&rect));
     }
 
-    /// Test edge saturation behavior - rect.right() saturates at u16::MAX
+    /// rect.right() saturates at u16::MAX
     #[test]
     fn rect_right_saturates(x in 60000u16..=u16::MAX, w in 10000u16..=u16::MAX) {
         let rect = Rect::new(x, 0, w, 1);
         // `x + w` always overflows for these ranges, so `right()` must land
-        // exactly on the ceiling. `right <= u16::MAX` was the old assertion and
-        // it is true of every `u16` - it could not have failed.
+        // exactly on the ceiling.
         let right = rect.right();
         prop_assert!(right >= x);
         prop_assert_eq!(right, u16::MAX);
     }
 
-    /// Test edge saturation behavior - rect.bottom() saturates at u16::MAX
+    /// rect.bottom() saturates at u16::MAX
     #[test]
     fn rect_bottom_saturates(y in 60000u16..=u16::MAX, h in 10000u16..=u16::MAX) {
         let rect = Rect::new(0, y, 1, h);
-        // Same as `rect_right_saturates`: these ranges always overflow, so the
-        // ceiling is the answer, and `bottom <= u16::MAX` proved nothing.
+        // As in `rect_right_saturates`, these ranges always overflow.
         let bottom = rect.bottom();
         prop_assert!(bottom >= y);
         prop_assert_eq!(bottom, u16::MAX);

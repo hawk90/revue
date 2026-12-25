@@ -2,8 +2,9 @@
 
 /// Spring physics simulation for smooth, natural motion
 ///
-/// Uses a critically damped spring model for smooth animations
-/// without oscillation (unless configured to bounce).
+/// It stops overshooting once `damping` reaches critical damping,
+/// `2 * sqrt(stiffness * mass)`. The defaults (stiffness 180, damping 12, mass
+/// 1) are below that, so it overshoots.
 #[derive(Clone, Debug)]
 pub struct Spring {
     /// Current value
@@ -14,7 +15,7 @@ pub struct Spring {
     velocity: f64,
     /// Stiffness (spring constant)
     stiffness: f64,
-    /// Damping ratio (1.0 = critical damping)
+    /// Damping coefficient (critical = `2 * sqrt(stiffness * mass)`)
     damping: f64,
     /// Mass
     mass: f64,
@@ -47,7 +48,8 @@ impl Spring {
         self
     }
 
-    /// Set damping ratio (1.0 = critical, <1 = bouncy, >1 = sluggish)
+    /// Set damping coefficient (critical = `2 * sqrt(stiffness * mass)`, less = bouncy,
+    /// more = sluggish)
     pub fn damping(mut self, damping: f64) -> Self {
         self.damping = damping.max(0.1);
         self
@@ -138,7 +140,6 @@ impl Spring {
         // Acceleration: a = F / m
         let acceleration = (spring_force + damping_force) / self.mass;
 
-        // Update velocity and position
         self.velocity += acceleration * dt;
         self.value += self.velocity * dt;
 

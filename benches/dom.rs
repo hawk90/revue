@@ -48,7 +48,6 @@ fn bench_dom_build(c: &mut Criterion) {
 fn bench_dom_incremental(c: &mut Criterion) {
     let mut group = c.benchmark_group("dom_incremental");
 
-    // Create initial view
     let create_view = |suffix: &str| {
         Stack::new()
             .element_id("root")
@@ -59,8 +58,7 @@ fn bench_dom_incremental(c: &mut Criterion) {
 
     // The view is built once and reused by every arm below. Constructing it
     // inside `iter` would charge view-construction cost to whichever arm did
-    // it, making the fresh/incremental comparison meaningless - which is
-    // exactly the gate Phase 1 has to pass.
+    // it, making the fresh/incremental comparison meaningless.
     let stable_view = create_view("");
 
     // Benchmark: rebuild from scratch each time
@@ -108,7 +106,6 @@ fn bench_dom_many_children(c: &mut Criterion) {
     let mut group = c.benchmark_group("dom_children");
 
     for count in [10, 50, 100].iter() {
-        // Create view with N children
         let create_view = || {
             let mut stack = Stack::new().element_id("root");
             for i in 0..*count {

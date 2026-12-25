@@ -9,7 +9,6 @@ pub fn highlight_rust(line: &str, theme: &SyntaxTheme) -> Vec<HighlightSpan> {
     let mut i = 0;
 
     while i < len {
-        // Skip whitespace
         if chars[i].is_whitespace() {
             i += 1;
             continue;
@@ -51,7 +50,7 @@ pub fn highlight_rust(line: &str, theme: &SyntaxTheme) -> Vec<HighlightSpan> {
             continue;
         }
 
-        // Macros
+        // Identifiers: macros, keywords, types, constants
         if chars[i].is_alphabetic() || chars[i] == '_' {
             let start = i;
             while i < len && (chars[i].is_alphanumeric() || chars[i] == '_') {

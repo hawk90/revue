@@ -485,7 +485,7 @@ fn test_menu_bar_open_skips_a_leading_separator() {
 
 #[test]
 fn test_menu_bar_checked_items_get_room_for_the_mark() {
-    // Moved from #884: "✓ Wr" before, the label cut by the mark's columns
+    // The label was cut by the mark's columns: "✓ Wr" (#884)
     let mut bar = MenuBar::new().menu(Menu::new("V").item(MenuItem::new("Wrap").checked(true)));
     bar.open_menu(0);
     let b = render(&bar, 12, 4);

@@ -232,9 +232,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // Text with several lines (#1068), and zero-width chars (#1330)
-// =========================================================================
 
 /// The rows of a `w`x`h` render, blanks kept, continuations left out.
 fn rows(view: &dyn View, w: u16, h: u16) -> Vec<String> {

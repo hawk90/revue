@@ -34,9 +34,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         }
     }
 
-    // =========================================================================
     // Key Actions
-    // =========================================================================
 
     /// Press a key
     pub fn press_key(&mut self, key: Key) -> &mut Self {
@@ -117,9 +115,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self.press_ctrl(Key::Char('c'))
     }
 
-    // =========================================================================
     // Mouse Actions
-    // =========================================================================
 
     /// Click at position
     pub fn click(&mut self, x: u16, y: u16) -> &mut Self {
@@ -159,9 +155,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self
     }
 
-    // =========================================================================
     // Timing
-    // =========================================================================
 
     /// Wait for a duration
     pub fn wait(&mut self, duration: Duration) -> &mut Self {
@@ -175,7 +169,11 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self.wait(Duration::from_millis(ms))
     }
 
-    /// Wait for a condition to be true
+    /// Wait for a condition to be true, rendering again every 10 ms
+    ///
+    /// # Panics
+    ///
+    /// If it is still false after the config's `timeout_ms`.
     pub fn wait_until<F>(&mut self, condition: F) -> &mut Self
     where
         F: Fn(&Buffer) -> bool,
@@ -194,9 +192,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self
     }
 
-    // =========================================================================
     // Assertions
-    // =========================================================================
 
     /// Check if screen contains text
     pub fn screen_contains(&self, text: &str) -> bool {
@@ -259,9 +255,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         );
     }
 
-    // =========================================================================
     // Snapshots
-    // =========================================================================
 
     /// Get current screen as string
     pub fn screen(&self) -> String {
@@ -305,16 +299,14 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self
     }
 
-    // =========================================================================
     // Query
-    // =========================================================================
 
     /// Find position of text on screen
     pub fn find_text(&self, text: &str) -> Option<(u16, u16)> {
         self.app.find_text(text)
     }
 
-    /// Click on text (finds and clicks)
+    /// Click on text (panics if it is not on screen)
     pub fn click_text(&mut self, text: &str) -> &mut Self {
         if let Some((x, y)) = self.find_text(text) {
             self.click(x, y);
@@ -324,9 +316,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self
     }
 
-    // =========================================================================
     // State
-    // =========================================================================
 
     /// Get action history
     pub fn history(&self) -> &[Action] {
@@ -338,7 +328,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self.history.clear();
     }
 
-    /// Get screen size
+    /// Get the config's screen size (80x24 unless set, whatever size the app has)
     pub fn size(&self) -> (u16, u16) {
         (self.config.width, self.config.height)
     }
@@ -350,9 +340,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self.app.resize(width, height);
     }
 
-    // =========================================================================
     // Async Support
-    // =========================================================================
 
     /// Wait for a duration (async version)
     pub async fn wait_async(&mut self, duration: Duration) -> &mut Self {
@@ -422,8 +410,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         }
         #[cfg(not(feature = "async"))]
         {
-            // Without async feature, just call the future in a blocking way
-            // This is a simplified approach - the user should enable async feature
+            // The future is never run: that needs the `async` feature
             let _ = f;
             panic!("Async support requires the 'async' feature to be enabled");
         }

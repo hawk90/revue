@@ -49,7 +49,8 @@ use std::collections::HashMap;
 /// Selection state for list view with collapsible sections
 ///
 /// Commonly used in views where items are grouped by status, category, etc.
-/// and each group can be collapsed/expanded.
+/// The collapsed state is only recorded: `next` and `prev` still enter
+/// collapsed and empty sections.
 ///
 /// # Example
 ///

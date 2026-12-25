@@ -70,9 +70,7 @@ fn required_email() -> FormState {
         .build()
 }
 
-// =========================================================================
 // Placement
-// =========================================================================
 
 #[test]
 fn test_form_zero_areas_draw_nothing() {
@@ -107,9 +105,7 @@ fn test_form_field_same_when_offset() {
     );
 }
 
-// =========================================================================
 // Form: frame and title
-// =========================================================================
 
 #[test]
 fn test_form_frame_and_title() {
@@ -148,9 +144,7 @@ fn test_form_title_cut_before_the_corner() {
     assert_eq!(row(&buffer, 0), "┌─┐");
 }
 
-// =========================================================================
 // Form: field rows
-// =========================================================================
 
 #[test]
 fn test_form_field_rows_label_value_and_helper() {
@@ -242,9 +236,7 @@ fn test_form_fields_cut_at_the_status_line() {
     );
 }
 
-// =========================================================================
 // Form: error styles and the status line
-// =========================================================================
 
 #[test]
 fn test_form_error_styles_inline_and_summary() {
@@ -327,9 +319,7 @@ fn test_form_status_needs_a_row_inside() {
     assert_eq!(row(&buffer, 1), "└──────────────────┘");
 }
 
-// =========================================================================
 // FormFieldWidget
-// =========================================================================
 
 #[test]
 fn test_form_field_rows_name_placeholder_helper() {
@@ -387,9 +377,7 @@ fn test_form_field_rows_cut_by_height_and_width() {
     assert_eq!(row(&buffer, 2), "hint");
 }
 
-// =========================================================================
 // Proptest: every row inside the border against a plain model
-// =========================================================================
 
 #[derive(Clone, Debug)]
 struct FieldSpec {
@@ -509,9 +497,9 @@ proptest! {
         width in 5u16..32,
         height in 3u16..22,
     ) {
-        // Without inline errors the helper text is not drawn either (#1072);
-        // keep helpers out of those cases so the model does
-        // not encode it.
+        // Without inline errors a touched invalid field shows its helper (#1072),
+        // which `test_form_helper_text_in_every_error_style` checks; the model
+        // leaves helpers out of those cases.
         let mut specs = specs;
         if !show_errors || style == ErrorDisplayStyle::Summary {
             for s in &mut specs {

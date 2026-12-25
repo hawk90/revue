@@ -45,10 +45,8 @@ fn draw_dialog_frame(ctx: &mut RenderContext, frame: Rect) {
         height: dialog_height,
     } = frame;
 
-    // Draw dialog background
     fill(ctx, dialog_x, dialog_y, dialog_width, dialog_height, bg);
 
-    // Draw border
     ctx.set(dialog_x, dialog_y, Cell::new('┌').fg(fg).bg(bg));
     ctx.set(
         dialog_x + dialog_width - 1,

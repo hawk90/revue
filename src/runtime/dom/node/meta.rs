@@ -14,8 +14,7 @@ pub struct WidgetMeta {
     pub classes: HashSet<String>,
     /// Reconciliation key - see [`WidgetKey`].
     ///
-    /// `None` means the widget's identity is positional, which is the
-    /// pre-existing behavior.
+    /// `None` means the widget's identity is its position among its siblings.
     pub key: Option<WidgetKey>,
     /// Can this kind of widget hold keyboard focus?
     ///

@@ -1,7 +1,8 @@
 //! Syntax highlighting for text widgets
 //!
 //! Provides simple character-based syntax highlighting for common programming languages.
-//! For more advanced highlighting, consider integrating with syntect or tree-sitter.
+//! Each line is highlighted on its own, so a string or comment that spans lines is
+//! not followed. The `syntax-highlighting` feature adds `TreeSitterHighlighter`.
 
 mod css;
 mod go;
@@ -24,7 +25,6 @@ mod highlighter;
 
 pub use highlighter::SyntaxHighlighter;
 
-// KEEP HERE - Tests access internal spans data structure (spans vector and its fields like italic)
 #[cfg(test)]
 mod tests {
     //! Tests for syntax highlighting

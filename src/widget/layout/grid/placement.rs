@@ -36,7 +36,6 @@ impl Grid {
                 continue; // Skip items placed beyond max grid size
             }
 
-            // Determine actual placement
             let (col_start, col_end, row_start, row_end) =
                 if placement.col_start > 0 && placement.row_start > 0 {
                     explicit_cell(placement)
@@ -84,13 +83,12 @@ impl Grid {
         col_count: usize,
         span: (usize, usize),
     ) -> bool {
-        // Find next available slot with bounded iterations
         let max_iterations = MAX_GRID_SIZE * MAX_GRID_SIZE;
         let mut iterations = 0;
         loop {
             iterations += 1;
             if iterations > max_iterations {
-                // Couldn't find slot within bounds, skip item
+                // No slot within the bounds: the item is not placed
                 return false;
             }
 
@@ -118,7 +116,6 @@ impl Grid {
 
 /// Whether an explicit start line lies past `MAX_GRID_SIZE`
 fn starts_beyond_max_grid(placement: &GridPlacement) -> bool {
-    // Validate explicit placement is within bounds
     (placement.col_start > 0 && placement.col_start as usize > MAX_GRID_SIZE)
         || (placement.row_start > 0 && placement.row_start as usize > MAX_GRID_SIZE)
 }
@@ -174,7 +171,6 @@ fn row_flow_step(
     if *auto_col >= col_count {
         *auto_col = 0;
         *auto_row += 1;
-        // Expand grid if needed (with bounds check)
         while grid.len() <= *auto_row + row_span && grid.len() < MAX_GRID_SIZE {
             grid.push(vec![false; col_count]);
         }
@@ -209,7 +205,6 @@ fn col_flow_step(
         *auto_row = 0;
         *auto_col += 1;
         if *auto_col >= col_count && col_count < MAX_GRID_SIZE {
-            // Expand grid columns
             for row in grid.iter_mut() {
                 if row.len() < MAX_GRID_SIZE {
                     row.push(false);

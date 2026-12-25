@@ -3,9 +3,7 @@
 use super::{Plugin, PluginContext};
 use std::time::{Duration, Instant};
 
-// =============================================================================
 // Logger Plugin
-// =============================================================================
 
 /// Simple logging plugin for debugging
 ///
@@ -92,9 +90,7 @@ impl Plugin for LoggerPlugin {
     }
 }
 
-// =============================================================================
 // Performance Plugin
-// =============================================================================
 
 /// Performance monitoring plugin
 ///
@@ -213,13 +209,11 @@ impl Plugin for PerformancePlugin {
     }
 
     fn on_tick(&mut self, ctx: &mut PluginContext, delta: Duration) -> crate::Result<()> {
-        // Record frame time
         self.frame_times.push(delta);
         if self.frame_times.len() > self.max_samples {
             self.frame_times.remove(0);
         }
 
-        // Update metrics
         let fps = self.calculate_fps();
         ctx.set_data("fps", fps);
         ctx.set_data("frame_time_ms", delta.as_secs_f64() * 1000.0);
@@ -259,9 +253,7 @@ impl Plugin for PerformancePlugin {
 mod tests {
     use super::*;
 
-    // =========================================================================
     // LoggerPlugin tests
-    // =========================================================================
 
     #[test]
     fn test_logger_plugin() {
@@ -347,9 +339,7 @@ mod tests {
         }
     }
 
-    // =========================================================================
     // PerformancePlugin tests
-    // =========================================================================
 
     #[test]
     fn test_performance_plugin() {
@@ -462,7 +452,6 @@ mod tests {
             plugin.on_tick(&mut ctx, Duration::from_millis(16)).unwrap();
         }
 
-        // Should only keep max_samples
         assert_eq!(plugin.frame_times.len(), 5);
     }
 

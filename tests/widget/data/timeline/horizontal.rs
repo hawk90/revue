@@ -39,7 +39,6 @@ fn test_timeline_render_horizontal_single_event() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Should render horizontal line
     let cell = buffer.get(area.x, area.y + 1).unwrap();
     assert_eq!(cell.symbol, '─');
 }
@@ -57,7 +56,6 @@ fn test_timeline_render_horizontal_multiple_events() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Should have horizontal line
     let cell = buffer.get(area.x + 5, area.y + 1).unwrap();
     assert_eq!(cell.symbol, '─');
 }
@@ -100,7 +98,6 @@ fn test_timeline_render_horizontal_line_spans_width() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Verify horizontal line exists
     let mut line_count = 0;
     for x in area.x..area.x + area.width {
         if let Some(cell) = buffer.get(x, area.y + 1) {
@@ -127,7 +124,6 @@ fn test_timeline_horizontal_complex_scenario() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
 
-    // Verify horizontal line is drawn
     let mut found_line = false;
     for x in 0..area.width {
         if let Some(cell) = buffer.get(x, area.y + 1) {

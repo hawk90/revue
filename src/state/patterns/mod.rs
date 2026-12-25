@@ -1,8 +1,6 @@
 //! Common patterns for TUI applications
 //!
-//! This module provides reusable patterns discovered while building multiple TUI apps
-//! (jira-revue, jenkins-tui, sshfs-tui, todo-tui). These patterns follow Clean Code and
-//! Single Responsibility Principle.
+//! Reusable state and input patterns.
 //!
 #![allow(rustdoc::broken_intra_doc_links)]
 //!
@@ -166,7 +164,6 @@ pub mod navigation;
 pub mod search;
 pub mod undo;
 
-// Re-export commonly used items
 pub use async_ops::{spinner_char, AsyncTask, SPINNER_FRAMES};
 pub use colors::*;
 #[cfg(feature = "config")]

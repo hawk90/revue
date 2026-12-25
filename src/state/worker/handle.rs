@@ -6,7 +6,6 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-// Use lock utilities for consistent poison handling
 use crate::utils::lock as lock_util;
 
 /// State of a worker task
@@ -51,13 +50,11 @@ impl<T: Send + 'static> WorkerHandle<T> {
         let cancelled_clone = cancelled.clone();
 
         let thread = thread::spawn(move || {
-            // Update state to running
             {
                 let mut s = lock_util::lock_or_recover(&state_clone);
                 *s = WorkerState::Running;
             }
 
-            // Check if cancelled before starting
             if *lock_util::lock_or_recover(&cancelled_clone) {
                 let mut s = lock_util::lock_or_recover(&state_clone);
                 *s = WorkerState::Cancelled;
@@ -66,10 +63,8 @@ impl<T: Send + 'static> WorkerHandle<T> {
                 return;
             }
 
-            // Execute task with panic handling
             let task_result = crate::render::catch_panic(std::panic::AssertUnwindSafe(f));
 
-            // Store result
             match task_result {
                 Ok(value) => {
                     let mut r = lock_util::lock_or_recover(&result_clone);
@@ -113,7 +108,6 @@ impl<T: Send + 'static> WorkerHandle<T> {
         let cancelled_clone = cancelled.clone();
 
         let thread = thread::spawn(move || {
-            // Update state to running
             {
                 let mut s = lock_util::lock_or_recover(&state_clone);
                 *s = WorkerState::Running;
@@ -150,7 +144,6 @@ impl<T: Send + 'static> WorkerHandle<T> {
                 Err(_) => WorkerState::Failed,
             };
 
-            // Store result
             {
                 let mut r = lock_util::lock_or_recover(&result_clone);
                 *r = Some(result_value);
@@ -185,7 +178,6 @@ impl<T: Send + 'static> WorkerHandle<T> {
         let cancelled_clone = cancelled.clone();
 
         let thread = thread::spawn(move || {
-            // Update state to running
             {
                 let mut s = lock_util::lock_or_recover(&state_clone);
                 *s = WorkerState::Running;
@@ -193,70 +185,22 @@ impl<T: Send + 'static> WorkerHandle<T> {
 
             // Simple polling executor with exponential backoff
             //
-            // SAFETY & CONTRACT VIOLATION WORKAROUND:
-            //
-            // This code constructs a Waker from a null pointer, which appears to violate
-            // the Rust contract for Waker creation. However, this is safe in this specific
-            // context because:
-            //
-            // 1. **No Data Requirement**: The RawWakerVTable functions don't actually use
-            //    the pointer value - they're all no-ops that ignore the parameter.
-            //
-            // 2. **No Wake Operations**: We never call wake() or wake_by_ref() on this waker.
-            //    The polling executor continuously polls in a loop rather than waiting for
-            //    wake notifications.
-            //
-            // 3. **Only Safe Operations Called**: The only vtable methods ever invoked are:
-            //    - clone(): Creates a new RawWaker with the same null pointer (safe)
-            //    - drop(): No-op, no resources to clean up (safe)
-            //
-            // 4. **Context Usage Only**: The waker is only used to create a Context, which
-            //    is passed to Future::poll(). The futures we poll never attempt to wake
-            //    themselves (they're designed for polling executors).
-            //
-            // 5. **Fallback Code Path**: This is only executed when the "async" feature is
-            //    disabled. When async is enabled, the proper tokio runtime with valid wakers
-            //    is used instead.
-            //
-            // **WHY NULL POINTER?**
-            // Using null() is intentional and safe because:
-            // - No memory is being pointed to
-            // - No dereferencing occurs
-            // - The pointer value is irrelevant to the vtable functions
-            // - Alternative approaches (e.g., pointing to dummy data) would be misleading
-            //
-            // **POTENTIAL ISSUES:**
-            // - If a future attempts to call wake() on this waker, it will do nothing
-            // - This is acceptable for polling executors where continuous polling is expected
-            // - Futures designed for wake-based notification may not work correctly
-            //
-            // **TESTING:**
-            // This code path is tested by:
-            // - test_polling_executor_no_async: Basic future polling
-            // - test_polling_executor_with_async_fn: Async function execution
-            // - test_polling_executor_panic_handling: Panic recovery
+            // The waker does nothing: the loop below polls again after each sleep,
+            // so a future that calls wake() is polled at the next round anyway.
             static VTABLE: RawWakerVTable = RawWakerVTable::new(
-                // clone: Create a new RawWaker from the same pointer
-                // SAFETY: Ignores ptr, returns new null-pointer RawWaker
+                // clone
                 |_ptr| RawWaker::new(std::ptr::null(), &VTABLE),
-                // wake: No-op since we never wake
-                // SAFETY: Does nothing (polling executor doesn't use wake)
+                // wake
                 |_ptr| {},
-                // wake_by_ref: No-op since we never wake
-                // SAFETY: Does nothing (polling executor doesn't use wake)
+                // wake_by_ref
                 |_ptr| {},
-                // drop: No-op since we have no resources to clean up
-                // SAFETY: Does nothing (no resources allocated)
+                // drop
                 |_ptr| {},
             );
             let dummy_raw_waker = RawWaker::new(std::ptr::null(), &VTABLE);
-            // SAFETY: The dummy_raw_waker is constructed correctly according to the
-            // safety contract documented above. While it uses a null pointer, this
-            // is safe because:
-            // 1. The vtable functions never dereference the pointer
-            // 2. Only clone() and drop() are ever called on this waker
-            // 3. wake() and wake_by_ref() are never called
-            // 4. The waker is only used to construct a Context for polling
+            // SAFETY: no vtable function reads the pointer, so null is fine, and they
+            // hold no state, so they are thread-safe and may be called at any time,
+            // any number of times.
             let waker = unsafe { Waker::from_raw(dummy_raw_waker) };
             let mut cx = Context::from_waker(&waker);
             let mut future = Box::pin(future);
@@ -264,7 +208,6 @@ impl<T: Send + 'static> WorkerHandle<T> {
             const MAX_SLEEP: Duration = Duration::from_millis(10);
 
             loop {
-                // Check cancellation
                 if *lock_util::lock_or_recover(&cancelled_clone) {
                     let mut s = lock_util::lock_or_recover(&state_clone);
                     *s = WorkerState::Cancelled;
@@ -335,6 +278,9 @@ impl<T: Send + 'static> WorkerHandle<T> {
     }
 
     /// Cancel the task
+    ///
+    /// A pending task never runs. An async task ends at its next check; a
+    /// blocking task that already started runs to its end.
     pub fn cancel(&self) {
         {
             let mut c = lock_util::lock_or_recover(&self.cancelled);
@@ -352,16 +298,14 @@ impl<T: Send + 'static> WorkerHandle<T> {
     ///
     /// # Errors
     ///
-    /// Returns `Err(WorkerError::ChannelClosed)` if the result channel is closed.
+    /// Returns `Err(WorkerError::ChannelClosed)` if `try_join` already took the result.
     /// Returns `Err(WorkerError::Cancelled)` if the task was cancelled.
     /// Returns `Err(WorkerError::Panicked)` if the task panicked.
     pub fn join(mut self) -> WorkerResult<T> {
-        // Wait for thread to finish
         if let Some(thread) = self.thread.take() {
             let _ = thread.join();
         }
 
-        // Get result
         lock_util::lock_or_recover(&self.result)
             .take()
             .unwrap_or(Err(WorkerError::ChannelClosed))
@@ -369,12 +313,12 @@ impl<T: Send + 'static> WorkerHandle<T> {
 
     /// Try to get result without blocking
     ///
-    /// Returns `None` if the task is still running.
+    /// Returns `None` if the task is still running, or if the result was already
+    /// taken.
     ///
     /// # Errors
     ///
     /// If the task is finished, returns `Some(Ok(value))` or `Some(Err(...))`:
-    /// - `Err(WorkerError::ChannelClosed)` if the result channel is closed
     /// - `Err(WorkerError::Cancelled)` if the task was cancelled
     /// - `Err(WorkerError::Panicked)` if the task panicked
     pub fn try_join(&mut self) -> Option<WorkerResult<T>> {
@@ -388,6 +332,7 @@ impl<T: Send + 'static> WorkerHandle<T> {
     /// Wait for completion with timeout
     ///
     /// This blocks the current thread until the task completes or the timeout elapses.
+    /// On a timeout the task is cancelled, as by [`cancel`](Self::cancel).
     ///
     /// # Errors
     ///
@@ -407,7 +352,7 @@ impl<T: Send + 'static> WorkerHandle<T> {
         self.join()
     }
 
-    /// Poll for result (non-blocking)
+    /// The current state, without blocking (always `Some`)
     pub fn poll(&self) -> Option<WorkerState> {
         Some(self.state())
     }
@@ -463,7 +408,6 @@ mod tests {
             "done"
         });
 
-        // Should be running or pending
         assert!(!handle.is_finished());
 
         release.send(()).unwrap();
@@ -479,7 +423,7 @@ mod tests {
         });
 
         handle.cancel();
-        // Note: cancel only affects pending tasks, running tasks continue
+        // cancel stops a blocking task only before it starts
     }
 
     #[test]
@@ -573,7 +517,6 @@ mod tests {
             std::hint::spin_loop();
         }
 
-        // Should no longer be running
         assert!(!handle.is_running());
 
         let _result = handle.join();
@@ -723,9 +666,7 @@ mod tests {
         assert!(result2.is_none());
     }
 
-    // =============================================================================
     // Security: Polling Executor Tests (Raw Waker Code Path)
-    // =============================================================================
 
     #[test]
     #[cfg(not(feature = "async"))]
@@ -758,17 +699,13 @@ mod tests {
     #[test]
     #[cfg(not(feature = "async"))]
     fn test_polling_executor_panic_handling() {
-        // Test that panics in async code cause thread termination
-        // Note: The polling executor runs in a thread, so panics will
-        // terminate that thread. The handle should detect this as a failure.
+        // A panic in the future is caught and becomes an error
         let handle = WorkerHandle::spawn(async {
             panic!("intentional panic in async");
         });
 
         let result = handle.join();
-        // The panic will cause the thread to terminate, resulting in an error
         assert!(result.is_err());
-        // It might be Panicked or another error depending on how the thread exits
         match result {
             Err(WorkerError::Panicked(_)) => {
                 // Expected: panic was caught
@@ -857,7 +794,6 @@ mod tests {
             thread::sleep(Duration::from_millis(1));
         }
 
-        // Should be completed now
         assert!(handle.is_finished());
 
         let result = handle.join();

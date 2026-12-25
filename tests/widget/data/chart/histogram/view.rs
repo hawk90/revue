@@ -38,7 +38,8 @@ fn test_histogram_render_with_grid() {
     let hist = Histogram::new(&data).grid(ChartGrid::both());
     hist.render(&mut ctx);
 
-    // Should have grid lines
+    // Checks only that something is drawn; the grid lines themselves are
+    // checked in bars.rs
     let mut has_content = false;
     for y in 0..20 {
         for x in 0..40 {

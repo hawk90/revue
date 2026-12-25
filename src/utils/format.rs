@@ -14,9 +14,7 @@
 
 use std::time::Duration;
 
-// ============================================================================
 // Duration Formatting
-// ============================================================================
 
 /// Decomposed duration parts
 struct DurationParts {
@@ -161,9 +159,7 @@ pub fn format_std_duration_short(duration: Duration) -> String {
     format_duration_short(duration.as_secs())
 }
 
-// ============================================================================
 // Relative Time Formatting
-// ============================================================================
 
 /// Format seconds as relative time (time ago)
 ///
@@ -279,9 +275,7 @@ pub fn format_relative_time_short(seconds_ago: u64) -> String {
     format!("{}y ago", years)
 }
 
-// ============================================================================
 // Size Formatting
-// ============================================================================
 
 /// Format bytes as a human-readable size
 ///
@@ -376,9 +370,7 @@ pub fn format_rate_compact(bytes_per_second: u64) -> String {
     format!("{}/s", format_size_compact(bytes_per_second))
 }
 
-// ============================================================================
 // Number Formatting
-// ============================================================================
 
 /// Format a number with thousand separators
 ///
@@ -493,9 +485,7 @@ pub fn format_percent_precise(ratio: f64, decimals: usize) -> String {
     super::number_fit::fit_percent(ratio, usize::MAX, Some(decimals))
 }
 
-// ============================================================================
 // Miscellaneous
-// ============================================================================
 
 /// Pluralize a word based on count
 ///

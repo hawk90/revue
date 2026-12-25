@@ -10,17 +10,13 @@ use crate::{impl_props_builders, impl_styled_view};
 
 /// DataGrid widget
 pub struct DataGrid {
-    // ─────────────────────────────────────────────────────────────────────────
     // Data
-    // ─────────────────────────────────────────────────────────────────────────
     /// Columns
     pub columns: Vec<GridColumn>,
     /// Rows
     pub rows: Vec<GridRow>,
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Sorting & Filtering
-    // ─────────────────────────────────────────────────────────────────────────
     /// Current sort column
     pub sort_column: Option<usize>,
     /// Sort direction
@@ -34,29 +30,23 @@ pub struct DataGrid {
     /// Cached filtered row indices (eagerly computed on mutation)
     pub filtered_cache: Vec<usize>,
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Selection & Navigation
-    // ─────────────────────────────────────────────────────────────────────────
     /// Selected row
     pub selected_row: usize,
     /// Selected column
     pub selected_col: usize,
     /// Scroll offset
     pub scroll_row: usize,
-    /// Unused horizontal scroll offset (reserved for future use)
+    /// Not read; the horizontal offset is `scroll_col`
     pub _scroll_col: usize,
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Display Options & Colors (extracted structs)
-    // ─────────────────────────────────────────────────────────────────────────
     /// Display options
     pub options: GridOptions,
     /// Color scheme
     pub colors: GridColors,
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Editing
-    // ─────────────────────────────────────────────────────────────────────────
     /// Cell editing state
     ///
     /// Read and write it through [`is_editing`](Self::is_editing),
@@ -71,9 +61,7 @@ pub struct DataGrid {
     )]
     pub edit_state: EditState,
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Column Resize State
-    // ─────────────────────────────────────────────────────────────────────────
     /// Column being resized (index)
     pub resizing_col: Option<usize>,
     /// X position when resize started
@@ -88,9 +76,7 @@ pub struct DataGrid {
     /// Callback when column is resized
     pub on_column_resize: Option<Box<dyn FnMut(usize, u16)>>,
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Column Reorder State
-    // ─────────────────────────────────────────────────────────────────────────
     /// Column being dragged (index into `columns`)
     pub dragging_col: Option<usize>,
     /// Drop target: the display position (among visible columns) the dragged
@@ -108,9 +94,7 @@ pub struct DataGrid {
     /// Callback when column is reordered
     pub on_column_reorder: Option<Box<dyn FnMut(usize, usize)>>,
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Column Freeze State
-    // ─────────────────────────────────────────────────────────────────────────
     /// Number of columns frozen on the left
     pub frozen_left: usize,
     /// Number of columns frozen on the right
@@ -118,9 +102,7 @@ pub struct DataGrid {
     /// Horizontal scroll offset (column index)
     pub scroll_col: usize,
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Tree Grid State
-    // ─────────────────────────────────────────────────────────────────────────
     /// Tree grid mode flag (child rows are not drawn in 3.x; tree mode is
     /// planned for 4.0 with row keys, #1539)
     #[deprecated(
@@ -136,9 +118,7 @@ pub struct DataGrid {
     #[allow(deprecated)]
     pub tree_cache: Vec<TreeNodeInfo>,
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Export & Aggregation State
-    // ─────────────────────────────────────────────────────────────────────────
     /// Footer rows for aggregation display
     pub footer_rows: Vec<FooterRow>,
     /// Show aggregation footer
@@ -343,26 +323,14 @@ impl DataGrid {
         self
     }
 
-    /// Set overscan rows (extra rows rendered above/below viewport)
+    /// Set overscan rows (extra rows walked above/below the viewport)
     ///
-    /// Higher values provide smoother scrolling but use more memory.
+    /// None of them is drawn, so this does not change what is seen.
     /// Default is 5 rows.
     pub fn overscan(mut self, rows: usize) -> Self {
         self.options.overscan = rows;
         self
     }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // Column Resize API
-    // ─────────────────────────────────────────────────────────────────────────
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // Column Reorder API
-    // ─────────────────────────────────────────────────────────────────────────
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // Column Freeze API
-    // ─────────────────────────────────────────────────────────────────────────
 }
 
 impl Default for DataGrid {

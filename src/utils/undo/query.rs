@@ -55,9 +55,9 @@ impl<T> UndoHistory<T> {
 }
 
 impl<T: Clone> UndoHistory<T> {
-    /// Undo without moving to redo stack
+    /// A clone of the state on top of the undo stack
     ///
-    /// Useful when you want to peek and decide whether to actually undo.
+    /// Changes nothing, unlike `undo`.
     pub fn undo_peek(&mut self) -> Option<T> {
         self.undo_stack.back().cloned()
     }

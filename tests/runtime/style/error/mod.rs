@@ -422,9 +422,7 @@ fn test_known_properties_contains_grid() {
     assert!(KNOWN_PROPERTIES.contains(&"grid-row"));
 }
 
-// =============================================================================
 // Exact output of pretty_print / plain_text (#1861)
-// =============================================================================
 
 const RESET: &str = "\x1b[0m";
 const BOLD: &str = "\x1b[1m";
@@ -584,9 +582,7 @@ fn test_suggest_property_finds_close_names_only() {
     assert!(suggest_property("").is_empty());
 }
 
-// =====================================================
 // pretty printing at the edges, and ParseError (#1861)
-// =====================================================
 
 #[test]
 fn test_pretty_print_widens_the_gutter_for_the_line_after_the_error() {
@@ -646,9 +642,7 @@ fn test_parse_error_display_and_pretty_print() {
     assert!(pretty.contains("  x: 1;"), "{pretty:?}");
 }
 
-// =============================================================================
 // The caret under wide characters and tabs (#1989)
-// =============================================================================
 
 /// The caret line of `plain_text` for an error at byte `offset` of `source`,
 /// one char long

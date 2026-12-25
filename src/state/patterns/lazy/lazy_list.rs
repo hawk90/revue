@@ -1,8 +1,10 @@
-//! Lazy list that loads items on demand
+//! A list whose items are filled in on demand
 
 use std::cell::RefCell;
 
-/// Lazy list that loads items on demand
+/// A list whose items are filled in on demand
+///
+/// It loads nothing itself: put each item in with [`set`](Self::set).
 pub struct LazyList<T> {
     /// Loaded items (sparse)
     items: RefCell<Vec<Option<T>>>,

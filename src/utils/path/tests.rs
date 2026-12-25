@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 #[test]
 fn test_shorten_path() {
-    // "/a/b/c/d/e/file.txt" is 20 chars, test with smaller width
+    // "/a/b/c/d/e/file.txt" is 19 columns, test with a smaller width
     let short = shorten_path("/a/b/c/d/e/file.txt", 15);
     assert_eq!(short, "…/d/e/file.txt");
     assert_eq!(crate::utils::display_width(&short), 14);
@@ -91,9 +91,7 @@ fn test_path_display() {
     assert!(result.ends_with("file.txt"));
 }
 
-// ============================================================================
 // Security Tests - Path Traversal
-// ============================================================================
 
 #[test]
 fn test_validate_no_traversal_rejects_double_dot_slash() {
@@ -167,7 +165,6 @@ fn test_expand_home_accepts_normal_path() {
 
 #[test]
 fn test_expand_home_errors_on_traversal() {
-    // This should return error, not panic
     let result = expand_home("~/../../../etc/passwd");
     assert!(result.is_err());
 }
@@ -254,9 +251,7 @@ fn test_expand_home_non_tilde_path() {
     assert_eq!(result.unwrap(), PathBuf::from("/usr/local/bin"));
 }
 
-// ============================================================================
 // Additional Security Tests
-// ============================================================================
 
 #[test]
 fn test_join_paths_rejects_absolute_unix() {
@@ -272,7 +267,6 @@ fn test_join_paths_rejects_absolute_windows() {
     // The important thing is we're checking for RootDir/Prefix components.
     #[cfg(unix)]
     {
-        // On Unix, backslashes are just filename characters
         assert!(_result.is_ok());
     }
 }
@@ -299,12 +293,10 @@ fn test_expand_home_rejects_slash_absolute() {
     let result = expand_home(r"~/\etc");
     #[cfg(unix)]
     {
-        // On Unix, backslash is just a character
         assert!(result.is_ok());
     }
     #[cfg(windows)]
     {
-        // On Windows, \etc is an absolute path
         assert!(result.is_err());
     }
 }
@@ -345,7 +337,7 @@ fn test_validate_within_base_non_existent_within() {
 #[test]
 fn test_shorten_path_unicode_filename() {
     // Test with Unicode filename to ensure no panic
-    // 17 columns (23 bytes) fit in 20, so the path is kept whole
+    // 17 columns (21 bytes) fit in 20, so the path is kept whole
     let short = shorten_path("/tmp/한글파일.txt", 20);
     assert_eq!(short, "/tmp/한글파일.txt");
 }
@@ -360,9 +352,7 @@ fn test_shorten_path_small_width() {
     assert_eq!(shorten_path("/tmp/한글파일.txt", 8), "…한글파");
 }
 
-// ============================================================================
 // Non-existent Path Validation Tests
-// ============================================================================
 
 #[test]
 fn test_validate_within_base_non_existent_within_base() {
@@ -371,7 +361,6 @@ fn test_validate_within_base_non_existent_within_base() {
         if home.exists() {
             let non_existent = home.join("some/deeply/nested/non_existent.txt");
             let result = validate_within_base(&non_existent, &home);
-            // Should succeed since the path hierarchy would be within home
             assert!(
                 result.is_ok(),
                 "Non-existent path within base should be accepted"
@@ -388,7 +377,6 @@ fn test_validate_within_base_non_existent_outside_base() {
             // Create a path that would be outside base (contains ..)
             let outside = home.join("documents/../etc/passwd");
             let result = validate_within_base(&outside, &home);
-            // Should fail because of traversal pattern
             assert!(result.is_err(), "Path with traversal should be rejected");
         }
     }
@@ -401,7 +389,6 @@ fn test_validate_within_base_non_existent_deep_nesting() {
         if home.exists() {
             let deep = home.join("a/b/c/d/e/f/g/h/i/j/file.txt");
             let result = validate_within_base(&deep, &home);
-            // Should succeed - all ancestors would be within home
             assert!(
                 result.is_ok(),
                 "Deep non-existent path within base should be accepted"
@@ -428,7 +415,6 @@ fn test_find_existing_ancestor_non_existent() {
         if home.exists() {
             let non_existent = home.join("does/not/exist/file.txt");
             let result = crate::utils::path::validate::find_existing_ancestor(&non_existent);
-            // Should find home or some existing ancestor
             assert!(result.is_some(), "Should find an existing ancestor");
             assert!(
                 result.unwrap().starts_with(&home),
@@ -454,7 +440,6 @@ fn test_validate_within_base_relative_non_existent() {
     let base = Path::new("/tmp");
     let non_existent = Path::new("/tmp/test/subdir/file.txt");
     let result = validate_within_base(non_existent, base);
-    // Should accept since the path would be within base
     assert!(result.is_ok());
 }
 
@@ -464,13 +449,10 @@ fn test_validate_within_base_traversal_via_relative() {
     let base = Path::new("/tmp/test");
     let traversal = Path::new("/tmp/test/../etc/passwd");
     let result = validate_within_base(traversal, base);
-    // Should fail because of .. pattern
     assert!(result.is_err());
 }
 
-// ============================================================================
 // validate_relative_only Tests
-// ============================================================================
 
 #[test]
 fn test_validate_relative_only_accepts_relative() {
@@ -498,9 +480,7 @@ fn test_validate_relative_only_accepts_dots_in_filename() {
     assert!(validate_relative_only(Path::new("backup...old")).is_ok());
 }
 
-// ============================================================================
 // Non-existent Base Tests
-// ============================================================================
 
 #[test]
 fn test_validate_within_base_non_existent_base_absolute_path_outside() {
@@ -537,7 +517,6 @@ fn test_validate_within_base_non_existent_base_absolute_path_inside() {
         let base = Path::new("/non/existent/base");
         let path = Path::new("/non/existent/base/subdir/file.txt");
         let result = validate_within_base(path, base);
-        // Should succeed since path starts with base
         assert!(
             result.is_ok(),
             "Path starting with base prefix should be accepted"
@@ -569,29 +548,25 @@ fn test_validate_within_base_non_existent_base_relative_path() {
     );
 }
 
-// ============================================================================
 // UTF-8 Truncation Edge Cases
-// ============================================================================
 
 #[test]
 fn test_shorten_path_ascii_exactly_fits() {
-    // Test ASCII filename that exactly fits in width
-    let short = shorten_path("/tmp/test.txt", 12); // "/tmp/test.txt" is 13 chars, should shorten
+    // One column short: only the last component stays
+    let short = shorten_path("/tmp/test.txt", 12); // 13 columns
     assert_eq!(short, "…/test.txt");
 }
 
 #[test]
 fn test_shorten_path_one_char_overflow() {
-    // Test with width that fits all but one character
     // "/tmp/abcde.txt" is 14 columns; the 9-column filename and "…/" fill 11
     assert_eq!(shorten_path("/tmp/abcde.txt", 11), "…/abcde.txt");
-    // One fewer and the "/" goes: "…" and the filename cut to 9
+    // One fewer and the "/" goes: "…" and the whole 9-column filename
     assert_eq!(shorten_path("/tmp/abcde.txt", 10), "…abcde.txt");
 }
 
 #[test]
 fn test_shorten_path_unicode_boundary() {
-    // Test at boundary where last character is multi-byte
     // "/tmp/한글.txt" is 13 columns; the 8-column filename fits with "…/"
     // in 10, and at 9 it is the 8 columns after "…", still whole
     assert_eq!(shorten_path("/tmp/한글.txt", 11), "…/한글.txt");
@@ -604,9 +579,7 @@ fn test_shorten_path_ascii_width_7() {
     assert_eq!(shorten_path("/tmp/abcdef.txt", 7), "…abcdef");
 }
 
-// ============================================================================
 // Windows UNC Path Tests
-// ============================================================================
 
 #[test]
 fn test_join_paths_rejects_backslash_unc() {
@@ -616,12 +589,10 @@ fn test_join_paths_rejects_backslash_unc() {
     // On Windows, this would be a UNC path and should be rejected
     #[cfg(unix)]
     {
-        // On Unix, backslashes are filename characters
         assert!(result.is_ok());
     }
     #[cfg(windows)]
     {
-        // On Windows, \\server\share is a UNC path (absolute)
         assert!(result.is_err());
     }
 }
@@ -632,36 +603,27 @@ fn test_expand_home_windows_path() {
     #[cfg(windows)]
     {
         let result = expand_home(r"~/C:\Windows");
-        // On Windows, C:\ is an absolute path with Prefix component
         assert!(result.is_err());
     }
     #[cfg(unix)]
     {
-        // On Unix, backslashes are just characters
         let result = expand_home(r"~/C:\Windows");
         assert!(result.is_ok());
     }
 }
 
-// ============================================================================
 // Additional Security Tests (Edge Cases & Vulnerability Fixes)
-// ============================================================================
 
 #[test]
 fn test_validate_within_base_prefix_bypass_attack() {
-    // Test that "/baseevil/passwd" is rejected when base is "/base"
-    // This was a potential vulnerability where starts_with wasn't sufficient
+    // A sibling of the base (parent/evil/passwd) is outside it
     if let Some(home) = home_dir() {
         if home.exists() {
-            // Create a base path
             let base = &home;
 
-            // Try to access "/home/evil/passwd" when base is "/home/user"
-            // On Unix this would be base.parent() + "/evil/passwd"
             if let Some(parent) = base.parent() {
                 let attack_path = parent.join("evil/passwd");
                 let result = validate_within_base(&attack_path, base);
-                // Should fail - attack_path is outside base
                 assert!(
                     result.is_err(),
                     "Path outside base (prefix bypass) should be rejected"
@@ -679,8 +641,7 @@ fn test_validate_within_base_similar_prefix_attack() {
         let base = Path::new("/safe/base");
         let path = Path::new("/safe/baseevil/passwd");
         let result = validate_within_base(path, base);
-        // If base doesn't exist, it should still fail the prefix check
-        // because path doesn't have a separator after the base prefix
+        // The base does not exist here, so this is the prefix check
         assert!(
             result.is_err(),
             "Path with similar prefix but no separator should be rejected"
@@ -690,12 +651,9 @@ fn test_validate_within_base_similar_prefix_attack() {
 
 #[test]
 fn test_validate_within_base_no_existing_ancestor_rejected() {
-    // Test that paths with no existing ancestors are properly validated
-    // This was a vulnerability where find_existing_ancestor returning None
-    // would bypass validation
+    // A deep path that does not exist; home does, so an existing ancestor is found
     if let Some(home) = home_dir() {
         if home.exists() {
-            // Create a very deep non-existent path
             let deep_path = home
                 .join("a")
                 .join("b")
@@ -725,7 +683,6 @@ fn test_validate_within_base_no_existing_ancestor_rejected() {
                 .join("z")
                 .join("file.txt");
 
-            // This should succeed because all ancestors would be within home
             let result = validate_within_base(&deep_path, &home);
             assert!(
                 result.is_ok(),
@@ -733,8 +690,6 @@ fn test_validate_within_base_no_existing_ancestor_rejected() {
             );
 
             // Now try a path that would escape via a similar prefix
-            // We can't actually test the escape without creating files,
-            // but we can verify the prefix check works
             let home_str = home.to_string_lossy().to_string();
             let evil_path_str = format!("{}evil/passwd", home_str);
             let evil_path = Path::new(&evil_path_str);
@@ -746,19 +701,14 @@ fn test_validate_within_base_no_existing_ancestor_rejected() {
 
 #[test]
 fn test_find_existing_ancestor_depth_limit() {
-    // Test that find_existing_ancestor has a depth limit to prevent infinite loops
-    // We can't easily test circular symlinks without filesystem access,
-    // but we can verify it doesn't panic or hang on very deep paths
+    // A deep path must not hang or panic. 26 levels do not reach the limit of 100,
+    // and circular symlinks are not tested
     let deep = Path::new("/a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/q/r/s/t/u/v/w/x/y/z");
     let result = crate::utils::path::validate::find_existing_ancestor(deep);
-    // Should either find an ancestor or return None, but never hang
-    // The test passing here means it didn't hang
     let _ = result;
 }
 
-// ============================================================================
 // shorten_path Boundary Value Tests
-// ============================================================================
 
 #[test]
 fn test_shorten_path_max_width_zero() {
@@ -803,9 +753,7 @@ fn test_abbreviate_path_empty_components() {
     assert!(!abbr.is_empty());
 }
 
-// ============================================================================
 // home_dir Validation Tests
-// ============================================================================
 
 #[test]
 fn test_home_dir_returns_existing_directory() {
@@ -819,10 +767,7 @@ fn test_home_dir_returns_existing_directory() {
 
 #[test]
 fn test_home_dir_tampered_env() {
-    // Test that home_dir doesn't return non-existent paths from env
-    // We can't actually modify environment in tests, but the logic
-    // ensures that if HOME points to a non-existent path, None is returned
-    // This is more of a documentation of expected behavior
+    // Empty: `test_home_dir_with_nonexistent_path` below tests this
 }
 
 // Additional edge case tests

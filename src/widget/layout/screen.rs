@@ -25,7 +25,8 @@ pub struct Screen {
     pub id: ScreenId,
     /// Screen title
     pub title: String,
-    /// Whether the screen is modal (blocks input to screens below)
+    /// Whether the screen is modal: the screens below it are not drawn. It
+    /// does not block input.
     pub modal: bool,
     /// Screen-specific data
     data: HashMap<String, String>,
@@ -106,7 +107,7 @@ pub struct ScreenStack {
     transition_progress: f32,
     /// Whether transitioning
     transitioning: bool,
-    /// History for back navigation
+    /// Ids of the screens pushed over (recorded, not read: going back pops)
     history: Vec<ScreenId>,
     /// Maximum history size
     max_history: usize,
@@ -184,7 +185,8 @@ impl ScreenStack {
         }
     }
 
-    /// Pop to a specific screen
+    /// Pop to a specific screen. If the stack does not hold `id`, this pops
+    /// down to the root screen.
     pub fn pop_to(&mut self, id: ScreenId) -> Vec<Screen> {
         let mut popped = Vec::new();
         while self.screens.len() > 1 {
@@ -254,7 +256,7 @@ impl ScreenStack {
         self.screens.len() > 1
     }
 
-    /// Go back in history
+    /// Go back: pop the top screen. Returns false on the last one.
     pub fn go_back(&mut self) -> bool {
         if self.can_go_back() {
             self.pop();
@@ -377,7 +379,7 @@ impl View for ScreenStack {
     fn render(&self, ctx: &mut RenderContext) {
         let area = self.apply_constraints(ctx.area);
 
-        // Render visible screens (modal screens hide those below)
+        // A modal screen hides those below it
         let mut start_idx = 0;
         for (i, screen) in self.screens.iter().enumerate().rev() {
             if screen.modal {

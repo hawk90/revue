@@ -71,11 +71,9 @@ fn test_picker_year_navigation() {
 fn test_picker_cursor_navigation() {
     let mut p = datetime_picker().selected_date(Date::new(2025, 6, 15));
 
-    // Move right
     p.handle_key(&Key::Right);
     assert_eq!(p.cursor_day, 16);
 
-    // Move left
     p.handle_key(&Key::Left);
     assert_eq!(p.cursor_day, 15);
 
@@ -190,7 +188,6 @@ fn test_picker_cursor_boundary_right() {
     p.cursor_day = 30; // Last day of June
 
     p.handle_key(&Key::Right);
-    // Should wrap to next month
     assert_eq!(p.date.month, 7);
     assert_eq!(p.cursor_day, 1);
 }
@@ -201,7 +198,6 @@ fn test_picker_cursor_boundary_left() {
     p.cursor_day = 1;
 
     p.handle_key(&Key::Left);
-    // Should wrap to previous month
     assert_eq!(p.date.month, 5);
 }
 
@@ -211,7 +207,6 @@ fn test_picker_cursor_boundary_down() {
     p.cursor_day = 28;
 
     p.handle_key(&Key::Down);
-    // Should wrap to next month
     assert_eq!(p.date.month, 7);
 }
 
@@ -221,7 +216,6 @@ fn test_picker_cursor_boundary_up() {
     p.cursor_day = 3;
 
     p.handle_key(&Key::Up);
-    // Should wrap to previous month
     assert_eq!(p.date.month, 5);
 }
 

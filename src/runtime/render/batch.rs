@@ -1,7 +1,4 @@
-//! Render batching for optimized terminal updates
-//!
-//! Collects multiple render operations and executes them efficiently
-//! to minimize terminal I/O overhead.
+//! Queued drawing operations, applied to a [`Buffer`](super::Buffer) in one go
 //!
 //! # Example
 //!
@@ -68,9 +65,9 @@ pub enum RenderOp {
     },
     /// Clear screen
     Clear,
-    /// Set cursor position
+    /// Set cursor position; ignored by [`RenderBatch::apply_to_buffer`]
     MoveCursor { x: u16, y: u16 },
-    /// Show/hide cursor
+    /// Show/hide cursor; ignored by [`RenderBatch::apply_to_buffer`]
     ShowCursor(bool),
 }
 
@@ -127,7 +124,6 @@ impl RenderBatch {
 
     /// Add an operation to the batch
     pub fn push(&mut self, op: RenderOp) {
-        // Track dirty regions
         match &op {
             RenderOp::SetCell { x, y, .. } => {
                 self.mark_dirty(Rect::new(*x, *y, 1, 1));
@@ -247,12 +243,13 @@ impl RenderBatch {
 
     /// Mark a region as dirty
     fn mark_dirty(&mut self, rect: Rect) {
-        // Simple approach: just add to the list
-        // Could be optimized to merge overlapping regions
+        // Overlapping regions are kept as they are, not merged
         self.dirty_regions.push(rect);
     }
 
-    /// Get dirty regions
+    /// Get dirty regions: one for each op queued since the last screen clear
+    ///
+    /// The clear itself adds none.
     pub fn dirty_regions(&self) -> &[Rect] {
         &self.dirty_regions
     }
@@ -294,7 +291,6 @@ impl RenderBatch {
                 }
                 RenderOp::SetCell { x, y, cell } => {
                     if pending_y == Some(y) {
-                        // Same row, try to merge
                         if let Some((last_x, _)) = pending_cells.last() {
                             if last_x.checked_add(1) == Some(x) {
                                 pending_cells.push((x, cell));
@@ -303,14 +299,12 @@ impl RenderBatch {
                         }
                     }
 
-                    // Flush pending cells
                     Self::flush_pending_cells(&mut optimized, &mut pending_cells, pending_y);
 
                     pending_y = Some(y);
                     pending_cells.push((x, cell));
                 }
                 other => {
-                    // Flush pending cells before other operations
                     Self::flush_pending_cells(&mut optimized, &mut pending_cells, pending_y);
                     pending_y = None;
                     optimized.push(other);
@@ -318,7 +312,6 @@ impl RenderBatch {
             }
         }
 
-        // Flush remaining pending cells
         Self::flush_pending_cells(&mut optimized, &mut pending_cells, pending_y);
 
         self.ops = optimized;
@@ -338,23 +331,19 @@ impl RenderBatch {
         let Some(y) = pending_y else { return };
 
         if pending_cells.len() == 1 {
-            // Single cell, keep as SetCell
             let (x, cell) = pending_cells.remove(0);
             optimized.push(RenderOp::SetCell { x, y, cell });
         } else {
-            // Multiple consecutive cells, convert to Text if possible
             let start_x = pending_cells[0].0;
             let first_fg = pending_cells[0].1.fg;
             let first_bg = pending_cells[0].1.bg;
             let first_mod = pending_cells[0].1.modifier;
 
-            // Check if all cells have same style
             let same_style = pending_cells
                 .iter()
                 .all(|(_, c)| c.fg == first_fg && c.bg == first_bg && c.modifier == first_mod);
 
             if same_style {
-                // Convert to text operation
                 let text: String = pending_cells.iter().map(|(_, c)| c.symbol).collect();
                 optimized.push(RenderOp::Text {
                     x: start_x,
@@ -365,7 +354,6 @@ impl RenderBatch {
                     modifier: first_mod,
                 });
             } else {
-                // Different styles, keep as individual cells
                 for (x, cell) in pending_cells.drain(..) {
                     optimized.push(RenderOp::SetCell { x, y, cell });
                 }
@@ -481,9 +469,9 @@ impl RenderBatch {
 /// Statistics for render batches
 #[derive(Debug, Default, Clone)]
 pub struct BatchStats {
-    /// Total operations processed
+    /// Operations in the batch
     pub total_ops: usize,
-    /// Operations after optimization
+    /// Always the same as `total_ops`
     pub optimized_ops: usize,
     /// Cells written
     pub cells_written: usize,
@@ -528,7 +516,7 @@ impl BatchStats {
         stats
     }
 
-    /// Optimization ratio (0.0-1.0, lower is better)
+    /// `optimized_ops / total_ops`: always 1.0 for stats from [`from_batch`](Self::from_batch)
     pub fn optimization_ratio(&self) -> f32 {
         if self.total_ops == 0 {
             1.0
@@ -547,7 +535,6 @@ mod tests {
     fn test_batch_optimize_inspect_result() {
         let mut batch = RenderBatch::new();
 
-        // Add consecutive cells on same row with same style
         batch.set_cell(0, 0, 'H', Some(Color::WHITE), None);
         batch.set_cell(1, 0, 'e', Some(Color::WHITE), None);
         batch.set_cell(2, 0, 'l', Some(Color::WHITE), None);
@@ -558,7 +545,6 @@ mod tests {
 
         batch.optimize();
 
-        // Should be merged into a single Text operation
         assert_eq!(batch.len(), 1);
         if let RenderOp::Text { text, .. } = &batch.ops[0] {
             assert_eq!(text, "Hello");
@@ -585,7 +571,6 @@ mod tests {
     fn test_batch_with_capacity() {
         let mut batch = RenderBatch::with_capacity(10);
         assert!(batch.is_empty());
-        // Can't directly check capacity, but we can verify it works
         batch.set_cell(0, 0, 'X', None, None);
         assert_eq!(batch.len(), 1);
     }

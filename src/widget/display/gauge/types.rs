@@ -3,7 +3,7 @@
 /// Gauge style
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum GaugeStyle {
-    /// Horizontal bar with segments
+    /// Horizontal bar
     #[default]
     Bar,
     /// Battery indicator
@@ -12,7 +12,7 @@ pub enum GaugeStyle {
     Thermometer,
     /// Circular/arc (text-based)
     Arc,
-    /// Percentage circle
+    /// One row of dots in parentheses, such as `(●●●○○)`
     Circle,
     /// Vertical bar
     Vertical,

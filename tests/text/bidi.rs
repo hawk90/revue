@@ -5,9 +5,7 @@ use revue::text::{
     BidiInfo, BidiRun, ResolvedDirection, RtlLayout, TextAlign, TextDirection,
 };
 
-// ============================================================
 // helpers.rs — detect_direction
-// ============================================================
 
 #[test]
 fn detect_direction_latin_text_returns_ltr() {
@@ -61,9 +59,7 @@ fn detect_direction_digits_then_hebrew_returns_rtl() {
     assert_eq!(detect_direction("123 שלום"), ResolvedDirection::Rtl);
 }
 
-// ============================================================
 // helpers.rs — is_rtl_char
-// ============================================================
 
 #[test]
 fn is_rtl_char_arabic_returns_true() {
@@ -90,9 +86,7 @@ fn is_rtl_char_digit_returns_false() {
     assert!(!is_rtl_char('5'));
 }
 
-// ============================================================
 // helpers.rs — contains_rtl
-// ============================================================
 
 #[test]
 fn contains_rtl_with_arabic_returns_true() {
@@ -109,9 +103,7 @@ fn contains_rtl_empty_returns_false() {
     assert!(!contains_rtl(""));
 }
 
-// ============================================================
 // helpers.rs — mirror_char
-// ============================================================
 
 #[test]
 fn mirror_char_parentheses() {
@@ -176,9 +168,7 @@ fn mirror_char_no_mirror_returns_same() {
     assert_eq!(mirror_char('5'), '5');
 }
 
-// ============================================================
 // helpers.rs — reverse_graphemes
-// ============================================================
 
 #[test]
 fn reverse_graphemes_ascii() {
@@ -200,9 +190,7 @@ fn reverse_graphemes_single_char() {
     assert_eq!(reverse_graphemes("x"), "x");
 }
 
-// ============================================================
 // types.rs — TextDirection
-// ============================================================
 
 #[test]
 fn text_direction_is_rtl() {
@@ -250,9 +238,7 @@ fn text_direction_resolve_auto_arabic() {
     assert_eq!(TextDirection::Auto.resolve("مرحبا"), ResolvedDirection::Rtl);
 }
 
-// ============================================================
 // types.rs — ResolvedDirection
-// ============================================================
 
 #[test]
 fn resolved_direction_is_rtl() {
@@ -277,9 +263,7 @@ fn resolved_direction_default_is_ltr() {
     assert_eq!(ResolvedDirection::default(), ResolvedDirection::Ltr);
 }
 
-// ============================================================
 // types.rs — BidiClass::of
-// ============================================================
 
 #[test]
 fn bidi_class_of_latin_is_l() {
@@ -386,9 +370,7 @@ fn bidi_class_of_isolate_formatting() {
     assert_eq!(BidiClass::of('\u{2069}'), BidiClass::PDI);
 }
 
-// ============================================================
 // types.rs — BidiClass methods
-// ============================================================
 
 #[test]
 fn bidi_class_is_strong() {
@@ -430,18 +412,14 @@ fn bidi_class_is_neutral() {
     assert!(!BidiClass::EN.is_neutral());
 }
 
-// ============================================================
 // types.rs — TextAlign
-// ============================================================
 
 #[test]
 fn text_align_default_is_start() {
     assert_eq!(TextAlign::default(), TextAlign::Start);
 }
 
-// ============================================================
 // types.rs — BidiRun
-// ============================================================
 
 #[test]
 fn bidi_run_new_even_level_is_ltr() {
@@ -491,9 +469,7 @@ fn bidi_run_debug_format() {
     assert!(debug.contains("hi"));
 }
 
-// ============================================================
 // types.rs — BidiInfo
-// ============================================================
 
 #[test]
 fn bidi_info_new_ltr_text() {
@@ -655,9 +631,7 @@ fn bidi_info_empty_text_has_no_runs() {
     assert_eq!(info.visual_text(), "");
 }
 
-// ============================================================
 // types.rs — RtlLayout
-// ============================================================
 
 #[test]
 fn rtl_layout_new() {

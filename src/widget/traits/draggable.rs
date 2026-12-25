@@ -7,8 +7,9 @@ use super::view::View;
 
 /// Trait for widgets that support drag-and-drop
 ///
-/// This trait enables widgets to participate in drag-and-drop operations.
-/// Widgets can be drag sources, drop targets, or both.
+/// A widget can be a drag source, a drop target, or both. The library calls
+/// none of these methods on its own: the app does, from its mouse handling
+/// (see [`event::drag`](crate::event::drag)).
 ///
 /// # Implementing Draggable
 ///
@@ -105,7 +106,7 @@ pub trait Draggable: View {
 
     /// Get a text preview for the drag operation
     ///
-    /// This is shown near the cursor during drag.
+    /// For the app to draw near the cursor during the drag.
     fn drag_preview(&self) -> Option<String> {
         None
     }

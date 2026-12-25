@@ -154,14 +154,12 @@ impl Timer {
                 }
             }
 
-            // Reschedule repeating timers
             for (id, interval) in to_reschedule {
                 if let Some(entry) = self.timers.get_mut(id) {
                     entry.expires_at = now + interval;
                 }
             }
 
-            // Remove one-shot timers that expired
             self.timers.retain(|_, entry| {
                 !entry.active || entry.repeat.is_some() || entry.expires_at > now
             });
@@ -171,12 +169,12 @@ impl Timer {
         self.expired.pop()
     }
 
-    /// Check if any timers are pending
+    /// Check if any timers are pending, paused ones too
     pub fn has_pending(&self) -> bool {
         !self.timers.is_empty()
     }
 
-    /// Get count of active timers
+    /// Get count of pending timers, paused ones too
     pub fn count(&self) -> usize {
         self.timers.len()
     }
@@ -219,7 +217,6 @@ mod tests {
         let expired = timer.poll_expired();
         assert_eq!(expired, Some("test"));
 
-        // Should be removed after polling
         assert!(!timer.is_active("test"));
     }
 
@@ -233,7 +230,6 @@ mod tests {
         let expired = timer.poll_expired();
         assert_eq!(expired, Some("repeat"));
 
-        // Should still be active (repeating)
         assert!(timer.is_active("repeat"));
     }
 
@@ -379,7 +375,6 @@ mod tests {
         timer.set("test", Duration::from_secs(10));
         timer.set("test", Duration::from_secs(20)); // Overwrite
 
-        // Should still have only 1 timer
         assert_eq!(timer.count(), 1);
     }
 }

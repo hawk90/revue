@@ -104,17 +104,16 @@ mod shared_runtime {
     /// - The tokio runtime cannot be created (e.g., insufficient resources, system limits)
     /// - The runtime thread pool cannot be initialized
     pub fn handle() -> Result<Handle, String> {
-        // First, try to get the current runtime if we're already in one
         if let Ok(handle) = Handle::try_current() {
             return Ok(handle);
         }
 
-        // Try to get or create the shared runtime
         // If initialization failed, return an error instead of panicking
         if let Some(runtime) = RUNTIME.get() {
             Ok(runtime.handle().clone())
         } else {
-            // Use multi_thread runtime to allow block_on() from within runtime context
+            // Multi-thread: `Handle::block_on` does not drive timers itself,
+            // the runtime's threads do
             tokio::runtime::Builder::new_multi_thread()
                 .enable_all()
                 .worker_threads(
@@ -124,14 +123,10 @@ mod shared_runtime {
                 )
                 .build()
                 .map(|runtime| {
-                    // Gracefully handle races where another thread sets the runtime first.
+                    // Another thread may have set it first; `RUNTIME` is set either way
                     if RUNTIME.set(runtime).is_err() {
-                        // Another thread initialized the runtime; fall back to the existing one.
+                        // Keep the one already set
                     }
-                    // RUNTIME is guaranteed to be initialized here because:
-                    // 1. Either this thread just successfully set it (line 74 above)
-                    // 2. Or another thread set it (causing the Err case at line 74)
-                    // In both cases, RUNTIME.get() returns Some.
                     RUNTIME
                         .get()
                         .unwrap_or_else(|| {
@@ -161,11 +156,11 @@ pub enum WorkerError {
     Cancelled,
     /// Task panicked
     Panicked(String),
-    /// Channel closed
+    /// The result was already taken
     ChannelClosed,
     /// Timeout
     Timeout,
-    /// Custom error
+    /// Custom error (never produced by revue)
     Custom(String),
     /// Runtime creation failed
     RuntimeCreationFailed(String),

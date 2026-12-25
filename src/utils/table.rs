@@ -35,7 +35,7 @@ pub enum Align {
 pub struct Column {
     /// Column header text
     pub header: String,
-    /// Column width in characters
+    /// Width in terminal columns
     pub width: usize,
     /// Text alignment
     pub align: Align,
@@ -203,7 +203,6 @@ pub fn align_text(text: &str, width: usize, align: Align) -> String {
     let text_width = display_width(text);
 
     if text_width >= width {
-        // Truncate if too long
         let mut result = String::new();
         let mut current_width = 0;
         for ch in text.chars() {
@@ -214,7 +213,6 @@ pub fn align_text(text: &str, width: usize, align: Align) -> String {
             result.push(ch);
             current_width += ch_width;
         }
-        // Pad remaining space if needed
         while current_width < width {
             result.push(' ');
             current_width += 1;

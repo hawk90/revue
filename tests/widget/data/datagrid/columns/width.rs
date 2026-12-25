@@ -34,9 +34,7 @@ fn col(key: &str) -> GridColumn {
     GridColumn::new(key, key.to_uppercase())
 }
 
-// =========================================================================
 // Computed widths
-// =========================================================================
 
 #[test]
 fn test_widths_empty_columns() {
@@ -173,9 +171,7 @@ fn test_widths_keep_minimum_when_too_narrow() {
     assert_eq!(rendered_widths(grid, 10, 0), vec![5]);
 }
 
-// =========================================================================
 // User-set widths
-// =========================================================================
 
 #[test]
 fn test_user_widths_override_computed_widths() {
@@ -239,9 +235,7 @@ fn test_65535_columns_reserve_their_separators() {
     assert_eq!(rendered_widths(grid, 100, 0), vec![0; 100]);
 }
 
-// =========================================================================
 // min_width / max_width / width clamping (#1537): CSS rules, max 0 = no limit
-// =========================================================================
 
 /// The header and the one data row ("x" in column "a", "y" in "b") of
 /// `grid` drawn `width` columns wide
@@ -277,9 +271,7 @@ fn test_max_width_zero_next_to_a_capped_column() {
     assert_eq!(row, cell("x", 77) + &cell("y", 20) + " ");
 }
 
-// =========================================================================
 // Space a capped auto column cannot take goes to the others (#1594)
-// =========================================================================
 
 #[test]
 fn test_capped_space_goes_to_columns_under_their_max() {

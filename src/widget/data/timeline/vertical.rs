@@ -90,7 +90,6 @@ impl Timeline {
         y: u16,
         timestamp_width: u16,
     ) {
-        // Draw timestamp
         if self.show_timestamps {
             if let Some(ref ts) = event.timestamp {
                 let truncated = truncate_to_width(ts, timestamp_width as usize - 1);
@@ -122,7 +121,6 @@ impl Timeline {
         let area = ctx.area;
         let color = event.display_color();
 
-        // Draw icon
         let icon = event.event_type.icon();
         let mut icon_cell = Cell::new(icon);
         icon_cell.fg = Some(color);
@@ -174,7 +172,6 @@ impl Timeline {
     ) {
         let color = event.display_color();
 
-        // Draw title
         let title_fg = if is_selected { color } else { self.title_color };
         let title_truncated = truncate_to_width(&event.title, content_width as usize);
         let mut dx: u16 = 0;
@@ -215,7 +212,6 @@ impl Timeline {
             ctx.set(icon_x, y, line_cell);
         }
 
-        // Draw description text
         let desc_truncated = truncate_to_width(desc, content_width as usize);
         let mut dx: u16 = 0;
         for ch in desc_truncated.chars() {

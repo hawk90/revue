@@ -259,8 +259,6 @@ fn test_keymap_with_integer_action() {
     assert_eq!(map.get(&Key::ctrl('3')), Some(&3));
 }
 
-// =============================================================================
-
 /// Each modifier is part of the key: flipping any one of them reaches a
 /// different entry, and the plain key keeps its own.
 #[test]

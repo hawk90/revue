@@ -37,7 +37,7 @@ pub enum VecDiff<T> {
         /// Value being removed
         value: T,
     },
-    /// Move element from old_index to new_index
+    /// Move element from old_index to new_index (`SignalVec` never sends this)
     Move {
         /// Original index before move
         old_index: usize,
@@ -127,7 +127,7 @@ impl<T: Send + Sync + Clone + 'static> SignalVec<T> {
         }
     }
 
-    /// Get the current vector as a slice (zero-copy)
+    /// Borrow the current vector through a read guard (zero-copy)
     pub fn read(&self) -> std::sync::RwLockReadGuard<'_, Vec<T>> {
         self.inner.read()
     }
@@ -153,6 +153,10 @@ impl<T: Send + Sync + Clone + 'static> SignalVec<T> {
     }
 
     /// Insert value at index
+    ///
+    /// # Panics
+    ///
+    /// Panics if `index` is greater than the length.
     pub fn insert(&self, index: usize, value: T) {
         self.inner.update(|v| {
             v.insert(index, value.clone());
@@ -179,7 +183,7 @@ impl<T: Send + Sync + Clone + 'static> SignalVec<T> {
         Some(old_value)
     }
 
-    /// Update element at index with a new value
+    /// Update element at index with a new value; does nothing if out of range
     pub fn update(&self, index: usize, new_value: T) {
         let old_value = self.get_index(index);
         if let Some(old) = old_value {
@@ -244,17 +248,16 @@ impl<T: Send + Sync + Clone + 'static> SignalVec<T> {
 
     /// Subscribe to granular changes
     ///
-    /// Returns a subscription handle that automatically unsubscribs when dropped.
+    /// Returns a subscription handle that automatically unsubscribes when dropped.
     pub fn subscribe_diff(
         &self,
         callback: impl Fn(VecDiff<T>) + Send + Sync + 'static,
     ) -> VecSubscription<T> {
         let callback = Arc::new(callback);
 
-        // Register the callback
         lock_or_recover(&self.diff_subscribers).push(callback.clone());
 
-        // Create a subscription to the inner signal (to keep it alive)
+        // Does nothing when called; dropped with the returned subscription
         let inner_sub = self.inner.subscribe(|| {});
 
         VecSubscription {
@@ -314,7 +317,6 @@ pub struct VecSubscription<T> {
 
 impl<T> Drop for VecSubscription<T> {
     fn drop(&mut self) {
-        // Remove the callback from subscribers when dropped
         lock_or_recover(&self._diff_subscribers).retain(|cb| !Arc::ptr_eq(cb, &self._callback));
     }
 }

@@ -4,9 +4,7 @@ use std::time::Duration;
 
 use revue::utils::accessibility::{Announcement, Priority};
 
-// =========================================================================
 // Priority tests
-// ========================================================================
 
 #[test]
 fn test_priority_partial_eq() {
@@ -30,9 +28,7 @@ fn test_priority_copy() {
     assert_eq!(copied, Priority::Assertive);
 }
 
-// =========================================================================
 // Announcement::polite() tests
-// ========================================================================
 
 #[test]
 fn test_announcement_polite_str() {
@@ -64,9 +60,7 @@ fn test_announcement_polite_timestamp_set() {
     assert!(ann.timestamp <= after);
 }
 
-// =========================================================================
 // Announcement::assertive() tests
-// ========================================================================
 
 #[test]
 fn test_announcement_assertive_str() {
@@ -98,9 +92,7 @@ fn test_announcement_assertive_timestamp_set() {
     assert!(ann.timestamp <= after);
 }
 
-// =========================================================================
 // Announcement clone tests
-// ========================================================================
 
 #[test]
 fn test_announcement_clone_polite() {
@@ -118,9 +110,7 @@ fn test_announcement_clone_assertive() {
     assert_eq!(ann.priority, cloned.priority);
 }
 
-// =========================================================================
 // Announcement public field tests
-// ========================================================================
 
 #[test]
 fn test_announcement_public_message() {
@@ -142,13 +132,11 @@ fn test_announcement_public_priority() {
 fn test_announcement_public_timestamp() {
     let ann = Announcement::polite("Test");
     std::thread::sleep(Duration::from_millis(10));
-    // timestamp should be set at creation time
+    // Set at creation, so the sleep counts
     assert!(ann.timestamp.elapsed() >= Duration::from_millis(10));
 }
 
-// =========================================================================
 // Announcement ordering tests
-// ========================================================================
 
 #[test]
 fn test_announcement_timestamp_ordering() {

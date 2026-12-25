@@ -105,7 +105,7 @@ impl<'a> StyledSubtree<'a> {
 ///
 /// `None` means neither - a context built directly rather than through
 /// [`RenderContext::render_child`]. Those still render; they just do not
-/// register a node, which is the pre-existing behavior.
+/// register a node.
 pub enum RenderPass<'a> {
     /// Recording what each widget renders, in traversal order.
     Collect {
@@ -228,8 +228,7 @@ impl<'a> RenderContext<'a> {
     ///
     /// In exchange the child is handed the computed style and state of its own
     /// node, so CSS reaches it. A context built directly still renders - it just
-    /// registers nothing and receives no style, which is what every container
-    /// did before.
+    /// registers nothing and receives no style.
     pub fn render_child(&mut self, child: &dyn View, area: Rect) {
         let clip = self.clip;
         self.render_child_with_overflow(child, area, false, clip);
@@ -419,10 +418,10 @@ impl<'a> RenderContext<'a> {
     ///
     /// The claim is what matters. Whatever the widget draws on top - its own
     /// text, a child widget - writes cells without a background, and
-    /// [`Buffer::set`] replaces the whole cell, so each glyph used to punch a
-    /// hole through to the terminal. When the widget is done, the cells it left
-    /// without a background get `bg`, and the stylesheet's `background` does
-    /// not get a say over a box the widget filled itself.
+    /// [`Buffer::set`] replaces the whole cell, so a fill alone would leave a
+    /// hole at each glyph. When the widget is done, the cells it left without a
+    /// background get `bg`, and the stylesheet's `background` does not get a
+    /// say over a box the widget filled itself.
     ///
     /// Takes effect for widgets rendered through
     /// [`render_child`](Self::render_child) and for the root.
@@ -472,14 +471,9 @@ impl<'a> RenderContext<'a> {
     /// Carries across everything that describes *this node*: its computed
     /// style, its state, its transitions and the clip. The sub-area is a
     /// smaller rectangle of the same widget, not a different one, so dropping
-    /// any of those makes the widget stop being styled halfway through
-    /// painting itself.
-    ///
-    /// That is not hypothetical. This used to carry the clip alone, and
-    /// `Gauge` - which carves out a sub-area for its bar - painted its fill
-    /// with the built-in green no matter what `color` the stylesheet resolved
-    /// for it. The ratchet was happy because the source mentioned
-    /// `ctx.css_color`; the value just never reached a cell.
+    /// any of those would make the widget stop being styled halfway through
+    /// painting itself: `Gauge`, which carves out a sub-area for its bar, would
+    /// paint its fill in the built-in green whatever `color` the stylesheet set.
     ///
     /// `pass` is deliberately *not* carried: this is the same node, so
     /// registering it again would put a duplicate in the tree. Overlays are
@@ -503,8 +497,8 @@ impl<'a> RenderContext<'a> {
     /// Are CSS box and gap properties being applied this frame?
     ///
     /// See [`AppBuilder::css_layout`](crate::core::app::AppBuilder::css_layout). A
-    /// container should gate any CSS-derived geometry on this, so that turning
-    /// the flag off really does restore the previous behavior.
+    /// container should gate any CSS-derived geometry on this, so that with the
+    /// flag off no CSS changes the layout.
     pub fn css_layout(&self) -> bool {
         matches!(
             self.pass,

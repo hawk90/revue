@@ -127,7 +127,6 @@ impl<T: Display> View for List<T> {
         self.selection.set_visible(area.height as usize);
         let visible = self.selection.visible_range();
 
-        // Render each visible item
         for (row, (i, item)) in self
             .items
             .iter()
@@ -138,8 +137,8 @@ impl<T: Display> View for List<T> {
         {
             let y = row as u16;
             let is_selected = self.selection.is_selected(i);
-            // An unselected row had no color at all, so a rule matching the
-            // list never reached its items. Selection colors still win.
+            // The stylesheet's colors reach an unselected row; selection
+            // colors still win.
             let base_fg = ctx.css_color_if_set();
             let base_bg = ctx.css_background_if_set();
 
@@ -226,8 +225,7 @@ impl<T: Display> List<T> {
     }
 }
 
-// Note: Cannot use impl_styled_view! macro with generic types
-// Implement StyledView manually for List<T>
+// `impl_styled_view!` cannot name a generic type either
 impl<T: Display> crate::widget::StyledView for List<T> {
     fn set_id(&mut self, id: impl Into<String>) {
         self.props.id = Some(id.into());

@@ -31,9 +31,7 @@ fn row(buffer: &Buffer, y: u16) -> String {
         .collect()
 }
 
-// =============================================================================
 // ANSI Parser Tests (via rendering)
-// =============================================================================
 
 #[test]
 fn test_ansi_normal_mode() {
@@ -45,7 +43,6 @@ fn test_ansi_normal_mode() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Should render the text
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'H');
     assert_eq!(buffer.get(5, 0).unwrap().symbol, ' ');
 }
@@ -60,7 +57,6 @@ fn test_ansi_csi_sequence() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // First cells should be red
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::RED));
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'R');
 }
@@ -75,7 +71,6 @@ fn test_ansi_osc_sequence() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Should render text after OSC sequence
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'T');
 }
 
@@ -89,8 +84,7 @@ fn test_ansi_invalid_sequences() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Should handle invalid sequences gracefully and still render
-    // The invalid sequence is consumed, so we see "nvalid" first
+    // `i` ends the unknown sequence, so the rest of the word is drawn
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'n');
 }
 
@@ -105,7 +99,6 @@ fn test_ansi_partial_sequences() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Should render text
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'T');
 }
 
@@ -119,16 +112,13 @@ fn test_ansi_nested_sequences() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Should render text with all attributes
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'B');
     let cell = buffer.get(0, 0).unwrap();
     assert!(cell.modifier.contains(Modifier::BOLD));
     assert!(cell.modifier.contains(Modifier::UNDERLINE));
 }
 
-// =============================================================================
 // SGR (Select Graphic Rendition) Tests
-// =============================================================================
 
 #[test]
 fn test_sgr_reset() {
@@ -140,7 +130,6 @@ fn test_sgr_reset() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // First character should be red
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::RED));
     // After "Red" (3 chars), should be reset to white
     assert_eq!(buffer.get(4, 0).unwrap().fg, Some(Color::WHITE));
@@ -204,7 +193,7 @@ fn test_sgr_blink() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Blink not supported, but should not panic and should render
+    // Blink is not supported; only that the text is drawn is checked
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'B');
 }
 
@@ -218,7 +207,7 @@ fn test_sgr_reverse() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Should render without panic
+    // Only that the text is drawn; the reverse attribute is not checked
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'R');
 }
 
@@ -317,9 +306,7 @@ fn test_sgr_all_modifiers() {
     assert!(modifiers.contains(Modifier::CROSSED_OUT));
 }
 
-// =============================================================================
 // Color SGR Tests
-// =============================================================================
 
 #[test]
 fn test_sgr_fg_standard_colors() {
@@ -425,9 +412,8 @@ fn test_sgr_256_color() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Color 196 is red - implementation may use RGB or palette
+    // 196 is a red of the color cube
     let cell = buffer.get(0, 0).unwrap();
-    // Just verify some red color is set (not black/default)
     assert!(cell.fg.is_some_and(|c| c.r > 200 && c.g < 100 && c.b < 100));
 }
 
@@ -454,7 +440,7 @@ fn test_sgr_bg_256_color() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Should set background color (not black/default)
+    // Only that it is not the default black; the color is not checked
     assert_ne!(buffer.get(0, 0).unwrap().bg, Some(Color::BLACK));
 }
 
@@ -474,15 +460,12 @@ fn test_sgr_bg_rgb_color() {
     );
 }
 
-// =============================================================================
 // Terminal Behavior Tests
-// =============================================================================
 
 #[test]
 fn test_terminal_line_wrapping() {
     let mut term = Terminal::new(10, 24);
 
-    // Write more than width
     term.write("0123456789ABCDEFGHIJ");
 
     let mut buffer = Buffer::new(10, 24);
@@ -490,9 +473,7 @@ fn test_terminal_line_wrapping() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // First line should have 10 chars
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '9');
-    // Second line should have wrapped content
     assert_eq!(buffer.get(0, 1).unwrap().symbol, 'A');
 }
 
@@ -500,7 +481,6 @@ fn test_terminal_line_wrapping() {
 fn test_terminal_scrollback_trim() {
     let mut term = Terminal::new(80, 5).max_scrollback(10);
 
-    // Write more lines than capacity
     for i in 0..20 {
         term.writeln(&format!("Line {}", i));
     }
@@ -510,7 +490,8 @@ fn test_terminal_scrollback_trim() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Should not panic, render should work
+    // Only must not panic: which lines are kept is checked in
+    // test_terminal_max_scrollback
     assert!(buffer.get(0, 0).is_some());
 }
 
@@ -529,7 +510,6 @@ fn test_terminal_resize_preserve_content() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Content should be preserved
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'L');
 }
 
@@ -564,7 +544,6 @@ fn test_terminal_zero_dimensions() {
     // Zero columns: every character fills the line and wraps
     term.write("Test");
 
-    // Should handle gracefully
     term.resize(80, 24);
 
     let buffer = screen(&term, 80, 24);
@@ -599,7 +578,6 @@ fn test_terminal_carriage_return() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Carriage return should move back to start
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'A');
     assert_eq!(buffer.get(1, 0).unwrap().symbol, 'B');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'C');
@@ -616,8 +594,7 @@ fn test_terminal_tab() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Tab should advance to next 8-column boundary (position 8)
-    // X at 0, Y at 8
+    // X at 0, then the tab goes to column 8
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'X');
     assert_eq!(buffer.get(8, 0).unwrap().symbol, 'Y');
 }
@@ -636,7 +613,6 @@ fn test_terminal_clear() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Should be empty with default background
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
 }
 
@@ -652,7 +628,6 @@ fn test_terminal_clear_line() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Line should be empty
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
 }
 
@@ -671,7 +646,8 @@ fn test_terminal_scroll_up() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Scroll indicator should appear (exact position depends on offset value)
+    // The scroll indicator is near the right edge; its column depends on
+    // the number shown
     let mut found_arrow = false;
     for x in 70..80 {
         if buffer.get(x, 0).unwrap().symbol == '↑' {
@@ -698,7 +674,7 @@ fn test_terminal_scroll_down() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Should still have scroll indicator (not at bottom)
+    // Still scrolled back: the indicator stays
     let mut found_arrow = false;
     for x in 70..80 {
         if buffer.get(x, 0).unwrap().symbol == '↑' {
@@ -745,7 +721,7 @@ fn test_terminal_scroll_to_top() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Should have scroll indicator (position varies based on scroll offset)
+    // The scroll indicator, near the right edge
     let mut found_arrow = false;
     for x in 70..80 {
         if buffer.get(x, 0).is_some_and(|c| c.symbol == '↑') {
@@ -761,12 +737,10 @@ fn test_terminal_scroll_to_top() {
 
 #[test]
 fn test_terminal_show_cursor() {
-    // Show cursor
     let mut term = Terminal::new(80, 24).show_cursor(true);
     term.focus();
     assert_eq!(screen(&term, 80, 24).get(0, 0).unwrap().symbol, '█');
 
-    // Hide cursor
     let mut term = Terminal::new(80, 24).show_cursor(false);
     term.focus();
     assert_eq!(screen(&term, 80, 24).get(0, 0).unwrap().symbol, ' ');
@@ -821,7 +795,6 @@ fn test_terminal_default_fg_bg() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Background should be blue
     assert_eq!(buffer.get(0, 0).unwrap().bg, Some(Color::BLUE));
 }
 
@@ -959,7 +932,7 @@ fn test_terminal_page_up() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Should have scroll indicator (position varies based on scroll offset)
+    // The scroll indicator, near the right edge
     let mut found_arrow = false;
     for x in 70..80 {
         if buffer.get(x, 0).is_some_and(|c| c.symbol == '↑') {
@@ -1058,7 +1031,6 @@ fn test_terminal_render() {
 
     term.render(&mut ctx);
 
-    // Should not panic
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'H');
 }
 
@@ -1094,7 +1066,7 @@ fn test_terminal_render_scroll_indicator() {
 
     term.render(&mut ctx);
 
-    // Should render scroll indicator (position varies based on scroll offset)
+    // The scroll indicator, near the right edge
     let mut found_arrow = false;
     for x in 70..80 {
         if buffer.get(x, 0).is_some_and(|c| c.symbol == '↑') {
@@ -1124,8 +1096,7 @@ fn test_terminal_render_input() {
 
     term.render(&mut ctx);
 
-    // Should render input line
-    // Last line should have "> " prompt
+    // The input line, with its prompt, is on the last row
     assert_eq!(buffer.get(0, 23).unwrap().symbol, '>');
 }
 
@@ -1186,7 +1157,6 @@ fn test_terminal_writeln() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // Should have two lines
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'L');
     assert_eq!(buffer.get(0, 1).unwrap().symbol, 'L');
 }
@@ -1195,7 +1165,7 @@ fn test_terminal_writeln() {
 fn test_terminal_line_wrapping_rendering() {
     let mut term = Terminal::new(10, 24);
 
-    // Write exactly 10 chars, then more to trigger wrap
+    // Twelve characters on a ten-column terminal
     term.write("0123456789AB");
 
     let mut buffer = Buffer::new(10, 24);
@@ -1203,9 +1173,7 @@ fn test_terminal_line_wrapping_rendering() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     term.render(&mut ctx);
 
-    // First line should have exactly 10 characters
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '9');
-    // Second line should start with 'A'
     assert_eq!(buffer.get(0, 1).unwrap().symbol, 'A');
 }
 

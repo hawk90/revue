@@ -20,7 +20,6 @@ impl BarChart {
 
         let max_value = self.calculate_max();
 
-        // Calculate label width
         let label_width = self.label_width.unwrap_or_else(|| {
             self.bars
                 .iter()
@@ -58,7 +57,7 @@ impl BarChart {
 
         let mut y = 0u16;
         for (n, bar) in self.bars.iter().take(shown).enumerate() {
-            // Calculate bar length (use absolute value for rendering)
+            // A negative value is drawn by its size
             let bar_length = if max_value > 0.0 {
                 ((bar.value.abs() / max_value) * bar_area_width as f64) as u16
             } else {
@@ -71,13 +70,12 @@ impl BarChart {
                 .or(self.fg)
                 .unwrap_or_else(|| ctx.css_color(Color::CYAN));
 
-            // Render for each row of bar_width
             for row in 0..self.bar_width {
                 if y.saturating_add(row) >= area.height {
                     break;
                 }
 
-                // Draw label (only on first row)
+                // The label, on the bar's first row only
                 if row == 0 {
                     let label_dw = crate::utils::display_width(&bar.label);
                     // The label column, as much of it as is in the area
@@ -101,7 +99,6 @@ impl BarChart {
                     }
                 }
 
-                // Draw bar
                 let bar_start = label_width.saturating_add(1);
                 for i in 0..bar_length.min(area.width.saturating_sub(bar_start)) {
                     if bar_start + i < area.width {
@@ -111,7 +108,7 @@ impl BarChart {
                     }
                 }
 
-                // Draw value (only on first row)
+                // The value, on the bar's first row only
                 if let (0, Some(label)) = (row, value_labels.get(n)) {
                     let value_str = format!(" {label}");
                     let value_x = bar_start.saturating_add(bar_length);

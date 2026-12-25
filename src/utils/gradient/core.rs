@@ -133,7 +133,6 @@ impl Gradient {
 
         let t = self.normalize_position(t);
 
-        // Find the two stops to interpolate between
         let mut prev_stop = &self.stops[0];
         let mut next_stop = &self.stops[self.stops.len() - 1];
 
@@ -147,15 +146,13 @@ impl Gradient {
             }
         }
 
-        // Handle edge cases
+        // Two stops at one position
         if prev_stop.position >= next_stop.position {
             return prev_stop.color;
         }
 
-        // Calculate local t between stops
         let local_t = (t - prev_stop.position) / (next_stop.position - prev_stop.position);
 
-        // Interpolate based on mode
         interpolate(
             prev_stop.color,
             next_stop.color,

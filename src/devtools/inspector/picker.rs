@@ -158,12 +158,10 @@ impl ComponentPicker {
             return;
         }
 
-        // Draw highlight box around hovered component
         if let Some(rect) = self.highlight_rect(nodes) {
             self.draw_highlight(buffer, rect);
         }
 
-        // Draw tooltip
         if let Some(tooltip) = self.tooltip_text(nodes) {
             if let Some((mx, my)) = self.mouse_pos {
                 self.draw_tooltip(buffer, mx, my, &tooltip);
@@ -243,14 +241,14 @@ mod tests {
     fn test_component_picker_highlight_color() {
         let color = Color::rgb(255, 0, 0);
         let picker = ComponentPicker::new().highlight_color(color);
-        // Just verify it doesn't panic - the highlight_color is private
+        // Only builds: `highlight_color` is private
         let _ = picker;
     }
 
     #[test]
     fn test_component_picker_show_tooltip() {
         let picker = ComponentPicker::new().show_tooltip(false);
-        // Just verify it doesn't panic - show_tooltip is private
+        // Only builds: `show_tooltip` is private
         let _ = picker;
     }
 
@@ -320,11 +318,9 @@ mod tests {
 
         nodes.insert(1, node1);
 
-        // Find node at a position inside the rect
         let found = picker.find_node_at(10, 10, &nodes);
         assert_eq!(found, Some(1));
 
-        // Find node at a position outside the rect
         let found = picker.find_node_at(0, 0, &nodes);
         assert_eq!(found, None);
     }
@@ -444,9 +440,7 @@ mod tests {
         picker.render_overlay(&mut buffer, area, &nodes);
     }
 
-    // =========================================================================
     // Additional picker tests
-    // =========================================================================
 
     #[test]
     fn test_component_picker_default() {
@@ -487,7 +481,6 @@ mod tests {
         nodes.insert(2, child);
 
         let picker = ComponentPicker::new();
-        // Should find the child (deeper node)
         let found = picker.find_node_at(15, 15, &nodes);
         assert_eq!(found, Some(2));
     }
@@ -633,7 +626,7 @@ mod tests {
         let mut buffer = Buffer::new(80, 24);
         let area = Rect::new(0, 0, 80, 24);
 
-        // Should render with tooltip
+        // Only that drawing the tooltip does not panic
         picker.render_overlay(&mut buffer, area, &nodes);
     }
 

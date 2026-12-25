@@ -51,9 +51,7 @@ fn test_info_callout_function() {
     assert_eq!(callout.callout_type, CalloutType::Info);
 }
 
-// =========================================================================
 // Helper function edge cases
-// =========================================================================
 
 #[test]
 fn test_callout_empty() {

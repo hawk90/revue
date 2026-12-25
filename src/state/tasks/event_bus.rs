@@ -30,6 +30,8 @@ impl Event {
     }
 
     /// Take ownership of event data
+    ///
+    /// `None` if the data is not a `T`; the data is lost then.
     pub fn take_data<T: 'static>(&mut self) -> Option<T> {
         self.data
             .take()
@@ -75,8 +77,7 @@ impl Event {
 #[derive(Default)]
 pub struct EventBus {
     queue: VecDeque<Event>,
-    /// Subscriptions: event_id -> list of subscriber callbacks
-    /// Note: For simplicity, we use polling instead of callbacks
+    /// The event types subscribed to
     filters: HashMap<EventId, bool>,
 }
 
@@ -128,10 +129,13 @@ impl EventBus {
         self.queue.clear();
     }
 
-    /// Subscribe to an event type (enables filtering)
+    /// Record that an event type is subscribed to
+    ///
+    /// This filters nothing: `poll` still returns every event. The returned number
+    /// is how many types are subscribed to, not a unique id.
     pub fn subscribe(&mut self, id: EventId) -> Subscription {
         self.filters.insert(id, true);
-        // Return a simple subscription ID (could be enhanced)
+        // The number of event types subscribed to, not a unique id
         self.filters.len()
     }
 
@@ -145,22 +149,6 @@ impl EventBus {
         self.filters.get(id).copied().unwrap_or(false)
     }
 }
-
-// Note: A match_event! macro would be nice but macro_rules limitations
-// make it complex. Users can use regular match statements instead:
-//
-// ```ignore
-// while let Some(event) = bus.poll() {
-//     match event.id {
-//         "mount:complete" => {
-//             if let Some(result) = event.data::<MountResult>() {
-//                 handle_mount(result);
-//             }
-//         }
-//         _ => {}
-//     }
-// }
-// ```
 
 #[cfg(test)]
 mod tests {
@@ -221,7 +209,6 @@ mod tests {
         let target = bus.poll_id("target").unwrap();
         assert_eq!(target.data::<i32>(), Some(&2));
 
-        // Should still have 2 events
         assert_eq!(bus.event_count(), 2);
     }
 

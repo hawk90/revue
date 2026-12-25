@@ -8,9 +8,7 @@ use revue::style::Color;
 use revue::widget::traits::{RenderContext, View};
 use revue::widget::{presentation, slide, Presentation, Slide, SlideAlign, Transition};
 
-// =========================================================================
 // Presentation creation tests
-// =========================================================================
 
 #[test]
 fn test_presentation_default() {
@@ -18,9 +16,7 @@ fn test_presentation_default() {
     assert!(pres.slide_count() == 0);
 }
 
-// =========================================================================
 // Slide creation tests
-// =========================================================================
 
 #[test]
 fn test_slide_creation() {
@@ -98,7 +94,7 @@ fn test_slide_align_right() {
 #[test]
 fn test_slide_code() {
     let s = Slide::new("Test").code("let x = 1;");
-    assert!(s.content.len() > 2); // Has content
+    assert!(s.content.len() > 2);
 }
 
 #[test]
@@ -120,9 +116,7 @@ fn test_slide_content_code_empty() {
     assert!(s.content.iter().any(|c| c.trim().is_empty()));
 }
 
-// =========================================================================
 // Presentation configuration tests
-// =========================================================================
 
 #[test]
 fn test_presentation_slides() {
@@ -137,9 +131,7 @@ fn test_presentation_slides_empty() {
     assert_eq!(pres.slide_count(), 0);
 }
 
-// =========================================================================
 // Navigation tests
-// =========================================================================
 
 #[test]
 fn test_navigation() {
@@ -171,14 +163,14 @@ fn test_goto_valid() {
 fn test_goto_out_of_bounds() {
     let mut pres = Presentation::new().slide(slide("A")).slide(slide("B"));
 
-    pres.goto(10); // Out of bounds
-    assert_eq!(pres.current_index(), 0); // Unchanged
+    pres.goto(10);
+    assert_eq!(pres.current_index(), 0);
 }
 
 #[test]
 fn test_goto_empty() {
     let mut pres = Presentation::new();
-    pres.goto(0); // Should not panic
+    pres.goto(0);
     assert_eq!(pres.current_index(), 0);
 }
 
@@ -193,7 +185,7 @@ fn test_first() {
 #[test]
 fn test_first_empty() {
     let mut pres = Presentation::new();
-    pres.first(); // Should not panic
+    pres.first();
     assert_eq!(pres.current_index(), 0);
 }
 
@@ -210,13 +202,11 @@ fn test_last() {
 #[test]
 fn test_last_empty() {
     let mut pres = Presentation::new();
-    pres.last(); // Should not panic
+    pres.last();
     assert_eq!(pres.current_index(), 0);
 }
 
-// =========================================================================
 // Current slide tests
-// =========================================================================
 
 #[test]
 fn test_current_slide() {
@@ -255,7 +245,7 @@ fn test_current_notes_no_notes() {
     let pres = Presentation::new().slide(slide("Test"));
     let notes = pres.current_notes();
     assert!(notes.is_some());
-    assert_eq!(notes.unwrap(), ""); // Empty notes
+    assert_eq!(notes.unwrap(), "");
 }
 
 #[test]
@@ -265,9 +255,7 @@ fn test_current_notes_empty() {
     assert!(notes.is_none());
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 #[test]
 fn test_next_slide_empty() {
@@ -278,7 +266,7 @@ fn test_next_slide_empty() {
 #[test]
 fn test_next_slide_at_end() {
     let mut pres = Presentation::new().slide(slide("Only"));
-    assert!(!pres.next_slide()); // Already at end
+    assert!(!pres.next_slide());
 }
 
 #[test]
@@ -290,12 +278,10 @@ fn test_prev_empty() {
 #[test]
 fn test_prev_at_start() {
     let mut pres = Presentation::new().slide(slide("A"));
-    assert!(!pres.prev()); // Already at 0
+    assert!(!pres.prev());
 }
 
-// =========================================================================
 // Builder chain tests
-// =========================================================================
 
 #[test]
 fn test_slide_builder_chain() {
@@ -322,9 +308,7 @@ fn test_slide_clone() {
     assert_eq!(s1.notes, s2.notes);
 }
 
-// =========================================================================
 // Enum tests
-// =========================================================================
 
 #[test]
 fn test_transition_default() {
@@ -342,9 +326,7 @@ fn test_slide_align_default() {
     assert_eq!(SlideAlign::default(), SlideAlign::Center);
 }
 
-// =========================================================================
 // Helper function tests
-// =========================================================================
 
 #[test]
 fn test_presentation_helper() {
@@ -358,9 +340,7 @@ fn test_slide_helper() {
     assert_eq!(s.title, "Title");
 }
 
-// =========================================================================
 // Rendering
-// =========================================================================
 
 fn render_sized(pres: &Presentation, width: u16, height: u16) -> Buffer {
     let mut buffer = Buffer::new(width, height);

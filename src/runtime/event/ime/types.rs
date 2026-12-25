@@ -1,9 +1,7 @@
 //! Composition state, events and candidates, and the deprecated display
 //! configuration
 
-// =============================================================================
 // Composition State
-// =============================================================================
 
 /// IME composition state
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -43,9 +41,7 @@ pub enum CompositionEvent {
     },
 }
 
-// =============================================================================
 // Candidate
-// =============================================================================
 
 /// A candidate for selection during composition
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -93,9 +89,7 @@ impl From<String> for Candidate {
     }
 }
 
-// =============================================================================
 // Composition Style
-// =============================================================================
 
 /// Visual style for composition text
 #[deprecated(

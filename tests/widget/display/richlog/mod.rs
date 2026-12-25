@@ -53,9 +53,7 @@ fn bare() -> RichLog {
     RichLog::new().timestamps(false).sources(false).icons(false)
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Constructor and builder tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_new() {
@@ -195,9 +193,7 @@ fn test_richlog_chained_builders() {
     assert_eq!(buffer.get(29, 0).unwrap().bg, Some(Color::BLACK));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // LogEntry tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_log_entry_new() {
@@ -308,9 +304,7 @@ fn test_log_entry_chained_builders() {
     assert_eq!(entry.details.len(), 2);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // LogLevel tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_log_level_partial_ord() {
@@ -329,7 +323,7 @@ fn test_log_level_colors() {
     let error_color = LogLevel::Error.color();
     let fatal_color = LogLevel::Fatal.color();
 
-    // 각 로그 레벨이 고유한 색상을 가져야 함
+    // Only neighbors in the order are compared
     assert_ne!(trace_color, debug_color);
     assert_ne!(debug_color, info_color);
     assert_ne!(info_color, warning_color);
@@ -363,9 +357,7 @@ fn test_log_level_default() {
     assert_eq!(default_level, LogLevel::Info);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Entry management tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_log() {
@@ -436,12 +428,12 @@ fn test_richlog_clear() {
 fn test_richlog_min_level_filtering() {
     let mut log = RichLog::new().min_level(LogLevel::Warning);
 
-    log.debug("Debug message"); // 필터링됨
-    log.info("Info message"); // 필터링됨
-    log.warn("Warning message"); // 통과
-    log.error("Error message"); // 통과
+    log.debug("Debug message");
+    log.info("Info message");
+    log.warn("Warning message");
+    log.error("Error message");
 
-    // min_level보다 낮은 레벨은 추가되지 않음
+    // Below `min_level` nothing is added
     assert_eq!(log.len(), 2);
 }
 
@@ -453,7 +445,7 @@ fn test_richlog_max_entries_limit() {
         log.info(format!("Message {}", i));
     }
 
-    // 최대 3개까지만 유지됨
+    // Only the last 3 are kept
     assert_eq!(log.len(), 3);
 }
 
@@ -464,13 +456,11 @@ fn test_richlog_max_entries_zero() {
     log.info("Message 1");
     log.info("Message 2");
 
-    // max_entries가 0이면 무제한
+    // A maximum of 0 means no limit
     assert_eq!(log.len(), 2);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Scrolling tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_scroll_up() {
@@ -587,9 +577,7 @@ fn test_richlog_scroll_to_top_disables_auto_scroll() {
     assert_eq!(text(&log, 10, 3), ["m0", "m1", "m2"]);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Key handling tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_handle_key_up() {
@@ -713,9 +701,7 @@ fn test_richlog_handle_key_unhandled() {
     assert!(!handled);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Selection tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_select_next() {
@@ -785,9 +771,7 @@ fn test_richlog_toggle_selected_no_selection() {
     assert_eq!(rows(&log, 20, 2), ["Message", ""]);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Rendering tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_render_empty() {
@@ -805,10 +789,10 @@ fn test_richlog_render_single_entry() {
     log.info("Test message");
     log.render(&mut ctx);
 
-    // 기본 설정: timestamps=true(12), icons=true(2), sources=true(15)
-    // 아이콘은 x=12 위치에 렌더링됨
+    // Timestamps, icons and sources are on by default: the icon comes
+    // after the 12 columns of the timestamp
     let cell = buffer.get(12, 0).unwrap();
-    assert_eq!(cell.symbol, '●'); // Info icon
+    assert_eq!(cell.symbol, '●'); // Info
 }
 
 #[test]
@@ -823,7 +807,7 @@ fn test_richlog_render_multiple_entries() {
     }
     log.render(&mut ctx);
 
-    // 첫 번째 메시지의 아이콘 확인 (x=12에 위치)
+    // The first message's icon, after the 12-column timestamp
     assert_eq!(buffer.get(12, 0).unwrap().symbol, '●');
 }
 
@@ -881,7 +865,6 @@ fn test_richlog_render_with_background() {
     log.info("Message");
     log.render(&mut ctx);
 
-    // 배경색이 설정되어야 함
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.bg, Some(Color::BLACK));
 }
@@ -916,7 +899,7 @@ fn test_richlog_render_scrolled_to_top() {
     log.scroll_to_top();
     log.render(&mut ctx);
 
-    // 맨 위부터 렌더링되어야 함 (아이콘은 x=12)
+    // From the top; the icon is at column 12
     assert_eq!(buffer.get(12, 0).unwrap().symbol, '●');
 }
 
@@ -972,9 +955,7 @@ fn test_richlog_render_small_area() {
     assert_eq!(row(&buffer, 1), "");
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Rich text tests (log level colors and formatting)
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_trace_level_rendering() {
@@ -986,7 +967,7 @@ fn test_richlog_trace_level_rendering() {
     log.log(LogEntry::new("Trace message").level(LogLevel::Trace));
     log.render(&mut ctx);
 
-    // Trace 아이콘 확인 (x=12)
+    // Column 12: after the timestamp, as in the tests below
     assert_eq!(buffer.get(12, 0).unwrap().symbol, '·');
 }
 
@@ -1000,7 +981,6 @@ fn test_richlog_debug_level_rendering() {
     log.log(LogEntry::new("Debug message").level(LogLevel::Debug));
     log.render(&mut ctx);
 
-    // Debug 아이콘 확인 (x=12)
     assert_eq!(buffer.get(12, 0).unwrap().symbol, '○');
 }
 
@@ -1014,7 +994,6 @@ fn test_richlog_info_level_rendering() {
     log.log(LogEntry::new("Info message").level(LogLevel::Info));
     log.render(&mut ctx);
 
-    // Info 아이콘 확인 (x=12)
     assert_eq!(buffer.get(12, 0).unwrap().symbol, '●');
 }
 
@@ -1028,7 +1007,6 @@ fn test_richlog_warning_level_rendering() {
     log.log(LogEntry::new("Warning message").level(LogLevel::Warning));
     log.render(&mut ctx);
 
-    // Warning 아이콘 확인 (x=12)
     assert_eq!(buffer.get(12, 0).unwrap().symbol, '⚠');
 }
 
@@ -1042,7 +1020,6 @@ fn test_richlog_error_level_rendering() {
     log.log(LogEntry::new("Error message").level(LogLevel::Error));
     log.render(&mut ctx);
 
-    // Error 아이콘 확인 (x=12)
     assert_eq!(buffer.get(12, 0).unwrap().symbol, '✗');
 }
 
@@ -1056,7 +1033,6 @@ fn test_richlog_fatal_level_rendering() {
     log.log(LogEntry::new("Fatal message").level(LogLevel::Fatal));
     log.render(&mut ctx);
 
-    // Fatal 아이콘 확인 (x=12)
     assert_eq!(buffer.get(12, 0).unwrap().symbol, '☠');
 }
 
@@ -1074,7 +1050,6 @@ fn test_richlog_level_colors_in_render() {
     log.scroll_to_top();
     log.render(&mut ctx);
 
-    // Info 레벨 아이콘 색상 확인 (x=12)
     let info_cell = buffer.get(12, 0).unwrap();
     assert_eq!(info_cell.fg, Some(Color::CYAN));
 }
@@ -1090,9 +1065,8 @@ fn test_richlog_error_bold_modifier() {
 
     log.render(&mut ctx);
 
-    // Error 레벨은 메시지에 BOLD 수정자를 가져야 함
-    // 기본 설정: timestamp(12) + icon(2) + source(15) = 29
-    // 메시지는 x=29부터 시작
+    // An error's message is bold. It starts at column 29, after the
+    // timestamp (12), icon (2) and source (15).
     let msg_cell = buffer.get(29, 0).unwrap();
     assert!(msg_cell.modifier.contains(Modifier::BOLD));
 }
@@ -1103,14 +1077,12 @@ fn test_richlog_message_text_rendering() {
     let area = Rect::new(0, 0, 80, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    let mut log = RichLog::new().auto_scroll(false); // 자동 스크롤 비활성화
+    let mut log = RichLog::new().auto_scroll(false);
     log.info("Hello World");
 
     log.render(&mut ctx);
 
-    // 메시지 텍스트가 렌더링되어야 함
-    // 기본 설정: timestamp(12) + icon(2) + source(15) = 29
-    // "Hello World"에서 H는 x=29, W는 x=29+6=35
+    // The message starts at column 29 (12 + 2 + 15), so `W` is at 35
     assert_eq!(buffer.get(29, 0).unwrap().symbol, 'H');
     assert_eq!(buffer.get(35, 0).unwrap().symbol, 'W');
 }
@@ -1129,9 +1101,7 @@ fn test_richlog_long_message_truncation() {
     assert!((20..30).all(|x| buffer.get(x, 0).unwrap().symbol == ' '));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Edge cases
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_empty_entry() {
@@ -1143,7 +1113,7 @@ fn test_richlog_empty_entry() {
 #[test]
 fn test_richlog_unicode_message() {
     let mut log = RichLog::new();
-    log.info("안녕하세요 🎉"); // Korean and emoji
+    log.info("안녕하세요 🎉");
     assert_eq!(log.len(), 1);
 
     let mut buffer = Buffer::new(80, 1);
@@ -1151,7 +1121,7 @@ fn test_richlog_unicode_message() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     log.render(&mut ctx);
-    // 유니코드 메시지를 렌더링하고 패닉하지 않아야 함
+    // Only must not panic; the glyphs are not checked
 }
 
 #[test]
@@ -1175,7 +1145,7 @@ fn test_richlog_many_entries() {
     for i in 0..10000 {
         log.info(format!("Message {}", i));
     }
-    // 기본 max_entries=1000이므로 1000개만 유지됨
+    // `max_entries` is 1000 by default
     assert_eq!(log.len(), 1000);
 }
 
@@ -1197,12 +1167,11 @@ fn test_richlog_scroll_empty_log() {
 #[test]
 fn test_richlog_handle_keys_empty_log() {
     let mut log = RichLog::new();
-    // handle_key는 빈 로그에서도 키를 처리함 (scroll_up/down은 saturating)
+    // Handled on an empty log too
     assert!(log.handle_key(&Key::Up));
     assert!(log.handle_key(&Key::Down));
     assert!(log.handle_key(&Key::Char('k')));
     assert!(log.handle_key(&Key::Char('j')));
-    // 처리하지 않는 키는 false 반환
     assert!(!log.handle_key(&Key::Enter));
     assert!(!log.handle_key(&Key::Tab));
 }
@@ -1231,9 +1200,7 @@ fn test_richlog_max_entries_with_scroll() {
     assert_eq!(text(&log, 20, 3), ["Message 5", "Message 6", "Message 7"]);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // CSS integration tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_css_id() {
@@ -1282,9 +1249,7 @@ fn test_richlog_builder_with_css() {
     assert!(log.has_class("scrollable"));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Clone and Debug tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_log_entry_clone() {
@@ -1314,9 +1279,7 @@ fn test_log_entry_debug_formatting() {
     assert!(debug.contains("Debug test"));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // Integration tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_richlog_full_workflow() {
@@ -1332,20 +1295,16 @@ fn test_richlog_full_workflow() {
         .max_entries(100)
         .bg(Color::BLACK);
 
-    // 다양한 레벨의 로그 추가
     log.debug("Application starting");
     log.info("Connected to database");
     log.warn("High memory usage detected");
     log.error("Failed to load config");
 
-    // 스크롤 테스트
     log.scroll_up(1);
     log.scroll_down(1);
 
-    // 렌더링
     log.render(&mut ctx);
 
-    // 키 핸들링 테스트
     log.handle_key(&Key::Char('c')); // Clear
     assert!(log.is_empty());
 
@@ -1375,7 +1334,7 @@ fn test_richlog_all_log_levels() {
     let area = Rect::new(0, 0, 80, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    let mut log = RichLog::new().auto_scroll(false); // 자동 스크롤 비활성화
+    let mut log = RichLog::new().auto_scroll(false);
 
     log.log(LogEntry::new("Trace").trace());
     log.log(LogEntry::new("Debug").debug());
@@ -1386,19 +1345,12 @@ fn test_richlog_all_log_levels() {
 
     log.render(&mut ctx);
 
-    // 모든 레벨이 렌더링되어야 함
-    // 아이콘은 x=12에 위치
-    // Trace icon at y=0, x=12
+    // The icons are at column 12, after the timestamp
     assert_eq!(buffer.get(12, 0).unwrap().symbol, '·');
-    // Debug icon at y=1, x=12
     assert_eq!(buffer.get(12, 1).unwrap().symbol, '○');
-    // Info icon at y=2, x=12
     assert_eq!(buffer.get(12, 2).unwrap().symbol, '●');
-    // Warning icon at y=3, x=12
     assert_eq!(buffer.get(12, 3).unwrap().symbol, '⚠');
-    // Error icon at y=4, x=12
     assert_eq!(buffer.get(12, 4).unwrap().symbol, '✗');
-    // Fatal icon at y=5, x=12
     assert_eq!(buffer.get(12, 5).unwrap().symbol, '☠');
 }
 
@@ -1420,9 +1372,7 @@ fn test_richlog_render_zero_sized_area_with_entries() {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // The view scrolls in rows (#973)
-// ─────────────────────────────────────────────────────────────────────────
 
 /// Up used to count from the last entry, so the first presses after
 /// following changed nothing on screen.

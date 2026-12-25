@@ -146,7 +146,6 @@ impl Timer {
     /// Start the timer
     pub fn start(&mut self) {
         if self.state == TimerState::Paused {
-            // Resume from pause
             self.started_at = Some(crate::utils::clock::now());
             // `paused_remaining` stays: `update` counts down from it
             self.remaining_ms = self.paused_remaining.unwrap_or(self.remaining_ms);
@@ -294,7 +293,6 @@ impl Timer {
 
         let mut content = vstack();
 
-        // Title
         if let Some(title) = &self.title {
             content = content.child(Text::new(title).bold());
         }
@@ -302,7 +300,6 @@ impl Timer {
         // Time display
         let time_str = self.format_remaining();
         if self.large_digits {
-            // Use block characters for large display
             let digits = render_large_time(&time_str);
             for line in digits {
                 content = content.child(Text::new(line).fg(color));
@@ -357,7 +354,7 @@ impl_props_builders!(Timer);
 mod tests {
     use super::*;
 
-    // KEEP HERE: accesses private field remaining_ms
+    // In src, not tests/: `remaining_ms` is private
     #[test]
     fn test_timer_progress() {
         let mut timer = Timer::countdown(100);
@@ -367,7 +364,6 @@ mod tests {
         assert!((timer.progress() - 0.5).abs() < 0.01);
     }
 
-    // KEEP HERE: accesses private field remaining_ms
     #[test]
     fn test_timer_reset() {
         let mut timer = Timer::countdown(60);
@@ -379,7 +375,6 @@ mod tests {
         assert!(timer.started_at.is_some()); // Still running
     }
 
-    // KEEP HERE: accesses private field remaining_ms
     #[test]
     fn test_timer_reset_when_stopped() {
         let mut timer = Timer::countdown(60);
@@ -390,7 +385,6 @@ mod tests {
         assert!(timer.started_at.is_none()); // Not running
     }
 
-    // KEEP HERE: accesses private field remaining_ms
     #[test]
     fn test_timer_precise_keeps_the_minutes() {
         let mut timer = Timer::countdown(120).format(TimerFormat::Precise);
@@ -398,7 +392,6 @@ mod tests {
         assert_eq!(timer.format_remaining(), "01:05.500");
     }
 
-    // KEEP HERE: accesses private field remaining_ms, calls private format_ms
     #[test]
     fn test_timer_formats_as_the_stopwatch_does() {
         // Compact is left out on purpose: a countdown's "1h 23m" is coarser

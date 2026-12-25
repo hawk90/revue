@@ -37,12 +37,12 @@ fn test_simple_handler() {
 fn test_stop_propagation_in_handler() {
     let mut handler = EventHandler::new();
 
-    // Second handler should not be called (added first, called last due to reverse order)
+    // Added first, so called last (bubble runs in reverse order): not reached
     handler.on_bubble(|_, _| {
         panic!("This should not be called");
     });
 
-    // First handler stops propagation (added last, called first due to reverse order)
+    // Added last, so called first: stops propagation
     handler.on_bubble(|_, ctx| {
         ctx.stop_propagation();
         true
@@ -91,15 +91,12 @@ fn test_handler_removal() {
 
     assert_eq!(handler.handler_count(), 2);
 
-    // Remove first handler
     assert!(handler.remove(id1));
     assert_eq!(handler.handler_count(), 1);
 
-    // Try to remove again - should fail
     assert!(!handler.remove(id1));
     assert_eq!(handler.handler_count(), 1);
 
-    // Remove second handler
     assert!(handler.remove(id2));
     assert!(handler.is_empty());
 }
@@ -114,15 +111,12 @@ fn test_handler_removal_by_type() {
 
     assert_eq!(handler.handler_count(), 3);
 
-    // Remove bubble handler
     assert!(handler.remove(bubble_id));
     assert_eq!(handler.handler_count(), 2);
 
-    // Remove capture handler
     assert!(handler.remove(capture_id));
     assert_eq!(handler.handler_count(), 1);
 
-    // Remove simple handler
     assert!(handler.remove(simple_id));
     assert!(handler.is_empty());
 }
@@ -275,7 +269,6 @@ fn test_handler_returns_false_continues() {
         false
     });
 
-    // Second handler should still be called
     let called2 = called.clone();
     handler.on(move |_| {
         *called2.borrow_mut() += 1;
@@ -317,8 +310,6 @@ fn test_empty_handler_dispatch() {
     let ctx = handler.dispatch_with_context(&event);
     assert!(!ctx.is_handled());
 }
-
-// =============================================================================
 
 #[test]
 fn a_handler_of_any_one_kind_makes_it_not_empty() {

@@ -42,9 +42,7 @@ pub const PALETTES: [ColorPalette; 5] = [
     ColorPalette::Pastel,
 ];
 
-// =========================================================================
 // Constructor and builder tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_new() {
@@ -125,7 +123,6 @@ fn test_color_picker_border_builder() {
 
     cp.render(&mut ctx);
 
-    // Verify border is present
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
 }
 
@@ -158,9 +155,7 @@ fn test_color_picker_chained_builders() {
     cp.render(&mut ctx);
 }
 
-// =========================================================================
 // Color management tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_set_color() {
@@ -175,9 +170,7 @@ fn test_color_picker_set_color() {
     assert_eq!(cp.get_color(), Color::rgb(128, 128, 128));
 }
 
-// =========================================================================
 // Hex string tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_hex_string() {
@@ -201,7 +194,6 @@ fn test_color_picker_hex_string() {
 fn test_color_picker_set_hex_valid() {
     let mut cp = ColorPicker::new();
 
-    // Valid hex codes
     assert!(cp.set_hex("FF0000"));
     assert_eq!(cp.get_color(), Color::RED);
 
@@ -242,22 +234,17 @@ fn test_color_picker_set_hex_invalid() {
 fn test_color_picker_set_hex_case_insensitive() {
     let mut cp = ColorPicker::new();
 
-    // Test uppercase
     assert!(cp.set_hex("FF0000"));
     assert_eq!(cp.get_color(), Color::RED);
 
-    // Test lowercase
     assert!(cp.set_hex("00ff00"));
     assert_eq!(cp.get_color(), Color::GREEN);
 
-    // Test mixed case
     assert!(cp.set_hex("#0000Ff"));
     assert_eq!(cp.get_color(), Color::BLUE);
 }
 
-// =========================================================================
 // Mode cycling tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_next_mode() {
@@ -288,31 +275,18 @@ fn test_color_picker_mode_cycle_complete() {
     assert_eq!(cp.hex_string(), "#0A141E");
 }
 
-// =========================================================================
-// Palette tests
-// =========================================================================
-
-// Note: ColorPalette's colors() and grid_size() methods are private,
-// so we can't directly test them. We test palettes indirectly through
-// the ColorPicker's rendering and behavior.
-
-// =========================================================================
 // Keyboard handling - Palette mode
-// =========================================================================
 
 #[test]
 fn test_handle_key_palette_right() {
     let mut cp = ColorPicker::new();
     let initial_color = cp.get_color();
 
-    // Start with first color (WHITE for Basic palette)
     cp.handle_key(&Key::Right);
-    // Should have changed color
     assert_ne!(cp.get_color(), initial_color);
 
     let second_color = cp.get_color();
     cp.handle_key(&Key::Right);
-    // Should have changed again
     assert_ne!(cp.get_color(), second_color);
 }
 
@@ -320,13 +294,11 @@ fn test_handle_key_palette_right() {
 fn test_handle_key_palette_left() {
     let mut cp = ColorPicker::new();
 
-    // Move right twice
     cp.handle_key(&Key::Right);
     cp.handle_key(&Key::Right);
 
     let color_at_2 = cp.get_color();
 
-    // Move back
     cp.handle_key(&Key::Left);
     let color_after_first_left = cp.get_color();
     assert_ne!(color_after_first_left, color_at_2);
@@ -341,7 +313,7 @@ fn test_handle_key_palette_left_at_start() {
     let mut cp = ColorPicker::new();
     let initial_color = cp.get_color();
 
-    // Should stay at first color
+    // already at the first color
     let handled = cp.handle_key(&Key::Left);
     assert!(handled);
     assert_eq!(cp.get_color(), initial_color);
@@ -351,7 +323,7 @@ fn test_handle_key_palette_left_at_start() {
 fn test_handle_key_palette_up() {
     let mut cp = ColorPicker::new();
 
-    // Move to second row (index 8 for Basic palette with 8 columns)
+    // To the second row: Basic has 8 columns
     for _ in 0..8 {
         cp.handle_key(&Key::Right);
     }
@@ -359,7 +331,7 @@ fn test_handle_key_palette_up() {
     let color_in_second_row = cp.get_color();
 
     cp.handle_key(&Key::Up);
-    // Should move up by column count (8)
+    // Only that the color changed, not that it is the one a row up
     assert_ne!(cp.get_color(), color_in_second_row);
 }
 
@@ -367,12 +339,11 @@ fn test_handle_key_palette_up() {
 fn test_handle_key_palette_down() {
     let mut cp = ColorPicker::new();
 
-    // Move to second column
     cp.handle_key(&Key::Right);
     let color_in_first_row = cp.get_color();
 
     cp.handle_key(&Key::Down);
-    // Should move down by column count (8)
+    // Only that the color changed, not that it is the one a row down
     assert_ne!(cp.get_color(), color_in_first_row);
 }
 
@@ -395,12 +366,11 @@ fn test_handle_key_palette_vim_keys() {
 fn test_handle_key_palette_tab() {
     let mut cp = ColorPicker::new();
 
-    // Tab should cycle mode
     let handled = cp.handle_key(&Key::Tab);
     assert!(handled);
 
-    // After cycling, navigation behavior should change
-    // (RGB mode adjusts RGB values instead of palette selection)
+    // Only that Tab is taken; the mode is checked in
+    // test_color_picker_all_modes_with_key_input
 }
 
 #[test]
@@ -408,7 +378,6 @@ fn test_handle_key_palette_unknown() {
     let mut cp = ColorPicker::new();
     let initial_color = cp.get_color();
 
-    // Unknown keys should be ignored
     let handled = cp.handle_key(&Key::Char('x'));
     assert!(!handled);
     assert_eq!(cp.get_color(), initial_color);
@@ -418,9 +387,7 @@ fn test_handle_key_palette_unknown() {
     assert_eq!(cp.get_color(), initial_color);
 }
 
-// =========================================================================
 // Keyboard handling - RGB mode
-// =========================================================================
 
 #[test]
 fn test_handle_key_rgb_left_right_changes_color() {
@@ -429,11 +396,9 @@ fn test_handle_key_rgb_left_right_changes_color() {
 
     let initial_color = cp.get_color();
 
-    // Left/right should modify color in RGB mode
     let handled = cp.handle_key(&Key::Right);
     assert!(handled);
 
-    // Color should have changed
     assert_ne!(cp.get_color(), initial_color);
 }
 
@@ -469,17 +434,15 @@ fn test_handle_key_rgb_boundaries() {
 
     let _maxed_color = cp.get_color();
 
-    // Try to increase beyond max
+    // Past the maximum first: nothing to add to 255
     for _ in 0..20 {
         cp.handle_key(&Key::Right);
     }
-    // Decrease multiple times - RGB mode modifies one component at a time
     for _ in 0..100 {
         cp.handle_key(&Key::Left);
     }
-    // Only the active component saturates at 0, others remain
+    // Red, the active channel, stops at 0
     assert_eq!(cp.get_color().r, 0);
-    // G and B may stay at 255 depending on which component was active
 }
 
 #[test]
@@ -489,13 +452,12 @@ fn test_handle_key_rgb_vim_keys() {
 
     let _initial_color = cp.get_color();
 
-    // Test vim keys
     let handled = cp.handle_key(&Key::Char('l'));
     assert!(handled);
     let _initial = cp.get_color();
 
     cp.handle_key(&Key::Char('h'));
-    // Should move back toward original
+    // Only that the keys are taken; the colors are not checked
 }
 
 #[test]
@@ -506,12 +468,10 @@ fn test_handle_key_rgb_tab() {
     let handled = cp.handle_key(&Key::Tab);
     assert!(handled);
 
-    // Tab should cycle to HSL mode
+    // Only that Tab is taken, not the mode it leads to
 }
 
-// =========================================================================
 // Keyboard handling - HSL mode
-// =========================================================================
 
 #[test]
 fn test_handle_key_hsl_left_right_changes_color() {
@@ -521,11 +481,9 @@ fn test_handle_key_hsl_left_right_changes_color() {
 
     let initial_color = cp.get_color();
 
-    // Left/right should modify color in HSL mode
     let handled = cp.handle_key(&Key::Right);
     assert!(handled);
 
-    // Color should have changed
     assert_ne!(cp.get_color(), initial_color);
 }
 
@@ -565,12 +523,10 @@ fn test_handle_key_hsl_tab() {
     let handled = cp.handle_key(&Key::Tab);
     assert!(handled);
 
-    // Tab should cycle to Hex mode
+    // Only that Tab is taken, not the mode it leads to
 }
 
-// =========================================================================
 // Keyboard handling - Hex mode
-// =========================================================================
 
 #[test]
 fn test_handle_key_hex_input() {
@@ -581,7 +537,6 @@ fn test_handle_key_hex_input() {
 
     let _initial_color = cp.get_color();
 
-    // Input hex digits
     let handled = cp.handle_key(&Key::Char('F'));
     assert!(handled);
 
@@ -600,7 +555,6 @@ fn test_handle_key_hex_input() {
     let handled = cp.handle_key(&Key::Char('0'));
     assert!(handled);
 
-    // After 6 chars, should parse and set color
     assert_eq!(cp.get_color(), Color::RED);
 }
 
@@ -611,12 +565,10 @@ fn test_handle_key_hex_lowercase() {
     cp.next_mode();
     cp.next_mode(); // Switch to Hex mode
 
-    // Test lowercase input
     for c in "ff0000".chars() {
         cp.handle_key(&Key::Char(c));
     }
 
-    // Should still parse correctly
     assert_eq!(cp.get_color(), Color::RED);
 }
 
@@ -627,18 +579,16 @@ fn test_handle_key_hex_backspace() {
     cp.next_mode();
     cp.next_mode(); // Switch to Hex mode
 
-    // Input some characters
     for c in "FF000".chars() {
         cp.handle_key(&Key::Char(c));
     }
 
     let color_before = cp.get_color();
 
-    // Backspace should remove last character
     let handled = cp.handle_key(&Key::Backspace);
     assert!(handled);
 
-    // Color should not have changed (incomplete hex)
+    // five digits are not a color yet
     assert_eq!(cp.get_color(), color_before);
 }
 
@@ -649,12 +599,12 @@ fn test_handle_key_hex_enter() {
     cp.next_mode();
     cp.next_mode(); // Switch to Hex mode
 
-    // Input incomplete hex
     for c in "FF00".chars() {
         cp.handle_key(&Key::Char(c));
     }
 
-    // Enter should try to parse (and fail due to incomplete input)
+    // Enter is taken, though four digits are no color; the color is not
+    // checked
     let handled = cp.handle_key(&Key::Enter);
     assert!(handled);
 }
@@ -666,18 +616,15 @@ fn test_handle_key_hex_max_length() {
     cp.next_mode();
     cp.next_mode(); // Switch to Hex mode
 
-    // Add 6 characters
     for c in "FF0000".chars() {
         cp.handle_key(&Key::Char(c));
     }
 
     let color_six = cp.get_color();
 
-    // Try to add more - should be ignored
     let handled = cp.handle_key(&Key::Char('0'));
     assert!(handled);
 
-    // Color should remain the same
     assert_eq!(cp.get_color(), color_six);
 }
 
@@ -690,7 +637,6 @@ fn test_handle_key_hex_invalid_chars() {
 
     let initial_color = cp.get_color();
 
-    // Non-hex characters should be ignored
     let handled = cp.handle_key(&Key::Char('G'));
     assert!(!handled);
 
@@ -709,12 +655,10 @@ fn test_handle_key_hex_valid_hex_chars() {
     cp.next_mode();
     cp.next_mode(); // Switch to Hex mode
 
-    // Test all valid hex characters
     for c in "0123456789ABCDEFabcdef".chars() {
         let handled = cp.handle_key(&Key::Char(c));
         assert!(handled);
     }
-    // Should process without panicking
 }
 
 #[test]
@@ -727,12 +671,10 @@ fn test_handle_key_hex_tab() {
     let handled = cp.handle_key(&Key::Tab);
     assert!(handled);
 
-    // Tab should cycle back to Palette mode
+    // Only that Tab is taken, not the mode it leads to
 }
 
-// =========================================================================
 // Rendering tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_render_palette_mode() {
@@ -793,7 +735,6 @@ fn test_color_picker_render_with_border() {
 
     cp.render(&mut ctx);
 
-    // Check for border corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
     assert_eq!(buffer.get(39, 0).unwrap().symbol, '┐');
     assert_eq!(buffer.get(0, 11).unwrap().symbol, '└');
@@ -908,9 +849,7 @@ fn test_color_picker_render_all_palettes() {
     }
 }
 
-// =========================================================================
 // CSS integration tests
-// =========================================================================
 
 #[test]
 fn test_color_picker_css_id() {
@@ -977,12 +916,7 @@ fn test_color_picker_combined_with_classes() {
     cp.render(&mut ctx);
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
-
-// Note: ColorPicker doesn't implement Clone, so we can't test that.
-// The widget would need to derive Clone for this functionality.
 
 #[test]
 fn test_color_picker_multiple_mode_cycles() {
@@ -1015,14 +949,14 @@ fn test_color_picker_rgb_saturating_arithmetic() {
     let mut cp = ColorPicker::new().color(Color::rgb(250, 0, 0));
     cp.next_mode(); // RGB mode
 
-    // Test at boundary - should not overflow
+    // Must not overflow at 255; no color is checked here
     for _ in 0..20 {
         cp.handle_key(&Key::Right);
     }
 
     let _color = cp.get_color();
 
-    // Test at minimum - should not underflow
+    // Nor underflow at 0
     for _ in 0..100 {
         cp.handle_key(&Key::Left);
     }
@@ -1087,14 +1021,10 @@ fn test_color_picker_all_builder_combinations() {
                 .palette(palette)
                 .color(Color::rgb(128, 64, 192));
 
-            // Verify it was constructed successfully
             assert_eq!(cp.get_color(), Color::rgb(128, 64, 192));
         }
     }
 }
-
-// Note: ColorPicker doesn't implement Debug, so we can't test that.
-// The widget would need to derive Debug for this functionality.
 
 #[test]
 fn test_color_picker_render_with_all_options() {
@@ -1113,7 +1043,6 @@ fn test_color_picker_render_with_all_options() {
 
     cp.render(&mut ctx);
 
-    // Verify border is present
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
 }
 
@@ -1146,7 +1075,6 @@ fn test_color_picker_navigation_with_different_palettes() {
 fn test_color_picker_color_transitions() {
     let mut cp = ColorPicker::new();
 
-    // Test various color transitions
     cp.set_color(Color::RED);
     assert_eq!(cp.get_color(), Color::RED);
 
@@ -1216,9 +1144,7 @@ fn test_color_picker_all_modes_with_key_input() {
     }
 }
 
-// =========================================================================
 // #1020: the preview leaves the mode's rows; the drawn grid is the key grid
-// =========================================================================
 
 /// In the smallest area that draws (4 rows) the sliders and the hex line
 /// keep their rows: no preview over them. With 5 rows it fits below.

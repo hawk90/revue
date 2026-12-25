@@ -16,9 +16,7 @@ fn test_area() -> Rect {
     Rect::new(0, 0, 20, 10)
 }
 
-// =========================================================================
 // Constructor tests
-// =========================================================================
 
 #[test]
 fn test_render_context_new() {
@@ -80,9 +78,7 @@ fn test_transition_or() {
     assert_eq!(ctx.transition_or("nonexistent", 1.0), 1.0);
 }
 
-// =========================================================================
 // State check tests
-// =========================================================================
 
 #[test]
 fn test_is_focused_no_state() {
@@ -127,9 +123,7 @@ fn test_is_disabled() {
     assert!(ctx.is_disabled());
 }
 
-// =========================================================================
 // Drawing tests
-// =========================================================================
 
 #[test]
 fn test_draw_char() {
@@ -344,9 +338,7 @@ fn test_clear() {
     let mut ctx = RenderContext::new(&mut buffer, test_area());
     let color = Color::rgb(255, 255, 255);
 
-    // First fill with content
     ctx.fill(0, 0, 3, 2, '#', color);
-    // Then clear
     ctx.clear(0, 0, 3, 2);
 
     for y in 0..2 {
@@ -436,9 +428,7 @@ fn test_draw_text_underline() {
         .contains(Modifier::UNDERLINE));
 }
 
-// =========================================================================
 // Progress bar tests
-// =========================================================================
 
 #[test]
 fn test_draw_progress_bar() {
@@ -471,7 +461,6 @@ fn test_draw_progress_bar_clamp() {
     let mut buffer = test_buffer();
     let mut ctx = RenderContext::new(&mut buffer, test_area());
 
-    // Test progress > 1.0 is clamped
     let config = ProgressBarConfig {
         x: 0,
         y: 0,
@@ -507,7 +496,6 @@ fn test_draw_progress_bar_zero() {
 
     ctx.draw_progress_bar(&config);
 
-    // Should be all empty
     for i in 0..10 {
         assert_eq!(buffer.get(i, 0).unwrap().symbol, '░');
     }
@@ -544,12 +532,10 @@ fn test_draw_progress_bar_labeled() {
 
     ctx.draw_progress_bar_labeled(0, 0, 5, 0.5, color);
 
-    // Should have label " 50%"
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
     assert_eq!(buffer.get(1, 0).unwrap().symbol, '5');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '0');
     assert_eq!(buffer.get(3, 0).unwrap().symbol, '%');
-    // Should have opening bracket
     assert_eq!(buffer.get(4, 0).unwrap().symbol, '[');
     // 50% of 5 width = 2-3 filled
     assert_eq!(buffer.get(6, 0).unwrap().symbol, '█');
@@ -563,7 +549,6 @@ fn test_draw_progress_bar_labeled_zero() {
 
     ctx.draw_progress_bar_labeled(0, 0, 5, 0.0, color);
 
-    // Should have label "  0%"
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '0');
 }
 
@@ -575,7 +560,6 @@ fn test_draw_progress_bar_labeled_full() {
 
     ctx.draw_progress_bar_labeled(0, 0, 5, 1.0, color);
 
-    // Should have label "100%"
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '1');
     assert_eq!(buffer.get(1, 0).unwrap().symbol, '0');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '0');
@@ -590,13 +574,10 @@ fn test_draw_progress_bar_labeled_clamp() {
     // Test that values > 1.0 are clamped
     ctx.draw_progress_bar_labeled(0, 0, 5, 1.5, color);
 
-    // Should show 100%
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '1');
 }
 
-// =========================================================================
 // CSS integration tests
-// =========================================================================
 
 #[test]
 fn test_css_background_no_style() {
@@ -830,9 +811,7 @@ fn test_css_gap_with_style() {
     assert_eq!(ctx.css_gap(), Some(10));
 }
 
-// =========================================================================
 // Segment drawing tests
-// =========================================================================
 
 #[test]
 fn test_draw_segments() {
@@ -894,9 +873,7 @@ fn test_draw_text_selectable_not_selected() {
     assert!(!buffer.get(0, 0).unwrap().modifier.contains(Modifier::BOLD));
 }
 
-// =========================================================================
 // Metric color tests
-// =========================================================================
 
 #[test]
 fn test_metric_color() {
@@ -912,9 +889,7 @@ fn test_metric_color() {
     );
 }
 
-// =========================================================================
 // CSS integration tests
-// =========================================================================
 
 #[test]
 fn test_css_color_no_style() {
@@ -941,9 +916,7 @@ fn test_css_visible() {
     assert!(ctx.css_visible());
 }
 
-// =========================================================================
 // Focus ring tests
-// =========================================================================
 
 #[test]
 fn test_draw_focus_ring_solid() {
@@ -1028,9 +1001,7 @@ fn test_invert_colors() {
     assert_eq!(cell.bg, Some(fg));
 }
 
-// =========================================================================
 // Additional shape tests
-// =========================================================================
 
 #[test]
 fn test_draw_box_no_top() {
@@ -1068,7 +1039,6 @@ fn test_draw_header_line() {
     let parts = &[("Test", text_color)];
     ctx.draw_header_line(0, 0, 10, parts, border);
 
-    // Should have corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╭');
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '╮');
 }
@@ -1084,7 +1054,6 @@ fn test_draw_header_line_multiple_parts() {
     let parts = &[("A", color1), ("B", color2)];
     ctx.draw_header_line(0, 0, 10, parts, border);
 
-    // Should have text drawn
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'A');
     assert_eq!(buffer.get(3, 0).unwrap().symbol, 'B');
 }
@@ -1109,10 +1078,8 @@ fn test_draw_box_titled() {
 
     ctx.draw_box_titled(0, 0, 10, 3, "Title", color);
 
-    // Should have corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╭');
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '╮');
-    // Should have title text
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'T');
     assert_eq!(buffer.get(3, 0).unwrap().symbol, 'i');
 }
@@ -1135,7 +1102,6 @@ fn test_draw_box_titled_single() {
 
     ctx.draw_box_titled_single(0, 0, 10, 3, "Title", color);
 
-    // Should have single-line corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '┐');
 }
@@ -1148,14 +1114,11 @@ fn test_draw_box_titled_double() {
 
     ctx.draw_box_titled_double(0, 0, 10, 3, "Title", color);
 
-    // Should have double-line corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╔');
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '╗');
 }
 
-// =========================================================================
 // Offset area tests — verify relative coords translate correctly
-// =========================================================================
 
 fn offset_buffer() -> Buffer {
     Buffer::new(20, 10)
@@ -1220,9 +1183,7 @@ fn test_set_get_with_offset() {
     let cell = ctx.get(2, 1).unwrap();
     assert_eq!(cell.symbol, 'Z');
 
-    // Verify via the buffer directly. `drop(ctx)` used to stand here to end
-    // the borrow, but `RenderContext` has no `Drop` - the borrow already ends
-    // at its last use above, which is what actually frees `buffer`.
+    // Verify via the buffer directly
     assert_eq!(buffer.get(7, 4).unwrap().symbol, 'Z');
 }
 
@@ -1284,9 +1245,7 @@ fn test_fill_bg_with_offset() {
     assert_eq!(buffer.get(8, 3).unwrap().bg, None);
 }
 
-// =========================================================================
 // Clipping (overflow: hidden) tests
-// =========================================================================
 
 #[test]
 fn test_clip_none_allows_all() {
@@ -1385,7 +1344,7 @@ fn test_clip_get_mut() {
 
 /// Every text primitive honors the clip, not just `set` and `put_str`: a
 /// `Button` label (`draw_text_bg`) given an area below an `overflow: hidden`
-/// box used to paint outside it (`tests/e2e/config_matrix.rs`).
+/// box must not paint outside it (`tests/e2e/config_matrix.rs`).
 #[test]
 fn test_clip_text_primitives() {
     type Draw = fn(&mut RenderContext);
@@ -1467,9 +1426,7 @@ fn test_is_clipped() {
     assert!(ctx.is_clipped(5, 8));
 }
 
-// =========================================================================
 // Wide characters at the edge of the coordinate space
-// =========================================================================
 
 /// An area pressed against `u16::MAX` on the x axis, lying outside a small
 /// buffer (as the widget matrix places it).

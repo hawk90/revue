@@ -3,9 +3,7 @@
 use super::types::BracketMatch;
 
 impl super::CodeEditor {
-    // =========================================================================
     // Bracket Matching
-    // =========================================================================
 
     /// Find matching bracket at cursor
     pub fn find_matching_bracket(&self) -> Option<BracketMatch> {

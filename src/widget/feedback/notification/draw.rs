@@ -118,7 +118,6 @@ impl NotificationCenter {
         frame.top(ctx, y);
         let mut current_y = y + 1;
 
-        // Title line (if present)
         if let Some(ref title) = notification.title {
             self.draw_title(ctx, &frame, current_y, notification, title);
             current_y += 1;
@@ -127,13 +126,12 @@ impl NotificationCenter {
         self.draw_message(ctx, &frame, current_y, notification);
         current_y += 1;
 
-        // Progress line (if present)
         if let Some(progress) = notification.progress {
             draw_progress(ctx, &frame, current_y, progress);
             current_y += 1;
         }
 
-        // Action line (if present): the label, bracketed and right-aligned
+        // The label, bracketed and right-aligned
         if let Some(ref action) = notification.action {
             draw_action(ctx, &frame, current_y, action);
             current_y += 1;
@@ -153,14 +151,12 @@ impl NotificationCenter {
     ) {
         frame.open_row(ctx, y);
 
-        // Icon
         let mut content_x = frame.x + 1;
         if self.show_icons {
             frame.icon(ctx, content_x, y, notification.level.icon());
             content_x += 2;
         }
 
-        // Title text
         frame.text(ctx, content_x, y, title, Modifier::BOLD);
 
         frame.close_row(ctx, y);
@@ -184,7 +180,6 @@ impl NotificationCenter {
             content_x += 2;
         }
 
-        // Message text
         frame.text(ctx, content_x, y, &notification.message, Modifier::empty());
 
         frame.close_row(ctx, y);
@@ -236,7 +231,6 @@ fn draw_progress(ctx: &mut RenderContext, frame: &Frame, y: u16, progress: f64) 
     let (x, width) = (frame.x, frame.width);
     frame.open_row(ctx, y);
 
-    // Progress bar
     let bar_width = width - 4;
     let filled = (progress * bar_width as f64).round() as u16;
     for dx in 0..bar_width {

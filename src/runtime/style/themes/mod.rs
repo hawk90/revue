@@ -220,7 +220,8 @@ pub mod gruvbox {
 
 /// High Contrast Dark theme colors
 ///
-/// WCAG AAA compliant dark theme with maximum contrast for accessibility.
+/// Dark theme with high contrast for accessibility: on the primary background
+/// every color meets WCAG AAA (7:1) except `ERROR` (5.8:1).
 pub mod high_contrast_dark {
     use crate::style::Color;
 
@@ -255,7 +256,8 @@ pub mod high_contrast_dark {
 
 /// High Contrast Light theme colors
 ///
-/// WCAG AAA compliant light theme with maximum contrast for accessibility.
+/// Light theme with high contrast for accessibility: on the primary background
+/// every color meets WCAG AAA (7:1) except `ERROR` (5.9:1) and `WARNING` (3.8:1).
 pub mod high_contrast_light {
     use crate::style::Color;
 
@@ -384,9 +386,9 @@ pub enum BuiltinTheme {
     Gruvbox,
     /// Catppuccin - Soothing pastels
     Catppuccin,
-    /// High Contrast Dark - WCAG AAA accessibility theme
+    /// High Contrast Dark - accessibility theme
     HighContrastDark,
-    /// High Contrast Light - WCAG AAA accessibility theme
+    /// High Contrast Light - accessibility theme
     HighContrastLight,
 }
 

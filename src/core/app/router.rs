@@ -87,7 +87,6 @@ impl Route {
             pattern_parts.iter().zip(path_parts.iter()).enumerate()
         {
             if let Some(param_name) = pattern_part.strip_prefix(':') {
-                // Parameter
                 params.insert(param_name.to_string(), path_part.to_string());
             } else if let Some(rest) = pattern_part.strip_prefix('*') {
                 // Wildcard: the rest of the path when last, else one segment
@@ -223,7 +222,9 @@ impl Router {
         self.routes.push(route);
     }
 
-    /// Set default route for unmatched paths
+    /// Set the path [`push`](Self::push) goes to when no route matches
+    ///
+    /// [`replace`](Self::replace) and [`reset`](Self::reset) do not use it.
     pub fn default(mut self, path: impl Into<String>) -> Self {
         self.default_route = Some(path.into());
         self
@@ -292,11 +293,12 @@ impl Router {
     }
 
     /// Navigate to a path
+    ///
+    /// Returns `false` and stays put if no route matches or a guard refuses.
     pub fn push(&mut self, path: impl Into<String>) -> bool {
         let path = path.into();
         let (path, query) = parse_path_and_query(&path);
 
-        // Find matching route
         let (final_path, _route, params) = match self.match_route(&path) {
             Some((r, p)) => (path.clone(), r, p),
             None => {
@@ -312,7 +314,6 @@ impl Router {
             }
         };
 
-        // Check guards
         if !self.check_guards(&final_path, &params) {
             return false;
         }
@@ -322,14 +323,12 @@ impl Router {
         // Truncate forward history
         self.history.truncate(self.position + 1);
 
-        // Add new entry
         let entry = HistoryEntry::new(&final_path)
             .with_params(params)
             .with_query(query);
         self.history.push(entry);
         self.position = self.history.len() - 1;
 
-        // Notify listeners
         let event = NavigationEvent::Push {
             from,
             to: final_path,
@@ -340,6 +339,8 @@ impl Router {
     }
 
     /// Replace current route
+    ///
+    /// Returns `false` and stays put if no route matches or a guard refuses.
     pub fn replace(&mut self, path: impl Into<String>) -> bool {
         let path = path.into();
         let (path, query) = parse_path_and_query(&path);
@@ -773,9 +774,7 @@ mod tests {
         assert_eq!(route.meta.get("role"), Some(&"admin".to_string()));
     }
 
-    // =========================================================================
     // Additional router tests
-    // =========================================================================
 
     #[test]
     fn test_route_new_with_string() {
@@ -842,7 +841,6 @@ mod tests {
     #[test]
     fn test_route_matches_empty_path() {
         let route = Route::new("/", "root");
-        // Empty path should match root
         assert!(route.matches("").is_some());
     }
 
@@ -851,7 +849,6 @@ mod tests {
         let route = Route::new("/users", "users");
         // Trailing slash adds an empty segment, so it doesn't match
         let result = route.matches("/users/");
-        // Empty path part causes mismatch
         assert!(result.is_none() || result.unwrap().is_empty());
     }
 
@@ -987,12 +984,11 @@ mod tests {
         let mut router = Router::new().route("/", "home").route("/next", "next");
 
         router.on_navigate(|event| {
-            // Just verify the event can be received
             let _ = event;
         });
 
         router.push("/next");
-        // Test passes if closure is called without panic
+        // Nothing checks that the closure runs
     }
 
     #[test]

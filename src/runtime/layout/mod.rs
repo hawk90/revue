@@ -4,11 +4,11 @@
 //!
 //! # Features
 //!
-//! - **Flexbox Layout**: Full CSS flexbox implementation optimized for TUI
+//! - **Flexbox Layout**: A subset of CSS flexbox (direction, justify, align-items, grow, gap)
 //! - **Grid Layout**: CSS Grid-style 2D layout system
 //! - **Block Layout**: Simple block-based layout for containers
 //! - **Responsive**: Breakpoint-based responsive layout support
-//! - **Integer Coordinates**: All calculations use integer cells (no floating point)
+//! - **Integer Coordinates**: Every resulting position and size is in whole cells
 //!
 //! # Quick Start
 //!
@@ -184,7 +184,6 @@ pub fn merge_rects(rects: &[Rect]) -> Vec<Rect> {
         let mut current = remaining.remove(0);
         let mut changed = true;
 
-        // Keep merging until no more overlaps
         while changed {
             changed = false;
             let mut i = 0;

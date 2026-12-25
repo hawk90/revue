@@ -32,7 +32,6 @@ pub(super) fn draw_frame_from(
         put(x, 0, styled(chars.horizontal, fg, bg));
     }
 
-    // Top right corner
     put(width - 1, 0, styled(chars.top_right, fg, bg));
 
     // Left and right borders
@@ -73,7 +72,6 @@ pub fn draw_border(
 
     let chars = border_type.chars();
 
-    // Top-left corner
     buffer.set(area.x, area.y, styled(chars.top_left, fg, bg));
 
     draw_frame_from(1, area.width, area.height, &chars, fg, bg, |x, y, cell| {

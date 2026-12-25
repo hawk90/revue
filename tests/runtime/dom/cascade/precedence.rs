@@ -48,9 +48,7 @@ fn css_with_background(color: Color) -> revue::style::Style {
     style
 }
 
-// ---------------------------------------------------------------------------
 // The order itself
-// ---------------------------------------------------------------------------
 
 #[test]
 fn the_stylesheet_beats_the_widgets_default() {
@@ -76,9 +74,7 @@ fn the_default_is_used_when_nothing_else_says_anything() {
     assert_eq!(state.resolve_fg(None, GREEN), GREEN);
 }
 
-// ---------------------------------------------------------------------------
 // Where `disabled` sits
-// ---------------------------------------------------------------------------
 
 /// The change: the grey is the bottom row, not the top one.
 #[test]
@@ -125,9 +121,7 @@ fn an_inline_override_beats_the_disabled_grey_too() {
     assert_eq!(state.resolve_fg(None, GREEN), BLUE);
 }
 
-// ---------------------------------------------------------------------------
 // Interaction effects
-// ---------------------------------------------------------------------------
 
 /// A disabled widget does not react to the pointer, so it takes the resolved
 /// colors without the hover/press tint. That part of the short-circuit was
@@ -175,9 +169,7 @@ fn a_disabled_widget_still_takes_the_stylesheets_colors() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // Through the real pipeline
-// ---------------------------------------------------------------------------
 
 struct Form {
     disabled: bool,

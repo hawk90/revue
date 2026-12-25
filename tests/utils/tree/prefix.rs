@@ -3,9 +3,7 @@
 use revue::utils::tree::tree_chars;
 use revue::utils::tree::TreePrefix;
 
-// =========================================================================
 // tree_chars constants tests
-// =========================================================================
 
 #[test]
 fn test_tree_chars_branch() {
@@ -27,9 +25,7 @@ fn test_tree_chars_space() {
     assert_eq!(tree_chars::SPACE, "  ");
 }
 
-// =========================================================================
 // TreePrefix construction tests
-// =========================================================================
 
 #[test]
 fn test_tree_prefix_new() {
@@ -51,9 +47,7 @@ fn test_tree_prefix_clone() {
     assert_eq!(cloned.depth(), 1);
 }
 
-// =========================================================================
 // TreePrefix depth tests
-// =========================================================================
 
 #[test]
 fn test_tree_prefix_depth() {
@@ -90,9 +84,7 @@ fn test_tree_prefix_depth_after_clear() {
     assert_eq!(prefix.depth(), 0);
 }
 
-// =========================================================================
 // TreePrefix prefix tests
-// =========================================================================
 
 #[test]
 fn test_tree_prefix_root_level() {
@@ -141,9 +133,7 @@ fn test_tree_prefix_two_levels() {
     assert_eq!(result, "│   ├─");
 }
 
-// =========================================================================
 // TreePrefix continuation tests
-// =========================================================================
 
 #[test]
 fn test_tree_prefix_continuation_root() {
@@ -169,9 +159,7 @@ fn test_tree_prefix_continuation_mixed_levels() {
     assert_eq!(result, "│     ");
 }
 
-// =========================================================================
 // TreePrefix pop tests
-// =========================================================================
 
 #[test]
 fn test_tree_prefix_pop() {
@@ -191,9 +179,7 @@ fn test_tree_prefix_pop_empty() {
     assert_eq!(prefix.depth(), 0);
 }
 
-// =========================================================================
 // TreePrefix clear tests
-// =========================================================================
 
 #[test]
 fn test_tree_prefix_clear() {
@@ -207,9 +193,7 @@ fn test_tree_prefix_clear() {
     assert_eq!(prefix.depth(), 0);
 }
 
-// =========================================================================
 // Complex tree structure tests
-// =========================================================================
 
 #[test]
 fn test_tree_prefix_complex_structure() {

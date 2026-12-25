@@ -21,9 +21,7 @@ fn response(status: u16, body: &str) -> HttpResponse {
     }
 }
 
-// =========================================================================
 // Construction and builders
-// =========================================================================
 
 #[test]
 fn test_http_client_new() {
@@ -121,9 +119,7 @@ fn test_http_client_request_mut() {
     assert_eq!(client.request().body, "payload");
 }
 
-// =========================================================================
 // State changes
-// =========================================================================
 
 #[test]
 fn test_http_client_set_url() {
@@ -237,9 +233,7 @@ fn test_http_client_clear() {
     assert_eq!(client.request().url(), "https://example.com");
 }
 
-// =========================================================================
 // Scroll
-// =========================================================================
 
 /// The scroll is bounded by the shown view's lines (#973): with no response
 /// there is nothing to scroll.
@@ -266,9 +260,7 @@ fn test_http_client_scroll() {
     assert_eq!(client.body_scroll_for_testing(), 0);
 }
 
-// =========================================================================
 // History
-// =========================================================================
 
 /// A client that has sent `urls` in order.
 fn sent(urls: &[&str]) -> HttpClient {

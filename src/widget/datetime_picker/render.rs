@@ -121,7 +121,6 @@ pub trait Rendering {
         let header_x = x + (width.saturating_sub(display_width_u16(&header))) / 2;
         self.draw_text(ctx, header_x, y, &header, self.header_fg(), true);
 
-        // Day headers
         let day_headers = match self.first_day() {
             FirstDayOfWeek::Sunday => "Su Mo Tu We Th Fr Sa",
             FirstDayOfWeek::Monday => "Mo Tu We Th Fr Sa Su",
@@ -171,10 +170,8 @@ pub trait Rendering {
         let field_fg = self
             .field_fg()
             .unwrap_or_else(|| ctx.css_color(Color::WHITE));
-        // Draw time label
         self.draw_text(ctx, x, y, "Time:", LIGHT_GRAY, false);
 
-        // Draw time fields with highlighting
         let field_y = y + 1;
         let mut field_x = x;
 
@@ -207,7 +204,6 @@ pub trait Rendering {
         );
         field_x += 2;
 
-        // Colon
         self.draw_text(ctx, field_x, field_y, ":", field_fg, false);
         field_x += 1;
 

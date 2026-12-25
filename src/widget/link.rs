@@ -87,7 +87,7 @@ impl Link {
             focused: false,
             disabled: false,
             tooltip: None,
-            osc8: true, // Enable by default
+            osc8: true,
             props: WidgetProps::new(),
         }
     }
@@ -249,13 +249,12 @@ impl View for Link {
         let mut text = Text::new(display);
 
         // The URL goes on the cells, and the terminal writer wraps the run in
-        // OSC 8. Pasting the escape sequence into the text instead made each
-        // of its bytes a cell, written one by one between cursor moves.
+        // OSC 8. An escape sequence in the text itself would take a cell for
+        // each of its bytes, written one by one between cursor moves.
         if self.osc8 && !self.disabled {
             text = text.hyperlink(&self.url);
         }
 
-        // Apply colors
         let fg = if self.disabled {
             Some(PLACEHOLDER_FG)
         } else if self.focused {
@@ -272,7 +271,6 @@ impl View for Link {
             text = text.bg(bg);
         }
 
-        // Apply underline for underline style
         if self.style == LinkStyle::Underline && !self.disabled {
             text = text.underline();
         }

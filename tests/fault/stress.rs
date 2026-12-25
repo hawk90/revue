@@ -7,13 +7,11 @@ use revue::layout::Rect;
 use revue::render::Buffer;
 use revue::widget::{RenderContext, Text, View};
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Large buffer stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_large_buffer_creation() {
-    // 500x200 = 100,000 cells - reasonable large terminal
+    // 100,000 cells, a large terminal
     let buf = Buffer::new(500, 200);
     assert_eq!(buf.width(), 500);
     assert_eq!(buf.height(), 200);
@@ -27,13 +25,10 @@ fn test_buffer_fill_large_area() {
     assert_eq!(buf.get(0, 0).unwrap().symbol, 'X');
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // CSS parsing stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_css_many_rules() {
-    // Generate 500 CSS rules
     let mut css = String::new();
     for i in 0..500 {
         css.push_str(&format!(
@@ -59,7 +54,6 @@ fn test_css_long_selector_chain() {
 
 #[test]
 fn test_css_many_declarations() {
-    // Single rule with many declarations
     let mut css = String::from(".heavy {\n");
     for i in 0..100 {
         css.push_str(&format!("  padding: {};\n", i));
@@ -86,29 +80,25 @@ fn test_css_many_variables() {
     assert_eq!(sheet.variables.len(), 100);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Widget rendering stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_render_many_text_widgets() {
     let mut buf = Buffer::new(80, 24);
 
-    // Render 100 text widgets sequentially
     for i in 0..100 {
         let text = Text::new(format!("Line {}", i));
         let row_area = Rect::new(0, (i % 24) as u16, 80, 1);
         let mut ctx = RenderContext::new(&mut buf, row_area);
         text.render(&mut ctx);
     }
-    // Should not panic
+    // Checks only that this does not panic
 }
 
 #[test]
 fn test_deep_nested_stack() {
     use revue::widget::vstack;
 
-    // Build deeply nested stack (10 levels)
     let mut widget: Box<dyn View> = Box::new(Text::new("Leaf"));
     for _ in 0..10 {
         widget = Box::new(vstack().child(widget));
@@ -118,18 +108,15 @@ fn test_deep_nested_stack() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buf, area);
     widget.render(&mut ctx);
-    // Should not stack overflow
+    // Checks only that this does not overflow the stack
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Data widget stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_csv_viewer_large_dataset() {
     use revue::widget::CsvViewer;
 
-    // Generate 1000-row CSV
     let mut csv = String::from("Name,Age,City,Score\n");
     for i in 0..1000 {
         csv.push_str(&format!(
@@ -178,9 +165,7 @@ fn test_csv_viewer_search_large() {
     assert_eq!(viewer.match_count(), 1);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Scroll stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_scroll_view_large_content() {
@@ -191,16 +176,13 @@ fn test_scroll_view_large_content() {
     scroll.scroll_to_top();
     assert_eq!(scroll.offset(), 0);
 
-    // Rapid scrolling
     for _ in 0..1000 {
         scroll.scroll_down(10, 24);
     }
     assert!(scroll.offset() <= 10000 - 24);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Command palette stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_command_palette_many_commands() {
@@ -217,15 +199,13 @@ fn test_command_palette_many_commands() {
     palette.show();
     assert_eq!(palette.filtered.len(), 500);
 
-    // Filter should work efficiently
+    // Which commands match is not checked, only that some do and some do not
     palette.set_query("42");
     assert!(palette.filtered.len() < 500);
     assert!(!palette.filtered.is_empty()); // "Command Number 42" etc.
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Sortable list stress tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_sortable_list_many_items() {
@@ -235,22 +215,18 @@ fn test_sortable_list_many_items() {
     let mut list = SortableList::new(items);
     assert_eq!(list.items().len(), 1000);
 
-    // Navigate to end
     for _ in 0..1000 {
         list.select_next();
     }
     assert_eq!(list.selected(), Some(999));
 
-    // Move last item up repeatedly
     for _ in 0..10 {
         list.move_up();
     }
     assert_eq!(list.selected(), Some(989));
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Edge case: empty/zero inputs
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_empty_css() {
@@ -273,9 +249,7 @@ fn test_render_zero_area_no_panic() {
     text.render(&mut ctx);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Widget render skip tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 use revue::dom::WidgetMeta;
 
@@ -335,8 +309,8 @@ fn test_needs_render_skips_in_stack() {
         stack.render(&mut ctx);
     }
 
-    // Verify stack renders without panic when children have needs_render = false
-    // The key test is that no panic occurs and layout offsets are still correct
+    // Checks only that this does not panic: the counters move into the stack,
+    // so whether `never` was skipped is not asserted
 }
 
 #[test]

@@ -1,7 +1,4 @@
 //! Screen widget integration tests
-//!
-//! Screen 위젯의 통합 테스트입니다.
-//! 멀티 스크린 내비게이션 및 스크린 스택 관리 기능을 테스트합니다.
 
 // The transition API is deprecated (#845); its tests stay until 4.0
 #![allow(deprecated)]
@@ -12,13 +9,10 @@ use revue::render::Buffer;
 use revue::widget::traits::{RenderContext, StyledView, View};
 use revue::widget::{screen, screen_stack, Screen, ScreenStack, ScreenTransition};
 
-// =============================================================================
-// Constructor Tests - 생성자 테스트
-// =============================================================================
+// Constructor tests
 
 #[test]
 fn test_screen_new() {
-    // 기본 Screen 생성 테스트
     let s = Screen::new("home");
     assert_eq!(s.id, "home");
     assert_eq!(s.title, "home");
@@ -27,26 +21,21 @@ fn test_screen_new() {
 
 #[test]
 fn test_screen_default_title() {
-    // ID와 동일한 기본 타이틀 설정 테스트
     let s = Screen::new("settings");
     assert_eq!(s.title, "settings");
 }
 
 #[test]
 fn test_screen_helper() {
-    // screen() 헬퍼 함수 테스트
     let s = screen("dashboard");
     assert_eq!(s.id, "dashboard");
     assert_eq!(s.title, "dashboard");
 }
 
-// =============================================================================
-// Builder Method Tests - 빌더 메서드 테스트
-// =============================================================================
+// Builder method tests
 
 #[test]
 fn test_screen_title_builder() {
-    // 커스텀 타이틀 설정 테스트
     let s = Screen::new("home").title("My Home");
     assert_eq!(s.id, "home");
     assert_eq!(s.title, "My Home");
@@ -54,21 +43,18 @@ fn test_screen_title_builder() {
 
 #[test]
 fn test_screen_modal_builder() {
-    // 모달 설정 테스트
     let s = Screen::new("alert").modal();
     assert!(s.modal);
 }
 
 #[test]
 fn test_screen_not_modal_by_default() {
-    // 기본값은 모달이 아님
     let s = Screen::new("normal");
     assert!(!s.modal);
 }
 
 #[test]
 fn test_screen_data_builder() {
-    // 데이터 설정 테스트
     let s = Screen::new("detail")
         .data("user_id", "123")
         .data("username", "test_user");
@@ -80,7 +66,6 @@ fn test_screen_data_builder() {
 
 #[test]
 fn test_screen_builder_chain() {
-    // 빌더 체이닝 테스트
     let s = Screen::new("profile")
         .title("User Profile")
         .modal()
@@ -92,13 +77,10 @@ fn test_screen_builder_chain() {
     assert_eq!(s.get_data("user_id"), Some(&"456".to_string()));
 }
 
-// =============================================================================
-// ScreenStack Constructor Tests - ScreenStack 생성자 테스트
-// =============================================================================
+// ScreenStack constructor tests
 
 #[test]
 fn test_screen_stack_new() {
-    // ScreenStack 생성 테스트
     let stack = ScreenStack::new();
     assert_eq!(stack.depth(), 0);
     assert!(!stack.can_go_back());
@@ -107,27 +89,22 @@ fn test_screen_stack_new() {
 
 #[test]
 fn test_screen_stack_default() {
-    // Default trait 테스트
     let stack = ScreenStack::default();
     assert_eq!(stack.depth(), 0);
 }
 
 #[test]
 fn test_screen_stack_helper() {
-    // screen_stack() 헬퍼 함수 테스트
     let stack = screen_stack();
     assert_eq!(stack.depth(), 0);
 }
 
-// =============================================================================
-// ScreenStack Builder Tests - ScreenStack 빌더 테스트
-// =============================================================================
+// ScreenStack builder tests
 
 #[test]
 fn test_screen_stack_transition_builder() {
-    // 전환 애니메이션 설정 테스트
     let stack = ScreenStack::new().transition(ScreenTransition::SlideRight);
-    // transition 설정이 적용되었는지 확인하기 위해 render 호출
+    // Only must not panic; the transition is not checked
     let mut buffer = Buffer::new(20, 10);
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -136,7 +113,6 @@ fn test_screen_stack_transition_builder() {
 
 #[test]
 fn test_screen_stack_all_transitions() {
-    // 모든 전환 애니메이션 타입 테스트
     let transitions = [
         ScreenTransition::None,
         ScreenTransition::SlideRight,
@@ -156,13 +132,11 @@ fn test_screen_stack_all_transitions() {
 
 #[test]
 fn test_screen_stack_register() {
-    // 렌더러 등록 테스트
     let stack = ScreenStack::new().register("home", |screen, ctx| {
-        // Simple render callback
         let _ = (screen, ctx);
     });
 
-    // 등록된 스택이 정상적으로 생성됨
+    // Only must not panic; that the renderer runs is not checked
     let mut buffer = Buffer::new(20, 10);
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -171,7 +145,6 @@ fn test_screen_stack_register() {
 
 #[test]
 fn test_screen_stack_register_multiple() {
-    // 여러 렌더러 등록 테스트
     let stack = ScreenStack::new()
         .register("home", |screen, ctx| {
             let _ = (screen, ctx);
@@ -189,13 +162,10 @@ fn test_screen_stack_register_multiple() {
     stack.render(&mut ctx);
 }
 
-// =============================================================================
-// Push/Pop Tests - 푸시/팝 테스트
-// =============================================================================
+// Push and pop tests
 
 #[test]
 fn test_screen_stack_push_single() {
-    // 단일 스크린 푸시 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
 
@@ -205,7 +175,6 @@ fn test_screen_stack_push_single() {
 
 #[test]
 fn test_screen_stack_push_multiple() {
-    // 여러 스크린 푸시 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("settings"));
@@ -217,7 +186,6 @@ fn test_screen_stack_push_multiple() {
 
 #[test]
 fn test_screen_stack_pop() {
-    // 스크린 팝 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("settings"));
@@ -231,7 +199,6 @@ fn test_screen_stack_pop() {
 
 #[test]
 fn test_screen_stack_pop_returns_screen() {
-    // 팝이 스크린을 반환하는지 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     let screen = Screen::new("test").title("Test Screen");
@@ -246,7 +213,6 @@ fn test_screen_stack_pop_returns_screen() {
 
 #[test]
 fn test_screen_stack_cannot_pop_last_screen() {
-    // 마지막 스크린은 팝할 수 없음
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
 
@@ -257,20 +223,16 @@ fn test_screen_stack_cannot_pop_last_screen() {
 
 #[test]
 fn test_screen_stack_pop_empty() {
-    // 빈 스택에서 팝 테스트
     let mut stack = ScreenStack::new();
     let result = stack.pop();
     assert!(result.is_none());
     assert_eq!(stack.depth(), 0);
 }
 
-// =============================================================================
-// Pop To Tests - 특정 스크린까지 팝 테스트
-// =============================================================================
+// Pop-to tests
 
 #[test]
 fn test_screen_stack_pop_to() {
-    // 특정 스크린까지 팝 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("a"));
@@ -285,7 +247,6 @@ fn test_screen_stack_pop_to() {
 
 #[test]
 fn test_screen_stack_pop_to_current() {
-    // 현재 스크린으로 팝 테스트 (아무것도 팝되지 않음)
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("settings"));
@@ -297,19 +258,17 @@ fn test_screen_stack_pop_to_current() {
 
 #[test]
 fn test_screen_stack_pop_to_nonexistent() {
-    // 존재하지 않는 스크린으로 팝 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("settings"));
 
     let _popped = stack.pop_to("nonexistent");
-    // home까지만 팝됨
+    // Pops down to the first screen, `home`
     assert_eq!(stack.current().unwrap().id, "home");
 }
 
 #[test]
 fn test_screen_stack_pop_to_root() {
-    // 루트까지 팝 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("a"));
@@ -324,7 +283,6 @@ fn test_screen_stack_pop_to_root() {
 
 #[test]
 fn test_screen_stack_pop_to_root_single_screen() {
-    // 단일 스크린에서 루트로 팝 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
 
@@ -333,13 +291,10 @@ fn test_screen_stack_pop_to_root_single_screen() {
     assert_eq!(stack.depth(), 1);
 }
 
-// =============================================================================
-// Replace Tests - 스크린 교체 테스트
-// =============================================================================
+// Replace tests
 
 #[test]
 fn test_screen_stack_replace() {
-    // 현재 스크린 교체 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("old"));
@@ -352,7 +307,6 @@ fn test_screen_stack_replace() {
 
 #[test]
 fn test_screen_stack_replace_single() {
-    // 단일 스크린 교체 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("old"));
 
@@ -362,13 +316,10 @@ fn test_screen_stack_replace_single() {
     assert_eq!(stack.current().unwrap().id, "new");
 }
 
-// =============================================================================
-// Query Tests - 쿼리 메서드 테스트
-// =============================================================================
+// Query tests
 
 #[test]
 fn test_screen_stack_current() {
-    // current() 메서드 테스트
     let mut stack = ScreenStack::new();
     assert!(stack.current().is_none());
 
@@ -381,7 +332,6 @@ fn test_screen_stack_current() {
 
 #[test]
 fn test_screen_stack_current_mut() {
-    // current_mut() 메서드 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
 
@@ -394,7 +344,6 @@ fn test_screen_stack_current_mut() {
 
 #[test]
 fn test_screen_stack_get() {
-    // get() 메서드로 특정 스크린 조회 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("settings"));
@@ -408,7 +357,6 @@ fn test_screen_stack_get() {
 
 #[test]
 fn test_screen_stack_contains() {
-    // contains() 메서드 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("settings"));
@@ -420,7 +368,6 @@ fn test_screen_stack_contains() {
 
 #[test]
 fn test_screen_stack_depth() {
-    // depth() 메서드 테스트
     let mut stack = ScreenStack::new();
     assert_eq!(stack.depth(), 0);
 
@@ -436,7 +383,6 @@ fn test_screen_stack_depth() {
 
 #[test]
 fn test_screen_stack_can_go_back() {
-    // can_go_back() 메서드 테스트
     let mut stack = ScreenStack::new();
     assert!(!stack.can_go_back());
 
@@ -450,13 +396,10 @@ fn test_screen_stack_can_go_back() {
     assert!(!stack.can_go_back());
 }
 
-// =============================================================================
-// Navigation Tests - 내비게이션 테스트
-// =============================================================================
+// Navigation tests
 
 #[test]
 fn test_screen_stack_go_back() {
-    // go_back() 메서드 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("settings"));
@@ -468,7 +411,6 @@ fn test_screen_stack_go_back() {
 
 #[test]
 fn test_screen_stack_go_back_returns_false() {
-    // 뒤로 갈 수 없을 때 go_back() 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
 
@@ -478,7 +420,6 @@ fn test_screen_stack_go_back_returns_false() {
 
 #[test]
 fn test_screen_stack_go_back_multiple() {
-    // 여러 번 뒤로 가기 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("a"));
@@ -494,13 +435,10 @@ fn test_screen_stack_go_back_multiple() {
     assert_eq!(stack.current().unwrap().id, "home");
 }
 
-// =============================================================================
-// Key Handling Tests - 키 입력 처리 테스트
-// =============================================================================
+// Key handling tests
 
 #[test]
 fn test_screen_stack_handle_key_escape() {
-    // Escape 키로 뒤로 가기 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("settings"));
@@ -512,7 +450,6 @@ fn test_screen_stack_handle_key_escape() {
 
 #[test]
 fn test_screen_stack_handle_key_escape_no_back() {
-    // 뒤로 갈 수 없을 때 Escape 키 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
 
@@ -523,7 +460,6 @@ fn test_screen_stack_handle_key_escape_no_back() {
 
 #[test]
 fn test_screen_stack_handle_key_other() {
-    // 다른 키는 처리하지 않음
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("settings"));
@@ -535,27 +471,22 @@ fn test_screen_stack_handle_key_other() {
 
 #[test]
 fn test_screen_stack_handle_key_empty_stack() {
-    // 빈 스택에서 키 처리 테스트
     let mut stack = ScreenStack::new();
 
     let handled = stack.handle_key(&Key::Escape);
     assert!(!handled);
 }
 
-// =============================================================================
-// Transition Tests - 전환 애니메이션 테스트
-// =============================================================================
+// Transition tests
 
 #[test]
 fn test_screen_stack_update_transition() {
-    // 전환 애니메이션 업데이트 테스트 - 공개 API만 사용
     let mut stack = ScreenStack::new().transition(ScreenTransition::SlideRight);
     stack.push(Screen::new("home"));
 
-    // update_transition 호출이 정상적으로 작동하는지 확인
+    // Only must not panic; the transition is not checked
     stack.update_transition(0.1);
 
-    // 여러 번 호출해도 패닉하지 않음
     for _ in 0..10 {
         stack.update_transition(0.1);
     }
@@ -563,26 +494,23 @@ fn test_screen_stack_update_transition() {
 
 #[test]
 fn test_screen_stack_no_transition_by_default() {
-    // 기본 전환은 None - 렌더링 테스트로 확인
+    // Only must not panic; that the default is `None` is not checked
     let stack = ScreenStack::new();
     let mut buffer = Buffer::new(20, 10);
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    // 패닉 없이 렌더링됨
     stack.render(&mut ctx);
 }
 
 #[test]
 fn test_screen_stack_transition_starts_on_push() {
-    // 푸시 시 전환 시작 테스트 - 공개 API로만 확인
     let mut stack = ScreenStack::new().transition(ScreenTransition::SlideRight);
     stack.push(Screen::new("home"));
 
-    // update_transition 호출이 정상 작동
+    // Only must not panic; that a transition starts is not checked
     stack.update_transition(0.1);
 
-    // 렌더링도 정상 작동
     let mut buffer = Buffer::new(20, 10);
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -591,62 +519,55 @@ fn test_screen_stack_transition_starts_on_push() {
 
 #[test]
 fn test_screen_stack_transition_starts_on_pop() {
-    // 팝 시 전환 시작 테스트 - 공개 API로만 확인
     let mut stack = ScreenStack::new().transition(ScreenTransition::SlideRight);
     stack.push(Screen::new("home"));
     stack.push(Screen::new("settings"));
 
     stack.pop();
 
-    // update_transition 호출이 정상 작동
+    // Only must not panic; that a transition starts is not checked
     stack.update_transition(0.1);
 }
 
 #[test]
 fn test_screen_stack_no_transition_with_none() {
-    // None 전환은 애니메이션 없음 - 렌더링 테스트로 확인
     let mut stack = ScreenStack::new().transition(ScreenTransition::None);
     stack.push(Screen::new("home"));
 
-    // update_transition 호출해도 문제 없음
+    // Only must not panic; that nothing is animated is not checked
     stack.update_transition(0.1);
 
-    // 렌더링도 정상 작동
     let mut buffer = Buffer::new(20, 10);
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
     stack.render(&mut ctx);
 }
 
-// =============================================================================
-// Modal Screen Tests - 모달 스크린 테스트
-// =============================================================================
+// Modal screen tests
 
 #[test]
 fn test_screen_stack_modal_hides_below() {
-    // 모달 스크린이 아래 스크린을 가리는지 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home").title("Home Screen"));
     stack.push(Screen::new("modal").modal().title("Modal Screen"));
 
-    // 렌더링 테스트
     let mut buffer = Buffer::new(20, 10);
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    // 모달 스크린만 렌더링되어야 함
+    // Only must not panic: no renderer is registered, so that the modal
+    // hides `home` is not checked
     stack.render(&mut ctx);
 }
 
 #[test]
 fn test_screen_stack_multiple_modals() {
-    // 여러 모달 스크린 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("modal1").modal());
     stack.push(Screen::new("modal2").modal());
 
-    // 최상위 모달만 렌더링되어야 함
+    // Only must not panic; that just the top modal is drawn is not checked
     let mut buffer = Buffer::new(20, 10);
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -655,40 +576,34 @@ fn test_screen_stack_multiple_modals() {
 
 #[test]
 fn test_screen_stack_normal_after_modal() {
-    // 모달 후 일반 스크린 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("modal").modal());
     stack.push(Screen::new("normal"));
 
-    // 모달 위의 일반 스크린은 렌더링되어야 함
+    // Only must not panic; what is drawn is not checked
     let mut buffer = Buffer::new(20, 10);
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
     stack.render(&mut ctx);
 }
 
-// =============================================================================
-// Render Tests - 렌더링 테스트
-// =============================================================================
+// Render tests
 
 #[test]
 fn test_screen_stack_render_empty() {
-    // 빈 스택 렌더링 테스트
     let stack = ScreenStack::new();
     let mut buffer = Buffer::new(20, 10);
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     stack.render(&mut ctx);
-    // 패닉 없이 완료되어야 함
+    // Only must not panic
 }
 
 #[test]
 fn test_screen_stack_render_with_renderer() {
-    // 렌더러가 등록된 스택 렌더링 테스트
     let mut stack = ScreenStack::new().register("test", |screen, ctx| {
-        // 렌더러 내용
         let _ = (screen, ctx);
     });
     stack.push(Screen::new("test"));
@@ -702,7 +617,6 @@ fn test_screen_stack_render_with_renderer() {
 
 #[test]
 fn test_screen_stack_render_no_renderer() {
-    // 렌더러가 없는 스크린 렌더링 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("no_renderer"));
 
@@ -711,12 +625,11 @@ fn test_screen_stack_render_no_renderer() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     stack.render(&mut ctx);
-    // 패닉 없이 완료되어야 함
+    // Only must not panic
 }
 
 #[test]
 fn test_screen_stack_render_multiple_screens() {
-    // 여러 스크린 렌더링 테스트
     let mut stack = ScreenStack::new()
         .register("home", |screen, ctx| {
             let _ = (screen, ctx);
@@ -735,71 +648,59 @@ fn test_screen_stack_render_multiple_screens() {
     stack.render(&mut ctx);
 }
 
-// =============================================================================
-// History Tests - 히스토리 테스트
-// =============================================================================
+// History tests
 
 #[test]
 fn test_screen_stack_history_on_push() {
-    // 푸시 시 히스토리 기록 테스트 - 내비게이션이 작동하는지 확인
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("settings"));
 
-    // 뒤로 가기가 가능해야 함 (히스토리가 기록되었으므로)
+    // Possible because the push was recorded
     assert!(stack.can_go_back());
 }
 
 #[test]
 fn test_screen_stack_max_history() {
-    // 최대 히스토리 크기 테스트 - 같은 ID로 여러 번 푸시 후 정상 작동 확인
     let mut stack = ScreenStack::new();
 
-    // 같은 ID로 여러 번 푸시 (서로 다른 스크린 인스턴스)
+    // No history limit is checked
     for _ in 0..100 {
         stack.push(Screen::new("screen"));
     }
 
-    // 스택이 정상적으로 유지됨
     assert_eq!(stack.depth(), 100);
     assert!(stack.can_go_back());
 }
 
-// =============================================================================
-// View Trait Tests - View 트레이트 테스트
-// =============================================================================
+// View trait tests
 
 #[test]
 fn test_screen_widget_type() {
-    // Screen은 View를 구현하지 않으므로 ScreenStack 테스트
     let stack = ScreenStack::new();
     assert_eq!(stack.widget_type(), "ScreenStack");
 }
 
 #[test]
 fn test_screen_stack_view_id_none() {
-    // ID가 없는 경우 테스트
     let stack = ScreenStack::new();
     assert!(View::id(&stack).is_none());
 }
 
 #[test]
 fn test_screen_stack_view_id_some() {
-    // ID가 있는 경우 테스트
     let stack = ScreenStack::new().element_id("my-stack");
     assert_eq!(View::id(&stack), Some("my-stack"));
 }
 
 #[test]
 fn test_screen_stack_view_classes_empty() {
-    // 클래스가 없는 경우 테스트
     let stack = ScreenStack::new();
     assert!(View::classes(&stack).is_empty());
 }
 
 #[test]
 fn test_screen_stack_view_classes_with_values() {
-    // 클래스가 있는 경우 테스트
     let stack = ScreenStack::new().class("first").class("second");
     let classes = View::classes(&stack);
     assert_eq!(classes.len(), 2);
@@ -809,7 +710,6 @@ fn test_screen_stack_view_classes_with_values() {
 
 #[test]
 fn test_screen_stack_view_meta() {
-    // 메타데이터 테스트
     let stack = ScreenStack::new().element_id("test-id").class("test-class");
     let meta = stack.meta();
     assert_eq!(meta.widget_type, "ScreenStack");
@@ -817,9 +717,7 @@ fn test_screen_stack_view_meta() {
     assert!(meta.classes.contains("test-class"));
 }
 
-// =============================================================================
-// StyledView Trait Tests - StyledView 트레이트 테스트
-// =============================================================================
+// StyledView trait tests
 
 #[test]
 fn test_screen_stack_styled_view_set_id() {
@@ -856,9 +754,7 @@ fn test_screen_stack_styled_view_toggle_class() {
     assert!(!StyledView::has_class(&stack, "test"));
 }
 
-// =============================================================================
-// Builder Props Tests - 빌더 속성 테스트
-// =============================================================================
+// Builder props tests
 
 #[test]
 fn test_screen_stack_builder_element_id() {
@@ -881,20 +777,16 @@ fn test_screen_stack_builder_classes() {
     assert!(stack.has_class("third"));
 }
 
-// =============================================================================
-// ScreenTransition Enum Tests - ScreenTransition 열거형 테스트
-// =============================================================================
+// ScreenTransition tests
 
 #[test]
 fn test_screen_transition_default() {
-    // Default trait 테스트
     let transition = ScreenTransition::default();
     assert_eq!(transition, ScreenTransition::None);
 }
 
 #[test]
 fn test_screen_transition_partial_eq() {
-    // PartialEq 테스트
     assert_eq!(ScreenTransition::None, ScreenTransition::None);
     assert_eq!(ScreenTransition::SlideRight, ScreenTransition::SlideRight);
     assert_eq!(ScreenTransition::SlideUp, ScreenTransition::SlideUp);
@@ -907,7 +799,6 @@ fn test_screen_transition_partial_eq() {
 
 #[test]
 fn test_screen_transition_all_variants() {
-    // 모든 변형 테스트
     let transitions = [
         ScreenTransition::None,
         ScreenTransition::SlideRight,
@@ -925,13 +816,10 @@ fn test_screen_transition_all_variants() {
     }
 }
 
-// =============================================================================
-// Edge Cases - 엣지 케이스 테스트
-// =============================================================================
+// Edge cases
 
 #[test]
 fn test_screen_with_empty_id() {
-    // 빈 ID로 스크린 생성 테스트
     let s = Screen::new("");
     assert_eq!(s.id, "");
     assert_eq!(s.title, "");
@@ -939,14 +827,12 @@ fn test_screen_with_empty_id() {
 
 #[test]
 fn test_screen_with_special_characters() {
-    // 특수 문자가 포함된 ID 테스트
     let s = Screen::new("screen-with-special.chars_123");
     assert_eq!(s.id, "screen-with-special.chars_123");
 }
 
 #[test]
 fn test_screen_data_overwrite() {
-    // 데이터 덮어쓰기 테스트
     let s = Screen::new("test")
         .data("key", "value1")
         .data("key", "value2");
@@ -956,7 +842,6 @@ fn test_screen_data_overwrite() {
 
 #[test]
 fn test_screen_multiple_data_entries() {
-    // 여러 데이터 항목 테스트
     let s = Screen::new("test")
         .data("key1", "value1")
         .data("key2", "value2")
@@ -973,22 +858,19 @@ fn test_screen_multiple_data_entries() {
 
 #[test]
 fn test_screen_stack_push_same_id_multiple_times() {
-    // 동일 ID로 여러 번 푸시 테스트
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home").title("First"));
     stack.push(Screen::new("home").title("Second"));
     stack.push(Screen::new("home").title("Third"));
 
     assert_eq!(stack.depth(), 3);
-    // 모두 동일 ID지만 서로 다른 스크린
+    // Same id, separate screens
     assert_eq!(stack.current().unwrap().title, "Third");
 }
 
 #[test]
 fn test_screen_stack_large_depth() {
-    // 큰 깊이의 스택 테스트
     let mut stack = ScreenStack::new();
-    // ScreenId는 &'static str이므로 문자열 리터럴 사용
     let screen_ids: Vec<&'static str> = vec![
         "screen_0",
         "screen_1",
@@ -1102,7 +984,6 @@ fn test_screen_stack_large_depth() {
 
 #[test]
 fn test_screen_stack_pop_from_large_depth() {
-    // 큰 깊이에서 팝 테스트
     let mut stack = ScreenStack::new();
     let screen_ids: Vec<&'static str> = vec![
         "screen_0",
@@ -1171,7 +1052,7 @@ fn test_screen_stack_pop_from_large_depth() {
 
 #[test]
 fn test_screen_stack_replace_in_middle_of_stack() {
-    // 스택 중간에서 교체 테스트 (교체는 항상 현재 스크린에만 적용)
+    // `replace` changes only the current screen
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("middle"));
@@ -1186,12 +1067,11 @@ fn test_screen_stack_replace_in_middle_of_stack() {
 
 #[test]
 fn test_screen_stack_get_mut_not_available() {
-    // ScreenStack에는 current_mut만 있고 get_mut는 없음
+    // There is `current_mut` but no `get_mut`
     let mut stack = ScreenStack::new();
     stack.push(Screen::new("home"));
     stack.push(Screen::new("settings"));
 
-    // current_mut로만 접근 가능
     if let Some(screen) = stack.current_mut() {
         screen.title = "Updated".to_string();
     }
@@ -1200,7 +1080,6 @@ fn test_screen_stack_get_mut_not_available() {
 
 #[test]
 fn test_screen_stack_render_with_offset() {
-    // 오프셋이 있는 영역에서 렌더링 테스트
     let mut stack = ScreenStack::new().register("test", |screen, ctx| {
         let _ = (screen, ctx);
     });
@@ -1211,33 +1090,30 @@ fn test_screen_stack_render_with_offset() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     stack.render(&mut ctx);
-    // 패닉 없이 완료되어야 함
+    // Only must not panic
 }
 
 #[test]
 fn test_screen_stack_render_zero_size() {
-    // 크기가 0인 영역에서 렌더링 테스트
     let stack = ScreenStack::new();
     let mut buffer = Buffer::new(0, 0);
     let area = Rect::new(0, 0, 0, 0);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     stack.render(&mut ctx);
-    // 패닉 없이 완료되어야 함
+    // Only must not panic
 }
 
 #[test]
 fn test_screen_transition_completes() {
-    // 전환 애니메이션 완료 테스트 - 공개 API로만 확인
     let mut stack = ScreenStack::new().transition(ScreenTransition::Fade);
     stack.push(Screen::new("home"));
 
-    // 충분한 업데이트로 완료
+    // Enough updates to finish; only must not panic
     for _ in 0..100 {
         stack.update_transition(1.0);
     }
 
-    // 렌더링이 정상 작동
     let mut buffer = Buffer::new(20, 10);
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -1246,11 +1122,10 @@ fn test_screen_transition_completes() {
 
 #[test]
 fn test_screen_transition_update_zero_delta() {
-    // 델타가 0인 업데이트 테스트 - 공개 API로만 확인
     let mut stack = ScreenStack::new().transition(ScreenTransition::SlideRight);
     stack.push(Screen::new("home"));
 
-    // 0 델타로 업데이트해도 패닉하지 않음
+    // Only must not panic
     stack.update_transition(0.0);
     stack.update_transition(0.0);
     stack.update_transition(0.0);
@@ -1258,14 +1133,12 @@ fn test_screen_transition_update_zero_delta() {
 
 #[test]
 fn test_screen_with_unicode_title() {
-    // 유니코드 타이틀 테스트
     let s = Screen::new("test").title("한글 타이틀 🎉");
     assert_eq!(s.title, "한글 타이틀 🎉");
 }
 
 #[test]
 fn test_screen_with_unicode_data() {
-    // 유니코드 데이터 테스트
     let s = Screen::new("test")
         .data("emoji", "😀😃😄")
         .data("korean", "안녕하세요")

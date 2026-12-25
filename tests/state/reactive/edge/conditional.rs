@@ -32,20 +32,18 @@ fn test_conditional_dependency_tracking() {
     assert_eq!(result.load(Ordering::SeqCst), 10);
     assert_eq!(run_count.load(Ordering::SeqCst), 1);
 
-    // Change a - should trigger (we depend on it)
+    // The effect read a, so this runs it
     a.set(100);
     assert_eq!(result.load(Ordering::SeqCst), 100);
     assert!(run_count.load(Ordering::SeqCst) >= 2);
 
     let prev_count = run_count.load(Ordering::SeqCst);
 
-    // Change b - in current simple implementation, this will trigger
-    // because we track all reads during effect execution
+    // The last run did not read b, so this should not run the effect. Not
+    // asserted: the comparison below is thrown away.
     b.set(200);
-    // This may or may not trigger depending on implementation
     let _ = run_count.load(Ordering::SeqCst) >= prev_count;
 
-    // Change condition to false
     condition.set(false);
     assert_eq!(result.load(Ordering::SeqCst), 200);
 }

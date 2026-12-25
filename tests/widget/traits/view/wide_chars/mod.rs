@@ -68,7 +68,7 @@ fn assert_wide_then(buffer: &Buffer, wide: char, next: char) -> (u16, u16) {
     (x, y)
 }
 
-// ─── Stepper ────────────────────────────────────────────────────────────────
+// Stepper
 
 #[test]
 fn stepper_truncating_a_multibyte_title_does_not_panic() {
@@ -111,7 +111,7 @@ fn stepper_ascii_title_still_truncates_with_ellipsis() {
     assert_eq!(row_text(&buffer, 1).trim_end(), "Conf…");
 }
 
-// ─── Tooltip ────────────────────────────────────────────────────────────────
+// Tooltip
 
 fn tooltip(text: &str) -> Tooltip {
     Tooltip::new(text)
@@ -152,7 +152,7 @@ fn tooltip_ascii_title_unchanged() {
     assert_eq!(row_text(&buffer, y).trim_end(), "│ Info   │");
 }
 
-// ─── Popover ────────────────────────────────────────────────────────────────
+// Popover
 
 fn popover(content: &str) -> Popover {
     Popover::new(content).anchor(0, 0).open(true)
@@ -199,7 +199,7 @@ fn popover_ascii_size_unchanged() {
     assert_eq!(box_width(&buffer), 15);
 }
 
-// ─── Gauge ──────────────────────────────────────────────────────────────────
+// Gauge
 
 #[test]
 fn gauge_wide_title_takes_two_cells_per_glyph() {
@@ -216,7 +216,7 @@ fn gauge_ascii_title_unchanged() {
     assert!(row_text(&buffer, 0).starts_with("CPU "));
 }
 
-// ─── Diagram (mermaid) ──────────────────────────────────────────────────────
+// Diagram (mermaid)
 
 #[test]
 fn diagram_wide_title_and_label_take_two_cells_per_glyph() {
@@ -251,7 +251,7 @@ fn diagram_ascii_title_unchanged() {
     assert!(row_text(&buffer, 0).starts_with("Flow "));
 }
 
-// ─── MenuBar / ContextMenu ──────────────────────────────────────────────────
+// MenuBar / ContextMenu
 
 fn menu_bar() -> MenuBar {
     MenuBar::new()
@@ -310,7 +310,7 @@ fn context_menu_is_as_wide_as_its_widest_label_in_columns() {
     assert_wide_then(&buffer, '設', '定');
 }
 
-// ─── DiffViewer ─────────────────────────────────────────────────────────────
+// DiffViewer
 
 #[cfg(feature = "diff")]
 #[test]
@@ -327,7 +327,7 @@ fn diff_header_wide_names_take_two_cells_per_glyph() {
     assert_wide_then(&buffer, '🔄', 'n');
 }
 
-// ─── Switch / Slider ────────────────────────────────────────────────────────
+// Switch / Slider
 
 #[test]
 fn switch_wide_text_takes_two_cells_and_closes_after_it() {
@@ -358,7 +358,7 @@ fn slider_wide_label_takes_two_cells_and_track_follows() {
     assert_ne!(buffer.get(x + 3, 0).unwrap().symbol, ' ');
 }
 
-// ─── Charts ─────────────────────────────────────────────────────────────────
+// Charts
 
 #[test]
 fn pie_chart_wide_label_takes_two_cells_per_glyph() {
@@ -380,7 +380,7 @@ fn waveline_wide_label_takes_two_cells_per_glyph() {
     assert_wide_then(&buffer, '🔄', 'W');
 }
 
-// ─── Presentation ───────────────────────────────────────────────────────────
+// Presentation
 
 fn presentation_slide(slide: Slide) -> Presentation {
     Presentation::new()
@@ -430,7 +430,7 @@ fn presentation_ascii_slide_unchanged() {
     assert_eq!(row_text(&buffer, 6).trim_end(), "  abc");
 }
 
-// ─── MarkdownPresentation ───────────────────────────────────────────────────
+// MarkdownPresentation
 
 /// Length of the title separator: the first row (above the footer) drawn
 /// only in `─`.
@@ -470,7 +470,7 @@ fn markdown_presentation_ascii_separator_unchanged() {
     assert_eq!(separator_len(&buffer), 40);
 }
 
-// ─── AiStream ───────────────────────────────────────────────────────────────
+// AiStream
 
 fn ai_stream(text: &str) -> AiStream {
     let mut stream = AiStream::new();
@@ -502,7 +502,7 @@ fn ai_stream_ascii_wrap_unchanged() {
     assert_eq!(row_text(&buffer, 2).trim_end(), "hi");
 }
 
-// ─── Transition ─────────────────────────────────────────────────────────────
+// Transition
 
 #[test]
 fn transition_wide_text_takes_two_cells_per_glyph() {
@@ -529,7 +529,7 @@ fn transition_group_wide_items_take_two_cells_per_glyph() {
     assert_eq!(assert_wide_then(&buffer, '🔄', 'y'), (0, 1));
 }
 
-// ─── Collapsible ────────────────────────────────────────────────────────────
+// Collapsible
 
 #[test]
 fn collapsible_wide_title_and_content_take_two_cells_per_glyph() {
@@ -557,7 +557,7 @@ fn collapsible_ascii_unchanged() {
     assert_eq!(row_text(&buffer, 1).trim_end(), "│ abcdefg");
 }
 
-// ─── Canvas ─────────────────────────────────────────────────────────────────
+// Canvas
 
 #[test]
 fn canvas_wide_text_takes_two_cells_per_glyph() {
@@ -598,7 +598,7 @@ fn canvas_ascii_text_unchanged() {
     assert_eq!(row_text(&buffer, 0), " abcd");
 }
 
-// ─── StatusBar key hints ────────────────────────────────────────────────────
+// StatusBar key hints
 
 #[test]
 fn status_bar_key_hint_row_advances_by_columns() {

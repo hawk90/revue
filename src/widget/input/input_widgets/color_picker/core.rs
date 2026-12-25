@@ -123,11 +123,9 @@ impl ColorPicker {
     /// Set color and update all representations
     pub fn set_color(&mut self, color: Color) {
         self.color = color;
-        // Extract RGB from Color struct
         self.r = color.r;
         self.g = color.g;
         self.b = color.b;
-        // Calculate HSL
         let (h, s, l) = rgb_to_hsl(color);
         self.h = h;
         self.s = s;

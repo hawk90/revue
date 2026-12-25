@@ -1,11 +1,10 @@
 //! A ratchet: every widget that reports a DOM node should read its computed
 //! style.
 //!
-//! Half the widget library paints from its own fields and hardcoded palettes,
-//! so a rule that names a color reaches nothing - `F-5` from
-//! <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/findings-render-pipeline.md>. Wiring them is mechanical and
-//! proceeds by category; this keeps the work visible and stops it going
-//! backwards.
+//! Widgets that paint only from their own fields and hardcoded palettes ignore
+//! a rule that names a color - `F-5` from
+//! <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/findings-render-pipeline.md>.
+//! This keeps the ones left visible and stops the list growing.
 //!
 //! The check is at the source level: a widget's module must mention at least
 //! one way of reading a computed style. That cannot prove the value reaches a
@@ -15,7 +14,7 @@
 //!
 //! Every widget is checked, not just the first a file declares. Where one file
 //! declares several, only each widget's own `impl` blocks count for it - one
-//! of them reading CSS says nothing about its neighbour.
+//! of them reading CSS says nothing about its neighbor.
 //!
 //! **This test passing is not evidence a widget is styled.** That is not a
 //! hypothetical: `Slider` was once wired by resolving its color in the `render`

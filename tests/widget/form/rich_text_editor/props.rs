@@ -12,9 +12,7 @@ use super::{
 
 const LINK_FG: Color = Color::rgb(137, 180, 250);
 
-// =========================================================================
 // Keys
-// =========================================================================
 
 /// Typing keys: the shortcut characters (`#`, `-`, `*`, `>`, `1`, `.` and
 /// space) come often enough to turn lines into headings, quotes and lists.
@@ -260,9 +258,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // Selection
-// =========================================================================
 
 /// A step of the selection proptest: a key, a call that starts or extends
 /// the selection, or one that edits or replaces the blocks
@@ -330,9 +326,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // Dialogs
-// =========================================================================
 
 fn dialog_key() -> impl Strategy<Value = Key> {
     prop_oneof![
@@ -410,9 +404,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // The editor and the preview on the screen
-// =========================================================================
 
 /// A block: its type and its text. The text has no markdown markers of
 /// its own, so it parses back to the same block; `[`, `]`, `(`, `)` and `!`

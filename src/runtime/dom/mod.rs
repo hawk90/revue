@@ -1,7 +1,7 @@
 //! DOM (Document Object Model) system for widget styling
 //!
 //! Provides a DOM-like tree structure for CSS selector matching and style cascade.
-//! Enables Textual-like CSS styling with full selector support.
+//! Enables Textual-like CSS styling.
 //!
 //! # Overview
 //!
@@ -65,14 +65,21 @@
 //! | ID | `#submit` | Widget with id "submit" |
 //! | Universal | `*` | All widgets |
 //! | Pseudo-class | `:hover` | Widgets in hover state |
+//! | Attribute | `[disabled]`, `[id^=row]` | By `id`, `type`, `class` or a state |
 //! | Descendant | `.panel Button` | Buttons inside .panel |
 //! | Child | `.panel > Button` | Direct children of .panel |
+//! | Adjacent sibling | `.a + .b` | .b right after .a |
+//! | General sibling | `.a ~ .b` | Any .b after .a |
+//! | List | `.a, .b` | Either |
+//!
+//! `:not()` takes one pseudo-class. `:active` and `:empty` parse but never
+//! match: nothing sets those states.
 //!
 //! ## Selector Specificity
 //!
 //! Selectors are ranked by specificity (highest to lowest):
 //! 1. ID selectors (`#id`)
-//! 2. Class selectors (`.class`)
+//! 2. Class, attribute and pseudo-class selectors (`.class`, `[disabled]`, `:hover`)
 //! 3. Type selectors (`Button`)
 //! 4. Universal selectors (`*`)
 //!
@@ -120,15 +127,16 @@
 //! The style resolution process:
 //! 1. Parse CSS into stylesheet
 //! 2. Match selectors to DOM nodes
-//! 3. Sort by specificity
-//! 4. Apply declarations in order
-//! 5. Merge with inline styles
-//! 6. Inherit from parent
+//! 3. Sort the matching rules by specificity, then source order
+//! 4. Start from the values inherited from the parent
+//! 5. Apply declarations in order
+//! 6. Merge the inline style over them
 //!
 //! # Performance
 //!
 //! - Style resolution is cached per node
-//! - Selector matching uses optimized algorithms
+//! - Selectors are indexed by id, type and class, so a node checks only the
+//!   ones that could match it
 //! - Dirty tracking minimizes recomputation
 
 mod cascade;

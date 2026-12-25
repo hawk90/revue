@@ -12,11 +12,11 @@ pub struct VisualTestConfig {
     pub update_mode: bool,
     /// Tolerance for color differences (0-255)
     pub color_tolerance: u8,
-    /// Whether to generate diff images
+    /// Whether to write a text `.diff` file next to the golden file on a mismatch
     pub generate_diff: bool,
     /// Whether to fail on missing golden files
     pub fail_on_missing: bool,
-    /// Include style information (bold, italic, etc.)
+    /// Include style information (bold, italic, underline, dim)
     pub include_styles: bool,
     /// Include color information
     pub include_colors: bool,
@@ -83,7 +83,7 @@ pub enum VisualTestResult {
     Created,
     /// Golden file was updated
     Updated,
-    /// Test failed (differences found)
+    /// Never returned: a difference panics instead
     Failed,
 }
 
@@ -137,12 +137,10 @@ impl CapturedCell {
         include_styles: bool,
         include_colors: bool,
     ) -> bool {
-        // Symbol must match
         if self.symbol != other.symbol {
             return false;
         }
 
-        // Compare colors if enabled
         if include_colors {
             if !crate::testing::visual::comparison::colors_match(&self.fg, &other.fg, tolerance) {
                 return false;
@@ -152,7 +150,6 @@ impl CapturedCell {
             }
         }
 
-        // Compare styles if enabled
         !include_styles
             || (self.bold == other.bold
                 && self.italic == other.italic
@@ -227,7 +224,6 @@ impl VisualDiff {
         let total = self.differences.len();
         output.push_str(&format!("Found {} cell difference(s):\n\n", total));
 
-        // Show first 10 differences
         for (i, diff) in self.differences.iter().take(10).enumerate() {
             output.push_str(&format!(
                 "  {}. ({}, {}): '{}' -> '{}'\n",
@@ -238,7 +234,6 @@ impl VisualDiff {
                 diff.actual.symbol
             ));
 
-            // Show color diff if applicable
             if diff.actual.fg != diff.expected.fg {
                 output.push_str(&format!(
                     "     fg: {:?} -> {:?}\n",
@@ -271,9 +266,7 @@ impl std::fmt::Display for VisualDiff {
 mod tests {
     use super::*;
 
-    // =========================================================================
     // VisualTestConfig tests
-    // =========================================================================
 
     #[test]
     fn test_visual_test_config_default() {
@@ -290,7 +283,6 @@ mod tests {
     fn test_visual_test_config_with_dir() {
         let config = VisualTestConfig::with_dir("custom/path");
         assert_eq!(config.golden_dir, PathBuf::from("custom/path"));
-        // Other fields should have defaults
         assert!(config.include_styles);
     }
 
@@ -318,9 +310,7 @@ mod tests {
         assert!(!config.include_colors);
     }
 
-    // =========================================================================
     // VisualTestResult tests
-    // =========================================================================
 
     #[test]
     fn test_visual_test_result_variants() {
@@ -336,9 +326,7 @@ mod tests {
         assert_ne!(VisualTestResult::Passed, VisualTestResult::Failed);
     }
 
-    // =========================================================================
     // CapturedCell tests
-    // =========================================================================
 
     #[test]
     fn test_captured_cell_default() {
@@ -389,9 +377,7 @@ mod tests {
         assert!(!cell1.matches(&cell2, 0, false, true)); // Colors checked
     }
 
-    // =========================================================================
     // VisualDiff tests
-    // =========================================================================
 
     #[test]
     fn test_visual_diff_has_differences() {
@@ -502,9 +488,7 @@ mod tests {
         assert!(summary.contains("... and 5 more"));
     }
 
-    // =========================================================================
     // CellDiff tests
-    // =========================================================================
 
     #[test]
     fn test_cell_diff_fields() {

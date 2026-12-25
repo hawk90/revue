@@ -173,8 +173,10 @@ impl FormFieldBuilder {
 
     /// Match this field's value against another field
     ///
-    /// Useful for password confirmation fields.
-    /// The actual validation is set up when FormState is built.
+    /// Useful for password confirmation fields. The check is added when a
+    /// `FormState` is built; a field used on its own is not checked. If
+    /// `field_name` is unknown, or that field itself uses `matches`, no check
+    /// is added.
     pub fn matches(mut self, field_name: impl Into<String>) -> Self {
         self.matches_field = Some(field_name.into());
         self
@@ -191,7 +193,6 @@ impl FormFieldBuilder {
         let touched = signal(false);
         let validators = Arc::new(self.validators);
 
-        // Create computed errors that auto-update when value changes
         let value_for_errors = value.clone();
         let validators_for_errors = validators.clone();
         let match_signal_clone = match_signal.clone();
@@ -254,7 +255,7 @@ pub struct FormField {
     touched: Signal<bool>,
     /// Whether field is disabled
     pub disabled: bool,
-    /// Validators (kept for potential dynamic validation)
+    /// Validators (not read after the field is built)
     #[allow(dead_code)]
     validators: Arc<Vec<ValidatorFn>>,
 }
@@ -355,7 +356,9 @@ impl FormField {
         self.touched.set(true);
     }
 
-    /// Reset field to initial state
+    /// Empty the field and mark it untouched
+    ///
+    /// An initial value is not restored.
     pub fn reset(&self) {
         self.value.set(String::new());
         self.touched.set(false);

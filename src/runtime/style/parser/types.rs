@@ -55,7 +55,8 @@ impl StyleSheet {
         Self::default()
     }
 
-    /// Merge another stylesheet into this one
+    /// Merge another stylesheet into this one: its rules go last, and its
+    /// variables and @keyframes replace the ones with the same name
     pub fn merge(&mut self, other: StyleSheet) {
         self.rules.extend(other.rules);
         self.variables.extend(other.variables);
@@ -67,7 +68,8 @@ impl StyleSheet {
         self.variables.get(name).map(|s| s.as_str())
     }
 
-    /// Get rules matching a selector
+    /// Get the rules whose selector text is exactly `selector` (a rule for
+    /// `.a, .b` is not found under `.a`)
     pub fn rules(&self, selector: &str) -> Vec<&Rule> {
         self.rules
             .iter()
@@ -75,7 +77,7 @@ impl StyleSheet {
             .collect()
     }
 
-    /// Apply stylesheet to a base style for a given selector
+    /// Apply the rules [`rules`](Self::rules) finds for `selector` to a base style
     pub fn apply(&self, selector: &str, base: &crate::style::Style) -> crate::style::Style {
         let mut style = base.clone();
 

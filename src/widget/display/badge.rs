@@ -41,12 +41,12 @@ impl BadgeVariant {
 /// Badge shape
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum BadgeShape {
-    /// Rounded with space padding (default)
+    /// One blank column on each side (default)
     #[default]
     Rounded,
-    /// Square/rectangular
+    /// Drawn the same as `Rounded`
     Square,
-    /// Pill shape (extra rounded)
+    /// Two blank columns on each side
     Pill,
     /// Dot indicator
     Dot,
@@ -258,9 +258,8 @@ impl View for Badge {
 
         match self.shape {
             BadgeShape::Dot => {
-                // Just a colored dot
                 let mut cell = Cell::new('●');
-                cell.fg = Some(bg); // Use bg color as the dot color
+                cell.fg = Some(bg); // the dot is the badge's background color
                 ctx.set(0, 0, cell);
             }
             BadgeShape::Rounded | BadgeShape::Square | BadgeShape::Pill => {

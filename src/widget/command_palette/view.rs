@@ -49,13 +49,11 @@ impl View for CommandPalette {
         self.draw_rule(ctx, &layout, current_y, '╭', '╮');
         current_y += 1;
 
-        // Title (if present)
         if let Some(ref title) = self.title {
             self.draw_title(ctx, &layout, current_y, title);
             current_y += 1;
         }
 
-        // Search input line
         self.draw_search(ctx, &layout, current_y);
         current_y += 1;
 

@@ -56,12 +56,10 @@ pub struct Divider {
     orientation: Orientation,
     /// Style
     style: DividerStyle,
-    /// Color
     /// The color the builder named, if it named one.
     ///
-    /// `None` is not the same as `Some(DARK_GRAY)`. While this was a plain
-    /// `Color`, naming the default explicitly was indistinguishable from
-    /// saying nothing, so a stylesheet outranked a builder that had spoken.
+    /// `None` is not the same as `Some(DARK_GRAY)`: a stylesheet's color
+    /// applies only over `None`.
     color: Option<Color>,
     /// Label (centered in the divider)
     label: Option<String>,
@@ -280,7 +278,6 @@ impl View for Divider {
                     return;
                 }
 
-                // Draw the line
                 if let Some(label) = self.shown_label() {
                     // Line with label centered
                     let label_len = crate::utils::unicode::display_width_u16(label);
@@ -293,14 +290,11 @@ impl View for Divider {
                         // Left part
                         ctx.draw_hline(start_x, 0, label_start - start_x, line_char, color);
 
-                        // Space before label
                         ctx.draw_char(label_start, 0, ' ', color);
 
-                        // Label
                         let label_color = self.label_color.unwrap_or(color);
                         ctx.draw_text(label_start + 1, 0, label, label_color);
 
-                        // Space after label
                         ctx.draw_char(label_end - 1, 0, ' ', color);
 
                         // Right part
@@ -311,7 +305,6 @@ impl View for Divider {
                         ctx.draw_text_clipped(start_x, 0, label, label_color, end_x - start_x);
                     }
                 } else {
-                    // Simple line without label
                     ctx.draw_hline(start_x, 0, end_x - start_x, line_char, color);
                 }
             }

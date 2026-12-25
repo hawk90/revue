@@ -157,9 +157,7 @@ impl Sequence {
             return self.value;
         }
 
-        // Check if current step is complete
         while self.current_step < self.steps.len() && self.timer.is_finished() {
-            // Move to next step
             self.value = self.steps[self.current_step].target;
             self.current_step += 1;
 
@@ -167,14 +165,12 @@ impl Sequence {
                 self.timer = Timer::new(self.steps[self.current_step].duration);
                 self.timer.start();
             } else if self.repeat {
-                // Loop back to start
                 self.current_step = 0;
                 self.timer = Timer::new(self.steps[0].duration);
                 self.timer.start();
             }
         }
 
-        // Interpolate current step
         if self.current_step < self.steps.len() {
             let step = &self.steps[self.current_step];
             let prev_value = if self.current_step == 0 {

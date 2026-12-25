@@ -9,7 +9,7 @@ use crate::utils::accessibility::Priority;
 /// Global screen reader backend
 static BACKEND: OnceLock<ScreenReaderBackend> = OnceLock::new();
 
-/// Initialize the global backend
+/// Initialize the global backend (`backend_type` is ignored if there is one already)
 #[deprecated(
     since = "3.17.0",
     note = "platform screen-reader output is unsupported (#937): queue announcements with `revue::utils::announce` / `announce_now` and read them with `revue::utils::take_announcements`"
@@ -27,7 +27,7 @@ pub fn get_backend() -> &'static ScreenReaderBackend {
     BACKEND.get_or_init(|| ScreenReaderBackend::new(BackendType::Auto))
 }
 
-/// Set a custom backend (must be called before any other backend functions)
+/// Set a custom backend; returns `false`, changing nothing, if there is one already
 #[deprecated(
     since = "3.17.0",
     note = "platform screen-reader output is unsupported (#937): queue announcements with `revue::utils::announce` / `announce_now` and read them with `revue::utils::take_announcements`"
@@ -44,4 +44,3 @@ pub fn set_backend(backend: ScreenReaderBackend) -> bool {
 pub fn announce_to_screen_reader(message: impl Into<String>, priority: Priority) {
     get_backend().announce(message.into(), priority);
 }
-// All tests use only public functions from a11y::backend

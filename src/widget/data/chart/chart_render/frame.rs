@@ -6,9 +6,7 @@ use crate::render::Cell;
 use crate::style::Color;
 use crate::widget::traits::RenderContext;
 
-// ============================================================================
 // Title Rendering
-// ============================================================================
 
 /// Render a centered title at the top of the area, cut with `…` when it
 /// is wider than the area (#1681)
@@ -23,9 +21,7 @@ pub fn render_title(ctx: &mut RenderContext, area: Rect, title: Option<&str>, co
     1
 }
 
-// ============================================================================
 // Background Rendering
-// ============================================================================
 
 /// Fill area with background color
 ///
@@ -40,9 +36,7 @@ pub fn fill_background(ctx: &mut RenderContext, area: Rect, color: Color) {
     }
 }
 
-// ============================================================================
 // Chart Area Calculation
-// ============================================================================
 
 /// Calculate the chart area (excluding title, axes, legend)
 ///

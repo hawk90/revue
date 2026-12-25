@@ -43,7 +43,6 @@ pub fn compute_flex(
         FlexDirection::Column => (content_height, content_width),
     };
 
-    // Calculate total gaps
     let total_gaps = gap.saturating_mul(children.len().saturating_sub(1) as u16);
     let available_main = main_size.saturating_sub(total_gaps);
 
@@ -60,7 +59,6 @@ pub fn compute_flex(
             None => continue,
         };
 
-        // Collect flex_grow from child's flex props
         let grow = child.flex.flex_grow;
         child_flex_grows[i] = grow;
         total_grow += grow;
@@ -93,7 +91,6 @@ pub fn compute_flex(
     let remaining = available_main.saturating_sub(total_fixed);
 
     if total_grow > 0.0 && remaining > 0 {
-        // Distribute remaining space proportionally by flex_grow
         let grow_children: Vec<usize> = (0..children.len())
             .filter(|&i| child_flex_grows[i] > 0.0)
             .collect();
@@ -163,7 +160,6 @@ pub fn compute_flex(
     for (i, &child_id) in children.iter().enumerate() {
         let child_main = child_main_sizes[i];
 
-        // Calculate cross axis size
         let child = match tree.get(child_id) {
             Some(c) => c,
             None => continue,
@@ -191,10 +187,8 @@ pub fn compute_flex(
         };
         let child_cross = apply_cross_constraints(child, direction, child_cross, cross_size);
 
-        // Calculate cross axis offset based on alignment
         let cross_offset = compute_align_offset(align, cross_size, child_cross);
 
-        // Assign position based on direction
         let (x, y, w, h) = match direction {
             FlexDirection::Row => (
                 padding.left.saturating_add(main_pos),
@@ -210,12 +204,10 @@ pub fn compute_flex(
             ),
         };
 
-        // Update child's computed layout
         if let Some(child_mut) = tree.get_mut(child_id) {
             child_mut.computed = ComputedLayout::new(x, y, w, h);
         }
 
-        // Advance position
         main_pos = main_pos.saturating_add(child_main).saturating_add(gap);
         if i < children.len() - 1 {
             main_pos = main_pos.saturating_add(inter_gap);
@@ -321,7 +313,6 @@ mod tests {
     ) -> (LayoutTree, u64, Vec<u64>) {
         let mut tree = LayoutTree::new();
 
-        // Create parent
         let mut parent = LayoutNode {
             id: 1,
             ..Default::default()
@@ -427,7 +418,6 @@ mod tests {
             FlexDirection::Row,
         );
 
-        // Add gap
         if let Some(parent) = tree.get_mut(parent_id) {
             parent.flex.gap = 10;
         }
@@ -672,7 +662,6 @@ mod tests {
             FlexDirection::Column,
         );
 
-        // Set heights for column layout
         for &id in &child_ids {
             if let Some(node) = tree.get_mut(id) {
                 node.sizing.height = Size::Auto;
@@ -714,11 +703,11 @@ mod tests {
         compute_flex(&mut tree, 1, 100, 50);
     }
 
-    // ==================== Edge Case Tests ====================
+    // Edge Case Tests
 
     #[test]
     fn test_flex_no_auto_children() {
-        // Test that auto_count = 0 doesn't cause division by zero at line 87
+        // auto_count is 0 here: the equal split must not divide by it
         let mut tree = LayoutTree::new();
         let mut parent = LayoutNode {
             id: 1,
@@ -749,7 +738,6 @@ mod tests {
         tree.insert(parent);
         tree.set_root(1);
 
-        // No auto children - should not panic due to division by zero
         compute_flex(&mut tree, 1, 100, 50);
 
         let child1 = tree.get(2).unwrap();

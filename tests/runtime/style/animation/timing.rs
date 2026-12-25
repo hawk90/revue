@@ -30,9 +30,7 @@ fn x_anim() -> KeyframeAnimation {
         .keyframe(100, |k| k.set("x", 100.0))
 }
 
-// =============================================================================
 // KeyframeAnimation
-// =============================================================================
 
 #[test]
 fn test_keyframe_holds_at_zero_during_its_delay() {
@@ -171,9 +169,7 @@ fn test_keyframe_pause_and_resume_only_from_the_right_state() {
     assert_near(a.get("x"), 50.0);
 }
 
-// =============================================================================
 // Tween
-// =============================================================================
 
 #[test]
 fn test_tween_repeat_runs_the_same_way_again() {
@@ -227,9 +223,7 @@ fn test_tween_pause_holds_and_resume_goes_on() {
     assert_near(t.value(), 5.0);
 }
 
-// =============================================================================
 // AnimationGroup and Choreographer
-// =============================================================================
 
 #[test]
 fn test_group_update_before_start_does_nothing() {
@@ -382,9 +376,7 @@ fn test_choreographer_starts_and_updates_a_named_group() {
     assert!(c.is_completed("g"));
 }
 
-// =============================================================================
 // Timing from a fixed start (#1889, #1890, #1891, #1894)
-// =============================================================================
 
 #[test]
 fn test_keyframe_waits_its_delay_once() {
@@ -673,9 +665,7 @@ fn test_sequential_group_leaves_a_paused_animation_paused() {
     assert_near(group.animations_mut()[1].get("x"), 50.0);
 }
 
-// =============================================================================
 // get_if_in_effect: the fill modes, as in CSS (#1910)
-// =============================================================================
 
 /// `x_anim` with a 100 ms delay and the given fill, started
 fn delayed(fill: AnimationFillMode) -> KeyframeAnimation {
@@ -927,9 +917,7 @@ fn test_animation_completes_when_every_tween_has() {
     assert!(anim.is_completed());
 }
 
-// =============================================================================
 // Keyframes that set only some properties (#1969)
-// =============================================================================
 
 #[test]
 fn test_keyframe_interpolates_a_property_only_between_frames_that_set_it() {

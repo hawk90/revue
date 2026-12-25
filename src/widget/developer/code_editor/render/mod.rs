@@ -33,9 +33,7 @@ fn selected(selection: Option<((usize, usize), (usize, usize))>, line: usize, co
 }
 
 impl CodeEditor {
-    // =========================================================================
     // Rendering Helpers
-    // =========================================================================
 
     /// Get line number width
     #[doc(hidden)]
@@ -115,10 +113,8 @@ impl View for CodeEditor {
         let visible_lines = (area.height - top) as usize;
         self.page_height.set(visible_lines);
 
-        // Find matching bracket
         let bracket_match = self.find_matching_bracket();
 
-        // Draw background
         let bg = self
             .bg
             .unwrap_or_else(|| ctx.css_background(super::EDITOR_BG));
@@ -159,17 +155,14 @@ impl View for CodeEditor {
             self.draw_line(ctx, y, line_idx, &columns, bracket_match.as_ref());
         }
 
-        // Draw minimap if enabled
         if self.config.show_minimap && minimap_width > 0 {
             self.draw_minimap(ctx, minimap_width, scroll, visible_lines);
         }
 
-        // Draw go-to-line dialog
         if self.goto_line_mode {
             self.draw_goto_dialog(ctx);
         }
 
-        // Draw find dialog
         if self.find_mode {
             self.draw_find_dialog(ctx);
         }

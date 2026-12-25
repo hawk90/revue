@@ -116,8 +116,7 @@ proptest! {
             prop_assert_eq!(p.get_current(), model.current, "after {:?}", op);
             prop_assert_eq!(p.get_total(), model.total);
             prop_assert_eq!(p.is_first(), model.current == 1);
-            // With no pages `is_last()` is false although nothing follows
-            // page 1 (#1104); checked only with pages
+            // With no pages `is_last()` is true too (#1104); view.rs checks it
             if model.total > 0 {
                 prop_assert_eq!(p.is_last(), model.current == model.total);
             }

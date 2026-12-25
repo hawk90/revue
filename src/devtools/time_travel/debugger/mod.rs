@@ -63,11 +63,11 @@ impl TimeTravelDebugger {
         self
     }
 
-    // -------------------------------------------------------------------------
     // Recording
-    // -------------------------------------------------------------------------
 
     /// Record a new snapshot
+    ///
+    /// Dropped while paused, or sooner than `record_interval` after the last one.
     pub fn record(&mut self, snapshot: StateSnapshot) {
         if self.paused {
             return;
@@ -144,9 +144,7 @@ impl TimeTravelDebugger {
         self.next_id = 0;
     }
 
-    // -------------------------------------------------------------------------
     // Navigation
-    // -------------------------------------------------------------------------
 
     /// Get current snapshot
     pub fn current(&self) -> Option<&StateSnapshot> {
@@ -220,9 +218,7 @@ impl TimeTravelDebugger {
         self.is_traveling
     }
 
-    // -------------------------------------------------------------------------
     // Diff
-    // -------------------------------------------------------------------------
 
     /// Get diff between current and previous snapshot
     pub fn current_diff(&self) -> Option<StateDiff> {
@@ -242,9 +238,7 @@ impl TimeTravelDebugger {
         Some(to_snapshot.diff(from_snapshot))
     }
 
-    // -------------------------------------------------------------------------
     // Export/Import
-    // -------------------------------------------------------------------------
 
     /// Export session history as JSON string
     ///
@@ -254,8 +248,8 @@ impl TimeTravelDebugger {
     /// and `action_duration_ms`. `state_keys` counts the state entries.
     /// [`import_json`](Self::import_json) reads it back.
     ///
-    /// Timestamps keep millisecond precision, and a float that is NaN or
-    /// infinite is written as `null`; everything else round-trips exactly.
+    /// Timestamps and durations keep millisecond precision, and a float that is
+    /// NaN or infinite is written as `null`; everything else round-trips exactly.
     pub fn export(&self) -> String {
         let mut out = String::from("{\n");
         out.push_str(&format!(
@@ -309,7 +303,7 @@ impl TimeTravelDebugger {
         out
     }
 
-    /// Import session from exported data
+    /// Replace the history with `snapshots`, positioned at the last one
     pub fn import(&mut self, snapshots: Vec<StateSnapshot>) {
         self.clear();
         for snapshot in snapshots {
@@ -374,9 +368,7 @@ impl TimeTravelDebugger {
         Ok(count)
     }
 
-    // -------------------------------------------------------------------------
     // View
-    // -------------------------------------------------------------------------
 
     /// Set view mode
     pub fn set_view(&mut self, view: TimeTravelView) {

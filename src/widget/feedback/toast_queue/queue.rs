@@ -103,10 +103,8 @@ impl ToastQueue {
 
     /// Push a toast entry
     pub fn push_entry(&mut self, entry: ToastEntry) {
-        // Check for duplicates
         if self.deduplicate {
             if let Some(ref id) = entry.id {
-                // Check if ID already exists
                 let exists = self.visible.iter().any(|t| t.id.as_ref() == Some(id))
                     || self.queue.iter().any(|t| t.id.as_ref() == Some(id));
                 if exists {
@@ -126,13 +124,11 @@ impl ToastQueue {
 
     /// Update the queue (call on each tick)
     pub fn tick(&mut self) {
-        // Remove expired toasts (unless paused)
         if !self.paused {
             self.visible
                 .retain(|t| !t.is_expired(self.default_duration));
         }
 
-        // Move toasts from queue to visible
         while self.visible.len() < self.max_visible && !self.queue.is_empty() {
             let mut entry = self.queue.remove(0);
             entry.shown_at = Some(crate::utils::clock::now());
@@ -140,13 +136,14 @@ impl ToastQueue {
         }
     }
 
-    /// Dismiss a specific toast by ID
+    /// Dismiss a specific toast by ID, visible or pending, even a
+    /// non-dismissible one
     pub fn dismiss(&mut self, id: &str) {
         self.visible.retain(|t| t.id.as_deref() != Some(id));
         self.queue.retain(|t| t.id.as_deref() != Some(id));
     }
 
-    /// Dismiss the first visible toast
+    /// Dismiss the first visible toast, if it is dismissible
     pub fn dismiss_first(&mut self) {
         if !self.visible.is_empty() {
             let first = &self.visible[0];
@@ -156,7 +153,7 @@ impl ToastQueue {
         }
     }
 
-    /// Dismiss all toasts
+    /// Dismiss all toasts, visible and pending, except non-dismissible ones
     pub fn dismiss_all(&mut self) {
         self.visible.retain(|t| !t.dismissible);
         self.queue.retain(|t| !t.dismissible);

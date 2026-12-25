@@ -69,7 +69,7 @@ use revue::widget::View;
 use catalog::Entry;
 use sentinel::{catch, render_checked};
 
-// ─── Inputs ─────────────────────────────────────────────────────────────────
+// Inputs
 
 /// What a factory feeds the widget: a text and an item list derived from it.
 pub struct Content {
@@ -184,7 +184,7 @@ impl Case<'_> {
     }
 }
 
-// ─── Running a case ─────────────────────────────────────────────────────────
+// Running a case
 
 /// How a case failed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -267,7 +267,7 @@ pub fn run_case(entry: &Entry, case: &Case) -> Option<Failure> {
     }
 }
 
-// ─── The ratchet ────────────────────────────────────────────────────────────
+// The ratchet
 
 /// Compare what a layer observed with the known-failures list for that layer
 /// and panic with a readable report on any difference.

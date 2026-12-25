@@ -57,8 +57,8 @@
 //! |------|---------|----------|
 //! | `running` | Controls the event loop | Set to `true` on run start, `false` on quit |
 //! | `needs_force_redraw` | Full screen redraw | On resize, explicit request, or stylesheet reload |
-//! | `needs_layout_rebuild` | Rebuild layout tree | On resize or structural DOM changes |
-//! | `needs_dom_rebuild` | Rebuild DOM root | On first frame or explicit request |
+//! | `needs_layout_rebuild` | Rebuild layout tree (only when the internal layout engine is on) | On resize or structural DOM changes |
+//! | `needs_dom_rebuild` | Rebuild DOM root (only when `dom_from_render` is off) | On first frame or explicit request |
 //!
 //! # Buffer Management
 //!
@@ -81,9 +81,9 @@
 //! # Plugins
 //!
 //! Plugins can extend application functionality:
-//! - Access terminal size via `update_terminal_size`
-//! - Receive tick events via `tick`
-//! - Lifecycle hooks: `mount`, `unmount`
+//! - Access terminal size via `PluginContext::terminal_size`
+//! - Receive tick events via `on_tick`
+//! - Lifecycle hooks: `on_init`, `on_mount`, `on_unmount`
 //!
 //! # Hot Reload
 //!
@@ -208,8 +208,8 @@ fn is_tab_key(key: &KeyEvent) -> bool {
 ///
 /// Use these methods to trigger updates:
 /// - [`request_redraw()`][Self::request_redraw] - Force full screen redraw on next frame
-/// - [`request_layout_rebuild()`][Self::request_layout_rebuild] - Rebuild layout tree on next frame
-/// - [`request_dom_rebuild()`][Self::request_dom_rebuild] - Rebuild DOM root on next frame
+/// - [`request_layout_rebuild()`][Self::request_layout_rebuild] and
+///   [`request_dom_rebuild()`][Self::request_dom_rebuild] - No effect with the default settings
 pub struct App {
     /// Manages all DOM nodes and style resolution
     dom: DomRenderer,
@@ -284,7 +284,7 @@ impl App {
             incremental_dom: false,   // Opt-in until the benches say otherwise
             tab_navigation: false,    // Opt-in: Tab may already be the app's key
             default_prevented: false,
-            layout_engine: false, // Nothing reads it yet
+            layout_engine: false, // Opt-in: nothing in the app reads its result
             plugins,
             devtools_enabled,
             #[cfg(feature = "hot-reload")]
@@ -436,12 +436,17 @@ impl App {
     }
 
     /// Request a full layout rebuild on next draw
+    ///
+    /// No effect by default: the internal layout engine is off, and painting
+    /// does not use it.
     pub fn request_layout_rebuild(&mut self) {
         self.needs_layout_rebuild = true;
     }
 
     /// Request a full DOM rebuild on next draw
-    /// This should rarely be needed - the framework handles this automatically
+    ///
+    /// No effect by default: only an app with
+    /// [`dom_from_render`](AppBuilder::dom_from_render) turned off reads it.
     pub fn request_dom_rebuild(&mut self) {
         self.needs_dom_rebuild = true;
         self.needs_layout_rebuild = true; // DOM rebuild implies layout rebuild

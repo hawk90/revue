@@ -23,7 +23,7 @@ pub struct DragContext {
     targets: Vec<DropTarget>,
     /// Currently hovered target
     hovered_target: Option<DragId>,
-    /// Drag threshold (pixels before drag starts)
+    /// Drag threshold (cells before drag starts)
     threshold: u16,
     /// Show drag preview
     show_preview: bool,
@@ -39,7 +39,7 @@ impl DragContext {
         }
     }
 
-    /// Set drag threshold (distance before drag starts)
+    /// Set drag threshold (cells before drag starts)
     pub fn threshold(mut self, pixels: u16) -> Self {
         self.threshold = pixels;
         self
@@ -70,7 +70,6 @@ impl DragContext {
     pub fn update_position(&mut self, x: u16, y: u16) {
         self.current_pos = (x, y);
 
-        // Check if we've exceeded threshold
         if self.state == DragState::Pending {
             let dx = (x as i32 - self.start_pos.0 as i32).unsigned_abs() as u16;
             let dy = (y as i32 - self.start_pos.1 as i32).unsigned_abs() as u16;
@@ -79,7 +78,6 @@ impl DragContext {
             }
         }
 
-        // Update hovered target
         if self.state == DragState::Dragging || self.state == DragState::OverTarget {
             self.update_hover(x, y);
         }
@@ -92,12 +90,10 @@ impl DragContext {
             None => return,
         };
 
-        // Clear previous hover
         for target in &mut self.targets {
             target.hovered = false;
         }
 
-        // Find new hover target
         let mut found_target = None;
         for target in &mut self.targets {
             if target.contains(x, y) && target.can_accept(data) {
@@ -148,9 +144,7 @@ impl DragContext {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // State queries
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Get current state
     pub fn state(&self) -> DragState {
@@ -196,17 +190,16 @@ impl DragContext {
     }
 
     /// Check if should show preview
+    ///
+    /// `false` while the drag is over a valid target.
     pub fn should_show_preview(&self) -> bool {
         self.show_preview && self.state == DragState::Dragging
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Drop target management
-    // ─────────────────────────────────────────────────────────────────────────
 
-    /// Register a drop target
+    /// Register a drop target, replacing the one with the same id
     pub fn register_target(&mut self, target: DropTarget) {
-        // Update existing or add new
         if let Some(existing) = self.targets.iter_mut().find(|t| t.id == target.id) {
             existing.bounds = target.bounds;
             existing.accepts = target.accepts;
@@ -263,10 +256,6 @@ impl fmt::Debug for DragContext {
 mod tests {
     use super::*;
     use crate::layout::Rect;
-
-    // =========================================================================
-    // DragContext tests
-    // =========================================================================
 
     #[test]
     fn test_drag_context_new() {

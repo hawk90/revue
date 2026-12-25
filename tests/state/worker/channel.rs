@@ -5,16 +5,14 @@
 use revue::worker::{WorkerChannel, WorkerCommand, WorkerMessage};
 use std::thread;
 
-// =============================================================================
 // Message Tests
-// =============================================================================
 
 #[test]
 fn test_message_progress_clamp() {
     let channel: WorkerChannel<i32> = WorkerChannel::new();
     let (sender, _receiver) = channel.split();
 
-    // Progress values should be clamped to 0.0-1.0
+    // Accepted, whatever the value. The clamping to 0.0-1.0 is not asserted.
     assert!(sender.progress(-0.5));
     assert!(sender.progress(0.0));
     assert!(sender.progress(0.5));
@@ -25,7 +23,6 @@ fn test_message_progress_clamp() {
 
 #[test]
 fn test_message_clone_large_data() {
-    // Clone large message
     let msg = WorkerMessage::Partial(vec![1u8; 10000]);
     let cloned = msg.clone();
 
@@ -40,7 +37,6 @@ fn test_message_clone_large_data() {
 
 #[test]
 fn test_message_all_variants() {
-    // Test all message variants can be created
     let _ = WorkerMessage::<()>::Progress(0.5);
     let _ = WorkerMessage::<()>::Status("test".to_string());
     let _ = WorkerMessage::<i32>::Partial(42);
@@ -49,23 +45,18 @@ fn test_message_all_variants() {
     let _ = WorkerMessage::<()>::Custom("custom".to_string());
 }
 
-// =============================================================================
 // Channel Communication Tests
-// =============================================================================
 
 #[test]
 fn test_channel_capacity_limit() {
     let channel: WorkerChannel<i32> = WorkerChannel::with_capacity(3);
 
-    // Fill to capacity
     assert!(channel.send(WorkerMessage::Complete(1)));
     assert!(channel.send(WorkerMessage::Complete(2)));
     assert!(channel.send(WorkerMessage::Complete(3)));
 
-    // Should be at capacity
     assert_eq!(channel.message_count(), 3);
 
-    // Next send should fail
     assert!(!channel.send(WorkerMessage::Complete(4)));
 
     // Drain and try again
@@ -94,7 +85,6 @@ fn test_channel_concurrent_senders() {
     handle1.join().unwrap();
     handle2.join().unwrap();
 
-    // Should have 4 messages
     assert_eq!(receiver.message_count(), 4);
 }
 
@@ -102,7 +92,6 @@ fn test_channel_concurrent_senders() {
 fn test_channel_split_behavior() {
     let channel: WorkerChannel<String> = WorkerChannel::new();
 
-    // Multiple splits should work
     let (sender1, receiver1) = channel.split();
     let (sender2, receiver2) = channel.split();
 
@@ -122,16 +111,13 @@ fn test_channel_split_behavior() {
     assert_eq!(receiver2.message_count(), 1);
 }
 
-// =============================================================================
 // WorkerSender Tests
-// =============================================================================
 
 #[test]
 fn test_sender_all_methods() {
     let channel: WorkerChannel<i32> = WorkerChannel::new();
     let (sender, receiver) = channel.split();
 
-    // Test all sender methods
     assert!(sender.progress(0.5));
     assert!(sender.status("Working"));
     assert!(sender.partial(10));
@@ -146,17 +132,13 @@ fn test_sender_check_command() {
     let channel: WorkerChannel<i32> = WorkerChannel::new();
     let (sender, receiver) = channel.split();
 
-    // No commands initially
     assert!(sender.check_command().is_none());
 
-    // Send a command
     receiver.send_command(WorkerCommand::Cancel);
 
-    // Should see the command
     let cmd = sender.check_command();
     assert!(matches!(cmd, Some(WorkerCommand::Cancel)));
 
-    // Command should be consumed
     assert!(sender.check_command().is_none());
 }
 
@@ -190,9 +172,7 @@ fn test_sender_clone_independent() {
     assert_eq!(channel.message_count(), 2);
 }
 
-// =============================================================================
 // WorkerReceiver Tests
-// =============================================================================
 
 #[test]
 fn test_receiver_recv_all() {
@@ -206,7 +186,6 @@ fn test_receiver_recv_all() {
     let messages = receiver.recv_all();
     assert_eq!(messages.len(), 3);
 
-    // Should be empty after recv_all
     assert!(receiver.recv_all().is_empty());
 }
 
@@ -219,7 +198,6 @@ fn test_receiver_all_commands() {
     receiver.pause();
     receiver.resume();
 
-    // Worker should see all commands
     let cmd1 = sender.check_command();
     assert!(matches!(cmd1, Some(WorkerCommand::Cancel)));
 
@@ -241,7 +219,6 @@ fn test_receiver_has_messages() {
 
     assert!(receiver.has_messages());
 
-    // Consume the message
     let _ = receiver.recv();
 
     assert!(!receiver.has_messages());
@@ -276,9 +253,7 @@ fn test_receiver_clone() {
     assert_eq!(receiver2.message_count(), 1);
 }
 
-// =============================================================================
 // WorkerCommand Tests
-// =============================================================================
 
 #[test]
 fn test_command_all_variants() {
@@ -293,7 +268,6 @@ fn test_command_clone() {
     let cmd1 = WorkerCommand::Custom("test".to_string());
     let cmd2 = cmd1.clone();
 
-    // Check both are Custom with the same content
     assert!(matches!(cmd1, WorkerCommand::Custom(_)));
     assert!(matches!(cmd2, WorkerCommand::Custom(_)));
     if let (WorkerCommand::Custom(s1), WorkerCommand::Custom(s2)) = (cmd1, cmd2) {
@@ -307,9 +281,7 @@ fn test_command_custom_content() {
     assert!(matches!(cmd, WorkerCommand::Custom(s) if s == "my-command"));
 }
 
-// =============================================================================
 // Integration Tests
-// =============================================================================
 
 #[test]
 fn test_bidirectional_communication() {
@@ -320,17 +292,13 @@ fn test_bidirectional_communication() {
     sender.progress(0.25);
     sender.status("Processing");
 
-    // UI sends commands
     receiver.pause();
 
-    // Worker receives command
     let cmd = sender.check_command();
     assert!(matches!(cmd, Some(WorkerCommand::Pause)));
 
-    // Worker continues
     sender.complete("Done".to_string());
 
-    // UI receives all messages
     let messages = receiver.recv_all();
     assert_eq!(messages.len(), 3);
 }
@@ -340,7 +308,6 @@ fn test_multiple_command_types() {
     let channel: WorkerChannel<i32> = WorkerChannel::new();
     let (sender, receiver) = channel.split();
 
-    // Send all command types
     receiver.pause();
     receiver.resume();
     receiver.cancel();
@@ -385,7 +352,7 @@ fn test_channel_fifo_ordering() {
 #[test]
 fn test_channel_default_capacity() {
     let channel: WorkerChannel<i32> = WorkerChannel::default();
-    // Default capacity should be 100
+    // The default capacity is 100
     for _ in 0..100 {
         assert!(channel.send(WorkerMessage::Progress(0.5)));
     }
@@ -422,11 +389,11 @@ fn test_channel_send_command() {
 fn test_channel_send_command_full() {
     let channel: WorkerChannel<i32> = WorkerChannel::with_capacity(1);
 
-    // Fill command queue
+    // The queue holds one command
     assert!(channel.send_command(WorkerCommand::Pause));
 
-    // Should fail if queue is full (though commands share capacity with messages)
-    // This tests the capacity check
+    // Commands and messages have a queue each, and what a full one answers is
+    // not asserted here: see test_receiver_send_command_respects_capacity
     for _ in 0..100 {
         channel.send(WorkerMessage::Progress(0.5));
     }

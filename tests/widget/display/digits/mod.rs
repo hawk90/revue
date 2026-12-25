@@ -50,14 +50,11 @@ pub(crate) fn block_lines(shown: &str) -> Vec<String> {
         .collect()
 }
 
-// =========================================================================
 // Digits creation tests
-// =========================================================================
 
 #[test]
 fn test_digits_new() {
     let d = Digits::new(42);
-    // Public API available: format_value()
     assert_eq!(d.format_value(), "42");
 }
 
@@ -66,12 +63,11 @@ fn test_digits_from_float() {
     let d = Digits::from_float(12.345, 2);
     assert_eq!(d.format_value(), "12.35");
 
-    // from_float 메서드 테스트
     let d = Digits::from_float(12.3456, 2);
     let lines = d.render_lines();
     assert_eq!(lines.len(), 5);
-    // 점이 렌더링되어야 함
-    assert!(lines[4].contains('█')); // 점은 마지막 줄
+    // The dot
+    assert!(lines[4].contains('█')); // on the last row
 }
 
 #[test]
@@ -79,11 +75,10 @@ fn test_digits_time() {
     let d = Digits::time(12, 34, 56);
     assert_eq!(d.format_value(), "12:34:56");
 
-    // 시간 형식 생성 테스트 (HH:MM:SS)
     let d = Digits::time(12, 34, 56);
     let lines = d.render_lines();
     assert_eq!(lines.len(), 5);
-    // 콜론이 있어야 함
+    // Any drawn glyph passes, not just the colons
     assert!(lines.iter().any(|l| l.contains('█')));
 }
 
@@ -92,7 +87,6 @@ fn test_digits_clock() {
     let d = Digits::clock(9, 30);
     assert_eq!(d.format_value(), "09:30");
 
-    // 시계 형식 생성 테스트 (HH:MM)
     let d = Digits::clock(9, 30);
     let lines = d.render_lines();
     assert_eq!(lines.len(), 5);
@@ -145,9 +139,7 @@ fn test_helper_functions() {
     assert_eq!(t.format_value(), "01:30");
 }
 
-// =========================================================================
 // Thousands separator and format_value tests (public API)
-// =========================================================================
 
 #[test]
 fn test_add_thousands_separator_small_number() {
@@ -197,9 +189,7 @@ fn test_thousands_separator_exact_thousands() {
     assert_eq!(d.format_value(), "1,000,000");
 }
 
-// =========================================================================
 // format_value edge cases (public API)
-// =========================================================================
 
 #[test]
 fn test_format_value_empty() {
@@ -239,9 +229,7 @@ fn test_format_value_leading_zeros_with_separator() {
     assert_eq!(result, "000,123");
 }
 
-// =========================================================================
 // render_lines with different styles (public API)
-// =========================================================================
 
 #[test]
 fn test_render_lines_thin_style() {
@@ -272,13 +260,10 @@ fn test_render_lines_unknown_chars_use_space() {
     let d = Digits::new("abc").style(DigitStyle::Block);
     let lines = d.render_lines();
     assert_eq!(lines.len(), 5);
-    // Unknown chars should render as spaces
     assert!(lines[0].contains("   "));
 }
 
-// =========================================================================
 // Builder setter tests (public API)
-// =========================================================================
 
 #[test]
 fn test_from_int() {
@@ -344,37 +329,31 @@ fn test_leading_zeros_off_renders_blank_columns() {
     assert!(zeros[0].starts_with("███"));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// Constructor tests - 생성자 테스트
-// ─────────────────────────────────────────────────────────────────────────
+// Constructor tests
 
 #[test]
 fn test_digits_new_with_integer() {
-    // 정수로 생성 테스트
     let d = Digits::new(42);
     assert_eq!(d.render_lines(), block_lines("42"));
 }
 
 #[test]
 fn test_digits_new_with_string() {
-    // 문자열로 생성 테스트
     let d = Digits::new("123");
     assert_eq!(d.render_lines(), block_lines("123"));
 }
 
 #[test]
 fn test_digits_new_with_negative() {
-    // 음수로 생성 테스트
     let d = Digits::new(-100);
     let lines = d.render_lines();
-    // 마이너스 기호가 렌더링되어야 함
-    assert!(lines.len() > 2); // 마이너스는 3번째 줄에 있음
-    assert!(lines[2].contains('█')); // Block 스타일 기본
+    // The minus
+    assert!(lines.len() > 2); // it is on the third row
+    assert!(lines[2].contains('█'));
 }
 
 #[test]
 fn test_digits_from_int() {
-    // from_int 메서드 테스트
     let d = Digits::from_int(999);
     assert_eq!(d.format_value(), "999");
     assert_eq!(d.render_lines(), block_lines("999"));
@@ -382,7 +361,7 @@ fn test_digits_from_int() {
 
 #[test]
 fn test_digits_from_float_zero_decimals() {
-    // 소수점 없는 float 테스트: no dot is drawn
+    // No decimals: no dot is drawn
     let d = Digits::from_float(42.0, 0);
     assert_eq!(d.format_value(), "42");
     assert_eq!(d.render_lines(), block_lines("42"));
@@ -390,20 +369,17 @@ fn test_digits_from_float_zero_decimals() {
 
 #[test]
 fn test_digits_from_float_rounding() {
-    // float 반올림 테스트
     let d = Digits::from_float(1.23456, 3);
     assert_eq!(d.format_value(), "1.235");
     let lines = d.render_lines();
     assert_eq!(lines.len(), 5);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// Time and clock methods - 시간 및 시계 메서드 테스트
-// ─────────────────────────────────────────────────────────────────────────
+// Time and clock tests
 
 #[test]
 fn test_digits_time_single_digits() {
-    // 한 자리 숫자 시간 테스트 (0 패딩)
+    // One-digit parts are padded with a zero
     let d = Digits::time(5, 7, 9);
     assert_eq!(d.format_value(), "05:07:09");
     assert_eq!(d.render_lines(), block_lines("05:07:09"));
@@ -411,21 +387,18 @@ fn test_digits_time_single_digits() {
 
 #[test]
 fn test_digits_time_midnight() {
-    // 자정 테스트
     let d = Digits::time(0, 0, 0);
     assert_eq!(d.render_lines(), block_lines("00:00:00"));
 }
 
 #[test]
 fn test_digits_time_max_values() {
-    // 최대값 테스트 (23:59:59)
     let d = Digits::time(23, 59, 59);
     assert_eq!(d.render_lines(), block_lines("23:59:59"));
 }
 
 #[test]
 fn test_digits_clock_no_padding_needed() {
-    // 패딩이 필요 없는 시간 테스트
     let d = Digits::clock(12, 45);
     assert_eq!(d.format_value(), "12:45");
     assert_eq!(d.render_lines(), block_lines("12:45"));
@@ -433,76 +406,66 @@ fn test_digits_clock_no_padding_needed() {
 
 #[test]
 fn test_digits_timer_with_hours() {
-    // 시간이 포함된 타이머 테스트: two colons
-    let d = Digits::timer(3661); // 1시간 1분 1초
+    // With hours there are two colons
+    let d = Digits::timer(3661); // 1h 1m 1s
     assert_eq!(d.render_lines(), block_lines("01:01:01"));
 }
 
 #[test]
 fn test_digits_timer_minutes_only() {
-    // 분만 있는 타이머 테스트
-    let d = Digits::timer(65); // 1분 5초
+    let d = Digits::timer(65); // 1m 5s
     assert_eq!(d.render_lines(), block_lines("01:05"));
 }
 
 #[test]
 fn test_digits_timer_seconds_only() {
-    // 초만 있는 타이머 테스트
     let d = Digits::timer(45);
     assert_eq!(d.format_value(), "00:45");
 }
 
 #[test]
 fn test_digits_timer_zero() {
-    // 0초 타이머 테스트
     let d = Digits::timer(0);
     assert_eq!(d.render_lines(), block_lines("00:00"));
 }
 
 #[test]
 fn test_digits_timer_large_value() {
-    // 큰 타이머 값 테스트
-    let d = Digits::timer(86400); // 24시간
+    let d = Digits::timer(86400); // a day
     assert_eq!(d.format_value(), "24:00:00");
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// Builder methods - 빌더 메서드 테스트
-// ─────────────────────────────────────────────────────────────────────────
+// Builder tests
 
 #[test]
 fn test_digits_style_block() {
-    // Block 스타일 테스트
     let d = Digits::new(123).style(DigitStyle::Block);
     let lines = d.render_lines();
     assert_eq!(lines.len(), 5);
-    // Block 스타일은 █ 문자 사용
+    // Block draws with █
     assert!(lines[0].contains('█'));
 }
 
 #[test]
 fn test_digits_style_thin() {
-    // Thin 스타일 테스트
     let d = Digits::new(456).style(DigitStyle::Thin);
     let lines = d.render_lines();
     assert_eq!(lines.len(), 5);
-    // Thin 스타일은 박스 드로잉 문자 사용
+    // Thin draws with box-drawing characters
     assert!(lines[0].contains('┌') || lines[0].contains('─') || lines[0].contains('┐'));
 }
 
 #[test]
 fn test_digits_style_ascii() {
-    // ASCII 스타일 테스트
     let d = Digits::new(789).style(DigitStyle::Ascii);
     let lines = d.render_lines();
     assert_eq!(lines.len(), 5);
-    // ASCII 스타일은 +, -, | 문자 사용
+    // Ascii draws with plus, minus and pipe signs
     assert!(lines[0].contains('+') || lines[0].contains('-'));
 }
 
 #[test]
 fn test_digits_style_braille() {
-    // Braille 스타일 테스트
     let d = Digits::new(999).style(DigitStyle::Braille);
     assert_eq!(
         d.render_lines(),
@@ -512,19 +475,15 @@ fn test_digits_style_braille() {
 
 #[test]
 fn test_digits_style_default() {
-    // 기본 스타일 테스트
     let d = Digits::new(111);
     let height = d.height();
-    assert_eq!(height, 5); // 기본값은 Block (높이 5)
+    assert_eq!(height, 5); // Block by default
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// Dimension methods - 차원 메서드 테스트
-// ─────────────────────────────────────────────────────────────────────────
+// Dimension tests
 
 #[test]
 fn test_digits_height_default_styles() {
-    // 기본 스타일의 높이 테스트 (5)
     assert_eq!(Digits::new(0).style(DigitStyle::Block).height(), 5);
     assert_eq!(Digits::new(0).style(DigitStyle::Thin).height(), 5);
     assert_eq!(Digits::new(0).style(DigitStyle::Ascii).height(), 5);
@@ -532,13 +491,11 @@ fn test_digits_height_default_styles() {
 
 #[test]
 fn test_digits_height_braille() {
-    // Braille 스타일의 높이 테스트 (4)
     assert_eq!(Digits::new(0).style(DigitStyle::Braille).height(), 4);
 }
 
 #[test]
 fn test_digits_digit_width_default_styles() {
-    // 기본 스타일의 숫자 너비 테스트 (3)
     assert_eq!(Digits::new(0).style(DigitStyle::Block).digit_width(), 3);
     assert_eq!(Digits::new(0).style(DigitStyle::Thin).digit_width(), 3);
     assert_eq!(Digits::new(0).style(DigitStyle::Ascii).digit_width(), 3);
@@ -546,24 +503,20 @@ fn test_digits_digit_width_default_styles() {
 
 #[test]
 fn test_digits_digit_width_braille() {
-    // Braille 스타일의 숫자 너비 테스트 (2)
     assert_eq!(Digits::new(0).style(DigitStyle::Braille).digit_width(), 2);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// Render lines tests - 렌더링 라인 테스트
-// ─────────────────────────────────────────────────────────────────────────
+// render_lines tests
 
 #[test]
 fn test_digits_render_lines_single_digit() {
-    // 한 자리 숫자 렌더링 테스트
     let d = Digits::new("5").style(DigitStyle::Block);
     assert_eq!(d.render_lines(), ["███ ", "█   ", "███ ", "  █ ", "███ "]);
 }
 
 #[test]
 fn test_digits_render_lines_multiple_digits() {
-    // 여러 자리 숫자 렌더링 테스트: three columns and a space per digit
+    // Three columns and a space per digit
     let d = Digits::new("123").style(DigitStyle::Block);
     let lines = d.render_lines();
     assert_eq!(lines, block_lines("123"));
@@ -572,7 +525,7 @@ fn test_digits_render_lines_multiple_digits() {
 
 #[test]
 fn test_digits_render_lines_with_colon() {
-    // 콜론이 포함된 시간 형식 렌더링 테스트: one column, dots on rows 1 and 3
+    // The colon is one column, with dots on rows 1 and 3
     let d = Digits::new("12:34").style(DigitStyle::Block);
     let lines = d.render_lines();
     assert_eq!(lines, block_lines("12:34"));
@@ -582,7 +535,7 @@ fn test_digits_render_lines_with_colon() {
 
 #[test]
 fn test_digits_render_lines_with_decimal() {
-    // 소수점이 포함된 숫자 렌더링 테스트: the dot is on the last row only
+    // The dot is on the last row only
     let d = Digits::new("12.5").style(DigitStyle::Block);
     let lines = d.render_lines();
     assert_eq!(lines, block_lines("12.5"));
@@ -592,17 +545,15 @@ fn test_digits_render_lines_with_decimal() {
 
 #[test]
 fn test_digits_render_lines_with_negative() {
-    // 음수 렌더링 테스트
     let d = Digits::new("-42").style(DigitStyle::Block);
     let lines = d.render_lines();
     assert_eq!(lines.len(), 5);
-    // 마이너스 기호가 렌더링되어야 함
-    assert!(lines[2].contains('█')); // 마이너스는 가운데 줄
+    // The minus
+    assert!(lines[2].contains('█')); // on the middle row
 }
 
 #[test]
 fn test_digits_render_lines_empty_value() {
-    // 빈 값 렌더링 테스트
     let d = Digits::new("").style(DigitStyle::Block);
     let lines = d.render_lines();
     assert_eq!(lines.len(), 5);
@@ -611,21 +562,17 @@ fn test_digits_render_lines_empty_value() {
 
 #[test]
 fn test_digits_render_lines_with_separator_formatted() {
-    // 구분자가 적용된 값 렌더링 테스트
     let d = Digits::new("10000").separator(',');
     let lines = d.render_lines();
     assert_eq!(lines.len(), 5);
-    // 콤마는 공백으로 렌더링됨
+    // The comma is drawn as blanks; any blank passes here
     assert!(lines[0].contains(' '));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// Helper function tests - 헬퍼 함수 테스트
-// ─────────────────────────────────────────────────────────────────────────
+// Helper function tests
 
 #[test]
 fn test_helper_digits() {
-    // digits() 헬퍼 함수 테스트
     let d = digits(42);
     assert_eq!(d.format_value(), "42");
     assert_eq!(d.render_lines(), Digits::new(42).render_lines());
@@ -633,33 +580,28 @@ fn test_helper_digits() {
 
 #[test]
 fn test_helper_digits_with_string() {
-    // 문자열을 사용한 digits() 헬퍼 함수 테스트
     let d = digits("12345");
     assert_eq!(d.render_lines(), block_lines("12345"));
 }
 
 #[test]
 fn test_helper_clock() {
-    // clock() 헬퍼 함수 테스트
     let c = clock(9, 41);
     assert_eq!(c.format_value(), "09:41");
     assert_eq!(c.render_lines(), Digits::clock(9, 41).render_lines());
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// Edge cases - 엣지 케이스 테스트
-// ─────────────────────────────────────────────────────────────────────────
+// Edge cases
 
 #[test]
 fn test_digits_zero_value() {
-    // 0 값 테스트
     let d = Digits::new(0);
     assert_eq!(d.render_lines(), ["███ ", "█ █ ", "█ █ ", "█ █ ", "███ "]);
 }
 
 #[test]
 fn test_digits_large_number() {
-    // 큰 숫자 테스트: nine glyphs, four columns each
+    // Nine glyphs, four columns each
     let d = Digits::new(999999999);
     let lines = d.render_lines();
     assert_eq!(lines, block_lines("999999999"));
@@ -668,7 +610,7 @@ fn test_digits_large_number() {
 
 #[test]
 fn test_digits_very_large_negative() {
-    // 매우 큰 음수 테스트: the minus is the middle row of the first glyph
+    // The minus is the middle row of the first glyph
     let d = Digits::new(-999999999);
     let lines = d.render_lines();
     assert_eq!(lines, block_lines("-999999999"));
@@ -678,7 +620,6 @@ fn test_digits_very_large_negative() {
 
 #[test]
 fn test_digits_float_with_many_decimals() {
-    // 많은 소수점을 가진 float 테스트
     let d = Digits::from_float(1.0, 10);
     assert_eq!(d.format_value(), "1.0000000000");
     assert_eq!(d.render_lines(), block_lines("1.0000000000"));
@@ -686,7 +627,7 @@ fn test_digits_float_with_many_decimals() {
 
 #[test]
 fn test_digits_time_boundary_values() {
-    // 시간 경계값 테스트: the display keeps its width from 00:00:00 to 23:59:59
+    // The display keeps its width from 00:00:00 to 23:59:59
     let d1 = Digits::time(0, 0, 0);
     let lines1 = d1.render_lines();
     let d2 = Digits::time(23, 59, 59);
@@ -699,14 +640,14 @@ fn test_digits_time_boundary_values() {
 
 #[test]
 fn test_digits_timer_overflow_day() {
-    // 하루를 넘는 타이머 테스트: hours keep counting past 24
-    let d = Digits::timer(90000); // 25시간
+    // Hours keep counting past 24
+    let d = Digits::timer(90000); // a day and an hour
     assert_eq!(d.format_value(), "25:00:00");
 }
 
 #[test]
 fn test_digits_all_zeros() {
-    // 모두 0인 숫자 테스트: the zeros are kept, not collapsed
+    // The zeros are kept, not collapsed
     let d = Digits::new("00000");
     assert_eq!(d.render_lines(), block_lines("00000"));
     assert_eq!(d.render_lines()[0], "███ ".repeat(5));
@@ -714,14 +655,13 @@ fn test_digits_all_zeros() {
 
 #[test]
 fn test_digits_repeated_nines() {
-    // 반복되는 9 테스트
     let d = Digits::new("99999");
     assert_eq!(d.render_lines()[3], "  █ ".repeat(5));
 }
 
 #[test]
 fn test_digits_clone() {
-    // Digits 복제 테스트: the clone draws the same cells
+    // The clone draws the same cells
     let d1 = Digits::new(42)
         .style(DigitStyle::Thin)
         .fg(Color::RED)
@@ -741,7 +681,6 @@ fn test_digits_clone() {
 
 #[test]
 fn test_digits_time_colon_rendering() {
-    // 시간 콜론 렌더링 테스트
     let d = Digits::new("12:34").style(DigitStyle::Block);
     let lines = d.render_lines();
     for (y, line) in lines.iter().enumerate() {
@@ -752,7 +691,6 @@ fn test_digits_time_colon_rendering() {
 
 #[test]
 fn test_digits_decimal_dot_rendering() {
-    // 소수점 점 렌더링 테스트
     let d = Digits::new("3.14").style(DigitStyle::Block);
     let lines = d.render_lines();
     assert_eq!(lines, block_lines("3.14"));
@@ -762,25 +700,20 @@ fn test_digits_decimal_dot_rendering() {
 
 #[test]
 fn test_digits_multiple_special_chars() {
-    // 여러 특수 문자가 포함된 값 테스트
     let d = Digits::new("-12.34");
     assert_eq!(d.render_lines(), block_lines("-12.34"));
 }
 
-// ─────────────────────────────────────────────────────────────────────────
 // StyledView and CSS integration tests
-// ─────────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_digits_element_id() {
-    // CSS ID 설정 테스트
     let d = digits(42).element_id("my-digits");
     assert_eq!(View::id(&d), Some("my-digits"));
 }
 
 #[test]
 fn test_digits_css_classes() {
-    // CSS 클래스 설정 테스트
     let d = digits(123).class("display").class("large");
 
     assert!(d.has_class("display"));
@@ -790,7 +723,6 @@ fn test_digits_css_classes() {
 
 #[test]
 fn test_digits_styled_view_methods() {
-    // StyledView 메서드 테스트
     let mut d = digits(999);
 
     d.set_id("counter");
@@ -811,7 +743,6 @@ fn test_digits_styled_view_methods() {
 
 #[test]
 fn test_digits_builder_chain() {
-    // 빌더 체인 테스트
     let d = digits(12345)
         .style(DigitStyle::Thin)
         .fg(Color::CYAN)
@@ -847,7 +778,7 @@ fn test_digits_builder_chain() {
 
 #[test]
 fn test_digits_different_digit_patterns() {
-    // 서로 다른 숫자 패턴 테스트: no two digits look alike
+    // No two digits look alike
     let all: Vec<Vec<String>> = (0..10)
         .map(|i| Digits::new(i).style(DigitStyle::Block).render_lines())
         .collect();
@@ -861,17 +792,15 @@ fn test_digits_different_digit_patterns() {
 
 #[test]
 fn test_digits_timer_edge_cases() {
-    // 타이머 엣지 케이스 테스트
     assert_eq!(Digits::timer(59).format_value(), "00:59");
     assert_eq!(Digits::timer(60).format_value(), "01:00");
     assert_eq!(Digits::timer(3599).format_value(), "59:59");
-    // 3600초 (1시간): the hours appear
+    // At 3600 seconds the hours appear
     assert_eq!(Digits::timer(3600).format_value(), "01:00:00");
 }
 
 #[test]
 fn test_digits_float_edge_cases() {
-    // Float 엣지 케이스 테스트
     assert_eq!(Digits::from_float(0.0, 2).format_value(), "0.00");
     assert_eq!(Digits::from_float(-12.34, 2).format_value(), "-12.34");
     assert_eq!(Digits::from_float(0.001, 3).format_value(), "0.001");
@@ -883,7 +812,6 @@ fn test_digits_float_edge_cases() {
 
 #[test]
 fn test_digits_empty_string_value() {
-    // 빈 문자열 값 테스트
     let d = Digits::new("");
     let lines = d.render_lines();
     assert!(lines.iter().all(|l| l.is_empty()));
@@ -891,7 +819,7 @@ fn test_digits_empty_string_value() {
 
 #[test]
 fn test_digits_spaces_in_value() {
-    // 값에 공백이 있는 경우 테스트: a space is a blank glyph
+    // A space is a blank glyph
     let d = Digits::new("12 34");
     let lines = d.render_lines();
     assert_eq!(lines, block_lines("12 34"));
@@ -902,7 +830,6 @@ fn test_digits_spaces_in_value() {
 
 #[test]
 fn test_digits_separator_affects_rendering() {
-    // 구분자가 렌더링에 영향을 미치는지 테스트
     let d1 = Digits::new("10000");
     let lines1 = d1.render_lines();
 
@@ -916,7 +843,6 @@ fn test_digits_separator_affects_rendering() {
 
 #[test]
 fn test_digits_min_width_affects_rendering() {
-    // 최소 너비가 렌더링에 영향을 미치는지 테스트
     let d2 = Digits::new("42").min_width(5);
     let lines2 = d2.render_lines();
 
@@ -926,7 +852,6 @@ fn test_digits_min_width_affects_rendering() {
 
 #[test]
 fn test_digits_all_styles_have_correct_heights() {
-    // 모든 스타일이 올바른 높이를 가지는지 테스트
     let block_height = Digits::new("0").style(DigitStyle::Block).height();
     let thin_height = Digits::new("0").style(DigitStyle::Thin).height();
     let ascii_height = Digits::new("0").style(DigitStyle::Ascii).height();
@@ -940,7 +865,6 @@ fn test_digits_all_styles_have_correct_heights() {
 
 #[test]
 fn test_digits_all_styles_have_correct_widths() {
-    // 모든 스타일이 올바른 숫자 너비를 가지는지 테스트
     let block_width = Digits::new("0").style(DigitStyle::Block).digit_width();
     let thin_width = Digits::new("0").style(DigitStyle::Thin).digit_width();
     let ascii_width = Digits::new("0").style(DigitStyle::Ascii).digit_width();
@@ -954,7 +878,7 @@ fn test_digits_all_styles_have_correct_widths() {
 
 #[test]
 fn test_digits_render_all_digits() {
-    // 모든 숫자(0-9) 렌더링 테스트: every style draws every digit in its width
+    // Every style draws every digit in its width
     for style in [
         DigitStyle::Block,
         DigitStyle::Thin,
@@ -983,10 +907,9 @@ fn test_digits_render_all_digits() {
 
 #[test]
 fn test_digits_time_all_components() {
-    // 시간의 모든 구성 요소 테스트
     let d = Digits::time(1, 2, 3);
     assert_eq!(d.render_lines(), block_lines("01:02:03"));
-    // 콜론이 포함되어야 함: after "01" and after "01:02"
+    // A colon after "01" and one after "01:02"
     for col in [8, 18] {
         let colon: String = d
             .render_lines()
@@ -999,10 +922,9 @@ fn test_digits_time_all_components() {
 
 #[test]
 fn test_digits_thin_style_characters() {
-    // Thin 스타일 문자 확인 테스트
     let d = Digits::new("0").style(DigitStyle::Thin);
     let lines = d.render_lines();
-    // Thin 스타일은 박스 드로잉 문자 사용
+    // Thin draws with box-drawing characters
     let has_box_char = lines.iter().any(|l| {
         l.contains('┌')
             || l.contains('┐')
@@ -1020,10 +942,9 @@ fn test_digits_thin_style_characters() {
 
 #[test]
 fn test_digits_ascii_style_characters() {
-    // ASCII 스타일 문자 확인 테스트
     let d = Digits::new("0").style(DigitStyle::Ascii);
     let lines = d.render_lines();
-    // ASCII 스타일은 +, -, | 문자 사용
+    // Ascii draws with plus, minus and pipe signs
     let has_ascii_char = lines
         .iter()
         .any(|l| l.contains('+') || l.contains('-') || l.contains('|'));
@@ -1032,20 +953,18 @@ fn test_digits_ascii_style_characters() {
 
 #[test]
 fn test_digits_block_style_characters() {
-    // Block 스타일 문자 확인 테스트
     let d = Digits::new("0").style(DigitStyle::Block);
     let lines = d.render_lines();
-    // Block 스타일은 █ 문자 사용
+    // Block draws with █
     let has_block_char = lines.iter().any(|l| l.contains('█'));
     assert!(has_block_char);
 }
 
 #[test]
 fn test_digits_braille_style_characters() {
-    // Braille 스타일 문자 확인 테스트
     let d = Digits::new("0").style(DigitStyle::Braille);
     let lines = d.render_lines();
-    // Braille 패턴은 유니코드 브라유 문자 사용
+    // Braille draws with Unicode braille patterns
     assert_eq!(lines.len(), 4);
     assert!(lines
         .iter()
@@ -1054,9 +973,7 @@ fn test_digits_braille_style_characters() {
     assert_eq!(lines, ["⣰⣆ ", "⡇⢸ ", "⡇⢸ ", "⠈⠉ "]);
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// Rendering - 렌더링 테스트
-// ─────────────────────────────────────────────────────────────────────────
+// Rendering tests
 
 fn render_in(d: &Digits, buffer: &mut Buffer, area: Rect) {
     let mut ctx = RenderContext::new(buffer, area);

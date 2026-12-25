@@ -248,7 +248,6 @@ impl View for ChatApp {
         };
         let input_area = input_border.child(self.input.clone());
 
-        // Help bar
         let help = if self.editing {
             Text::new("Enter: Send | Esc: Back to contacts").fg(Color::rgb(80, 80, 80))
         } else {

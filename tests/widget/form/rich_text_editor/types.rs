@@ -57,7 +57,6 @@ fn test_editor_view_mode_debug() {
 
 #[test]
 fn test_view_mode_default() {
-    // Default should be editor mode
     assert_eq!(EditorViewMode::default(), EditorViewMode::Editor);
     let editor = RichTextEditor::new().content("x");
     let buffer = screen(&editor, 30, 5);

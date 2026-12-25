@@ -162,7 +162,6 @@ impl MultiSelect {
                 true
             }
 
-            // Clear selection
             Key::Char('c') => {
                 self.clear_selection();
                 true

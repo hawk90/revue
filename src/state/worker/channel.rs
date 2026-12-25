@@ -6,8 +6,7 @@ use std::sync::{Arc, Mutex};
 
 use crate::utils::lock as lock_util;
 
-/// Shared inner state for worker channel
-/// This reduces Arc clones from 10 to 6 (3 per split, shared between sender/receiver)
+/// Inner state shared by the two ends of a worker channel
 struct ChannelInner<T> {
     /// Messages from worker to UI
     to_ui: Arc<Mutex<VecDeque<WorkerMessage<T>>>>,
@@ -120,7 +119,7 @@ impl<T: Clone> WorkerChannel<T> {
         )
     }
 
-    /// Send message from worker side
+    /// Send message from worker side (`false` if the queue is full)
     pub fn send(&self, msg: WorkerMessage<T>) -> bool {
         let mut queue = lock_util::lock_or_recover(&self.inner.to_ui);
         if queue.len() < self.inner.capacity {
@@ -210,7 +209,7 @@ pub struct WorkerSender<T> {
 }
 
 impl<T: Clone> WorkerSender<T> {
-    /// Send message to UI
+    /// Send message to UI (`false` if the queue is full)
     pub fn send(&self, msg: WorkerMessage<T>) -> bool {
         let mut queue = lock_util::lock_or_recover(&self.inner.to_ui);
         if queue.len() < self.inner.capacity {
@@ -302,7 +301,6 @@ impl<T: Clone> WorkerReceiver<T> {
         let mut queue = lock_util::lock_or_recover(&self.inner.to_ui);
         let count = queue.len();
         let messages: Vec<WorkerMessage<T>> = queue.drain(..).collect();
-        // Update the atomic counter
         if count > 0 {
             self.inner.message_count.fetch_sub(count, Ordering::Release);
         }
@@ -410,9 +408,7 @@ mod tests {
         assert!(sender.is_cancelled());
     }
 
-    // =========================================================================
     // WorkerMessage tests
-    // =========================================================================
 
     #[test]
     fn test_worker_message_progress() {
@@ -457,9 +453,7 @@ mod tests {
         assert!(matches!(cloned, WorkerMessage::Complete(42)));
     }
 
-    // =========================================================================
     // WorkerChannel tests
-    // =========================================================================
 
     #[test]
     fn test_channel_default() {
@@ -524,9 +518,7 @@ mod tests {
         assert!(matches!(msg, Some(WorkerMessage::Complete(42))));
     }
 
-    // =========================================================================
     // WorkerCommand tests
-    // =========================================================================
 
     #[test]
     fn test_worker_command_cancel() {
@@ -559,9 +551,7 @@ mod tests {
         assert!(matches!(cloned, WorkerCommand::Custom(s) if s == "test"));
     }
 
-    // =========================================================================
     // WorkerSender tests
-    // =========================================================================
 
     #[test]
     fn test_sender_progress() {
@@ -659,9 +649,7 @@ mod tests {
         assert_eq!(channel.message_count(), 1);
     }
 
-    // =========================================================================
     // WorkerReceiver tests
-    // =========================================================================
 
     #[test]
     fn test_receiver_recv_all() {
@@ -740,9 +728,7 @@ mod tests {
         assert!(receiver.recv().is_none());
     }
 
-    // =========================================================================
     // Integration tests
-    // =========================================================================
 
     #[test]
     fn test_bidirectional_communication() {

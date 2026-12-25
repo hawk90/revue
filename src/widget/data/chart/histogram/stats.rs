@@ -22,7 +22,6 @@ impl Histogram {
         let span = chart_area.width.saturating_sub(1);
         let column = |value: f64| range.cell_within(value, span).map(|c| chart_area.x + c);
 
-        // Draw mean line using shared stats function
         if let Some(x) = mean(&self.data).and_then(column) {
             for y in chart_area.y..chart_area.y + chart_area.height {
                 let mut cell = Cell::new('│');
@@ -37,7 +36,6 @@ impl Histogram {
             }
         }
 
-        // Draw median line using shared stats function
         if let Some(x) = median(&self.data).and_then(column) {
             for y in chart_area.y..chart_area.y + chart_area.height {
                 let mut cell = Cell::new('┊');

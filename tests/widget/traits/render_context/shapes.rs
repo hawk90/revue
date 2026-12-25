@@ -119,7 +119,6 @@ fn test_draw_hline() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     ctx.draw_hline(2, 2, 5, '-', Color::RED);
 
-    // Check characters were drawn
     for i in 0..5 {
         if let Some(cell) = buffer.get(2 + i, 2) {
             assert_eq!(cell.symbol, '-');
@@ -160,7 +159,6 @@ fn test_draw_vline() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     ctx.draw_vline(3, 2, 4, '|', Color::GREEN);
 
-    // Check characters were drawn
     for i in 0..4 {
         if let Some(cell) = buffer.get(3, 2 + i) {
             assert_eq!(cell.symbol, '|');
@@ -201,7 +199,6 @@ fn test_draw_box_rounded() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     ctx.draw_box_rounded(1, 1, 8, 6, Color::WHITE);
 
-    // Check corners
     assert_eq!(buffer.get(1, 1).unwrap().symbol, '╭');
     assert_eq!(buffer.get(8, 1).unwrap().symbol, '╮');
     assert_eq!(buffer.get(1, 6).unwrap().symbol, '╰');
@@ -239,7 +236,6 @@ fn test_draw_box_single() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     ctx.draw_box_single(1, 1, 8, 6, Color::WHITE);
 
-    // Check corners
     assert_eq!(buffer.get(1, 1).unwrap().symbol, '┌');
     assert_eq!(buffer.get(8, 1).unwrap().symbol, '┐');
     assert_eq!(buffer.get(1, 6).unwrap().symbol, '└');
@@ -258,7 +254,6 @@ fn test_draw_box_double() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     ctx.draw_box_double(1, 1, 8, 6, Color::WHITE);
 
-    // Check corners
     assert_eq!(buffer.get(1, 1).unwrap().symbol, '╔');
     assert_eq!(buffer.get(8, 1).unwrap().symbol, '╗');
     assert_eq!(buffer.get(1, 6).unwrap().symbol, '╚');
@@ -277,11 +272,9 @@ fn test_draw_box_no_top() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     ctx.draw_box_no_top(1, 1, 8, 6, Color::WHITE);
 
-    // Check bottom corners only (no top)
     assert_eq!(buffer.get(1, 6).unwrap().symbol, '╰');
     assert_eq!(buffer.get(8, 6).unwrap().symbol, '╯');
 
-    // Check that top corners are NOT the rounded ones
     let top_left = buffer.get(1, 1).unwrap().symbol;
     let top_right = buffer.get(8, 1).unwrap().symbol;
     assert_ne!(top_left, '╭');
@@ -300,7 +293,6 @@ fn test_draw_box_titled() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     ctx.draw_box_titled(2, 2, 15, 6, "Test", Color::WHITE);
 
-    // Check corners
     assert_eq!(buffer.get(2, 2).unwrap().symbol, '╭');
     assert_eq!(buffer.get(16, 2).unwrap().symbol, '╮');
     assert_eq!(buffer.get(2, 7).unwrap().symbol, '╰');
@@ -319,7 +311,6 @@ fn test_draw_box_titled_single() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     ctx.draw_box_titled_single(2, 2, 15, 6, "Test", Color::WHITE);
 
-    // Check corners
     assert_eq!(buffer.get(2, 2).unwrap().symbol, '┌');
     assert_eq!(buffer.get(16, 2).unwrap().symbol, '┐');
     assert_eq!(buffer.get(2, 7).unwrap().symbol, '└');
@@ -338,7 +329,6 @@ fn test_draw_box_titled_double() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     ctx.draw_box_titled_double(2, 2, 15, 6, "Test", Color::WHITE);
 
-    // Check corners
     assert_eq!(buffer.get(2, 2).unwrap().symbol, '╔');
     assert_eq!(buffer.get(16, 2).unwrap().symbol, '╗');
     assert_eq!(buffer.get(2, 7).unwrap().symbol, '╚');
@@ -358,7 +348,6 @@ fn test_draw_header_line() {
     let parts = &[("Test", Color::RED), ("Header", Color::GREEN)];
     ctx.draw_header_line(2, 1, 15, parts, Color::WHITE);
 
-    // Should have left corner
     assert_eq!(buffer.get(2, 1).unwrap().symbol, '╭');
 }
 
@@ -375,7 +364,6 @@ fn test_draw_header_line_empty_parts() {
     let parts: &[(&str, Color)] = &[];
     ctx.draw_header_line(2, 1, 15, parts, Color::WHITE);
 
-    // Should still draw corners and line
     assert_eq!(buffer.get(2, 1).unwrap().symbol, '╭');
     assert_eq!(buffer.get(16, 1).unwrap().symbol, '╮');
 }
@@ -392,7 +380,6 @@ fn test_fill() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     ctx.fill(2, 2, 4, 3, '*', Color::YELLOW);
 
-    // Check filled area
     for dy in 0..3 {
         for dx in 0..4 {
             assert_eq!(buffer.get(2 + dx, 2 + dy).unwrap().symbol, '*');
@@ -427,7 +414,6 @@ fn test_fill_bg() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     ctx.fill_bg(2, 2, 4, 3, Color::BLUE);
 
-    // Check filled area has blue background
     for dy in 0..3 {
         for dx in 0..4 {
             assert_eq!(buffer.get(2 + dx, 2 + dy).unwrap().bg, Some(Color::BLUE));
@@ -445,13 +431,10 @@ fn test_clear() {
         height: 10,
     };
     let mut ctx = RenderContext::new(&mut buffer, area);
-    // First draw something
     ctx.fill(2, 2, 4, 3, '*', Color::YELLOW);
 
-    // Then clear
     ctx.clear(2, 2, 4, 3);
 
-    // Check area is cleared
     for dy in 0..3 {
         for dx in 0..4 {
             assert_eq!(buffer.get(2 + dx, 2 + dy).unwrap().symbol, ' ');
@@ -469,13 +452,10 @@ fn test_clear_entire_buffer() {
         height: 5,
     };
     let mut ctx = RenderContext::new(&mut buffer, area);
-    // Fill with content
     ctx.fill(0, 0, 5, 5, 'x', Color::WHITE);
 
-    // Clear all
     ctx.clear(0, 0, 5, 5);
 
-    // All should be spaces
     for y in 0..5 {
         for x in 0..5 {
             assert_eq!(buffer.get(x, y).unwrap().symbol, ' ');

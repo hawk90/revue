@@ -16,7 +16,7 @@ pub struct StyleInspector {
     pub widget_type: String,
     /// Selected property index
     pub selected: Option<usize>,
-    /// Scroll offset (for future UI)
+    /// Unused: nothing scrolls the list
     pub _scroll: usize,
     /// Show inherited properties
     pub show_inherited: bool,

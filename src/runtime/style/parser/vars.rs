@@ -22,10 +22,8 @@ struct Exhausted;
 /// One value's substitution: the variables, what each has resolved to so
 /// far, and the ones being resolved now, outermost first. A variable is
 /// resolved once and reused, as CSS computes a custom property's value once
-/// with its `var()`s substituted. Without this, every reference expanded its
-/// variable again, and a cycle with two references per step did 2^16
-/// resolutions before the depth limit stopped it, in every declaration
-/// (found by fuzzing, #1158).
+/// with its `var()`s substituted. Expanding every reference again instead lets
+/// a cycle with two references per step cost 2^16 resolutions (#1158).
 ///
 /// A variable is invalid - its `var()`s take their fallbacks - when it is
 /// part of a cycle (fallbacks count: they are references too), or when its
@@ -46,8 +44,8 @@ struct Resolver<'v> {
 /// parsers as plain tokens. A variable's own value and a fallback may use
 /// `var()` in turn. A value with a reference that resolves to nothing - an
 /// invalid variable with no fallback, or no valid fallback - is left as
-/// written, so it fails to parse and the declaration does nothing, as it
-/// always has. So is a whole value whose expansion grows past
+/// written, so it fails to parse and the declaration does nothing. So is a
+/// whole value whose expansion grows past
 /// [`MAX_VAR_WORK`].
 pub(super) fn substitute_vars<'v>(value: &'v str, vars: &HashMap<String, String>) -> Cow<'v, str> {
     if find_var(value).is_some() {

@@ -8,9 +8,7 @@ use crate::event::{Key, KeyEvent};
 use crate::widget::traits::{EventResult, Interactive};
 
 impl RichTextEditor {
-    // =========================================================================
     // Toolbar
-    // =========================================================================
 
     /// Execute toolbar action
     pub fn toolbar_action(&mut self, action: ToolbarAction) {
@@ -35,9 +33,7 @@ impl RichTextEditor {
         }
     }
 
-    // =========================================================================
     // Markdown Shortcuts
-    // =========================================================================
 
     /// Process markdown shortcuts (called after typing space)
     pub fn process_markdown_shortcuts(&mut self) {
@@ -104,13 +100,10 @@ impl RichTextEditor {
         self.cursor.1 = self.cursor.1.saturating_sub(removed_chars);
     }
 
-    // =========================================================================
     // Key Handling
-    // =========================================================================
 
     /// Handle keyboard input
     pub fn handle_key(&mut self, key: &Key) -> bool {
-        // Handle dialog input
         if self.is_dialog_open() {
             return self.handle_dialog_key(key);
         }

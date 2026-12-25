@@ -15,7 +15,7 @@ pub struct RouteContext {
     pub params: RouteParams,
     /// Query parameters
     pub query: QueryParams,
-    /// Route metadata
+    /// Route metadata: always empty, since routes cannot be given any
     pub meta: std::collections::HashMap<String, String>,
 }
 

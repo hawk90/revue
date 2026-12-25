@@ -11,17 +11,20 @@ impl KittyImage {
         format!("\x1b_Ga=d,i={}\x1b\\", image_id)
     }
 
-    /// Delete all images
+    /// Delete all visible images
     pub fn delete_all() -> String {
         "\x1b_Ga=d\x1b\\".to_string()
     }
 
-    /// Move/animate an image
+    /// Show an image again at the cursor
+    ///
+    /// It does not move to `x`, `y`: the terminal reads them as the left and top
+    /// pixel of the part of the image to show.
     pub fn move_image(image_id: u32, x: u16, y: u16) -> String {
         format!("\x1b_Ga=p,i={},x={},y={}\x1b\\", image_id, x, y)
     }
 
-    /// Create image with placement ID for animation
+    /// Create image with placement ID for animation; `data` must be PNG
     pub fn with_placement(
         image_id: u32,
         placement_id: u32,

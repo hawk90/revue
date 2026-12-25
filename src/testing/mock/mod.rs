@@ -31,7 +31,6 @@ mod terminal;
 mod time;
 mod types;
 
-// Re-export public API
 pub use capture::RenderCapture;
 pub use helpers::{
     capture_render, mock_alt_key, mock_click, mock_ctrl_key, mock_key, mock_mouse, mock_terminal,
@@ -93,7 +92,6 @@ mod tests {
 
         assert_eq!(sim.len(), 9); // Enter + 5 chars + wait + 2 mouse events (down + up)
 
-        // First event should be Enter key
         if let Some(SimulatedEvent::Key(key)) = sim.poll_event() {
             assert_eq!(key.key, Key::Enter);
         } else {
@@ -105,7 +103,6 @@ mod tests {
     fn test_render_capture() {
         let mut capture = RenderCapture::new(20, 5);
 
-        // Set some content
         if let Some(cell) = capture.buffer_mut().get_mut(0, 0) {
             cell.symbol = 'H';
         }
@@ -133,9 +130,7 @@ mod tests {
         assert_eq!(state.change_count(), 2);
     }
 
-    // =========================================================================
     // MockTerminal tests
-    // =========================================================================
 
     #[test]
     fn test_mock_terminal_default() {
@@ -179,9 +174,7 @@ mod tests {
         assert_eq!(cloned.size(), (120, 40));
     }
 
-    // =========================================================================
     // MockTime tests
-    // =========================================================================
 
     #[test]
     fn test_mock_time_default() {
@@ -223,9 +216,7 @@ mod tests {
         assert_eq!(cloned.elapsed_ms(), 150);
     }
 
-    // =========================================================================
     // SimulatedEvent tests
-    // =========================================================================
 
     #[test]
     fn test_simulated_event_key() {
@@ -251,9 +242,7 @@ mod tests {
         assert!(matches!(event, SimulatedEvent::Custom(_)));
     }
 
-    // =========================================================================
     // EventSimulator tests
-    // =========================================================================
 
     #[test]
     fn test_event_simulator_new() {
@@ -426,9 +415,7 @@ mod tests {
         assert_eq!(sim.len(), 3);
     }
 
-    // =========================================================================
     // RenderCapture tests
-    // =========================================================================
 
     #[test]
     fn test_render_capture_new() {
@@ -544,9 +531,7 @@ mod tests {
         assert_eq!(diffs[0], (0, 0, 'A', 'B'));
     }
 
-    // =========================================================================
     // MockState tests
-    // =========================================================================
 
     #[test]
     fn test_mock_state_get() {
@@ -582,9 +567,7 @@ mod tests {
         assert_eq!(cloned.value(), 200);
     }
 
-    // =========================================================================
     // Helper function tests
-    // =========================================================================
 
     #[test]
     fn test_mock_key_helper() {

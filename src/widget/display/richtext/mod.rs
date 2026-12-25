@@ -141,9 +141,7 @@ impl Default for RichText {
 impl_styled_view!(RichText);
 impl_props_builders!(RichText);
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Helper functions
-// ─────────────────────────────────────────────────────────────────────────────
 
 /// Create a new rich text
 pub fn rich_text() -> RichText {

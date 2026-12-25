@@ -33,7 +33,6 @@ mod impls;
 mod types;
 mod view;
 
-// Re-export main types
 pub use core::SortableList;
 pub use helper::sortable_list;
 pub use types::SortableItem;

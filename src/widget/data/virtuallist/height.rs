@@ -74,14 +74,12 @@ impl<T: ToString + Clone> VirtualList<T> {
     }
 }
 
-// KEEP HERE: tests access private methods (total_height, index_at_row, row_of_index, get_item_height)
+// In src, not tests/: the methods under test are private
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    // =========================================================================
     // VirtualList::total_height tests
-    // =========================================================================
 
     #[test]
     fn test_total_height_uniform() {
@@ -102,9 +100,7 @@ mod tests {
         assert_eq!(list.total_height(), 0);
     }
 
-    // =========================================================================
     // VirtualList::index_at_row tests
-    // =========================================================================
 
     #[test]
     fn test_index_at_row_uniform() {
@@ -126,9 +122,7 @@ mod tests {
         assert_eq!(list.index_at_row(3), 2); // Start of CCC
     }
 
-    // =========================================================================
     // VirtualList::row_of_index tests
-    // =========================================================================
 
     #[test]
     fn test_row_of_index_uniform() {
@@ -147,10 +141,7 @@ mod tests {
         assert_eq!(list.row_of_index(2), 3);
     }
 
-    // =========================================================================
     // VirtualList::get_item_height tests
-    // KEEP HERE: accesses private method get_item_height (test-only, not public)
-    // =========================================================================
 
     #[test]
     fn test_get_item_height_uniform() {

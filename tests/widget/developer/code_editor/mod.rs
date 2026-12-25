@@ -35,9 +35,7 @@ pub(super) fn stepping_clock() -> impl Fn() -> std::time::Instant + Send + Sync 
     }
 }
 
-// =========================================================================
 // Creation and initialization tests
-// =========================================================================
 
 #[test]
 fn test_code_editor_default() {
@@ -46,9 +44,7 @@ fn test_code_editor_default() {
     assert_eq!(editor.cursor_position(), (0, 0));
 }
 
-// =========================================================================
 // Text insertion tests
-// =========================================================================
 
 #[test]
 fn test_code_editor_insert_char_multiline() {
@@ -60,9 +56,7 @@ fn test_code_editor_insert_char_multiline() {
     assert_eq!(editor.get_content(), "a\nb");
 }
 
-// =========================================================================
 // Deletion tests
-// =========================================================================
 
 #[test]
 fn test_code_editor_delete_char_before() {
@@ -80,9 +74,7 @@ fn test_code_editor_delete_char_at() {
     assert_eq!(editor.get_content(), "ac");
 }
 
-// =========================================================================
 // Movement tests
-// =========================================================================
 
 #[test]
 fn test_code_editor_movement() {
@@ -97,9 +89,7 @@ fn test_code_editor_movement() {
     assert_eq!(editor.cursor_position(), (0, 0));
 }
 
-// =========================================================================
 // Search tests
-// =========================================================================
 
 #[test]
 fn test_code_editor_find_next() {
@@ -137,9 +127,7 @@ fn test_code_editor_find_prev() {
     assert_eq!(editor.cursor_position(), (1, 0));
 }
 
-// =========================================================================
 // Bracket matching tests
-// =========================================================================
 
 #[test]
 fn test_bracket_matching_nested() {
@@ -161,9 +149,7 @@ fn test_bracket_matching_no_match() {
     assert!(m.is_none());
 }
 
-// =========================================================================
 // Syntax highlighting tests
-// =========================================================================
 
 /// Render `editor` without line numbers or cursor and return the
 /// foreground colors of the first `n` cells of the first row.
@@ -200,9 +186,7 @@ fn test_code_editor_no_syntax_highlighting() {
     assert_eq!(fgs[0], fgs[3]);
 }
 
-// =========================================================================
 // Auto indent tests
-// =========================================================================
 
 #[test]
 fn test_code_editor_auto_indent() {
@@ -234,9 +218,7 @@ fn test_code_editor_no_auto_indent() {
     assert_eq!(editor.cursor_position(), (1, 0));
 }
 
-// =========================================================================
 // Content operations tests
-// =========================================================================
 
 #[test]
 fn test_code_editor_clear() {

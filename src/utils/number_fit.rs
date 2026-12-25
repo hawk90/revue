@@ -610,7 +610,7 @@ mod tests {
         format_set(values, width, None)
     }
 
-    // --- largest remainder ---
+    // largest remainder
 
     #[test]
     fn largest_remainder_sums_to_the_total() {
@@ -638,7 +638,7 @@ mod tests {
         );
     }
 
-    // --- a set with a slot for each value ---
+    // a set with a slot for each value
 
     #[test]
     fn format_set_slots_fits_each_value_its_own_slot() {
@@ -661,7 +661,7 @@ mod tests {
         assert_eq!(format_set_slots(&[1.0, 2.0], &[1], None), ["1", ""]);
     }
 
-    // --- one value: the ladder ---
+    // one value: the ladder
 
     #[test]
     fn full_form_when_it_fits() {
@@ -769,7 +769,7 @@ mod tests {
         assert_eq!(fit_number(2.5, 1, Some(0)), "3");
     }
 
-    // --- sets: one notation for an axis or column ---
+    // sets: one notation for an axis or column
 
     #[test]
     fn set_shares_decimals_and_drops_zeros_only_together() {
@@ -867,7 +867,7 @@ mod tests {
         );
     }
 
-    // --- other kinds ---
+    // other kinds
 
     #[test]
     fn digits_of_gutters() {
@@ -955,7 +955,7 @@ mod tests {
         assert_eq!(round_trimmed(f64::NAN, 2), "NaN");
     }
 
-    // --- properties ---
+    // properties
 
     /// The value a label reads as
     fn parse_label(label: &str) -> f64 {

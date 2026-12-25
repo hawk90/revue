@@ -126,7 +126,6 @@ impl Selection {
             offset = self.index;
         }
 
-        // Clamp offset
         let max_offset = self.len.saturating_sub(visible);
         self.offset.set(offset.min(max_offset));
     }

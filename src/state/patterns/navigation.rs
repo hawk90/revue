@@ -63,13 +63,16 @@ impl Route {
     }
 
     /// Check if route matches a path pattern
+    ///
+    /// `:name` matches any one part and `*` the rest. With either in the pattern,
+    /// only the parts both sides have are compared.
     pub fn matches(&self, pattern: &str) -> bool {
-        // Simple pattern matching: "detail/:id" matches "detail"
+        // Compared up to the shorter of the two: "detail/:id" matches "detail"
         let pattern_parts: Vec<&str> = pattern.split('/').collect();
         let path_parts: Vec<&str> = self.path.split('/').collect();
 
         if pattern_parts.len() != path_parts.len() {
-            // Check if pattern has wildcards
+            // Different lengths match only with a parameter or a wildcard
             if !pattern.contains(':') && !pattern.contains('*') {
                 return false;
             }
@@ -143,7 +146,7 @@ impl NavigationState {
         }
     }
 
-    /// Set maximum history size
+    /// Set maximum history size (0 = unlimited)
     pub fn max_history(mut self, max: usize) -> Self {
         self.max_history = max;
         self
@@ -168,7 +171,6 @@ impl NavigationState {
             self.history.truncate(self.current_index + 1);
         }
 
-        // Add new route
         self.history.push(route.clone());
         self.current_index = self.history.len() - 1;
 
@@ -179,7 +181,6 @@ impl NavigationState {
             self.current_index = self.current_index.saturating_sub(excess);
         }
 
-        // Notify listeners
         let event = NavigationEvent::Push(route);
         self.notify(&event);
     }
@@ -225,7 +226,10 @@ impl NavigationState {
         self.current_index < self.history.len() - 1
     }
 
-    /// Go to specific index in history
+    /// Move `delta` entries through the history (negative = back)
+    ///
+    /// Returns `false`, without moving, if that is outside the history. The
+    /// navigation listeners are not called.
     pub fn go(&mut self, delta: isize) -> bool {
         let new_index = self.current_index as isize + delta;
         if new_index >= 0 && (new_index as usize) < self.history.len() {
@@ -309,14 +313,12 @@ pub fn build_breadcrumbs(
     let mut breadcrumbs = Vec::new();
     let mut current_path = String::new();
 
-    // Add home
     breadcrumbs.push(BreadcrumbItem {
         label: labels.get("").copied().unwrap_or("Home").to_string(),
         path: String::new(),
         current: parts.is_empty(),
     });
 
-    // Add path parts
     for (i, part) in parts.iter().enumerate() {
         current_path.push('/');
         current_path.push_str(part);

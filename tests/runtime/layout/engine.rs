@@ -8,7 +8,7 @@ use revue::style::{Display, FlexDirection, Size, Style};
 #[test]
 fn test_layout_engine_new() {
     let engine = LayoutEngine::new();
-    // Can only test via public API - try_layout returns None for missing node
+    // The layout map is private; `try_layout` gives None for a missing node
     assert!(engine.try_layout(DomId::new(1)).is_none());
 }
 
@@ -19,7 +19,6 @@ fn test_create_node() {
     let dom_id = DomId::new(1);
 
     engine.create_node(dom_id, &style).unwrap();
-    // Verify via layout - node exists if compute works
     engine.compute(dom_id, 100, 100).unwrap();
     assert!(engine.layout(dom_id).is_ok());
 }
@@ -37,7 +36,6 @@ fn test_create_multiple_nodes() {
     engine.create_node(id2, &style).unwrap();
     engine.create_node(id3, &style).unwrap();
 
-    // Verify all nodes exist via try_layout after compute
     engine.compute(id1, 100, 100).unwrap();
     engine.compute(id2, 100, 100).unwrap();
     engine.compute(id3, 100, 100).unwrap();
@@ -67,7 +65,6 @@ fn test_compute_layout_single_node() {
 fn test_compute_layout_with_children() {
     let mut engine = LayoutEngine::new();
 
-    // Create children first
     let mut child_style = Style::default();
     child_style.sizing.width = Size::Fixed(50);
     child_style.sizing.height = Size::Fixed(30);
@@ -76,7 +73,6 @@ fn test_compute_layout_with_children() {
     engine.create_node(child1, &child_style).unwrap();
     engine.create_node(child2, &child_style).unwrap();
 
-    // Create parent with children
     let mut parent_style = Style::default();
     parent_style.layout.display = Display::Flex;
     parent_style.layout.flex_direction = FlexDirection::Row;

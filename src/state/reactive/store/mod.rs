@@ -1,7 +1,7 @@
 //! Pinia-inspired centralized state stores
 //!
 //! Provides a scalable pattern for managing application state using
-//! reactive signals with actions, getters, and devtools integration.
+//! reactive signals with actions and getters.
 //!
 //! # Example
 //!
@@ -107,7 +107,7 @@ pub trait Store: Any + Send + Sync {
     fn name(&self) -> &str;
 
     /// Get all state as a map of property names to values
-    /// Used for devtools integration and state inspection
+    /// For debugging and state inspection
     fn get_state(&self) -> HashMap<String, String>;
 
     /// Get all getter values as a map
@@ -116,7 +116,7 @@ pub trait Store: Any + Send + Sync {
 
 /// Store extension trait for common operations
 pub trait StoreExt: Store {
-    /// Does nothing yet: the returned value is never told about a change.
+    /// Does nothing: the returned value is never told about a change.
     ///
     /// To react to a store, read its signals in an `effect`.
     #[deprecated(
@@ -133,7 +133,7 @@ pub trait StoreExt: Store {
 
 impl<T: Store> StoreExt for T {
     fn subscribe(&self) -> StoreSubscription {
-        // Placeholder for future subscription system
+        // A placeholder: nothing is registered, so it is never notified
         StoreSubscription {
             store_id: self.id(),
             _phantom: std::marker::PhantomData,
@@ -143,7 +143,7 @@ impl<T: Store> StoreExt for T {
 
 /// A subscription to a store
 ///
-/// When dropped, the subscription is automatically cancelled.
+/// Nothing is registered, so there is nothing to cancel when it is dropped.
 #[derive(Clone, Debug)]
 pub struct StoreSubscription {
     #[allow(dead_code)]
@@ -153,14 +153,14 @@ pub struct StoreSubscription {
 
 impl Drop for StoreSubscription {
     fn drop(&mut self) {
-        // Store subscriptions are automatically cleaned up when dropped
-        // The store registry maintains weak references
+        // Nothing to undo: `subscribe` registers nothing
     }
 }
 
 /// Global store registry
 ///
-/// Maintains a registry of all active stores for devtools and debugging.
+/// Holds only the stores you register: `use_store` and `create_store` do not
+/// add any.
 pub struct StoreRegistry {
     stores: Arc<std::sync::RwLock<HashMap<StoreId, Arc<dyn Store>>>>,
 }
@@ -219,7 +219,6 @@ pub fn store_registry() -> &'static StoreRegistry {
     REGISTRY.get_or_init(StoreRegistry::new)
 }
 
-// Re-export usage helpers
 pub use usage::{create_store, use_store};
 
 #[cfg(test)]
@@ -237,7 +236,6 @@ mod tests {
     fn test_store_registry_register() {
         let registry = StoreRegistry::new();
 
-        // Create a mock store
         #[derive(Debug)]
         struct MockStore {
             id: StoreId,

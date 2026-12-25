@@ -90,7 +90,6 @@ impl<'a> CalendarRender<'a> {
         let start_y = if has_border { 1u16 } else { 0u16 };
         let week_num_offset: u16 = if self.show_week_numbers { 4 } else { 0 };
 
-        // Draw border if specified
         if let Some(border_color) = self.border_color {
             render_border(ctx, area, border_color);
         }

@@ -5,7 +5,7 @@
 //! # Overview
 //!
 //! The drag-and-drop system consists of:
-//! - [`DragContext`] - Global state for tracking drag operations
+//! - [`DragContext`] - State for tracking drag operations
 //! - [`DragData`] - Data being dragged (type-erased with downcasting)
 //! - [`DragState`] - Current state of the drag operation
 //! - [`DropResult`] - Outcome of a drop operation

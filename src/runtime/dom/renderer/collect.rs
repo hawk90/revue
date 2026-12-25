@@ -1,13 +1,10 @@
 //! Building the DOM from the render traversal.
 //!
-//! The DOM used to be built by walking [`View::children`](crate::widget::View::children), which almost nothing
-//! implements: the idiomatic widget assembles its tree inside `render` and
-//! returns an empty slice from `children()`. A real application therefore had a
-//! DOM of one node, and CSS matching, `:focus`/`:hover` and devtools all
-//! operated on a tree that did not describe it.
-//!
-//! The render traversal *is* the tree, so that is where the DOM is built now.
-//! A frame renders the view twice:
+//! The render traversal *is* the tree: the idiomatic widget assembles its
+//! children inside `render` and returns an empty slice from
+//! [`View::children`](crate::widget::View::children), so a DOM built from
+//! `children()` would hold little more than the root. A frame therefore renders
+//! the view twice:
 //!
 //! ```text
 //! collect pass  ->  reconcile DOM  ->  compute styles  ->  paint pass
@@ -130,7 +127,7 @@ impl DomRenderer {
         let mut ids: HashMap<usize, DomId> = HashMap::with_capacity(sink.nodes.len());
         ids.insert(0, root_id);
 
-        // Breadth-first so a parent's DomId is always known before its children.
+        // A parent leaves the stack before its children, so its DomId is known.
         let mut queue = vec![0usize];
         while let Some(idx) = queue.pop() {
             let parent_id = ids[&idx];

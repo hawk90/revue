@@ -48,9 +48,8 @@ impl FilePicker {
     /// Go to parent directory
     pub fn go_up(&mut self) {
         // Not through `navigate_to`: that only accepts paths inside the
-        // current directory, and a parent never is one, so going up was a
-        // silent no-op. The parent of a canonical directory has no `..` or
-        // symlink left in it to validate.
+        // current directory, and a parent never is one. The parent of a
+        // canonical directory has no `..` or symlink left in it to validate.
         let Ok(current) = self.current_dir.canonicalize() else {
             return;
         };

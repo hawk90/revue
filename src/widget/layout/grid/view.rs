@@ -18,7 +18,6 @@ impl View for Grid {
             return;
         }
 
-        // Determine grid dimensions
         let col_count = track_count(&self.columns, &self.items, |p| {
             p.col_end.max(p.col_start.saturating_add(1))
         });
@@ -26,7 +25,6 @@ impl View for Grid {
             p.row_end.max(p.row_start.saturating_add(1))
         });
 
-        // Build track definitions
         let col_tracks = track_defs(&self.columns, self.auto_cols, col_count);
         let row_tracks = track_defs(&self.rows, self.auto_rows, row_count);
 
@@ -35,18 +33,14 @@ impl View for Grid {
         let col_gap = ctx.column_gap_or(self.col_gap);
         let row_gap = ctx.row_gap_or(self.row_gap);
 
-        // Calculate track sizes
         let col_sizes = self.calculate_tracks(area.width, &col_tracks, self.auto_cols, col_gap);
         let row_sizes = self.calculate_tracks(area.height, &row_tracks, self.auto_rows, row_gap);
 
-        // Get track positions
         let col_positions = self.track_positions(&col_sizes, col_gap);
         let row_positions = self.track_positions(&row_sizes, row_gap);
 
-        // Auto-place items
         let placements = self.auto_place_items(col_count, row_count);
 
-        // Render each item
         for (idx, placement) in placements {
             if idx >= self.items.len() {
                 continue;

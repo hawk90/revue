@@ -15,8 +15,8 @@ fn test_auto_place_items_single_item_auto() {
     let grid = Grid::new().child(Text::new("A"));
     let placements = grid.test_auto_place_items(2, 2);
     assert_eq!(placements.len(), 1);
-    assert_eq!(placements[0].0, 0); // index
-    assert_eq!(placements[0].1.col_start, 1); // 0-indexed + 1
+    assert_eq!(placements[0].0, 0);
+    assert_eq!(placements[0].1.col_start, 1); // lines count from 1
     assert_eq!(placements[0].1.col_end, 2);
     assert_eq!(placements[0].1.row_start, 1);
     assert_eq!(placements[0].1.row_end, 2);
@@ -27,7 +27,7 @@ fn test_auto_place_items_explicit_placement() {
     let grid = Grid::new().item(GridItem::new(Text::new("A")).at(2, 3));
     let placements = grid.test_auto_place_items(5, 5);
     assert_eq!(placements.len(), 1);
-    // GridItem uses 1-indexed, auto_place_items returns 1-indexed
+    // Lines count from 1, given and returned
     assert_eq!(placements[0].1.col_start, 2);
     assert_eq!(placements[0].1.col_end, 3);
     assert_eq!(placements[0].1.row_start, 3);
@@ -85,12 +85,12 @@ fn test_auto_place_items_with_span() {
 
 #[test]
 fn test_auto_place_items_bounds_protection() {
-    // Create a grid with items that would exceed MAX_GRID_SIZE
+    // The largest grid, `MAX_GRID_SIZE` (1000) each way
     let mut grid = Grid::new();
     for _ in 0..5 {
         grid.items.push(GridItem::new(Text::new("Test")));
     }
-    // Should not panic even with large coordinates
+    // Only that nothing panics and some item is placed
     let placements = grid.test_auto_place_items(1000, 1000);
     assert!(!placements.is_empty());
 }
@@ -99,7 +99,7 @@ fn test_auto_place_items_bounds_protection() {
 fn test_auto_place_items_explicit_out_of_bounds() {
     let grid = Grid::new().item(GridItem::new(Text::new("A")).at(1001, 1));
     let placements = grid.test_auto_place_items(10, 10);
-    // Item beyond max grid size should be skipped
+    // A start past `MAX_GRID_SIZE` (1000) is skipped
     assert_eq!(placements.len(), 0);
 }
 
@@ -145,7 +145,7 @@ fn test_auto_place_items_with_row_span() {
 #[test]
 fn test_auto_place_items_zero_dimensions() {
     let grid = Grid::new().child(Text::new("Test"));
-    // Even with 0 columns/rows, should clamp to minimum 1
+    // 0 columns or rows count as 1
     let placements = grid.test_auto_place_items(0, 0);
     assert!(!placements.is_empty());
 }

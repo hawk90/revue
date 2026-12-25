@@ -36,7 +36,7 @@ pub struct SortableList {
     pub state: WidgetState,
     /// Widget props
     pub props: WidgetProps,
-    /// Unique ID for drag operations (for future drag tracking)
+    /// Unique ID, a new one for each list
     pub _id: DragId,
     /// Where the items are scrolled to, in items
     view: ScrollState,

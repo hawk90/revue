@@ -246,7 +246,7 @@ fn test_braille_canvas_dimensions() {
     let bc = braille_canvas(|ctx| {
         let w = ctx.width();
         let h = ctx.height();
-        // Draw border using dimensions
+        // Only that a closure can draw with the context's size: no cell is checked
         ctx.rect(0.0, 0.0, w as f64 - 1.0, h as f64 - 1.0, Color::WHITE);
     });
 

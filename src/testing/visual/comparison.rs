@@ -11,7 +11,6 @@ pub fn colors_match(a: &Option<Color>, b: &Option<Color>, tolerance: u8) -> bool
             if tolerance == 0 {
                 c1 == c2
             } else {
-                // Compare RGB components
                 let (r1, g1, b1) = color_to_rgb(c1);
                 let (r2, g2, b2) = color_to_rgb(c2);
                 let dr = (r1 as i16 - r2 as i16).unsigned_abs() as u8;

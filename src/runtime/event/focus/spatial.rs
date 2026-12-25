@@ -30,7 +30,7 @@ impl FocusManager {
         };
 
         let ids = self.focusable_ids();
-        // Convert to HashSet for O(1) lookup (prevents O(n²) complexity)
+        // A set, so the filter below is not O(n²)
         let focusable_set: HashSet<WidgetId> = ids.iter().copied().collect();
 
         let current_id = self.widgets[current_idx].id;
@@ -38,7 +38,7 @@ impl FocusManager {
         let candidates: Vec<_> = self
             .widgets
             .iter()
-            .filter(|w| focusable_set.contains(&w.id)) // O(1) lookup now
+            .filter(|w| focusable_set.contains(&w.id))
             .filter(|w| w.id != current_id)
             .filter_map(|w| w.position.map(|p| (w.id, p)))
             .filter(|(_, pos)| match direction {
@@ -53,7 +53,6 @@ impl FocusManager {
             return false;
         }
 
-        // Find closest widget in that direction
         let closest = candidates.into_iter().min_by_key(|(_, pos)| {
             let dx = (pos.0 as i32 - current_pos.0 as i32).abs();
             let dy = (pos.1 as i32 - current_pos.1 as i32).abs();

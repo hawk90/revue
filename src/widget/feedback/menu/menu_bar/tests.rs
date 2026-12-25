@@ -170,7 +170,7 @@ fn test_menu_bar_execute_selected() {
     let result = bar.execute_selected();
     assert!(result);
     assert!(called.get());
-    assert!(!bar.is_open()); // Menu should close after execution
+    assert!(!bar.is_open());
 }
 
 #[test]

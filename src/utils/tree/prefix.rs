@@ -72,7 +72,6 @@ impl TreePrefix {
     pub fn prefix(&self, is_last: bool) -> String {
         let mut result = String::new();
 
-        // Add prefixes for parent levels
         for &has_more in &self.depth_flags {
             result.push_str(if has_more {
                 tree_chars::PIPE
@@ -81,7 +80,6 @@ impl TreePrefix {
             });
         }
 
-        // Add branch for current level
         result.push_str(if is_last {
             tree_chars::LAST
         } else {

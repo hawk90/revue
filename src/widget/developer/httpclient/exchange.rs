@@ -48,7 +48,6 @@ impl HttpClient {
         self.error = None;
         self.state = RequestState::Sending;
 
-        // Save to history
         self.history.push(self.request.clone());
         self.history_index = self.history.len();
 
@@ -89,7 +88,8 @@ impl HttpClient {
         true
     }
 
-    /// Set mock response (for testing)
+    /// Set the response shown, clearing any error;
+    /// [`complete`](Self::complete) calls this
     pub fn set_response(&mut self, response: HttpResponse) {
         let is_success = response.is_success();
         self.response = Some(response);

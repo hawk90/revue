@@ -178,7 +178,6 @@ impl View for RichLog {
                     self.draw_prefix(ctx, &columns, entry, y);
                 }
 
-                // Draw the message (or detail) text
                 let style = self.line_style(entry, is_detail, is_selected);
                 self.draw_message(ctx, &text, y, prefix_width, message_width, style);
             }

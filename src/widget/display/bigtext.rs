@@ -140,7 +140,6 @@ impl BigText {
 
     /// Get the Figlet font height for this tier
     fn figlet_height(&self) -> u16 {
-        // Use smaller fonts for lower-tier headings
         let font = self.font_for_tier();
         font_height(font) as u16
     }
@@ -156,9 +155,7 @@ impl BigText {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Test helper getters (doc(hidden))
-    // ─────────────────────────────────────────────────────────────────────────
 
     #[doc(hidden)]
     pub fn get_text(&self) -> &str {
@@ -236,11 +233,9 @@ impl BigText {
     fn render_text_sizing(&self, ctx: &mut RenderContext) {
         let area = ctx.area;
 
-        // Generate the OSC 66 escape sequence
         let seq = TextSizing::escape_sequence(&self.text, self.tier, area.width);
 
-        // Write the sequence to the buffer
-        // OSC 66 text occupies 2 rows of height
+        // OSC 66 text occupies 2 rows
         let height = TextSizing::height();
         ctx.buffer
             .put_sequence(area.x, area.y, &seq, area.width, height);

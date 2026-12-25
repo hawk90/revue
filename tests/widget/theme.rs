@@ -72,7 +72,6 @@ fn test_max_dropdown_visible() {
 
 #[test]
 fn test_all_constants_opaque() {
-    // All color constants should have full alpha
     let colors = [
         DISABLED_FG,
         DISABLED_BG,

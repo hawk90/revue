@@ -10,7 +10,7 @@ use revue::widget::input_widgets::dropdown::{
 use revue::widget::traits::{OverlayEntry, RenderContext};
 use std::collections::HashSet;
 
-// ==================== layout constants ====================
+// layout constants
 
 #[test]
 fn test_layout_constants_coherent() {
@@ -40,7 +40,7 @@ fn test_label_width_saturates_on_small_width() {
     assert_eq!(label_width(0, 5), 0);
 }
 
-// ==================== dropdown_height ====================
+// dropdown_height
 
 #[test]
 fn test_dropdown_height_zero_items() {
@@ -74,7 +74,7 @@ fn test_dropdown_height_one_item() {
     assert_eq!(dropdown_height(1, None), 1);
 }
 
-// ==================== calculate_dropdown_layout ====================
+// calculate_dropdown_layout
 
 #[test]
 fn test_layout_renders_below_when_space() {
@@ -214,7 +214,7 @@ fn test_dropdowns_above_their_header_end_right_above_it() {
     }
 }
 
-// ==================== render_status_row ====================
+// render_status_row
 
 #[test]
 fn test_render_status_row_fills_background() {
@@ -223,7 +223,7 @@ fn test_render_status_row_fills_background() {
 
     render_status_row(&mut entry, "Loading...", 20, None, None, None);
 
-    // Should have cells for background + text
+    // Only that some cells are drawn
     assert!(!entry.cells.is_empty());
 }
 
@@ -234,7 +234,6 @@ fn test_render_status_row_text_starts_at_label_col() {
 
     render_status_row(&mut entry, "Hi", 20, None, None, None);
 
-    // First character 'H' should land at LABEL_COL
     let h_cell = entry
         .cells
         .iter()
@@ -248,7 +247,7 @@ fn test_render_status_row_zero_width() {
     let area = Rect::new(0, 0, 0, 1);
     let mut entry = OverlayEntry::new(100, area);
 
-    // Should not panic with width=0
+    // Only must not panic
     render_status_row(&mut entry, "text", 0, None, None, None);
 }
 
@@ -257,11 +256,11 @@ fn test_render_status_row_width_one() {
     let area = Rect::new(0, 0, 1, 1);
     let mut entry = OverlayEntry::new(100, area);
 
-    // Should not panic with width=1
+    // Only must not panic
     render_status_row(&mut entry, "text", 1, None, None, None);
 }
 
-// ==================== render_options ====================
+// render_options
 
 #[test]
 fn test_render_options_empty() {
@@ -328,7 +327,6 @@ fn test_render_options_indicator_at_indicator_col() {
 
     render_options(&mut entry, &options, 20, &colors, 0);
 
-    // Indicator char should be at INDICATOR_COL on row 0
     let indicator_cell = entry
         .cells
         .iter()
@@ -359,7 +357,6 @@ fn test_render_options_label_starts_at_label_col() {
 
     render_options(&mut entry, &options, 20, &colors, 0);
 
-    // 'X' should land at LABEL_COL on row 0
     let x_cell = entry
         .cells
         .iter()
@@ -393,7 +390,7 @@ fn test_render_options_highlighted() {
 
     render_options(&mut entry, &options, 20, &colors, 0);
 
-    // Check indicator cell exists at (INDICATOR_COL, 0)
+    // Only that the indicator's cell is there, not how a highlighted row looks
     let indicator_cell = entry
         .cells
         .iter()
@@ -430,7 +427,7 @@ fn test_render_options_with_match_indices() {
 
     render_options(&mut entry, &options, 20, &colors, 0);
 
-    // Label cells live at x >= LABEL_COL
+    // Only that the label is drawn, not how its matches look
     let text_cells: Vec<_> = entry.cells.iter().filter(|c| c.x >= LABEL_COL).collect();
     assert!(!text_cells.is_empty());
 }
@@ -471,7 +468,7 @@ fn test_render_options_reserve_right_limits_text() {
     assert!(max_label_x < 10 - 1, "label text leaked into scroll column");
 }
 
-// ==================== queue_or_inline_overlay ====================
+// queue_or_inline_overlay
 
 #[test]
 fn test_queue_or_inline_without_overlay_support() {

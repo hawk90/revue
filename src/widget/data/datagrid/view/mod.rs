@@ -63,7 +63,6 @@ impl View for DataGrid {
 
         let mut y = 0u16;
 
-        // Draw header
         if self.options.show_header {
             self.render_header(ctx, &slots, content_end, row_num_width, y);
             y += 1;
@@ -95,7 +94,6 @@ impl View for DataGrid {
             self.render_footer(ctx, footer, &slots, content_end, footer_y + i as u16);
         }
 
-        // Draw scrollbar if needed
         self.render_scrollbar(ctx, total_rows, visible_height, area, y, footer_y);
     }
 }

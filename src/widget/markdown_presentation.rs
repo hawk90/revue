@@ -6,9 +6,10 @@
 //! # Features
 //!
 //! - **Slide parsing**: Uses `---` (horizontal rule) as slide delimiter
-//! - **Header sizing**: Uses Kitty Text Sizing Protocol (OSC 66) when available
+//! - **Header sizing**: a slide's title uses the Kitty Text Sizing Protocol
+//!   (OSC 66) when available, else Figlet
 //! - **Two viewing modes**: Preview (full scroll) and Slides (one at a time)
-//! - **Navigation**: Arrow keys, vim keys, or programmatic control
+//! - **Navigation**: by method calls; the widget handles no keys itself
 //!
 //! # Example
 //!
@@ -92,7 +93,7 @@ pub struct MarkdownPresentation {
     /// Background color
     /// The color the builder named, if it named one - see #656.
     bg: Option<Color>,
-    /// Accent color (for headers, links, etc.)
+    /// Accent color (title rule, scroll markers, progress bar)
     accent: Color,
     /// Show slide numbers in presentation mode
     show_numbers: bool,
@@ -172,8 +173,8 @@ impl MarkdownPresentation {
 
     /// Enable or disable text sizing protocol
     ///
-    /// When enabled, uses Kitty's OSC 66 protocol for header rendering.
-    /// When disabled (or unsupported), falls back to Figlet ASCII art.
+    /// When enabled, a slide's title uses Kitty's OSC 66 protocol.
+    /// When disabled (or unsupported), it falls back to Figlet ASCII art.
     pub fn text_sizing(mut self, enable: bool) -> Self {
         self.use_text_sizing = enable && text_sizing_supported();
         self
@@ -401,10 +402,8 @@ impl MarkdownPresentation {
 
     /// Render preview mode (full scrollable content)
     fn render_preview(&self, ctx: &mut RenderContext) {
-        // Fill background
         self.fill_background(ctx);
 
-        // Render full markdown using Markdown widget
         let md = Markdown::new(&self.source)
             .link_fg(self.link_fg)
             .code_fg(self.code_fg)
@@ -428,11 +427,10 @@ impl MarkdownPresentation {
     fn render_slide(&self, ctx: &mut RenderContext) {
         let area = ctx.area;
 
-        // Fill background
         self.fill_background(ctx);
 
         if let Some(slide) = self.nav.current_slide() {
-            // Render title with BigText if present
+            // The title as BigText
             let mut content_start_y = 0u16;
 
             if let Some(title) = slide.title() {
@@ -443,7 +441,6 @@ impl MarkdownPresentation {
 
                 let title_height = bt.height();
 
-                // Create sub-area for title
                 let title_area = ctx.sub_area(
                     0,
                     1,
@@ -471,7 +468,7 @@ impl MarkdownPresentation {
                 }
             }
 
-            // Render content (markdown without the title)
+            // The slide without its title
             let content = self.strip_title(slide.markdown());
             if !content.trim().is_empty() {
                 let content_area = ctx.sub_area(
@@ -533,12 +530,12 @@ impl MarkdownPresentation {
         let mut skipped_title = false;
 
         while let Some(line) = lines.next() {
-            // Skip first H1/H2 heading
+            // The first H1/H2 is the title, drawn on its own
             if !skipped_title
                 && (line.trim_start().starts_with("# ") || line.trim_start().starts_with("## "))
             {
                 skipped_title = true;
-                // Skip any immediately following blank lines
+                // and the blank lines after it
                 while lines.peek().is_some_and(|l| l.trim().is_empty()) {
                     lines.next();
                 }
@@ -609,7 +606,6 @@ impl MarkdownPresentation {
             }
         }
 
-        // Mode indicator
         let mode_str = match self.mode {
             ViewMode::Preview => "[P]",
             ViewMode::Slides => "[S]",

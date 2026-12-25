@@ -1,7 +1,8 @@
 //! Terminal backend abstraction
 //!
-//! This module provides a trait-based abstraction for terminal backends,
-//! allowing the framework to support multiple terminal libraries.
+//! A trait over the output side of a terminal, for code that drives a terminal
+//! itself. `App` does not use it: it draws through
+//! [`Terminal`](crate::render::Terminal).
 //!
 //! # Available Backends
 //!

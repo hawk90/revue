@@ -11,9 +11,7 @@ const MAX_COMPOSITION_LENGTH: usize = 10_000;
 /// Maximum allowed number of candidates to prevent memory exhaustion
 const MAX_CANDIDATES: usize = 1_000;
 
-// =============================================================================
 // IME State
-// =============================================================================
 
 type CompositionCallback = Arc<dyn Fn(&CompositionEvent) + Send + Sync>;
 
@@ -68,9 +66,7 @@ impl ImeState {
         }
     }
 
-    // -------------------------------------------------------------------------
     // Configuration
-    // -------------------------------------------------------------------------
 
     /// Get configuration
     #[deprecated(
@@ -108,9 +104,7 @@ impl ImeState {
         self.enabled
     }
 
-    // -------------------------------------------------------------------------
     // State Queries
-    // -------------------------------------------------------------------------
 
     /// Get current composition state
     pub fn state(&self) -> CompositionState {
@@ -149,14 +143,9 @@ impl ImeState {
             .map(|c| c.text.as_str())
     }
 
-    // -------------------------------------------------------------------------
     // Composition Control
-    // -------------------------------------------------------------------------
 
     /// Emit CandidatesChanged event with current candidates
-    ///
-    /// Helper method to avoid repeated string cloning code.
-    /// Called whenever the candidate selection changes.
     fn emit_candidates_changed(&mut self) {
         let candidates: Vec<String> = self.candidates.iter().map(|c| c.text.clone()).collect();
         self.emit(CompositionEvent::CandidatesChanged {
@@ -190,7 +179,7 @@ impl ImeState {
         }
 
         // Reject overly long compositions to prevent memory exhaustion
-        // Check both byte length and char count for proper Unicode handling
+        // The byte length decides: no string has more characters than bytes.
         // Validation must happen BEFORE any string allocation - and before
         // starting a composition, so a rejected update changes nothing
         let byte_len = text.len();
@@ -272,7 +261,9 @@ impl ImeState {
         }
     }
 
-    /// Commit composition with current text or selected candidate
+    /// Commit `text` as given and end the composition
+    ///
+    /// Returns `None` if nothing is being composed.
     pub fn commit(&mut self, text: &str) -> Option<String> {
         if self.state == CompositionState::Idle {
             return None;
@@ -363,9 +354,7 @@ impl ImeState {
         }
     }
 
-    // -------------------------------------------------------------------------
     // Callbacks
-    // -------------------------------------------------------------------------
 
     /// Register composition event callback
     pub fn on_composition<F>(&mut self, callback: F)
@@ -380,9 +369,7 @@ impl ImeState {
         self.callbacks.clear();
     }
 
-    // -------------------------------------------------------------------------
     // Internal
-    // -------------------------------------------------------------------------
 
     fn reset_state(&mut self) {
         self.state = CompositionState::Idle;
@@ -405,9 +392,7 @@ impl Default for ImeState {
     }
 }
 
-// =============================================================================
 // Security: IME Validation Tests
-// =============================================================================
 
 #[cfg(test)]
 mod validation_tests {

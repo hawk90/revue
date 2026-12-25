@@ -16,7 +16,6 @@ fn test_complete_form_workflow() {
     assert!(!form.is_submitted());
     assert!(form.has_errors());
 
-    // Set some values
     form.set_value("username", "john");
     form.set_value("email", "john@example.com");
     form.set_value("age", "25");
@@ -27,7 +26,6 @@ fn test_complete_form_workflow() {
     // Submit
     assert!(form.submit());
 
-    // Get values
     let values = form.values();
     assert_eq!(values.get("username"), Some(&"john".to_string()));
     assert_eq!(values.get("email"), Some(&"john@example.com".to_string()));

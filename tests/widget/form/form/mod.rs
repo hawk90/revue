@@ -32,9 +32,7 @@ fn recording_form(state: FormState) -> (Form, Calls) {
     (form, calls)
 }
 
-// =========================================================================
 // InputType / ErrorDisplayStyle
-// =========================================================================
 
 #[test]
 fn test_input_type_default_and_variants() {
@@ -60,9 +58,7 @@ fn test_error_display_style_default_and_variants() {
     assert_ne!(ErrorDisplayStyle::Summary, ErrorDisplayStyle::Both);
 }
 
-// =========================================================================
 // Form
-// =========================================================================
 
 #[test]
 fn test_form_new_defaults() {
@@ -162,9 +158,7 @@ fn test_form_submit_not_called_when_invalid() {
     assert!(calls.lock().unwrap().is_empty());
 }
 
-// =========================================================================
 // FormFieldWidget
-// =========================================================================
 
 #[test]
 fn test_form_field_new_defaults() {
@@ -226,9 +220,7 @@ fn test_form_field_name_kept_verbatim() {
     }
 }
 
-// =========================================================================
 // element_id / class builders, read back through View
-// =========================================================================
 
 #[test]
 fn test_form_element_id() {

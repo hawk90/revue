@@ -13,8 +13,8 @@ use super::{
 /// - `sizing`: Width, height, and min/max constraints
 /// - `visual`: Colors, border, opacity, and visibility
 ///
-/// For backward compatibility, individual properties can still be accessed
-/// directly (e.g., `style.display` instead of `style.layout.display`).
+/// Accessor methods read a property without naming its group
+/// (e.g., `style.display()` for `style.layout.display`).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Style {
     /// Layout properties (display, flex, grid)
@@ -34,7 +34,7 @@ impl Style {
     pub fn display(&self) -> Display {
         self.layout.display
     }
-    /// Position mode (static, relative, absolute, fixed) - non-inherited
+    /// Position mode (static, relative, absolute, fixed, sticky) - non-inherited
     pub fn position(&self) -> Position {
         self.layout.position
     }
@@ -56,11 +56,11 @@ impl Style {
     pub fn gap(&self) -> Option<u16> {
         self.layout.gap
     }
-    /// Column gap for grid - non-inherited
+    /// Gap between columns; overrides `gap` - non-inherited
     pub fn column_gap(&self) -> Option<u16> {
         self.layout.column_gap
     }
-    /// Row gap for grid - non-inherited
+    /// Gap between rows; overrides `gap` - non-inherited
     pub fn row_gap(&self) -> Option<u16> {
         self.layout.row_gap
     }
@@ -84,11 +84,11 @@ impl Style {
     pub fn flex_wrap(&self) -> FlexWrap {
         self.layout.flex_wrap
     }
-    /// Individual cross-axis alignment - non-inherited
+    /// Individual cross-axis alignment (layout does not use it) - non-inherited
     pub fn align_self(&self) -> AlignSelf {
         self.layout.align_self
     }
-    /// Item order - non-inherited
+    /// Item order (layout does not use it) - non-inherited
     pub fn order(&self) -> i16 {
         self.layout.order
     }
@@ -170,7 +170,7 @@ impl Style {
     pub fn visible(&self) -> bool {
         self.visual.visible
     }
-    /// Z-index for stacking order - non-inherited
+    /// Z-index for stacking order (painting does not use it) - non-inherited
     pub fn z_index(&self) -> i16 {
         self.visual.z_index
     }
@@ -215,7 +215,6 @@ impl Style {
                 visible: parent.visual.visible,
                 text_align: parent.visual.text_align,
                 font_weight: parent.visual.font_weight,
-                // Non-inherited - use defaults
                 ..VisualStyle::default()
             },
         }

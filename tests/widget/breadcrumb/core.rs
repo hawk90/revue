@@ -29,9 +29,7 @@ fn line(bc: &Breadcrumb, width: u16) -> String {
         .to_string()
 }
 
-// =============================================================================
 // Breadcrumb Constructor Tests
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_new() {
@@ -65,9 +63,7 @@ fn test_breadcrumb_default() {
     assert!(bc.is_empty());
 }
 
-// =============================================================================
 // Breadcrumb Builder Methods Tests - Item Management
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_item_single() {
@@ -157,9 +153,7 @@ fn test_breadcrumb_path_single_segment() {
     assert_eq!(bc.len(), 1);
 }
 
-// =============================================================================
 // Breadcrumb Builder Methods Tests - Configuration
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_separator() {
@@ -309,9 +303,7 @@ fn test_breadcrumb_full_builder_chain() {
     assert_eq!(bc.selected(), 2);
 }
 
-// =============================================================================
 // Navigation Tests - Selection Management
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_select_next() {
@@ -380,35 +372,27 @@ fn test_breadcrumb_set_selected_last() {
 fn test_breadcrumb_navigation_cycle() {
     let mut bc = Breadcrumb::new().push("A").push("B").push("C");
 
-    // Start at 0
     bc.set_selected(0);
 
-    // Go forward
     bc.select_next();
     assert_eq!(bc.selected(), 1);
 
-    // Go back
     bc.select_prev();
     assert_eq!(bc.selected(), 0);
 
-    // Go forward twice
     bc.select_next();
     bc.select_next();
     assert_eq!(bc.selected(), 2);
 
-    // Try to go past end
     bc.select_next();
     assert_eq!(bc.selected(), 2);
 
-    // Go back to start
     bc.select_prev();
     bc.select_prev();
     assert_eq!(bc.selected(), 0);
 }
 
-// =============================================================================
 // Query Methods Tests
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_selected_item() {
@@ -497,9 +481,7 @@ fn test_breadcrumb_path_string_multiple() {
     assert_eq!(bc.path_string(), "home/user/documents");
 }
 
-// =============================================================================
 // Keyboard Handling Tests
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_handle_key_left() {
@@ -583,9 +565,7 @@ fn test_breadcrumb_handle_key_multiple() {
     assert_eq!(bc.selected(), 1);
 }
 
-// =============================================================================
 // Modification Methods Tests
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_pop_single() {
@@ -671,9 +651,7 @@ fn test_breadcrumb_navigate_to_empty() {
     assert!(bc.is_empty());
 }
 
-// =============================================================================
 // Breadcrumb::total_width() tests
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_fits_exactly_without_collapse() {
@@ -750,9 +728,7 @@ fn test_breadcrumb_icon_counts_toward_collapse_width() {
     );
 }
 
-// =============================================================================
 // Render Tests
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_render_basic() {
@@ -961,9 +937,7 @@ fn test_breadcrumb_render_selected_item() {
     assert_ne!(buffer.get(17, 0).unwrap().fg, Some(Color::CYAN));
 }
 
-// =============================================================================
 // CSS/Styling Tests
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_element_id() {
@@ -1000,9 +974,7 @@ fn test_breadcrumb_meta() {
     assert!(meta.classes.contains("nav"));
 }
 
-// =============================================================================
 // Edge Cases and Complex Scenarios
-// =============================================================================
 
 #[test]
 fn test_breadcrumb_empty_label() {
@@ -1046,12 +1018,10 @@ fn test_breadcrumb_navigation_chain() {
         .push("D")
         .push("E");
 
-    // Navigate back to C
     bc.navigate_to(2);
     assert_eq!(bc.len(), 3);
     assert_eq!(bc.selected(), 2);
 
-    // Navigate back to A
     bc.navigate_to(0);
     assert_eq!(bc.len(), 1);
     assert_eq!(bc.selected(), 0);
@@ -1061,13 +1031,11 @@ fn test_breadcrumb_navigation_chain() {
 fn test_breadcrumb_pop_and_rebuild() {
     let mut bc = Breadcrumb::new().push("A").push("B").push("C");
 
-    // Pop everything
     bc.pop();
     bc.pop();
     bc.pop();
     assert!(bc.is_empty());
 
-    // Rebuild
     bc = bc.push("X").push("Y");
     assert_eq!(bc.len(), 2);
 }
@@ -1176,19 +1144,15 @@ fn test_breadcrumb_vim_keys_navigation() {
 
     bc.set_selected(0);
 
-    // Vim 'l' key
     assert!(bc.handle_key(&Key::Char('l')));
     assert_eq!(bc.selected(), 1);
 
-    // Vim 'h' key
     assert!(bc.handle_key(&Key::Char('h')));
     assert_eq!(bc.selected(), 0);
 }
 
-// =============================================================================
 // #1601: a collapsed trail that still does not fit collapses further, then
 // shortens its first item, so the last item is drawn whole
-// =============================================================================
 
 mod collapse_further {
     use revue::layout::Rect;

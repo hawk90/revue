@@ -83,9 +83,8 @@ wrap!(
         .element_id("w")
 );
 
-/// A directory of three `.rs` files under the target's scratch directory.
-/// It used to be `src/widget/dropzone`, which a split of that widget could
-/// empty.
+/// A directory of three `.rs` files under the target's scratch directory, not
+/// a source directory, which a refactor could empty.
 fn plain_files() -> std::path::PathBuf {
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("filepicker-css");
     std::fs::create_dir_all(&dir).unwrap();

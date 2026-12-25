@@ -46,7 +46,6 @@ impl CommandPalette {
 
         self.draw_left(ctx, layout, current_y);
 
-        // Search icon
         let mut search_icon = Cell::new('🔍');
         search_icon.bg = Some(layout.bg);
         ctx.set(x + 2, current_y, search_icon);

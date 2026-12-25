@@ -183,16 +183,12 @@ pub enum LogFormat {
 mod tests {
     #[test]
     fn test_log_level_private_methods() {
-        // Test private implementation details that can't be tested via public API
         use super::*;
 
-        // Access private field through public API
         let entry = LogEntry::new("Test");
-        // Note: This is testing that the private field exists and is properly initialized
         assert_eq!(entry.message, "Test");
         assert_eq!(entry.level, LogLevel::Info);
 
-        // Test the builder pattern implementation
         let entry = LogEntry::new("Test").level(LogLevel::Error);
         assert_eq!(entry.level, LogLevel::Error);
     }

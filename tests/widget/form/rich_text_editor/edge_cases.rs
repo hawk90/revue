@@ -27,7 +27,6 @@ fn test_delete_at_start() {
     let mut editor = RichTextEditor::new().content("hello");
     editor.set_cursor(0, 0);
     editor.delete_char_before();
-    // Should do nothing
     assert_eq!(editor.get_content(), "hello");
 }
 
@@ -36,7 +35,6 @@ fn test_delete_at_end() {
     let mut editor = RichTextEditor::new().content("hello");
     editor.set_cursor(0, 5);
     editor.delete_char_at();
-    // Should do nothing (no more chars to delete)
     assert_eq!(editor.get_content(), "hello");
 }
 

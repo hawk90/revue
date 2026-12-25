@@ -46,7 +46,6 @@ pub fn parse_size(value: &str) -> Option<Size> {
 pub fn parse_color(value: &str) -> Option<Color> {
     let value = value.trim();
 
-    // transparent keyword
     if value.eq_ignore_ascii_case("transparent") {
         return Some(Color::TRANSPARENT);
     }
@@ -252,7 +251,7 @@ const MAX_GRID_TRACKS: usize = 10_000;
 ///
 /// `minmax(min, max)` becomes its `max` track: [`GridTrack`] has no form that
 /// keeps both. The minimum must still be a valid track, or the whole template
-/// is invalid. (#1942 plans `minmax` for 4.0.)
+/// is invalid. (#1942 tracks a real `minmax`.)
 pub fn parse_grid_template(value: &str) -> Option<GridTemplate> {
     let value = value.trim();
     if value == "none" {
@@ -274,7 +273,6 @@ pub fn parse_grid_template(value: &str) -> Option<GridTemplate> {
             break;
         }
 
-        // Check for repeat() function
         if value[pos..].starts_with("repeat(") {
             let (repeat_tracks, new_pos) = parse_repeat_function(&value[pos..])?;
             let room = MAX_GRID_TRACKS.saturating_sub(tracks.len());
@@ -283,7 +281,6 @@ pub fn parse_grid_template(value: &str) -> Option<GridTemplate> {
             continue;
         }
 
-        // Check for minmax() function
         if value[pos..].starts_with("minmax(") {
             let (track, new_pos) = parse_minmax_function(&value[pos..])?;
             if tracks.len() < MAX_GRID_TRACKS {
@@ -300,7 +297,6 @@ pub fn parse_grid_template(value: &str) -> Option<GridTemplate> {
         }
 
         if pos > start {
-            // Direct slice - no allocation needed
             let track = parse_grid_track(&value[start..pos])?;
             if tracks.len() < MAX_GRID_TRACKS {
                 tracks.push(track);
@@ -331,7 +327,6 @@ fn parse_repeat_function(value: &str) -> Option<(Vec<GridTrack>, usize)> {
         parse_grid_track(track_def)?
     };
 
-    // Expand the repeat
     let tracks = vec![track; count];
     Some((tracks, used))
 }
@@ -384,7 +379,6 @@ fn parse_grid_track(value: &str) -> Option<GridTrack> {
         return Some(GridTrack::MaxContent);
     }
 
-    // Check for fr unit (e.g., "1fr", "2.5fr")
     if let Some(stripped) = value.strip_suffix("fr") {
         if let Some(fr_val) = parse_number(stripped.trim()) {
             if fr_val > 0.0 {
@@ -393,14 +387,12 @@ fn parse_grid_track(value: &str) -> Option<GridTrack> {
         }
     }
 
-    // Check for px unit
     if let Some(stripped) = value.strip_suffix("px") {
         if let Ok(px) = stripped.trim().parse::<u16>() {
             return Some(GridTrack::Fixed(px));
         }
     }
 
-    // Try plain number
     if let Ok(n) = value.parse::<u16>() {
         return Some(GridTrack::Fixed(n));
     }

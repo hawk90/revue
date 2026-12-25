@@ -12,7 +12,6 @@ fn test_cell_edit_start() {
 
     assert!(!grid.is_editing());
 
-    // Start editing
     assert!(grid.start_edit());
     assert!(grid.is_editing());
     assert_eq!(grid.edit_buffer(), Some("Alice"));
@@ -24,7 +23,6 @@ fn test_cell_edit_non_editable() {
         .column(GridColumn::new("name", "Name").editable(false))
         .row(GridRow::new().cell("name", "Alice"));
 
-    // Should not be able to edit non-editable column
     assert!(!grid.start_edit());
     assert!(!grid.is_editing());
 }
@@ -37,17 +35,15 @@ fn test_cell_edit_commit() {
 
     grid.start_edit();
 
-    // Type some text
-    grid.handle_key(&Key::Backspace); // Delete 'e'
-    grid.handle_key(&Key::Backspace); // Delete 'c'
-    grid.handle_key(&Key::Backspace); // Delete 'i'
-    grid.handle_key(&Key::Backspace); // Delete 'l'
-    grid.handle_key(&Key::Backspace); // Delete 'A'
+    grid.handle_key(&Key::Backspace);
+    grid.handle_key(&Key::Backspace);
+    grid.handle_key(&Key::Backspace);
+    grid.handle_key(&Key::Backspace);
+    grid.handle_key(&Key::Backspace);
     grid.handle_key(&Key::Char('B'));
     grid.handle_key(&Key::Char('o'));
     grid.handle_key(&Key::Char('b'));
 
-    // Commit with Enter
     grid.handle_key(&Key::Enter);
 
     assert!(!grid.is_editing());
@@ -62,16 +58,13 @@ fn test_cell_edit_cancel() {
 
     grid.start_edit();
 
-    // Type some text
     grid.handle_key(&Key::Char('X'));
     grid.handle_key(&Key::Char('Y'));
     grid.handle_key(&Key::Char('Z'));
 
-    // Cancel with Escape
     grid.handle_key(&Key::Escape);
 
     assert!(!grid.is_editing());
-    // Value should be unchanged
     assert_eq!(grid.rows[0].get("name"), Some("Alice"));
 }
 
@@ -82,17 +75,14 @@ fn test_cell_edit_cursor_movement() {
         .row(GridRow::new().cell("name", "Test"));
 
     grid.start_edit();
-    assert_eq!(grid.edit_cursor(), Some(4)); // At end
+    assert_eq!(grid.edit_cursor(), Some(4)); // at the end
 
-    // Move cursor left
     grid.handle_key(&Key::Left);
     assert_eq!(grid.edit_cursor(), Some(3));
 
-    // Move to start
     grid.handle_key(&Key::Home);
     assert_eq!(grid.edit_cursor(), Some(0));
 
-    // Move to end
     grid.handle_key(&Key::End);
     assert_eq!(grid.edit_cursor(), Some(4));
 }
@@ -104,8 +94,8 @@ fn test_edit_delete_key() {
         .row(GridRow::new().cell("a", "ABC"));
 
     grid.start_edit();
-    grid.handle_key(&Key::Home); // Move to start
-    grid.handle_key(&Key::Delete); // Delete 'A'
+    grid.handle_key(&Key::Home);
+    grid.handle_key(&Key::Delete);
 
     assert_eq!(grid.edit_buffer(), Some("BC"));
 }
@@ -128,7 +118,7 @@ fn test_edit_right_key() {
 fn test_edit_start_out_of_bounds() {
     let mut grid = DataGrid::new().column(GridColumn::new("a", "A").editable(true));
 
-    // No rows, can't edit
+    // No row to edit
     assert!(!grid.start_edit());
 }
 
@@ -138,7 +128,6 @@ fn test_commit_edit_invalid_state() {
         .column(GridColumn::new("a", "A").editable(true))
         .row(GridRow::new().cell("a", "test"));
 
-    // Not editing, commit should fail
     assert!(!grid.commit_edit());
 }
 
@@ -146,7 +135,7 @@ fn test_commit_edit_invalid_state() {
 fn test_edit_add_new_cell() {
     let mut grid = DataGrid::new()
         .column(GridColumn::new("a", "A").editable(true))
-        .row(GridRow::new()); // Row without the cell
+        .row(GridRow::new()); // no cell "a" yet
 
     grid.start_edit();
     grid.handle_key(&Key::Char('X'));

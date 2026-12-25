@@ -65,7 +65,6 @@ fn large_css(n: usize) -> String {
         .collect()
 }
 
-// ---------------------------------------------------------------------------
 // Frame: the whole pipeline, as an app draws it
 
 /// A harness past its first frames, the way a real app is configured
@@ -123,7 +122,6 @@ library_benchmark_group!(
     benchmarks = [frame_unchanged, frame_changed, frame_repaint]
 );
 
-// ---------------------------------------------------------------------------
 // DOM: build and reconcile
 
 /// The same rows as a widget tree the DOM builder walks: a custom view's
@@ -179,7 +177,6 @@ library_benchmark_group!(
     benchmarks = [dom_build, dom_reconcile_text_change]
 );
 
-// ---------------------------------------------------------------------------
 // CSS: parse and cascade
 
 #[library_benchmark]
@@ -200,7 +197,6 @@ fn css_apply((sheet, base): (revue::style::StyleSheet, Style)) -> Style {
 
 library_benchmark_group!(name = css, benchmarks = [css_parse, css_apply]);
 
-// ---------------------------------------------------------------------------
 // Layout
 
 fn flat_tree(children: usize) -> (LayoutEngine, DomId) {
@@ -223,7 +219,6 @@ fn layout_compute((mut engine, parent): (LayoutEngine, DomId)) -> LayoutEngine {
 
 library_benchmark_group!(name = layout, benchmarks = [layout_compute]);
 
-// ---------------------------------------------------------------------------
 // Widgets: one render of each
 
 fn list_app(items: usize) -> TestApp<List<String>> {

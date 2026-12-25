@@ -127,7 +127,6 @@ impl<'a> CalendarRender<'a> {
                 let (fg, bg, modifier) =
                     self.day_style(ctx, is_selected, is_in_range, is_today, is_weekend, marker);
 
-                // Draw day number
                 let day_str = format!("{:2}", cell_day);
                 for (i, ch) in day_str.chars().enumerate() {
                     let mut cell = Cell::new(ch);
@@ -137,7 +136,6 @@ impl<'a> CalendarRender<'a> {
                     ctx.set(x + i as u16, y, cell);
                 }
 
-                // Draw marker symbol
                 if let Some(m) = marker {
                     if let Some(sym) = m.symbol {
                         let mut cell = Cell::new(sym);

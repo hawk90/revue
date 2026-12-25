@@ -5,7 +5,7 @@
 //!
 //! # Priority Layers
 //!
-//! 1. **Quit check** - Always check first (unless in blocking modal)
+//! 1. **Quit check** - Always checked first, even in a modal
 //! 2. **Modals/Dialogs** - Full-screen overlays (help, forms)
 //! 3. **Confirm dialogs** - Yes/No confirmations
 //! 4. **Popups** - Temporary overlays (search, filters)
@@ -209,7 +209,7 @@ pub trait KeyHandler {
 pub mod common {
     use crossterm::event::KeyCode;
 
-    /// Check if key is a navigation key (j/k/up/down)
+    /// Check if key is a navigation key (j/k/up/down/g/G)
     pub fn is_nav_key(key: &KeyCode) -> bool {
         matches!(
             key,

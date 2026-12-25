@@ -67,7 +67,6 @@ fn test_image_render_placeholder() {
     let img = Image::from_rgb(vec![0; 300], 10, 10).placeholder('#');
     img.render(&mut ctx);
 
-    // Check placeholder was rendered
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '#');
 }
 
@@ -174,11 +173,10 @@ fn test_image_format_is_nameable_per_source() {
 #[test]
 fn test_image_placeholder() {
     let img = Image::from_rgb(vec![0; 3], 1, 1).placeholder('X');
-    // Can't access placeholder directly, but verify it compiles
+    // Only that it builds: test_image_render_placeholder checks the cell
     let _ = img;
 
     let _img = Image::from_rgb(vec![0; 300], 10, 10).placeholder('#');
-    // Placeholder was set successfully
 }
 
 #[test]
@@ -223,7 +221,6 @@ fn test_image_id() {
 
     let img = Image::from_rgb(vec![0; 300], 10, 10);
 
-    // Image should have a valid ID (non-zero)
     assert_ne!(img.id(), 0, "Image should have a non-zero ID");
 }
 
@@ -231,8 +228,7 @@ fn test_image_id() {
 fn test_image_unique_id() {
     let img1 = Image::from_rgb(vec![0; 3], 1, 1);
     let img2 = Image::from_rgb(vec![0; 3], 1, 1);
-    // IDs should be different unless created at exactly the same time
-    // This test verifies the ID generation works
+    // Nothing is compared: that the two ids differ is not checked
     let _ = (img1.id(), img2.id());
 }
 
@@ -295,9 +291,9 @@ fn test_kitty_escape_dimensions() {
 
 #[test]
 fn test_is_kitty_supported_returns_bool() {
-    // Just verify the method works and returns a bool
+    // Only that the call returns: the answer depends on the environment
     let supported = Image::is_kitty_supported();
-    let _ = supported; // Result depends on environment
+    let _ = supported;
 }
 
 #[test]
@@ -328,7 +324,6 @@ fn test_image_error_unknown_format_display() {
 
 #[test]
 fn test_image_result_type() {
-    // Verify ImageResult type alias works
     let result: Result<Image, ImageError> = Ok(Image::from_rgb(vec![0; 3], 1, 1));
     assert!(result.is_ok());
 }
@@ -378,7 +373,7 @@ fn test_image_render_zero_height() {
 
 #[test]
 fn test_image_scale_modes() {
-    // Test that scale builder method works - each image is created fresh
+    // Only the default scale: the `scale` builder is not called
     let _img_stretch = Image::from_rgb(vec![0; 300], 10, 10);
     let _img_fit = Image::from_rgb(vec![0; 300], 10, 10);
     let _img_fill = Image::from_rgb(vec![0; 300], 10, 10);
@@ -389,7 +384,6 @@ fn test_image_scale_modes() {
 fn test_image_scaled_dimensions_none() {
     let img = Image::from_rgb(vec![0; 600], 200, 100);
 
-    // Test default scale mode
     let (w, h) = img.scaled_dimensions(80, 40);
     assert!(w > 0 && h > 0);
 }
@@ -408,7 +402,7 @@ fn test_image_kitty_escape() {
 
 #[test]
 fn test_image_kitty_support() {
-    // Just check that the function works
+    // Only that the call returns
     let _supported = Image::is_kitty_supported();
 }
 
@@ -518,7 +512,7 @@ mod edge_cases {
         let area = Rect::new(0, 0, 0, 10);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Should handle gracefully
+        // Must not panic
         image.render(&mut ctx);
     }
 
@@ -551,14 +545,14 @@ mod edge_cases {
 
     #[test]
     fn test_image_with_large_dimensions() {
-        // Create a large image (10000x10000 would be too much memory, use smaller)
+        // 100x100, larger than the 10x10 buffer below
         let large_data = vec![0u8; 100 * 100 * 3]; // 100x100 RGB
         let image = Image::from_rgb(large_data, 100, 100);
 
         assert_eq!(image.width(), 100);
         assert_eq!(image.height(), 100);
 
-        // Rendering with small buffer should clip
+        // Only that a smaller buffer does not panic
         let mut buffer = Buffer::new(10, 10);
         let area = Rect::new(0, 0, 10, 10);
         let mut ctx = RenderContext::new(&mut buffer, area);
@@ -575,7 +569,6 @@ mod edge_cases {
 
         image.render(&mut ctx);
 
-        // Check placeholder was rendered
         assert_eq!(buffer.get(0, 0).unwrap().symbol, '#');
     }
 

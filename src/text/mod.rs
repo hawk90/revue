@@ -10,7 +10,7 @@
 //! | **Bidirectional Text** | RTL/LTR text detection and rendering | Arabic, Hebrew |
 //! | **Character Width** | Display width calculation | Layout, alignment |
 //! | **Text Wrapping** | Word/character wrapping with overflow | Truncation, wrapping |
-//! | **Grapheme Clusters** | Unicode-aware text operations | Emoji, CJK |
+//! | **Grapheme Clusters** | Reversing text cluster by cluster | Emoji, combining marks |
 //!
 //! # Quick Start
 //!
@@ -73,7 +73,7 @@
 //!
 //! # Bidi (Bidirectional Text)
 //!
-//! Supports proper rendering of mixed LTR/RTL text:
+//! Reorders mixed LTR/RTL text for display. Widgets do not do this themselves:
 //!
 //! ```rust
 //! use revue::text::{BidiInfo, TextDirection};
@@ -116,7 +116,7 @@
 //!|----------|-------|----------|
 //! | ASCII | 1 | A-Z, a-z, 0-9, punctuation |
 //! | Wide (East Asian) | 2 | CJK, Hangul, fullwidth |
-//! | Ambiguous | 1 (or 2 in East Asian context) | Greek, Cyrillic (some) |
+//! | Ambiguous | 1 | Greek, Cyrillic (some) |
 //! | Combining | 0 | Accents, diacritics |
 //! | Zero-width | 0 | Zero-width joiner, non-joiner |
 //!

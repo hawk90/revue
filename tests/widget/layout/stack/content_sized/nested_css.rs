@@ -51,9 +51,7 @@ fn form() -> Stack {
         .child(Text::new("status"))
 }
 
-// ---------------------------------------------------------------------------
 // Spacing inside the inner stack is reserved by the outer one
-// ---------------------------------------------------------------------------
 
 #[test]
 fn the_inner_stacks_css_gap_is_reserved() {

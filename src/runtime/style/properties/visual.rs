@@ -10,9 +10,7 @@ pub struct VisualStyle {
     /// Border style
     ///
     /// `None` is "the stylesheet said nothing"; `Some(BorderStyle::None)` is a
-    /// stylesheet asking for no border. A plain enum could not tell those
-    /// apart, so `border-style: none` could not remove a border the builder
-    /// drew. Same shape `gap` had before it became an `Option`.
+    /// stylesheet asking for no border, which removes one the builder set.
     pub border_style: Option<BorderStyle>,
     /// Border color
     pub border_color: Color,
@@ -24,7 +22,7 @@ pub struct VisualStyle {
     pub opacity: f32,
     /// Visibility flag (INHERITED)
     pub visible: bool,
-    /// Z-index for stacking order
+    /// Z-index for stacking order (parsed, but painting does not use it)
     pub z_index: i16,
     /// Text alignment (INHERITED)
     pub text_align: TextAlign,
@@ -48,7 +46,8 @@ impl VisualStyle {
     }
 }
 
-/// Apply opacity to a cell modifier. Returns true if the cell should be visible.
+/// Apply opacity to a cell modifier: below 1.0 it adds `DIM`. Returns `false`
+/// when the cell should not be drawn, which is below 0.5.
 pub fn apply_opacity(opacity: f32, modifier: &mut crate::render::Modifier) -> bool {
     if opacity <= 0.0 || opacity < 0.5 {
         return false;

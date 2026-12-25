@@ -5,7 +5,6 @@ use std::time::Duration;
 
 use revue::style::{widget_animations, AnimationFillMode, KeyframeAnimation};
 
-// Helper to check fill_mode on a KeyframeAnimation
 fn fill_mode(anim: &KeyframeAnimation) -> AnimationFillMode {
     anim.fill_mode
 }
@@ -14,9 +13,7 @@ fn iterations(anim: &KeyframeAnimation) -> u32 {
     anim.iterations
 }
 
-// =============================================================================
 // fade_in / fade_out
-// =============================================================================
 
 #[test]
 fn test_preset_fade_in() {
@@ -36,9 +33,7 @@ fn test_preset_fade_out() {
     assert_eq!(iterations(&anim), 1);
 }
 
-// =============================================================================
 // slide_in_* (4 directions)
-// =============================================================================
 
 #[test]
 fn test_preset_slide_in_left() {
@@ -73,9 +68,7 @@ fn test_preset_slide_in_bottom() {
     assert_eq!(fill_mode(&anim), AnimationFillMode::Forwards);
 }
 
-// =============================================================================
 // scale_up / scale_down
-// =============================================================================
 
 #[test]
 fn test_preset_scale_up() {
@@ -94,9 +87,7 @@ fn test_preset_scale_down() {
     assert_eq!(fill_mode(&anim), AnimationFillMode::Forwards);
 }
 
-// =============================================================================
 // bounce / shake
-// =============================================================================
 
 #[test]
 fn test_preset_bounce() {
@@ -117,9 +108,7 @@ fn test_preset_shake() {
     assert_eq!(iterations(&anim), 1);
 }
 
-// =============================================================================
 // Infinite animations: pulse, blink, spin
-// =============================================================================
 
 #[test]
 fn test_preset_pulse_infinite() {
@@ -145,9 +134,7 @@ fn test_preset_spin_infinite() {
     assert_eq!(iterations(&anim), 0);
 }
 
-// =============================================================================
 // cursor_blink (no args)
-// =============================================================================
 
 #[test]
 fn test_preset_cursor_blink() {
@@ -157,9 +144,7 @@ fn test_preset_cursor_blink() {
     assert_eq!(iterations(&anim), 0);
 }
 
-// =============================================================================
 // toast_enter / toast_exit
-// =============================================================================
 
 #[test]
 fn test_preset_toast_enter() {
@@ -178,9 +163,7 @@ fn test_preset_toast_exit() {
     assert_eq!(fill_mode(&anim), AnimationFillMode::Forwards);
 }
 
-// =============================================================================
 // modal_enter / modal_exit
-// =============================================================================
 
 #[test]
 fn test_preset_modal_enter() {
@@ -198,9 +181,7 @@ fn test_preset_modal_exit() {
     assert_eq!(fill_mode(&anim), AnimationFillMode::Forwards);
 }
 
-// =============================================================================
 // shimmer
-// =============================================================================
 
 #[test]
 fn test_preset_shimmer() {
@@ -210,9 +191,7 @@ fn test_preset_shimmer() {
     assert_eq!(iterations(&anim), 0); // infinite
 }
 
-// =============================================================================
 // All preset names unique
-// =============================================================================
 
 #[test]
 fn test_all_preset_names_unique() {
@@ -246,9 +225,7 @@ fn test_all_preset_names_unique() {
     );
 }
 
-// =============================================================================
 // Keyframe values: the side each preset moves from or towards
-// =============================================================================
 
 /// The value of `property` once `percent` of the duration has run
 fn value_at(mut anim: KeyframeAnimation, property: &str, percent: u64) -> f32 {

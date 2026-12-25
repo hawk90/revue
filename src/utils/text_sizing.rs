@@ -12,10 +12,10 @@
 //! ```
 //!
 //! Where:
-//! - `s=2` - Scaling mode
-//! - `n` - Numerator (size factor)
-//! - `d` - Denominator (text wrapping divisor)
-//! - `w` - Width parameter
+//! - `s` - Scale: the text takes `s` times as many cells each way
+//! - `n` - Numerator of the fractional scale
+//! - `d` - Denominator of the fractional scale
+//! - `w` - Width of the text in cells
 //!
 //! # Example
 //!
@@ -49,24 +49,17 @@ static TEXT_SIZING_SUPPORTED: OnceLock<bool> = OnceLock::new();
 
 /// Check if the current terminal supports the Text Sizing Protocol
 ///
-/// This function caches its result for performance. The detection is based on:
-/// 1. Centralized terminal detection for Kitty
-/// 2. GHOSTTY_RESOURCES_DIR environment variable (Ghostty check)
+/// True only in Kitty ([`terminal_type`]). Cached after the first call.
 ///
-/// Note: This is a heuristic. Kitty versions < 0.40 don't support OSC 66,
-/// but there's no reliable way to query the version without side effects.
-/// In practice, most Kitty users keep their terminal updated.
+/// Kitty before 0.40 does not support OSC 66; the version is not checked.
 pub fn is_supported() -> bool {
     *TEXT_SIZING_SUPPORTED.get_or_init(|| {
-        // Use centralized terminal detection for Kitty
         if terminal_type() == TerminalType::Kitty {
             return true;
         }
 
-        // Check for Ghostty (may support it in the future)
+        // Ghostty is not confirmed to support text sizing yet
         if env::var("GHOSTTY_RESOURCES_DIR").is_ok() {
-            // Ghostty might support text sizing in future versions
-            // For now, return false until confirmed
             return false;
         }
 
@@ -111,7 +104,6 @@ impl TextSizing {
         let (n, d) = Self::size_ratio(tier);
         // Formula: width / 2 * d / n (from mdfried)
         // Use saturating arithmetic to prevent overflow for large width values
-        // Width is first halved, then multiplied by d, then divided by n
         let half_width = width / 2;
         half_width.saturating_mul(u16::from(d)) / u16::from(n)
     }
@@ -138,7 +130,6 @@ impl TextSizing {
         let chars: Vec<char> = text.chars().collect();
         let chunk_count = chars.len().div_ceil(d as usize);
 
-        // Pre-allocate with estimated capacity
         let width_digits = width.checked_ilog10().unwrap_or(0) as usize + 1;
         let capacity = 19 + 2 * width_digits + text.len() + chunk_count * 24;
         let mut result = String::with_capacity(capacity);
@@ -146,11 +137,9 @@ impl TextSizing {
         // Erase-character dance (clears the rendering area)
         // ECH (Erase Character) + disable auto-wrap
         let _ = write!(result, "\x1b[{}X\x1b[?7l", width);
-        // Move down 1 line
         let _ = write!(result, "\x1b[1B");
         // ECH + disable auto-wrap on second line
         let _ = write!(result, "\x1b[{}X\x1b[?7l", width);
-        // Move back up 1 line
         let _ = write!(result, "\x1b[1A");
 
         // Generate OSC 66 sequences for each chunk

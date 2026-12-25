@@ -9,10 +9,8 @@ impl AiStream {
     /// With reduced motion on, the text is revealed at once, as with
     /// [`TypingStyle::None`], and the thinking glyph and cursor hold still.
     pub fn tick(&mut self) {
-        // Update thinking animation
         self.thinking_frame = (self.thinking_frame + 1) % 4;
 
-        // Update typing animation
         if self.status != StreamStatus::Streaming {
             return;
         }
@@ -39,7 +37,7 @@ impl AiStream {
             TypingStyle::Word => self.reveal_to(self.next_word_stop(), total_chars),
             TypingStyle::Line => self.reveal_to(self.next_line_stop(), total_chars),
             TypingStyle::Chunk => {
-                // Show 5-10 characters at a time
+                // Five characters at a time
                 self.reveal_to((self.visible_chars + 5).min(total_chars), total_chars)
             }
             TypingStyle::None => {}
@@ -74,15 +72,12 @@ impl AiStream {
     /// Where the next word starts: past the rest of the current word and
     /// the whitespace after it
     fn next_word_stop(&self) -> usize {
-        // Find next word boundary
         let chars: Vec<char> = self.content.chars().collect();
         let mut pos = self.visible_chars;
 
-        // Skip current word
         while pos < chars.len() && !chars[pos].is_whitespace() {
             pos += 1;
         }
-        // Skip whitespace
         while pos < chars.len() && chars[pos].is_whitespace() {
             pos += 1;
         }
@@ -91,7 +86,6 @@ impl AiStream {
 
     /// Where the next line starts: past the current line and its newline
     fn next_line_stop(&self) -> usize {
-        // Find next line boundary
         let chars: Vec<char> = self.content.chars().collect();
         let mut pos = self.visible_chars;
 

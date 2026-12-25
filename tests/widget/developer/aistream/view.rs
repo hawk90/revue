@@ -58,9 +58,7 @@ fn typed(text: &str, ticks: usize) -> AiStream {
     stream
 }
 
-// =========================================================================
 // Placement
-// =========================================================================
 
 #[test]
 fn zero_areas_draw_nothing_while_thinking_or_typing() {
@@ -83,9 +81,7 @@ fn a_one_cell_area_shows_the_first_glyph_or_the_spinner() {
     assert_eq!(screen(&typed("abc", 0), 1, 1), ["█"]);
 }
 
-// =========================================================================
 // Thinking indicator
-// =========================================================================
 
 #[test]
 fn the_thinking_indicator_is_a_cursor_colored_spinner_and_gray_italic_text() {
@@ -141,9 +137,7 @@ fn an_empty_answer_completes_on_its_first_tick_and_the_spinner_goes() {
     assert_eq!(screen(&stream, 13, 1)[0].trim(), "");
 }
 
-// =========================================================================
 // Cursor
-// =========================================================================
 
 #[test]
 fn the_cursor_blinks_with_the_tick_frame() {
@@ -240,9 +234,7 @@ fn the_cursor_after_a_wide_glyph_takes_its_next_free_column() {
     assert_eq!(buffer.get(4, 0).unwrap().symbol, '█');
 }
 
-// =========================================================================
 // Text, wrap and colors
-// =========================================================================
 
 #[test]
 fn text_takes_the_default_white_and_no_background() {
@@ -303,9 +295,7 @@ fn blank_lines_keep_their_rows() {
     assert_eq!(screen(&shown("a\n\nb"), 1, 3), ["a", " ", "b"]);
 }
 
-// =========================================================================
 // Wrap model
-// =========================================================================
 
 /// Rows `text` takes in `width` columns: a glyph that would cross the edge
 /// starts a new row (unless it starts the row), a newline starts one, a

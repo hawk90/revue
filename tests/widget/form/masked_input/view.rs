@@ -44,9 +44,7 @@ pub(super) fn fg(buffer: &Buffer, x: u16, y: u16) -> Option<Color> {
     buffer.get(x, y).unwrap().fg
 }
 
-// =========================================================================
 // Placement
-// =========================================================================
 
 #[test]
 fn test_masked_input_zero_areas_draw_nothing() {
@@ -73,9 +71,7 @@ fn test_masked_input_same_when_offset() {
     assert_same_when_offset(MaskedInput::new().placeholder("PIN").width(6), 10, 1);
 }
 
-// =========================================================================
 // The field
-// =========================================================================
 
 #[test]
 fn test_masked_input_field_is_width_columns_between_brackets() {
@@ -286,9 +282,7 @@ fn test_masked_input_invalid_message_below_the_field() {
     assert_eq!(row(&screen(&input, 40, 4), 3), "");
 }
 
-// =========================================================================
 // Proptest: masked_display against a plain model
-// =========================================================================
 
 fn mask_style() -> impl Strategy<Value = MaskStyle> {
     prop_oneof![
@@ -376,9 +370,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // Proptest: the field on the screen against the masked text
-// =========================================================================
 
 /// `text` padded with blanks or cut to `cols` terminal columns, one entry per
 /// char, never splitting a wide glyph.

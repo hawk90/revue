@@ -110,7 +110,7 @@ pub struct Signal<T> {
 // All fields are inherently thread-safe:
 // - id: SignalId (Copy, u64)
 // - value: Arc<RwLock<T>> (Send+Sync when T: Send+Sync)
-// - subscribers: Arc<RwLock<Vec<...>>> (Send+Sync with Send+Sync callbacks)
+// - subscribers: Arc<RwLock<HashMap<...>>> (Send+Sync with Send+Sync callbacks)
 
 impl<T: 'static> Signal<T> {
     /// Create a new signal with initial value
@@ -138,9 +138,7 @@ impl<T: 'static> Signal<T> {
         read_or_recover(&self.value)
     }
 
-    /// Borrow the value immutably (alias for read, zero-copy)
-    ///
-    /// For compatibility with previous API. Prefer `read()` for clarity.
+    /// Same as [`read`](Self::read)
     #[inline]
     pub fn borrow(&self) -> RwLockReadGuard<'_, T> {
         self.read()
@@ -158,9 +156,7 @@ impl<T: 'static> Signal<T> {
         write_or_recover(&self.value)
     }
 
-    /// Borrow the value mutably (alias for write, zero-copy)
-    ///
-    /// For compatibility with previous API. Prefer `write()` for clarity.
+    /// Same as [`write`](Self::write)
     #[inline]
     pub fn borrow_mut(&self) -> RwLockWriteGuard<'_, T> {
         self.write()
@@ -424,7 +420,7 @@ mod tests {
         signal.set(1);
     }
 
-    /// Test that multiple subscriptions can be dropped during notification
+    /// Test that notifying several subscribers does not deadlock
     #[test]
     fn test_multiple_subscriptions_drop_during_notify() {
         let signal = Signal::new(0);
@@ -433,16 +429,15 @@ mod tests {
 
         for i in 0..5 {
             let sub = signal.subscribe(move || {
-                // Each callback conditionally drops based on index
+                // No subscription is dropped: this only notifies five subscribers
                 if i == 2 {
-                    // Drop the subscription at index 2
+                    // Empty
                 }
             });
             subscriptions.push(sub);
         }
 
-        // This should not deadlock even though one callback might
-        // indirectly cause a subscription drop
+        // This should not deadlock
         signal.set(1);
     }
 

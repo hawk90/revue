@@ -48,7 +48,7 @@ fn test_log_parser_standard_format() {
 
     assert_eq!(entry.level, AdvLogLevel::Error);
     assert_eq!(entry.timestamp, Some("2024-01-15 10:30:00".to_string()));
-    // Message parsing may vary
+    // The message is not checked
 }
 
 #[test]
@@ -66,8 +66,8 @@ fn test_log_parser_disabled_json() {
 
     let entry = parser.parse(r#"{"level":"ERROR","msg":"Test"}"#, 1);
 
-    // Should not parse as JSON, treat as plain text
-    assert_eq!(entry.level, AdvLogLevel::Info); // Default level
+    // Taken as plain text, with the default level
+    assert_eq!(entry.level, AdvLogLevel::Info);
     assert!(entry.json_fields.is_none());
 }
 
@@ -77,7 +77,7 @@ fn test_log_parser_json_empty_object() {
 
     let entry = parser.parse(r#"{}"#, 1);
 
-    // Empty JSON should have no json_fields
+    // An empty object has no fields
     assert!(entry.json_fields.is_none());
 }
 
@@ -107,27 +107,21 @@ fn test_log_parser_json_with_escaped_chars() {
 fn test_log_parser_json_alternate_field_names() {
     let parser = log_parser();
 
-    // Test "severity" field
     let entry1 = parser.parse(r#"{"severity":"FATAL","msg":"Test"}"#, 1);
     assert_eq!(entry1.level, AdvLogLevel::Fatal);
 
-    // Test "message" field
     let entry2 = parser.parse(r#"{"level":"INFO","message":"Custom message"}"#, 1);
     assert_eq!(entry2.message, "Custom message");
 
-    // Test "timestamp" field
     let entry3 = parser.parse(r#"{"level":"INFO","timestamp":"2024-01-15"}"#, 1);
     assert_eq!(entry3.timestamp, Some("2024-01-15".to_string()));
 
-    // Test "ts" field
     let entry4 = parser.parse(r#"{"level":"INFO","ts":"123456"}"#, 1);
     assert_eq!(entry4.timestamp, Some("123456".to_string()));
 
-    // Test "logger" field
     let entry5 = parser.parse(r#"{"level":"INFO","logger":"my.app"}"#, 1);
     assert_eq!(entry5.source, Some("my.app".to_string()));
 
-    // Test "caller" field
     let entry6 = parser.parse(r#"{"level":"INFO","caller":"main.rs"}"#, 1);
     assert_eq!(entry6.source, Some("main.rs".to_string()));
 }
@@ -166,23 +160,18 @@ fn test_log_parser_time_only() {
 fn test_log_parser_level_variants() {
     let parser = log_parser();
 
-    // Test TRACE
     let entry1 = parser.parse("TRACE Debug message", 1);
     assert_eq!(entry1.level, AdvLogLevel::Trace);
 
-    // Test DEBUG
     let entry2 = parser.parse("DEBUG Debug message", 2);
     assert_eq!(entry2.level, AdvLogLevel::Debug);
 
-    // Test WARNING (long form)
     let entry3 = parser.parse("WARNING Warning message", 3);
     assert_eq!(entry3.level, AdvLogLevel::Warning);
 
-    // Test FATAL
     let entry4 = parser.parse("FATAL Fatal message", 4);
     assert_eq!(entry4.level, AdvLogLevel::Fatal);
 
-    // Test CRITICAL
     let entry5 = parser.parse("CRITICAL Critical message", 5);
     assert_eq!(entry5.level, AdvLogLevel::Fatal);
 }
@@ -237,7 +226,6 @@ fn test_log_parser_timestamp_numeric() {
 fn test_log_parser_line_number() {
     let parser = log_parser();
 
-    // Test that line_number is set correctly by parse()
     let entry1 = parser.parse("INFO Message", 42);
     assert_eq!(entry1.line_number, 42);
 
@@ -245,15 +233,13 @@ fn test_log_parser_line_number() {
     assert_eq!(entry2.line_number, 100);
 }
 
-// =============================================================================
 // JSON edge cases
-// =============================================================================
 
 #[test]
 fn test_log_parser_json_non_object_input() {
     let parser = log_parser();
 
-    // Array input should not parse as JSON log
+    // An array is not a JSON log line
     let entry = parser.parse(r#"["not", "an", "object"]"#, 1);
     assert!(entry.json_fields.is_none());
 }
@@ -282,7 +268,6 @@ fn test_log_parser_json_malformed_no_closing_brace() {
     let parser = log_parser();
 
     let entry = parser.parse(r#"{"level":"INFO","msg":"test""#, 1);
-    // Should not parse as valid JSON
     assert!(entry.json_fields.is_none());
 }
 
@@ -308,9 +293,7 @@ fn test_log_parser_json_boolean_value() {
     assert!(fields.iter().any(|(k, v)| k == "ok" && v == "true"));
 }
 
-// =============================================================================
 // Standard format edge cases
-// =============================================================================
 
 #[test]
 fn test_log_parser_no_timestamp_line() {
@@ -318,7 +301,6 @@ fn test_log_parser_no_timestamp_line() {
 
     let entry = parser.parse("Just a plain message", 1);
     assert_eq!(entry.timestamp, None);
-    // Message should contain the text
     assert!(entry.message.contains("plain message"));
 }
 
@@ -345,18 +327,15 @@ fn test_log_parser_iso_timestamp_with_long_ms() {
 fn test_log_parser_long_source_rejected() {
     let parser = log_parser();
 
-    // Source names > 50 chars should be rejected by find_source
+    // A bracketed name over 50 characters is not taken as the source
     let long_source = "a".repeat(51);
     let line = format!("[{}] INFO Message", long_source);
     let entry = parser.parse(&line, 1);
-    // The long bracketed content should not be parsed as source
-    // (it contains no space, but is > 50 chars)
+    // (this also passes if some shorter source is found)
     assert!(entry.source.is_none() || entry.source.as_deref().unwrap().len() < 51);
 }
 
-// =============================================================================
 // Level parsing edge cases
-// =============================================================================
 
 #[test]
 fn test_log_parser_warn_abbreviation() {
@@ -384,9 +363,7 @@ fn test_log_parser_level_at_string_end() {
     assert_eq!(entry.level, AdvLogLevel::Error);
 }
 
-// =============================================================================
 // JSON field mapping edge cases
-// =============================================================================
 
 #[test]
 fn test_log_parser_custom_source_field() {
@@ -424,7 +401,7 @@ fn test_log_parser_unknown_json_field_ignored() {
     );
     assert_eq!(entry.level, AdvLogLevel::Info);
     assert_eq!(entry.message, "Test");
-    // Unknown field should be in json_fields but not in entry.source/timestamp
+    // An unknown field is kept in json_fields
     assert!(entry.json_fields.is_some());
 }
 
@@ -438,7 +415,6 @@ fn test_log_parser_json_line_number_set_from_parse() {
 
 #[test]
 fn test_log_parser_level_parse_shortcodes() {
-    // Test the LogLevel::parse directly through parser
     let parser = log_parser();
 
     let entry_trc = parser.parse(r#"{"level":"TRC","msg":"t"}"#, 1);

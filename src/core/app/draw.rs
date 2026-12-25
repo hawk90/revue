@@ -38,7 +38,6 @@ impl App {
         }
         self.draw_to_terminal(terminal, new_buffer_idx, force_redraw)?;
 
-        // Clear dirty flags after rendering
         self.dom.tree_mut().clear_dirty_flags();
 
         Ok(())
@@ -83,7 +82,6 @@ impl App {
 
     /// Update layout tree with the given dimensions
     fn update_layout_tree(&mut self, root_dom_id: crate::dom::DomId, width: u16, height: u16) {
-        // Only rebuild layout tree if needed (e.g., on resize or structural changes)
         if self.needs_layout_rebuild {
             self.layout.clear();
             self.build_layout_tree(root_dom_id);
@@ -93,7 +91,6 @@ impl App {
             self.update_layout_tree_incremental(root_dom_id);
         }
 
-        // Compute layout for the given dimensions
         if let Err(e) = self.layout.compute(root_dom_id, width, height) {
             crate::log_warn!("Layout compute failed for {:?}: {}", root_dom_id, e);
         }
@@ -111,10 +108,8 @@ impl App {
     /// to the terminal, and the buffer diff in [`draw_to_terminal`](Self::draw_to_terminal) already
     /// reduces that to exactly the cells that changed.
     ///
-    /// This used to skip rendering when the DOM reported no dirty nodes, and to
-    /// clear only the dirty regions otherwise. Both were unsound: a widget's
-    /// content is not part of `WidgetMeta`, so an ordinary state change marks
-    /// nothing dirty - and the app simply stopped repainting.
+    /// Dirty DOM nodes cannot decide whether to render: a widget's content is not
+    /// part of `WidgetMeta`, so an ordinary state change marks nothing dirty.
     fn render_to_buffer<V: View>(&mut self, view: &V, buffer_idx: usize) {
         let new_buffer = &mut self.buffers[buffer_idx];
         let area = crate::layout::Rect::new(0, 0, new_buffer.width(), new_buffer.height());
@@ -147,7 +142,6 @@ impl App {
             terminal.draw_changes(changes, new_buffer)?;
         }
 
-        // Swap to the new buffer
         self.current_buffer = buffer_idx;
         Ok(())
     }
@@ -155,14 +149,10 @@ impl App {
     /// Recursively build the layout tree from the DOM tree.
     ///
     /// **Post-order.** [`LayoutEngine::create_node_with_children`](crate::layout::LayoutEngine::create_node_with_children) links only
-    /// the children that already exist, so a parent built first ends up with no
-    /// children at all - and a layout tree with no edges computes a rect for
-    /// the root and leaves every other node at 0x0. That is what this used to
-    /// do, which is why nothing could read the engine's output.
+    /// the children that already exist, so a parent built first would end up with
+    /// no children at all, and every node but the root would get a 0x0 rect.
     fn build_layout_tree(&mut self, dom_id: crate::dom::DomId) {
-        // Clone children to own the Vec - necessary because we need mutable access to self
-        // during recursion, and holding a slice reference would prevent that.
-        // DomId (u64) is Copy, so this is just copying IDs, not deep cloning.
+        // Cloned: the recursion needs `&mut self`
         let children = self
             .dom
             .tree()
@@ -174,7 +164,6 @@ impl App {
             self.build_layout_tree(*child_dom_id);
         }
 
-        // Use default style if computation fails (defensive programming)
         let style = match self.dom.style_for_with_inheritance(dom_id) {
             Some(s) => s,
             None => {
@@ -194,7 +183,6 @@ impl App {
     ///
     /// Works with the incremental DOM build to only update dirty nodes.
     fn update_layout_tree_incremental(&mut self, dom_id: crate::dom::DomId) {
-        // Check if this node exists in layout
         let node_exists = self.layout.layout(dom_id).is_ok();
 
         if !node_exists {
@@ -203,7 +191,6 @@ impl App {
             return;
         }
 
-        // Get node state to check if dirty
         let is_dirty = self
             .dom
             .tree()
@@ -211,7 +198,6 @@ impl App {
             .map(|n| n.state.dirty)
             .unwrap_or(false);
 
-        // Only update style if node is dirty
         if is_dirty {
             if let Some(style) = self.dom.style_for_with_inheritance(dom_id) {
                 if let Err(e) = self.layout.update_style(dom_id, &style) {
@@ -220,9 +206,7 @@ impl App {
             }
         }
 
-        // Recursively update children - clone to own the Vec
-        // Necessary because we need mutable access to self during recursion.
-        // DomId (u64) is Copy, so this is just copying IDs, not deep cloning.
+        // Cloned: the recursion needs `&mut self`
         let children = self
             .dom
             .tree()

@@ -18,9 +18,7 @@ fn cols(text: &str) -> u16 {
     display_width(text) as u16
 }
 
-// =============================================================================
 // Custom Plugin: Counter Plugin
-// =============================================================================
 
 /// A plugin that counts ticks and stores data in PluginContext
 struct CounterPlugin {
@@ -76,9 +74,7 @@ impl Plugin for CounterPlugin {
     }
 }
 
-// =============================================================================
 // Custom Plugin: Stats Plugin (reads data from Counter Plugin)
-// =============================================================================
 
 /// A plugin that reads data from other plugins and computes statistics
 struct StatsPlugin {
@@ -109,7 +105,6 @@ impl Plugin for StatsPlugin {
     }
 
     fn on_init(&mut self, ctx: &mut PluginContext) -> Result<()> {
-        // Initialize our own data
         ctx.set_data("avg_ticks", 0.0f64);
         ctx.set_data("sample_count", 0usize);
         ctx.log("Stats plugin initialized");
@@ -141,9 +136,7 @@ impl Plugin for StatsPlugin {
     }
 }
 
-// =============================================================================
 // Custom Plugin: Theme Plugin (contributes styles)
-// =============================================================================
 
 /// A plugin that contributes custom CSS styles
 struct ThemePlugin {
@@ -189,9 +182,7 @@ impl Plugin for ThemePlugin {
     }
 }
 
-// =============================================================================
 // App View
-// =============================================================================
 
 struct PluginDemoApp {
     show_help: bool,
@@ -368,9 +359,7 @@ impl PluginDemoApp {
     }
 }
 
-// =============================================================================
 // Main
-// =============================================================================
 
 pub fn main() -> Result<()> {
     println!("🔌 Plugin System Example");

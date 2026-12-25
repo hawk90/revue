@@ -23,9 +23,7 @@ fn harness(css: &str) -> PipelineHarness {
     PipelineHarness::with_css(css, 20, 8).dom_from_render(true)
 }
 
-// ---------------------------------------------------------------------------
 // Descendant
-// ---------------------------------------------------------------------------
 
 /// `root` > `mid` > an unnamed stack > `deep`, so the rules below have to climb
 /// one, two and three levels. The view's own root widget renders the outermost
@@ -103,9 +101,7 @@ fn a_child_rule_still_means_direct_child_only() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // General sibling
-// ---------------------------------------------------------------------------
 
 struct Rows;
 
@@ -172,9 +168,7 @@ fn an_adjacent_sibling_rule_still_means_the_next_one_only() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // Backtracking
-// ---------------------------------------------------------------------------
 
 /// `root(.outer)` > `m1(.mid)` > `m2(.mid)` > `leaf`.
 ///
@@ -229,9 +223,7 @@ fn matching_still_fails_when_no_candidate_works() {
     assert_eq!(h.computed_color("leaf"), None);
 }
 
-// ---------------------------------------------------------------------------
 // Attribute selectors
-// ---------------------------------------------------------------------------
 
 /// `query()` used to ignore attribute selectors entirely, so it reported
 /// matches the cascade rejected. Both go through one matcher now.
@@ -256,9 +248,7 @@ fn the_cascade_honors_them_too() {
     assert_eq!(h.computed_color("c"), None);
 }
 
-// ---------------------------------------------------------------------------
 // The two matchers now agree
-// ---------------------------------------------------------------------------
 
 /// `query()` always handled these. The point of the fix is that the cascade
 /// reaches the same set, since it is the one that paints.

@@ -44,6 +44,5 @@ fn test_sidebar_skip_disabled() {
     ]);
 
     sb.hover_down();
-    // Should skip disabled item and go to "c"
     assert_eq!(sb.hovered_index(), 2);
 }

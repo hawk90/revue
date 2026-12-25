@@ -192,7 +192,6 @@ impl EventFilter {
 
     /// Check if event matches filter
     pub fn matches(&self, event: &LoggedEvent) -> bool {
-        // Check event type
         let type_match = match event.event_type {
             EventType::KeyPress | EventType::KeyRelease => self.show_keys,
             EventType::MouseClick | EventType::MouseMove | EventType::MouseScroll => {

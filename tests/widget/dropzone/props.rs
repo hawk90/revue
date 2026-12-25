@@ -91,8 +91,8 @@ proptest! {
                     model.accept = false;
                 }
                 Op::Drop(kind) => {
-                    // A drop of a type the zone does not accept still runs the
-                    // handler (#1108), so only accepted types are dropped.
+                    // Only accepted types are dropped here: that a drop of
+                    // another type is not taken (#1108) is checked in drag.rs.
                     if !accepted(kind) {
                         continue;
                     }
@@ -180,9 +180,8 @@ fn setup() -> impl Strategy<Value = Setup> {
                 Just(DropZoneStyle::Minimal),
             ],
             1..=26u16,
-            // Three rows or more, and a minimum height that fits: a shorter
-            // area or a larger minimum draws text over the frame or past the
-            // area (#1107).
+            // Three rows or more, and a minimum height that fits: shorter
+            // areas and larger minimums (#1107) are checked in view.rs.
             3..=9u16,
             proptest::option::of(0..=9u16),
             any::<(bool, bool)>(),

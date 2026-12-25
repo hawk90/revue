@@ -22,7 +22,7 @@
 | Utilities (`UTIL-*`) | 11 | 0 | 0 | 0 | 11 |
 | **Total** | **98** | **15** | **4** | **1** | **118** |
 
-Known gaps worth knowing before you build on them: CSS `transparent` paints black, `opacity` /
+Known gaps worth knowing before you build on them: CSS `transparent` reads as unset, `opacity` /
 `z-index` / `position` are parsed but not applied, CSS transitions are not triggered by state changes,
 the `Image` widget paints placeholders (no Kitty output yet), and `devtools(true)` does not mount an
 overlay. Details are in each item's `notes`.
@@ -31,7 +31,7 @@ overlay. Details are in each item's `notes`.
 
 Revue is a Vue-inspired TUI framework for Rust: you describe a view, style it with real CSS files, and
 drive it from reactive state (`signal` / `computed` / `effect`). It ships a large widget library
-(120 `View` types: inputs, data tables, charts, markdown, pickers, developer tools) so an application
+(100+ widgets: inputs, data tables, charts, markdown, pickers, developer tools) so an application
 mostly composes rather than draws.
 
 ## 1. CSS styling
@@ -57,7 +57,7 @@ or a stylesheet cannot set it back to that value. `gap`, `border-style` and the 
 that says nothing still leaves the builder's value alone — that is the point of the distinction.
 
 `gap` (and `column-gap` / `row-gap`) reaches `vstack`, `hstack` and `grid` under `css_layout`. The
-remaining flow properties (`flex-*`, `grid-template-*`) are the container's own and are not applied from
+remaining flow properties (`grid-template-*`, and `flex-*` other than `flex-wrap`) are the container's own and are not applied from
 CSS. 4.0 moves all of layout onto one engine fed by builders and CSS ([#1144](https://github.com/hawk90/revue/issues/1144)).
 
 `border-style: dashed` draws a single line: terminals have no dashed box-drawing set, and silently
@@ -83,14 +83,15 @@ Layout is computed by Revue's own in-tree engine (`src/runtime/layout/`) — a h
 grid solver with no third-party layout dependency, so the semantics stay under the project's control. In
 practice containers (`vstack`, `hstack`, `grid`) still place their own children from builder settings
 (`gap`, `child_sized`, `child_flex`, `constrain`, and each unsized child's measured content size -
-`View::measure`); the engine's output is consulted only for the
-`css_layout` overrides. Closing that gap is tracked in [#1144](https://github.com/hawk90/revue/issues/1144).
+`View::measure`), and the `css_layout` overrides read each node's own style. The app does not run the
+engine: nothing in the draw reads its result. Closing that gap is tracked in [#1144](https://github.com/hawk90/revue/issues/1144).
 
 ## 3. Reactivity
 
 State is held in signals: `signal(v)` to create, `get` / `set` / `update` to use, `computed` for derived
-values and `effect` for side effects. Writing a signal schedules a re-render, so the view function stays
-a pure description of current state. Collections are signals too (`signal(vec![..])`, or `SignalVec`).
+values and `effect` for side effects. The view function stays a pure description of
+current state, and it runs again on the next draw. Writing a signal updates its computed values and effects
+but does not schedule that draw by itself: the event handler returns `true` to ask for one. Collections are signals too (`signal(vec![..])`, or `SignalVec`).
 
 ## 4. Widgets
 
@@ -98,7 +99,7 @@ Widgets are **state objects, not callback registries.** A `List`, `Select`, `Tab
 selection and exposes it (`selected_index()`, `is_checked()`, `handle_key()` return values); the
 application reads that state in its event handler and decides what happens. That is why most widgets have
 no `.on_change(closure)` — it keeps ownership simple and avoids `'static` closure plumbing through the
-view tree. (`Form`, menus and trees are the exceptions that take callbacks.)
+view tree. (A few take callbacks: `Form`, menus, trees, `Resizable`, `SortableList` and `DropZone`.)
 
 The library spans basic and input widgets, navigation (tabs, menu bar), layout (card, layers, grid),
 feedback (modal, toast, alert, callout, status indicator, empty state), content (markdown, slide
@@ -139,8 +140,9 @@ terminal.
 ## 8. Theming
 
 Themes are CSS: built-in theme stylesheets (Dracula, Nord, Catppuccin, Gruvbox, Monokai, high-contrast)
-expose their palette as CSS variables, and `set_theme` / `toggle_theme` switch them at runtime, so
-widget styles reference `var(--…)` instead of hard-coded colors.
+expose their palette as CSS variables, so widget styles reference `var(--…)` instead of hard-coded
+colors. The stylesheet is chosen when the app is built. `set_theme` / `toggle_theme` switch the current
+`Theme` value at runtime, which views read with `use_theme()`; they do not change the CSS variables.
 
 ## 9–11. Clipboard, keyboard, event utilities
 

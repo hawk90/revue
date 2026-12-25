@@ -1,4 +1,7 @@
 //! StatusBar widget tests
+//!
+//! A lone `buffer.get(..).is_some()` below only checks that the render does
+//! not panic: the cell is in the buffer whatever was drawn on it.
 
 use revue::layout::Rect;
 use revue::render::Buffer;
@@ -244,19 +247,15 @@ fn test_status_bar_draws_the_separator_between_sections() {
     assert!(text.ends_with("C|D"), "right sections: {text:?}");
 }
 
-// =============================================================================
 // Constructor Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_new() {
     let bar = StatusBar::new();
-    // 기본 설정으로 생성되는지 확인 - 렌더링을 통해 검증
     let mut buffer = Buffer::new(80, 24);
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 패닉하지 않고 렌더링되어야 함
     assert!(buffer.get(0, 23).is_some());
 }
 
@@ -280,9 +279,7 @@ fn test_statusbar_helper() {
     assert!(buffer.get(0, 23).is_some());
 }
 
-// =============================================================================
 // Builder Methods - Position Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_header_position() {
@@ -291,7 +288,6 @@ fn test_statusbar_header_position() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 상단에 렌더링되어야 함 (y=0)
     assert!(buffer.get(0, 0).is_some());
 }
 
@@ -302,7 +298,6 @@ fn test_statusbar_footer_position() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 하단에 렌더링되어야 함 (y=23)
     assert!(buffer.get(0, 23).is_some());
 }
 
@@ -313,7 +308,6 @@ fn test_statusbar_header() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 상단 위치여야 함
     assert!(buffer.get(0, 0).is_some());
 }
 
@@ -324,7 +318,6 @@ fn test_statusbar_footer() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 하단 위치여야 함
     assert!(buffer.get(0, 23).is_some());
 }
 
@@ -335,7 +328,6 @@ fn test_helper_header() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 상단 위치여야 함
     assert!(buffer.get(0, 0).is_some());
 }
 
@@ -346,13 +338,10 @@ fn test_helper_footer() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 하단 위치여야 함
     assert!(buffer.get(0, 23).is_some());
 }
 
-// =============================================================================
 // Builder Methods - Section Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_left_section() {
@@ -362,7 +351,6 @@ fn test_statusbar_left_section() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 왼쪽 섹션이 렌더링되어야 함
     let cell = buffer.get(0, 23);
     assert!(cell.is_some());
     assert_eq!(cell.unwrap().symbol, 'L');
@@ -376,7 +364,6 @@ fn test_statusbar_center_section() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 중앙 섹션이 렌더링되어야 함
     let cell = buffer.get(40, 23);
     assert!(cell.is_some());
 }
@@ -389,7 +376,6 @@ fn test_statusbar_right_section() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 오른쪽 섹션이 렌더링되어야 함
     let cell = buffer.get(79, 23);
     assert!(cell.is_some());
 }
@@ -412,7 +398,6 @@ fn test_statusbar_center_text() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 중앙 텍스트가 렌더링되어야 함
     let mut found = false;
     for x in 0..80 {
         if let Some(cell) = buffer.get(x, 23) {
@@ -432,7 +417,6 @@ fn test_statusbar_right_text() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 오른쪽 텍스트가 렌더링되어야 함
     let mut found = false;
     for x in 0..80 {
         if let Some(cell) = buffer.get(x, 23) {
@@ -455,7 +439,6 @@ fn test_statusbar_multiple_left_sections() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 첫 번째 섹션의 첫 글자가 있어야 함
     assert_eq!(buffer.get(0, 23).unwrap().symbol, 'F');
 }
 
@@ -469,7 +452,6 @@ fn test_statusbar_multiple_center_sections() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 렌더링되어야 함
     assert!(buffer.get(40, 23).is_some());
 }
 
@@ -483,13 +465,10 @@ fn test_statusbar_multiple_right_sections() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 렌더링되어야 함
     assert!(buffer.get(79, 23).is_some());
 }
 
-// =============================================================================
 // Builder Methods - Color Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_bg() {
@@ -528,9 +507,7 @@ fn test_statusbar_both_colors() {
     assert_eq!(cell.fg, Some(Color::WHITE));
 }
 
-// =============================================================================
 // Builder Methods - Key Hints Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_key() {
@@ -539,7 +516,6 @@ fn test_statusbar_key() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 키 힌트가 렌더링되어야 함
     assert!(buffer.get(0, 22).is_some());
 }
 
@@ -554,7 +530,6 @@ fn test_statusbar_multiple_keys() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 키 힌트가 렌더링되어야 함
     assert!(buffer.get(0, 22).is_some());
 }
 
@@ -569,9 +544,7 @@ fn test_statusbar_keys_vec() {
     assert!(buffer.get(0, 22).is_some());
 }
 
-// =============================================================================
 // Builder Methods - Separator and Height Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_separator() {
@@ -583,7 +556,6 @@ fn test_statusbar_separator() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 구분자가 있어야 함
     let first_section_end = "First".len();
     let cell = buffer.get(first_section_end as u16, 23);
     assert!(cell.is_some());
@@ -596,20 +568,18 @@ fn test_statusbar_height() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 높이 2만큼 렌더링되어야 함
     assert!(buffer.get(0, 22).is_some());
     assert!(buffer.get(0, 23).is_some());
 }
 
 #[test]
 fn test_statusbar_height_minimum() {
-    // 높이는 최소 1이어야 함
+    // The height is at least 1
     let bar = StatusBar::new().height(0);
     let mut buffer = Buffer::new(80, 24);
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 최소 높이 1로 렌더링되어야 함
     assert!(buffer.get(0, 23).is_some());
 }
 
@@ -620,13 +590,10 @@ fn test_statusbar_height_large() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 렌더링되어야 함
     assert!(buffer.get(0, 19).is_some());
 }
 
-// =============================================================================
 // StatusSection Tests
-// =============================================================================
 
 #[test]
 fn test_section_new() {
@@ -701,9 +668,7 @@ fn test_section_builder_chain() {
     assert_eq!(section.priority, 3);
 }
 
-// =============================================================================
 // KeyHint Tests
-// =============================================================================
 
 #[test]
 fn test_key_hint_new() {
@@ -719,9 +684,7 @@ fn test_key_hint_helper() {
     assert_eq!(hint.description, "Save");
 }
 
-// =============================================================================
 // Update Methods Tests
-// =============================================================================
 
 #[test]
 fn test_update_left() {
@@ -729,12 +692,10 @@ fn test_update_left() {
 
     bar.update_left(0, "Updated");
 
-    // 렌더링하여 업데이트 확인
     let mut buffer = Buffer::new(80, 24);
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 업데이트된 텍스트가 렌더링되어야 함
     assert_eq!(buffer.get(0, 23).unwrap().symbol, 'U');
 }
 
@@ -748,7 +709,6 @@ fn test_update_center() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 업데이트된 텍스트가 있어야 함
     let mut found = false;
     for x in 0..80 {
         if let Some(cell) = buffer.get(x, 23) {
@@ -771,7 +731,6 @@ fn test_update_right() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 업데이트된 텍스트가 있어야 함
     let mut found = false;
     for x in 0..80 {
         if let Some(cell) = buffer.get(x, 23) {
@@ -788,14 +747,13 @@ fn test_update_right() {
 fn test_update_left_invalid_index() {
     let mut bar = StatusBar::new().left_text("Test");
 
-    // 유효하지 않은 인덱스로 업데이트해도 패닉하지 않아야 함
+    // An index past the end is ignored, without a panic
     bar.update_left(5, "Should not update");
 
     let mut buffer = Buffer::new(80, 24);
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 원본 텍스트가 그대로 있어야 함
     assert_eq!(buffer.get(0, 23).unwrap().symbol, 'T');
 }
 
@@ -809,7 +767,6 @@ fn test_update_center_invalid_index() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 원본 텍스트 유지
     let mut found = false;
     for x in 0..80 {
         if let Some(cell) = buffer.get(x, 23) {
@@ -832,7 +789,6 @@ fn test_update_right_invalid_index() {
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 원본 텍스트 유지
     let mut found = false;
     for x in 0..80 {
         if let Some(cell) = buffer.get(x, 23) {
@@ -845,9 +801,7 @@ fn test_update_right_invalid_index() {
     assert!(found);
 }
 
-// =============================================================================
 // Clear Method Tests
-// =============================================================================
 
 #[test]
 fn test_clear() {
@@ -859,18 +813,14 @@ fn test_clear() {
 
     bar.clear();
 
-    // 모든 섹션이 삭제된 후 렌더링
     let mut buffer = Buffer::new(80, 24);
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
-    // 배경만 있어야 함
     assert!(buffer.get(0, 23).is_some());
 }
 
-// =============================================================================
 // Render Tests - Basic
-// =============================================================================
 
 #[test]
 fn test_statusbar_render_basic() {
@@ -885,7 +835,6 @@ fn test_statusbar_render_basic() {
 
     bar.render(&mut ctx);
 
-    // 배경이 렌더링되었는지 확인
     let cell = buffer.get(0, 23);
     assert!(cell.is_some());
     assert_eq!(cell.unwrap().bg, Some(Color::rgb(40, 40, 40)));
@@ -901,7 +850,6 @@ fn test_statusbar_render_top() {
 
     bar.render(&mut ctx);
 
-    // 상단에 렌더링되는지 확인
     let cell = buffer.get(0, 0);
     assert!(cell.is_some());
 }
@@ -916,7 +864,6 @@ fn test_statusbar_render_bottom() {
 
     bar.render(&mut ctx);
 
-    // 하단에 렌더링되는지 확인
     let cell = buffer.get(0, 23);
     assert!(cell.is_some());
 }
@@ -931,7 +878,6 @@ fn test_statusbar_render_with_text() {
 
     bar.render(&mut ctx);
 
-    // 텍스트가 렌더링되었는지 확인
     let cell = buffer.get(0, 23);
     assert!(cell.is_some());
     assert_eq!(cell.unwrap().symbol, 'F');
@@ -977,7 +923,6 @@ fn test_statusbar_render_section_colors() {
 
     bar.render(&mut ctx);
 
-    // 섹션의 색상이 적용되어야 함
     let cell = buffer.get(0, 23).unwrap();
     assert_eq!(cell.fg, Some(Color::RED));
     assert_eq!(cell.bg, Some(Color::BLUE));
@@ -1011,15 +956,13 @@ fn test_statusbar_render_min_width() {
 
     bar.render(&mut ctx);
 
-    // 최소 너비만큼 공간이 확보되어야 함
+    // The section is padded with blanks up to its 10 columns
     let cell = buffer.get(9, 23);
     assert!(cell.is_some());
     assert_eq!(cell.unwrap().symbol, ' ');
 }
 
-// =============================================================================
 // Render Tests - Multiple Sections
-// =============================================================================
 
 #[test]
 fn test_statusbar_render_multiple_left() {
@@ -1034,7 +977,6 @@ fn test_statusbar_render_multiple_left() {
 
     bar.render(&mut ctx);
 
-    // 모든 섹션이 렌더링되어야 함
     assert!(buffer.get(0, 23).is_some());
     assert!(buffer.get(10, 23).is_some());
     assert!(buffer.get(20, 23).is_some());
@@ -1053,22 +995,17 @@ fn test_statusbar_render_all_alignments() {
 
     bar.render(&mut ctx);
 
-    // 왼쪽, 중앙, 오른쪽 모두 렌더링되어야 함
     let cell_left = buffer.get(0, 23);
     assert!(cell_left.is_some());
 
-    // 중앙 섹션은 중간에 있어야 함
     let cell_center = buffer.get(40, 23);
     assert!(cell_center.is_some());
 
-    // 오른쪽 섹션은 오른쪽에 있어야 함
     let cell_right = buffer.get(79, 23);
     assert!(cell_right.is_some());
 }
 
-// =============================================================================
 // Render Tests - Key Hints
-// =============================================================================
 
 #[test]
 fn test_statusbar_render_key_hints_two_row() {
@@ -1083,8 +1020,7 @@ fn test_statusbar_render_key_hints_two_row() {
 
     bar.render(&mut ctx);
 
-    // 키 힌트가 두 번째 행에 렌더링되어야 함
-    let cell = buffer.get(0, 22); // 23은 첫 번째 행
+    let cell = buffer.get(0, 22);
     assert!(cell.is_some());
 }
 
@@ -1101,14 +1037,11 @@ fn test_statusbar_render_key_hints_inline() {
 
     bar.render(&mut ctx);
 
-    // 키 힌트가 인라인으로 렌더링되어야 함
     let cell = buffer.get(5, 23);
     assert!(cell.is_some());
 }
 
-// =============================================================================
 // Render Tests - Edge Cases
-// =============================================================================
 
 #[test]
 fn test_statusbar_render_zero_width() {
@@ -1118,7 +1051,7 @@ fn test_statusbar_render_zero_width() {
 
     let bar = StatusBar::new().left_text("Test");
 
-    // 너비가 0이어도 패닉하지 않아야 함
+    // Zero width must not panic
     bar.render(&mut ctx);
 }
 
@@ -1130,7 +1063,7 @@ fn test_statusbar_render_zero_height() {
 
     let bar = StatusBar::new().left_text("Test");
 
-    // 높이가 0이어도 패닉하지 않아야 함
+    // Zero height must not panic
     bar.render(&mut ctx);
 }
 
@@ -1146,7 +1079,6 @@ fn test_statusbar_render_small_area() {
 
     bar.render(&mut ctx);
 
-    // 영역을 벗어나는 텍스트는 잘려야 함
     let cell = buffer.get(9, 4);
     assert!(cell.is_some());
 }
@@ -1161,7 +1093,6 @@ fn test_statusbar_render_empty_sections() {
 
     bar.render(&mut ctx);
 
-    // 빈 상태바라도 배경은 렌더링되어야 함
     let cell = buffer.get(0, 23);
     assert!(cell.is_some());
 }
@@ -1176,7 +1107,6 @@ fn test_statusbar_render_unicode_text() {
 
     bar.render(&mut ctx);
 
-    // 유니코드가 렌더링되어야 함
     let cell = buffer.get(0, 23);
     assert!(cell.is_some());
 }
@@ -1191,7 +1121,6 @@ fn test_statusbar_render_emoji() {
 
     bar.render(&mut ctx);
 
-    // 이모지가 렌더링되어야 함
     let cell = buffer.get(0, 23);
     assert!(cell.is_some());
 }
@@ -1206,14 +1135,12 @@ fn test_statusbar_render_height_greater_than_area() {
 
     bar.render(&mut ctx);
 
-    // 높이가 영역을 초과해도 패닉하지 않아야 함
+    // A height past the area must not panic
     let cell = buffer.get(0, 23);
     assert!(cell.is_some());
 }
 
-// =============================================================================
 // StyledView and CSS Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_css_id() {
@@ -1377,15 +1304,12 @@ fn test_statusbar_inline_override_css() {
     let mut ctx = RenderContext::with_style(&mut buffer, area, &style);
     bar.render(&mut ctx);
 
-    // 인라인 스타일이 CSS를 오버라이드해야 함
     let cell = buffer.get(0, 23).unwrap();
     assert_eq!(cell.fg, Some(Color::GREEN));
     assert_eq!(cell.bg, Some(Color::YELLOW));
 }
 
-// =============================================================================
 // Meta Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_meta() {
@@ -1401,9 +1325,7 @@ fn test_statusbar_meta() {
     assert!(meta.classes.contains("dark"));
 }
 
-// =============================================================================
 // Complex Layout Tests
-// =============================================================================
 
 #[test]
 fn test_statusbar_complex_layout() {
@@ -1422,9 +1344,8 @@ fn test_statusbar_complex_layout() {
 
     bar.render(&mut ctx);
 
-    // 모든 요소가 렌더링되어야 함
-    assert!(buffer.get(0, 22).is_some()); // 첫 번째 행
-    assert!(buffer.get(0, 23).is_some()); // 두 번째 행
+    assert!(buffer.get(0, 22).is_some());
+    assert!(buffer.get(0, 23).is_some());
 }
 
 #[test]
@@ -1448,22 +1369,18 @@ fn test_statusbar_full_builder_chain() {
         .class("status")
         .class("complex");
 
-    // header()는 상단 위치를 설정해야 함
     let mut buffer = Buffer::new(80, 24);
     let area = Rect::new(0, 0, 80, 24);
     let mut ctx = RenderContext::new(&mut buffer, area);
     bar.render(&mut ctx);
 
-    // 렌더링 확인
     assert!(buffer.get(0, 0).is_some());
     assert_eq!(View::id(&bar), Some("full-bar"));
     assert!(bar.has_class("status"));
     assert!(bar.has_class("complex"));
 }
 
-// =============================================================================
 // Clone Tests
-// =============================================================================
 
 #[test]
 fn test_status_section_clone() {
@@ -1493,9 +1410,7 @@ fn test_key_hint_clone() {
     assert_eq!(hint1.description, hint2.description);
 }
 
-// =============================================================================
 // Priority: what a narrow bar keeps
-// =============================================================================
 
 /// The bar's one row at `width` columns.
 fn bar_row(bar: &StatusBar, width: u16) -> String {

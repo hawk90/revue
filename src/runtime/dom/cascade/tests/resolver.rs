@@ -55,7 +55,6 @@ fn test_resolver_new() {
     let stylesheet = create_test_stylesheet();
     let resolver = StyleResolver::new(&stylesheet);
 
-    // Should have parsed 3 selectors
     assert_eq!(resolver.selectors.len(), 3);
 }
 
@@ -113,7 +112,6 @@ fn test_resolver_match_multiple() {
     let get_node = |_: DomId| -> Option<&DomNode> { None };
 
     let matches = resolver.match_node(&node, get_node);
-    // Should match all 3 rules
     assert_eq!(matches.len(), 3);
 
     // Should be sorted by specificity (type < class < id)
@@ -239,7 +237,6 @@ fn test_compute_style_with_inline() {
 
     let dom_id = DomId::new(1);
     let mut node = DomNode::new(dom_id, WidgetMeta::new("Button"));
-    // Set inline style
     let mut inline = crate::style::Style::default();
     inline.visual.opacity = 0.8;
     node.inline_style = Some(inline);
@@ -247,7 +244,6 @@ fn test_compute_style_with_inline() {
     let get_node = |_: DomId| -> Option<&DomNode> { None };
 
     let style = resolver.compute_style(&node, get_node);
-    // Inline style should override rule
     assert!((style.visual.opacity - 0.8).abs() < 0.001);
 }
 

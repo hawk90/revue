@@ -1,4 +1,4 @@
-//! Double buffer implementation
+//! Screen buffer implementation
 
 use super::Cell;
 use crate::layout::Rect;
@@ -44,7 +44,7 @@ pub(crate) struct Caret {
 
 /// Maximum allowed buffer dimensions to prevent memory exhaustion
 /// Using u16::MAX squared would be 4+ billion cells, which is too large
-const MAX_BUFFER_DIMENSION: u16 = 16_384; // 16384x16384 = 268M cells max
+const MAX_BUFFER_DIMENSION: u16 = 16_384; // per side; MAX_BUFFER_SIZE caps the total
 /// Maximum total buffer size (cells) to prevent memory exhaustion
 const MAX_BUFFER_SIZE: usize = 10_000_000; // 10M cells
 
@@ -111,7 +111,6 @@ impl Buffer {
     ///
     /// Use [`Buffer::try_new()`](Self::try_new) for a non-panicking version.
     pub fn new(width: u16, height: u16) -> Self {
-        // Validate individual dimensions first (runtime, not just debug_assert)
         if width > MAX_BUFFER_DIMENSION {
             panic!(
                 "Buffer width {} exceeds maximum allowed dimension {}",
@@ -125,7 +124,6 @@ impl Buffer {
             );
         }
 
-        // Check total size (with overflow protection) - runtime check
         let size = (width as usize).saturating_mul(height as usize);
         if size > MAX_BUFFER_SIZE {
             panic!(
@@ -158,7 +156,6 @@ impl Buffer {
     /// - Height exceeds `MAX_BUFFER_DIMENSION` (16384)
     /// - Total size (width * height) exceeds `MAX_BUFFER_SIZE` (10,000,000 cells)
     pub fn try_new(width: u16, height: u16) -> Result<Self, BufferError> {
-        // Validate individual dimensions first
         if width > MAX_BUFFER_DIMENSION {
             return Err(BufferError::InvalidWidth {
                 width,
@@ -172,7 +169,6 @@ impl Buffer {
             });
         }
 
-        // Check total size (with overflow protection)
         let size = (width as usize).saturating_mul(height as usize);
         if size > MAX_BUFFER_SIZE {
             return Err(BufferError::InvalidSize {
@@ -250,10 +246,8 @@ impl Buffer {
     /// Get a slice of cells for a given row
     pub fn get_row(&self, y: u16) -> Option<&[Cell]> {
         if y < self.height {
-            // Use saturating arithmetic to prevent overflow
             let start = (y as usize).saturating_mul(self.width as usize);
             let end = start.saturating_add(self.width as usize);
-            // Ensure end is within bounds
             if end <= self.cells.len() {
                 Some(&self.cells[start..end])
             } else {
@@ -359,6 +353,8 @@ impl Buffer {
     }
 
     /// Put a string at position, handling wide characters correctly
+    ///
+    /// Returns the number of columns it advanced.
     pub fn put_str(&mut self, x: u16, y: u16, s: &str) -> u16 {
         self.put_str_styled(x, y, s, None, None)
     }
@@ -394,7 +390,6 @@ impl Buffer {
                 }
             }
 
-            // Create cell for this character
             let mut cell = Cell::new(ch);
             cell.fg = fg;
             cell.bg = bg;
@@ -405,9 +400,9 @@ impl Buffer {
                 if let Some(next_x) = curr_x.checked_add(1) {
                     if next_x < self.width {
                         let mut cont = Cell::continuation();
-                        cont.fg = fg; // Keep foreground for continuity
-                        cont.bg = bg; // Keep background for continuity
-                        cont.modifier = cell.modifier; // Keep modifiers for continuity
+                        cont.fg = fg;
+                        cont.bg = bg;
+                        cont.modifier = cell.modifier;
                         self.set(next_x, y, cont);
                     }
                 }
@@ -420,10 +415,7 @@ impl Buffer {
     }
 
     /// Fill a rectangular area with a cell
-    ///
-    /// Optimized using slice operations for better performance.
     pub fn fill(&mut self, x: u16, y: u16, width: u16, height: u16, cell: Cell) {
-        // Clamp the fill region to the clip region, if any
         let (x, y, width, height) = match self.clip {
             None => (x, y, width, height),
             Some(clip) => match Rect::new(x, y, width, height).intersection(&clip) {
@@ -432,7 +424,6 @@ impl Buffer {
             },
         };
 
-        // Clamp the fill region to buffer bounds
         let x_end = x.saturating_add(width).min(self.width);
         let y_end = y.saturating_add(height).min(self.height);
         let x = x.min(self.width);
@@ -445,10 +436,8 @@ impl Buffer {
         let row_width = self.width as usize;
         let fill_width = (x_end - x) as usize;
 
-        // Fill each row using slice operations for better performance
         for row_y in y..y_end {
             self.split_wide_chars(row_y, x, x_end, !cell.is_continuation());
-            // Use saturating arithmetic to prevent overflow
             let start_idx = (row_y as usize)
                 .saturating_mul(row_width)
                 .saturating_add(x as usize);
@@ -508,8 +497,7 @@ impl Buffer {
     ///
     /// Copies the cell data from `other` into this buffer, with the
     /// hyperlinks and escape sequences the cells' ids point to, and the
-    /// caret. Both
-    /// buffers must have the same dimensions.
+    /// caret. Does nothing if the dimensions differ.
     pub fn copy_from(&mut self, other: &Buffer) {
         if self.width == other.width && self.height == other.height {
             self.cells.copy_from_slice(&other.cells);
@@ -528,8 +516,6 @@ impl Buffer {
     /// most `MAX_BUFFER_SIZE` (10,000,000) cells. A resize comes from the
     /// terminal, so it cannot be refused; a size past the limits would
     /// otherwise allocate billions of cells.
-    ///
-    /// Optimized using slice copy operations for better performance.
     pub fn resize(&mut self, width: u16, height: u16) {
         let width = width.min(MAX_BUFFER_DIMENSION);
         let mut height = height.min(MAX_BUFFER_DIMENSION);
@@ -539,7 +525,6 @@ impl Buffer {
         let new_size = (width as usize) * (height as usize);
         let mut new_cells = vec![Cell::empty(); new_size];
 
-        // Copy existing content using slice operations
         let old_row_width = self.width as usize;
         let new_row_width = width as usize;
         let copy_width = self.width.min(width) as usize;
@@ -548,7 +533,6 @@ impl Buffer {
         for y in 0..copy_height {
             let old_start = y * old_row_width;
             let new_start = y * new_row_width;
-            // Copy entire row at once using slice copy
             new_cells[new_start..new_start + copy_width]
                 .copy_from_slice(&self.cells[old_start..old_start + copy_width]);
         }
@@ -630,9 +614,7 @@ impl Buffer {
         })
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Hyperlink support
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Register a hyperlink URL and return its ID
     ///
@@ -641,11 +623,9 @@ impl Buffer {
     /// would end the sequence early and run the rest as terminal commands.
     pub fn register_hyperlink(&mut self, url: impl Into<String>) -> u16 {
         let url = encode_controls(url.into());
-        // Check cache first (O(1) lookup)
         if let Some(&id) = self.hyperlink_cache.get(&url) {
             return id;
         }
-        // Add new hyperlink
         let id = self.hyperlinks.len() as u16;
         self.hyperlink_cache.insert(url.clone(), id);
         self.hyperlinks.push(url);
@@ -662,13 +642,15 @@ impl Buffer {
         &self.hyperlinks
     }
 
-    /// Clear hyperlinks (call on buffer clear/resize)
+    /// Clear the registered hyperlinks; [`clear`](Self::clear) does this too
     pub fn clear_hyperlinks(&mut self) {
         self.hyperlinks.clear();
         self.hyperlink_cache.clear();
     }
 
-    /// Put a hyperlinked string at position
+    /// Put a hyperlinked, underlined string at position
+    ///
+    /// Returns the number of columns it advanced.
     pub fn put_hyperlink(
         &mut self,
         x: u16,
@@ -719,9 +701,7 @@ impl Buffer {
         offset
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Escape sequence support (OSC 66, etc.)
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Register an escape sequence and return its ID
     ///
@@ -748,7 +728,7 @@ impl Buffer {
         &self.sequences
     }
 
-    /// Clear sequences (call on buffer clear/resize)
+    /// Clear the registered sequences; [`clear`](Self::clear) does this too
     pub fn clear_sequences(&mut self) {
         self.sequences.clear();
         self.sequence_cache.clear();
@@ -773,16 +753,14 @@ impl Buffer {
 
         let seq_id = self.register_sequence(seq);
 
-        // Set first cell with sequence ID
         if let Some(cell) = self.get_mut(x, y) {
             cell.sequence_id = Some(seq_id);
         }
 
-        // Mark remaining cells in the span as continuations
         for dy in 0..height {
             for dx in 0..width {
                 if dx == 0 && dy == 0 {
-                    continue; // Skip the first cell
+                    continue;
                 }
                 let curr_x = x.saturating_add(dx);
                 let curr_y = y.saturating_add(dy);
@@ -888,7 +866,7 @@ mod tests {
     fn test_buffer_put_str() {
         let mut buffer = Buffer::new(80, 24);
         let written = buffer.put_str(0, 0, "Hello");
-        assert_eq!(written, 5); // 5 characters
+        assert_eq!(written, 5);
         assert_eq!(buffer.get(0, 0).unwrap().symbol, 'H');
         assert_eq!(buffer.get(1, 0).unwrap().symbol, 'e');
     }
@@ -1099,17 +1077,13 @@ mod tests {
     #[test]
     fn test_buffer_clear_regions() {
         let mut buffer = Buffer::new(20, 10);
-        // Fill entire buffer with 'A'
         buffer.fill(0, 0, 20, 10, Cell::new('A'));
         assert_eq!(buffer.get(5, 5).unwrap().symbol, 'A');
 
-        // Clear only a small region
         let rect = crate::layout::Rect::new(4, 4, 3, 3);
         buffer.clear_regions(&[rect]);
 
-        // Inside the cleared region should be default
         assert_eq!(buffer.get(5, 5).unwrap().symbol, ' ');
-        // Outside should still be 'A'
         assert_eq!(buffer.get(0, 0).unwrap().symbol, 'A');
         assert_eq!(buffer.get(10, 8).unwrap().symbol, 'A');
     }
@@ -1123,9 +1097,7 @@ mod tests {
         let rect = crate::layout::Rect::new(8, 3, 10, 10);
         buffer.clear_regions(&[rect]);
 
-        // Cells within buffer bounds inside region should be cleared
         assert_eq!(buffer.get(9, 4).unwrap().symbol, ' ');
-        // Cells outside the region should be unchanged
         assert_eq!(buffer.get(0, 0).unwrap().symbol, 'B');
     }
 }

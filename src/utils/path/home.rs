@@ -22,7 +22,6 @@ pub fn home_dir() -> Option<PathBuf> {
         .map(PathBuf::from)
         .or_else(|| std::env::var("USERPROFILE").ok().map(PathBuf::from))?;
 
-    // Validate that the path exists and is a directory
     if path.exists() && path.is_dir() {
         Some(path)
     } else {
@@ -84,7 +83,6 @@ pub fn expand_home(path: impl AsRef<Path>) -> Result<PathBuf, PathError> {
         if let Some(home) = home_dir() {
             let rest_path = Path::new(rest);
 
-            // Validate the rest doesn't contain traversal patterns
             validate_no_traversal(rest_path)?;
 
             // Reject absolute paths after ~/ - they would escape home

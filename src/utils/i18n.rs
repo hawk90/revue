@@ -108,7 +108,7 @@ impl Locale {
 
 /// Common locales
 impl Locale {
-    /// English (US)
+    /// English (locale id `en`)
     pub fn english() -> Self {
         Locale::new("en", "English").native_name("English")
     }
@@ -163,7 +163,6 @@ impl Locale {
         Locale::new("ru", "Russian")
             .native_name("Русский")
             .plural_rule(|n| {
-                // Russian has complex plural rules
                 if n % 10 == 1 && n % 100 != 11 {
                     0
                 } else if n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) {
@@ -294,7 +293,7 @@ impl I18n {
         self.translations.entry(id).or_default();
     }
 
-    /// Set current locale
+    /// Set current locale (ignored if the locale was not added)
     pub fn set_locale(&mut self, locale: impl Into<String>) {
         let locale = locale.into();
         if self.locales.contains_key(&locale) {
@@ -322,14 +321,14 @@ impl I18n {
         self.locales.values().collect()
     }
 
-    /// Add a simple translation
+    /// Add a simple translation (ignored if the locale was not added)
     pub fn add_translation(&mut self, locale: &str, key: &str, value: impl Into<Translation>) {
         if let Some(translations) = self.translations.get_mut(locale) {
             translations.insert(key.to_string(), value.into());
         }
     }
 
-    /// Add translations from a map
+    /// Add translations from a map (ignored if the locale was not added)
     pub fn add_translations(&mut self, locale: &str, translations: HashMap<String, Translation>) {
         if let Some(existing) = self.translations.get_mut(locale) {
             existing.extend(translations);
@@ -403,7 +402,7 @@ impl I18n {
             .map(|t| t.get(form))
     }
 
-    /// Check if translation exists
+    /// Check if the current locale has the translation (no fallback)
     pub fn has_translation(&self, key: &str) -> bool {
         self.translations
             .get(&self.current_locale)

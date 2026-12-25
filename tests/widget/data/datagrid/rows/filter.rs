@@ -169,21 +169,18 @@ fn test_filter_cache() {
         .row(GridRow::new().cell("name", "Alex"))
         .row(GridRow::new().cell("name", "Charlie"));
 
-    // Initial: all 4 rows
     assert_eq!(grid.filtered_count(), 4);
 
-    // Multiple calls should use cache
+    // Asking again gives the same counts
     assert_eq!(grid.filtered_count(), 4);
     assert_eq!(grid.row_count(), 4);
 
-    // Filter: only "al" matches
     grid.set_filter("al");
     assert_eq!(grid.filtered_count(), 2);
 
-    // Cache should be invalidated and recomputed
+    // The new filter replaces the cached rows
     assert_eq!(grid.filtered_rows().len(), 2);
 
-    // Clear filter
     grid.set_filter("");
     assert_eq!(grid.filtered_count(), 4);
 }
@@ -199,7 +196,6 @@ fn test_filter_specific_column() {
     grid.filter_column = Some(0);
     grid.set_filter("alice");
 
-    // Should only match first row (column A)
     assert_eq!(grid.filtered_count(), 1);
 }
 

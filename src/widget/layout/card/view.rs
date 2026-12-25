@@ -290,7 +290,6 @@ impl Card {
         let chars = border_type.chars();
         let has_border = border_type != BorderType::None;
 
-        // Fill background for filled/elevated variants
         if let Some(bg) = bg_color {
             ctx.fill_box_background(bg);
         }
@@ -298,7 +297,6 @@ impl Card {
         let area = self.draw_shadow(ctx, area);
         let inner = Inner::new(area, has_border, border_color, self.padding);
 
-        // Draw border
         if has_border {
             inner.draw_frame(ctx, chars);
         }
@@ -460,15 +458,14 @@ impl Card {
                 //
                 // `>=`, not `>`: the body stops at `body_end`, which is this
                 // same row, so it occupies up to `sep_y - 1` and leaves this one
-                // free. Requiring a gap meant a card with both a body and a
-                // footer never drew the footer at all.
+                // free. Requiring a gap would leave the footer out of every card
+                // that also has a body.
                 let sep_y = footer_y - 1;
                 if sep_y >= current_y {
                     if inner.has_border {
                         inner.draw_framed_separator(ctx, sep_y);
                     }
 
-                    // Footer content
                     let footer_area =
                         ctx.sub_area(inner.content_x, footer_y, inner.content_width, 1);
                     ctx.render_child(footer.as_ref(), footer_area);

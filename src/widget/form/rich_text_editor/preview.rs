@@ -19,10 +19,8 @@ impl RichTextEditor {
     ) {
         let fg = self.fg.unwrap_or_else(|| ctx.css_color(super::EDITOR_FG));
 
-        // Fill preview background
         fill(ctx, x, y, width, height, self.preview_bg);
 
-        // Render blocks as formatted text
         for (row, block_idx) in (self.scroll.offset()..).take(height as usize).enumerate() {
             if block_idx >= self.blocks.len() {
                 break;

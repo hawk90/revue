@@ -54,12 +54,10 @@ impl View for Terminal {
             let output = Rect::new(area.x, area.y, area.width, output_rows);
             self.draw_lines(ctx, output, default_fg, default_bg);
 
-            // Render cursor if visible and focused
             if self.show_cursor && self.focused {
                 self.draw_cursor(ctx, output, default_fg, default_bg);
             }
 
-            // Render scroll indicator if scrolled
             if self.lines_below() > 0 {
                 self.draw_scroll_indicator(ctx, output);
             }
@@ -80,7 +78,6 @@ impl Terminal {
         default_fg: Color,
         default_bg: Color,
     ) {
-        // Get visible lines
         let visible = self.visible_range();
         let mut render_y = 0u16;
 

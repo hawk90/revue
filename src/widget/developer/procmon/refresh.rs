@@ -117,7 +117,6 @@ impl ProcessMonitor {
             .cloned()
             .collect();
 
-        // Sort
         self.processes.sort_by(|a, b| {
             let ord = match self.sort {
                 ProcessSort::Pid => a.pid.cmp(&b.pid),

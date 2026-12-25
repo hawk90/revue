@@ -18,10 +18,8 @@ pub fn theme_colors() -> (Color, Color, Color, Color, Color, Color, Color, Color
     )
 }
 
-/// Create a consistently styled gauge
-/// - fill_color: theme color for the filled portion
-/// - fill_background: darkened version (40% darker)
-/// - empty_background: surface color from theme
+/// A gauge in the theme's colors: `fill_color` on `empty_bg`, over a fill
+/// background 40% darker than `fill_color`
 pub fn themed_gauge(value: f64, label: &str, fill_color: Color, empty_bg: Color) -> Gauge {
     Gauge::new()
         .value(value)

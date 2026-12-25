@@ -42,9 +42,7 @@ fn array_of(n: usize) -> String {
     format!("[{}]", vec!["0"; n].join(","))
 }
 
-// =========================================================================
 // Visible nodes
-// =========================================================================
 
 #[test]
 fn test_visible_scalar_root() {
@@ -65,7 +63,7 @@ fn test_visible_collapsed_root() {
 
     viewer.collapse();
     assert!(viewer.is_collapsed("$"));
-    assert_eq!(viewer.visible_count(), 1); // Only the root, children hidden
+    assert_eq!(viewer.visible_count(), 1);
 }
 
 #[test]
@@ -100,9 +98,7 @@ fn test_visible_deep_nesting_indents_each_level() {
     assert_eq!(row(&buffer, 3), "      \"leaf\": \"value\"");
 }
 
-// =========================================================================
 // Line-number gutter
-// =========================================================================
 
 /// Column where the first line's content starts
 fn content_start(viewer: &JsonViewer) -> u16 {

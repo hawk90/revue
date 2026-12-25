@@ -1,6 +1,5 @@
 //! Tests for rich_text_editor widget
 
-// Re-export parent module items for test modules
 pub use crate::event::Key;
 pub use crate::layout::Rect;
 pub use crate::render::Buffer;

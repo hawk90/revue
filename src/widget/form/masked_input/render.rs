@@ -136,7 +136,6 @@ impl MaskedInput {
         }
         input_text = flush(input_text, &mut run, run_kind);
 
-        // Add reveal indicator
         if self.allow_reveal {
             let eye = if self.revealing {
                 "👁"
@@ -170,7 +169,7 @@ impl MaskedInput {
     fn strength_bar(&self) -> Stack {
         let strength = self.password_strength();
         let color = self.strength_color();
-        // Pre-allocate strength bar (max 5 chars = strength + 1)
+        // `strength` is 0 to 4: one to five cells filled
         let bar: String = std::iter::repeat_n('█', strength + 1).collect();
         let empty: String = std::iter::repeat_n('░', 4 - strength).collect();
 
@@ -199,12 +198,10 @@ impl MaskedInput {
     fn content(&self, css_color: Option<Color>) -> Stack {
         let mut content = vstack();
 
-        // Label
         if let Some(label) = &self.label {
             content = content.child(Text::new(label).bold());
         }
 
-        // Wrap in border
         let border_color = self.border_color();
 
         let bordered = hstack()

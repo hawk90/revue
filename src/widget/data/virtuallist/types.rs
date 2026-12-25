@@ -7,8 +7,8 @@
 //!
 //! - **Variable height items**: Each item can have different heights
 //! - **Jump-to-index**: Quickly scroll to any item by index
-//! - **Smooth scrolling**: Configurable scroll behavior
-//! - **Overscan**: Render extra items for smoother scrolling
+//! - **Scroll mode**: Scroll by item, or keep the selected item centered
+//! - **Overscan**: Report extra items around the viewport in `visible_range`
 //!
 //! # Example
 //!
@@ -45,7 +45,7 @@ pub enum ScrollMode {
     /// Item-by-item scrolling
     #[default]
     Item,
-    /// Smooth pixel-based scrolling (simulated with sub-item offsets)
+    /// Behaves the same as `Item`
     Smooth,
     /// Center selected item when possible
     Center,

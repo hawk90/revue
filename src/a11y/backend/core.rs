@@ -60,7 +60,6 @@ impl ScreenReaderBackend {
     pub fn announce(&self, message: impl AsRef<str>, priority: Priority) {
         let message = message.as_ref();
 
-        // Debounce check
         if self.config.debounce_ms > 0 {
             let now = std::time::Instant::now();
             let mut last = write_or_recover(&self.last_announcement);
@@ -75,7 +74,6 @@ impl ScreenReaderBackend {
             *last = Some(now);
         }
 
-        // Log if enabled
         if self.config.log_announcements {
             let priority_str = match priority {
                 Priority::Polite => "polite",
@@ -112,4 +110,3 @@ impl ScreenReaderBackend {
         self.inner.stop();
     }
 }
-// All tests use only public methods from ScreenReaderBackend

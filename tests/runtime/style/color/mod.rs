@@ -10,9 +10,7 @@ use revue::utils::color::{
     hsl_to_rgb, invert, lighten, rgb_to_hsl,
 };
 use revue::widget::{ColorPicker, Text};
-// =============================================================================
 // Tests for revue::utils::color module
-// =============================================================================
 
 #[test]
 fn test_utils_blend() {
@@ -129,28 +127,28 @@ fn test_adjust_hue() {
 fn test_alpha_preserved_darken() {
     let color = Color::rgba(255, 128, 64, 128);
     let darkened = darken(color, 0.5);
-    assert_eq!(darkened.a, 128); // Alpha preserved
+    assert_eq!(darkened.a, 128);
 }
 
 #[test]
 fn test_alpha_preserved_lighten() {
     let color = Color::rgba(0, 0, 0, 200);
     let lightened = lighten(color, 0.5);
-    assert_eq!(lightened.a, 200); // Alpha preserved
+    assert_eq!(lightened.a, 200);
 }
 
 #[test]
 fn test_alpha_preserved_grayscale() {
     let color = Color::rgba(255, 0, 0, 100);
     let gray = grayscale(color);
-    assert_eq!(gray.a, 100); // Alpha preserved
+    assert_eq!(gray.a, 100);
 }
 
 #[test]
 fn test_alpha_preserved_invert() {
     let color = Color::rgba(100, 100, 100, 50);
     let inverted = invert(color);
-    assert_eq!(inverted.a, 50); // Alpha preserved
+    assert_eq!(inverted.a, 50);
 }
 
 #[test]

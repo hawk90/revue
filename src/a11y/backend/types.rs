@@ -128,9 +128,9 @@ pub trait ScreenReader: Send + Sync {
 pub struct ScreenReaderConfig {
     /// Backend type to use
     pub backend_type: BackendType,
-    /// Whether to log all announcements
+    /// Whether to print all announcements to stderr
     pub log_announcements: bool,
-    /// Minimum time between announcements (to prevent spam)
+    /// Drop a polite announcement made within this time of the last one (0 = never)
     pub debounce_ms: u64,
     /// Whether to include role in focus announcements
     pub announce_roles: bool,
@@ -146,7 +146,6 @@ impl Default for ScreenReaderConfig {
         }
     }
 }
-// All tests use only public methods and fields from BackendType and ScreenReaderConfig
 
 #[cfg(test)]
 mod tests {

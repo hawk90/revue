@@ -7,9 +7,7 @@ use revue::widget::data::chart::timeseries::{TimeFormat, TimeSeries};
 
 #[test]
 fn test_time_series_time_format() {
-    // Verify time_format affects format_time output
     let chart = TimeSeries::new().time_format(TimeFormat::Seconds);
-    // With Seconds format, output should include colons (HH:MM:SS)
     let formatted = chart.format_time(3661, 100);
     assert_eq!(formatted, "01:01:01");
 }

@@ -3,9 +3,7 @@
 use revue::style::Color;
 use revue::widget::traits::{WidgetProps, WidgetState, DISABLED_BG, DISABLED_FG};
 
-// =========================================================================
 // WidgetProps tests
-// =========================================================================
 
 #[test]
 fn test_widget_props_new() {
@@ -57,9 +55,7 @@ fn test_widget_props_classes_vec() {
     assert_eq!(vec.len(), 2);
 }
 
-// =========================================================================
 // WidgetState tests
-// =========================================================================
 
 #[test]
 fn test_widget_state_new() {
@@ -370,7 +366,6 @@ fn test_widget_state_visual_changed() {
 
 #[test]
 fn test_disabled_colors_are_defined() {
-    // Just verify the constants exist and have expected values
     assert_eq!(DISABLED_FG.r, 100);
     assert_eq!(DISABLED_FG.g, 100);
     assert_eq!(DISABLED_FG.b, 100);
@@ -448,7 +443,7 @@ mod snapshots {
 
     #[test]
     fn test_focused_state() {
-        // Placeholder for future focused state testing
+        // Text only: no widget is focused here, the snapshot pins the label's layout
         let view = Border::single().child(text("[Focused Element]"));
 
         let mut app = TestApp::new(view);
@@ -459,7 +454,7 @@ mod snapshots {
 
     #[test]
     fn test_disabled_state() {
-        // Placeholder for future disabled state testing
+        // Text only: no widget is disabled here, the snapshot pins the muted label
         let view = vstack()
             .child(text("[Enabled Button]"))
             .child(Text::muted("[Disabled Button]"));

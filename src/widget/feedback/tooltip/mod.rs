@@ -1,6 +1,7 @@
 //! Tooltip widget for displaying contextual information
 //!
-//! Provides hover-style tooltips and help text displays.
+//! Provides tooltips and help text displays at an anchor point. The widget
+//! does not watch the pointer: the app shows and hides it.
 
 mod builders;
 mod layout;
@@ -27,7 +28,7 @@ pub struct Tooltip {
     style: TooltipStyle,
     /// Arrow style
     arrow: TooltipArrow,
-    /// Max width (0 = auto)
+    /// Max text width (0 = 40)
     max_width: u16,
     /// Visible
     visible: bool,
@@ -36,7 +37,7 @@ pub struct Tooltip {
     bg: Option<Color>,
     /// Title (optional)
     title: Option<String>,
-    /// Show delay in frames (for animated appearance)
+    /// Show delay, in `tick` calls
     delay: u16,
     /// Current delay counter
     delay_counter: u16,
@@ -79,14 +80,11 @@ pub fn tooltip(text: impl Into<String>) -> Tooltip {
     Tooltip::new(text)
 }
 
-// KEEP HERE - accesses private fields
-// Tests for private methods that cannot be extracted
+// In src, not tests/: private methods
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    // These tests access private methods and must stay inline
 
     #[test]
     fn test_tooltip_wrap_text() {

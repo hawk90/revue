@@ -24,7 +24,6 @@ fn row(buffer: &Buffer, y: u16) -> String {
         .collect()
 }
 
-/// Test empty string handling
 mod empty_strings {
     use super::*;
 
@@ -45,7 +44,6 @@ mod empty_strings {
     }
 }
 
-/// Test single character strings
 mod single_character {
     use super::*;
 
@@ -70,7 +68,6 @@ mod single_character {
 
         text.render(&mut ctx);
 
-        // Should render the character
         let cell = buffer.get(0, 0);
         assert!(cell.is_some());
         assert_eq!(cell.unwrap().symbol, 'X');
@@ -88,7 +85,6 @@ mod single_character {
     }
 }
 
-/// Test Unicode characters
 mod unicode_characters {
     use super::*;
 
@@ -162,7 +158,6 @@ mod unicode_characters {
     }
 }
 
-/// Test special characters
 mod special_characters {
     use super::*;
 
@@ -180,7 +175,6 @@ mod special_characters {
 
     #[test]
     fn test_text_with_null_byte() {
-        // Null byte in string
         let text = Text::new("Hello\0World");
         assert_eq!(text.content(), "Hello\0World");
     }
@@ -193,20 +187,18 @@ mod special_characters {
 
     #[test]
     fn test_text_with_backspaces_raw() {
-        // Use raw string literal for backspace
+        // A raw string: a backslash and a `b`, not a backspace
         let text = Text::new(r"Hello\b\bWorld");
         assert_eq!(text.content(), r"Hello\b\bWorld");
     }
 
     #[test]
     fn test_text_with_bom() {
-        // Byte order mark
         let text = Text::new("\u{FEFF}Hello");
         assert_eq!(text.content(), "\u{FEFF}Hello");
     }
 }
 
-/// Test very long strings
 mod long_strings {
     use super::*;
 
@@ -242,7 +234,6 @@ mod long_strings {
     }
 }
 
-/// Test whitespace-only strings
 mod whitespace_strings {
     use super::*;
 
@@ -283,7 +274,6 @@ mod whitespace_strings {
     }
 }
 
-/// Test text truncation and clipping
 mod text_truncation {
     use super::*;
 

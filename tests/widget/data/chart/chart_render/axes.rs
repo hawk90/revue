@@ -55,7 +55,7 @@ fn test_render_grid_only_x() {
     let grid = ChartGrid::x_only();
     render_grid(&mut ctx, area, &grid, 5, 0);
 
-    // Should only have vertical lines
+    // The vertical lines are drawn; that no horizontal one is, is not checked
     let mut found_vertical = false;
     for y in 0..10 {
         for x in 0..20 {
@@ -79,7 +79,7 @@ fn test_render_grid_only_y() {
     let grid = ChartGrid::y_only();
     render_grid(&mut ctx, area, &grid, 0, 5);
 
-    // Should only have horizontal lines
+    // The horizontal lines are drawn; that no vertical one is, is not checked
     let mut found_horizontal = false;
     for y in 0..10 {
         for x in 0..20 {

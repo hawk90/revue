@@ -76,7 +76,6 @@ fn test_use_async() {
 
     trigger();
 
-    // Wait for async operation to complete (up to 1 second)
     poll_until(|| state.get().is_ready(), 1000);
 
     assert_eq!(state.get(), AsyncState::Ready(42));
@@ -88,7 +87,6 @@ fn test_use_async_error() {
 
     trigger();
 
-    // Wait for async operation to complete with error (up to 1 second)
     poll_until(|| state.get().is_error(), 1000);
 
     assert!(state.get().is_error());
@@ -107,7 +105,6 @@ fn test_use_async_poll() {
     start();
     assert!(state.get().is_loading());
 
-    // Wait for async operation to complete (up to 500ms)
     poll_until(poll, 500);
 
     assert_eq!(state.get(), AsyncState::Ready("done".to_string()));
@@ -122,7 +119,6 @@ fn test_use_async_immediate() {
 
     assert!(state.get().is_loading());
 
-    // Wait for async operation to complete (up to 1 second)
     poll_until(|| state.get() == AsyncState::Ready(100), 1000);
 
     assert_eq!(state.get(), AsyncState::Ready(100));
@@ -156,7 +152,6 @@ fn test_use_async_multiple_triggers() {
     trigger();
     assert!(state.get().is_loading());
 
-    // Wait for async operation to complete (up to 1 second)
     poll_until(|| state.get() == AsyncState::Ready(42), 1000);
 
     assert_eq!(state.get(), AsyncState::Ready(42));
@@ -205,11 +200,9 @@ fn test_use_async_poll_start_from_different_thread() {
     });
     start_thread.join().expect("start thread should not panic");
 
-    // Wait for async operation to enter loading state (with timeout)
     let _ = poll_until(|| state.get().is_loading(), 100);
     assert!(state.get().is_loading());
 
-    // Wait for async operation to complete (up to 500ms)
     poll_until(poll, 500);
 
     assert_eq!(state.get(), AsyncState::Ready("cross-thread".to_string()));

@@ -42,7 +42,6 @@ fn bench_signal_subscribers(c: &mut Criterion) {
                 let sig = signal(0);
                 let mut _subs = Vec::new();
 
-                // Create subscribers
                 for _ in 0..count {
                     let sig_clone = sig.clone();
                     _subs.push(sig_clone.subscribe(|| {}));
@@ -116,7 +115,6 @@ fn bench_computed(c: &mut Criterion) {
     group.finish();
 }
 
-/// Benchmark effects
 fn bench_effects(c: &mut Criterion) {
     let mut group = c.benchmark_group("effects");
 
@@ -128,7 +126,6 @@ fn bench_effects(c: &mut Criterion) {
         let sig_c = sig.clone();
         let _eff = effect(move || {
             let _val = sig_c.get();
-            // counter.fetch_add(1, Ordering::Relaxed);
         });
 
         b.iter(|| {
@@ -222,7 +219,6 @@ fn bench_memory(c: &mut Criterion) {
         });
     });
 
-    // Signal cloning
     group.bench_function("clone_signal", |b| {
         let sig = signal(42);
         b.iter(|| {

@@ -3,9 +3,7 @@
 use revue::widget::data::tree::Tree;
 use revue::widget::data::tree::TreeNode;
 
-// =========================================================================
 // Getter method tests
-// =========================================================================
 
 #[test]
 fn test_tree_query_after_set() {
@@ -69,9 +67,7 @@ fn test_tree_current_match_index_with_matches() {
     assert_eq!(tree.current_match_index(), 2);
 }
 
-// =========================================================================
 // Setter method tests
-// =========================================================================
 
 #[test]
 fn test_tree_set_query_updates_matches() {
@@ -112,8 +108,7 @@ fn test_tree_set_query_selects_first_match() {
         .searchable(true);
 
     tree.set_query("a");
-    // Should select first match (zebra at index 0, which contains 'a')
-    // Note: "zebra" contains 'a' at position 3, so it matches
+    // zebra, the first of the matches
     assert_eq!(tree.selected_index(), 0);
     assert_eq!(tree.match_count(), 3); // All three contain 'a'
 }
@@ -125,9 +120,7 @@ fn test_tree_set_query_with_string() {
     assert_eq!(tree.query(), "test");
 }
 
-// =========================================================================
 // State-changing method tests
-// =========================================================================
 
 #[test]
 fn test_tree_clear_query() {
@@ -192,12 +185,10 @@ fn test_tree_update_matches_resets_current_match() {
     assert_eq!(tree.current_match_index(), 2);
 
     tree.set_query("file1");
-    assert_eq!(tree.current_match_index(), 1); // Reset to first
+    assert_eq!(tree.current_match_index(), 1); // back to the first
 }
 
-// =========================================================================
 // Navigation method tests
-// =========================================================================
 
 #[test]
 fn test_tree_next_match_single() {
@@ -208,8 +199,7 @@ fn test_tree_next_match_single() {
     tree.set_query("test");
     let before = tree.selected_index();
     let result = tree.next_match();
-    assert!(result); // Always returns true when there are matches
-                     // With single match, next_match wraps to the same one
+    assert!(result); // true whenever there is a match
     assert_eq!(tree.selected_index(), before);
     assert_eq!(tree.current_match_index(), 1);
 }
@@ -267,8 +257,7 @@ fn test_tree_prev_match_single() {
     tree.set_query("test");
     let before = tree.selected_index();
     let result = tree.prev_match();
-    assert!(result); // Always returns true when there are matches
-                     // With single match, prev_match wraps to the same one
+    assert!(result); // true whenever there is a match
     assert_eq!(tree.selected_index(), before);
 }
 
@@ -307,9 +296,7 @@ fn test_tree_prev_match_wraps() {
     assert_eq!(tree.current_match_index(), 2); // Wrapped to last
 }
 
-// =========================================================================
 // Match checking tests
-// =========================================================================
 
 #[test]
 fn test_tree_is_match_true() {
@@ -331,9 +318,7 @@ fn test_tree_is_match_no_query() {
     assert!(!tree.is_match(0));
 }
 
-// =========================================================================
 // Fuzzy match tests
-// =========================================================================
 
 #[test]
 fn test_tree_get_match_with_query() {
@@ -380,9 +365,7 @@ fn test_tree_get_match_case_sensitive() {
     assert!(tree.get_match("HELLO WORLD").is_some());
 }
 
-// =========================================================================
 // Expanded node search tests
-// =========================================================================
 
 #[test]
 fn test_tree_search_collapsed_children() {
@@ -394,7 +377,6 @@ fn test_tree_search_collapsed_children() {
         )
         .searchable(true);
 
-    // Children are collapsed, only "src" should be searchable
     tree.set_query("main");
     assert_eq!(tree.match_count(), 0); // main.rs is collapsed
 }
@@ -450,9 +432,7 @@ fn test_tree_search_deeply_nested() {
     assert_eq!(tree.match_count(), 1);
 }
 
-// =========================================================================
 // Search with multiple root nodes
-// =========================================================================
 
 #[test]
 fn test_tree_search_multiple_roots_with_children() {
@@ -474,9 +454,7 @@ fn test_tree_search_multiple_roots_with_children() {
     assert_eq!(tree.match_count(), 2);
 }
 
-// =========================================================================
 // Search query edge cases
-// =========================================================================
 
 #[test]
 fn test_tree_set_query_special_chars() {
@@ -518,9 +496,7 @@ fn test_tree_set_query_whitespace() {
     assert_eq!(tree.match_count(), 1);
 }
 
-// =========================================================================
 // Match tracking tests
-// =========================================================================
 
 #[test]
 fn test_tree_current_match_increments() {

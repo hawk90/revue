@@ -52,9 +52,7 @@ fn sym(buffer: &Buffer, x: u16, y: u16) -> char {
     buffer.get(x, y).unwrap().symbol
 }
 
-// =========================================================================
 // Render edge case tests
-// =========================================================================
 
 #[test]
 fn test_grid_render_empty() {
@@ -217,7 +215,7 @@ fn test_grid_render_mixed_tracks() {
 
 #[test]
 fn test_grid_render_out_of_bounds_item() {
-    let grid = Grid::new().item(GridItem::new(Text::new("A")).at(100, 100)); // Way out of bounds
+    let grid = Grid::new().item(GridItem::new(Text::new("A")).at(100, 100));
     let buffer = render(&grid, 10, 10);
 
     // A hundred tracks in ten columns are all empty: nothing is drawn
@@ -243,7 +241,7 @@ fn test_grid_render_zero_size_cell() {
 #[test]
 fn test_grid_render_alignment() {
     // Start/Start puts the item at its cell's top-left corner. Center and
-    // End are stored but not applied (#799 comment from the #930 audit).
+    // End are stored but not applied (#799).
     let grid = Grid::new()
         .cols(2)
         .rows_count(2)
@@ -257,9 +255,7 @@ fn test_grid_render_alignment() {
     assert_eq!(sym(&buffer, 10, 0), 'B');
 }
 
-// =========================================================================
 // Placement, size constraints and CSS gaps
-// =========================================================================
 
 /// The grid draws into an offset area exactly what it draws at the origin,
 /// moved, and nothing outside that area
@@ -425,9 +421,7 @@ fn test_grid_css_gaps_override_the_builder() {
     assert_eq!(at(css, false, 'B'), (11, 0));
 }
 
-// =========================================================================
 // Property tests: every auto-placed child is drawn in its own cell
-// =========================================================================
 
 /// Where `n` equal tracks sharing `total` cells start, and where the last
 /// ends: each boundary is its share rounded (#1514), so the tracks cover

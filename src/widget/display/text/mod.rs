@@ -41,11 +41,8 @@ pub struct Text {
     reverse: bool,
     /// The alignment the builder named, if it named one.
     ///
-    /// `None` is not the same as `Some(Alignment::Left)`. While this was a
-    /// plain `Alignment` whose default is `Left`, an explicit `.align(Left)`
-    /// was indistinguishable from saying nothing - so it fell through to CSS
-    /// and an inherited `text-align: center` won, inverting the precedence
-    /// the builder is supposed to have.
+    /// `None` is not the same as `Some(Alignment::Left)`: CSS, including an
+    /// inherited `text-align: center`, applies only over `None`.
     align: Option<Alignment>,
     /// OSC 8 hyperlink target for every cell this text paints
     hyperlink: Option<String>,
@@ -80,9 +77,7 @@ impl Text {
         self
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Preset builders
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Create a heading (bold white text)
     pub fn heading(content: impl Into<String>) -> Self {
@@ -119,9 +114,7 @@ impl Text {
         Self::new(content).bold()
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Builder methods
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Set foreground color
     pub fn fg(mut self, color: Color) -> Self {
@@ -186,19 +179,15 @@ impl Default for Text {
 impl_styled_view!(Text);
 impl_props_builders!(Text);
 
-// Tests below access private fields and must stay inline
+// In src, not tests/: private fields
 
 #[cfg(test)]
 mod tests {
-    // KEEP HERE - These tests access private fields and must stay inline
-
     #[test]
     fn test_text_private_initialization() {
-        // Test private field initialization that can't be tested via public API
         use super::*;
 
         let text = Text::new("Test");
-        // Test that private fields are properly initialized
         assert_eq!(text.content, "Test");
         assert!(text.fg.is_none());
         assert!(text.bg.is_none());
@@ -211,7 +200,6 @@ mod tests {
 
     #[test]
     fn test_text_private_builder_patterns() {
-        // Test builder pattern implementation on private fields
         use super::*;
 
         let text = Text::new("Test")
@@ -229,7 +217,6 @@ mod tests {
 
     #[test]
     fn test_text_private_alignment() {
-        // Test private alignment field that can't be tested via public API
         use super::*;
 
         let text = Text::new("Test").align(Alignment::Center);
@@ -238,7 +225,6 @@ mod tests {
 
     #[test]
     fn test_text_private_reverse() {
-        // Test reverse private field implementation
         use super::*;
 
         let text = Text::new("Test").reverse();

@@ -15,7 +15,6 @@ impl RichTextEditor {
             return;
         }
 
-        // Record for undo
         self.undo_stack.push(EditOp::InsertChar {
             block: self.cursor.0,
             col: self.cursor.1,
@@ -46,7 +45,6 @@ impl RichTextEditor {
             let chars: Vec<char> = text.chars().collect();
             let deleted = chars[self.cursor.1 - 1];
 
-            // Record for undo
             self.undo_stack.push(EditOp::DeleteChar {
                 block: self.cursor.0,
                 col: self.cursor.1 - 1,
@@ -58,7 +56,6 @@ impl RichTextEditor {
             block.remove_char_at(self.cursor.1 - 1);
             self.cursor.1 -= 1;
         } else if self.cursor.0 > 0 {
-            // Merge with previous block
             self.merge_with_previous();
         }
     }
@@ -72,7 +69,6 @@ impl RichTextEditor {
             let chars: Vec<char> = text.chars().collect();
             let deleted = chars[self.cursor.1];
 
-            // Record for undo
             self.undo_stack.push(EditOp::DeleteChar {
                 block: self.cursor.0,
                 col: self.cursor.1,
@@ -83,7 +79,6 @@ impl RichTextEditor {
 
             self.blocks[self.cursor.0].remove_char_at(self.cursor.1);
         } else if self.cursor.0 + 1 < self.blocks.len() {
-            // Merge with next block
             self.merge_with_next();
         }
     }
@@ -92,7 +87,6 @@ impl RichTextEditor {
     fn split_block(&mut self) {
         let (first_text, second_text) = self.blocks[self.cursor.0].split_text_at(self.cursor.1);
 
-        // Record for undo
         self.undo_stack.push(EditOp::SplitBlock {
             block: self.cursor.0,
             col: self.cursor.1,

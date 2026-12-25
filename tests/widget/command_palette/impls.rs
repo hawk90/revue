@@ -4,9 +4,7 @@ use revue::event::Key;
 use revue::style::Color;
 use revue::widget::{Command, CommandPalette};
 
-// =========================================================================
 // CommandPalette::new tests
-// =========================================================================
 
 #[test]
 fn test_command_palette_new() {
@@ -18,9 +16,7 @@ fn test_command_palette_new() {
     assert_eq!(palette.max_visible, 10);
 }
 
-// =========================================================================
 // command(s) builder tests
-// =========================================================================
 
 #[test]
 fn test_command_palette_command() {
@@ -38,9 +34,7 @@ fn test_command_palette_commands() {
     assert_eq!(palette.commands.len(), 2);
 }
 
-// =========================================================================
 // Builder methods tests
-// =========================================================================
 
 #[test]
 fn test_command_palette_width() {
@@ -104,9 +98,7 @@ fn test_command_palette_colors() {
     assert_eq!(palette.selected_bg, Color::RED);
 }
 
-// =========================================================================
 // Visibility tests
-// =========================================================================
 
 #[test]
 fn test_command_palette_show() {
@@ -139,9 +131,7 @@ fn test_command_palette_toggle_visible_to_hidden() {
     assert!(!palette.is_visible());
 }
 
-// =========================================================================
 // Query tests
-// =========================================================================
 
 #[test]
 fn test_command_palette_get_query() {
@@ -164,9 +154,7 @@ fn test_command_palette_clear_query() {
     assert_eq!(palette.get_query(), "");
 }
 
-// =========================================================================
 // Selection tests
-// =========================================================================
 
 #[test]
 fn test_command_palette_select_next() {
@@ -221,9 +209,7 @@ fn test_command_palette_selected_id() {
     assert_eq!(id, Some("cmd1"));
 }
 
-// =========================================================================
 // Execute tests
-// =========================================================================
 
 #[test]
 fn test_command_palette_execute_empty() {
@@ -240,9 +226,7 @@ fn test_command_palette_execute_with_selection() {
     assert!(!palette.is_visible());
 }
 
-// =========================================================================
 // Input tests
-// =========================================================================
 
 #[test]
 fn test_command_palette_input() {
@@ -275,9 +259,7 @@ fn test_command_palette_backspace_empty() {
     assert_eq!(palette.get_query(), "");
 }
 
-// =========================================================================
 // Key handling tests
-// =========================================================================
 
 #[test]
 fn test_handle_key_escape_hides() {
@@ -348,9 +330,7 @@ fn test_handle_key_unknown() {
     assert!(!handled);
 }
 
-// =========================================================================
 // Command management tests
-// =========================================================================
 
 #[test]
 fn test_add_command() {
@@ -400,16 +380,13 @@ fn test_mark_recent_nonexistent() {
     assert!(!palette.commands[0].recent);
 }
 
-// =========================================================================
 // highlight_match tests
-// =========================================================================
 
 #[test]
 fn test_highlight_match_empty_query() {
     let palette = CommandPalette::new();
     let result = palette.highlight_match("Save");
     assert_eq!(result.len(), 4);
-    // All chars should not be highlighted
     assert!(!result[0].1);
     assert!(!result[1].1);
     assert!(!result[2].1);
@@ -431,9 +408,7 @@ fn test_highlight_match_empty_label() {
     assert!(result.is_empty());
 }
 
-// =========================================================================
 // Filter tests
-// =========================================================================
 
 #[test]
 fn test_filter_with_query() {

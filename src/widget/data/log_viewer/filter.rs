@@ -16,9 +16,9 @@ pub struct LogFilter {
     pub source: Option<String>,
     /// Show only bookmarked entries
     pub bookmarked_only: bool,
-    /// Time range start
+    /// Time range start, in the units of `LogEntry::timestamp_value`
     pub time_start: Option<i64>,
-    /// Time range end
+    /// Time range end (inclusive), in the units of `LogEntry::timestamp_value`
     pub time_end: Option<i64>,
 }
 
@@ -58,7 +58,11 @@ impl LogFilter {
         self
     }
 
-    /// Set time range
+    /// Set time range (both ends inclusive), in the units of the entries'
+    /// `timestamp_value`
+    ///
+    /// Entries without a `timestamp_value` pass: text log lines never get
+    /// one from the parser, even with a timestamp in them.
     pub fn time_range(mut self, start: i64, end: i64) -> Self {
         self.time_start = Some(start);
         self.time_end = Some(end);
@@ -67,21 +71,18 @@ impl LogFilter {
 
     /// Check if entry matches filter
     pub fn matches(&self, entry: &LogEntry) -> bool {
-        // Check minimum level
         if let Some(min) = self.min_level {
             if entry.level < min {
                 return false;
             }
         }
 
-        // Check specific levels
         if let Some(ref levels) = self.levels {
             if !levels.contains(&entry.level) {
                 return false;
             }
         }
 
-        // Check contains
         if let Some(ref text) = self.contains {
             let lower_text = text.to_lowercase();
             if !entry.message.to_lowercase().contains(&lower_text)
@@ -91,7 +92,6 @@ impl LogFilter {
             }
         }
 
-        // Check source
         if let Some(ref src) = self.source {
             if let Some(ref entry_src) = entry.source {
                 if !entry_src.to_lowercase().contains(&src.to_lowercase()) {
@@ -102,12 +102,10 @@ impl LogFilter {
             }
         }
 
-        // Check bookmarked
         if self.bookmarked_only && !entry.bookmarked {
             return false;
         }
 
-        // Check time range
         if let Some(ts) = entry.timestamp_value {
             if let Some(start) = self.time_start {
                 if ts < start {

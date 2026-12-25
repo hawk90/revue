@@ -2,9 +2,7 @@
 
 use revue::utils::easing::{lerp, lerp_fn, Easing, Interpolator};
 
-// =========================================================================
 // lerp() tests
-// =========================================================================
 
 #[test]
 fn test_lerp_linear_start() {
@@ -57,9 +55,7 @@ fn test_lerp_clamp_high() {
     assert_eq!(result, 100.0);
 }
 
-// =========================================================================
 // lerp_fn() tests
-// =========================================================================
 
 #[test]
 fn test_lerp_fn_linear() {
@@ -85,9 +81,7 @@ fn test_lerp_fn_ease_out() {
     assert!((result - 75.0).abs() < 0.001);
 }
 
-// =========================================================================
 // Interpolator::new() tests
-// =========================================================================
 
 #[test]
 fn test_interpolator_new() {
@@ -104,9 +98,7 @@ fn test_interpolator_new_negative() {
     assert_eq!(interp.end, 50.0);
 }
 
-// =========================================================================
 // Interpolator::easing() tests
-// =========================================================================
 
 #[test]
 fn test_interpolator_easing_setter() {
@@ -122,9 +114,7 @@ fn test_interpolator_easing_chainable() {
     assert_eq!(interp.easing, Easing::InElastic);
 }
 
-// =========================================================================
 // Interpolator::at() tests
-// =========================================================================
 
 #[test]
 fn test_interpolator_at_zero() {
@@ -192,9 +182,7 @@ fn test_interpolator_at_in_out_ease() {
     assert!((interp.at(0.5) - 50.0).abs() < 0.001);
 }
 
-// =========================================================================
 // Interpolator clone tests
-// =========================================================================
 
 #[test]
 fn test_interpolator_clone() {
@@ -205,9 +193,7 @@ fn test_interpolator_clone() {
     assert_eq!(interp1.easing, interp2.easing);
 }
 
-// =========================================================================
 // Interpolator builder chain tests
-// =========================================================================
 
 #[test]
 fn test_interpolator_builder_chain() {

@@ -27,9 +27,7 @@ use std::sync::Arc;
 
 use super::Signal;
 
-// =============================================================================
 // Context Types
-// =============================================================================
 
 /// Unique identifier for a context
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -102,9 +100,7 @@ where
     }
 }
 
-// =============================================================================
 // Context Provider
-// =============================================================================
 
 /// A provider that holds a context value
 ///
@@ -157,9 +153,7 @@ impl<T: Clone + Send + Sync + 'static> Clone for Provider<T> {
     }
 }
 
-// =============================================================================
 // Context Store (Thread-Local)
-// =============================================================================
 
 type ContextValue = Arc<dyn Any + Send + Sync>;
 
@@ -185,9 +179,7 @@ thread_local! {
     static GLOBAL_CONTEXTS: RefCell<HashMap<ContextId, ContextValue>> = RefCell::new(HashMap::new());
 }
 
-// =============================================================================
 // Public API
-// =============================================================================
 
 /// Create a new context
 ///
@@ -217,7 +209,8 @@ pub fn create_context_with_default<T>(default: T) -> Context<T> {
 
 /// Provide a context value
 ///
-/// The value will be available to all descendants via [`use_context`].
+/// The value is visible to every [`use_context`] on this thread; it is not
+/// scoped to a part of the widget tree.
 ///
 /// # Notes
 ///
@@ -326,7 +319,6 @@ pub fn use_context<T: Clone + Send + Sync + 'static>(context: &Context<T>) -> Op
         return from_global;
     }
 
-    // Fall back to default
     context.default.clone()
 }
 
@@ -438,9 +430,7 @@ pub fn clear_all_contexts() {
     });
 }
 
-// =============================================================================
 // Scoped Context
-// =============================================================================
 
 /// A scope for providing context values to a specific subtree
 ///
@@ -555,9 +545,7 @@ where
     f(&scope)
 }
 
-// =============================================================================
 // Tests
-// =============================================================================
 
 #[cfg(test)]
 mod tests {

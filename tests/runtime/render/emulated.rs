@@ -11,9 +11,7 @@ use revue::widget::{Border, Input, RichText, Text};
 
 use crate::emulator::{cursor_difference, difference, emulate, nz};
 
-// ---------------------------------------------------------------------------
 // Random buffers
-// ---------------------------------------------------------------------------
 
 /// Text to write: narrow, wide (Hangul, emoji), accented, and a space
 const PIECES: [&str; 7] = ["a", "bc", " ", "한글", "😀", "é", "x한"];
@@ -142,9 +140,7 @@ proptest! {
     }
 }
 
-// ---------------------------------------------------------------------------
 // Widgets through the whole pipeline
-// ---------------------------------------------------------------------------
 
 /// Draw `views` one after another through the pipeline; after each, the
 /// emulator's screen of everything written is the harness's buffer

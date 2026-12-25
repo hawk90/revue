@@ -120,7 +120,7 @@ impl TestReport {
         self.results.iter().filter(|r| !r.passed)
     }
 
-    /// Get total duration
+    /// Time since the report was created
     pub fn duration(&self) -> std::time::Duration {
         self.start_time
             .map(|s| s.elapsed())
@@ -160,10 +160,8 @@ impl TestReport {
     /// report to `$GITHUB_STEP_SUMMARY` (keeping what is already there), sets
     /// the `passed`/`failed`/`total` outputs and annotates each failure.
     pub fn write_summary(&self, ci: &CiEnvironment) {
-        // Print summary
         println!("\n{}", self.summary());
 
-        // GitHub Actions specific
         if ci.provider == super::types::CiProvider::GitHubActions {
             // Append to the step summary if available: earlier steps' and
             // earlier calls' summaries in the same job live in that file too
@@ -179,7 +177,6 @@ impl TestReport {
                     });
             }
 
-            // Set outputs
             ci.set_output("passed", &self.passed().to_string());
             ci.set_output("failed", &self.failed().to_string());
             ci.set_output("total", &self.total().to_string());
@@ -251,16 +248,14 @@ impl TestReport {
         fs::write(path, content)
     }
 
-    /// Save artifacts for failed tests
+    /// Save the report and the diff files, if any test failed
     pub fn save_artifacts(&self, ci: &CiEnvironment) -> std::io::Result<()> {
         if self.all_passed() {
             return Ok(());
         }
 
-        // Create artifacts directory
         fs::create_dir_all(&ci.artifacts_dir)?;
 
-        // Save report
         let report_path = ci.artifacts_dir.join("visual-test-report.md");
         self.save(&report_path)?;
 

@@ -30,7 +30,6 @@ impl Columns {
 impl RichLog {
     /// The prefix columns the format and the column builders choose
     pub(super) fn columns(&self) -> Columns {
-        // Which prefix columns the format shows
         let (show_timestamps, show_sources, show_icons, show_labels) = match self.format {
             LogFormat::Simple => (false, false, false, false),
             LogFormat::Detailed => (true, true, self.show_icons, self.show_labels),
@@ -42,7 +41,6 @@ impl RichLog {
             ),
         };
 
-        // Calculate prefix widths
         let timestamp_width = if show_timestamps { 12 } else { 0 };
         let icon_width = if show_icons { 2 } else { 0 };
         let label_width = if show_labels { 7 } else { 0 };
@@ -81,7 +79,6 @@ impl RichLog {
         let level_color = entry.level.color();
         let mut x: u16 = 0;
 
-        // Draw timestamp
         if show_timestamps {
             if let Some(ref ts) = entry.timestamp {
                 let ts_display = truncate_to_width(ts, timestamp_width as usize - 1);
@@ -90,7 +87,6 @@ impl RichLog {
             x = timestamp_width;
         }
 
-        // Draw icon
         if show_icons {
             let icon = entry.level.icon();
             let mut cell = Cell::new(icon);
@@ -100,7 +96,6 @@ impl RichLog {
             x += icon_width;
         }
 
-        // Draw label
         if show_labels {
             let label = entry.level.label();
             for ch in label.chars() {
@@ -114,7 +109,6 @@ impl RichLog {
             x = timestamp_width + icon_width + label_width;
         }
 
-        // Draw source
         if show_sources {
             if let Some(ref src) = entry.source {
                 let src_display = truncate_to_width(src, source_width as usize - 1);

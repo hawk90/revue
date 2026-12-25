@@ -287,7 +287,7 @@ impl DomTree {
 
     /// Remove a node and its children
     pub fn remove(&mut self, id: DomId) {
-        // Collect info we need before modifying (convert to Arc<str> for lookup)
+        // Copy what is needed before the tree changes
         let (parent_id, element_id, widget_type, classes, children) =
             if let Some(node) = self.nodes.get(&id) {
                 (
@@ -401,12 +401,10 @@ impl DomTree {
 
     /// Set focused node
     pub fn set_focused(&mut self, id: Option<DomId>) {
-        // Clear previous focus
         for node in self.nodes.values_mut() {
             node.state.focused = false;
         }
 
-        // Set new focus
         if let Some(focus_id) = id {
             if let Some(node) = self.nodes.get_mut(&focus_id) {
                 node.state.focused = true;
@@ -425,7 +423,6 @@ impl DomTree {
     /// ancestor form is a separate selector (`:focus-within`). See
     /// [`set_focused`](Self::set_focused).
     pub fn set_hovered(&mut self, id: Option<DomId>) {
-        // Clear previous hover
         for node in self.nodes.values_mut() {
             node.state.hovered = false;
         }
@@ -679,7 +676,6 @@ impl DomTree {
     /// This avoids re-parsing the same selector string multiple times,
     /// which is especially beneficial for repeated queries in loops.
     fn get_or_parse_selectors(&self, selector_str: &str) -> Option<Vec<Selector>> {
-        // Try read lock first to check cache
         {
             let cache = self.selector_cache.read().ok()?;
             if let Some(selectors) = cache.get(selector_str) {
@@ -687,10 +683,8 @@ impl DomTree {
             }
         }
 
-        // Not in cache, need to parse
         let parsed = parse_selectors(selector_str).ok()?;
 
-        // Upgrade to write lock to insert into cache
         if let Ok(mut cache) = self.selector_cache.write() {
             if cache.len() >= SELECTOR_CACHE_LIMIT {
                 cache.clear();
@@ -797,23 +791,18 @@ mod tests {
     fn create_test_tree() -> DomTree {
         let mut tree = DomTree::new();
 
-        // Create root
         let root = tree.create_root(WidgetMeta::new("App").id("app"));
 
-        // Add sidebar
         let sidebar = tree.add_child(root, WidgetMeta::new("Container").class("sidebar"));
 
-        // Add buttons to sidebar
         tree.add_child(
             sidebar,
             WidgetMeta::new("Button").class("primary").id("nav-home"),
         );
         tree.add_child(sidebar, WidgetMeta::new("Button").id("nav-settings"));
 
-        // Add content area
         let content = tree.add_child(root, WidgetMeta::new("Container").class("content"));
 
-        // Add cards
         tree.add_child(content, WidgetMeta::new("Container").class("card"));
         tree.add_child(
             content,
@@ -901,7 +890,6 @@ mod tests {
     fn test_sibling_positions() {
         let tree = create_test_tree();
 
-        // Get sidebar buttons
         let home = tree.get_by_id("nav-home").unwrap();
         let settings = tree.get_by_id("nav-settings").unwrap();
 
@@ -934,7 +922,6 @@ mod tests {
             ["nav-home", "nav-settings"]
         );
 
-        // Test empty result
         let empty = tree.query_all("NonExistent");
         assert!(empty.is_empty());
         assert_eq!(empty.len(), 0);
@@ -970,13 +957,11 @@ mod tests {
         let mut tree = create_test_tree();
         let root_id = tree.root_id().unwrap();
 
-        // Test set_state()
         let mut new_state = tree.get(root_id).unwrap().state.clone();
         new_state.focused = true;
         tree.set_state(root_id, new_state);
         assert!(tree.get(root_id).unwrap().state.focused);
 
-        // Test set_focused()
         let button_id = tree.get_by_id("nav-home").unwrap().id;
         tree.set_focused(Some(button_id));
         assert!(tree.get(button_id).unwrap().state.focused);
@@ -992,7 +977,6 @@ mod tests {
             .collect();
         assert_eq!(focused, [settings_id]);
 
-        // Clear focus
         tree.set_focused(None);
         assert!(tree.nodes().all(|n| !n.state.focused));
 
@@ -1024,7 +1008,6 @@ mod tests {
         let all: HashSet<DomId> = tree.nodes().map(|n| n.id).collect();
         assert_eq!(dirty, all);
 
-        // Clear dirty flags
         tree.clear_dirty_flags();
         assert!(tree.get_dirty_nodes().is_empty());
 

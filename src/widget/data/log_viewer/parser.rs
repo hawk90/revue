@@ -162,29 +162,25 @@ impl LogParser {
         let raw = entry.raw.clone();
         let mut remaining = raw.as_str();
 
-        // Try to extract timestamp at beginning
-        // Common patterns: [2024-01-15 10:30:00], 2024-01-15T10:30:00, 10:30:00
+        // A timestamp first: [2024-01-15 10:30:00], 2024-01-15T10:30:00, 10:30:00
         if let Some(ts_end) = self.find_timestamp_end(remaining) {
             let timestamp = &remaining[..ts_end];
             entry.timestamp = Some(timestamp.trim_matches(|c| c == '[' || c == ']').to_string());
             remaining = remaining[ts_end..].trim_start();
         }
 
-        // Try to extract log level
-        // Common patterns: [INFO], INFO, info:
+        // Then a level: [INFO], INFO, info:
         if let Some((level, end)) = self.find_level(remaining) {
             entry.level = level;
             remaining = remaining[end..].trim_start();
         }
 
-        // Try to extract source
-        // Common patterns: [module], module:, (module)
+        // Then a source: [module], module:
         if let Some((source, end)) = self.find_source(remaining) {
             entry.source = Some(source);
             remaining = remaining[end..].trim_start();
         }
 
-        // Remaining is the message
         if !remaining.is_empty() {
             entry.message = remaining.to_string();
         }
@@ -195,7 +191,6 @@ impl LogParser {
         // Check for bracketed timestamp [...]
         if s.starts_with('[') {
             if let Some(end) = s.find(']') {
-                // Verify it looks like a timestamp
                 let content = &s[1..end];
                 if content.contains(':') || content.contains('-') || content.contains('/') {
                     return Some(end + 1);
@@ -209,13 +204,11 @@ impl LogParser {
             if prefix.chars().filter(|c| *c == '-').count() >= 2
                 && prefix.chars().filter(|c| *c == ':').count() >= 2
             {
-                // Check for milliseconds
-                // Use char_indices for O(n) instead of O(n²) with .chars().nth()
+                // `char_indices`, not `.chars().nth()` per char, to stay O(n)
                 if s.len() > 19 {
                     if let Some((idx, ch)) = s.char_indices().nth(19) {
                         if ch == '.' {
                             let start = idx + 1;
-                            // Check for digits after the dot
                             for (byte_idx, c) in s[start..].char_indices() {
                                 if !c.is_ascii_digit() {
                                     return Some(start + byte_idx);
@@ -251,7 +244,7 @@ impl LogParser {
 
     /// Find log level in string
     fn find_level(&self, s: &str) -> Option<(LogLevel, usize)> {
-        // Check for bracketed level [LEVEL]
+        // [LEVEL]
         if s.starts_with('[') {
             if let Some(end) = s.find(']') {
                 let content = &s[1..end];
@@ -261,7 +254,7 @@ impl LogParser {
             }
         }
 
-        // Check for level followed by colon or space
+        // LEVEL followed by a colon or a space
         let levels = [
             ("TRACE", LogLevel::Trace),
             ("DEBUG", LogLevel::Debug),
@@ -278,7 +271,6 @@ impl LogParser {
             if s_upper.starts_with(name) {
                 let end = name.len();
                 if s.len() > end {
-                    // Use skip().next() for O(n) instead of O(n²) with .chars().nth()
                     let next = s.chars().skip(end).next();
                     if next == Some(':') || next == Some(' ') || next == Some(']') {
                         let skip = if next == Some(':') { 1 } else { 0 };
@@ -293,11 +285,11 @@ impl LogParser {
 
     /// Find source/logger name in string
     fn find_source(&self, s: &str) -> Option<(String, usize)> {
-        // Check for bracketed source [source]
+        // [source]
         if s.starts_with('[') {
             if let Some(end) = s.find(']') {
                 let content = &s[1..end];
-                // Make sure it's not a level we already parsed
+                // Not a level already parsed
                 if LogLevel::parse(content).is_none()
                     && !content.contains(' ')
                     && content.len() < 50
@@ -307,11 +299,10 @@ impl LogParser {
             }
         }
 
-        // Check for source followed by colon
+        // source:
         if let Some(colon_pos) = s.find(':') {
             if colon_pos < 50 {
                 let potential = &s[..colon_pos];
-                // Should be a simple identifier
                 if !potential.contains(' ')
                     && !potential.is_empty()
                     && LogLevel::parse(potential).is_none()
@@ -358,7 +349,6 @@ fn json_pairs(content: &str) -> Vec<(String, String)> {
                 parsing_key = false;
             }
             ',' if !in_string && depth == 0 => {
-                // End of key-value pair
                 let key = current_key.trim().trim_matches('"').to_string();
                 let value = current_value.trim().trim_matches('"').to_string();
 
@@ -394,7 +384,6 @@ fn json_pairs(content: &str) -> Vec<(String, String)> {
         }
     }
 
-    // Handle last pair
     if !current_key.is_empty() {
         let key = current_key.trim().trim_matches('"').to_string();
         let value = current_value.trim().trim_matches('"').to_string();

@@ -9,7 +9,7 @@ use revue::style::Color;
 use revue::widget::traits::RenderContext;
 use revue::widget::{Resizable, ResizeHandle, ResizeStyle, StyledView, View};
 
-// ==================== Basic Creation Tests ====================
+// Basic Creation Tests
 
 #[test]
 fn test_resizable_default_creation() {
@@ -21,7 +21,7 @@ fn test_resizable_default_creation() {
 #[test]
 fn test_resizable_minimum_size() {
     let r = Resizable::new(0, 0);
-    // Minimum is enforced to 1x1
+    // raised to the minimum of 1x1
     assert_eq!(r.size(), (1, 1));
 }
 
@@ -31,40 +31,39 @@ fn test_resizable_large_size() {
     assert_eq!(r.size(), (200, 100));
 }
 
-// ==================== Builder Methods Tests ====================
+// Builder Methods Tests
 
 #[test]
 fn test_resizable_min_size_builder() {
     let r = Resizable::new(20, 10).min_size(10, 5);
-    // Test that constraints are applied
+    // Above the minimum: the size stays
     assert_eq!(r.size(), (20, 10));
 }
 
 #[test]
 fn test_resizable_min_size_with_zero() {
     let r = Resizable::new(20, 10).min_size(0, 0);
-    // Min size of 0 is clamped to 1 internally
+    // Only builds: that a minimum of 0 counts as 1 is not checked
     let _ = r;
 }
 
 #[test]
 fn test_resizable_max_size_builder() {
     let r = Resizable::new(20, 10).max_size(50, 30);
-    // Test that constraints are stored
+    // Below the maximum: the size stays
     assert_eq!(r.size(), (20, 10));
 }
 
 #[test]
 fn test_resizable_max_size_zero_means_unlimited() {
     let r = Resizable::new(20, 10).max_size(0, 0);
-    // Max size of 0 means unlimited
+    // Only builds: that a maximum of 0 is no limit is not checked
     let _ = r;
 }
 
 #[test]
 fn test_resizable_handles_builder_all() {
     let r = Resizable::new(20, 10).handles(ResizeHandle::ALL);
-    // All handles are stored (we can verify by using handle_at)
     let area = Rect::new(0, 0, 20, 10);
     assert_eq!(r.handle_at(0, 0, area), Some(ResizeHandle::TopLeft));
     assert_eq!(r.handle_at(10, 0, area), Some(ResizeHandle::Top));
@@ -75,12 +74,10 @@ fn test_resizable_handles_builder_all() {
 fn test_resizable_handles_builder_edges() {
     let r = Resizable::new(20, 10).handles(ResizeHandle::EDGES);
     let area = Rect::new(0, 0, 20, 10);
-    // Edge handles should work
     assert_eq!(r.handle_at(10, 0, area), Some(ResizeHandle::Top));
     assert_eq!(r.handle_at(10, 9, area), Some(ResizeHandle::Bottom));
     assert_eq!(r.handle_at(0, 5, area), Some(ResizeHandle::Left));
     assert_eq!(r.handle_at(19, 5, area), Some(ResizeHandle::Right));
-    // Corner handles should not work
     assert_eq!(r.handle_at(0, 0, area), None);
 }
 
@@ -88,10 +85,8 @@ fn test_resizable_handles_builder_edges() {
 fn test_resizable_handles_builder_corners() {
     let r = Resizable::new(20, 10).handles(ResizeHandle::CORNERS);
     let area = Rect::new(0, 0, 20, 10);
-    // Corner handles should work
     assert_eq!(r.handle_at(0, 0, area), Some(ResizeHandle::TopLeft));
     assert_eq!(r.handle_at(19, 0, area), Some(ResizeHandle::TopRight));
-    // Edge handles should not work
     assert_eq!(r.handle_at(10, 0, area), None);
 }
 
@@ -99,7 +94,6 @@ fn test_resizable_handles_builder_corners() {
 fn test_resizable_handles_builder_single() {
     let r = Resizable::new(20, 10).handles(&[ResizeHandle::Right][..]);
     let area = Rect::new(0, 0, 20, 10);
-    // Only right handle should work
     assert_eq!(r.handle_at(19, 5, area), Some(ResizeHandle::Right));
     assert_eq!(r.handle_at(0, 5, area), None);
 }
@@ -108,7 +102,6 @@ fn test_resizable_handles_builder_single() {
 fn test_resizable_handles_builder_empty() {
     let r = Resizable::new(20, 10).handles(&[]);
     let area = Rect::new(0, 0, 20, 10);
-    // No handles should be detected
     assert_eq!(r.handle_at(0, 0, area), None);
     assert_eq!(r.handle_at(19, 5, area), None);
 }
@@ -116,10 +109,9 @@ fn test_resizable_handles_builder_empty() {
 #[test]
 fn test_resizable_style_builder_border() {
     let r = Resizable::new(20, 10).style(ResizeStyle::Border);
-    // Can test style indirectly via render or content_area
     let area = Rect::new(0, 0, 20, 10);
     let content = r.content_area(area);
-    // Border style has 1 pixel border
+    // One cell of border
     assert_eq!(content.x, 1);
     assert_eq!(content.y, 1);
 }
@@ -129,7 +121,6 @@ fn test_resizable_style_builder_subtle() {
     let r = Resizable::new(20, 10).style(ResizeStyle::Subtle);
     let area = Rect::new(0, 0, 20, 10);
     let content = r.content_area(area);
-    // Subtle style has no border
     assert_eq!(content.x, 0);
     assert_eq!(content.y, 0);
 }
@@ -139,7 +130,6 @@ fn test_resizable_style_builder_hidden() {
     let r = Resizable::new(20, 10).style(ResizeStyle::Hidden);
     let area = Rect::new(0, 0, 20, 10);
     let content = r.content_area(area);
-    // Hidden style has no border
     assert_eq!(content.x, 0);
     assert_eq!(content.y, 0);
 }
@@ -149,7 +139,6 @@ fn test_resizable_style_builder_dots() {
     let r = Resizable::new(20, 10).style(ResizeStyle::Dots);
     let area = Rect::new(0, 0, 20, 10);
     let content = r.content_area(area);
-    // Dots style has no border
     assert_eq!(content.x, 0);
     assert_eq!(content.y, 0);
 }
@@ -157,31 +146,29 @@ fn test_resizable_style_builder_dots() {
 #[test]
 fn test_resizable_handle_color_builder() {
     let r = Resizable::new(20, 10).handle_color(Color::RED);
-    // Color is stored, verify it exists
+    // Only builds; the color is not checked
     let _ = r;
 }
 
 #[test]
 fn test_resizable_active_color_builder() {
     let r = Resizable::new(20, 10).active_color(Color::GREEN);
-    // Color is stored
+    // Only builds; the color is not checked
     let _ = r;
 }
 
 #[test]
 fn test_resizable_preserve_aspect_ratio_builder() {
     let r = Resizable::new(20, 10).preserve_aspect_ratio();
-    // Test behavior via set_size
     let mut r = r;
     r.set_size(40, 10);
-    // Height should be adjusted to maintain 2:1 ratio
+    // The ratio is 20:10, so the height follows the width
     assert_eq!(r.size(), (40, 20));
 }
 
 #[test]
 fn test_resizable_custom_aspect_ratio_builder() {
     let r = Resizable::new(20, 10).aspect_ratio(1.5);
-    // Test behavior via set_size
     let mut r = r;
     r.set_size(30, 10);
     // 1.5:1 ratio: width 30 -> height 20
@@ -192,16 +179,14 @@ fn test_resizable_custom_aspect_ratio_builder() {
 fn test_resizable_snap_to_grid_builder() {
     let mut r = Resizable::new(20, 10).snap_to_grid(5, 5);
     r.set_size(23, 12);
-    // Should snap to grid
     assert_eq!(r.size(), (25, 10));
 }
 
 #[test]
 fn test_resizable_snap_to_grid_clamped() {
     let mut r = Resizable::new(20, 10).snap_to_grid(0, 0);
-    // Grid size is clamped to minimum 1 internally
+    // A grid of 0 counts as 1: no snapping
     r.set_size(23, 12);
-    // Should work with 1x1 grid (no snapping)
     assert_eq!(r.size(), (23, 12));
 }
 
@@ -223,7 +208,7 @@ fn test_resizable_on_resize_builder() {
     assert!(called.get());
 }
 
-// ==================== Size Operations Tests ====================
+// Size Operations Tests
 
 #[test]
 fn test_resizable_set_size_basic() {
@@ -267,7 +252,7 @@ fn test_resizable_set_size_max_height_only() {
     assert_eq!(r.size(), (100, 15));
 }
 
-// ==================== Resize Operations Tests ====================
+// Resize Operations Tests
 
 #[test]
 fn test_resizable_start_resize_valid_handle() {
@@ -297,7 +282,6 @@ fn test_resizable_end_resize() {
 fn test_resizable_apply_delta_not_resizing() {
     let mut r = Resizable::new(20, 10);
     r.apply_delta(10, 10);
-    // Should not change size when not resizing
     assert_eq!(r.size(), (20, 10));
 }
 
@@ -348,7 +332,6 @@ fn test_resizable_apply_delta_respects_min() {
     let mut r = Resizable::new(20, 10).min_size(15, 8);
     r.start_resize(ResizeHandle::BottomRight);
     r.apply_delta(-10, -5);
-    // Decrease to below min, should be constrained
     assert_eq!(r.size(), (15, 8));
 }
 
@@ -368,7 +351,7 @@ fn test_resizable_apply_delta_never_below_one() {
     assert_eq!(r.size(), (1, 1));
 }
 
-// ==================== Aspect Ratio Tests ====================
+// Aspect Ratio Tests
 
 #[test]
 fn test_resizable_aspect_ratio_preserved() {
@@ -384,7 +367,7 @@ fn test_resizable_aspect_ratio_with_min() {
         .preserve_aspect_ratio()
         .min_size(10, 5);
     r.set_size(15, 10);
-    // Width 15 should give height 7.5, clamped to min 5
+    // The ratio is 2:1: 7.5 rows, cut to 7, above the minimum of 5
     assert_eq!(r.size(), (15, 7));
 }
 
@@ -394,7 +377,7 @@ fn test_resizable_aspect_ratio_with_max() {
         .preserve_aspect_ratio()
         .max_size(50, 20);
     r.set_size(100, 10);
-    // Width clamped to 50, height adjusted for ratio
+    // The width is cut to 50; the ratio's height, 25, is cut to 20
     let (w, h) = r.size();
     assert_eq!(w, 50);
     assert_eq!(h, 20);
@@ -408,7 +391,7 @@ fn test_resizable_custom_aspect_ratio() {
     assert_eq!(r.size(), (40, 10));
 }
 
-// ==================== Grid Snap Tests ====================
+// Grid Snap Tests
 
 #[test]
 fn test_resizable_grid_snap_basic() {
@@ -438,7 +421,6 @@ fn test_resizable_grid_snap_round_down() {
 fn test_resizable_grid_snap_exactly_on_grid() {
     let mut r = Resizable::new(20, 10).snap_to_grid(5, 5);
     r.set_size(25, 15);
-    // Already on grid
     assert_eq!(r.size(), (25, 15));
 }
 
@@ -500,7 +482,7 @@ fn test_resizable_grid_snap_axis_not_dragged_goes_to_the_nearest_line() {
     r.end_resize();
 }
 
-// ==================== Handle Hit Tests ====================
+// Handle Hit Tests
 
 #[test]
 fn test_resizable_handle_at_corner() {
@@ -529,7 +511,6 @@ fn test_resizable_handle_at_center() {
     let r = Resizable::new(20, 10);
     let area = Rect::new(0, 0, 20, 10);
 
-    // Center should have no handle
     assert_eq!(r.handle_at(10, 5, area), None);
 }
 
@@ -538,7 +519,6 @@ fn test_resizable_handle_at_inside_area() {
     let r = Resizable::new(20, 10);
     let area = Rect::new(5, 5, 20, 10);
 
-    // Position in middle of area, not on any edge
     assert_eq!(r.handle_at(15, 10, area), None);
 }
 
@@ -547,21 +527,19 @@ fn test_resizable_handle_at_with_limited_handles() {
     let r = Resizable::new(20, 10).handles(ResizeHandle::CORNERS);
     let area = Rect::new(0, 0, 20, 10);
 
-    // Edges should not be detected
     assert_eq!(r.handle_at(10, 0, area), None);
     assert_eq!(r.handle_at(10, 9, area), None);
 
-    // Corners should still work
     assert_eq!(r.handle_at(0, 0, area), Some(ResizeHandle::TopLeft));
     assert_eq!(r.handle_at(19, 9, area), Some(ResizeHandle::BottomRight));
 }
 
-// ==================== Hover State Tests ====================
+// Hover State Tests
 
 #[test]
 fn test_resizable_set_hovered_handle() {
     let mut r = Resizable::new(20, 10);
-    // Just verify it doesn't panic
+    // Only checks that nothing panics
     r.set_hovered(Some(ResizeHandle::TopLeft));
     r.set_hovered(None);
 }
@@ -575,7 +553,7 @@ fn test_resizable_set_hovered_different_corners() {
     }
 }
 
-// ==================== Content Area Tests ====================
+// Content Area Tests
 
 #[test]
 fn test_resizable_content_area_border_style() {
@@ -583,7 +561,6 @@ fn test_resizable_content_area_border_style() {
     let area = Rect::new(5, 5, 100, 100);
     let content = r.content_area(area);
 
-    // Border takes 1 pixel on each side
     assert_eq!(content.x, 6);
     assert_eq!(content.y, 6);
     assert_eq!(content.width, 18);
@@ -596,7 +573,6 @@ fn test_resizable_content_area_dots_style() {
     let area = Rect::new(5, 5, 100, 100);
     let content = r.content_area(area);
 
-    // Dots style has no border
     assert_eq!(content.x, 5);
     assert_eq!(content.y, 5);
     assert_eq!(content.width, 20);
@@ -609,7 +585,6 @@ fn test_resizable_content_area_subtle_style() {
     let area = Rect::new(5, 5, 100, 100);
     let content = r.content_area(area);
 
-    // Subtle style has no border
     assert_eq!(content.x, 5);
     assert_eq!(content.y, 5);
     assert_eq!(content.width, 20);
@@ -622,7 +597,6 @@ fn test_resizable_content_area_hidden_style() {
     let area = Rect::new(5, 5, 100, 100);
     let content = r.content_area(area);
 
-    // Hidden style has no border
     assert_eq!(content.x, 5);
     assert_eq!(content.y, 5);
     assert_eq!(content.width, 20);
@@ -635,14 +609,13 @@ fn test_resizable_content_area_small_size() {
     let area = Rect::new(0, 0, 10, 10);
     let content = r.content_area(area);
 
-    // Small content area after border
     assert_eq!(content.x, 1);
     assert_eq!(content.y, 1);
     assert_eq!(content.width, 1);
     assert_eq!(content.height, 1);
 }
 
-// ==================== Keyboard Handling Tests ====================
+// Keyboard Handling Tests
 
 #[test]
 fn test_resizable_key_right_increases_width() {
@@ -711,7 +684,6 @@ fn test_resizable_key_respects_min_width() {
     let mut r = r.focused(true);
 
     r.handle_key(&Key::Left);
-    // Should stay at minimum
     assert_eq!(r.size(), (5, 5));
 }
 
@@ -726,11 +698,10 @@ fn test_resizable_key_respects_max_width() {
     r.handle_key(&Key::Right);
     r.handle_key(&Key::Right);
 
-    // Should stop at maximum
     assert_eq!(r.size(), (25, 10));
 }
 
-// ==================== Render Tests ====================
+// Render Tests
 
 #[test]
 fn test_resizable_render_border_style() {
@@ -741,7 +712,6 @@ fn test_resizable_render_border_style() {
 
     r.render(&mut ctx);
 
-    // Check corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '┐');
     assert_eq!(buffer.get(0, 4).unwrap().symbol, '└');
@@ -757,12 +727,10 @@ fn test_resizable_render_border_top_and_bottom() {
 
     r.render(&mut ctx);
 
-    // Check top border
     assert_eq!(buffer.get(1, 0).unwrap().symbol, '─');
     assert_eq!(buffer.get(5, 0).unwrap().symbol, '─');
     assert_eq!(buffer.get(8, 0).unwrap().symbol, '─');
 
-    // Check bottom border
     assert_eq!(buffer.get(1, 4).unwrap().symbol, '─');
     assert_eq!(buffer.get(5, 4).unwrap().symbol, '─');
     assert_eq!(buffer.get(8, 4).unwrap().symbol, '─');
@@ -777,7 +745,6 @@ fn test_resizable_render_border_sides() {
 
     r.render(&mut ctx);
 
-    // Check side borders
     assert_eq!(buffer.get(0, 1).unwrap().symbol, '│');
     assert_eq!(buffer.get(0, 2).unwrap().symbol, '│');
     assert_eq!(buffer.get(0, 3).unwrap().symbol, '│');
@@ -795,7 +762,6 @@ fn test_resizable_render_dots_style() {
 
     r.render(&mut ctx);
 
-    // Check corner dots
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '●');
     assert_eq!(buffer.get(9, 0).unwrap().symbol, '●');
     assert_eq!(buffer.get(0, 4).unwrap().symbol, '●');
@@ -811,7 +777,6 @@ fn test_resizable_render_hidden_style() {
 
     r.render(&mut ctx);
 
-    // Should not draw anything
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
     assert_eq!(buffer.get(9, 0).unwrap().symbol, ' ');
 }
@@ -825,7 +790,6 @@ fn test_resizable_render_subtle_not_hovered() {
 
     r.render(&mut ctx);
 
-    // Should not draw when not hovered
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
 }
 
@@ -840,7 +804,6 @@ fn test_resizable_render_subtle_hovered() {
 
     r.render(&mut ctx);
 
-    // Should draw when hovered
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
 }
 
@@ -857,7 +820,6 @@ fn test_resizable_render_resizing_active_color() {
 
     r.render(&mut ctx);
 
-    // Should render with active color
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::RED));
 }
 
@@ -874,11 +836,10 @@ fn test_resizable_render_hovered_corner_highlight() {
 
     r.render(&mut ctx);
 
-    // Hovered corner should have active color
     assert_eq!(buffer.get(9, 0).unwrap().fg, Some(Color::CYAN));
 }
 
-// ==================== StyledView Tests ====================
+// StyledView Tests
 
 #[test]
 fn test_resizable_id() {
@@ -933,18 +894,18 @@ fn test_resizable_meta() {
 #[test]
 fn test_resizable_foreground_color() {
     let r = Resizable::new(20, 10).fg(Color::RED);
-    // The fg color is stored in props
+    // Only builds; the color is not checked
     let _ = r;
 }
 
 #[test]
 fn test_resizable_background_color() {
     let r = Resizable::new(20, 10).bg(Color::BLUE);
-    // The bg color is stored in props
+    // Only builds; the color is not checked
     let _ = r;
 }
 
-// ==================== ResizeHandle Constants Tests ====================
+// ResizeHandle Constants Tests
 
 #[test]
 fn test_resize_handle_all_contains_all() {
@@ -979,14 +940,13 @@ fn test_resize_handle_corners_only() {
     assert!(!ResizeHandle::CORNERS.contains(&ResizeHandle::Top));
 }
 
-// ==================== Edge Cases ====================
+// Edge Cases
 
 #[test]
 fn test_resizable_size_one_by_one() {
     let mut r = Resizable::new(1, 1).min_size(1, 1);
     r.start_resize(ResizeHandle::BottomRight);
     r.apply_delta(-100, -100);
-    // Should stay at 1x1 minimum
     assert_eq!(r.size(), (1, 1));
 }
 
@@ -1028,19 +988,16 @@ fn test_resizable_chain_builder_methods() {
         .preserve_aspect_ratio()
         .snap_to_grid(5, 5);
 
-    // Verify via behavior, not private fields
     assert_eq!(r.size(), (20, 10));
 
     let mut r = r;
-    // Test min constraint
     r.set_size(5, 2);
     assert_eq!(r.size(), (10, 5));
 
-    // Test max constraint - aspect ratio affects result
     r.set_size(100, 50);
     let (w, h) = r.size();
     assert_eq!(w, 50);
-    // Height is adjusted for 2:1 ratio with max 30
+    // Within the maximum; the exact height is not checked
     assert!(h <= 30);
 }
 
@@ -1102,7 +1059,6 @@ fn test_resizable_render_with_offset_area() {
 
     r.render(&mut ctx);
 
-    // Border should be at offset position
     assert_eq!(buffer.get(10, 10).unwrap().symbol, '┌');
     assert_eq!(buffer.get(19, 10).unwrap().symbol, '┐');
     assert_eq!(buffer.get(10, 14).unwrap().symbol, '└');
@@ -1118,18 +1074,18 @@ fn test_resizable_hit_test_all_handles() {
     // Corners extend handle_size pixels from each corner
     // Edges exclude the corner areas
     let handles = [
-        (2, 0, ResizeHandle::Top),          // Away from corner (handle_size=1)
-        (17, 0, ResizeHandle::Top),         // Away from corner
-        (2, 9, ResizeHandle::Bottom),       // Away from corner
-        (17, 9, ResizeHandle::Bottom),      // Away from corner
-        (0, 2, ResizeHandle::Left),         // Away from corner
-        (0, 7, ResizeHandle::Left),         // Away from corner
-        (19, 2, ResizeHandle::Right),       // Away from corner
-        (19, 7, ResizeHandle::Right),       // Away from corner
-        (0, 0, ResizeHandle::TopLeft),      // Corner
-        (19, 0, ResizeHandle::TopRight),    // Corner
-        (0, 9, ResizeHandle::BottomLeft),   // Corner
-        (19, 9, ResizeHandle::BottomRight), // Corner
+        (2, 0, ResizeHandle::Top),
+        (17, 0, ResizeHandle::Top),
+        (2, 9, ResizeHandle::Bottom),
+        (17, 9, ResizeHandle::Bottom),
+        (0, 2, ResizeHandle::Left),
+        (0, 7, ResizeHandle::Left),
+        (19, 2, ResizeHandle::Right),
+        (19, 7, ResizeHandle::Right),
+        (0, 0, ResizeHandle::TopLeft),
+        (19, 0, ResizeHandle::TopRight),
+        (0, 9, ResizeHandle::BottomLeft),
+        (19, 9, ResizeHandle::BottomRight),
     ];
 
     for (x, y, expected) in handles {
@@ -1147,7 +1103,6 @@ fn test_resizable_hit_test_all_handles() {
 fn test_resizable_aspect_ratio_zero_height_protection() {
     let mut r = Resizable::new(20, 10).preserve_aspect_ratio();
     r.set_size(30, 0);
-    // Should protect against zero height
     let (_w, h) = r.size();
     assert!(h > 0);
 }
@@ -1156,17 +1111,14 @@ fn test_resizable_aspect_ratio_zero_height_protection() {
 fn test_resizable_multiple_resize_operations() {
     let mut r = Resizable::new(20, 10);
 
-    // First resize
     r.start_resize(ResizeHandle::BottomRight);
     r.apply_delta(10, 5);
     r.end_resize();
 
-    // Second resize
     r.start_resize(ResizeHandle::TopLeft);
     r.apply_delta(-5, -3);
     r.end_resize();
 
-    // Third resize
     r.start_resize(ResizeHandle::Right);
     r.apply_delta(15, 0);
     r.end_resize();
@@ -1205,10 +1157,9 @@ mod float_inputs {
     fn test_resizable_nan_aspect_ratio() {
         let mut r = Resizable::new(20, 10).aspect_ratio(f32::NAN);
 
-        // NaN aspect ratio - the division could produce issues
         r.set_size(40, 10);
 
-        // Should not panic
+        // Only that it does not panic or come out 0x0
         let (w, h) = r.size();
         assert!(w > 0 || h > 0);
     }
@@ -1217,10 +1168,9 @@ mod float_inputs {
     fn test_resizable_infinity_aspect_ratio() {
         let mut r = Resizable::new(20, 10).aspect_ratio(f32::INFINITY);
 
-        // Infinity aspect ratio
         r.set_size(40, 10);
 
-        // Should not panic
+        // Only that it does not panic or come out 0x0
         let (w, h) = r.size();
         assert!(w > 0 || h > 0);
     }
@@ -1229,10 +1179,9 @@ mod float_inputs {
     fn test_resizable_zero_aspect_ratio() {
         let mut r = Resizable::new(20, 10).aspect_ratio(0.0);
 
-        // Zero aspect ratio
         r.set_size(40, 10);
 
-        // Should not panic
+        // Only that it does not panic and is at least 1x1
         let (w, h) = r.size();
         assert!(w >= 1 && h >= 1);
     }
@@ -1241,16 +1190,15 @@ mod float_inputs {
     fn test_resizable_negative_aspect_ratio() {
         let mut r = Resizable::new(20, 10).aspect_ratio(-1.5);
 
-        // Negative aspect ratio
         r.set_size(40, 10);
 
-        // Should not panic - max() calls handle it
+        // Only that it does not panic and is at least 1x1
         let (w, h) = r.size();
         assert!(w >= 1 && h >= 1);
     }
 }
 
-// ==================== Sizes past i16 ====================
+// Sizes past i16
 
 /// A size past 32767 resizes from where it is, and a size at u16::MAX stays
 /// there: the delta is added in a wider type, not in i16 (where 40000

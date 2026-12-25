@@ -3,8 +3,8 @@
 //! Layout used below: a 40x20 histogram without title has its plot area at
 //! y=0..18 and X labels on row 19. The label column left of the plot fits
 //! its widest label plus a gap column: `three_bins()` has counts "3".."0",
-//! so the plot is x=2..39 (37 columns); horizontal, its bin values are up
-//! to "22.5", so the plot is x=5..39 (34 columns).
+//! so the plot is x=2..39 (37 columns); horizontal, its bin labels are
+//! "0".."30", so the plot is x=3..39 (36 columns).
 
 mod axes;
 mod bars;

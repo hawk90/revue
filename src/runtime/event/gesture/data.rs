@@ -1,9 +1,7 @@
 use super::types::*;
 use std::sync::Arc;
 
-// =============================================================================
 // Gesture Callbacks
-// =============================================================================
 
 /// Callback for swipe gestures
 pub type SwipeCallback = Arc<dyn Fn(&SwipeGesture) + Send + Sync>;

@@ -12,9 +12,7 @@ use crate::widget::data::chart::chart_common::plot::{label_ticks, AxisRange};
 use crate::widget::data::chart::chart_common::{Axis, AxisFormat, ChartGrid};
 use crate::widget::traits::RenderContext;
 
-// ============================================================================
 // Grid Rendering
-// ============================================================================
 
 /// Render grid lines in the chart area, at most one per row or column
 /// however many ticks there are: tick `i` of `ticks` on the column and
@@ -91,9 +89,7 @@ pub(crate) fn render_grid_lines(
     }
 }
 
-// ============================================================================
 // Axis Rendering
-// ============================================================================
 
 /// The ticks of `axis` labeled on a plot of `rows` rows, from the top
 /// row down: each tick's row and value, on the nice values of the range
@@ -289,7 +285,8 @@ pub fn render_x_axis_labels(
     );
 }
 
-/// Render axis title
+/// Render the X axis title, centered on the last row of `area`. With
+/// `is_x_axis` false it draws nothing (#2032).
 ///
 /// The `area` parameter uses **relative** coordinates.
 pub fn render_axis_title(
@@ -307,7 +304,7 @@ pub fn render_axis_title(
         let title_y = area.y + area.height - 1;
         put_text_centered(ctx, title, (area.x, area.width), title_y, color);
     }
-    // Y axis title rendering would go here (rotated text, not commonly needed)
+    // A Y axis title is not drawn here; `Chart` draws its own
 }
 
 /// Draw `text` centered in the `width` columns from column `x` on row `y`

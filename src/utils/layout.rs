@@ -46,7 +46,7 @@ pub struct BoxLayout {
     pub height: u16,
     /// Border thickness (usually 1)
     pub border: u16,
-    /// Content padding from border
+    /// Left and right content padding from border
     pub padding: u16,
 }
 
@@ -69,7 +69,7 @@ impl BoxLayout {
         self
     }
 
-    /// Set content padding
+    /// Set left and right content padding
     pub fn with_padding(mut self, padding: u16) -> Self {
         self.padding = padding;
         self

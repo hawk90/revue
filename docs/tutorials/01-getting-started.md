@@ -63,7 +63,7 @@ Every Revue app starts with `App::builder()`:
 ```rust
 let mut app = App::builder()
     .style("styles.css")  // Load CSS file
-    .hot_reload(true)     // Enable hot reload
+    .hot_reload(true)     // Reload the CSS on change (`hot-reload` feature)
     .build();
 ```
 
@@ -73,7 +73,7 @@ let mut app = App::builder()
 |--------|-------------|---------|
 | `.style(path)` | Load CSS from file | `.style("styles.css")` |
 | `.css(string)` | Add inline CSS | `.css(".box { color: red; }")` |
-| `.hot_reload(bool)` | Enable CSS hot reload | `.hot_reload(true)` |
+| `.hot_reload(bool)` | Enable CSS hot reload (`hot-reload` feature) | `.hot_reload(true)` |
 | `.devtools(bool)` | Set the devtools flag (`is_devtools_enabled()`) | `.devtools(true)` |
 | `.mouse_capture(bool)` | Enable mouse events | `.mouse_capture(true)` |
 | `.plugin(plugin)` | Register a plugin | `.plugin(LoggerPlugin::new())` |
@@ -83,7 +83,7 @@ See the [App Builder Guide](../guides/app-builder.md) for complete documentation
 
 ### Views and Widgets
 
-Views are the building blocks of your UI. Revue provides 92+ built-in widgets:
+Views are the building blocks of your UI. Revue provides 100+ built-in widgets:
 
 ```rust
 // Text display
@@ -171,7 +171,7 @@ app.run(view, |event, view, app| {
 | `Progress` | Progress bar | `Progress::new(0.5)` |
 | `Spinner` | Loading indicator | `Spinner::new()` |
 | `List` | Scrollable list | `List::new(items)` |
-| `Table` | Data table | `Table::new().columns(...)` |
+| `Table` | Data table | `Table::new(vec![Column::new("Name")]).row(vec!["Ada"])` |
 
 ### Layout Widgets
 
@@ -180,8 +180,8 @@ app.run(view, |event, view, app| {
 | `vstack()` | Vertical layout | `vstack().child(a).child(b)` |
 | `hstack()` | Horizontal layout | `hstack().gap(2).child(a).child(b)` |
 | `Border` | Add border | `Border::rounded().child(content)` |
-| `ScrollView` | Scrollable area | `ScrollView::new(content)` |
-| `Tabs` | Tabbed content | `Tabs::new().tab("A", view_a)` |
+| `ScrollView` | Scrollable area; you render the content into its buffer | `ScrollView::new().content_height(100)` |
+| `Tabs` | Tab bar; you render the selected tab's content | `Tabs::new().tab("A").tab("B")` |
 
 ### Key Events
 

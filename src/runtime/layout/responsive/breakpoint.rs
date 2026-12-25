@@ -153,7 +153,7 @@ impl Default for Breakpoints {
 /// A value that varies based on breakpoint
 #[derive(Debug, Clone)]
 pub struct ResponsiveValue<T: Clone> {
-    /// Default value (for smallest breakpoint)
+    /// Value used when neither the current breakpoint nor a smaller one has one
     default: T,
     /// Values for each breakpoint
     values: HashMap<&'static str, T>,
@@ -176,7 +176,6 @@ impl<T: Clone> ResponsiveValue<T> {
 
     /// Resolve value for current width
     pub fn resolve(&self, breakpoints: &Breakpoints, width: u16) -> T {
-        // Find the current breakpoint
         let current = breakpoints.current(width);
 
         // Walk from current breakpoint down to find a defined value

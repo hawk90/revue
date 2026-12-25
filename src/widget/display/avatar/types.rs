@@ -5,7 +5,7 @@
 pub enum AvatarSize {
     /// Small (1 char)
     Small,
-    /// Medium (3 chars)
+    /// Medium (one row: the initials between two edge glyphs)
     #[default]
     Medium,
     /// Large (5 chars with border)

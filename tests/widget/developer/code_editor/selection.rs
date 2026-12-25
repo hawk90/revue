@@ -2,9 +2,7 @@
 
 use revue::widget::CodeEditor;
 
-// =========================================================================
 // start_selection tests
-// =========================================================================
 
 #[test]
 fn test_start_selection_basic() {
@@ -32,9 +30,7 @@ fn test_start_selection_overwrites() {
     assert_eq!(editor.get_selection(), Some("te".to_string()));
 }
 
-// =========================================================================
 // clear_selection tests
-// =========================================================================
 
 #[test]
 fn test_clear_selection_basic() {
@@ -62,9 +58,7 @@ fn test_clear_selection_after_movement() {
     assert!(!editor.has_selection());
 }
 
-// =========================================================================
 // has_selection tests
-// =========================================================================
 
 #[test]
 fn test_has_selection_false_by_default() {
@@ -87,9 +81,7 @@ fn test_has_selection_false_after_clear() {
     assert!(!editor.has_selection());
 }
 
-// =========================================================================
 // get_selection tests
-// =========================================================================
 
 #[test]
 fn test_get_selection_single_line() {
@@ -135,9 +127,7 @@ fn test_get_selection_reverse() {
     assert_eq!(selected, Some("lo".to_string()));
 }
 
-// =========================================================================
 // delete_selection tests
-// =========================================================================
 
 #[test]
 fn test_delete_selection_single_line() {
@@ -191,9 +181,7 @@ fn test_delete_selection_moves_cursor() {
     assert_eq!(editor.cursor_position(), (0, 0));
 }
 
-// =========================================================================
 // select_all tests
-// =========================================================================
 
 #[test]
 fn test_select_all_basic() {
@@ -257,8 +245,7 @@ fn test_get_selection() {
     editor.set_cursor(0, 0);
     editor.start_selection();
     editor.set_cursor(0, 5);
-    // Selection from (0,0) to (0,5)
-    // Note: get_selection returns text between anchor and cursor
+    // From (0, 0) to (0, 5)
     let sel = editor.get_selection();
     assert!(sel.is_some());
     assert_eq!(sel.unwrap(), "hello");

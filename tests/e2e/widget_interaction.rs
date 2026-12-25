@@ -6,9 +6,7 @@
 use revue::event::{Key, KeyEvent};
 use revue::widget::{select, textarea, Select};
 
-// =============================================================================
 // Focus Guard Tests — only focused widget should process events
-// =============================================================================
 
 #[test]
 fn test_two_inputs_only_focused_responds() {
@@ -58,9 +56,7 @@ fn test_select_focused_accepts_keys() {
     assert!(s.is_open(), "focused select should open on Enter");
 }
 
-// =============================================================================
 // Select Focus Loss Auto-Close Tests
-// =============================================================================
 
 #[test]
 fn test_select_closes_on_focus_loss() {
@@ -72,19 +68,16 @@ fn test_select_closes_on_focus_loss() {
     s.set_query("test");
     assert!(s.is_open());
 
-    // Simulate focus loss
     s = s.focused(false);
     assert!(!s.is_open(), "should close on focus loss");
     assert_eq!(s.query(), "", "should clear query on focus loss");
 }
 
-// =============================================================================
 // Select Edge Cases
-// =============================================================================
 
 #[test]
 fn test_select_selected_before_options() {
-    // Setting selected before options — should not panic
+    // Set before the options exist, 5 is out of range
     let s = Select::new().selected(5).options(vec!["A", "B"]);
     assert!(s.selected_index() < s.len());
 }
@@ -94,7 +87,7 @@ fn test_select_options_replace_resets() {
     let mut s = Select::new().options(vec!["A", "B", "C"]).selected(2);
     assert_eq!(s.value(), Some("C"));
 
-    // Replace options — selection should be recalculated
+    // The selection must be in range of the new options
     s = s.options(vec!["X", "Y"]);
     assert!(s.selected_index() < s.len());
 }
@@ -114,15 +107,14 @@ fn test_select_empty_options_no_panic() {
     assert!(s.is_empty());
 }
 
-// =============================================================================
 // TextArea Edge Cases
-// =============================================================================
 
 #[test]
 fn test_textarea_editor_preset() {
     use revue::widget::TextArea;
     let editor = TextArea::editor();
-    // editor() should enable line numbers and wrap
+    // Checks only the content: whether editor() turns on line numbers and wrap
+    // is not asserted here
     let content = editor.content("Hello\nWorld");
     assert_eq!(content.line_count(), 2);
 }
@@ -165,16 +157,13 @@ fn test_textarea_insert_then_backspace_all() {
     }
     assert_eq!(ta.get_content(), "Hello, 세계!");
 
-    // Backspace everything
     for _ in 0..20 {
         ta.delete_char_before();
     }
     assert_eq!(ta.get_content(), "");
 }
 
-// =============================================================================
 // Combobox Edge Cases
-// =============================================================================
 
 #[test]
 fn test_combobox_get_value() {
@@ -183,9 +172,7 @@ fn test_combobox_get_value() {
     assert_eq!(c.get_value(), "");
 }
 
-// =============================================================================
 // Input Control Character Filtering
-// =============================================================================
 
 #[test]
 fn test_input_rejects_control_chars() {
@@ -196,11 +183,9 @@ fn test_input_rejects_control_chars() {
     let handled = input.handle_key_event(&KeyEvent::new(Key::Char('\n')));
     assert!(!handled, "newline should be rejected in single-line input");
 
-    // Try to type a null byte
     let handled = input.handle_key_event(&KeyEvent::new(Key::Char('\0')));
     assert!(!handled, "null should be rejected");
 
-    // Normal char should work
     let handled = input.handle_key_event(&KeyEvent::new(Key::Char('a')));
     assert!(handled);
 }
@@ -217,9 +202,7 @@ fn test_input_set_value_strips_control_chars() {
     assert!(input.get_value().contains("World"));
 }
 
-// =============================================================================
 // DataGrid Filter + Selection Interaction
-// =============================================================================
 
 #[test]
 fn test_datagrid_navigate_after_filter() {
@@ -246,9 +229,7 @@ fn test_datagrid_navigate_after_filter() {
     assert_eq!(grid.selected_row, 0);
 }
 
-// =============================================================================
 // Rendering with Zero/Tiny Areas
-// =============================================================================
 
 #[test]
 fn test_select_render_1x1() {

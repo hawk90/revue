@@ -7,7 +7,6 @@ use revue::widget::{
     date_picker, datetime_picker, time_picker, Date, DateTimeMode, DateTimePicker, Text, Time,
 };
 
-/// Current view mode
 #[derive(Clone, Copy, PartialEq)]
 enum ViewTab {
     DateTime,
@@ -29,7 +28,6 @@ impl ViewTab {
     }
 }
 
-/// Demo application state
 struct DateTimePickerDemo {
     tab: ViewTab,
     datetime_picker: DateTimePicker,

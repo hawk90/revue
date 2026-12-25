@@ -1,11 +1,10 @@
-//! Widget Gallery - Interactive showcase of all Revue widgets
+//! Widget Gallery - Interactive showcase of Revue widgets
 //!
 //! Run with: cargo run --example gallery
 //!
 //! Navigate with:
 //! - Tab/Shift+Tab: Switch categories
 //! - Up/Down: Navigate widgets
-//! - Enter: Toggle widget demo
 //! - q: Quit
 
 use revue::prelude::*;
@@ -31,12 +30,9 @@ pub fn main() -> Result<()> {
     })
 }
 
-// =============================================================================
 // Gallery State
-// =============================================================================
 
 struct Gallery {
-    /// Current category index
     category: usize,
     /// Current widget index within category
     widget_idx: usize,
@@ -337,9 +333,7 @@ impl Gallery {
     }
 }
 
-// =============================================================================
 // Demo Widgets
-// =============================================================================
 
 fn demo_text() -> impl View {
     vstack()

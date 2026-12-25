@@ -1,6 +1,6 @@
 //! RichLog widget for console/log output
 //!
-//! Provides a scrollable log view with syntax highlighting and log levels.
+//! Provides a scrollable log view with log levels, each in its color.
 
 mod navigation;
 mod prefix;
@@ -299,15 +299,13 @@ pub fn log_entry(message: impl Into<String>) -> LogEntry {
 
 #[cfg(test)]
 mod tests {
-    // KEEP HERE - These tests access private fields and must stay inline
+    // In src, not tests/: private fields
 
     #[test]
     fn test_rich_log_private_initialization() {
-        // Test private field initialization that can't be tested via public API
         use super::*;
 
         let log = RichLog::new();
-        // Test that private fields are properly initialized
         assert!(log.entries.is_empty());
         assert_eq!(log.scroll.offset(), 0);
         assert_eq!(log.min_level, LogLevel::Trace);

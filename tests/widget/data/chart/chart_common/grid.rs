@@ -51,7 +51,7 @@ mod tests {
     fn test_grid_x_false() {
         let grid = ChartGrid::both().x(false);
         assert!(!grid.x);
-        assert!(grid.y); // Y should still be true
+        assert!(grid.y);
     }
 
     #[test]
@@ -64,7 +64,7 @@ mod tests {
     fn test_grid_y_false() {
         let grid = ChartGrid::both().y(false);
         assert!(!grid.y);
-        assert!(grid.x); // X should still be true
+        assert!(grid.x);
     }
 
     #[test]

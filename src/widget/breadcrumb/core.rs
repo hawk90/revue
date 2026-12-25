@@ -17,12 +17,9 @@ pub struct Breadcrumb {
     selection: Selection,
     /// Separator style
     separator: SeparatorStyle,
-    /// Item color
-    /// The color the builder named, if it named one.
-    ///
-    /// `None` is not the same as `Some(LIGHT_GRAY)`. While this was a plain
-    /// `Color`, naming the default explicitly was indistinguishable from
-    /// saying nothing, so a stylesheet outranked a builder that had spoken.
+    /// Item color, if the builder named one. `None` leaves it to the
+    /// stylesheet, then to light gray; `Some(LIGHT_GRAY)` outranks the
+    /// stylesheet.
     item_color: Option<Color>,
     /// Selected item color
     selected_color: Color,
@@ -62,7 +59,7 @@ impl Breadcrumb {
     pub fn item(mut self, item: BreadcrumbItem) -> Self {
         self.items.push(item);
         self.selection.set_len(self.items.len());
-        self.selection.last(); // Select last item
+        self.selection.last();
         self
     }
 
@@ -70,7 +67,7 @@ impl Breadcrumb {
     pub fn push(mut self, label: impl Into<String>) -> Self {
         self.items.push(BreadcrumbItem::new(label));
         self.selection.set_len(self.items.len());
-        self.selection.last(); // Select last item
+        self.selection.last();
         self
     }
 
@@ -82,7 +79,7 @@ impl Breadcrumb {
             .map(BreadcrumbItem::new)
             .collect();
         self.selection.set_len(self.items.len());
-        self.selection.last(); // Select last item
+        self.selection.last();
         self
     }
 
@@ -300,7 +297,6 @@ impl View for Breadcrumb {
 
         let mut x: u16 = 0;
 
-        // Home icon
         if self.show_home && plan.home {
             let mut home = Cell::new(self.home_icon);
             home.fg = Some(item_color);

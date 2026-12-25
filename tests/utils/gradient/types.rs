@@ -3,9 +3,7 @@
 use revue::style::Color;
 use revue::utils::gradient::types::*;
 
-// =========================================================================
 // ColorStop tests
-// =========================================================================
 
 #[test]
 fn test_color_stop_new() {
@@ -63,9 +61,7 @@ fn test_color_stop_copy() {
     assert_eq!(copied.position, 0.5);
 }
 
-// =========================================================================
 // InterpolationMode tests
-// =========================================================================
 
 #[test]
 fn test_interpolation_mode_default() {
@@ -95,9 +91,7 @@ fn test_interpolation_mode_equality() {
     assert_ne!(InterpolationMode::Rgb, InterpolationMode::Hsl);
 }
 
-// =========================================================================
 // SpreadMode tests
-// =========================================================================
 
 #[test]
 fn test_spread_mode_default() {
@@ -127,9 +121,7 @@ fn test_spread_mode_equality() {
     assert_ne!(SpreadMode::Clamp, SpreadMode::Repeat);
 }
 
-// =========================================================================
 // GradientDirection tests
-// =========================================================================
 
 #[test]
 fn test_gradient_direction_default() {
@@ -231,9 +223,7 @@ fn test_gradient_direction_to_radians_angle_360() {
     assert!((rad - 2.0 * std::f32::consts::PI).abs() < 0.0001);
 }
 
-// =========================================================================
 // Combined tests
-// =========================================================================
 
 #[test]
 fn test_color_stop_with_various_colors() {

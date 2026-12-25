@@ -6,7 +6,6 @@ pub(crate) fn is_voiceover_running() -> bool {
     {
         use std::process::Command;
 
-        // Check if VoiceOver process is running
         if let Ok(output) = Command::new("pgrep").arg("-x").arg("VoiceOver").output() {
             return output.status.success();
         }
@@ -54,7 +53,7 @@ pub(crate) fn is_windows_screen_reader_running() -> bool {
     false
 }
 
-/// Check if AT-SPI is available on Linux
+/// Check if `spd-say`, Orca or AT-SPI is present on Linux
 pub(crate) fn is_atspi_available() -> bool {
     #[cfg(target_os = "linux")]
     {
@@ -67,7 +66,6 @@ pub(crate) fn is_atspi_available() -> bool {
             }
         }
 
-        // Check for Orca
         if let Ok(output) = Command::new("pgrep").arg("-x").arg("orca").output() {
             return output.status.success();
         }

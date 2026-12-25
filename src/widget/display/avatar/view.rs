@@ -66,7 +66,6 @@ impl Avatar {
 
     /// One bold initial, then the status dot.
     fn draw_small(&self, ctx: &mut RenderContext, initials: &str, fg: Color, bg: Color) {
-        // Single character
         let ch = first_initial(initials);
         ctx.set(0, 0, initial_cell(ch, fg, bg));
 
@@ -77,7 +76,7 @@ impl Avatar {
     /// then the status dot.
     fn draw_medium(&self, ctx: &mut RenderContext, initials: &str, fg: Color, bg: Color) {
         let (left, right) = match self.shape {
-            // Use half-blocks for pseudo-circle: ◖XY◗
+            // Half circles: ◖XY◗
             AvatarShape::Circle => ('◖', '◗'),
             AvatarShape::Rounded => ('(', ')'),
             AvatarShape::Square => ('[', ']'),
@@ -115,7 +114,6 @@ impl Avatar {
             ctx.set(i as u16, 0, edge_cell(*ch, bg));
         }
 
-        // Middle row
         ctx.set(0, 1, edge_cell('│', bg));
 
         // The background fills the box, then the initials go over it

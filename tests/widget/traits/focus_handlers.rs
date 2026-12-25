@@ -5,7 +5,7 @@
 use revue::event::KeyEvent;
 use revue::widget::traits::{EventResult, Interactive, RenderContext, View, WidgetState};
 
-// --- Test widget using `state` variant ---
+// Test widget using `state` variant
 
 struct StateWidget {
     state: WidgetState,
@@ -63,7 +63,7 @@ fn test_state_on_blur_clears_focused() {
     assert!(!w.state.focused);
 }
 
-// --- Test widget using `direct` variant ---
+// Test widget using `direct` variant
 
 struct DirectWidget {
     disabled: bool,
@@ -118,7 +118,7 @@ fn test_direct_focus_blur_cycle() {
     assert!(!w.focused);
 }
 
-// --- Test widget using `no_blur` variant ---
+// Test widget using `no_blur` variant
 
 struct NoBlurWidget {
     disabled: bool,

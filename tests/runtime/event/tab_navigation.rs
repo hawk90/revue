@@ -1,10 +1,8 @@
 //! Contracts for Tab navigation.
 //!
-//! Until now the only thing that produced focus in a running application was a
-//! click (`tests/runtime/event/click.rs`). An app driven from the keyboard had no
-//! `:focus` at all, so every rule naming it was dead - the same defect
-//! `:hover` and `:focus` each had before they got a production caller, recorded
-//! in <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/phase2-hit-test.md>.
+//! Without it only a click (`tests/runtime/event/click.rs`) moves focus, so an app
+//! driven from the keyboard never matches a `:focus` rule. Background:
+//! <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/phase2-hit-test.md>.
 //!
 //! Tab walks the DOM in document order, which is the order the reader meets
 //! things rather than the order widgets were registered. A widget that moves in
@@ -84,9 +82,7 @@ fn harness(css: &str) -> PipelineHarness {
         .tab_navigation(true)
 }
 
-// ---------------------------------------------------------------------------
 // The ring
-// ---------------------------------------------------------------------------
 
 #[test]
 fn tab_focuses_the_first_control_when_nothing_is_focused() {
@@ -164,9 +160,7 @@ fn exactly_one_node_is_focused_at_a_time() {
     }
 }
 
-// ---------------------------------------------------------------------------
 // Backwards
-// ---------------------------------------------------------------------------
 
 #[test]
 fn back_tab_moves_backwards() {
@@ -216,9 +210,7 @@ fn shift_tab_is_read_as_backwards_too() {
     assert_eq!(h.focused_ids(), vec!["quit"]);
 }
 
-// ---------------------------------------------------------------------------
 // The flag
-// ---------------------------------------------------------------------------
 
 /// Tab is a key an existing app may already handle. The runtime taking it would
 /// be a silent behavior change, so it is opt-in.
@@ -255,9 +247,7 @@ fn a_handler_that_prevents_default_keeps_tab() {
     assert_eq!(h.focused_ids(), vec!["quit"]);
 }
 
-// ---------------------------------------------------------------------------
 // It reaches the screen
-// ---------------------------------------------------------------------------
 
 /// The point of all of this. A `:focus` rule was unreachable from the keyboard;
 /// after one Tab it paints.

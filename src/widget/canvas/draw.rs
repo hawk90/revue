@@ -128,10 +128,8 @@ impl<'a> DrawContext<'a> {
         let full_blocks = width.floor() as u16;
         let partial = width.fract();
 
-        // Full blocks
         self.bar(x, y, full_blocks, fg, None);
 
-        // Partial block
         if partial > 0.0 && x + full_blocks < self.area.width {
             let partial_char = match (partial * 8.0).round() as u8 {
                 1 => '▏',

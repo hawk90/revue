@@ -34,7 +34,6 @@ impl DomRenderer {
 
     /// Get computed style for a node with inheritance from parent
     pub fn style_for_with_inheritance(&mut self, node_id: DomId) -> Option<Style> {
-        // Check cache
         if let Some(style) = self.styles.get(&node_id) {
             return Some(style.clone());
         }
@@ -49,7 +48,6 @@ impl DomRenderer {
             }
         }
 
-        // Now get parent style from cache
         let parent_style = parent_id.and_then(|pid| self.styles.get(&pid).cloned());
 
         let style = self.compute_node_style(node_id, parent_style.as_ref())?;
@@ -80,10 +78,9 @@ impl DomRenderer {
 
     /// Compute every node's style, with inheritance.
     ///
-    /// It used to fill the style cache without inheritance, which then gave
-    /// those styles to [`style_for_with_inheritance`] and the app (#1937).
-    ///
-    /// [`style_for_with_inheritance`]: Self::style_for_with_inheritance
+    /// The same as
+    /// [`compute_styles_with_inheritance`](Self::compute_styles_with_inheritance):
+    /// the style cache holds inherited styles only (#1937).
     #[deprecated(
         since = "3.20.0",
         note = "use compute_styles_with_inheritance; the cache holds inherited styles only (#1937)"
@@ -97,10 +94,8 @@ impl DomRenderer {
     /// Walks the tree from root to leaves, ensuring parents are computed
     /// before children so inherited properties propagate correctly.
     pub fn compute_styles_with_inheritance(&mut self) {
-        // With dirty tracking, we no longer need to clear the entire cache
-        // Only dirty nodes will be recomputed (see compute_subtree_styles)
+        // Only dirty nodes are recomputed (see compute_subtree_styles)
 
-        // Start from root and walk tree in order
         if let Some(root_id) = self.tree.root_id() {
             self.compute_subtree_styles(root_id);
         }
@@ -145,7 +140,7 @@ impl DomRenderer {
             node.state.subtree_dirty = false;
         }
 
-        // Get children (need to collect to avoid borrow issues)
+        // Copied to release the borrow on the tree
         let children: Vec<DomId> = self
             .tree
             .get(node_id)

@@ -91,7 +91,7 @@ pub enum CellDisplay {
     /// Block character (█)
     #[default]
     Block,
-    /// Half block for higher resolution
+    /// Upper half block (▀), one value per cell as with `Block`
     HalfBlock,
     /// Show numeric value
     Value,

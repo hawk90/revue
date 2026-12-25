@@ -122,7 +122,7 @@ fn assert_clamped<V: View>(label: &str, view: &V) {
     }
 }
 
-// ==================== Button, Badge, Tag ====================
+// Button, Badge, Tag
 
 #[test]
 fn button_measures_its_label_and_padding() {
@@ -175,7 +175,7 @@ fn wide_labels_take_two_columns_each() {
     assert_eq!(&button[2..6], ['💾', '\0', ' ', 'S']);
 }
 
-// ==================== Input, Checkbox, Switch, Radio, Rating, Slider ====================
+// Input, Checkbox, Switch, Radio, Rating, Slider
 
 #[test]
 fn input_takes_one_row_of_whatever_width_it_is_offered() {
@@ -272,7 +272,7 @@ fn slider_measures_its_fixed_track() {
     assert_eq!(Slider::new().measure(W, H), Some((22, 1)));
 }
 
-// ==================== Progress, Spinner, Divider, Gauge, Sparkline ====================
+// Progress, Spinner, Divider, Gauge, Sparkline
 
 #[test]
 fn progress_takes_one_row_of_whatever_width_it_is_offered() {
@@ -333,7 +333,7 @@ fn gauge_measures_the_styles_drawn_at_a_set_size() {
     }
 }
 
-// ==================== Digits, BigText, Card ====================
+// Digits, BigText, Card
 
 #[test]
 fn digits_measure_their_glyphs() {
@@ -451,7 +451,7 @@ fn card_measures_its_rows() {
     assert_eq!(card().title("T").measure(W, H), Some((W, 3)));
 }
 
-// ==================== Link, Breadcrumb, RichText, StatusIndicator ====================
+// Link, Breadcrumb, RichText, StatusIndicator
 
 #[test]
 fn link_measures_the_text_it_shows() {
@@ -505,7 +505,7 @@ fn status_indicator_measures_its_width() {
     }
 }
 
-// ==================== Wrappers ====================
+// Wrappers
 
 #[test]
 fn wrappers_that_draw_nothing_of_their_own_forward_measure() {
@@ -555,7 +555,7 @@ fn an_error_boundary_measures_its_fallback_after_a_panic() {
     assert_eq!(boundary.measure(W, H), Some((6, 1)));
 }
 
-// ==================== fills ====================
+// fills
 
 #[test]
 fn stretchy_widgets_say_they_fill_the_width() {

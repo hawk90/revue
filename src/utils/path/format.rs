@@ -27,17 +27,15 @@ pub fn shorten_path(path: impl AsRef<Path>, max_width: usize) -> String {
         return full;
     }
 
-    // Try to preserve the filename and as much of the path as possible
     let components: Vec<&str> = full.split('/').filter(|s| !s.is_empty()).collect();
 
     if components.is_empty() {
         return full;
     }
 
-    // Always keep the filename (safe due to is_empty check above)
+    // The filename is always kept (not empty: checked above)
     let filename = match components.last() {
         Some(f) => f,
-        // This is unreachable due to is_empty check above
         None => return full,
     };
 
@@ -136,7 +134,6 @@ pub fn abbreviate_path_keep(path: impl AsRef<Path>, keep_last: usize) -> String 
         }
 
         if i < abbrev_count {
-            // Abbreviate to first character
             if let Some(first) = component.chars().next() {
                 result.push(first);
             }
@@ -148,7 +145,7 @@ pub fn abbreviate_path_keep(path: impl AsRef<Path>, keep_last: usize) -> String 
     result
 }
 
-/// Get the relative path from a base directory
+/// Get the path relative to a base directory (unchanged if not under it)
 pub fn relative_to(path: impl AsRef<Path>, base: impl AsRef<Path>) -> String {
     let path = path.as_ref();
     let base = base.as_ref();

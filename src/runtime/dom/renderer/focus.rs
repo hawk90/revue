@@ -152,9 +152,8 @@ impl DomRenderer {
     ///
     /// Marking the node dirty is not enough on its own:
     /// `style_for_with_inheritance` answers from the cache before it looks at
-    /// the flag, which is why hover used to stick to the node the pointer had
-    /// left. And the walk down turns back at settled ancestors, so it has to be
-    /// pointed at this node.
+    /// the flag. And the walk down turns back at settled ancestors, so it has
+    /// to be pointed at this node.
     ///
     /// Descendants are not touched here. Once this node is recomputed the walk
     /// carries "what you inherit changed" to its subtree by itself, which

@@ -1,4 +1,4 @@
-//! Tests of the sizing rules (moved from sizing.rs)
+//! Tests of the sizing rules
 
 use super::{hstack, vstack, ChildSize, Stack};
 use crate::layout::Rect;

@@ -3,9 +3,7 @@
 use revue::constants::*;
 use std::time::Duration;
 
-// =========================================================================
 // Frame duration tests
-// =========================================================================
 
 #[test]
 fn test_frame_durations_are_correct() {
@@ -28,9 +26,7 @@ fn test_60fps_faster_than_30fps() {
     assert!(FRAME_DURATION_60FPS < FRAME_DURATION_30FPS);
 }
 
-// =========================================================================
 // Animation duration tests
-// =========================================================================
 
 #[test]
 fn test_animation_durations_ascending() {
@@ -79,9 +75,7 @@ fn test_animation_order() {
     }
 }
 
-// =========================================================================
 // Message duration tests
-// =========================================================================
 
 #[test]
 fn test_message_durations_ascending() {
@@ -123,9 +117,7 @@ fn test_message_order() {
     }
 }
 
-// =========================================================================
 // Test sleep duration tests
-// =========================================================================
 
 #[test]
 fn test_test_sleep_durations_ascending() {
@@ -148,9 +140,7 @@ fn test_test_sleep_long_value() {
     assert_eq!(TEST_SLEEP_LONG, Duration::from_millis(100));
 }
 
-// =========================================================================
 // Debounce tests
-// =========================================================================
 
 #[test]
 fn test_debounce_default_value() {
@@ -172,9 +162,7 @@ fn test_search_debounce_longer_than_default() {
     assert!(DEBOUNCE_SEARCH >= DEBOUNCE_DEFAULT);
 }
 
-// =========================================================================
 // Tick/poll tests
-// =========================================================================
 
 #[test]
 fn test_tick_rate_default_value() {
@@ -191,9 +179,7 @@ fn test_poll_immediate_is_zero() {
     assert!(POLL_IMMEDIATE.is_zero());
 }
 
-// =========================================================================
 // Screen transition tests
-// =========================================================================
 
 #[test]
 #[allow(deprecated)] // #845
@@ -209,18 +195,14 @@ fn test_screen_transition_reasonable() {
     assert!(SCREEN_TRANSITION_DURATION <= Duration::from_millis(500));
 }
 
-// =========================================================================
 // Stagger delay tests
-// =========================================================================
 
 #[test]
 fn test_stagger_delay_default_value() {
     assert_eq!(STAGGER_DELAY_DEFAULT, Duration::from_millis(50));
 }
 
-// =========================================================================
 // Profiler tests
-// =========================================================================
 
 #[test]
 fn test_profiler_report_interval_value() {
@@ -232,9 +214,7 @@ fn test_fps_counter_window_value() {
     assert_eq!(FPS_COUNTER_WINDOW, Duration::from_secs(1));
 }
 
-// =========================================================================
 // All durations positive tests
-// =========================================================================
 
 #[test]
 #[allow(deprecated)] // SCREEN_TRANSITION_DURATION, #845
@@ -272,9 +252,7 @@ fn test_all_durations_positive() {
     }
 }
 
-// =========================================================================
 // File size constant tests
-// =========================================================================
 
 #[test]
 fn test_kb_value() {

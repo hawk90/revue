@@ -66,7 +66,7 @@ pub enum SelectionStyle {
     Checkbox,
     /// Bullets ● / ○
     Bullet,
-    /// Highlight only
+    /// A `▸` before each selected item, no box
     Highlight,
     /// Brackets \[item\] / item
     Bracket,

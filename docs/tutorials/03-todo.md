@@ -117,8 +117,6 @@ impl TodoApp {
 ```rust
 impl View for TodoApp {
     fn render(&self, ctx: &mut RenderContext) {
-        let area = ctx.area;
-
         // Main container. Each child takes the rows its content needs; the
         // list takes the rest with `child_flex`, which keeps the footer at
         // the bottom.
@@ -310,7 +308,9 @@ fn main() -> Result<()> {
 
 ## Adding Persistence
 
-Save todos to a file:
+Save todos to a file. This needs `serde` (with `derive`), `serde_json` and
+`dirs` in your `Cargo.toml`, and `#[derive(Clone, Serialize, Deserialize)]` on
+`Todo`:
 
 ```rust
 use std::fs;
@@ -348,23 +348,9 @@ impl TodoApp {
 
 ## Using DevTools
 
-Set the devtools flag while you debug your app:
-
-```rust
-fn main() -> Result<()> {
-    let app = App::builder()
-        .devtools(true)  // app.is_devtools_enabled() returns true
-        .build();
-
-    // ...
-}
-```
-
-To switch the flag from code, call `App::enable_devtools()`,
-`App::disable_devtools()` or `App::toggle_devtools()` on the app. The flag
-draws nothing by itself: the app mounts the `revue::devtools::DevTools` panel,
-toggles it from its own key handler and renders it over the view (see the
-`revue::devtools` module docs).
+`.devtools(true)` sets a flag that the app reads. The app mounts and draws the
+`revue::devtools::DevTools` panel itself; see
+[App Builder › devtools](../guides/app-builder.md#devtoolsenabled).
 
 ## Complete Example
 

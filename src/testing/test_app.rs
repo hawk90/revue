@@ -130,7 +130,7 @@ impl<V: View> TestApp<V> {
         }
     }
 
-    /// Send a click event at the specified position
+    /// Send a left mouse-button press at the specified position (no release)
     pub fn send_click(&mut self, x: u16, y: u16) {
         let event = MouseEvent::new(x, y, MouseEventKind::Down(MouseButton::Left));
         self.send_mouse(event);
@@ -164,13 +164,13 @@ impl<V: View> TestApp<V> {
         }
     }
 
-    /// Send scroll up event
+    /// Send a scroll up mouse event (to the `on_mouse` handler, not `on_scroll`)
     pub fn scroll_up(&mut self, x: u16, y: u16) {
         let event = MouseEvent::new(x, y, MouseEventKind::ScrollUp);
         self.send_mouse(event);
     }
 
-    /// Send scroll down event
+    /// Send a scroll down mouse event (to the `on_mouse` handler, not `on_scroll`)
     pub fn scroll_down(&mut self, x: u16, y: u16) {
         let event = MouseEvent::new(x, y, MouseEventKind::ScrollDown);
         self.send_mouse(event);
@@ -347,7 +347,6 @@ mod tests {
         // Just verify it doesn't panic
         let key_event = KeyEvent::new(crate::event::Key::Char('a'));
         app.send_key(key_event);
-        // App should still be running
         assert!(app.is_running());
     }
 
@@ -356,7 +355,6 @@ mod tests {
         let mut app = TestApp::new(HelloView);
         // Just verify it doesn't panic
         app.send_click(10, 10);
-        // App should still be running
         assert!(app.is_running());
     }
 
@@ -366,7 +364,6 @@ mod tests {
         let mouse_event = MouseEvent::new(5, 5, MouseEventKind::Down(MouseButton::Left));
         // Just verify it doesn't panic
         app.send_mouse(mouse_event);
-        // App should still be running
         assert!(app.is_running());
     }
 
@@ -375,7 +372,6 @@ mod tests {
         let mut app = TestApp::new(HelloView);
         // Just verify it doesn't panic
         app.send_scroll(10, 10, 5);
-        // App should still be running
         assert!(app.is_running());
     }
 
@@ -384,7 +380,6 @@ mod tests {
         let mut app = TestApp::new(HelloView);
         // Just verify it doesn't panic
         app.scroll_up(10, 10);
-        // App should still be running
         assert!(app.is_running());
     }
 
@@ -393,7 +388,6 @@ mod tests {
         let mut app = TestApp::new(HelloView);
         // Just verify it doesn't panic
         app.scroll_down(10, 10);
-        // App should still be running
         assert!(app.is_running());
     }
 
@@ -414,7 +408,7 @@ mod tests {
         let mut app = TestApp::new(HelloView).on_key(|_event, _view| false);
         let key_event = KeyEvent::new(crate::event::Key::Char('a'));
         app.send_key(key_event);
-        // Handler was called (return false = no re-render)
+        // Does not check that the handler ran
         assert!(app.is_running());
     }
 
@@ -423,7 +417,7 @@ mod tests {
         let mut app = TestApp::new(HelloView).on_mouse(|_event, _view| false);
         let mouse_event = MouseEvent::new(5, 5, MouseEventKind::Down(MouseButton::Left));
         app.send_mouse(mouse_event);
-        // Handler was called
+        // Does not check that the handler ran
         assert!(app.is_running());
     }
 
@@ -431,7 +425,7 @@ mod tests {
     fn test_app_on_scroll_handler() {
         let mut app = TestApp::new(HelloView).on_scroll(|_x, _y, _delta, _view| false);
         app.send_scroll(10, 10, 5);
-        // Handler was called
+        // Does not check that the handler ran
         assert!(app.is_running());
     }
 }

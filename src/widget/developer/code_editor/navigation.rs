@@ -6,9 +6,7 @@ use crate::utils::{EditMotion, EditPos};
 use crate::widget::traits::render_context::edit_line::{char_at_col, col_of};
 
 impl super::CodeEditor {
-    // =========================================================================
     // Cursor and Navigation
-    // =========================================================================
 
     /// Get cursor position, in chars
     pub fn cursor_position(&self) -> (usize, usize) {

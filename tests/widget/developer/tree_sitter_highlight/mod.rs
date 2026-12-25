@@ -57,9 +57,7 @@ fn d(text: &str, field: u8, style: &str) -> (String, u8, String) {
     (text.to_string(), field, style.to_string())
 }
 
-// =========================================================================
 // TreeSitterHighlighter construction tests
-// =========================================================================
 
 #[test]
 fn test_tree_sitter_rust_highlight() {
@@ -175,9 +173,7 @@ fn test_is_supported() {
     assert!(!TreeSitterHighlighter::is_supported(Language::None));
 }
 
-// =========================================================================
 // Builder method tests
-// =========================================================================
 
 #[test]
 fn test_tree_sitter_with_theme() {

@@ -6,7 +6,7 @@
 /// Filter mode for matching items against user input
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum FilterMode {
-    /// Fuzzy matching (typo tolerant, e.g., "hw" matches "Hello World")
+    /// Fuzzy matching (the typed characters in order, e.g., "hw" matches "Hello World")
     #[default]
     Fuzzy,
     /// Prefix matching (starts with, e.g., "Hel" matches "Hello")
@@ -32,7 +32,6 @@ impl FilterMode {
         match self {
             FilterMode::Fuzzy => {
                 // Simple fuzzy: all pattern chars appear in order
-                // Use Unicode-aware case comparison for non-ASCII
                 let mut pattern_chars = pattern.chars().peekable();
                 for ch in text.chars() {
                     if let Some(&p) = pattern_chars.peek() {
@@ -52,19 +51,16 @@ impl FilterMode {
                 pattern_chars.peek().is_none()
             }
             FilterMode::Prefix => {
-                // Use Unicode to_lowercase for proper case-insensitive comparison
                 let text_lower = text.to_lowercase();
                 let pattern_lower = pattern.to_lowercase();
                 text_lower.starts_with(&pattern_lower)
             }
             FilterMode::Contains => {
-                // Use Unicode to_lowercase for proper case-insensitive comparison
                 let text_lower = text.to_lowercase();
                 let pattern_lower = pattern.to_lowercase();
                 text_lower.contains(&pattern_lower)
             }
             FilterMode::Exact => {
-                // Use Unicode to_lowercase for proper case-insensitive comparison
                 let text_lower = text.to_lowercase();
                 let pattern_lower = pattern.to_lowercase();
                 text_lower == pattern_lower

@@ -33,7 +33,6 @@ impl FormFieldWidget {
         let area = ctx.area;
         let value = form_state.value(&self.name).unwrap_or_default();
 
-        // Display value or placeholder
         let display_text = if value.is_empty() {
             self.placeholder.clone()
         } else {
@@ -44,7 +43,7 @@ impl FormFieldWidget {
         };
 
         let text_color = if value.is_empty() {
-            SUBTLE_GRAY // Gray for placeholder
+            SUBTLE_GRAY
         } else {
             Color::WHITE
         };

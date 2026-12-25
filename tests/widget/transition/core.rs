@@ -54,9 +54,7 @@ fn untouched(buffer: &Buffer, width: u16) -> bool {
     })
 }
 
-// =========================================================================
 // Phases without animations
-// =========================================================================
 
 #[test]
 fn test_hide_without_leave_animation_goes_straight_to_hidden() {
@@ -91,9 +89,7 @@ fn test_update_without_animation_changes_nothing() {
     assert!(t.is_visible());
 }
 
-// =========================================================================
 // Phases with animations
-// =========================================================================
 
 #[test]
 fn test_hide_with_leave_animation_stays_visible_while_leaving() {
@@ -184,9 +180,7 @@ fn test_toggle_during_leave_reverses_it() {
     assert!(t.is_visible());
 }
 
-// =========================================================================
 // Rendering
-// =========================================================================
 
 #[test]
 fn test_render_visible_draws_content() {
@@ -279,9 +273,7 @@ fn test_render_mid_animation_is_dimmed() {
     assert!(buffer.get(0, 0).unwrap().modifier.contains(Modifier::DIM));
 }
 
-// ============================================================================
 // Transition Widget Tests
-// ============================================================================
 
 #[test]
 fn test_transition_new() {
@@ -431,7 +423,6 @@ fn test_transition_multiple_hide_calls() {
     t.hide();
     assert!(!t.is_visible());
 
-    // Calling hide again when already hidden should not cause issues
     t.hide();
     assert!(!t.is_visible());
 }
@@ -442,7 +433,6 @@ fn test_transition_multiple_show_calls() {
     t.show();
     assert!(t.is_visible());
 
-    // Calling show again when already visible should not cause issues
     t.show();
     assert!(t.is_visible());
 }
@@ -453,8 +443,7 @@ fn test_transition_with_all_animations() {
     let leave = Animation::fade_out().duration(200);
     let t = AnimationTransition::new("Content").animations(enter, leave);
 
-    // With animations set, hide() starts the leave animation tween
-    // The widget remains visible until the animation completes
+    // Only that setting animations leaves it visible: hide() is not called
     assert!(t.is_visible());
 }
 

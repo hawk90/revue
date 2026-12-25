@@ -53,9 +53,7 @@ impl View for TestView {
     }
 }
 
-// =========================================================================
 // View defaults
-// =========================================================================
 
 #[test]
 fn test_view_widget_type_is_the_type_name() {
@@ -130,9 +128,7 @@ fn test_widget_classes_exposure() {
     assert!(meta.classes.contains("primary"));
 }
 
-// =========================================================================
 // Box<dyn View> delegates to the inner view
-// =========================================================================
 
 #[test]
 fn test_boxed_view_delegates_metadata() {
@@ -158,9 +154,7 @@ fn test_boxed_view_delegates_render() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '#');
 }
 
-// =========================================================================
 // Interactive defaults
-// =========================================================================
 
 struct TestInteractive;
 
@@ -190,9 +184,7 @@ fn test_interactive_focusable_by_default() {
     assert!(TestInteractive.focusable());
 }
 
-// =========================================================================
 // Draggable defaults
-// =========================================================================
 
 struct TestDraggable;
 

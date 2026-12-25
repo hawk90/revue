@@ -47,11 +47,9 @@ impl SectionedSelection {
         let current_section_size = section_sizes.get(self.section).copied().unwrap_or(0);
 
         if current_section_size == 0 || self.item >= current_section_size - 1 {
-            // Move to next section
             self.section = (self.section + 1) % section_sizes.len();
             self.item = 0;
         } else {
-            // Move to next item in current section
             self.item += 1;
         }
     }
@@ -63,7 +61,6 @@ impl SectionedSelection {
         }
 
         if self.item == 0 {
-            // Move to previous section
             if self.section == 0 {
                 self.section = section_sizes.len() - 1;
             } else {
@@ -72,7 +69,6 @@ impl SectionedSelection {
             let prev_section_size = section_sizes.get(self.section).copied().unwrap_or(0);
             self.item = prev_section_size.saturating_sub(1);
         } else {
-            // Move to previous item in current section
             self.item -= 1;
         }
     }

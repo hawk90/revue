@@ -1,8 +1,8 @@
-//! Design invariants that must hold before *and* after the 3.0 refactor.
+//! Design invariants of the runtime.
 //!
 //! Unlike render snapshots, these do not encode current output - they encode
-//! rules the architecture must never break. That makes them the right net for
-//! a refactor whose whole point is that some output changes.
+//! rules the architecture must never break, so they still hold when a change
+//! alters the output on purpose.
 //!
 //! IDs refer to `docs/anti-patterns/catalog.yaml` (`invariants:` section).
 //!
@@ -90,9 +90,7 @@ impl View for Container {
     }
 }
 
-// ---------------------------------------------------------------------------
-// INV-02: 하나의 focus scope에는 최대 하나의 focused widget만 존재한다
-// ---------------------------------------------------------------------------
+// INV-02: a focus scope has at most one focused widget
 
 #[test]
 fn inv02_at_most_one_node_is_focused() {
@@ -138,10 +136,8 @@ fn inv02_holds_across_redraws() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// INV-03: 제거된 widget은 effect, task, timer, focus를 유지하지 않는다
-// (여기서 검증 가능한 범위: 노드와 그 상태가 트리에서 사라진다)
-// ---------------------------------------------------------------------------
+// INV-03: a removed widget keeps no effect, task, timer or focus
+// (what can be checked here: the node and its state leave the tree)
 
 #[test]
 fn inv03_removed_node_leaves_no_state_behind() {
@@ -183,9 +179,7 @@ fn inv03_removing_the_focused_node_drops_its_focus() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// INV-06: 변경되지 않은 subtree는 style/layout/paint되지 않는다
-// ---------------------------------------------------------------------------
+// INV-06: an unchanged subtree gets no style, layout or paint
 
 #[test]
 fn inv06_unchanged_tree_is_not_dirty_after_draw() {
@@ -225,9 +219,7 @@ fn inv06_focus_change_dirties_only_the_nodes_involved() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// Phase 1 계약: reconcile을 통과한 노드는 DomId를 보존한다
-// ---------------------------------------------------------------------------
+// A node that survives reconciliation keeps its DomId
 
 #[test]
 fn node_id_survives_an_unchanged_redraw() {
@@ -243,9 +235,8 @@ fn node_id_survives_an_unchanged_redraw() {
 
 /// Inserting a sibling must not re-identify the nodes that were already there.
 ///
-/// This passes today because every child carries an element id, so
-/// `update_children_internal` matches through its id map. The keyless case is
-/// covered separately below.
+/// Every child carries an element id, which matching goes by first. The keyless
+/// case is covered separately below.
 #[test]
 fn node_id_survives_sibling_insertion() {
     let mut h = PipelineHarness::new(30, 6);
@@ -282,14 +273,11 @@ fn focus_survives_sibling_insertion() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // REV-TREE-003: identity by position
 //
 // Children with no element id fall back to positional matching, so inserting
-// at the front shifts every widget onto its neighbor's node. Phase 1 closes
-// this gap for widgets that opt in via `View::key`; the fallback below is what
-// everything else still gets.
-// ---------------------------------------------------------------------------
+// at the front shifts every widget onto its neighbor's node. A widget opts out
+// with `View::key`; the fallback below is what everything else gets.
 
 /// Leaf with no element id - the common case inside a dynamic list.
 struct AnonLeaf {
@@ -351,11 +339,10 @@ impl View for AnonContainer {
 /// Keyless children are matched by position, so prepending re-identifies every
 /// existing widget.
 ///
-/// This stays true after Phase 1: `View::key` is opt-in, and a widget that
-/// claims no identity gets the positional one. The point of pinning it is that
-/// the fallback must keep working unchanged - the positive contract lives in
-/// `tests/runtime/dom/reconciliation.rs::keyed_children_survive_a_prepend`, which is this
-/// same scenario with a key attached.
+/// `View::key` is opt-in, and a widget that claims no identity gets the
+/// positional one. That fallback must keep working unchanged; the same scenario
+/// with a key attached is
+/// `tests/runtime/dom/reconciliation.rs::keyed_children_survive_a_prepend`.
 #[test]
 fn keyless_children_are_identified_by_position_today() {
     let mut h = PipelineHarness::new(30, 6);
@@ -383,9 +370,7 @@ fn keyless_children_are_identified_by_position_today() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// INV-05: paint는 layout bounds와 clipping bounds를 벗어나지 않는다
-// ---------------------------------------------------------------------------
+// INV-05: paint stays inside the layout and clipping bounds
 
 /// A widget that deliberately paints outside its own area in every direction.
 struct Overflowing;
@@ -459,9 +444,7 @@ fn inv05_out_of_bounds_paint_does_not_wrap_onto_the_next_row() {
     }
 }
 
-// ---------------------------------------------------------------------------
-// INV-07: 외부 입력은 terminal control sequence로 직접 출력되지 않는다
-// ---------------------------------------------------------------------------
+// INV-07: outside input is never written out as a terminal control sequence
 
 /// A widget whose text content is attacker-controlled.
 struct Untrusted(&'static str);
@@ -565,9 +548,7 @@ fn contains_subslice(haystack: &[u8], needle: &[u8]) -> bool {
     haystack.windows(needle.len()).any(|w| w == needle)
 }
 
-// ---------------------------------------------------------------------------
-// INV-09: panic 또는 정상 종료 후 terminal state는 복구된다
-// ---------------------------------------------------------------------------
+// INV-09: the terminal state is restored after a panic or a normal exit
 
 /// `name` as libtest knows it: its path inside the test binary, so the child
 /// runs only this test however the binary nests the module.

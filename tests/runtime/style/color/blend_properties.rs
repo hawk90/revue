@@ -6,7 +6,7 @@ use revue::style::Color;
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(100))]
 
-    /// Test that color blending is commutative at 0.5
+    /// Blending is commutative at 0.5
     #[test]
     fn test_color_blending_commutative(
         r1 in 0u8.., g1 in 0u8.., b1 in 0u8..,
@@ -21,7 +21,7 @@ proptest! {
         prop_assert_eq!(blend1, blend2);
     }
 
-    /// Test that color blend with 0.0 returns first color
+    /// Blending with 0.0 returns the first color
     #[test]
     fn test_color_blend_zero_ratio(
         r1 in 0u8.., g1 in 0u8.., b1 in 0u8..,
@@ -33,7 +33,7 @@ proptest! {
         prop_assert_eq!(color1.blend(color2, 0.0), color1);
     }
 
-    /// Test that color blend with 1.0 returns second color
+    /// Blending with 1.0 returns the second color
     #[test]
     fn test_color_blend_one_ratio(
         r1 in 0u8.., g1 in 0u8.., b1 in 0u8..,
@@ -52,12 +52,11 @@ proptest! {
         let darkened_once = color.darken(amount);
         let darkened_twice = darkened_once.darken(amount);
 
-        // Darkening twice should give same result as darkening once by 2*amount
         let double_darken = color.darken(amount.saturating_mul(2));
         prop_assert_eq!(darkened_twice, double_darken);
     }
 
-    /// Test that color lightening is monotonic
+    /// Lightening is monotonic
     #[test]
     fn test_color_lighten_monotonic(r in 0u8.., g in 0u8.., b in 0u8.., amount1 in 0u8.., amount2 in 0u8..) {
         let color = Color::rgb(r, g, b);
@@ -72,7 +71,7 @@ proptest! {
         prop_assert!(lighten1.b <= lighten2.b);
     }
 
-    /// Test that color darkening is monotonic
+    /// Darkening is monotonic
     #[test]
     fn test_color_darken_monotonic(r in 0u8.., g in 0u8.., b in 0u8.., amount1 in 0u8.., amount2 in 0u8..) {
         let color = Color::rgb(r, g, b);

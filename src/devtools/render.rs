@@ -30,7 +30,6 @@ impl DevTools {
             return;
         }
 
-        // Draw border
         self.draw_border(buffer, area);
 
         // Tab bar: needs a row between the top and bottom borders

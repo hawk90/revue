@@ -49,7 +49,7 @@ fn test_candle_is_bullish() {
     let bearish = Candle::new(100.0, 110.0, 95.0, 98.0);
     assert!(!bearish.is_bullish());
 
-    // Doji (open equals close) is considered bullish
+    // A doji (open equals close) counts as bullish
     let doji = Candle::new(100.0, 105.0, 95.0, 100.0);
     assert!(doji.is_bullish());
 }
@@ -68,7 +68,7 @@ fn test_candle_upper_shadow() {
     let candle = Candle::new(100.0, 115.0, 90.0, 110.0);
     assert_eq!(candle.upper_shadow(), 5.0);
 
-    // When high < max(open, close), upper_shadow is negative (implementation behavior)
+    // A high below the body gives a negative shadow, not 0
     let no_shadow = Candle::new(100.0, 105.0, 90.0, 110.0);
     assert_eq!(no_shadow.upper_shadow(), -5.0);
 }
@@ -78,7 +78,6 @@ fn test_candle_lower_shadow() {
     let candle = Candle::new(100.0, 115.0, 90.0, 110.0);
     assert_eq!(candle.lower_shadow(), 10.0);
 
-    // No lower shadow
     let no_shadow = Candle::new(100.0, 115.0, 100.0, 110.0);
     assert_eq!(no_shadow.lower_shadow(), 0.0);
 }
@@ -102,7 +101,6 @@ fn test_candle_clone_and_debug() {
     assert_eq!(cloned.low, candle.low);
     assert_eq!(cloned.close, candle.close);
 
-    // Test Debug format
     let debug_str = format!("{:?}", candle);
     assert!(debug_str.contains("Candle"));
 }
@@ -143,14 +141,12 @@ fn test_candle_body_size_bearish() {
 #[test]
 fn test_candle_upper_shadow_zero() {
     let candle = Candle::new(100.0, 105.0, 95.0, 105.0);
-    // high - max(open, close) = 105 - max(100, 105) = 105 - 105 = 0
     assert_eq!(candle.upper_shadow(), 0.0);
 }
 
 #[test]
 fn test_candle_upper_shadow_bearish() {
     let candle = Candle::new(100.0, 120.0, 90.0, 95.0);
-    // high - max(open, close) = 120 - 100 = 20
     assert_eq!(candle.upper_shadow(), 20.0);
 }
 
@@ -162,14 +158,13 @@ fn test_chart_style_debug() {
 
 #[test]
 fn test_doji_candles() {
-    // Create doji candles directly for testing
-    let doji = Candle::new(100.0, 105.0, 95.0, 100.0); // perfect doji
-    assert!(doji.is_bullish()); // doji is bullish
+    let doji = Candle::new(100.0, 105.0, 95.0, 100.0); // doji
+    assert!(doji.is_bullish());
     assert_eq!(doji.body_size(), 0.0);
 
     let data = vec![
-        Candle::new(100.0, 105.0, 95.0, 100.0), // perfect doji
-        Candle::new(100.0, 102.0, 98.0, 100.0), // small doji
+        Candle::new(100.0, 105.0, 95.0, 100.0), // doji
+        Candle::new(100.0, 102.0, 98.0, 100.0), // smaller doji; the render below only must not panic
     ];
     let chart = CandleChart::new(data);
 
@@ -181,15 +176,15 @@ fn test_doji_candles() {
 
 #[test]
 fn test_equal_open_and_close() {
-    // Marubozu candles - test Candle structure directly
-    let marubozu = Candle::new(100.0, 110.0, 100.0, 110.0); // bullish marubozu
+    // Marubozu candles have no shadows; the render below only must not panic
+    let marubozu = Candle::new(100.0, 110.0, 100.0, 110.0);
     assert_eq!(marubozu.body_size(), 10.0);
     assert_eq!(marubozu.upper_shadow(), 0.0);
     assert_eq!(marubozu.lower_shadow(), 0.0);
 
     let data = vec![
-        Candle::new(100.0, 110.0, 100.0, 110.0), // bullish marubozu
-        Candle::new(110.0, 110.0, 100.0, 100.0), // bearish marubozu
+        Candle::new(100.0, 110.0, 100.0, 110.0), // bullish
+        Candle::new(110.0, 110.0, 100.0, 100.0), // bearish
     ];
     let chart = CandleChart::new(data);
 
@@ -207,7 +202,7 @@ fn test_all_bullish_candles() {
         Candle::new(110.0, 120.0, 108.0, 115.0),
     ];
 
-    // Verify all are bullish at data creation level
+    // The render below only must not panic
     assert!(data.iter().all(|c| c.is_bullish()));
 
     let chart = CandleChart::new(data);
@@ -226,7 +221,7 @@ fn test_all_bearish_candles() {
         Candle::new(100.0, 105.0, 90.0, 95.0),
     ];
 
-    // Verify all are bearish at data creation level
+    // The render below only must not panic
     assert!(data.iter().all(|c| !c.is_bullish()));
 
     let chart = CandleChart::new(data);

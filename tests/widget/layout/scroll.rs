@@ -7,35 +7,29 @@ use revue::style::Color;
 use revue::widget::traits::{RenderContext, StyledView, View};
 use revue::widget::{scroll_view, ScrollView};
 
-// =============================================================================
-// 생성자 및 빌더 테스트 (Constructor and Builder Tests)
-// =============================================================================
+// Constructor and builder tests
 
 #[test]
 fn test_scroll_view_new() {
     let sv = ScrollView::new();
     assert_eq!(sv.offset(), 0);
-    // Note: can't directly test private fields, only through behavior
 }
 
 #[test]
 fn test_scroll_view_default() {
     let sv = ScrollView::default();
     assert_eq!(sv.offset(), 0);
-    // Note: show_scrollbar is private, tested through rendering behavior
 }
 
 #[test]
 fn test_scroll_view_helper() {
     let sv = scroll_view();
     assert_eq!(sv.offset(), 0);
-    // Note: show_scrollbar is private, tested through rendering behavior
 }
 
 #[test]
 fn test_scroll_view_builder_content_height() {
     let sv = ScrollView::new().content_height(100);
-    // content_height is private, test through is_scrollable behavior
     assert!(sv.is_scrollable(50));
 }
 
@@ -48,12 +42,12 @@ fn test_scroll_view_builder_scroll_offset() {
 #[test]
 fn test_scroll_view_builder_show_scrollbar() {
     let sv = ScrollView::new().content_height(100).show_scrollbar(false);
-    // Test through rendering behavior - should not have scrollbar
     let mut buffer = Buffer::new(20, 10);
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
     sv.render(&mut ctx);
-    // Should not have scrollbar at right edge
+    // This row shows the thumb, `█`, when there is a scrollbar, so this
+    // passes either way
     let scrollbar_x = area.x + area.width - 1;
     assert_ne!(buffer.get(scrollbar_x, area.y).unwrap().symbol, '│');
 }
@@ -63,16 +57,14 @@ fn test_scroll_view_builder_scrollbar_style() {
     let sv = ScrollView::new()
         .content_height(100)
         .scrollbar_style(Color::RED, Color::BLUE);
-    // Test through rendering behavior - scrollbar should have correct colors
     let mut buffer = Buffer::new(20, 10);
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
     sv.render(&mut ctx);
-    // At top position, the thumb (RED) is rendered over the track (BLUE)
-    // So we should see the thumb color
+    // At the top the thumb (red) covers the track (blue)
     let scrollbar_x = area.x + area.width - 1;
     let cell = buffer.get(scrollbar_x, area.y).unwrap();
-    assert_eq!(cell.fg, Some(Color::RED)); // Thumb color (fg)
+    assert_eq!(cell.fg, Some(Color::RED));
 }
 
 #[test]
@@ -84,13 +76,10 @@ fn test_scroll_view_builder_chain() {
         .scrollbar_style(Color::GREEN, Color::BLACK);
 
     assert_eq!(sv.offset(), 10);
-    // Test private fields through behavior
     assert!(sv.is_scrollable(100));
 }
 
-// =============================================================================
-// 스크롤 위치 테스트 (Scroll Position Tests)
-// =============================================================================
+// Scroll position tests
 
 #[test]
 fn test_scroll_down() {
@@ -124,7 +113,7 @@ fn test_scroll_up_clamps_to_zero() {
     assert_eq!(sv.offset(), 0);
 
     sv.scroll_up(10);
-    assert_eq!(sv.offset(), 0); // Should not go below 0
+    assert_eq!(sv.offset(), 0);
 }
 
 #[test]
@@ -150,7 +139,7 @@ fn test_set_offset_clamps() {
 
     // Viewport 20, max offset = 30
     sv.set_offset(50, 20);
-    assert_eq!(sv.offset(), 30); // Clamped to max
+    assert_eq!(sv.offset(), 30);
 }
 
 #[test]
@@ -212,9 +201,7 @@ fn test_page_down_clamps_to_max() {
     assert_eq!(sv.offset(), before);
 }
 
-// =============================================================================
-// 키보드 입력 처리 테스트 (Keyboard Input Tests)
-// =============================================================================
+// Keyboard input tests
 
 #[test]
 fn test_handle_key_down() {
@@ -325,9 +312,7 @@ fn test_handle_key_ignored() {
     assert_eq!(sv.offset(), before);
 }
 
-// =============================================================================
-// 상태 쿼리 테스트 (State Query Tests)
-// =============================================================================
+// State query tests
 
 #[test]
 fn test_is_scrollable_true() {
@@ -373,9 +358,7 @@ fn test_scroll_percentage_zero_max_offset() {
     assert_eq!(sv.scroll_percentage(20), 0.0);
 }
 
-// =============================================================================
-// 렌더링 테스트 (Rendering Tests)
-// =============================================================================
+// Rendering tests
 
 #[test]
 fn test_scroll_view_render_basic() {
@@ -386,7 +369,7 @@ fn test_scroll_view_render_basic() {
 
     sv.render(&mut ctx);
 
-    // At top position, the scrollbar thumb is rendered
+    // At the top the thumb is on this row
     let scrollbar_x = area.x + area.width - 1;
     assert_eq!(buffer.get(scrollbar_x, area.y).unwrap().symbol, '█');
 }
@@ -400,7 +383,8 @@ fn test_scroll_view_render_no_scrollbar_when_disabled() {
 
     sv.render(&mut ctx);
 
-    // Should not render scrollbar
+    // This row shows the thumb, `█`, when there is a scrollbar, so this
+    // passes either way
     let scrollbar_x = area.x + area.width - 1;
     assert_ne!(buffer.get(scrollbar_x, area.y).unwrap().symbol, '│');
 }
@@ -414,7 +398,8 @@ fn test_scroll_view_render_no_scrollbar_when_not_scrollable() {
 
     sv.render(&mut ctx);
 
-    // Should not render scrollbar when content fits
+    // This row shows the thumb, `█`, when there is a scrollbar, so this
+    // passes either way
     let scrollbar_x = area.x + area.width - 1;
     assert_ne!(buffer.get(scrollbar_x, area.y).unwrap().symbol, '│');
 }
@@ -430,10 +415,9 @@ fn test_scroll_view_render_scrollbar_colors() {
 
     sv.render(&mut ctx);
 
-    // Check that scrollbar thumb has correct color
     let scrollbar_x = area.x + area.width - 1;
     let cell = buffer.get(scrollbar_x, area.y).unwrap();
-    assert_eq!(cell.fg, Some(Color::RED)); // Thumb color
+    assert_eq!(cell.fg, Some(Color::RED));
 }
 
 #[test]
@@ -441,7 +425,7 @@ fn test_render_content() {
     let sv = ScrollView::new().content_height(50).scroll_offset(10);
 
     let mut content_buffer = Buffer::new(15, 50);
-    // Fill content with some test data
+    // Each row filled with its last digit
     for y in 0..50 {
         for x in 0..15 {
             let ch = char::from_digit((y % 10) as u32, 10).unwrap();
@@ -455,12 +439,10 @@ fn test_render_content() {
 
     sv.render_content(&mut ctx, &content_buffer);
 
-    // Should render content starting from offset 10
-    // Line 10 % 10 = 0
     let cell = buffer.get(0, 0).unwrap();
-    assert_eq!(cell.symbol, '0'); // Content from line 10 (10 % 10 = 0)
+    assert_eq!(cell.symbol, '0'); // row 10
 
-    // Should have scrollbar (either track '│' or thumb '█')
+    // The scrollbar: track or thumb
     let scrollbar_x = area.x + area.width - 1;
     let symbol = buffer.get(scrollbar_x, 0).unwrap().symbol;
     assert!(symbol == '│' || symbol == '█');
@@ -482,14 +464,11 @@ fn test_render_content_with_offset() {
 
     sv.render_content(&mut ctx, &content_buffer);
 
-    // Should show content starting from offset 50
     let cell = buffer.get(0, 0).unwrap();
-    assert_eq!(cell.symbol, '0'); // Line 50 % 10 = 0
+    assert_eq!(cell.symbol, '0'); // row 50
 }
 
-// =============================================================================
-// 콘텐츠 영역 테스트 (Content Area Tests)
-// =============================================================================
+// Content area tests
 
 #[test]
 fn test_content_area_with_scrollbar() {
@@ -521,9 +500,7 @@ fn test_content_area_scrollbar_disabled() {
     assert_eq!(content_area.width, 80); // Full width when disabled
 }
 
-// =============================================================================
-// 버퍼 생성 테스트 (Buffer Creation Tests)
-// =============================================================================
+// Buffer creation tests
 
 #[test]
 fn test_create_content_buffer() {
@@ -534,9 +511,7 @@ fn test_create_content_buffer() {
     assert_eq!(buffer.height(), 50);
 }
 
-// =============================================================================
-// 엣지 케이스 테스트 (Edge Cases)
-// =============================================================================
+// Edge cases
 
 #[test]
 fn test_scroll_with_zero_content_height() {
@@ -553,13 +528,11 @@ fn test_scroll_with_zero_content_height() {
 fn test_scroll_with_zero_viewport() {
     let mut sv = ScrollView::new().content_height(100);
 
-    // With zero viewport, max_offset = content_height - 0 = 100
+    // With a viewport of 0 the largest offset is the content height, 100
     sv.scroll_down(10, 0);
-    // scroll_down with viewport 0: max_offset = 100 - 0 = 100, so can scroll to 10
     assert_eq!(sv.offset(), 10);
 
     sv.scroll_to_bottom(0);
-    // max_offset = 100 - 0 = 100
     assert_eq!(sv.offset(), 100);
 }
 
@@ -587,7 +560,6 @@ fn test_render_with_zero_area() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     sv.render(&mut ctx);
-    // Should not panic
 }
 
 #[test]
@@ -598,7 +570,6 @@ fn test_render_with_zero_width() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     sv.render(&mut ctx);
-    // Should not panic
 }
 
 #[test]
@@ -609,7 +580,6 @@ fn test_render_with_zero_height() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     sv.render(&mut ctx);
-    // Should not panic
 }
 
 #[test]
@@ -625,13 +595,11 @@ fn test_content_width_greater_than_viewport() {
 fn test_multiple_scroll_operations() {
     let mut sv = ScrollView::new().content_height(100);
 
-    // Simulate user scrolling down multiple times
     for _ in 0..10 {
         sv.handle_key(&Key::Down, 20);
     }
     assert_eq!(sv.offset(), 10);
 
-    // Scroll up
     for _ in 0..5 {
         sv.handle_key(&Key::Up, 20);
     }
@@ -642,7 +610,6 @@ fn test_multiple_scroll_operations() {
 fn test_page_navigation_multiple_times() {
     let mut sv = ScrollView::new().content_height(100);
 
-    // Page down multiple times
     sv.page_down(20);
     assert_eq!(sv.offset(), 19);
 
@@ -652,7 +619,6 @@ fn test_page_navigation_multiple_times() {
     sv.page_down(20);
     assert_eq!(sv.offset(), 57);
 
-    // Page up
     sv.page_up(20);
     assert_eq!(sv.offset(), 38);
 }
@@ -666,7 +632,6 @@ fn test_scrollbar_position_at_top() {
 
     sv.render(&mut ctx);
 
-    // Scrollbar thumb should be at top
     let scrollbar_x = area.x + area.width - 1;
     assert_eq!(buffer.get(scrollbar_x, 0).unwrap().symbol, '█');
 }
@@ -682,7 +647,6 @@ fn test_scrollbar_position_at_bottom() {
 
     sv.render(&mut ctx);
 
-    // Scrollbar thumb should be at bottom
     let scrollbar_x = area.x + area.width - 1;
     assert_eq!(buffer.get(scrollbar_x, 19).unwrap().symbol, '█');
 }
@@ -698,15 +662,13 @@ fn test_scrollbar_position_middle() {
 
     sv.render(&mut ctx);
 
-    // Scrollbar thumb should be somewhere in the middle
+    // Only that there is a thumb, not where
     let scrollbar_x = area.x + area.width - 1;
     let thumb_found = (0..20).any(|y| buffer.get(scrollbar_x, y).unwrap().symbol == '█');
     assert!(thumb_found);
 }
 
-// =============================================================================
-// View Trait 테스트 (View Trait Tests)
-// =============================================================================
+// View trait tests
 
 #[test]
 fn test_scroll_view_widget_type() {
@@ -750,9 +712,7 @@ fn test_scroll_view_meta() {
     assert!(meta.classes.contains("scroll"));
 }
 
-// =============================================================================
-// StyledView Trait 테스트 (StyledView Trait Tests)
-// =============================================================================
+// StyledView trait tests
 
 #[test]
 fn test_scroll_view_styled_set_id() {
@@ -810,26 +770,20 @@ fn test_scroll_view_builder_classes() {
     assert!(sv.has_class("third"));
 }
 
-// =============================================================================
-// 복잡한 시나리오 테스트 (Complex Scenario Tests)
-// =============================================================================
+// Longer scenarios
 
 #[test]
 fn test_full_scroll_cycle() {
     let mut sv = ScrollView::new().content_height(100);
 
-    // Start at top
     assert_eq!(sv.offset(), 0);
 
-    // Scroll to bottom
     sv.scroll_to_bottom(20);
     assert_eq!(sv.offset(), 80);
 
-    // Scroll back to top
     sv.scroll_to_top();
     assert_eq!(sv.offset(), 0);
 
-    // Scroll by pages
     sv.page_down(20);
     assert_eq!(sv.offset(), 19);
 
@@ -844,19 +798,16 @@ fn test_full_scroll_cycle() {
 fn test_keyboard_navigation_full_range() {
     let mut sv = ScrollView::new().content_height(100);
 
-    // Down to bottom
     for _ in 0..80 {
         sv.handle_key(&Key::Down, 20);
     }
     assert_eq!(sv.offset(), 80);
 
-    // Up back to top
     for _ in 0..80 {
         sv.handle_key(&Key::Up, 20);
     }
     assert_eq!(sv.offset(), 0);
 
-    // Home/End
     sv.handle_key(&Key::End, 20);
     assert_eq!(sv.offset(), 80);
 
@@ -868,7 +819,6 @@ fn test_keyboard_navigation_full_range() {
 fn test_vim_keys_navigation() {
     let mut sv = ScrollView::new().content_height(100);
 
-    // Use j/k for scrolling
     for _ in 0..10 {
         sv.handle_key(&Key::Char('j'), 20);
     }
@@ -910,10 +860,9 @@ mod float_inputs {
         let sv = ScrollView::new().content_height(100).scroll_offset(50);
 
         let percentage = sv.scroll_percentage(20);
-        // With offset 50, max_offset = 80, percentage should be 0.625
+        // 50 of the largest offset, 80
         assert!((percentage - 0.625).abs() < 0.01);
 
-        // Edge case: zero content height
         let sv_zero = ScrollView::new().content_height(0).scroll_offset(0);
 
         let percentage = sv_zero.scroll_percentage(20);
@@ -927,7 +876,6 @@ mod float_inputs {
             .scroll_offset(u16::MAX - 20);
 
         let percentage = sv.scroll_percentage(20);
-        // Should not panic
         assert!((0.0..=1.0).contains(&percentage));
     }
 
@@ -939,7 +887,7 @@ mod float_inputs {
 
         let sv = ScrollView::new().content_height(100).scroll_offset(0);
 
-        // Should not panic when rendering scrollbar
+        // Only must not panic
         sv.render_scrollbar(&mut ctx);
     }
 }

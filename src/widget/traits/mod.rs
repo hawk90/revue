@@ -129,7 +129,6 @@ mod timeout;
 mod view;
 mod widget_state;
 
-// Re-export all public types
 pub use draggable::Draggable;
 pub use element::Element;
 pub use event::{EventResult, FocusStyle};
@@ -141,9 +140,7 @@ pub use timeout::Timeout;
 pub use view::{Fill, View};
 pub use widget_state::{WidgetProps, WidgetState, DISABLED_BG, DISABLED_FG};
 
-// =============================================================================
 // Builder Macros
-// =============================================================================
 
 /// Generate builder methods for widgets with `state: WidgetState` field.
 ///
@@ -418,10 +415,11 @@ macro_rules! impl_view_meta {
     };
 }
 
-/// Generate View trait implementation for StyledView widgets.
+/// Generate the `StyledView` implementation of a widget with
+/// `props: WidgetProps`.
 ///
-/// This macro generates View trait methods that delegate to WidgetProps
-/// for id() and classes() methods.
+/// It sets the id and adds, removes, toggles and looks up classes in the
+/// props. The widget's `View` is implemented on its own.
 ///
 /// # Example
 /// ```rust

@@ -107,7 +107,7 @@ fn test_table_row_with_missing_values() {
         .col_right("VALUE", 8)
         .spacing(1);
 
-    // Missing values should be filled with empty strings (no panic)
+    // Missing values are filled with empty strings
     // Empty values: 10 spaces + 1 space + 8 spaces = 19 spaces
     assert_eq!(table.row(&[]), "                   ");
     // One value: "only_one" padded to 10, spacing 1, 8 spaces for empty VALUE
@@ -120,14 +120,11 @@ fn test_table_row_with_missing_values() {
 fn test_table_row_empty_values() {
     let table = Table::new().col_left("A", 4).col_right("B", 4).spacing(1);
 
-    // Empty values array should not panic
     // Column 0: 4 spaces, spacing: 1 space, Column 1: 4 spaces = 9 total
     assert_eq!(table.row(&[]), "         ");
 }
 
-// =========================================================================
 // Align enum trait tests
-// =========================================================================
 
 #[test]
 fn test_align_default() {
@@ -163,9 +160,7 @@ fn test_align_debug() {
     assert!(debug_str.contains("Center"));
 }
 
-// =========================================================================
 // Column Clone trait tests
-// =========================================================================
 
 #[test]
 fn test_column_clone_basic() {
@@ -219,9 +214,7 @@ fn test_column_debug() {
     assert!(debug_str.contains("Debug"));
 }
 
-// =========================================================================
 // Table Clone trait tests
-// =========================================================================
 
 #[test]
 fn test_table_clone_basic() {
@@ -233,9 +226,7 @@ fn test_table_clone_basic() {
     assert_eq!(table1.total_width(), table2.total_width());
 }
 
-// =========================================================================
 // Column::new tests
-// =========================================================================
 
 #[test]
 fn test_column_new_with_str() {
@@ -276,9 +267,7 @@ fn test_column_new_all_alignments() {
     assert_eq!(col_right.align, Align::Right);
 }
 
-// =========================================================================
 // Column::format tests
-// =========================================================================
 
 #[test]
 fn test_column_format_short_text() {
@@ -310,9 +299,7 @@ fn test_column_format_center_align() {
     assert_eq!(col.format("hi"), "    hi    ");
 }
 
-// =========================================================================
 // Column::format_header tests
-// =========================================================================
 
 #[test]
 fn test_column_format_header_left() {
@@ -338,9 +325,7 @@ fn test_column_format_header_truncated() {
     assert_eq!(col.format_header(), "Very ");
 }
 
-// =========================================================================
 // Table::new tests
-// =========================================================================
 
 #[test]
 fn test_table_new_empty() {
@@ -348,9 +333,7 @@ fn test_table_new_empty() {
     assert_eq!(table.column_count(), 0);
 }
 
-// =========================================================================
 // Table::col tests
-// =========================================================================
 
 #[test]
 fn test_table_col_left() {
@@ -385,9 +368,7 @@ fn test_table_col_with_string() {
     assert_eq!(table.column_count(), 1);
 }
 
-// =========================================================================
 // Table::column_count tests
-// =========================================================================
 
 #[test]
 fn test_table_column_count_empty() {
@@ -413,9 +394,7 @@ fn test_table_column_count_many() {
     assert_eq!(table.column_count(), 5);
 }
 
-// =========================================================================
 // Table::get_column tests
-// =========================================================================
 
 #[test]
 fn test_table_get_column_first() {
@@ -450,9 +429,7 @@ fn test_table_get_column_empty_table() {
     assert!(table.get_column(0).is_none());
 }
 
-// =========================================================================
 // Table::column_offset tests
-// =========================================================================
 
 #[test]
 fn test_table_column_offset_first_no_prefix() {
@@ -477,7 +454,7 @@ fn test_table_column_offset_second() {
 #[test]
 fn test_table_column_offset_out_of_bounds() {
     let table = Table::new().col_left("A", 5);
-    // Returns offset after last column
+    // The offset after the last column; only a lower bound is checked
     let offset = table.column_offset(10);
     assert!(offset >= 5);
 }
@@ -496,9 +473,7 @@ fn test_table_column_offset_with_prefix_and_spacing() {
     assert_eq!(table.column_offset(2), 16); // 2 + 4 + 2 + 6 + 2
 }
 
-// =========================================================================
 // align_text function edge cases
-// =========================================================================
 
 #[test]
 fn test_align_text_empty_string() {
@@ -512,9 +487,8 @@ fn test_align_text_zero_width() {
 
 #[test]
 fn test_align_text_unicode_wide_chars() {
-    // Test with wide unicode characters
     let result = align_text("ab", 4, Align::Left);
-    // Should pad to width 4
+    // ASCII, padded to width 4; the wide case is test_align_left_unicode
     assert_eq!(result.len(), 4);
 }
 
@@ -529,9 +503,7 @@ fn test_align_text_exact_fit() {
     assert_eq!(align_text("hello", 5, Align::Left), "hello");
 }
 
-// =========================================================================
 // Convenience function tests
-// =========================================================================
 
 #[test]
 fn test_align_left_empty() {
@@ -567,9 +539,7 @@ fn test_align_center_unicode() {
     assert_eq!(align_center("テ", 5), " テ  ");
 }
 
-// =========================================================================
 // Table::row_owned tests
-// =========================================================================
 
 #[test]
 fn test_table_row_owned_basic() {
@@ -593,14 +563,12 @@ fn test_table_row_owned_empty() {
 fn test_table_row_owned_extra_values() {
     let table = Table::new().col_left("A", 5);
     let result = table.row_owned(&[String::from("x"), String::from("y"), String::from("z")]);
-    // Extra values should be ignored
+    // Extra values are ignored
     // Column A (width 5, left): "x    " (x + 4 spaces = 5 chars)
     assert_eq!(result, "x    ");
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 #[test]
 fn test_table_total_width_with_prefix() {
@@ -645,6 +613,6 @@ fn test_table_row_with_unicode_values() {
         .col("Value", 10, Align::Right);
 
     let result = table.row(&["テスト", "値"]);
-    // Should not panic and produce some output
+    // Only that some text comes out, not its width
     assert!(!result.is_empty());
 }

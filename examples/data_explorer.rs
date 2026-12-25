@@ -43,14 +43,12 @@ impl Status {
     }
 }
 
-/// Sort direction
 #[derive(Clone, Copy, PartialEq)]
 enum SortDir {
     Asc,
     Desc,
 }
 
-/// Sortable column
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum SortColumn {
     Id,
@@ -59,7 +57,6 @@ enum SortColumn {
     Salary,
 }
 
-/// Notification message
 struct Notification {
     message: String,
     level: NotificationLevel,
@@ -95,27 +92,19 @@ impl NotificationLevel {
     }
 }
 
-/// Data explorer application state
 struct DataExplorer {
-    /// All records
     records: Vec<Record>,
     /// Filtered and sorted records (indices into records)
     view: Vec<usize>,
-    /// Selected row index
     selected: usize,
-    /// Filter text
     filter: String,
     /// Filter mode active
     filter_mode: bool,
-    /// Sort column
     sort_column: SortColumn,
-    /// Sort direction
     sort_dir: SortDir,
-    /// Notifications
     notifications: Vec<Notification>,
     /// Detail view open
     detail_open: bool,
-    /// Statistics
     stats: Stats,
 }
 

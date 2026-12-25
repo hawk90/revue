@@ -49,21 +49,18 @@ fn test_horizontal_scroll() {
         .column(GridColumn::new("e", "E"))
         .row(GridRow::new());
 
-    // Initial scroll position
     assert_eq!(grid.scroll_col, 0);
 
-    // Scroll right
     grid.scroll_col_right();
     assert_eq!(grid.scroll_col, 1);
 
     grid.scroll_col_right();
     assert_eq!(grid.scroll_col, 2);
 
-    // Scroll left
     grid.scroll_col_left();
     assert_eq!(grid.scroll_col, 1);
 
-    // Can't scroll past 0
+    // Not past 0
     grid.scroll_col_left();
     grid.scroll_col_left();
     assert_eq!(grid.scroll_col, 0);

@@ -11,7 +11,7 @@
 //! |--------|-------------|-------------|
 //! | [`Input`] | Single-line text input | [`input()`] |
 //! | [`TextArea`] | Multi-line text input | [`textarea()`] |
-//! | [`SearchBar`] | Search input with filtering | [`search_bar()`] |
+//! | [`SearchBar`] | Search input that parses a query | [`search_bar()`] |
 //!
 //! ## Buttons & Toggles
 //!
@@ -37,7 +37,7 @@
 //! |--------|-------------|-------------|
 //! | [`NumberInput`] | Numeric text input | [`number_input()`] |
 //! | [`Slider`] | Range slider | [`slider()`] |
-//! | [`Stepper`] | Increment/decrement steps | [`stepper()`] |
+//! | [`Stepper`] | Progress through the steps of a process | [`stepper()`] |
 //! | [`Rating`] | Star rating widget | [`rating()`] |
 //!
 //! ## Specialized Input
@@ -45,7 +45,7 @@
 //! | Widget | Description | Constructor |
 //! |--------|-------------|-------------|
 //! | [`ColorPicker`] | Color selection | [`color_picker()`] |
-//! | `slider_range()` | Dual-handle range slider | See function |
+//! | `slider_range()` | One-handle slider with a min and max | See function |
 //!
 //! # Quick Start
 //!

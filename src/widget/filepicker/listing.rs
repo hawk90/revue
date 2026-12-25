@@ -59,32 +59,27 @@ impl FilePicker {
     /// listing: not a symlink out of it, not hidden unless hidden files are
     /// shown, and a directory or a file the filter matches.
     fn lists(&self, path: &Path) -> bool {
-        // Skip symlinks for security (they could escape the allowed directory)
-        // We check if the path is a symlink by comparing metadata
+        // A symlink may not lead out of the current directory (security)
         if let Ok(metadata) = fs::symlink_metadata(path) {
             if metadata.file_type().is_symlink() {
-                // Resolve the symlink and check if it stays within current directory
                 match path.canonicalize() {
                     Ok(resolved) => {
-                        // Only allow symlinks that stay within current directory
                         if !resolved.starts_with(&self.current_dir) {
-                            return false; // Skip symlinks that escape
+                            return false;
                         }
-                        // Use the resolved path for further processing
                     }
                     Err(_) => return false, // Skip broken symlinks
                 }
             }
         }
 
-        // Skip hidden if not showing
         let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
 
         if !self.show_hidden && name.starts_with('.') {
             return false;
         }
 
-        // Apply filter (but always show directories in Open mode)
+        // Directories are listed whatever the filter
         path.is_dir() || self.filter.matches(path)
     }
 

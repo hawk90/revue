@@ -1,6 +1,4 @@
-//! Tests for lib.rs extracted from src/lib.rs
-//!
-//! All tests use only public constants, functions, and types from revue.
+//! Tests for the crate root (`src/lib.rs`)
 
 #[path = "support/alloc_cap.rs"]
 mod alloc_cap;
@@ -11,9 +9,7 @@ mod field_visibility;
 use revue::{is_dev_build, Error, Result, GIT_SHA, VERSION};
 use std::io;
 
-// =========================================================================
 // VERSION constant tests
-// =========================================================================
 
 #[test]
 fn test_version_constant_is_not_empty() {
@@ -36,9 +32,7 @@ fn test_version_has_dot() {
     );
 }
 
-// =========================================================================
 // GIT_SHA constant tests
-// =========================================================================
 
 #[test]
 fn test_git_sha_is_valid() {
@@ -58,14 +52,11 @@ fn test_git_sha_is_valid() {
     }
 }
 
-// =========================================================================
 // is_dev_build() function tests
-// =========================================================================
 
 #[test]
 fn test_is_dev_build_returns_bool() {
     let result = is_dev_build();
-    // Just verify it returns a boolean without panicking
     if result {
         assert!(
             VERSION.contains('-'),
@@ -79,14 +70,11 @@ fn test_is_dev_build_can_be_called_multiple_times() {
     let _r1 = is_dev_build();
     let _r2 = is_dev_build();
     let _r3 = is_dev_build();
-    // Should always return the same value
     assert_eq!(_r1, _r2);
     assert_eq!(_r2, _r3);
 }
 
-// =========================================================================
 // Error enum tests
-// =========================================================================
 
 #[test]
 fn test_error_io_from_io_error() {
@@ -128,13 +116,11 @@ fn test_error_from_anyhow() {
 #[test]
 fn test_error_clone_for_render() {
     let error = Error::Render("test".to_string());
-    // Error doesn't impl Clone but we can use it
+    // `Error` is not `Clone`; this checks only that it can be formatted
     let _msg = format!("{}", error);
 }
 
-// =========================================================================
 // Result type tests
-// =========================================================================
 
 #[test]
 fn test_result_ok_variant() {
@@ -167,104 +153,92 @@ fn test_result_question_mark_propagates_io_error() {
     assert!(fallsible_io().is_err());
 }
 
-// =========================================================================
 // Store derive macro re-export tests
-// =========================================================================
 
 #[test]
 fn test_store_macro_is_reexported() {
-    // Just verify Store is accessible from prelude
-    // This test passes if it compiles
+    // Checks nothing: the body is empty
 }
 
-// =========================================================================
 // Core module re-export tests
-// =========================================================================
 
 #[test]
 fn test_constants_module_is_reexported() {
-    // Verify constants module is accessible
-    // This test passes if it compiles
+    // Checks nothing: the body is empty
 }
 
-// =========================================================================
 // Runtime modules re-export tests
-// =========================================================================
 
 #[test]
 fn test_dom_module_is_reexported() {
-    // Verify dom module is accessible
+    // Checks nothing: the body is empty
 }
 
 #[test]
 fn test_event_module_is_reexported() {
-    // Verify event module is accessible
+    // Checks nothing: the body is empty
 }
 
 #[test]
 fn test_layout_module_is_reexported() {
-    // Verify layout module is accessible
+    // Checks nothing: the body is empty
 }
 
 #[test]
 fn test_render_module_is_reexported() {
-    // Verify render module is accessible
+    // Checks nothing: the body is empty
 }
 
 #[test]
 fn test_style_module_is_reexported() {
-    // Verify style module is accessible
+    // Checks nothing: the body is empty
 }
 
-// =========================================================================
 // State modules re-export tests
-// =========================================================================
 
 #[test]
 fn test_patterns_module_is_reexported() {
-    // Verify patterns module is accessible
+    // Checks nothing: the body is empty
 }
 
 #[test]
 fn test_reactive_module_is_reexported() {
-    // Verify reactive module is accessible
+    // Checks nothing: the body is empty
 }
 
-// =========================================================================
 // Other module re-export tests
-// =========================================================================
 
 #[test]
 fn test_a11y_module_is_reexported() {
-    // Verify a11y module is accessible
+    // Checks nothing: the body is empty
 }
 
 #[test]
 fn test_devtools_module_is_reexported() {
-    // Verify devtools module is accessible
+    // Checks nothing: the body is empty
 }
 
 #[test]
 fn test_query_module_is_reexported() {
-    // Verify query module is accessible
+    // Checks nothing: the body is empty
 }
 
 #[test]
 fn test_testing_module_is_reexported() {
-    // Verify testing module is accessible
+    // Checks nothing: the body is empty
 }
 
 #[test]
 fn test_text_module_is_reexported() {
-    // Verify text module is accessible
+    // Checks nothing: the body is empty
 }
 
 #[test]
 fn test_utils_module_is_reexported() {
-    // Verify utils module is accessible
+    // Checks nothing: the body is empty
 }
 
 #[test]
 fn test_widget_module_is_reexported() {
-    // Verify widget module is accessible
+    // Checks nothing: the body is empty
 }

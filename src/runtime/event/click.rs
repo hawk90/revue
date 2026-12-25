@@ -37,7 +37,7 @@ use std::time::{Duration, Instant};
 /// Default double-click threshold (500ms - platform standard)
 const DEFAULT_DOUBLE_CLICK_THRESHOLD: Duration = Duration::from_millis(500);
 
-/// Default maximum distance between clicks (5 pixels)
+/// Default maximum distance between clicks (5 cells)
 const DEFAULT_MAX_DISTANCE: u16 = 5;
 
 /// Type of click detected
@@ -89,7 +89,7 @@ impl ClickDetector {
     ///
     /// Default thresholds:
     /// - Double click time: 500ms (platform standard)
-    /// - Max distance: 5 pixels
+    /// - Max distance: 5 cells
     pub fn new() -> Self {
         Self {
             last_click: None,
@@ -138,22 +138,18 @@ impl ClickDetector {
 
     /// Handle a mouse click event and detect click type
     ///
-    /// Returns the click type if a complete click sequence is detected,
-    /// or `None` if still waiting for more clicks or if the click sequence
-    /// has timed out.
+    /// A double or triple click is reported at once. A first click returns `None`:
+    /// it is a single click only when no second one follows, which
+    /// [`check_timeout`](Self::check_timeout) reports.
     ///
-    /// # Click Detection Logic
-    ///
-    /// - **Single click**: Detected after timeout with no subsequent click
-    /// - **Double click**: Two clicks less than the threshold apart, within the distance
-    /// - **Triple click**: Three clicks, each less than the threshold after the last, within the distance
+    /// Clicks belong together when each comes less than the threshold after the
+    /// last, within the distance.
     ///
     /// # Returns
     ///
-    /// - `Some(ClickType::Single)` - Single click detected (timeout expired)
-    /// - `Some(ClickType::Double)` - Double click detected (2nd click)
-    /// - `Some(ClickType::Triple)` - Triple click detected (3rd click)
-    /// - `None` - Waiting for more clicks or click sequence reset
+    /// - `Some(ClickType::Double)` - 2nd click
+    /// - `Some(ClickType::Triple)` - 3rd click
+    /// - `None` - first click, or the click started a new sequence
     pub fn handle_click(&mut self, x: u16, y: u16) -> Option<ClickType> {
         let now = crate::utils::clock::now();
 
@@ -161,24 +157,20 @@ impl ClickDetector {
             // The window is half-open, [0, threshold): at the threshold it
             // has closed, as `check_timeout` and `time_until_timeout` agree
             if now.duration_since(last_time) >= self.double_click_threshold {
-                // Too much time elapsed, start new sequence
                 self.click_count = 1;
                 self.last_click = Some((now, x, y));
                 return None;
             }
 
-            // Check if within distance threshold
             let dx = x.abs_diff(last_x);
             let dy = y.abs_diff(last_y);
 
             if dx > self.max_distance || dy > self.max_distance {
-                // Too far away, start new sequence
                 self.click_count = 1;
                 self.last_click = Some((now, x, y));
                 return None;
             }
 
-            // Within thresholds, increment count
             self.click_count += 1;
             self.last_click = Some((now, x, y));
 
@@ -193,7 +185,6 @@ impl ClickDetector {
                 _ => None,
             }
         } else {
-            // First click
             self.click_count = 1;
             self.last_click = Some((now, x, y));
             None
@@ -210,7 +201,6 @@ impl ClickDetector {
         if self.click_count == 1 {
             if let Some((last_time, _, _)) = self.last_click {
                 if crate::utils::clock::since(last_time) >= self.double_click_threshold {
-                    // Timeout expired, emit single click
                     let result = Some(ClickType::Single);
                     self.reset();
                     return result;
@@ -251,7 +241,6 @@ mod tests {
         assert_eq!(detector.handle_click(10, 10), None);
         assert_eq!(detector.click_count(), 1);
 
-        // After timeout, should detect single click
         time.advance(detector.double_click_threshold + Duration::from_millis(50));
         assert_eq!(detector.check_timeout(), Some(ClickType::Single));
     }

@@ -2,8 +2,8 @@
 
 /// Loading state for lazy data
 ///
-/// Represents the current state of data that is being loaded asynchronously.
-/// Used across all lazy loading patterns to track progress.
+/// Reported by `LazyData`, `LazyReloadable` and `LazySync`. Their loaders run on
+/// the calling thread, not in the background.
 ///
 /// # States
 ///

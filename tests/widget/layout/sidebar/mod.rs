@@ -99,9 +99,7 @@ fn item_depths(sidebar: &Sidebar) -> Vec<(String, usize)> {
         .collect()
 }
 
-// =========================================================================
 // Sidebar::new tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_new() {
@@ -170,9 +168,7 @@ fn test_sidebar_new_with_threshold() {
     assert!(render_rows(&sidebar, 20, 4)[0].contains("Header"));
 }
 
-// =========================================================================
 // Sidebar::header tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_header() {
@@ -198,9 +194,7 @@ fn test_sidebar_header_with_string() {
     assert!(render_rows(&sidebar, 20, 5)[0].contains("Header"));
 }
 
-// =========================================================================
 // Sidebar::footer tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_footer() {
@@ -220,9 +214,7 @@ fn test_sidebar_footer_empty() {
     assert!(rows[5].trim_end_matches('│').trim().is_empty());
 }
 
-// =========================================================================
 // Sidebar::section tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_section() {
@@ -261,9 +253,7 @@ fn test_sidebar_section_empty() {
     assert_eq!(sidebar.item_count(), 0);
 }
 
-// =========================================================================
 // Sidebar::width tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_width_builder() {
@@ -292,9 +282,7 @@ fn test_sidebar_width_zero() {
     );
 }
 
-// =========================================================================
 // Sidebar::selected_id tests
-// =========================================================================
 
 #[test]
 fn test_selected_id_none() {
@@ -308,9 +296,7 @@ fn test_selected_id_some() {
     assert_eq!(sidebar.selected_id(), Some("test_id"));
 }
 
-// =========================================================================
 // Sidebar::hovered_index tests
-// =========================================================================
 
 #[test]
 fn test_hovered_index_default() {
@@ -331,9 +317,7 @@ fn test_hovered_index_custom() {
     assert_eq!(sidebar.hovered_index(), 5);
 }
 
-// =========================================================================
 // Sidebar::is_collapsed tests
-// =========================================================================
 
 #[test]
 fn test_is_collapsed_expanded_mode() {
@@ -354,9 +338,7 @@ fn test_is_collapsed_auto_mode() {
     assert!(!sidebar.is_collapsed());
 }
 
-// =========================================================================
 // Sidebar::current_width tests
-// =========================================================================
 
 #[test]
 fn test_current_width_expanded() {
@@ -386,9 +368,7 @@ fn test_current_width_auto() {
     assert_eq!(sidebar.current_width(), 20);
 }
 
-// =========================================================================
 // Sidebar::visible_items tests
-// =========================================================================
 
 #[test]
 fn test_visible_items_empty() {
@@ -459,9 +439,7 @@ fn test_visible_items_expanded_children() {
     assert_eq!(items.len(), 2); // Parent + child
 }
 
-// =========================================================================
 // visible_items depth tests
-// =========================================================================
 
 #[test]
 fn test_visible_items_top_level_depth_zero() {
@@ -492,9 +470,7 @@ fn test_visible_items_nested_depth() {
     );
 }
 
-// =========================================================================
 // Sidebar::item_count tests
-// =========================================================================
 
 #[test]
 fn test_item_count_empty() {
@@ -545,9 +521,7 @@ fn test_item_count_includes_expanded_children() {
     assert_eq!(sidebar.item_count(), 2);
 }
 
-// =========================================================================
 // Sidebar::hover_down tests
-// =========================================================================
 
 #[test]
 fn test_hover_down_empty() {
@@ -596,9 +570,7 @@ fn test_hover_down_skips_disabled() {
     assert_eq!(sidebar.hovered_index(), 2);
 }
 
-// =========================================================================
 // Sidebar::hover_up tests
-// =========================================================================
 
 #[test]
 fn test_hover_up_empty() {
@@ -645,9 +617,7 @@ fn test_hover_up_skips_disabled() {
     assert_eq!(sidebar.hovered_index(), 0);
 }
 
-// =========================================================================
 // Sidebar::select_hovered tests
-// =========================================================================
 
 #[test]
 fn test_select_hovered_empty() {
@@ -675,9 +645,7 @@ fn test_select_hovered_disabled() {
     assert!(sidebar.selected_id().is_none());
 }
 
-// =========================================================================
 // Sidebar::toggle_hovered tests
-// =========================================================================
 
 #[test]
 fn test_toggle_hovered_empty() {
@@ -713,9 +681,7 @@ fn test_toggle_hovered_without_children() {
     assert_eq!(item_depths(&sidebar), vec![("item1".to_string(), 0)]);
 }
 
-// =========================================================================
 // Sidebar::toggle_item tests
-// =========================================================================
 
 #[test]
 fn test_toggle_item_by_id() {
@@ -741,9 +707,7 @@ fn test_toggle_item_nonexistent() {
     assert_eq!(item_depths(&sidebar), vec![("item1".to_string(), 0)]);
 }
 
-// =========================================================================
 // Sidebar::expand_all / collapse_all tests
-// =========================================================================
 
 #[test]
 fn test_expand_all() {
@@ -775,7 +739,6 @@ fn test_collapse_all() {
 
     sidebar.collapse_all();
     let items = sidebar.visible_items();
-    // Should show only parents
     assert_eq!(items.len(), 2);
 }
 
@@ -793,9 +756,7 @@ fn test_collapse_empty_sidebar() {
     assert!(sidebar.visible_items().is_empty());
 }
 
-// =========================================================================
 // expand_all / collapse_all recurse into nested children
-// =========================================================================
 
 fn three_level_sidebar(expanded: bool) -> Sidebar {
     let grandchild = SidebarItem::new("grandchild", "Grandchild");
@@ -838,9 +799,7 @@ fn test_collapse_all_deep_nesting() {
     );
 }
 
-// =========================================================================
 // SidebarItem Tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_item_new() {
@@ -926,9 +885,7 @@ fn test_sidebar_item_builder_chain() {
     assert!(item.expanded);
 }
 
-// =========================================================================
 // SidebarSection Tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_section_new() {
@@ -960,9 +917,7 @@ fn test_sidebar_section_titled() {
     assert_eq!(section.title, Some("My Section".to_string()));
 }
 
-// =========================================================================
 // CollapseMode Tests
-// =========================================================================
 
 #[test]
 fn test_collapse_mode_default() {
@@ -975,9 +930,7 @@ fn test_collapse_mode_equality() {
     assert_ne!(CollapseMode::Expanded, CollapseMode::Collapsed);
 }
 
-// =========================================================================
 // Sidebar Creation Tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_default() {
@@ -1026,9 +979,7 @@ fn test_sidebar_collapse_mode() {
     assert!(sb.is_collapsed());
 }
 
-// =========================================================================
 // State Getter Tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_current_width_expanded() {
@@ -1107,13 +1058,10 @@ fn test_sidebar_item_count() {
             vec![SidebarItem::new("a", "A")],
         ))
         .items(vec![SidebarItem::new("b", "B")]);
-    // item_count excludes sections
     assert_eq!(sb.item_count(), 2);
 }
 
-// =========================================================================
 // Navigation Tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_hover_down() {
@@ -1146,7 +1094,6 @@ fn test_sidebar_hover_down_skips_disabled() {
         SidebarItem::new("c", "C"),
     ]);
     sb.hover_down();
-    // Should skip disabled item B and go to C
     assert_eq!(sb.hovered_index(), 2);
 }
 
@@ -1154,7 +1101,6 @@ fn test_sidebar_hover_down_skips_disabled() {
 fn test_sidebar_select_hovered_disabled() {
     let mut sb = Sidebar::new().items(vec![SidebarItem::new("a", "A").disabled(true)]);
     sb.select_hovered();
-    // Should not select disabled item
     assert!(sb.selected_id().is_none());
 }
 
@@ -1224,9 +1170,7 @@ fn test_sidebar_toggle_collapse_from_auto() {
     assert!(sb.is_collapsed());
 }
 
-// =========================================================================
 // FlattenedItem Tests
-// =========================================================================
 
 #[test]
 fn test_flattened_item_section() {
@@ -1252,9 +1196,7 @@ fn test_flattened_item_item() {
     }
 }
 
-// =========================================================================
 // Render Tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_render_basic() {
@@ -1405,9 +1347,7 @@ fn test_sidebar_render_auto_collapse() {
     assert_eq!(render_rows(&sb, 20, 2)[0], "   H Home          │");
 }
 
-// =========================================================================
 // Edge Cases
-// =========================================================================
 
 #[test]
 fn test_sidebar_empty() {
@@ -1452,7 +1392,6 @@ fn test_sidebar_deeply_nested() {
     let items = sb.visible_items();
     assert_eq!(items.len(), 4);
 
-    // Check depths
     if let FlattenedItem::Item { depth, .. } = &items[3] {
         assert_eq!(*depth, 3);
     }

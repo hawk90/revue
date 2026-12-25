@@ -42,13 +42,13 @@ pub struct BorderTitle {
     pub position: TitlePosition,
     /// Foreground color
     pub fg: Option<Color>,
-    /// Background color (uses border bg if None)
+    /// Background color (`None` clears it to the terminal default)
     pub bg: Option<Color>,
     /// Padding before text
     pub pad_start: u16,
     /// Padding after text
     pub pad_end: u16,
-    /// Offset from calculated position (can be negative via wrapping)
+    /// Columns to shift from the calculated position (negative = left)
     pub offset: i16,
 }
 
@@ -169,7 +169,7 @@ impl BorderTitle {
 /// Draw a border title on the given area
 ///
 /// This draws the title text with padding, replacing the border characters.
-/// Use this after drawing the border.
+/// Use this after drawing the border. A title that does not fit is not drawn.
 ///
 /// # Example
 /// ```
@@ -209,7 +209,6 @@ pub fn draw_border_title(ctx: &mut RenderContext, area: Rect, title: &BorderTitl
                 area.y + area.height - 1
             };
 
-            // Calculate x position
             let base_x = match title.position {
                 TitlePosition::Start => area.x + 1,
                 TitlePosition::Center => area.x + 1 + (available.saturating_sub(total_width)) / 2,
@@ -268,7 +267,6 @@ pub fn draw_border_title(ctx: &mut RenderContext, area: Rect, title: &BorderTitl
                 area.x + area.width - 1
             };
 
-            // Calculate y position
             let base_y = match title.position {
                 TitlePosition::Start => area.y + 1,
                 TitlePosition::Center => area.y + 1 + (available.saturating_sub(total_height)) / 2,
@@ -286,7 +284,6 @@ pub fn draw_border_title(ctx: &mut RenderContext, area: Rect, title: &BorderTitl
                 ctx.buffer.set(x, y.saturating_add(dy), cell);
             }
 
-            // Draw text (vertically)
             let text_y = y.saturating_add(title.pad_start);
             for (i, ch) in glyphs().enumerate() {
                 let mut cell = Cell::new(ch);
@@ -366,7 +363,6 @@ mod tests {
         render_border(&mut ctx, area, Color::WHITE);
         draw_border_title(&mut ctx, area, &BorderTitle::new("Title").padding(1));
 
-        // Should have space, T, i, t, l, e, space at positions 1-7
         assert_eq!(buffer.get(1, 0).unwrap().symbol, ' ');
         assert_eq!(buffer.get(2, 0).unwrap().symbol, 'T');
         assert_eq!(buffer.get(3, 0).unwrap().symbol, 'i');
@@ -456,7 +452,6 @@ mod tests {
             &BorderTitle::new("Bottom").bottom().padding(1),
         );
 
-        // Should be on bottom border (y = 4)
         assert_eq!(buffer.get(2, 4).unwrap().symbol, 'B');
         assert_eq!(buffer.get(7, 4).unwrap().symbol, 'm');
     }

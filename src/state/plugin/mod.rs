@@ -57,7 +57,7 @@
 //!
 //! | Hook | When Called | Use Case |
 //!|------|-------------|----------|
-//! | `on_init` | After app creation | Setup, initialization |
+//! | `on_init` | When the app is built | Setup, initialization |
 //! | `on_mount` | When the app starts running | UI setup, subscriptions |
 //! | `on_tick` | Every frame | Update logic, animation |
 //! | `on_unmount` | When the app stops | Cleanup, saving |

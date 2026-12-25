@@ -133,9 +133,7 @@ fn test_filepicker_save_mode_uses_typed_name() {
     }
 }
 
-// =========================================================================
 // A save name stays in the current directory (#1110)
-// =========================================================================
 
 /// The save picker's result for `name` typed in `dir`
 fn save_as(dir: &std::path::Path, name: &str) -> PickerResult {

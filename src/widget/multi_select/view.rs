@@ -50,10 +50,8 @@ impl MultiSelect {
     /// The header row: the arrow, and the tags (with the query while
     /// searching) or the placeholder, on the header background
     fn draw_header(&self, ctx: &mut RenderContext, width: u16, fg: Color, bg: Color) {
-        // Draw background for header row
         ctx.fill_row(0, width, Some(fg), Some(bg));
 
-        // Draw arrow
         let arrow = if self.open { '▲' } else { '▼' };
         ctx.draw_char(width - 1, 0, arrow, fg);
 
@@ -122,8 +120,7 @@ impl MultiSelect {
             // As many whole tags as fit, ending at the cursor's (#1608):
             // the earliest tag from which the cursor's still fits, with
             // "… " before it when tags are off to the left and " …" after
-            // it when tags follow. The offset rounded up to a whole tag
-            // could leave room for one more on the left.
+            // it when tags follow.
             Some(c) => {
                 // The cursor's tag ends here, without the space after it
                 let end = starts.get(c + 1).copied().unwrap_or(total) - 1;
@@ -200,7 +197,6 @@ impl MultiSelect {
             self.tag_bg.unwrap_or(Color::rgb(60, 60, 140))
         };
 
-        // Draw tag with brackets
         ctx.draw_char_bg(x, 0, '[', tag_fg, tag_bg_color);
         x += 1;
 
@@ -267,7 +263,7 @@ impl MultiSelect {
             }
         }
 
-        // Queue as overlay; fallback to inline
+        // Drawn inline when there is no overlay layer
         queue_or_inline_overlay(ctx, entry);
     }
 
@@ -339,7 +335,7 @@ impl View for MultiSelect {
 
         self.draw_header(ctx, width, fg, bg);
 
-        // Draw dropdown if open (as overlay to escape parent clipping)
+        // An overlay, to escape the parent's clip
         if self.open {
             self.draw_dropdown(ctx, width, fg, bg);
         }

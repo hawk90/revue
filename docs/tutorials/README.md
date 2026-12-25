@@ -10,7 +10,7 @@ Learn Revue step by step.
 | 2 | [Counter App](./02-counter.md) | Build an interactive counter |
 | 3 | [Todo App](./03-todo.md) | Build a full-featured todo list |
 | 4 | [Reactive State](./04-reactive.md) | Signal, Computed, and Effect |
-| 5 | [Styling](./05-styling.md) | CSS styling and theming |
+| 5 | [Styling Guide](../guides/styling.md) | CSS styling and theming |
 | 6 | [Forms](./06-forms.md) | Form handling with validation |
 
 ## Learning Path

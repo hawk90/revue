@@ -18,6 +18,8 @@ pub enum ImageProtocol {
 
 impl ImageProtocol {
     /// Detect the best available protocol for the current terminal
+    ///
+    /// `REVUE_IMAGE_PROTOCOL` (`kitty`, `iterm2`, `sixel` or `none`) overrides it.
     pub fn detect() -> Self {
         // Check for user override first (highest priority)
         if let Ok(override_protocol) = std::env::var("REVUE_IMAGE_PROTOCOL") {
@@ -31,7 +33,6 @@ impl ImageProtocol {
                         "Unknown REVUE_IMAGE_PROTOCOL: {}, using auto-detection",
                         protocol
                     );
-                    // Fall through to auto-detect
                     Self::detect_auto()
                 }
             };
@@ -42,12 +43,10 @@ impl ImageProtocol {
 
     /// Auto-detect protocol without checking user override
     fn detect_auto() -> Self {
-        // Use centralized terminal detection
         match terminal_type() {
             TerminalType::Kitty => ImageProtocol::Kitty,
             TerminalType::Iterm2 => ImageProtocol::Iterm2,
             TerminalType::Unknown => {
-                // Check for Sixel support as fallback
                 if is_sixel_capable() {
                     return ImageProtocol::Sixel;
                 }

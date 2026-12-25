@@ -102,7 +102,12 @@ impl Diagram {
         self
     }
 
-    /// Parse mermaid-like syntax
+    /// Parse mermaid-like syntax, adding to the nodes and edges there are
+    ///
+    /// It reads `A --> B` and `A -->|label| B` lines, where a node may carry a
+    /// label: `A[Label]`, `A{Label}` or `A(Label)`. Every other line is skipped,
+    /// a `graph LR` header included: set the direction with
+    /// [`direction`](Self::direction).
     pub fn parse(mut self, source: &str) -> Self {
         for line in source.lines() {
             let line = line.trim();
@@ -110,7 +115,7 @@ impl Diagram {
                 continue;
             }
 
-            // Parse arrows: A --> B or A -->|label| B
+            // A --> B or A -->|label| B
             if let Some((left, right)) = line.split_once("-->") {
                 let from = left.trim();
                 let (label, to) = if right.contains('|') {
@@ -124,11 +129,9 @@ impl Diagram {
                     (None, right.trim())
                 };
 
-                // Extract node IDs and labels
                 let (from_id, from_label) = Self::parse_node_def(from);
                 let (to_id, to_label) = Self::parse_node_def(to);
 
-                // Add nodes if not exists
                 if !self.nodes.iter().any(|n| n.id == from_id) {
                     self.nodes.push(DiagramNode::new(
                         &from_id,

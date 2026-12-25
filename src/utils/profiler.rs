@@ -1,7 +1,6 @@
 //! Performance profiler for Revue applications
 //!
-//! Tracks render times, layout calculations, memory usage,
-//! and provides performance insights.
+//! Records how long the sections you time take.
 //!
 //! # Example
 //!
@@ -27,9 +26,7 @@ use std::time::{Duration, Instant};
 
 use crate::utils::unicode::{display_width, pad_to_width, truncate_with_ellipsis};
 
-// =============================================================================
 // Timing Entry
-// =============================================================================
 
 /// A timing measurement
 #[derive(Debug, Clone)]
@@ -73,9 +70,7 @@ impl Timing {
     }
 }
 
-// =============================================================================
 // Statistics
-// =============================================================================
 
 /// Statistics for a profiled operation
 #[derive(Debug, Clone, Default)]
@@ -147,9 +142,7 @@ impl Stats {
     }
 }
 
-// =============================================================================
 // Profile Guard (RAII)
-// =============================================================================
 
 /// RAII guard that records timing when dropped
 pub struct ProfileGuard {
@@ -177,9 +170,7 @@ impl Drop for ProfileGuard {
     }
 }
 
-// =============================================================================
 // Profiler Inner
-// =============================================================================
 
 #[derive(Debug, Default)]
 struct ProfilerInner {
@@ -208,15 +199,12 @@ impl ProfilerInner {
             return;
         }
 
-        // Update stats
         let stats = self.stats.entry(name.to_string()).or_default();
         stats.record(duration);
 
-        // Add to recent
         self.recent
             .push(Timing::new(name, duration, Instant::now()));
 
-        // Trim if needed
         if self.recent.len() > self.max_recent {
             self.recent.remove(0);
         }
@@ -228,9 +216,7 @@ impl ProfilerInner {
     }
 }
 
-// =============================================================================
 // Profiler
-// =============================================================================
 
 /// Performance profiler
 ///
@@ -328,7 +314,6 @@ impl Profiler {
         output.push_str("Performance Report\n");
         output.push_str("==================\n\n");
 
-        // Sort by total time descending
         let mut entries: Vec<_> = stats.into_iter().collect();
         entries.sort_by_key(|b| std::cmp::Reverse(b.1.total));
 
@@ -336,7 +321,7 @@ impl Profiler {
             "{:<30} {:>8} {:>10} {:>10} {:>10} {:>10}",
             "Operation", "Calls", "Total(ms)", "Avg(ms)", "Min(ms)", "Max(ms)"
         );
-        // The separator spans the header: it was a fixed 80 under 83 (#1534)
+        // The separator spans the header (#1534)
         let separator = "-".repeat(display_width(&header));
         output.push_str(&header);
         output.push('\n');
@@ -379,9 +364,7 @@ impl Profiler {
     }
 }
 
-// =============================================================================
 // Convenience Functions
-// =============================================================================
 
 /// Profile a section of code using the global profiler
 pub fn profile<T, F: FnOnce() -> T>(name: &str, f: F) -> T {
@@ -398,9 +381,7 @@ pub fn profiler_report() -> String {
     Profiler::global().report()
 }
 
-// =============================================================================
 // Scoped Profiler (Thread-local)
-// =============================================================================
 
 thread_local! {
     static THREAD_PROFILER: RefCell<Profiler> = RefCell::new(Profiler::new());
@@ -411,9 +392,7 @@ pub fn thread_profiler() -> Profiler {
     THREAD_PROFILER.with(|p| p.borrow().clone())
 }
 
-// =============================================================================
 // Flame Graph Data
-// =============================================================================
 
 /// Node in a flame graph
 ///
@@ -484,7 +463,3 @@ impl FlameNode {
         output
     }
 }
-
-// =============================================================================
-// Tests
-// =============================================================================

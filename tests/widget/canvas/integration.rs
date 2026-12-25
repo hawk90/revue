@@ -24,9 +24,7 @@ fn dot_count(grid: &BrailleGrid) -> u32 {
     grid.cells().iter().map(|b| b.count_ones()).sum()
 }
 
-// =========================================================================
 // DrawContext
-// =========================================================================
 
 #[test]
 fn test_canvas_new_renders_its_closure() {
@@ -222,9 +220,7 @@ fn test_partial_bar() {
     assert_eq!(sym(&buffer, 6, 0), ' ');
 }
 
-// =========================================================================
 // Braille
-// =========================================================================
 
 #[test]
 fn test_braille_grid_new() {
@@ -251,7 +247,7 @@ fn test_braille_circle_is_hollow() {
     grid.draw(&Circle::new(20.0, 20.0, 10.0, Color::YELLOW));
     let outline = dot_count(&grid);
     assert!(outline > 0);
-    // The centre cell holds no dots.
+    // The center cell holds no dots.
     assert_eq!(grid.get_char(10, 5), '\u{2800}');
 
     let mut filled = BrailleGrid::new(20, 10);
@@ -340,7 +336,7 @@ fn test_braille_context_methods() {
     // The single dot set at (79, 39) is the bottom-right dot of the last cell.
     assert_eq!(sym(&buffer, 39, 9), '\u{2880}');
     assert_eq!(fg(&buffer, 39, 9), Some(Color::MAGENTA));
-    // Each shape leaves its colour somewhere.
+    // Each shape leaves its color somewhere.
     let colors: Vec<Option<Color>> = (0..10)
         .flat_map(|y| (0..40).map(move |x| (x, y)))
         .map(|(x, y)| fg(&buffer, x, y))

@@ -49,7 +49,6 @@ impl Worker {
     ) -> Self {
         let handle = thread::spawn(move || {
             loop {
-                // Try to get work from the queue
                 let work_item = {
                     let rx = lock_or_recover(&work_rx);
                     rx.recv()
@@ -57,7 +56,6 @@ impl Worker {
 
                 match work_item {
                     Ok(item) => {
-                        // Execute the task
                         let result =
                             crate::render::catch_panic(std::panic::AssertUnwindSafe(|| {
                                 (item.task)()
@@ -70,7 +68,6 @@ impl Worker {
                             }),
                         };
 
-                        // Send result back
                         let _ = result_tx.send(msg);
                     }
                     Err(_) => {
@@ -131,7 +128,7 @@ pub struct PooledTaskRunner<T: Send + 'static> {
     _workers: Vec<Worker>,
     /// Pending tasks (to prevent duplicate IDs)
     pending: HashMap<TaskId, ()>,
-    /// Queue of tasks waiting to be submitted (for future backpressure)
+    /// Unused
     _queue: VecDeque<(TaskId, Task<T>)>,
 }
 
@@ -255,8 +252,8 @@ impl<T: Send + 'static> PooledTaskRunner<T> {
 
 impl<T: Send + 'static> Drop for PooledTaskRunner<T> {
     fn drop(&mut self) {
-        // Dropping work_tx will cause all workers to exit gracefully
-        // when they finish their current task
+        // Nothing to do: dropping `work_tx` ends the workers, once they have run
+        // the tasks still queued
     }
 }
 

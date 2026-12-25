@@ -125,10 +125,7 @@ impl Default for RangePicker {
     }
 }
 
-// Tests here access private fields and should remain in source
-
 #[cfg(test)]
 mod tests {
-    // Tests that access private fields should remain here
-    // KEEP HERE - accesses private fields
+    // Empty: the tests are in the sibling modules
 }

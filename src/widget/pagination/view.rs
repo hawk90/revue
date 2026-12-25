@@ -208,7 +208,6 @@ impl Pagination {
             }
         }
 
-        // Page numbers
         for page in start..=end {
             x = self.render_page(ctx, x, page, inactive_color, focus_mark);
         }

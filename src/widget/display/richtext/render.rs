@@ -55,8 +55,7 @@ impl View for RichText {
         }
 
         // A span that names its own color keeps it - that is the whole point of
-        // a rich text run. Spans that name none had no color at all until now,
-        // which is exactly the base a `color` rule should reach.
+        // a rich text run. A span that names none takes the stylesheet's `color`.
         // `default_style` sits between the two: it fills in what a span
         // leaves unset, and an explicit builder beats a stylesheet rule.
         let base_fg = self.default_style.fg.or_else(|| ctx.css_color_if_set());
@@ -74,7 +73,6 @@ impl View for RichText {
         let mut y: u16 = 0;
 
         for span in &self.spans {
-            // Register hyperlink if present
             let hyperlink_id = span
                 .link
                 .as_ref()

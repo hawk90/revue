@@ -15,9 +15,9 @@ pub struct GridOptions {
     pub use_natural_sort: bool,
     /// Enable virtual scrolling for large datasets
     pub virtual_scroll: bool,
-    /// Row height in lines (for virtual scroll calculations)
+    /// Row height in lines
     pub row_height: u16,
-    /// Overscan rows (extra rows rendered above/below viewport for smooth scrolling)
+    /// Overscan rows (extra rows walked above/below the viewport, never drawn)
     pub overscan: usize,
 }
 

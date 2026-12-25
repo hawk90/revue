@@ -254,9 +254,9 @@ fn color_name(source: &Source) -> &str {
 }
 
 /// ASCII names: zero to four words of letters (either case), separated by
-/// one or more spaces or tabs, sometimes with leading spaces. Wide glyphs are
-/// left out (#974), and so are letters whose upper case is two letters
-/// ("ß" -> "SS"), which push the second initial out (#1057).
+/// one or more spaces or tabs, sometimes with leading spaces. Wide glyphs
+/// and letters whose upper case is two letters ("ß" -> "SS") are left out
+/// of the model; they have tests of their own below.
 fn name() -> impl Strategy<Value = String> {
     (
         prop::collection::vec(
@@ -300,9 +300,8 @@ proptest! {
         width in 0u16..8,
         height in 0u16..5,
     ) {
-        // Not modeled: in fewer than three rows a large avatar draws one plain
-        // initial rather than the medium form (#1057),
-        // so a large one gets three or four rows.
+        // In fewer than three rows a large avatar falls back to the medium
+        // form, which this model leaves out, so it gets three or four rows.
         let height = if size == AvatarSize::Large { 3 + height % 2 } else { height };
         let mut a = build(&source).size(size).shape(shape);
         if let Some(c) = status { a = a.status(c); }
@@ -360,9 +359,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // #1057: the fallback, the stylesheet background, the initials and the icon
-// =========================================================================
 
 fn symbols(buffer: &Buffer, y: u16) -> String {
     (0..buffer.width())

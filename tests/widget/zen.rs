@@ -62,7 +62,7 @@ fn test_zen_render_normal() {
 
     let z = zen(Text::new("Hello"));
     z.render(&mut ctx);
-    // Should render in normal mode (no fullscreen)
+    // Only that it does not panic: the buffer is not checked
 }
 
 #[test]
@@ -75,8 +75,7 @@ fn test_zen_render_enabled() {
     z.enable();
     z.render(&mut ctx);
 
-    // Background should be filled
-    // Content rendered with padding
+    // Only that it does not panic: the fill and the padding are not checked
 }
 
 #[test]
@@ -230,7 +229,7 @@ fn test_zen_center_centers_content_vertically() {
 fn test_zen_mode_new() {
     let content = Text::new("Test content");
     let _zen = ZenMode::new(content);
-    // ZenMode created successfully
+    // Only that it builds
 }
 
 #[test]
@@ -320,7 +319,6 @@ fn test_zen_mode_content() {
     let content = Text::new("Test content");
     let zen = ZenMode::new(content);
     let _inner = zen.content();
-    // Can get content reference
 }
 
 #[test]
@@ -328,7 +326,6 @@ fn test_zen_mode_content_mut() {
     let content = Text::new("Test content");
     let mut zen = ZenMode::new(content);
     let _inner = zen.content_mut();
-    // Can get content mutable reference
 }
 
 #[test]

@@ -25,9 +25,7 @@ fn fgs(buffer: &Buffer, y: u16, x0: u16, x1: u16) -> Vec<Option<Color>> {
     (x0..x1).map(|x| cell(buffer, x, y).fg).collect()
 }
 
-// =========================================================================
 // AnsiParser construction tests (via Terminal)
-// =========================================================================
 
 #[test]
 fn test_ansi_parser_new() {
@@ -73,9 +71,7 @@ fn test_ansi_parser_clone() {
     );
 }
 
-// =========================================================================
 // reset_attrs tests (via Terminal write)
-// =========================================================================
 
 #[test]
 fn test_ansi_parser_reset_attrs() {
@@ -96,9 +92,7 @@ fn test_ansi_parser_reset_attrs() {
     }
 }
 
-// =========================================================================
 // reset_fg/reset_bg tests (via Terminal write)
-// =========================================================================
 
 #[test]
 fn test_ansi_parser_reset_fg() {
@@ -116,8 +110,7 @@ fn test_ansi_parser_reset_fg() {
 #[test]
 fn test_ansi_parser_reset_bg() {
     // default_bg is the background of plain text and of the empty cells;
-    // a background code overrides it for the cells after it.
-    // (What a reset restores is #878: it hard-sets black.)
+    // a background code overrides it for the cells after it
     let mut term = Terminal::new(20, 3).default_bg(Color::BLUE);
     term.write("p\x1b[41mr");
     let buffer = screen(&term, 20, 3);
@@ -126,9 +119,7 @@ fn test_ansi_parser_reset_bg() {
     assert_eq!(cell(&buffer, 5, 1).bg, Some(Color::BLUE));
 }
 
-// =========================================================================
 // parse normal character tests (via Terminal write)
-// =========================================================================
 
 #[test]
 fn test_ansi_parse_normal_char() {
@@ -159,9 +150,7 @@ fn test_ansi_parse_none_for_escape() {
     assert_eq!(row(&screen(&term, 20, 3), 0).trim_end(), "y");
 }
 
-// =========================================================================
 // CSI sequence tests (via Terminal write)
-// =========================================================================
 
 #[test]
 fn test_ansi_parse_csi_reset() {
@@ -292,13 +281,11 @@ fn test_ansi_parse_csi_multiple_params() {
     }
 }
 
-// =========================================================================
 // OSC sequence tests (via Terminal write)
-// =========================================================================
 
 #[test]
 fn test_ansi_parse_osc_start() {
-    // `ESC ]` starts a command that swallows everything up to BEL or `\`
+    // `ESC ]` starts a command that swallows everything up to BEL or ST
     let mut term = Terminal::new(20, 3);
     term.write("\x1b]");
     term.write("0;still the title");
@@ -315,15 +302,12 @@ fn test_ansi_parse_osc_with_bel() {
 
 #[test]
 fn test_ansi_parse_osc_with_st() {
-    // ST is `ESC \`; the ESC inside the command is swallowed with it.
-    // (A `\` alone also ends the command, so a payload with one leaks: #878.)
+    // ST is `ESC \`: both bytes are swallowed with the command
     let buffer = written("\x1b]0;title\x1b\\after");
     assert_eq!(row(&buffer, 0).trim_end(), "after");
 }
 
-// =========================================================================
 // Control character tests (via Terminal write)
-// =========================================================================
 
 #[test]
 fn test_ansi_parse_newline() {
@@ -359,9 +343,7 @@ fn test_ansi_parse_null() {
     assert_eq!(row(&buffer, 0).trim_end(), "abcd");
 }
 
-// =========================================================================
 // color_256 function tests (via Terminal write)
-// =========================================================================
 
 /// The foreground of text written after `ESC[38;5;{code}m`
 fn color_256(code: u16) -> Option<Color> {
@@ -422,9 +404,7 @@ fn test_color_256_grayscale_high() {
     assert_eq!(color_256(255), Some(Color::rgb(238, 238, 238)));
 }
 
-// =========================================================================
 // Integration tests (via Terminal write)
-// =========================================================================
 
 #[test]
 fn test_ansi_parse_full_sequence() {
@@ -446,9 +426,7 @@ fn test_ansi_parse_multiple_lines() {
     assert_eq!(fgs(&buffer, 1, 5, 8), [Some(Color::RED); 3]);
 }
 
-// =========================================================================
 // Escape sequences other than SGR draw nothing (#878)
-// =========================================================================
 
 #[test]
 fn sequences_other_than_sgr_leave_no_text() {

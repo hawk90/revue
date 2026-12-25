@@ -1,7 +1,7 @@
 //! RTL (Right-to-Left) and BiDi (Bidirectional) text support
 //!
-//! Implements Unicode Bidirectional Algorithm (UAX #9) for proper handling
-//! of mixed-direction text, including Arabic, Hebrew, and other RTL scripts.
+//! Implements a simplified Unicode Bidirectional Algorithm (UAX #9); see
+//! [`BidiInfo`] for what it leaves out.
 
 mod helpers;
 mod resolve;

@@ -9,9 +9,7 @@ mod view;
 
 use revue::widget::data::tree::{tree, tree_node, Tree, TreeNode};
 
-// =========================================================================
 // Basic creation and builder tests
-// =========================================================================
 
 #[test]
 fn test_tree_new() {
@@ -43,9 +41,7 @@ fn test_tree_helper() {
     assert_eq!(t.selected_label(), Some("Test"));
 }
 
-// =========================================================================
 // TreeNode tests
-// =========================================================================
 
 #[test]
 fn test_tree_node() {
@@ -77,9 +73,7 @@ fn test_tree_node_expanded_builder() {
     assert!(node.expanded);
 }
 
-// =========================================================================
 // Navigation tests
-// =========================================================================
 
 #[test]
 fn test_tree_navigation() {
@@ -98,7 +92,7 @@ fn test_tree_navigation() {
     t.select_next();
     assert_eq!(t.selected_index(), 2);
 
-    t.select_next(); // Should stay at last
+    t.select_next(); // stays at the last
     assert_eq!(t.selected_index(), 2);
 
     t.select_prev();
@@ -111,9 +105,7 @@ fn test_tree_navigation() {
     assert_eq!(t.selected_index(), 2);
 }
 
-// =========================================================================
 // Expand/collapse tests
-// =========================================================================
 
 #[test]
 fn test_tree_expand_collapse() {
@@ -123,14 +115,11 @@ fn test_tree_expand_collapse() {
             .child(TreeNode::new("Child 2")),
     );
 
-    // Initially collapsed
     assert_eq!(t.visible_count(), 1);
 
-    // Expand
     t.toggle_expand();
     assert_eq!(t.visible_count(), 3);
 
-    // Collapse
     t.toggle_expand();
     assert_eq!(t.visible_count(), 1);
 }
@@ -143,14 +132,11 @@ fn test_tree_expand_collapse_methods() {
             .child(TreeNode::new("Child 2")),
     );
 
-    // Initially collapsed
     assert_eq!(t.visible_count(), 1);
 
-    // Expand
     t.expand();
     assert_eq!(t.visible_count(), 3);
 
-    // Collapse
     t.collapse();
     assert_eq!(t.visible_count(), 1);
 }
@@ -172,7 +158,6 @@ fn test_tree_expand_already_expanded() {
 fn test_tree_collapse_already_collapsed() {
     let mut t = Tree::new().node(TreeNode::new("Parent").child(TreeNode::new("Child")));
 
-    // Already collapsed
     t.collapse();
     assert_eq!(t.visible_count(), 1);
 }
@@ -181,14 +166,11 @@ fn test_tree_collapse_already_collapsed() {
 fn test_tree_expand_leaf_node() {
     let mut t = Tree::new().node(TreeNode::new("Leaf"));
 
-    // Expanding a leaf should do nothing
     t.expand();
     assert_eq!(t.visible_count(), 1);
 }
 
-// =========================================================================
 // Query and selection tests
-// =========================================================================
 
 #[test]
 fn test_tree_selected_label() {
@@ -203,9 +185,7 @@ fn test_tree_selected_label_none() {
     assert!(t.selected_label().is_none());
 }
 
-// =========================================================================
 // Key handling tests
-// =========================================================================
 
 #[test]
 fn test_tree_handle_key() {
@@ -217,15 +197,12 @@ fn test_tree_handle_key() {
             .child(TreeNode::new("B")),
     );
 
-    // Expand
     t.handle_key(&Key::Enter);
     assert_eq!(t.visible_count(), 3);
 
-    // Navigate down
     t.handle_key(&Key::Down);
     assert_eq!(t.selected_index(), 1);
 
-    // Navigate up
     t.handle_key(&Key::Up);
     assert_eq!(t.selected_index(), 0);
 }
@@ -240,11 +217,9 @@ fn test_tree_handle_key_non_searchable_vim_keys() {
         TreeNode::new("Three"),
     ]);
 
-    // j for down
     assert!(t.handle_key(&Key::Char('j')));
     assert_eq!(t.selected_index(), 1);
 
-    // k for up
     assert!(t.handle_key(&Key::Char('k')));
     assert_eq!(t.selected_index(), 0);
 }
@@ -256,7 +231,7 @@ fn test_tree_handle_key_expand_with_space() {
     let mut t = Tree::new().node(TreeNode::new("Parent").child(TreeNode::new("Child")));
 
     assert!(t.handle_key(&Key::Char(' ')));
-    assert_eq!(t.visible_count(), 2); // Expanded
+    assert_eq!(t.visible_count(), 2);
 }
 
 #[test]
@@ -265,11 +240,9 @@ fn test_tree_handle_key_expand_collapse_with_vim() {
 
     let mut t = Tree::new().node(TreeNode::new("Parent").child(TreeNode::new("Child")));
 
-    // l for expand
     assert!(t.handle_key(&Key::Char('l')));
     assert_eq!(t.visible_count(), 2);
 
-    // h for collapse
     assert!(t.handle_key(&Key::Char('h')));
     assert_eq!(t.visible_count(), 1);
 }
@@ -329,7 +302,6 @@ fn test_tree_handle_key_special_search_chars() {
         ])
         .searchable(true);
 
-    // Test special chars that are allowed in search
     t.handle_key(&Key::Char('-'));
     assert_eq!(t.query(), "-");
 
@@ -352,13 +324,10 @@ fn test_tree_handle_key_unhandled() {
 
     let mut t = Tree::new().node(TreeNode::new("Test"));
 
-    // Tab key is not handled
     assert!(!t.handle_key(&Key::Tab));
 }
 
-// =========================================================================
 // Search functionality tests
-// =========================================================================
 
 #[test]
 fn test_tree_searchable() {
@@ -373,17 +342,15 @@ fn test_tree_searchable() {
     assert!(t.is_searchable());
     assert_eq!(t.query(), "");
 
-    // Set query
     t.set_query("ap");
     assert_eq!(t.query(), "ap");
     assert_eq!(t.match_count(), 1); // only apple.rs
     assert_eq!(t.selected_index(), 0); // jumped to first match
 
-    // Search for 'rs' - matches all
+    // All three match
     t.set_query("rs");
     assert_eq!(t.match_count(), 3);
 
-    // Clear query
     t.clear_query();
     assert_eq!(t.query(), "");
     assert_eq!(t.match_count(), 0);
@@ -400,28 +367,23 @@ fn test_tree_search_navigation() {
         ])
         .searchable(true);
 
-    // Search for "file"
     t.set_query("file");
     assert_eq!(t.match_count(), 3);
     assert_eq!(t.current_match_index(), 1); // 1-based
     assert_eq!(t.selected_index(), 0); // file1.txt
 
-    // Next match
     t.next_match();
     assert_eq!(t.current_match_index(), 2);
     assert_eq!(t.selected_index(), 1); // file2.txt
 
-    // Next match
     t.next_match();
     assert_eq!(t.current_match_index(), 3);
     assert_eq!(t.selected_index(), 3); // file3.txt
 
-    // Wrap around
     t.next_match();
     assert_eq!(t.current_match_index(), 1);
     assert_eq!(t.selected_index(), 0); // file1.txt
 
-    // Previous match
     t.prev_match();
     assert_eq!(t.current_match_index(), 3);
     assert_eq!(t.selected_index(), 3); // file3.txt
@@ -439,7 +401,6 @@ fn test_tree_search_expanded() {
         .node(TreeNode::new("Cargo.toml"))
         .searchable(true);
 
-    // Search for ".rs"
     t.set_query(".rs");
     assert_eq!(t.match_count(), 2); // main.rs, lib.rs
 }
@@ -450,13 +411,10 @@ fn test_tree_get_match() {
         .nodes(vec![TreeNode::new("Hello World")])
         .searchable(true);
 
-    // No match when no query
     assert!(t.get_match("Hello World").is_none());
 
-    // Set query
     t.set_query("hw");
 
-    // Should have match with indices
     let m = t.get_match("Hello World");
     assert!(m.is_some());
     let m = m.unwrap();
@@ -476,29 +434,25 @@ fn test_tree_searchable_keys() {
         ])
         .searchable(true);
 
-    // Type 'a' - matches all 3 (apple, apricot, banana all contain 'a')
+    // apple, apricot and banana all contain `a`
     t.handle_key(&Key::Char('a'));
     assert_eq!(t.query(), "a");
     assert_eq!(t.match_count(), 3);
 
-    // Type 'p' -> "ap" only matches apple, apricot
+    // Only apple and apricot
     t.handle_key(&Key::Char('p'));
     assert_eq!(t.query(), "ap");
     assert_eq!(t.match_count(), 2);
 
-    // Backspace
     t.handle_key(&Key::Backspace);
     assert_eq!(t.query(), "a");
 
-    // Down for next match
     t.handle_key(&Key::Down);
     assert_eq!(t.current_match_index(), 2);
 
-    // Up for prev match
     t.handle_key(&Key::Up);
     assert_eq!(t.current_match_index(), 1);
 
-    // Escape clears query
     t.handle_key(&Key::Escape);
     assert_eq!(t.query(), "");
 }
@@ -520,7 +474,6 @@ fn test_tree_current_match_index_empty() {
         .nodes(vec![TreeNode::new("test")])
         .searchable(true);
 
-    // No query means no matches
     assert_eq!(t.current_match_index(), 0);
 }
 
@@ -530,14 +483,11 @@ fn test_tree_next_prev_match_empty() {
         .nodes(vec![TreeNode::new("test")])
         .searchable(true);
 
-    // No matches, should return false
     assert!(!t.next_match());
     assert!(!t.prev_match());
 }
 
-// =========================================================================
 // Non-selectable nodes
-// =========================================================================
 
 /// "Fruits" (header, not selectable) > Apple, "Pending" (not selectable),
 /// Banana; then "Veg" (header, not selectable) > Carrot.

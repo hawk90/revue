@@ -3,9 +3,7 @@
 use std::fs;
 use tempfile::TempDir;
 
-// =============================================================================
 // new_project (uses absolute paths, safe for parallel tests)
-// =============================================================================
 
 #[test]
 fn new_project_creates_basic_structure() {
@@ -96,9 +94,7 @@ fn new_project_fails_if_dir_exists() {
     assert!(result.is_err());
 }
 
-// =============================================================================
 // list_themes (no fs dependencies)
-// =============================================================================
 
 #[test]
 fn list_themes_does_not_error() {
@@ -112,14 +108,11 @@ fn list_themes_verbose_does_not_error() {
     assert!(result.is_ok());
 }
 
-// =============================================================================
-// install_theme and add_component are cwd-based, skip parallel testing
-// They work correctly (verified by output) but need serial execution
-// =============================================================================
+// install_theme writes into the current directory: files_test.rs runs it in a
+// process of its own. Only its error path is tested here.
 
 #[test]
 fn install_theme_unknown_returns_error() {
-    // This doesn't touch filesystem for unknown themes
     let result = revue_cli::commands::install_theme("nonexistent-theme", false);
     assert!(result.is_err());
 }

@@ -10,7 +10,6 @@ use revue::widget::{
 };
 use std::time::{Duration, Instant};
 
-/// Current view mode
 #[derive(Clone, Copy, PartialEq)]
 enum ViewTab {
     States,
@@ -32,7 +31,6 @@ impl ViewTab {
     }
 }
 
-/// Demo application state
 struct StatusIndicatorDemo {
     tab: ViewTab,
     pulsing: bool,

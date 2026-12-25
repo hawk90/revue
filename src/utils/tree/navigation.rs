@@ -41,7 +41,7 @@ impl TreeNav {
         }
     }
 
-    /// Add an item to the tree
+    /// Add an item to the tree (its `id` must be its index in add order)
     pub fn add_item(&mut self, item: TreeItem) {
         self.items.push(item);
     }
@@ -75,7 +75,6 @@ impl TreeNav {
                 if self.collapsed.contains(&parent) {
                     return false;
                 }
-                // Check ancestors
                 return self.is_visible(parent);
             }
         }
@@ -105,7 +104,6 @@ impl TreeNav {
             }
         }
 
-        // Move to next item
         if let Some(pos) = visible.iter().position(|&id| id == self.selected) {
             let next_pos = (pos + 1) % visible.len();
             self.selected = visible[next_pos];
@@ -126,7 +124,6 @@ impl TreeNav {
             return;
         }
 
-        // Move to previous item
         if let Some(pos) = visible.iter().position(|&id| id == self.selected) {
             let prev_pos = if pos == 0 { visible.len() - 1 } else { pos - 1 };
             self.selected = visible[prev_pos];

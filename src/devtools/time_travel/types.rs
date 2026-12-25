@@ -292,7 +292,7 @@ pub struct TimeTravelConfig {
         note = "never read: nothing records on its own; snapshots come from `record` and `record_action`, and `pause` stops recording"
     )]
     pub auto_record: bool,
-    /// Record interval (minimum time between auto-snapshots)
+    /// Minimum time between snapshots: one recorded sooner after the last is dropped
     pub record_interval: Duration,
 }
 

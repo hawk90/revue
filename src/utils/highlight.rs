@@ -28,9 +28,9 @@ pub struct HighlightSpan {
     pub text: String,
     /// Whether this span is highlighted
     pub highlighted: bool,
-    /// Start index in original string
+    /// Start byte offset in original string
     pub start: usize,
-    /// End index in original string (exclusive)
+    /// End byte offset in original string (exclusive)
     pub end: usize,
 }
 
@@ -84,7 +84,6 @@ pub fn highlight_matches(text: &str, indices: &[usize]) -> Vec<HighlightSpan> {
         let should_highlight = indices.contains(&i);
 
         if should_highlight != in_highlight {
-            // State change
             if !current_text.is_empty() {
                 let byte_start = text
                     .char_indices()
@@ -185,7 +184,6 @@ pub fn highlight_substring_case(
             continue;
         }
 
-        // Add non-highlighted span before match
         if start > last_end {
             spans.push(HighlightSpan::normal(
                 text[last_end..start].to_string(),
@@ -194,7 +192,6 @@ pub fn highlight_substring_case(
             ));
         }
 
-        // Add highlighted span
         spans.push(HighlightSpan::highlighted(
             text[start..end].to_string(),
             start,
@@ -204,7 +201,6 @@ pub fn highlight_substring_case(
         last_end = end;
     }
 
-    // Add remaining non-highlighted text
     if last_end < text.len() {
         spans.push(HighlightSpan::normal(
             text[last_end..].to_string(),
@@ -220,7 +216,13 @@ pub fn highlight_substring_case(
     spans
 }
 
-/// Highlight a range in a string
+/// Highlight a byte range in a string
+///
+/// Offsets past the end are clamped.
+///
+/// # Panics
+///
+/// If an offset is not on a character boundary.
 pub fn highlight_range(text: &str, start: usize, end: usize) -> Vec<HighlightSpan> {
     let end = end.min(text.len());
     let start = start.min(end);
@@ -271,7 +273,6 @@ pub fn highlight_ranges(text: &str, ranges: &[(usize, usize)]) -> Vec<HighlightS
 
     for &(start, end) in &sorted[1..] {
         if start <= current.1 {
-            // Overlapping, merge
             current.1 = current.1.max(end);
         } else {
             merged.push(current);
@@ -280,7 +281,6 @@ pub fn highlight_ranges(text: &str, ranges: &[(usize, usize)]) -> Vec<HighlightS
     }
     merged.push(current);
 
-    // Create spans
     let mut spans = Vec::new();
     let mut last_end = 0;
 
@@ -428,7 +428,7 @@ impl Highlighter {
         Self::with_color(Color::WHITE, Color::MAGENTA)
     }
 
-    /// Underline style (foreground only)
+    /// Cyan text; no underline is drawn
     pub fn underline() -> Self {
         Self {
             highlight_fg: Some(Color::CYAN),

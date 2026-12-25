@@ -1,13 +1,12 @@
 //! Contracts for click-to-focus.
 //!
-//! `DomRenderer::set_focus` had no production caller either - the same defect
-//! `:hover` had, recorded in <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/phase2-hit-test.md>. A click now
-//! resolves through the paint-time hit test to the nearest enclosing focusable
-//! node, which is what makes `:focus` rules match in a running application.
+//! A click resolves through the paint-time hit test to the nearest enclosing
+//! focusable node, which is what makes `:focus` rules match in a running
+//! application. Background:
+//! <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/phase2-hit-test.md>.
 //!
 //! This sets `NodeState.focused` and nothing else. Widgets still read their own
-//! `focused` field, so no widget *behavior* changes here - handing widgets the
-//! node's state is Phase 2-2.
+//! `focused` field, so no widget *behavior* changes here.
 
 use revue::dom::WidgetMeta;
 use revue::prelude::*;
@@ -55,9 +54,7 @@ fn harness(css: &str) -> PipelineHarness {
     PipelineHarness::with_css(css, 20, 6).dom_from_render(true)
 }
 
-// ---------------------------------------------------------------------------
 // Which widgets can hold focus
-// ---------------------------------------------------------------------------
 
 #[test]
 fn an_input_widget_is_focusable_and_a_label_is_not() {
@@ -72,9 +69,7 @@ fn an_input_widget_is_focusable_and_a_label_is_not() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // Clicking
-// ---------------------------------------------------------------------------
 
 #[test]
 fn clicking_a_control_focuses_it() {
@@ -201,9 +196,7 @@ fn a_disabled_control_does_not_take_focus() {
     assert_eq!(h.focused_count(), 0);
 }
 
-// ---------------------------------------------------------------------------
 // What it reaches
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_focus_rule_reaches_the_screen() {
@@ -223,9 +216,7 @@ fn a_focus_rule_reaches_the_screen() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // Scope
-// ---------------------------------------------------------------------------
 
 #[test]
 fn it_is_inert_without_dom_from_render() {

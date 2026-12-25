@@ -69,9 +69,7 @@ fn test_wrap_functions() {
     assert_eq!(wrap_prev(0, 0), 0);
 }
 
-// =============================================================================
 // Edge Case Tests - Selection
-// =============================================================================
 
 #[test]
 fn test_empty_selection() {
@@ -79,7 +77,7 @@ fn test_empty_selection() {
     assert!(sel.is_empty());
     assert_eq!(sel.index, 0);
 
-    // Operations on empty selection should be no-ops
+    // On an empty selection every move is a no-op
     sel.next();
     assert_eq!(sel.index, 0);
 
@@ -99,7 +97,6 @@ fn test_single_item_selection() {
     assert!(!sel.is_empty());
     assert_eq!(sel.index, 0);
 
-    // next/prev should wrap to same item
     sel.next();
     assert_eq!(sel.index, 0);
 
@@ -125,14 +122,12 @@ fn test_first_and_last() {
 fn test_up_down_no_wrap() {
     let mut sel = Selection::new(5);
 
-    // down should not wrap
     sel.down();
     assert_eq!(sel.index, 1);
     sel.set(4);
     sel.down();
     assert_eq!(sel.index, 4); // stays at end
 
-    // up should not wrap
     sel.set(1);
     sel.up();
     assert_eq!(sel.index, 0);
@@ -155,11 +150,9 @@ fn test_is_selected() {
 fn test_set_out_of_bounds() {
     let mut sel = Selection::new(5);
 
-    // set beyond length should clamp
     sel.set(100);
     assert_eq!(sel.index, 4);
 
-    // set at exact boundary
     sel.set(4);
     assert_eq!(sel.index, 4);
 }
@@ -226,7 +219,7 @@ fn test_set_len_to_zero() {
     sel.set(5);
     sel.set_len(0);
     assert!(sel.is_empty());
-    // Index should remain but operations become no-ops
+    // The index is not checked, only that the moves do not panic
     sel.next();
     sel.prev();
 }
@@ -248,9 +241,7 @@ fn test_scroll_up_when_selection_above_viewport() {
     assert_eq!(sel.offset(), 2); // scrolled up to show item 2
 }
 
-// =============================================================================
 // Edge Case Tests - SectionedSelection
-// =============================================================================
 
 #[test]
 fn test_sectioned_new() {
@@ -419,9 +410,7 @@ fn test_sectioned_next_section_zero_count() {
     assert_eq!(sel.get(), (0, 0)); // unchanged
 }
 
-// =============================================================================
 // Wrap helper function tests
-// =============================================================================
 
 #[test]
 fn test_wrap_next_basic() {
@@ -475,13 +464,10 @@ fn test_wrap_next_prev_roundtrip() {
     }
 }
 
-// =========================================================================
 // Additional wrap tests
-// =========================================================================
 
 #[test]
 fn test_wrap_next_large_index() {
-    // Large index should wrap correctly
     assert_eq!(wrap_next(999, 1000), 0);
     // wrap_next(1000, 1000) = (1000 + 1) % 1000 = 1
     assert_eq!(wrap_next(1000, 1000), 1);
@@ -489,14 +475,12 @@ fn test_wrap_next_large_index() {
 
 #[test]
 fn test_wrap_prev_large_index() {
-    // Large index should wrap correctly
     assert_eq!(wrap_prev(1000, 1000), 999);
     assert_eq!(wrap_prev(0, 1000), 999);
 }
 
 #[test]
 fn test_wrap_next_full_cycle() {
-    // Going forward n times should return to start
     let mut idx = 0;
     let len = 10;
     for _ in 0..len {
@@ -507,7 +491,6 @@ fn test_wrap_next_full_cycle() {
 
 #[test]
 fn test_wrap_prev_full_cycle() {
-    // Going backward n times should return to start
     let mut idx = 0;
     let len = 10;
     for _ in 0..len {
@@ -518,7 +501,6 @@ fn test_wrap_prev_full_cycle() {
 
 #[test]
 fn test_wrap_next_all_values() {
-    // Test that wrap_next produces all values
     let len = 5;
     let mut values = vec![false; len];
     let mut idx = 0;
@@ -526,13 +508,11 @@ fn test_wrap_next_all_values() {
         values[idx] = true;
         idx = wrap_next(idx, len);
     }
-    // All values should be visited
     assert!(values.iter().all(|v| *v));
 }
 
 #[test]
 fn test_wrap_prev_all_values() {
-    // Test that wrap_prev produces all values
     let len = 5;
     let mut values = vec![false; len];
     let mut idx = 0;
@@ -540,13 +520,11 @@ fn test_wrap_prev_all_values() {
         values[idx] = true;
         idx = wrap_prev(idx, len);
     }
-    // All values should be visited
     assert!(values.iter().all(|v| *v));
 }
 
 #[test]
 fn test_wrap_next_alternating() {
-    // Test alternating next/prev returns to original
     for len in 2..=10 {
         for i in 0..len {
             let next = wrap_next(i, len);
@@ -558,7 +536,6 @@ fn test_wrap_next_alternating() {
 
 #[test]
 fn test_wrap_prev_alternating() {
-    // Test alternating prev/next returns to original
     for len in 2..=10 {
         for i in 0..len {
             let prev = wrap_prev(i, len);
@@ -586,7 +563,6 @@ fn test_wrap_prev_two_steps() {
 
 #[test]
 fn test_wrap_next_max_usize() {
-    // Test with maximum usize values
     // wrap_next(usize::MAX - 1, usize::MAX) = (usize::MAX - 1 + 1) % usize::MAX = 0
     let idx = usize::MAX - 1;
     let len = usize::MAX;
@@ -596,7 +572,6 @@ fn test_wrap_next_max_usize() {
 
 #[test]
 fn test_wrap_prev_max_usize() {
-    // Test edge case with large values
     let idx = 1;
     let len = usize::MAX;
     let result = wrap_prev(idx, len);

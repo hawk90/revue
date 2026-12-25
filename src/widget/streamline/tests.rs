@@ -126,7 +126,6 @@ fn test_streamline_get_layer_color() {
 fn test_streamline_get_layer_color_wraps() {
     use crate::style::Color;
 
-    // Test that palette wraps around
     let s = Streamline::new().palette(vec![Color::rgb(1, 1, 1), Color::rgb(2, 2, 2)]);
 
     let c0 = s.get_layer_color(0);
@@ -289,9 +288,7 @@ fn test_streamline_render_empty() {
     }
 }
 
-// =========================================================================
 // StreamLayer Tests
-// =========================================================================
 
 #[test]
 fn test_stream_layer_new() {
@@ -326,9 +323,7 @@ fn test_stream_layer_chain() {
     assert_eq!(layer.color, Some(Color::RED));
 }
 
-// =========================================================================
 // Enum Tests
-// =========================================================================
 
 #[test]
 fn test_stream_baseline_variants() {
@@ -405,9 +400,7 @@ fn test_stream_order_traits() {
     assert_ne!(o1, o3);
 }
 
-// =========================================================================
 // Helper Function Tests
-// =========================================================================
 
 #[test]
 fn test_streamline_helper() {
@@ -448,7 +441,6 @@ fn test_streamline_varying_length_layers() {
         .layer(StreamLayer::new("L2").data(vec![4.0, 5.0]));
 
     let stacks = s.compute_stacks();
-    // Should handle varying lengths
     assert_eq!(stacks.len(), 2);
     assert_eq!(stacks[0].len(), 3); // Max length
     assert_eq!(stacks[1].len(), 3);
@@ -487,16 +479,13 @@ fn test_streamline_zero_values() {
 
 #[test]
 fn test_streamline_layer_name_types() {
-    // Test with &str
     let l1 = StreamLayer::new("String slice");
     assert_eq!(l1.name, "String slice");
 
-    // Test with String
     let name = String::from("Owned string");
     let l2 = StreamLayer::new(name.clone());
     assert_eq!(l2.name, name);
 
-    // Test with &String
     let name = String::from("Ref to owned");
     let l3 = StreamLayer::new(&name);
     assert_eq!(l3.name, "Ref to owned");
@@ -524,7 +513,6 @@ fn test_streamline_empty_layer_data() {
     let s = Streamline::new().layer(StreamLayer::new("Empty").data(vec![]));
 
     let stacks = s.compute_stacks();
-    // Empty data should return empty stacks
     assert!(stacks.is_empty());
 }
 

@@ -5,9 +5,7 @@
 use revue::a11y::{AccessibilityTree, AccessibilityTreeBuilder, TreeNode};
 use revue::utils::accessibility::{AccessibleState, Role};
 
-// =============================================================================
 // TreeNode Tests
-// =============================================================================
 
 #[test]
 fn test_tree_node_builder_pattern() {
@@ -39,7 +37,6 @@ fn test_tree_node_builder_pattern() {
 fn test_tree_node_properties() {
     let mut node = TreeNode::new("test", Role::Generic);
 
-    // Add multiple properties
     node = node.property("key1", "value1").property("key2", "value2");
 
     assert_eq!(node.properties.len(), 2);
@@ -115,9 +112,7 @@ fn test_tree_node_focusable() {
     assert!(!container.is_focusable());
 }
 
-// =============================================================================
 // AccessibilityTree Tests
-// =============================================================================
 
 #[test]
 fn test_tree_new() {
@@ -268,7 +263,6 @@ fn test_tree_focus_navigation() {
     tree.add_node(TreeNode::new("btn2", Role::Button).name("Second"));
     tree.add_node(TreeNode::new("btn3", Role::Button).name("Third"));
 
-    // Set initial focus
     assert!(tree.set_focus(&"btn1".to_string()));
     let focused_id = tree.focus_id().unwrap().clone();
 
@@ -285,7 +279,7 @@ fn test_tree_focus_navigation() {
     // Should wrap around
     tree.focus_next();
     let wrapped_id = tree.focus_id().unwrap().clone();
-    // After wrapping, we should be back at one of the buttons
+    // Weak: any of the three buttons passes, not only the first
     assert!(wrapped_id == "btn1" || wrapped_id == "btn2" || wrapped_id == "btn3");
 }
 
@@ -297,7 +291,6 @@ fn test_tree_focus_prev() {
     tree.add_node(TreeNode::new("btn2", Role::Button));
     tree.add_node(TreeNode::new("btn3", Role::Button));
 
-    // Focus one of the buttons
     let focus_id = "btn3".to_string();
     tree.set_focus(&focus_id);
 
@@ -323,10 +316,8 @@ fn test_tree_focus_unfocusable() {
     tree.add_node(TreeNode::new("container", Role::Generic));
     tree.add_node(TreeNode::new("button", Role::Button));
 
-    // Can't focus container
     assert!(!tree.set_focus(&"container".to_string()));
 
-    // Can focus button
     assert!(tree.set_focus(&"button".to_string()));
 }
 
@@ -383,10 +374,9 @@ fn test_tree_path_to_root() {
 fn test_tree_landmarks() {
     let mut tree = AccessibilityTree::new();
 
-    // Add various roles
     tree.add_node(TreeNode::new("nav", Role::Navigation));
     tree.add_node(TreeNode::new("main", Role::Main));
-    tree.add_node(TreeNode::new("aside", Role::Generic)); // Generic instead of Note
+    tree.add_node(TreeNode::new("aside", Role::Generic));
     tree.add_node(TreeNode::new("header", Role::Header));
     tree.add_node(TreeNode::new("footer", Role::Footer));
     tree.add_node(TreeNode::new("button", Role::Button)); // Not a landmark
@@ -441,7 +431,6 @@ fn test_tree_debug_string() {
 fn test_tree_debug_string_with_focus() {
     let mut tree = AccessibilityTree::new();
 
-    // Set root first, then add button as child, then focus
     tree.add_node(TreeNode::new("root", Role::Main));
     tree.set_root("root".to_string());
     tree.add_child(
@@ -466,9 +455,7 @@ fn test_tree_nodes_iterator() {
     assert_eq!(count, 3);
 }
 
-// =============================================================================
 // AccessibilityTreeBuilder Tests
-// =============================================================================
 
 #[test]
 fn test_builder_nested_groups() {
@@ -483,7 +470,6 @@ fn test_builder_nested_groups() {
         .end_group()
         .build();
 
-    // Verify deep nesting
     let ancestors = tree.ancestors(&"leaf".to_string());
     assert_eq!(ancestors.len(), 4);
     assert_eq!(ancestors[0].id, "level3");
@@ -534,9 +520,7 @@ fn test_builder_default() {
     assert!(tree.is_empty());
 }
 
-// =============================================================================
 // Integration Tests
-// =============================================================================
 
 #[test]
 fn test_complex_navigation_scenario() {
@@ -591,9 +575,7 @@ fn test_focus_updates_node_state() {
     assert!(tree.get(&"btn2".to_string()).unwrap().state.focused);
 }
 
-// =============================================================================
 // Document order
-// =============================================================================
 
 fn focus_ids_forward(tree: &mut AccessibilityTree, steps: usize) -> Vec<String> {
     (0..steps)

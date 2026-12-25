@@ -386,7 +386,6 @@ fn test_grid_row_find_child_by_key() {
         GridRow::new().cell("id", "3").cell("name", "Charlie"),
     ]);
 
-    // Can access children by index
     assert_eq!(row.children[0].get("name"), Some("Alice"));
     assert_eq!(row.children[1].get("name"), Some("Bob"));
     assert_eq!(row.children[2].get("name"), Some("Charlie"));

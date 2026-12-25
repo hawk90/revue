@@ -1,18 +1,11 @@
-//! Date type tests
-//!
-//! This file contains tests for the Date struct, including:
-//! - Date creation and validation
-//! - Date arithmetic (add/subtract days)
-//! - Date comparisons (PartialOrd, PartialEq)
-//! - Leap year handling
-//! - Date navigation (prev_day, next_day)
+//! Date type tests: validity, weekday, day arithmetic, comparisons, leap years
 
 use revue::widget::data::calendar::Date;
 use revue::widget::Calendar;
 
 #[test]
 fn test_is_valid_true() {
-    let date = Date::new(2024, 2, 15); // Feb 15, 2024 (leap year)
+    let date = Date::new(2024, 2, 15);
     assert!(date.is_valid());
 }
 
@@ -218,7 +211,7 @@ fn test_february_leap_year() {
 fn test_february_non_leap_year() {
     let date = Date::new(2023, 2, 28);
     let next = date.next_day();
-    assert_eq!(next.month, 3); // Should roll over to March
+    assert_eq!(next.month, 3);
     assert_eq!(next.day, 1);
 }
 
@@ -255,11 +248,10 @@ fn test_is_valid_all_months() {
 
 #[test]
 fn test_is_valid_year_boundary() {
-    // Year 0 is valid
+    // Years 0 and below are valid
     let date = Date::new(0, 1, 1);
     assert!(date.is_valid());
 
-    // Negative year is valid
     let date = Date::new(-100, 6, 15);
     assert!(date.is_valid());
 }
@@ -306,8 +298,8 @@ fn test_date_today_is_the_local_date() {
 fn test_date_valid() {
     assert!(Date::new(2025, 1, 1).is_valid());
     assert!(Date::new(2025, 2, 28).is_valid());
-    assert!(Date::new(2024, 2, 29).is_valid()); // 윤년 (Leap year)
-    assert!(!Date::new(2025, 2, 29).is_valid()); // 윤년 아님 (Not leap year)
+    assert!(Date::new(2024, 2, 29).is_valid()); // leap year
+    assert!(!Date::new(2025, 2, 29).is_valid()); // not a leap year
     assert!(!Date::new(2025, 13, 1).is_valid());
     assert!(!Date::new(2025, 1, 32).is_valid());
     assert!(!Date::new(2025, 4, 31).is_valid());
@@ -315,7 +307,7 @@ fn test_date_valid() {
 
 #[test]
 fn test_date_weekday() {
-    // 2025년 1월 1일은 수요일 (3 = Wednesday)
+    // Wednesday
     assert_eq!(Date::new(2025, 1, 1).weekday(), 3);
 }
 
@@ -398,26 +390,22 @@ fn test_date_ordering() {
 #[test]
 fn test_leap_year_divisible_by_4() {
     let mut cal = Calendar::new(2024, 2);
-    // 2024는 윤년 (2024 is a leap year)
     cal.select(Date::new(2024, 2, 29));
     assert!(Date::new(2024, 2, 29).is_valid());
 }
 
 #[test]
 fn test_leap_year_divisible_by_100() {
-    // 1900은 윤년이 아님 (1900 is not a leap year)
     assert!(!Date::new(1900, 2, 29).is_valid());
 }
 
 #[test]
 fn test_leap_year_divisible_by_400() {
-    // 2000은 윤년 (2000 is a leap year)
     assert!(Date::new(2000, 2, 29).is_valid());
 }
 
 #[test]
 fn test_february_29_is_invalid_in_a_common_year() {
-    // 2025는 윤년이 아님 (2025 is not a leap year)
     assert!(!Date::new(2025, 2, 29).is_valid());
     assert!(Date::new(2025, 2, 28).is_valid());
 }

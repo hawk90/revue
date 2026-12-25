@@ -70,7 +70,6 @@ impl SyntaxHighlighter {
         }
     }
 
-    // Delegate to language-specific modules
     fn highlight_rust(&self, line: &str) -> Vec<HighlightSpan> {
         self.highlight_with(line, super::rust::highlight_rust)
     }

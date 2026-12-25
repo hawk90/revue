@@ -57,10 +57,8 @@ impl DataGrid {
     /// Ensure selected row is visible with specific viewport height
     pub fn ensure_visible_with_height(&mut self, viewport_height: usize) {
         if self.selected_row < self.scroll_row {
-            // Scroll up to show selected row
             self.scroll_row = self.selected_row;
         } else if self.selected_row >= self.scroll_row + viewport_height {
-            // Scroll down to show selected row
             self.scroll_row = self.selected_row.saturating_sub(viewport_height - 1);
         }
     }
@@ -70,18 +68,22 @@ impl DataGrid {
         self.ensure_visible_with_height(height);
     }
 
-    /// Get scroll position info (current, total, viewport)
+    /// Get scroll position info (first row shown, rows left after the
+    /// filter, viewport)
+    ///
+    /// The viewport is always 20, not the height last drawn (#2033).
     pub fn scroll_info(&self) -> (usize, usize, usize) {
         let total = self.filtered_count();
-        (self.scroll_row, total, 20) // Default viewport, will be updated in render
+        (self.scroll_row, total, 20) // always 20, not the viewport of the last render
     }
 
-    /// Get total row count
+    /// Get the number of rows left after the filter
     pub fn row_count(&self) -> usize {
         self.filtered_count()
     }
 
-    /// Get visible row count
+    /// Get the number of rows left after the filter, as
+    /// [`row_count`](Self::row_count) does (not only those in the viewport)
     pub fn visible_row_count(&self) -> usize {
         self.filtered_count()
     }

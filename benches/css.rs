@@ -9,7 +9,6 @@ use revue::style::{parse_css, Color};
 fn bench_css_parse(c: &mut Criterion) {
     let mut group = c.benchmark_group("css_parse");
 
-    // Simple CSS
     let simple_css = r#"
         .button {
             color: #ffffff;
@@ -23,7 +22,6 @@ fn bench_css_parse(c: &mut Criterion) {
         });
     });
 
-    // Medium CSS with multiple rules
     let medium_css = r#"
         :root {
             --primary: #3b82f6;
@@ -66,7 +64,6 @@ fn bench_css_parse(c: &mut Criterion) {
         });
     });
 
-    // Large CSS with many rules
     let large_css = generate_large_css(100);
 
     group.bench_function("large_100_rules", |b| {
@@ -105,7 +102,6 @@ fn generate_large_css(rule_count: usize) -> String {
     css
 }
 
-/// Benchmark style application
 fn bench_style_apply(c: &mut Criterion) {
     let mut group = c.benchmark_group("style_apply");
 
@@ -130,7 +126,6 @@ fn bench_style_apply(c: &mut Criterion) {
     group.finish();
 }
 
-/// Benchmark color operations
 fn bench_color_ops(c: &mut Criterion) {
     let mut group = c.benchmark_group("color_ops");
 
@@ -155,7 +150,7 @@ fn bench_color_ops(c: &mut Criterion) {
     group.finish();
 }
 
-/// Benchmark selector matching
+/// Benchmark `StyleSheet::apply` on a small sheet: the lookup is by exact selector text
 fn bench_selector_match(c: &mut Criterion) {
     let mut group = c.benchmark_group("selector_match");
 
@@ -193,33 +188,32 @@ fn bench_selector_match(c: &mut Criterion) {
     group.finish();
 }
 
-/// Benchmark selector matching with many rules
-/// Tests the performance impact of selector indexing (PR #345)
+/// Benchmark `StyleSheet::apply` in a large sheet. It compares the selector text
+/// of every rule, so the cost grows with the rule count; the cascade's selector
+/// index (PR #345) is not on this path.
 fn bench_selector_indexing(c: &mut Criterion) {
     let mut group = c.benchmark_group("selector_indexing");
 
-    // Generate CSS with many rules to test indexing benefits
     let css = generate_large_css(100);
 
     let sheet = parse_css(&css).unwrap();
     let base = revue::style::Style::default();
 
-    // Matching a specific class should be fast with indexing
+    // One rule matches
     group.bench_function("match_class_in_100_rules", |b| {
         b.iter(|| {
             std::hint::black_box(sheet.apply(".widget-50", &base));
         });
     });
 
-    // Matching element should be fast
+    // No rule matches
     group.bench_function("match_element_in_100_rules", |b| {
         b.iter(|| {
-            // Note: This tests the old API, uses internal matching
             std::hint::black_box(sheet.apply("button", &base));
         });
     });
 
-    // Test with different selector types
+    // The same lookup at growing rule counts
     for rule_count in [10, 50, 100, 500].iter() {
         let css = generate_large_css(*rule_count);
         let sheet = parse_css(&css).unwrap();

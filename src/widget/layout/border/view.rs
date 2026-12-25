@@ -166,7 +166,7 @@ impl Border {
         // Draw horizontal before title
         ctx.set(1, 0, styled(horizontal, fg, bg));
 
-        // Draw title, the way `Buffer::put_str_styled` lays text out
+        // Laid out the way `Buffer::put_str_styled` does it
         let mut x = 2u16;
         for ch in display_title.chars() {
             let w = char_width(ch) as u16;

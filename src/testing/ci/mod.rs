@@ -37,7 +37,6 @@ mod types;
 pub use report::{TestReport, TestResult};
 pub use types::{CiEnvironment, CiProvider};
 
-// Include tests from tests.rs
 #[cfg(test)]
 mod tests {
     use super::super::{CiEnvironment, CiProvider, TestReport, TestResult};
@@ -45,11 +44,8 @@ mod tests {
 
     #[test]
     fn test_ci_environment_detect() {
-        // CI detection should work without panicking
         let ci = CiEnvironment::detect();
-        // Provider name should be non-empty
         assert!(!ci.provider_name().is_empty());
-        // Artifacts dir should be set
         assert!(!ci.artifacts_dir.as_os_str().is_empty());
     }
 
@@ -123,9 +119,7 @@ mod tests {
         assert!(markdown.contains("version"));
     }
 
-    // =========================================================================
     // CiProvider tests
-    // =========================================================================
 
     #[test]
     fn test_ci_provider_equality() {
@@ -156,9 +150,7 @@ mod tests {
         assert_eq!(variants.len(), 8);
     }
 
-    // =========================================================================
     // CiEnvironment tests
-    // =========================================================================
 
     #[test]
     fn test_ci_environment_default() {
@@ -223,9 +215,7 @@ mod tests {
         assert_eq!(cloned.branch, Some("main".to_string()));
     }
 
-    // =========================================================================
     // TestResult tests
-    // =========================================================================
 
     #[test]
     fn test_test_result_passed() {
@@ -282,9 +272,7 @@ mod tests {
         assert!(debug.contains("test_debug"));
     }
 
-    // =========================================================================
     // TestReport tests
-    // =========================================================================
 
     #[test]
     fn test_report_default() {

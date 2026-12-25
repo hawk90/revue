@@ -54,7 +54,6 @@ impl ProgressDemo {
         self.partial_results.clear();
         self.final_result = None;
 
-        // Spawn worker thread
         thread::spawn(move || {
             process_items(sender);
         });
@@ -369,11 +368,9 @@ fn process_items(sender: WorkerSender<String>) {
             }
         }
 
-        // Update progress
         let progress = (i + 1) as f32 / total_items as f32;
         sender.progress(progress);
 
-        // Update status
         sender.status(format!("Processing item {}/{}", i + 1, total_items));
 
         // Simulate work

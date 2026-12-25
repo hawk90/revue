@@ -28,9 +28,7 @@ fn draw(width: u16, f: impl FnOnce(&mut RenderContext) -> u16) -> (Buffer, u16) 
     (buffer, end)
 }
 
-// =========================================================================
 // draw_segments / draw_segments_sep
-// =========================================================================
 
 #[test]
 fn test_draw_segments_empty_returns_start() {
@@ -91,9 +89,7 @@ fn test_draw_segments_sep_multi_char_separator() {
     assert_eq!(buffer.get(4, 0).unwrap().fg, Some(Color::CYAN));
 }
 
-// =========================================================================
 // draw_key_hints
-// =========================================================================
 
 #[test]
 fn test_draw_key_hints_empty() {
@@ -130,9 +126,7 @@ fn test_draw_key_hints_layout_and_styles() {
     assert!(buffer.get(11, 0).unwrap().modifier.contains(Modifier::BOLD));
 }
 
-// =========================================================================
 // metric_color boundaries
-// =========================================================================
 
 fn metric(value: u8, mid: u8, high: u8) -> Color {
     RenderContext::metric_color(value, mid, high, Color::GREEN, Color::YELLOW, Color::RED)
@@ -155,9 +149,7 @@ fn test_metric_color_equal_thresholds_skip_mid() {
     assert_eq!(metric(50, 50, 50), Color::RED);
 }
 
-// =========================================================================
 // Texts wider than u16 (#1607)
-// =========================================================================
 
 /// `draw` in a 10-wide buffer, the context's area 8 wide at x = 2
 fn draw_at_offset(f: impl FnOnce(&mut RenderContext) -> u16) -> (Buffer, u16) {

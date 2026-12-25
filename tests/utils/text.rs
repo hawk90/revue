@@ -11,9 +11,7 @@ use revue::utils::text::{
     truncate, truncate_start, wrap_text,
 };
 
-// =============================================================================
 // char_to_byte_index
-// =============================================================================
 
 #[test]
 fn char_to_byte_index_ascii() {
@@ -46,7 +44,6 @@ fn char_to_byte_index_korean() {
         assert_eq!(char_to_byte_index(s, 2), 6);
     }
     {
-        // Each Korean char is 3 bytes in UTF-8
         let s = "안녕하세요";
         assert_eq!(char_to_byte_index(s, 0), 0);
         assert_eq!(char_to_byte_index(s, 1), 3);
@@ -82,9 +79,7 @@ fn char_to_byte_index_out_of_bounds() {
     }
 }
 
-// =============================================================================
 // char_to_byte_index_with_char
-// =============================================================================
 
 #[test]
 fn char_to_byte_index_with_char_valid() {
@@ -112,9 +107,7 @@ fn char_to_byte_index_with_char_korean() {
     }
 }
 
-// =============================================================================
 // byte_to_char_index
-// =============================================================================
 
 #[test]
 fn byte_to_char_index_ascii() {
@@ -154,7 +147,7 @@ fn byte_to_char_index_mid_char_boundary() {
     {
         // 'é' occupies bytes 1..3; byte 2 is mid-character
         let s = "héllo";
-        // Should snap to previous valid boundary
+        // Snaps to the previous valid boundary
         let result = byte_to_char_index(s, 2);
         assert_eq!(result, 1); // char index of 'é'
     }
@@ -166,9 +159,7 @@ fn byte_to_char_index_mid_char_boundary() {
     }
 }
 
-// =============================================================================
 // char_count
-// =============================================================================
 
 #[test]
 fn char_count_ascii() {
@@ -187,9 +178,7 @@ fn char_count_mixed() {
     assert_eq!(char_count("a😀b"), 3);
 }
 
-// =============================================================================
 // char_slice
-// =============================================================================
 
 #[test]
 fn char_slice_ascii() {
@@ -238,9 +227,7 @@ fn char_slice_end_beyond_len() {
     assert_eq!(char_slice("abc", 1, 100), "bc");
 }
 
-// =============================================================================
 // insert_at_char
-// =============================================================================
 
 #[test]
 fn insert_at_char_beginning() {
@@ -271,9 +258,7 @@ fn insert_at_char_multibyte() {
     assert_eq!(cursor, 2);
 }
 
-// =============================================================================
 // remove_char_at
-// =============================================================================
 
 #[test]
 fn remove_char_at_beginning() {
@@ -311,9 +296,7 @@ fn remove_char_at_multibyte() {
     assert_eq!(s, "녕");
 }
 
-// =============================================================================
 // remove_char_range
-// =============================================================================
 
 #[test]
 fn remove_char_range_middle() {
@@ -353,9 +336,7 @@ fn remove_char_range_korean() {
     }
 }
 
-// =============================================================================
 // truncate
-// =============================================================================
 
 #[test]
 fn truncate_no_change() {
@@ -383,9 +364,7 @@ fn truncate_empty_input() {
     assert_eq!(truncate("", 5), "");
 }
 
-// =============================================================================
 // truncate_start
-// =============================================================================
 
 #[test]
 fn truncate_start_no_change() {
@@ -435,9 +414,7 @@ fn truncate_start_empty_input() {
     assert_eq!(truncate_start("", 5), "");
 }
 
-// =============================================================================
 // center
-// =============================================================================
 
 #[test]
 fn center_shorter_text() {
@@ -448,7 +425,7 @@ fn center_shorter_text() {
 #[test]
 fn center_odd_padding() {
     let result = center("hi", 7);
-    // 5 padding chars: 2 left + 3 right (or vice versa)
+    // 5 padding chars; how they split is not checked
     assert_eq!(result.chars().count(), 7);
     assert!(result.contains("hi"));
 }
@@ -463,9 +440,7 @@ fn center_exact_width() {
     assert_eq!(result, "abc");
 }
 
-// =============================================================================
 // pad_left
-// =============================================================================
 
 #[test]
 fn pad_left_shorter_text() {
@@ -483,9 +458,7 @@ fn pad_left_exact_width() {
     assert_eq!(result, "abc");
 }
 
-// =============================================================================
 // pad_right
-// =============================================================================
 
 #[test]
 fn pad_right_shorter_text() {
@@ -503,9 +476,7 @@ fn pad_right_exact_width() {
     assert_eq!(result, "abc");
 }
 
-// =============================================================================
 // wrap_text
-// =============================================================================
 
 #[test]
 fn wrap_text_empty() {
@@ -557,9 +528,7 @@ fn wrap_text_multiple_words_per_line() {
     assert_eq!(result, vec!["a b c", "d e f"]);
 }
 
-// =============================================================================
 // split_fixed_width
-// =============================================================================
 
 #[test]
 fn split_fixed_width_normal() {
@@ -592,9 +561,7 @@ fn split_fixed_width_width_larger_than_text() {
     assert_eq!(result, vec!["hi"]);
 }
 
-// =============================================================================
 // display_width
-// =============================================================================
 
 #[test]
 fn display_width_ascii() {
@@ -606,7 +573,7 @@ fn display_width_empty() {
 }
 #[test]
 fn display_width_cjk() {
-    // text.rs display_width should now delegate to unicode.rs
+    // Delegates to unicode.rs
     assert_eq!(display_width("한글"), 4); // 2 chars × 2 width
     assert_eq!(display_width("Hello한글"), 9); // 5 + 4
 }
@@ -616,7 +583,7 @@ fn display_width_emoji() {
 }
 #[test]
 fn truncate_cjk() {
-    // truncate should respect display width, not char count
+    // The cut is by display width, not char count
     let result = truncate("안녕하세요", 5);
     // "안녕" = 4 width, "하" would make 6 > 5, so truncate with ellipsis
     assert_eq!(display_width(&result), 5); // "안녕…" = 4 + 1
@@ -649,9 +616,7 @@ fn wrap_text_cjk() {
     }
 }
 
-// =============================================================================
 // repeat_char
-// =============================================================================
 
 #[test]
 fn repeat_char_basic() {
@@ -669,9 +634,7 @@ fn repeat_char_zero() {
     assert_eq!(repeat_char('x', 0), "");
 }
 
-// =============================================================================
 // progress_bar
-// =============================================================================
 
 #[test]
 fn progress_bar_zero() {
@@ -715,9 +678,7 @@ fn progress_bar_clamps_below_0() {
     assert!(result.chars().all(|c| c == '░'));
 }
 
-// =============================================================================
 // progress_bar_precise
-// =============================================================================
 
 #[test]
 fn progress_bar_precise_zero() {
@@ -743,14 +704,12 @@ fn progress_bar_precise_half() {
 }
 #[test]
 fn progress_bar_precise_partial_block() {
-    // 0.1 with width 10 = 1 full block worth, which is 8 eighths
+    // 0.1 of width 10 is one full block (8 eighths); only the length is checked
     let result = progress_bar_precise(0.1, 10);
     assert_eq!(result.chars().count(), 10);
 }
 
-// =============================================================================
 // More cases
-// =============================================================================
 
 #[test]
 fn char_to_byte_index_mixed() {
@@ -760,9 +719,7 @@ fn char_to_byte_index_mixed() {
     assert_eq!(char_to_byte_index(s, 2), 4); // 'b'
 }
 
-// =============================================================================
 // char_to_byte_index_with_char
-// =============================================================================
 
 #[test]
 fn char_to_byte_index_with_char_basic() {
@@ -786,9 +743,7 @@ fn byte_to_char_index_korean() {
     assert_eq!(byte_to_char_index(s, 6), 2);
 }
 
-// =============================================================================
 // char_count
-// =============================================================================
 
 #[test]
 fn char_count_basic() {
@@ -802,9 +757,7 @@ fn char_slice_out_of_bounds_start() {
     assert_eq!(char_slice("hi", 10, 20), "");
 }
 
-// =============================================================================
 // insert_at_char
-// =============================================================================
 
 #[test]
 fn insert_at_char_ascii() {
@@ -830,9 +783,7 @@ fn insert_at_char_at_end() {
     assert_eq!(pos, 4);
 }
 
-// =============================================================================
 // remove_char_at
-// =============================================================================
 
 #[test]
 fn remove_char_at_ascii() {
@@ -858,9 +809,7 @@ fn remove_char_at_out_of_bounds() {
     assert_eq!(s, "abc");
 }
 
-// =============================================================================
 // remove_char_range
-// =============================================================================
 
 #[test]
 fn remove_char_range_basic() {
@@ -876,18 +825,14 @@ fn remove_char_range_noop() {
     assert_eq!(s, "abc");
 }
 
-// =============================================================================
 // truncate
-// =============================================================================
 
 #[test]
 fn truncate_short_text() {
     assert_eq!(truncate("hi", 10), "hi");
 }
 
-// =============================================================================
 // truncate_start
-// =============================================================================
 
 #[test]
 fn truncate_start_short_text() {
@@ -898,7 +843,7 @@ fn truncate_start_short_text() {
 fn truncate_start_long_text() {
     let result = truncate_start("abcdefghij", 5);
     assert!(result.starts_with('…'));
-    assert!(result.len() <= 10); // reasonable length
+    assert!(result.len() <= 10);
 }
 
 #[test]
@@ -906,9 +851,7 @@ fn truncate_start_width_one() {
     assert_eq!(truncate_start("abcdef", 1), "…");
 }
 
-// =============================================================================
 // pad_left / pad_right / center (delegate to unicode utils)
-// =============================================================================
 
 #[test]
 fn pad_left_basic() {
@@ -924,9 +867,7 @@ fn pad_right_basic() {
     assert!(result.starts_with("hi"));
 }
 
-// =============================================================================
 // wrap_text
-// =============================================================================
 
 #[test]
 fn wrap_text_basic() {
@@ -943,9 +884,7 @@ fn wrap_text_with_newlines() {
     assert_eq!(lines[2], "c");
 }
 
-// =============================================================================
 // split_fixed_width
-// =============================================================================
 
 #[test]
 fn split_fixed_width_basic() {
@@ -961,7 +900,7 @@ fn split_fixed_width_larger_than_text() {
 
 #[test]
 fn display_width_korean() {
-    // Korean characters are typically double-width
+    // Korean characters are double-width
     assert_eq!(display_width("가"), 2);
     assert_eq!(display_width("안녕"), 4);
 }
@@ -988,7 +927,7 @@ fn progress_bar_precise_empty() {
 
 #[test]
 fn progress_bar_precise_partial() {
-    // Should use partial block characters for partial fill
+    // The partial block characters are not checked, only that a bar comes out
     let bar = progress_bar_precise(0.3, 10);
     assert!(!bar.is_empty());
 }

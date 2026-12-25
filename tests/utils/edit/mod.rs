@@ -39,9 +39,7 @@ fn key(k: Key) -> KeyEvent {
     KeyEvent::new(k)
 }
 
-// ---------------------------------------------------------------------------
 // Grapheme clusters
-// ---------------------------------------------------------------------------
 
 #[test]
 fn positions_are_grapheme_clusters() {
@@ -100,9 +98,7 @@ fn backspace_and_delete_cross_line_breaks() {
     assert!(!at("ab", p(0, 2)).delete());
 }
 
-// ---------------------------------------------------------------------------
 // Words
-// ---------------------------------------------------------------------------
 
 fn word_stops(text: &str, forward: bool) -> Vec<usize> {
     let mut s = at(
@@ -168,9 +164,7 @@ fn word_deletes_skip_one_space_only() {
     assert_eq!(s.text(), "abcd");
 }
 
-// ---------------------------------------------------------------------------
 // Up and Down
-// ---------------------------------------------------------------------------
 
 #[test]
 fn up_and_down_keep_the_goal_column() {
@@ -236,9 +230,7 @@ fn up_from_the_first_line_and_down_from_the_last_go_to_the_ends() {
     assert_eq!(s.cursor(), p(0, 1));
 }
 
-// ---------------------------------------------------------------------------
 // Selections
-// ---------------------------------------------------------------------------
 
 #[test]
 fn shift_moves_select_and_plain_moves_collapse_to_the_side() {
@@ -266,9 +258,7 @@ fn select_all_and_selected_text_across_lines() {
     assert!(s.is_empty());
 }
 
-// ---------------------------------------------------------------------------
 // Several cursors
-// ---------------------------------------------------------------------------
 
 #[test]
 fn an_edit_applies_at_every_cursor() {
@@ -332,9 +322,7 @@ fn line_commands_take_every_line_a_cursor_touches() {
     assert_eq!(s.text(), "ab");
 }
 
-// ---------------------------------------------------------------------------
 // Undo
-// ---------------------------------------------------------------------------
 
 #[test]
 fn typing_close_together_is_one_undo_step() {
@@ -417,9 +405,7 @@ fn the_history_keeps_its_limit_and_a_new_edit_drops_redo() {
     assert!(!s.can_redo());
 }
 
-// ---------------------------------------------------------------------------
 // Rules for the text
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_single_line_field_keeps_one_line() {
@@ -474,9 +460,7 @@ fn read_only_text_moves_and_selects_but_does_not_change() {
     assert!(!s.undo());
 }
 
-// ---------------------------------------------------------------------------
 // Keys
-// ---------------------------------------------------------------------------
 
 #[test]
 fn the_standard_keys() {
@@ -613,9 +597,7 @@ fn positions_convert_to_char_indices_and_back() {
     assert_eq!(s.pos_at_char(9, 1), EditPos::new(1, 1));
 }
 
-// ---------------------------------------------------------------------------
 // Pairs
-// ---------------------------------------------------------------------------
 
 /// A closed pair goes in at every cursor over the selection, the cursor
 /// between; one undo step with the typing around it, and redo puts the

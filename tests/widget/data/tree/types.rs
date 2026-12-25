@@ -2,9 +2,7 @@
 
 use revue::widget::data::tree::TreeNode;
 
-// =========================================================================
 // Constructor tests
-// =========================================================================
 
 #[test]
 fn test_tree_node_new_with_string() {
@@ -35,9 +33,7 @@ fn test_tree_node_leaf() {
     assert!(!node.expanded);
 }
 
-// =========================================================================
 // Builder method tests
-// =========================================================================
 
 #[test]
 fn test_tree_node_child_single() {
@@ -97,9 +93,7 @@ fn test_tree_node_expanded_default_is_false() {
     assert!(!node.expanded);
 }
 
-// =========================================================================
 // Getter method tests
-// =========================================================================
 
 #[test]
 fn test_tree_node_has_children_true() {
@@ -128,9 +122,7 @@ fn test_tree_node_has_children_nested() {
     assert!(!node.children[0].children[0].has_children());
 }
 
-// =========================================================================
 // Clone tests
-// =========================================================================
 
 #[test]
 fn test_tree_node_clone_simple() {
@@ -191,9 +183,7 @@ fn test_tree_node_clone_independence() {
     assert_eq!(node2.children[0].label, "Modified Child");
 }
 
-// =========================================================================
 // Complex scenarios
-// =========================================================================
 
 #[test]
 fn test_tree_node_deep_hierarchy() {

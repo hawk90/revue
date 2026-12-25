@@ -328,7 +328,8 @@ fn test_timeline_state_after_clear() {
 
     assert!(tl.is_empty());
     assert!(tl.selected_event().is_none());
-    // Configuration should be preserved - verify via render (no panic)
+    // Drawing the emptied timeline must not panic; the kept settings are not
+    // checked
     let mut buffer = Buffer::new(40, 10);
     let area = Rect::new(0, 0, 40, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -377,7 +378,7 @@ fn test_timeline_selection_cleared_on_clear() {
 
 #[test]
 fn test_timeline_multiple_same_orientation_calls() {
-    // Last orientation call wins - verify by rendering
+    // The last call wins
     let tl = Timeline::new()
         .vertical()
         .horizontal()
@@ -385,7 +386,7 @@ fn test_timeline_multiple_same_orientation_calls() {
         .event(TimelineEvent::new("Event 1").timestamp("10:00"))
         .event(TimelineEvent::new("Event 2").timestamp("11:00"));
 
-    // Vertical orientation renders line characters between events
+    // Vertical: a line between the icons
     let mut buffer = Buffer::new(40, 10);
     let area = Rect::new(0, 0, 40, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -396,8 +397,8 @@ fn test_timeline_multiple_same_orientation_calls() {
 
 #[test]
 fn test_timeline_multiple_same_style_calls() {
-    // Last style call wins - verify Minimal has no line characters at icon column
-    // timestamps(false) so icon_x = 0, then line would be at (0, 1) for non-Minimal styles
+    // The last call, Minimal, wins: no line between the icons, which without
+    // timestamps are in column 0
     let tl = Timeline::new()
         .timestamps(false)
         .style(TimelineStyle::Line)
@@ -410,21 +411,20 @@ fn test_timeline_multiple_same_style_calls() {
     let area = Rect::new(0, 0, 40, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
-    // Minimal style should not render line characters between events
     let cell = buffer.get(0, area.y + 1).unwrap();
     assert_ne!(cell.symbol, '│');
 }
 
 #[test]
 fn test_timeline_multiple_timestamps_calls() {
-    // Last timestamps call wins - verify timestamps(true) shows timestamp in render
+    // The last call wins
     let tl = Timeline::new()
         .timestamps(true)
         .timestamps(false)
         .timestamps(true)
         .event(TimelineEvent::new("Event").timestamp("10:00"));
 
-    // timestamps(true) means icon is at x=12 (after timestamp width)
+    // The icon is in column 12, after the timestamps
     let mut buffer = Buffer::new(40, 10);
     let area = Rect::new(0, 0, 40, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -451,7 +451,7 @@ fn test_timeline_multiple_descriptions_calls() {
 
 #[test]
 fn test_timeline_multiple_color_calls() {
-    // Last line_color call wins - verify via render (no panic with the final color)
+    // The last call wins
     let tl = Timeline::new()
         .line_color(Color::RED)
         .line_color(Color::GREEN)
@@ -463,7 +463,6 @@ fn test_timeline_multiple_color_calls() {
     let area = Rect::new(0, 0, 40, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
-    // Line character should have blue color (the last set)
     let line_cell = buffer.get(12, area.y + 1).unwrap();
     assert_eq!(line_cell.fg, Some(Color::BLUE));
 }

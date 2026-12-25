@@ -42,9 +42,7 @@ fn harness(css: &str) -> PipelineHarness {
     PipelineHarness::with_css(css, 20, 6).dom_from_render(true)
 }
 
-// ---------------------------------------------------------------------------
 // Adjacent sibling
-// ---------------------------------------------------------------------------
 
 #[test]
 fn hovering_a_node_restyles_the_one_right_after_it() {
@@ -88,9 +86,7 @@ fn an_adjacent_rule_does_not_reach_past_the_next_sibling() {
     assert_eq!(h.computed_color("c"), None);
 }
 
-// ---------------------------------------------------------------------------
 // General sibling
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_general_sibling_rule_reaches_every_later_sibling() {
@@ -122,9 +118,7 @@ fn a_sibling_rule_never_reaches_backwards() {
     assert_eq!(h.computed_color("b"), None);
 }
 
-// ---------------------------------------------------------------------------
 // Class changes, not just state
-// ---------------------------------------------------------------------------
 
 /// The other way a sibling rule starts matching: the class it keys on appears.
 #[test]
@@ -165,9 +159,7 @@ fn adding_a_class_restyles_the_siblings_after_it() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // Only when it can matter
-// ---------------------------------------------------------------------------
 
 /// A stylesheet with no `+` or `~` must not pay for any of this. Observable
 /// only as "nothing else changed", which is what the rest of the suite covers -

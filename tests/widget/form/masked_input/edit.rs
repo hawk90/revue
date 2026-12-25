@@ -225,7 +225,7 @@ fn typing_over_a_selection_is_allowed_at_max_length() {
     assert_eq!(input.get_value(), "1235");
 }
 
-// ─── Characters as seen (#1298) ─────────────────────────────────────────────
+// Characters as seen (#1298)
 
 /// One mask char per char let the cursor moves show where a letter with its
 /// accent or an emoji sequence was (two bullets in one move); the mask now

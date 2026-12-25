@@ -136,7 +136,6 @@ pub mod status_indicator;
 pub mod tag;
 pub mod text;
 
-// Re-exports for convenience
 // Some functions are exported for public API but may not be used internally
 #[allow(unused_imports)]
 pub use digits::{clock, digits, timer, DigitStyle, Digits};

@@ -60,7 +60,7 @@ impl DragData {
         self.data.downcast_ref::<T>()
     }
 
-    /// Get text data if this is a text drag
+    /// Get the text of a text, file or tree-node drag
     pub fn as_text(&self) -> Option<&str> {
         if matches!(self.type_id, "text" | "file" | "tree_node") {
             self.get::<String>().map(|s| s.as_str())
@@ -94,10 +94,6 @@ impl DragData {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    // =========================================================================
-    // DragData tests
-    // =========================================================================
 
     #[test]
     fn test_drag_data_new() {

@@ -38,9 +38,9 @@ pub struct DiffChange {
     pub op: DiffOp,
     /// The text content
     pub text: String,
-    /// Line number in old text (for line diffs)
+    /// 1-based line number in the old text (word position for a word diff)
     pub old_line: Option<usize>,
-    /// Line number in new text (for line diffs)
+    /// 1-based line number in the new text (word position for a word diff)
     pub new_line: Option<usize>,
 }
 
@@ -95,7 +95,9 @@ impl DiffChange {
 
 /// Compute line-by-line diff between two texts
 ///
-/// Uses the Myers diff algorithm for efficient comparison.
+/// Finds a longest common subsequence. Very large inputs (over 10,000 lines, or
+/// a table over 50 MB) use greedy matching instead, whose diff may be longer
+/// than needed.
 ///
 /// # Example
 ///
@@ -123,7 +125,6 @@ pub fn diff_lines(old: &str, new: &str) -> Vec<DiffChange> {
 /// // Equal("h"), Delete("e"), Insert("a"), Equal("llo")
 /// ```
 pub fn diff_chars(old: &str, new: &str) -> Vec<DiffChange> {
-    // Use LCS-based approach for characters
     diff_chars_simple(old, new)
 }
 
@@ -143,31 +144,26 @@ fn diff_chars_simple(old: &str, new: &str) -> Vec<DiffChange> {
         if lcs_idx < lcs.len() {
             let (lcs_old, lcs_new) = lcs[lcs_idx];
 
-            // Deletions from old
             while old_idx < lcs_old {
                 changes.push(DiffChange::delete(old_chars[old_idx].to_string()));
                 old_idx += 1;
             }
 
-            // Insertions to new
             while new_idx < lcs_new {
                 changes.push(DiffChange::insert(new_chars[new_idx].to_string()));
                 new_idx += 1;
             }
 
-            // Equal character
             changes.push(DiffChange::equal(old_chars[old_idx].to_string()));
             old_idx += 1;
             new_idx += 1;
             lcs_idx += 1;
         } else {
-            // Remaining deletions
             while old_idx < old_chars.len() {
                 changes.push(DiffChange::delete(old_chars[old_idx].to_string()));
                 old_idx += 1;
             }
 
-            // Remaining insertions
             while new_idx < new_chars.len() {
                 changes.push(DiffChange::insert(new_chars[new_idx].to_string()));
                 new_idx += 1;
@@ -175,7 +171,6 @@ fn diff_chars_simple(old: &str, new: &str) -> Vec<DiffChange> {
         }
     }
 
-    // Merge consecutive same-op changes
     merge_changes(changes)
 }
 
@@ -195,18 +190,14 @@ fn longest_common_subsequence<T: Eq + std::hash::Hash>(a: &[T], b: &[T]) -> Vec<
         return vec![];
     }
 
-    // Prevent memory exhaustion from O(m*n) allocation
     if m > MAX_DIFF_SIZE || n > MAX_DIFF_SIZE {
-        // Fall back to simplified algorithm for large inputs
-        // Use heuristic matching instead of full LCS
+        // Too large: greedy matching instead of a full LCS
         return simplified_diff(a, b);
     }
 
-    // Check memory allocation
     let estimated_bytes = (m + 1) * (n + 1) * std::mem::size_of::<usize>();
     let max_bytes = MAX_DIFF_MEMORY_MB * 1024 * 1024;
     if estimated_bytes > max_bytes {
-        // Would allocate too much memory, use simplified diff
         return simplified_diff(a, b);
     }
 
@@ -286,21 +277,18 @@ fn diff_sequences(old: &[&str], new: &[&str]) -> Vec<DiffChange> {
     let mut new_line = 1;
 
     for (lcs_old, lcs_new) in lcs {
-        // Deletions from old
         while old_idx < lcs_old {
             changes.push(DiffChange::delete(old[old_idx]).with_lines(Some(old_line), None));
             old_idx += 1;
             old_line += 1;
         }
 
-        // Insertions to new
         while new_idx < lcs_new {
             changes.push(DiffChange::insert(new[new_idx]).with_lines(None, Some(new_line)));
             new_idx += 1;
             new_line += 1;
         }
 
-        // Equal line
         changes.push(DiffChange::equal(old[old_idx]).with_lines(Some(old_line), Some(new_line)));
         old_idx += 1;
         new_idx += 1;
@@ -308,14 +296,12 @@ fn diff_sequences(old: &[&str], new: &[&str]) -> Vec<DiffChange> {
         new_line += 1;
     }
 
-    // Remaining deletions
     while old_idx < old.len() {
         changes.push(DiffChange::delete(old[old_idx]).with_lines(Some(old_line), None));
         old_idx += 1;
         old_line += 1;
     }
 
-    // Remaining insertions
     while new_idx < new.len() {
         changes.push(DiffChange::insert(new[new_idx]).with_lines(None, Some(new_line)));
         new_idx += 1;
@@ -366,20 +352,17 @@ pub fn format_unified_diff(old: &str, new: &str, old_name: &str, new_name: &str)
     // Find hunks (groups of changes with context)
     let mut i = 0;
     while i < changes.len() {
-        // Skip equal lines until we find a change
         if changes[i].is_equal() {
             i += 1;
             continue;
         }
 
-        // Found a change, start a hunk
         let hunk_start = i.saturating_sub(3); // 3 lines of context before
         let mut hunk_end = i;
 
-        // Find end of hunk
         while hunk_end < changes.len() {
             if changes[hunk_end].is_equal() {
-                // Check if there are more changes after context
+                // A change within the next 3 lines keeps the hunk going
                 let context_end = (hunk_end + 3).min(changes.len());
                 let has_more_changes = changes[hunk_end..context_end].iter().any(|c| !c.is_equal());
                 if !has_more_changes {
@@ -390,7 +373,6 @@ pub fn format_unified_diff(old: &str, new: &str, old_name: &str, new_name: &str)
             hunk_end += 1;
         }
 
-        // Output hunk header
         let old_start = changes[hunk_start].old_line.unwrap_or(1);
         let new_start = changes[hunk_start].new_line.unwrap_or(1);
         let old_count = changes[hunk_start..hunk_end]
@@ -407,7 +389,6 @@ pub fn format_unified_diff(old: &str, new: &str, old_name: &str, new_name: &str)
             old_start, old_count, new_start, new_count
         ));
 
-        // Output hunk lines
         for change in &changes[hunk_start..hunk_end] {
             let prefix = match change.op {
                 DiffOp::Equal => ' ',

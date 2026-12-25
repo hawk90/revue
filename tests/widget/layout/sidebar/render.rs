@@ -12,9 +12,7 @@ use revue::widget::View;
 
 use super::{bar_width, is_blank, render_rows, row, screen, BAR_BG};
 
-// =========================================================================
 // Render edge case tests
-// =========================================================================
 
 #[test]
 fn test_render_sidebar_too_narrow() {
@@ -46,9 +44,7 @@ fn test_render_sidebar_zero_height() {
     assert!(is_blank(&buffer));
 }
 
-// =========================================================================
 // Collapse mode tests
-// =========================================================================
 
 #[test]
 fn test_render_sidebar_expanded_mode() {
@@ -89,9 +85,7 @@ fn test_render_sidebar_auto_mode_expanded() {
     assert_eq!(bar_width(&screen(&sidebar, 30, 10)), 20);
 }
 
-// =========================================================================
 // Header/footer rendering tests
-// =========================================================================
 
 #[test]
 fn test_render_sidebar_with_header() {
@@ -134,9 +128,7 @@ fn test_render_sidebar_header_truncation() {
     assert_eq!(render_rows(&sidebar, 15, 10)[0], " This is a ver│");
 }
 
-// =========================================================================
 // Background rendering tests
-// =========================================================================
 
 #[test]
 fn test_render_sidebar_background() {
@@ -148,14 +140,11 @@ fn test_render_sidebar_background() {
 
     sidebar.render(&mut ctx);
 
-    // Background should be rendered
     let cell = buffer.get(0, 0).unwrap();
     assert_eq!(cell.bg, Some(revue::style::Color::rgb(0, 0, 255)));
 }
 
-// =========================================================================
 // Border rendering tests
-// =========================================================================
 
 #[test]
 fn test_render_sidebar_border() {
@@ -172,9 +161,7 @@ fn test_render_sidebar_border() {
     assert_eq!(bar_width(&buffer), 15);
 }
 
-// =========================================================================
 // Color configuration tests
-// =========================================================================
 
 #[test]
 fn test_render_sidebar_with_colors() {
@@ -210,9 +197,7 @@ fn test_render_sidebar_with_colors() {
     assert_eq!(buffer.get(0, 9).unwrap().bg, Some(black));
 }
 
-// =========================================================================
 // Width constraint tests
-// =========================================================================
 
 #[test]
 fn test_render_sidebar_content_width_clamping() {
@@ -225,9 +210,7 @@ fn test_render_sidebar_content_width_clamping() {
     assert_eq!(bar_width(&buffer), 20);
 }
 
-// =========================================================================
 // Empty sidebar tests
-// =========================================================================
 
 #[test]
 fn test_render_empty_sidebar() {

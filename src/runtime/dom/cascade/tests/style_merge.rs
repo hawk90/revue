@@ -221,8 +221,8 @@ fn every_field_set() -> Style {
     }
 }
 
-/// `merge` used to copy 19 of the 39 fields, so an inline `position`,
-/// `z_index`, `text_align`, `overflow`, ... was dropped.
+/// `merge` copies every field that is set, not only the box model: an inline
+/// `position`, `z_index`, `text_align`, `overflow`, ... must not be dropped.
 #[test]
 fn every_field_that_is_set_overrides() {
     let set = every_field_set();

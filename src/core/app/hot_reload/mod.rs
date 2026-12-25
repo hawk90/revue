@@ -45,13 +45,10 @@ impl Default for HotReloadConfig {
 /// Hot reload watcher
 ///
 /// Dropping it does not wait for the file-system watcher to stop: that is
-/// left to a thread of its own. On macOS, notify 8's watcher stopped by asking
-/// `fseventsd` for the current event id and purging up to it, and waited for
-/// that; with `fseventsd` slow it took many seconds, and the thread that
-/// dropped the `HotReload` (the UI thread, in an app) waited with it
-/// (#1265). notify 9, which watches now, drops the purge (#1323) but still
-/// joins its run-loop thread, which stops and releases the stream in
-/// `fseventsd`, so the drop stays off the calling thread.
+/// left to a thread of its own. On macOS the watcher joins its run-loop
+/// thread, which stops and releases the stream in `fseventsd`; with
+/// `fseventsd` slow that can take seconds, and the dropping thread (the UI
+/// thread, in an app) would wait with it (#1265).
 pub struct HotReload {
     /// Always `Some` until dropped
     watcher: Option<notify::RecommendedWatcher>,
@@ -363,7 +360,6 @@ impl Default for HotReloadBuilder {
 pub fn hot_reload() -> HotReloadBuilder {
     HotReloadBuilder::new()
 }
-// KEEP HERE - Private implementation tests (accesses private fields)
 
 impl Drop for HotReload {
     fn drop(&mut self) {
@@ -521,7 +517,6 @@ mod tests {
     #[test]
     fn test_hot_reload_watch_current_dir() {
         let mut hr = HotReload::new().unwrap();
-        // Watch current directory (always exists)
         let result = hr.watch(".");
         assert!(result.is_ok());
         assert_eq!(hr.watched_paths().len(), 1);
@@ -532,7 +527,6 @@ mod tests {
         let mut hr = HotReload::new().unwrap();
         let _ = hr.watch(".");
         let _ = hr.watch("src");
-        // Both should be tracked
         assert_eq!(hr.watched_paths().len(), 2);
     }
 
@@ -638,7 +632,6 @@ mod tests {
     #[test]
     fn test_hot_reload_watch_null_byte_rejected() {
         let mut hr = HotReload::new().unwrap();
-        // Path with null byte should be rejected
         let result = hr.watch("test\x00file");
         assert!(result.is_err());
     }
@@ -646,7 +639,6 @@ mod tests {
     #[test]
     fn test_hot_reload_watch_path_traversal_rejected() {
         let mut hr = HotReload::new().unwrap();
-        // Attempt to escape current directory should be rejected
         let result = hr.watch("../../../etc/passwd");
         assert!(result.is_err());
     }
@@ -654,7 +646,6 @@ mod tests {
     #[test]
     fn test_hot_reload_watch_absolute_path_outside_rejected() {
         let mut hr = HotReload::new().unwrap();
-        // Absolute path outside project should be rejected
         let result = hr.watch("/etc/passwd");
         assert!(result.is_err());
     }
@@ -662,7 +653,6 @@ mod tests {
     #[test]
     fn test_hot_reload_watch_relative_path_accepted() {
         let mut hr = HotReload::new().unwrap();
-        // Valid relative path within project should be accepted
         let result = hr.watch("src");
         // Only check if src exists, otherwise we expect an error from the watcher
         if std::path::Path::new("src").exists() {
@@ -673,7 +663,6 @@ mod tests {
     #[test]
     fn test_hot_reload_watch_current_dir_accepted() {
         let mut hr = HotReload::new().unwrap();
-        // Current directory should always be accepted
         let result = hr.watch(".");
         assert!(result.is_ok());
     }

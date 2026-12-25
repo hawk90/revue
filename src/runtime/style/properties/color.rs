@@ -87,9 +87,7 @@ impl ColorType {
     /// Transparent (fully transparent black)
     pub const TRANSPARENT: ColorType = ColorType::rgba(0, 0, 0, 0);
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Interaction Color Helpers
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Darken the color by subtracting from RGB components
     ///
@@ -151,7 +149,8 @@ impl ColorType {
         self.scale_rgb(1.0 - pct.clamp(0.0, 1.0))
     }
 
-    /// Lighten by percentage (0.0 to 1.0)
+    /// Lighten by percentage (0.0 to 1.0): each channel is multiplied by
+    /// `1 + pct`, so black stays black
     ///
     /// # Example
     /// ```rust

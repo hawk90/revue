@@ -13,9 +13,7 @@ use revue::widget::{hstack, vstack, DropZone, DropZoneStyle, Stack, Text};
 use super::{fg, render, row, symbol};
 use crate::traits::placement::{assert_same_when_offset, assert_zero_areas_draw_nothing};
 
-// =========================================================================
 // Styles
-// =========================================================================
 
 #[test]
 fn test_drop_zone_style_solid() {
@@ -92,9 +90,7 @@ fn test_drop_zone_style_minimal() {
     zone.set_hovered(true, false);
     assert_eq!(symbol(&render(&zone, 10, 3), 0, 0), '✗');
 }
-// =========================================================================
 // focused / disabled / fg / bg
-// =========================================================================
 
 #[test]
 fn test_drop_zone_fg_colors_the_placeholder() {
@@ -149,9 +145,7 @@ fn test_drop_zone_disabled_reaches_the_dom() {
     h.draw(&zone);
     assert!(h.node_state("dz").is_some_and(|s| s.disabled));
 }
-// =========================================================================
 // Placement and edges
-// =========================================================================
 
 const STYLES: [DropZoneStyle; 4] = [
     DropZoneStyle::Solid,
@@ -224,9 +218,7 @@ fn a_wide_placeholder_is_cut_before_a_glyph_that_does_not_fit() {
     assert_eq!(symbol(&buffer, 8, 1), '│');
 }
 
-// =========================================================================
 // Colors
-// =========================================================================
 
 #[test]
 fn at_rest_the_border_is_grey_and_the_placeholder_light_grey() {
@@ -290,8 +282,8 @@ fn the_highlight_fill_covers_the_background() {
     for (x, y) in [(0, 0), (2, 1), (19, 2)] {
         assert_eq!(bg(&rest, x, y), Some(Color::BLUE), "({x}, {y})");
     }
-    // The verdict's own cells lose the fill (#982); the cells
-    // around it are checked.
+    // Cells around the verdict; its own are checked in
+    // test_drop_zone_highlight_verdict_keeps_the_fill (#982).
     zone.set_hovered(true, true);
     let accept = render(&zone, 20, 3);
     for (x, y) in [(0, 0), (1, 1), (19, 1), (19, 2)] {
@@ -320,9 +312,7 @@ fn the_minimal_indicator_runs_down_every_row_in_the_border_color() {
     assert_eq!(row(&buffer, 2), "│ Drop    ");
 }
 
-// =========================================================================
 // Focus
-// =========================================================================
 
 #[test]
 fn focus_bolds_the_whole_frame_and_nothing_inside() {
@@ -367,9 +357,7 @@ fn a_disabled_zone_is_not_bold_when_focused() {
     assert!(!bold(&buffer, 7, 2));
 }
 
-// =========================================================================
 // Stylesheet
-// =========================================================================
 
 const INK: Color = Color {
     r: 17,
@@ -430,9 +418,7 @@ fn the_builders_and_a_drag_win_over_the_stylesheet() {
     assert_eq!(fg(hovered.buffer(), 0, 0), Some(Color::rgb(100, 200, 100)));
 }
 
-// =========================================================================
 // #1107: small areas, min_height as a lower bound, an explicit grey border
-// =========================================================================
 
 fn rows_of(view: &dyn View, width: u16, height: u16) -> Vec<String> {
     let mut buffer = Buffer::new(width, height);

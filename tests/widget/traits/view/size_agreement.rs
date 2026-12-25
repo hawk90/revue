@@ -83,7 +83,7 @@ fn assert_height_agrees<V: View>(label: &str, view: &V, height: u16, must_show: 
     }
 }
 
-// ==================== Alert ====================
+// Alert
 
 #[test]
 fn alert_height_matches_what_each_variant_paints() {
@@ -119,7 +119,7 @@ fn outlined_alert_is_one_row_per_line_of_text() {
     );
 }
 
-// ==================== Callout ====================
+// Callout
 
 #[test]
 fn callout_height_matches_what_each_variant_paints() {
@@ -176,7 +176,7 @@ fn filled_callout_has_no_top_or_bottom_border_rows() {
     );
 }
 
-// ==================== Card ====================
+// Card
 
 const BORDER_GLYPHS: &[char] = &[
     '┌', '┐', '└', '┘', '╭', '╮', '╰', '╯', '│', '├', '┤', '═', '║', '╔', '╗', '╚', '╝', '┃', '┏',
@@ -243,7 +243,7 @@ fn flat_card_still_takes_an_explicit_border_set_after_it() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╭');
 }
 
-// ==================== EmptyState ====================
+// EmptyState
 
 #[test]
 fn empty_state_height_matches_what_each_variant_paints() {
@@ -281,7 +281,7 @@ fn empty_state_height_matches_what_each_variant_paints() {
     }
 }
 
-// ==================== BigText ====================
+// BigText
 
 #[test]
 fn bigtext_figlet_paints_within_its_height() {
@@ -319,7 +319,7 @@ fn figlet_fonts_render_as_many_lines_as_font_height_says() {
     }
 }
 
-// ==================== Digits ====================
+// Digits
 
 #[test]
 fn digits_height_matches_the_glyph_rows_it_paints() {
@@ -342,7 +342,7 @@ fn digits_height_matches_the_glyph_rows_it_paints() {
     }
 }
 
-// ==================== StatusBar ====================
+// StatusBar
 
 #[test]
 fn status_section_width_counts_terminal_columns() {
@@ -378,7 +378,7 @@ fn status_bar_paints_wide_text_at_the_width_it_reports() {
     assert!(x + 4 <= 20, "right section runs off the edge: {row:?}");
 }
 
-// ==================== measure ====================
+// measure
 //
 // `View::measure` is how a content-sized stack sizes these widgets, so it must
 // answer with the same helpers the tests above hold to what `render` paints.

@@ -48,9 +48,7 @@ fn harness(css: &str) -> PipelineHarness {
     PipelineHarness::with_css(css, 20, 6).dom_from_render(true)
 }
 
-// ---------------------------------------------------------------------------
 // It reaches the node
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_declared_disabled_widget_has_a_disabled_node() {
@@ -78,9 +76,7 @@ fn a_widget_with_no_disabled_notion_reports_none() {
     assert!(h.node_state("hint").is_some_and(|s| !s.disabled));
 }
 
-// ---------------------------------------------------------------------------
 // It follows the view across frames
-// ---------------------------------------------------------------------------
 
 /// The interesting half: unlike the rest of a widget's meta, this really does
 /// change between frames - a form disables its submit button while it
@@ -115,9 +111,7 @@ fn re_enabling_it_reaches_the_node_too() {
     assert!(h.node_state("save").is_some_and(|s| !s.disabled));
 }
 
-// ---------------------------------------------------------------------------
 // What it unlocks
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_disabled_rule_matches_in_the_cascade() {

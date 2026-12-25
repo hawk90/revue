@@ -2,7 +2,9 @@ use std::collections::HashMap;
 
 use super::types::CustomEvent;
 
-/// Application lifecycle event
+/// Application event: a name with string data
+///
+/// revue sends none of the events in this file itself.
 #[derive(Debug, Clone)]
 pub struct AppEvent {
     /// Event name

@@ -2,9 +2,11 @@
 //!
 //! Provides a visual debugging overlay that displays:
 //! - Widget tree hierarchy
-//! - Current styles and computed values
 //! - Performance metrics
 //! - Event log
+//!
+//! It shows what the app records in it: nothing is measured or collected
+//! automatically.
 //!
 //! # Example
 //!
@@ -40,9 +42,7 @@ pub use widget_info::WidgetInfo;
 
 use crate::widget::View;
 
-// =============================================================================
 // Debug Overlay
-// =============================================================================
 
 /// Debug overlay widget
 ///
@@ -154,9 +154,7 @@ impl<V: View> DebugOverlay<V> {
     }
 }
 
-// =============================================================================
 // Global Debug State
-// =============================================================================
 
 use std::sync::atomic::{AtomicBool, Ordering};
 

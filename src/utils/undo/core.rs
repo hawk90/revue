@@ -22,13 +22,10 @@ impl<T> UndoHistory<T> {
     /// This clears the redo stack, as any new action after an undo
     /// invalidates the redo history.
     pub fn push(&mut self, op: T) {
-        // Clear redo stack on new action
         self.redo_stack.clear();
 
-        // Add to undo stack
         self.undo_stack.push_back(op);
 
-        // Enforce max size
         while self.undo_stack.len() > self.max_size {
             self.undo_stack.pop_front();
         }

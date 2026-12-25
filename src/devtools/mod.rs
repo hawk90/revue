@@ -9,6 +9,8 @@
 //! | [`StyleInspector`] | CSS style inspector |
 //! | [`EventLogger`] | Event stream logger |
 //!
+//! The app fills every tool itself: nothing in revue feeds them.
+//!
 //! # Quick Start
 //!
 //! [`DevTools`] is a panel the app mounts itself: revue does not draw it
@@ -85,9 +87,7 @@ pub use types::{DevToolsConfig, DevToolsPosition, DevToolsTab};
 
 use crate::layout::Rect;
 
-// =============================================================================
 // DevTools
-// =============================================================================
 
 /// Main DevTools panel
 pub struct DevTools {
@@ -297,9 +297,7 @@ impl Default for DevTools {
     }
 }
 
-// =============================================================================
 // Tests
-// =============================================================================
 
 #[cfg(test)]
 mod tests {
@@ -573,7 +571,6 @@ mod tests {
     fn test_devtools_getters_mut() {
         let mut devtools = DevTools::new();
 
-        // Test mutable getters
         devtools.inspector_mut();
         devtools.state_mut();
         devtools.styles_mut();

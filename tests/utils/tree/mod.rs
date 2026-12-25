@@ -6,9 +6,7 @@ mod types;
 
 use revue::utils::tree::{tree_chars, Indent, TreeIcons, TreeItem, TreeNav, TreePrefix};
 
-// ========================================================================
 // TreePrefix tests
-// ========================================================================
 
 #[test]
 fn test_tree_prefix_new() {
@@ -94,9 +92,7 @@ fn test_tree_prefix_default() {
     assert_eq!(prefix.depth(), 0);
 }
 
-// ========================================================================
 // Indent tests
-// ========================================================================
 
 #[test]
 fn test_indent_new() {
@@ -127,9 +123,7 @@ fn test_indent_at() {
     assert_eq!(indent.at(4), 12);
 }
 
-// ========================================================================
 // TreeIcons tests
-// ========================================================================
 
 #[test]
 fn test_tree_icons_default() {
@@ -154,9 +148,7 @@ fn test_tree_icons_collapse() {
     assert_eq!(icons.collapse(false), "▼");
 }
 
-// ========================================================================
 // TreeItem tests
-// ========================================================================
 
 #[test]
 fn test_tree_item_new() {
@@ -207,9 +199,7 @@ fn test_tree_item_builder_chain() {
     assert_eq!(item.row_count, 3);
 }
 
-// ========================================================================
 // TreeNav tests
-// ========================================================================
 
 #[test]
 fn test_tree_nav_new() {
@@ -359,7 +349,7 @@ fn test_tree_nav_multi_row_items() {
 
     assert_eq!(nav.selected_row(), 0);
 
-    // Next should move within item first
+    // Next moves within the item first
     nav.next();
     assert_eq!(nav.selected(), 0);
     assert_eq!(nav.selected_row(), 1);
@@ -368,7 +358,7 @@ fn test_tree_nav_multi_row_items() {
     assert_eq!(nav.selected(), 0);
     assert_eq!(nav.selected_row(), 2);
 
-    // Now should move to next item
+    // Past its last row, next moves to the next item
     nav.next();
     assert_eq!(nav.selected(), 1);
     assert_eq!(nav.selected_row(), 0);
@@ -397,7 +387,6 @@ fn test_tree_nav_render_items() {
     let items = nav.render_items();
     assert_eq!(items.len(), 2);
 
-    // First item should be selected
     assert!(items[0].2);
     assert!(!items[1].2);
 }
@@ -421,13 +410,11 @@ fn test_tree_nav_empty() {
     nav.prev_item();
     nav.first();
     nav.last();
-    // Should not crash on empty nav
+    // An empty nav takes every move without a panic
     assert_eq!(nav.selected(), 0);
 }
 
-// ========================================================================
 // tree_chars tests
-// ========================================================================
 
 #[test]
 fn test_tree_chars() {

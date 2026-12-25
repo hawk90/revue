@@ -43,14 +43,13 @@ fn cell_changed(old: &Buffer, new: &Buffer, x: u16, y: u16) -> Option<Cell> {
 }
 
 /// Compute the differences between two buffers within specified dirty regions.
+///
+/// An empty `dirty_rects` compares the whole screen.
 pub fn diff(old: &Buffer, new: &Buffer, dirty_rects: &[Rect]) -> Vec<Change> {
     let mut changes = Vec::new();
 
-    // If there are no dirty regions, there are no changes.
     if dirty_rects.is_empty() {
-        // As a fallback for now, let's compare the whole screen if no rects are given.
-        // This makes sure we don't break rendering logic that doesn't yet produce dirty rects.
-        // The ideal state is that dirty_rects is never empty for a real change.
+        // No rects: the caller does not say what changed, so compare the whole screen
         let full_screen = Rect {
             x: 0,
             y: 0,
@@ -79,9 +78,7 @@ pub fn diff(old: &Buffer, new: &Buffer, dirty_rects: &[Rect]) -> Vec<Change> {
         return changes;
     }
 
-    // A set to keep track of checked cells to avoid redundant comparisons from overlapping rects.
-    // This is more efficient than creating a huge list of changes and then deduping.
-    // Calculate capacity based on actual dirty region area to minimize reallocations.
+    // Cells already compared, so overlapping rects report a change once
     let total_area: usize = dirty_rects
         .iter()
         .map(|r| (r.width as usize) * (r.height as usize))
@@ -89,7 +86,6 @@ pub fn diff(old: &Buffer, new: &Buffer, dirty_rects: &[Rect]) -> Vec<Change> {
     let mut checked_cells = std::collections::HashSet::with_capacity(total_area);
 
     for rect in dirty_rects {
-        // Use saturating_add to prevent overflow near u16::MAX
         let y_end = rect.y.saturating_add(rect.height).min(new.height());
         let x_end = rect.x.saturating_add(rect.width).min(new.width());
 
@@ -134,7 +130,6 @@ mod tests {
         let old = Buffer::new(80, 24);
         let mut new = Buffer::new(80, 24);
 
-        // Make a change at (5, 5)
         if let Some(c) = new.get_mut(5, 5) {
             *c = Cell::new('X');
         }
@@ -142,7 +137,6 @@ mod tests {
         let rect = Rect::new(0, 0, 80, 24);
         let changes = diff(&old, &new, &[rect]);
 
-        // Should have one change
         assert_eq!(changes.len(), 1);
         assert_eq!(changes[0].x, 5);
         assert_eq!(changes[0].y, 5);
@@ -164,7 +158,6 @@ mod tests {
         let old = Buffer::new(80, 24);
         let mut new = Buffer::new(80, 24);
 
-        // Make changes in different regions
         if let Some(c) = new.get_mut(10, 10) {
             *c = Cell::new('A');
         }
@@ -184,7 +177,6 @@ mod tests {
         let old = Buffer::new(80, 24);
         let mut new = Buffer::new(80, 24);
 
-        // Make a single change in the overlap region
         if let Some(c) = new.get_mut(15, 15) {
             *c = Cell::new('X');
         }

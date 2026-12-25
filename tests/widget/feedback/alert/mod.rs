@@ -65,7 +65,7 @@ fn blank(buffer: &Buffer) -> bool {
         .all(|c| c.symbol == ' ' && c.fg.is_none() && c.bg.is_none())
 }
 
-// ==================== Constructor Tests ====================
+// Constructor Tests
 
 #[test]
 fn test_alert_new() {
@@ -81,7 +81,6 @@ fn test_alert_new() {
 #[test]
 fn test_alert_default() {
     let _a = Alert::default();
-    // Private field - just verify it compiles
 
     let a = Alert::default();
     assert!(!a.is_dismissed());
@@ -96,7 +95,7 @@ fn test_alert_helper() {
     );
 }
 
-// ==================== Builder Tests ====================
+// Builder Tests
 
 #[test]
 fn test_alert_title() {
@@ -201,10 +200,9 @@ fn test_alert_no_icon() {
 #[test]
 fn test_alert_custom_icon() {
     let _a = Alert::new("Message").custom_icon('★');
-    // Private field - just verify it compiles
+    // Neither checks the icon: only that the alert still builds, open, with its usual height
 
     let a = Alert::new("Test").custom_icon('★');
-    // The custom icon is used in rendering, but we can verify it doesn't break anything
     assert!(!a.is_dismissed());
     assert_eq!(a.height(), 3); // Filled variant with no title
 }
@@ -253,7 +251,7 @@ fn test_alert_builder_chain() {
     assert_eq!(a.height(), 4);
 }
 
-// ==================== Dismissal Tests ====================
+// Dismissal Tests
 
 #[test]
 fn test_alert_dismiss() {
@@ -284,7 +282,7 @@ fn test_alert_dismiss_not_dismissible() {
     assert!(a.is_dismissed());
 }
 
-// ==================== Key Handling Tests ====================
+// Key Handling Tests
 
 #[test]
 fn test_alert_handle_key_x() {
@@ -333,7 +331,7 @@ fn test_alert_handle_key_other_keys() {
     assert!(!a.is_dismissed());
 }
 
-// ==================== AlertLevel Tests ====================
+// AlertLevel Tests
 
 #[test]
 fn test_alert_level_info() {
@@ -383,13 +381,12 @@ fn test_alert_level_colors() {
     assert_eq!(AlertLevel::Warning.color(), Color::YELLOW);
     assert_eq!(AlertLevel::Error.color(), Color::RED);
 
-    // Test color access through public methods
     let info_color = AlertLevel::Info.color();
     let success_color = AlertLevel::Success.color();
     let warning_color = AlertLevel::Warning.color();
     let error_color = AlertLevel::Error.color();
 
-    // Just verify they return colors (don't compare specific values unless needed)
+    // The four differ from each other
     assert!(info_color != success_color);
     assert!(success_color != warning_color);
     assert!(warning_color != error_color);
@@ -427,7 +424,7 @@ fn test_alert_level_border_colors() {
     assert_ne!(warning_border, error_border);
 }
 
-// ==================== AlertVariant Tests ====================
+// AlertVariant Tests
 
 #[test]
 fn test_alert_variant_default() {
@@ -466,7 +463,7 @@ fn test_alert_variant_all_variants() {
     assert!(row(&minimal, 1).trim().is_empty() && row(&minimal, 2).trim().is_empty());
 }
 
-// ==================== Helper Functions Tests ====================
+// Helper Functions Tests
 
 #[test]
 fn test_alert_helper_function() {
@@ -518,7 +515,7 @@ fn test_alert_error_helper() {
     assert!(row(&b, 1).contains("Error message"));
 }
 
-// ==================== Height Tests ====================
+// Height Tests
 
 #[test]
 fn test_alert_height() {
@@ -562,7 +559,7 @@ fn test_alert_height_dismissed() {
     assert_eq!(dismissed.height(), 0);
 }
 
-// ==================== Rendering Tests ====================
+// Rendering Tests
 
 #[test]
 fn test_alert_render_filled() {
@@ -612,7 +609,6 @@ fn test_alert_render_dismissed() {
     a.dismiss();
     a.render(&mut ctx);
 
-    // Should not render anything
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
 }
 
@@ -740,7 +736,7 @@ fn test_alert_render_minimal_dismiss_button() {
     assert_eq!(buffer.get(39, 0).unwrap().symbol, '×');
 }
 
-// ==================== CSS Integration Tests ====================
+// CSS Integration Tests
 
 #[test]
 fn test_alert_builder_id() {
@@ -786,7 +782,7 @@ fn test_alert_color_builders() {
     assert_eq!(both.get(4, 0).unwrap().fg, Some(Color::RED));
 }
 
-// ==================== Edge Cases ====================
+// Edge Cases
 
 #[test]
 fn test_alert_empty_message() {
@@ -973,7 +969,6 @@ fn test_alert_disabled_rendering() {
 
 #[test]
 fn test_alert_builder_pattern() {
-    // Test that we can create and configure an alert using only public methods
     let a = Alert::new("Test message")
         .title("My Title")
         .level(AlertLevel::Error)
@@ -981,14 +976,12 @@ fn test_alert_builder_pattern() {
         .dismissible(true)
         .icon(false);
 
-    // Test public methods
     assert!(!a.is_dismissed());
     assert_eq!(a.height(), 2); // Title + message; outlined has no top/bottom border
 }
 
 #[test]
 fn test_alert_level_builder_methods() {
-    // Test the builder methods for AlertLevel
     let info = Alert::info("Info message");
     assert!(!info.is_dismissed());
 
@@ -1006,21 +999,17 @@ fn test_alert_level_builder_methods() {
 fn test_alert_state_methods() {
     let mut a = Alert::new("Test");
 
-    // Test initial state
     assert!(!a.is_dismissed());
 
-    // Test dismiss
     a.dismiss();
     assert!(a.is_dismissed());
 
-    // Test reset
     a.reset();
     assert!(!a.is_dismissed());
 }
 
 #[test]
 fn test_alert_height_calculations() {
-    // Test height calculations using only public methods
     let a1 = Alert::new("Message").variant(AlertVariant::Filled);
     assert_eq!(a1.height(), 3);
 
@@ -1042,22 +1031,19 @@ fn test_alert_height_calculations() {
 fn test_alert_key_handling() {
     let mut a = Alert::new("Test").dismissible(true);
 
-    // Test that non-dismiss keys don't work
+    // A key that does not dismiss is not taken
     assert!(!a.handle_key(&Key::Char('a')));
     assert!(!a.is_dismissed());
 
-    // Test dismiss keys
     assert!(a.handle_key(&Key::Char('x')));
     assert!(a.is_dismissed());
 
-    // Reset for next test
     a.reset();
     assert!(!a.is_dismissed());
 
     assert!(a.handle_key(&Key::Char('X')));
     assert!(a.is_dismissed());
 
-    // Reset for next test
     a.reset();
     assert!(!a.is_dismissed());
 
@@ -1067,7 +1053,6 @@ fn test_alert_key_handling() {
 
 #[test]
 fn test_alert_helper_functions() {
-    // Test the public helper functions
     let a = alert("Helper message");
     assert!(!a.is_dismissed());
     assert_eq!(a.height(), 3); // Default is Filled variant with no title

@@ -4,7 +4,7 @@
 //!
 //! # Features
 //!
-//! - Automatic state snapshot recording
+//! - State snapshots, taken with `record` and `record_action`
 //! - Step forward/backward through history
 //! - Jump to specific snapshot
 //! - Action/event log with timestamps

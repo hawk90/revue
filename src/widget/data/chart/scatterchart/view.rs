@@ -59,7 +59,6 @@ impl View for ScatterChart {
             return;
         }
 
-        // Render components using shared functions
         // The grid on the nice ticks the labels are on (#1691)
         let columns: Vec<u16> =
             x_axis_points(x_range, self.x_axis.ticks, (0, chart_area.width - 1), 1)
@@ -116,7 +115,6 @@ impl View for ScatterChart {
             );
         }
 
-        // Render legend using shared function
         render_legend_in(ctx, rel_area, &self.legend, &legend_items, chrome);
     }
 }

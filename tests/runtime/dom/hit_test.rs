@@ -1,9 +1,8 @@
 //! Contracts for hit testing and pointer-driven `:hover`.
 //!
 //! The paint pass records where every node landed; the event loop asks that
-//! record what is under the mouse and moves `:hover` there. Before this, no
-//! production code path ever called `set_hover`, so `:hover` rules matched
-//! nothing in a running application - they were only reachable from tests.
+//! record what is under the mouse and moves `:hover` there. Without that,
+//! `:hover` rules match nothing in a running application.
 //!
 //! Why the paint record rather than the layout engine's rects:
 //! <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/findings-layout.md>.
@@ -45,9 +44,7 @@ fn harness(css: &str) -> PipelineHarness {
     PipelineHarness::with_css(css, 20, 6).dom_from_render(true)
 }
 
-// ---------------------------------------------------------------------------
 // The hit test answers
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_point_resolves_to_the_widget_painted_there() {
@@ -94,9 +91,7 @@ fn a_widget_reports_where_it_was_painted() {
     assert_eq!(rect.height, 2);
 }
 
-// ---------------------------------------------------------------------------
 // The pointer drives `:hover`
-// ---------------------------------------------------------------------------
 
 #[test]
 fn moving_the_pointer_moves_hover() {
@@ -270,9 +265,7 @@ fn a_hover_rule_reaches_a_sibling_of_the_hovered_widget() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // The event loop
-// ---------------------------------------------------------------------------
 
 /// Everything above drives the hit test directly. This drives `handle_event`,
 /// which is the part that used to drop `Event::Mouse` on the floor.
@@ -313,9 +306,7 @@ fn a_mouse_event_that_changes_nothing_asks_for_no_redraw() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // Scope
-// ---------------------------------------------------------------------------
 
 /// Without the render traversal no node below the root is associated with an
 /// area, so there is nothing to hit-test and nothing to hover.

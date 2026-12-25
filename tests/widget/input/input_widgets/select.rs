@@ -33,7 +33,7 @@ fn screen(view: &impl View, width: u16, height: u16) -> Vec<String> {
     rows_of(&draw(view, width, height))
 }
 
-// ==================== Constructor Tests ====================
+// Constructor Tests
 
 #[test]
 fn test_select_new() {
@@ -56,7 +56,7 @@ fn test_select_helper() {
     assert_eq!(s.len(), 1);
 }
 
-// ==================== Builder Tests ====================
+// Builder Tests
 
 #[test]
 fn test_select_with_options() {
@@ -154,7 +154,7 @@ fn test_select_builder_chain() {
     assert_eq!(buffer.get(2, 1).unwrap().bg, Some(Color::BLUE));
     assert_eq!(buffer.get(2, 0).unwrap().bg, Some(Color::BLACK));
 }
-// ==================== Navigation Tests ====================
+// Navigation Tests
 
 #[test]
 fn test_select_navigation() {
@@ -168,10 +168,10 @@ fn test_select_navigation() {
     s.select_next();
     assert_eq!(s.selected_index(), 2);
 
-    s.select_next(); // Wraps around
+    s.select_next();
     assert_eq!(s.selected_index(), 0);
 
-    s.select_prev(); // Wraps around backward
+    s.select_prev();
     assert_eq!(s.selected_index(), 2);
 
     s.select_first();
@@ -196,13 +196,13 @@ fn test_select_navigation_single() {
     let mut s = Select::new().option("Only");
 
     s.select_next();
-    assert_eq!(s.selected_index(), 0); // Wraps to self
+    assert_eq!(s.selected_index(), 0);
 
     s.select_prev();
-    assert_eq!(s.selected_index(), 0); // Wraps to self
+    assert_eq!(s.selected_index(), 0);
 }
 
-// ==================== Toggle Tests ====================
+// Toggle Tests
 
 #[test]
 fn test_select_toggle() {
@@ -222,27 +222,23 @@ fn test_select_toggle() {
     assert!(!s.is_open());
 }
 
-// ==================== Key Handling Tests ====================
+// Key Handling Tests
 
 #[test]
 fn test_select_handle_key() {
     let mut s = Select::new().options(vec!["X", "Y", "Z"]).focused(true);
 
-    // Toggle open
     s.handle_key(&Key::Enter);
     assert!(s.is_open());
 
-    // Navigate down
     let changed = s.handle_key(&Key::Down);
     assert!(changed);
     assert_eq!(s.selected_index(), 1);
 
-    // Navigate up
     let changed = s.handle_key(&Key::Up);
     assert!(changed);
     assert_eq!(s.selected_index(), 0);
 
-    // Close with Escape
     s.handle_key(&Key::Escape);
     assert!(!s.is_open());
 }
@@ -251,7 +247,7 @@ fn test_select_handle_key() {
 fn test_select_handle_key_closed() {
     let mut s = Select::new().options(vec!["A", "B"]).focused(true);
 
-    // Enter should open when closed (returns false but state changes)
+    // Returns false, but opens
     s.handle_key(&Key::Enter);
     assert!(s.is_open());
 }
@@ -260,7 +256,6 @@ fn test_select_handle_key_closed() {
 fn test_select_handle_key_space_toggle() {
     let mut s = Select::new().options(vec!["A", "B"]).focused(true);
 
-    // Space should toggle when not searchable
     s.handle_key(&Key::Char(' '));
     assert!(s.is_open());
 
@@ -275,11 +270,9 @@ fn test_select_key_navigation_with_jk() {
         .focused(true);
     s.open();
 
-    // Test j key (down)
     s.handle_key(&Key::Char('j'));
     assert_eq!(s.selected_index(), 1);
 
-    // Test k key (up)
     s.handle_key(&Key::Char('k'));
     assert_eq!(s.selected_index(), 0);
 }
@@ -291,16 +284,14 @@ fn test_select_home_end_keys() {
         .focused(true);
     s.open();
 
-    // Test End key
     s.handle_key(&Key::End);
     assert_eq!(s.selected_index(), 4);
 
-    // Test Home key
     s.handle_key(&Key::Home);
     assert_eq!(s.selected_index(), 0);
 }
 
-// ==================== Rendering Tests ====================
+// Rendering Tests
 
 #[test]
 fn test_select_render_closed() {
@@ -314,7 +305,6 @@ fn test_select_render_closed() {
 
     s.render(&mut ctx);
 
-    // Should show arrow
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '▼');
 }
 
@@ -329,9 +319,8 @@ fn test_select_render_open() {
 
     s.render(&mut ctx);
 
-    // Should show up arrow when open
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '▲');
-    // First option should have selection indicator
+    // The selected option's marker
     assert_eq!(buffer.get(0, 1).unwrap().symbol, '›');
 }
 
@@ -363,7 +352,7 @@ fn test_select_render_too_narrow() {
         "{rows:#?}"
     );
 }
-// ==================== Value Tests ====================
+// Value Tests
 
 #[test]
 fn test_select_empty_value() {
@@ -397,7 +386,7 @@ fn test_select_is_empty() {
     assert!(!s.is_empty());
 }
 
-// ==================== Search Tests ====================
+// Search Tests
 
 #[test]
 fn test_select_searchable_filter() {
@@ -408,16 +397,13 @@ fn test_select_searchable_filter() {
     assert!(s.is_searchable());
     assert_eq!(s.query(), "");
 
-    // Set query
     s.set_query("ap");
     assert_eq!(s.query(), "ap");
 
-    // Should filter to Apple and Apricot
     assert_eq!(s.visible_count(), 2);
     assert!(s.filtered_options().contains(&0)); // Apple
     assert!(s.filtered_options().contains(&1)); // Apricot
 
-    // Clear query
     s.clear_query();
     assert_eq!(s.query(), "");
     assert_eq!(s.visible_count(), 5);
@@ -430,7 +416,6 @@ fn test_select_searchable_empty() {
         .searchable(true);
 
     s.set_query("xyz");
-    // No matches - should result in 0 visible
     assert_eq!(s.visible_count(), 0);
 }
 
@@ -441,7 +426,6 @@ fn test_select_searchable_all_match() {
         .searchable(true);
 
     s.set_query("a");
-    // All contain 'a'
     assert_eq!(s.visible_count(), 3);
 }
 
@@ -451,24 +435,21 @@ fn test_select_fuzzy_filter() {
         .options(vec!["Save File", "Open File", "Close Window", "Save As"])
         .searchable(true);
 
-    // Fuzzy match "sf" -> "Save File"
+    // "sf" as in "Save File"
     s.set_query("sf");
     assert!(s.filtered_options().contains(&0)); // Save File
-    assert!(!s.filtered_options().contains(&1)); // Open File - no match
-    assert!(!s.filtered_options().contains(&2)); // Close Window - no 'f' in right order
+    assert!(!s.filtered_options().contains(&1)); // Open File: no match
+    assert!(!s.filtered_options().contains(&2)); // Close Window: no 'f' after the 's'
 }
 
 #[test]
 fn test_select_get_match() {
     let mut s = Select::new().options(vec!["Hello World"]).searchable(true);
 
-    // No match when no query
     assert!(s.get_match("Hello World").is_none());
 
-    // Set query
     s.set_query("hw");
 
-    // Should have match with indices
     let m = s.get_match("Hello World");
     assert!(m.is_some());
     let m = m.unwrap();
@@ -483,28 +464,23 @@ fn test_select_searchable_keys() {
         .searchable(true)
         .focused(true);
 
-    // Open
     s.handle_key(&Key::Enter);
     assert!(s.is_open());
 
-    // Type 'a'
     s.handle_key(&Key::Char('a'));
     assert_eq!(s.query(), "a");
-    assert_eq!(s.visible_count(), 2); // Apple and Banana (both have 'a')
+    assert_eq!(s.visible_count(), 2);
 
-    // Type 'p' -> "ap" only matches Apple
     s.handle_key(&Key::Char('p'));
     assert_eq!(s.query(), "ap");
-    assert_eq!(s.visible_count(), 1); // Only Apple
+    assert_eq!(s.visible_count(), 1);
 
-    // Backspace
     s.handle_key(&Key::Backspace);
     assert_eq!(s.query(), "a");
 
-    // Close and clear
     s.handle_key(&Key::Escape);
     assert!(!s.is_open());
-    assert_eq!(s.query(), ""); // Query cleared on close
+    assert_eq!(s.query(), "");
 }
 
 #[test]
@@ -519,13 +495,11 @@ fn test_select_filtered_navigation() {
 
     assert_eq!(s.visible_count(), 2);
 
-    // Navigate down in filtered results
     s.handle_key(&Key::Down);
-    // Selection should move to next filtered item
+    // Only must not panic; where the selection goes is checked in
+    // test_select_selection_after_search
 
-    // Navigate up in filtered results
     s.handle_key(&Key::Up);
-    // Selection should move to previous filtered item
 }
 
 #[test]
@@ -566,7 +540,7 @@ fn test_select_many_options() {
     assert_eq!(s.len(), 50);
 }
 
-// ==================== CSS Integration Tests ====================
+// CSS Integration Tests
 
 #[test]
 fn test_select_css_id() {
@@ -617,35 +591,28 @@ fn test_select_styled_view() {
 
 #[test]
 fn test_select_selection_utility() {
-    // Test that Selection utility is properly integrated
     let mut s = Select::new().options(vec!["A", "B", "C"]);
 
-    // Test selection state
     assert_eq!(s.selected_index(), 0);
 
-    // Test select_next uses Selection
     s.select_next();
     assert_eq!(s.selected_index(), 1);
 
-    // Test wrap-around via Selection
     s.select_next();
     s.select_next();
-    assert_eq!(s.selected_index(), 0); // Wrapped
+    assert_eq!(s.selected_index(), 0);
 
-    // Test select_prev uses Selection
     s.select_prev();
-    assert_eq!(s.selected_index(), 2); // Wrapped back
+    assert_eq!(s.selected_index(), 2);
 
-    // Test select_first uses Selection
     s.select_first();
     assert_eq!(s.selected_index(), 0);
 
-    // Test select_last uses Selection
     s.select_last();
     assert_eq!(s.selected_index(), 2);
 }
 
-// ==================== Additional Search Edge Cases ====================
+// Search edge cases
 
 #[test]
 fn test_select_search_case_insensitive() {
@@ -654,7 +621,7 @@ fn test_select_search_case_insensitive() {
         .searchable(true);
 
     s.set_query("a");
-    // Should match both Apple and BANANA
+    // Case does not matter; only that something matches is checked
     assert!(s.visible_count() >= 1);
 }
 
@@ -665,7 +632,6 @@ fn test_select_search_with_spaces() {
         .searchable(true);
 
     s.set_query("red a");
-    // Should match "Red Apple"
     assert_eq!(s.visible_count(), 1);
 }
 
@@ -676,7 +642,7 @@ fn test_select_search_numbers() {
         .searchable(true);
 
     s.set_query("1");
-    // Should match both "Option 1" and "Option 10"
+    // At least the two; the exact count is not checked
     assert!(s.visible_count() >= 2);
 }
 
@@ -687,7 +653,6 @@ fn test_select_search_empty_query() {
         .searchable(true);
 
     s.set_query("");
-    // Empty query should show all
     assert_eq!(s.visible_count(), 3);
 }
 
@@ -713,7 +678,7 @@ fn test_select_search_backspace_empty_query() {
     assert_eq!(s.visible_count(), 2);
 }
 
-// ==================== Additional Rendering Tests ====================
+// Rendering tests
 
 #[test]
 fn test_select_render_with_colors() {
@@ -738,7 +703,7 @@ fn test_select_render_with_placeholder() {
     let s = Select::new().placeholder("Select an option...");
     s.render(&mut ctx);
 
-    // Should show placeholder text
+    // Any part of the placeholder is enough to pass
     let text: String = (0..30)
         .filter_map(|x| buffer.get(x, 0).map(|c| c.symbol))
         .collect();
@@ -779,21 +744,21 @@ fn test_select_render_selected_highlight() {
     assert_eq!(rows[2].trim_end(), "› Banana");
     assert_eq!(rows[3].trim_end(), "  Cherry");
 }
-// ==================== State Transition Edge Cases ====================
+// State Transition Edge Cases
 #[test]
 fn test_select_selected_out_of_bounds() {
     let s = Select::new().options(vec!["A", "B"]).selected(5);
-    // Should clamp to valid range or handle gracefully
+    // Clamped; only the range is checked, not the index
     assert!(s.selected_index() < s.len());
 }
 
 #[test]
 fn test_select_selected_negative() {
-    // Test with various selections
+    // Despite the name, only selections in range
     let s0 = Select::new().options(vec!["A", "B", "C"]).selected(0);
     let s1 = Select::new().options(vec!["A", "B", "C"]).selected(1);
     let s2 = Select::new().options(vec!["A", "B", "C"]).selected(2);
-    // All should be valid
+    // Only the range is checked, not the index
     assert!(s0.selected_index() < 3);
     assert!(s1.selected_index() < 3);
     assert!(s2.selected_index() < 3);
@@ -806,7 +771,6 @@ fn test_select_toggle_multiple_times() {
     for _ in 0..10 {
         s.toggle();
     }
-    // After 10 toggles (even number), should be closed
     assert!(!s.is_open());
 }
 
@@ -824,7 +788,7 @@ fn test_select_open_close_with_keys() {
     assert!(s.is_open());
 
     s.handle_key(&Key::Enter);
-    assert!(!s.is_open()); // Enter when open closes it
+    assert!(!s.is_open());
 }
 
 #[test]
@@ -846,7 +810,7 @@ fn test_select_navigation_preserves_selection() {
     assert_eq!(s.selected_index(), 4);
 }
 
-// ==================== Key Handling Edge Cases ====================
+// Key Handling Edge Cases
 
 #[test]
 fn test_select_handle_key_all_arrow_keys() {
@@ -863,10 +827,10 @@ fn test_select_handle_key_all_arrow_keys() {
     assert_eq!(s.selected_index(), 1);
 
     s.handle_key(&Key::Left);
-    // Left might not change selection in dropdown
+    // Only must not panic; what Left does is not checked
 
     s.handle_key(&Key::Right);
-    // Right might not change selection in dropdown
+    // Only must not panic; what Right does is not checked
 }
 
 #[test]
@@ -894,14 +858,14 @@ fn test_select_handle_key_tab() {
 fn test_select_handle_key_unknown_chars() {
     let mut s = Select::new().options(vec!["A", "B"]).focused(true);
     s.open();
-    // Unknown characters should be ignored when not searchable
+    // Not searchable: unbound letters are not handled
     assert!(!s.handle_key(&Key::Char('x')));
     assert!(!s.handle_key(&Key::Char('z')));
     assert_eq!(s.selected_index(), 0);
     assert_eq!(s.query(), "");
     assert!(s.is_open());
 }
-// ==================== Placeholder Edge Cases ====================
+// Placeholder Edge Cases
 
 #[test]
 fn test_select_placeholder_with_options() {
@@ -909,7 +873,7 @@ fn test_select_placeholder_with_options() {
         .placeholder("Choose...")
         .options(vec!["A", "B"]);
 
-    // Options should override placeholder
+    // The option's text, not the placeholder
     assert_eq!(s.value(), Some("A"));
 }
 
@@ -935,7 +899,7 @@ fn test_select_placeholder_very_long() {
         "▼ This is a very long placeholder text t"
     );
 }
-// ==================== Options Edge Cases ====================
+// Options Edge Cases
 
 #[test]
 fn test_select_options_with_quotes() {
@@ -969,7 +933,7 @@ fn test_select_options_with_emojis() {
     assert_eq!(s.value(), Some("🍎 Apple"));
 }
 
-// ==================== Selection Edge Cases ====================
+// Selection Edge Cases
 
 #[test]
 fn test_select_select_at_bounds() {
@@ -1011,7 +975,7 @@ fn test_select_selection_after_clear_search() {
     assert_eq!(s.value(), Some("Apricot"));
     assert_eq!(s.filtered_options(), &[0, 1, 2]);
 }
-// ==================== Search Edge Cases ====================
+// Search Edge Cases
 
 #[test]
 fn test_select_search_special_chars() {
@@ -1039,11 +1003,11 @@ fn test_select_search_leading_trailing_spaces() {
         .searchable(true);
 
     s.set_query("Apple");
-    // Should find " Apple" despite leading space
+    // Found despite the leading space
     assert!(s.visible_count() >= 1);
 }
 
-// ==================== Rendering Edge Cases ====================
+// Rendering Edge Cases
 
 #[test]
 fn test_select_render_with_scroll() {
@@ -1072,7 +1036,7 @@ fn test_select_render_closed_after_open() {
     assert_eq!(rows[0].trim_end(), "▼ A");
     assert!(rows[1..].iter().all(|r| r.trim().is_empty()));
 }
-// ==================== Width Edge Cases ====================
+// Width Edge Cases
 
 #[test]
 fn test_select_very_narrow_width() {
@@ -1091,7 +1055,7 @@ fn test_select_zero_width() {
     let s = Select::new().option("Apple").width(0);
     assert_eq!(screen(&s, 40, 2)[0].trim_end(), "▼ A");
 }
-// ==================== Combined Feature Tests ====================
+// Combined Feature Tests
 
 #[test]
 fn test_select_searchable_with_placeholder() {
@@ -1130,7 +1094,7 @@ fn test_select_with_all_builder_options() {
         .selected_style(Color::CYAN, Color::BLUE)
         .highlight_fg(Color::YELLOW);
 
-    // Just verify it compiles and works
+    // Only the selection is checked
     assert_eq!(s.selected_index(), 1);
 }
 
@@ -1185,7 +1149,7 @@ mod snapshots {
     }
 }
 
-// ==================== Dropdown scrolling (#882) ====================
+// Dropdown scrolling (#882)
 
 fn fifteen() -> Select {
     Select::new()
@@ -1246,7 +1210,7 @@ fn test_select_dropdown_end_and_home() {
     assert_eq!(dropdown(&s), (labels(1..=10), Some(0)));
 }
 
-// ==================== #1002 ====================
+// #1002
 
 #[test]
 fn select_moves_stay_within_the_search() {
@@ -1271,7 +1235,7 @@ fn select_builder_order_keeps_the_selection() {
     assert_eq!(s.value(), Some("C")); // "A" before
 }
 
-// ==================== Search field (#985) ====================
+// Search field (#985)
 
 fn searching() -> Select {
     let mut s = Select::new()

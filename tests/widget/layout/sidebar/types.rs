@@ -2,9 +2,7 @@
 
 use revue::widget::{CollapseMode, SidebarItem, SidebarSection};
 
-// =========================================================================
 // SidebarItem::new tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_item_new() {
@@ -30,9 +28,7 @@ fn test_sidebar_item_new_with_strings() {
     assert_eq!(item.label, "My Label");
 }
 
-// =========================================================================
 // SidebarItem builder methods tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_item_icon() {
@@ -99,9 +95,7 @@ fn test_sidebar_item_chain() {
     assert!(item.expanded);
 }
 
-// =========================================================================
 // SidebarItem::has_children tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_item_has_children_true() {
@@ -132,9 +126,7 @@ fn test_sidebar_item_nested_children() {
     assert!(!parent.children[0].children[0].has_children());
 }
 
-// =========================================================================
 // SidebarSection::new tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_section_new_no_title() {
@@ -150,9 +142,7 @@ fn test_sidebar_section_new_empty() {
     assert!(section.items.is_empty());
 }
 
-// =========================================================================
 // SidebarSection::titled tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_section_titled() {
@@ -174,9 +164,7 @@ fn test_sidebar_section_titled_empty_items() {
     assert!(section.items.is_empty());
 }
 
-// =========================================================================
 // CollapseMode tests
-// =========================================================================
 
 #[test]
 fn test_collapse_mode_default_is_expanded() {
@@ -192,9 +180,7 @@ fn test_collapse_mode_partial_eq() {
     assert_ne!(CollapseMode::Expanded, CollapseMode::Collapsed);
 }
 
-// =========================================================================
 // FlattenedItem tests
-// =========================================================================
 
 #[test]
 fn test_flattened_item_section() {
@@ -240,9 +226,7 @@ fn test_flattened_item_item_depth_zero() {
     }
 }
 
-// =========================================================================
 // SidebarItem Clone tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_item_clone() {
@@ -252,9 +236,7 @@ fn test_sidebar_item_clone() {
     assert_eq!(item1.icon, item2.icon);
 }
 
-// =========================================================================
 // SidebarSection Clone tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_section_clone() {
@@ -264,9 +246,7 @@ fn test_sidebar_section_clone() {
     assert_eq!(section1.items.len(), section2.items.len());
 }
 
-// =========================================================================
 // Integration tests
-// =========================================================================
 
 #[test]
 fn test_sidebar_item_complete() {

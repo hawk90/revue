@@ -4,9 +4,7 @@ use super::JsonViewer;
 use crate::widget::data::json_viewer::types::JsonNode;
 
 impl JsonViewer {
-    // ─────────────────────────────────────────────────────────────────────────
     // Navigation
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Move selection down
     pub fn select_down(&mut self) {
@@ -45,9 +43,7 @@ impl JsonViewer {
             .move_by(delta, places.len(), |i| places[i].clone());
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Expand/Collapse
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Toggle selected node expansion
     pub fn toggle(&mut self) {

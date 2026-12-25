@@ -1,9 +1,6 @@
-//! Tree navigation: non-selectable nodes, the multi-selection, keys, and an
-//! empty tree
-//!
-//! Only behaviour that holds today is asserted. The multi-selection and the
-//! matches drifting after expand/collapse (#859, #975) and the view not
-//! following the selection (#973) are left to their issues.
+//! Tree navigation: non-selectable nodes, the multi-selection, keys, an empty
+//! tree, and the selection, matches and view when the rows change (#859,
+//! #973)
 
 use revue::event::Key;
 use revue::widget::data::tree::{Tree, TreeNode};
@@ -14,9 +11,7 @@ fn leaf(label: &str) -> TreeNode {
     TreeNode::new(label).id(label)
 }
 
-// =========================================================================
 // Empty input
-// =========================================================================
 
 #[test]
 fn test_tree_empty_ignores_every_action() {
@@ -58,9 +53,7 @@ fn test_tree_empty_searchable_takes_a_query_and_finds_nothing() {
     assert!(!tree.handle_key(&Key::Down));
 }
 
-// =========================================================================
 // Non-selectable nodes
-// =========================================================================
 
 /// A, (B not selectable), C
 fn with_gap() -> Tree {
@@ -124,9 +117,7 @@ fn test_tree_all_non_selectable_up_and_down_stay_put() {
     assert_eq!(tree.selected_index(), 0);
 }
 
-// =========================================================================
 // Multi-selection
-// =========================================================================
 
 #[test]
 fn test_tree_toggle_select_adds_and_removes() {
@@ -179,9 +170,7 @@ fn test_tree_on_select_reports_the_toggled_node() {
     assert_eq!(*seen.borrow(), ["A", "B", "B"]);
 }
 
-// =========================================================================
 // Keys
-// =========================================================================
 
 #[test]
 fn test_tree_space_toggles_selection_in_multi_select_and_expands_otherwise() {
@@ -228,9 +217,7 @@ fn test_tree_key_results_report_changes_only() {
     assert!(!tree.handle_key(&Key::Char('x')));
 }
 
-// =========================================================================
 // Selection by node, search, scroll (#859, #979, #973)
-// =========================================================================
 
 /// The multi-selection was kept as row numbers, so expanding a node above
 /// it moved it to other nodes (#859).

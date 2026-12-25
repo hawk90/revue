@@ -18,7 +18,8 @@
 //! | Widget | Description | Constructor |
 //! |--------|-------------|-------------|
 //! | [`Grid`] | CSS Grid layout | [`grid()`] |
-//! | [`Splitter`] | Resizable split panes | [`hsplit()`][hsplit], [`vsplit()`][vsplit] |
+//! | [`Splitter`] | Split panes resized with the keyboard | [`splitter()`] |
+//! | [`HSplit`], [`VSplit`] | Two panes at a set ratio | [`hsplit()`][hsplit], [`vsplit()`][vsplit] |
 //! | [`SplitView`] | Resizable panes holding widgets | [`split_view()`] |
 //! | [`TabView`] | Tab bar and the selected tab's widget | [`tab_view()`] |
 //! | [`Dock`] | IDE-style areas: left, right, top, bottom, center | [`dock()`] |

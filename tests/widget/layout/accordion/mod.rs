@@ -58,7 +58,7 @@ fn two() -> Accordion {
         .section(AccordionSection::new("B").line("b1"))
 }
 
-// ==================== Constructor Tests ====================
+// Constructor Tests
 
 #[test]
 fn test_accordion_new() {
@@ -80,7 +80,7 @@ fn test_accordion_helper() {
     assert_eq!(acc.len(), 1);
 }
 
-// ==================== Builder Tests ====================
+// Builder Tests
 
 #[test]
 fn test_accordion_sections() {
@@ -213,7 +213,7 @@ fn test_accordion_builder_chain() {
     assert_eq!(buffer.get(1, 2).unwrap().bg, Some(Color::RED));
 }
 
-// ==================== Selection Tests ====================
+// Selection Tests
 
 #[test]
 fn test_accordion_selection() {
@@ -276,7 +276,7 @@ fn test_accordion_selection_empty() {
     assert_eq!(acc.selected(), 0);
 }
 
-// ==================== Expansion/Collapse Tests ====================
+// Expansion/Collapse Tests
 
 #[test]
 fn test_accordion_toggle_selected() {
@@ -358,7 +358,7 @@ fn test_accordion_multi_expand_mode() {
     assert_eq!(icons(&acc), "▼▶");
 }
 
-// ==================== Key Handling Tests ====================
+// Key Handling Tests
 
 #[test]
 fn test_accordion_handle_key_up() {
@@ -473,10 +473,10 @@ fn test_accordion_handle_key_invalid() {
     assert!(!acc.handle_key(&Key::Tab));
     assert!(!acc.handle_key(&Key::Char('x')));
     assert!(!acc.handle_key(&Key::Char('z')));
-    assert_eq!(acc.selected(), 0); // Should not change
+    assert_eq!(acc.selected(), 0);
 }
 
-// ==================== AccordionSection Tests ====================
+// AccordionSection Tests
 
 #[test]
 fn test_accordion_section_new() {
@@ -529,7 +529,7 @@ fn test_accordion_section_builder_chain() {
     assert!(sec.expanded);
 }
 
-// ==================== Management Tests ====================
+// Management Tests
 
 #[test]
 fn test_accordion_add_remove() {
@@ -571,7 +571,7 @@ fn test_accordion_is_empty() {
     assert!(!acc.is_empty());
 }
 
-// ==================== Rendering Tests ====================
+// Rendering Tests
 
 #[test]
 fn test_accordion_render() {
@@ -667,7 +667,7 @@ fn test_accordion_render_zero_area() {
 #[test]
 fn test_accordion_render_small_area() {
     let mut buffer = Buffer::new(10, 5);
-    let area = Rect::new(0, 0, 2, 1); // Too small for border
+    let area = Rect::new(0, 0, 2, 1); // under the minimum of 3 columns
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     let acc = Accordion::new().section(AccordionSection::new("Test"));
@@ -700,7 +700,7 @@ fn test_accordion_render_without_dividers() {
     assert_eq!(rows(&draw(&acc, 40, 10)), [" ▶ A", " ▶ B"]);
 }
 
-// ==================== Edge Cases ====================
+// Edge Cases
 
 #[test]
 fn test_accordion_section_with_unicode_title() {

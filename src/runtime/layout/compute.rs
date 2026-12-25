@@ -4,9 +4,8 @@
 //!
 //! # Performance
 //!
-//! The layout engine uses efficient recursive traversal and only computes
-//! nodes that are visible (not Display::None). For large trees, consider
-//! splitting your UI into separate components to minimize recalculation scope.
+//! A `Display::None` node and everything below it is not laid out. A node that
+//! is not marked dirty keeps its layout, but its children are still visited.
 
 use super::node::ComputedLayout;
 use super::tree::LayoutTree;
@@ -25,18 +24,16 @@ const MAX_LAYOUT_DEPTH: usize = 100;
 /// * `width` - Available width
 /// * `height` - Available height
 ///
-/// # Performance
-///
-/// This function currently computes the entire tree. For incremental updates,
-/// nodes marked as \`dirty\` will be recomputed, while clean nodes may skip computation.
+/// Only nodes marked `dirty` are recomputed; the root always is. A clean node
+/// keeps its layout even when the size available to it changed, so mark it with
+/// [`LayoutTree::mark_dirty`] in that case. A node nested deeper than 100 levels
+/// gets a zero size.
 pub fn compute_layout(tree: &mut LayoutTree, root_id: u64, width: u16, height: u16) {
-    // Set root node size and position
     if let Some(root) = tree.get_mut(root_id) {
         root.computed = ComputedLayout::new(0, 0, width, height);
         root.dirty = true; // Root is always dirty on full layout
     }
 
-    // Recursively compute layout with depth tracking
     compute_node(tree, root_id, width, height, (width, height), 0);
 }
 
@@ -51,7 +48,7 @@ fn compute_node(
 ) {
     // Prevent stack overflow from deeply nested layouts
     if depth > MAX_LAYOUT_DEPTH {
-        // Mark node as clean to prevent infinite retry
+        // Too deep to lay out: zero size, and clean
         if let Some(node_mut) = tree.get_mut(node_id) {
             node_mut.computed = ComputedLayout::default();
             node_mut.dirty = false;
@@ -63,26 +60,22 @@ fn compute_node(
         None => return,
     };
 
-    // Skip Display::None nodes entirely
     if node.display == Display::None {
-        // Set zero size for hidden nodes
         if let Some(node_mut) = tree.get_mut(node_id) {
             node_mut.computed = ComputedLayout::default();
-            node_mut.dirty = false; // Mark as clean
+            node_mut.dirty = false;
         }
         return;
     }
 
-    // Check dirty flag - skip computation if already clean and viewport unchanged
+    // A clean node keeps its layout; a changed available size is not seen here
     let node = match tree.get(node_id) {
         Some(n) => n,
         None => return,
     };
 
     if !node.dirty {
-        // Node is clean and viewport hasn't changed, skip computation
-        // but still need to process children that might be dirty
-        // Collect children IDs first to release the borrow on node
+        // Its children may still be dirty; ids copied to release the borrow
         let children: Vec<u64> = node.children.to_vec();
         for child_id in children {
             compute_node(
@@ -98,10 +91,9 @@ fn compute_node(
     }
 
     let display = node.display;
-    // Collect children IDs - use to_vec() instead of clone() for better performance
+    // Copied to release the borrow on the tree
     let children: Vec<u64> = node.children.to_vec();
 
-    // Compute this node's children layout based on display mode
     match display {
         Display::Flex => {
             flex::compute_flex(tree, node_id, available_width, available_height);
@@ -118,14 +110,11 @@ fn compute_node(
         }
     }
 
-    // Get parent layout for position calculations
     let parent_layout = tree.get(node_id).map(|n| n.computed).unwrap_or_default();
 
-    // Recursively compute children, then apply position offsets
     for &child_id in &children {
         let child_layout = tree.get(child_id).map(|c| c.computed).unwrap_or_default();
 
-        // Recursively compute grandchildren
         compute_node(
             tree,
             child_id,
@@ -135,13 +124,11 @@ fn compute_node(
             depth + 1,
         );
 
-        // Apply position offsets after children are laid out
         if let Some(child_mut) = tree.get_mut(child_id) {
             position::apply_position_offsets(child_mut, parent_layout, viewport);
         }
     }
 
-    // Mark this node as clean after computing
     if let Some(node_mut) = tree.get_mut(node_id) {
         node_mut.dirty = false;
     }
@@ -259,7 +246,6 @@ mod tests {
 
         compute_layout(&mut tree, 1, 100, 100);
 
-        // Check grandchildren are laid out
         let gc1 = tree.get(4).unwrap();
         assert_eq!(gc1.computed.height, 20);
         assert_eq!(gc1.computed.y, 0);

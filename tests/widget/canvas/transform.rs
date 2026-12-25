@@ -73,7 +73,6 @@ fn test_then_translate() {
     let t1 = Transform::translate(10.0, 20.0);
     let t2 = Transform::translate(5.0, 10.0);
     let result = t1.then(&t2);
-    // Combined translation should be (15, 30)
     assert_eq!(result.tx, 15.0);
     assert_eq!(result.ty, 30.0);
 }
@@ -83,7 +82,6 @@ fn test_then_scale() {
     let t1 = Transform::scale(2.0, 3.0);
     let t2 = Transform::scale(4.0, 5.0);
     let result = t1.then(&t2);
-    // Combined scale should be (8, 15)
     assert_eq!(result.sx, 8.0);
     assert_eq!(result.sy, 15.0);
 }
@@ -176,7 +174,6 @@ fn test_rotation_order_matters() {
     let t2 = Transform::rotate(90_f64.to_radians()).with_translate(10.0, 0.0);
     let (x1, y1): (f64, f64) = t1.apply(1.0, 0.0);
     let (x2, y2): (f64, f64) = t2.apply(1.0, 0.0);
-    // Results should be different due to order
     assert!((x1 - x2).abs() > 1e-10 || (y1 - y2).abs() > 1e-10);
 }
 

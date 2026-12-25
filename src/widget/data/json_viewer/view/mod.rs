@@ -183,9 +183,7 @@ impl JsonViewer {
         self
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // State getters
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// Get selected node path
     pub fn selected_path(&self) -> Option<String> {
@@ -232,9 +230,7 @@ impl JsonViewer {
         self.indent_size
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Helpers
-    // ─────────────────────────────────────────────────────────────────────────
 
     /// The visible node at the selection
     fn selected_node(&self) -> Option<JsonNode> {

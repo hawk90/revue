@@ -75,12 +75,10 @@ impl RenderContext<'_> {
         self.style.map(|s| s.sizing.height).unwrap_or_default()
     }
 
-    /// Get border style from CSS
     /// The `border-style` the stylesheet set, if it set one.
     ///
     /// `None` means the stylesheet said nothing. `Some(BorderStyle::None)`
-    /// means it asked for no border, which is a different thing and now
-    /// expressible.
+    /// means it asked for no border.
     pub fn css_border_style(&self) -> Option<BorderStyle> {
         self.style.and_then(|s| s.visual.border_style)
     }
@@ -113,10 +111,8 @@ impl RenderContext<'_> {
 
     /// A boolean text flag the widget can only turn *on*.
     ///
-    /// `false` is both "off" and "not specified", so a builder that said
-    /// nothing cannot switch a CSS rule back off - the same reading `gap: 0`
-    /// gets in [`gap_or`](Self::gap_or). To turn something off, do not select
-    /// it.
+    /// `false` is both "off" and "not specified", so a builder cannot switch a
+    /// CSS rule back off. To turn something off, do not select it.
     pub fn text_flag_or(builder_flag: bool, css_flag: bool) -> bool {
         builder_flag || css_flag
     }
@@ -145,8 +141,7 @@ impl RenderContext<'_> {
     ///
     /// For those, "the builder said nothing" and "the builder set the initial
     /// value" are the same state, so the builder can only outrank the
-    /// stylesheet by moving the color off its initial value - the reading
-    /// `gap: 0` already gets, written down as a rule in `docs/FEATURES.md`.
+    /// stylesheet by moving the color off its initial value.
     ///
     /// Widgets whose field is an `Option` should prefer
     /// `self.field.unwrap_or_else(|| ctx.css_color(default))`, which has no
@@ -185,7 +180,7 @@ impl RenderContext<'_> {
     /// The `gap` the stylesheet set, if it set one.
     ///
     /// `None` means the stylesheet said nothing. `Some(0)` means it asked for
-    /// no gap, which is a different thing and now expressible.
+    /// no gap.
     pub fn css_gap(&self) -> Option<u16> {
         self.style.and_then(|s| s.layout.gap)
     }

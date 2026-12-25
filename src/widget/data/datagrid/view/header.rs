@@ -44,7 +44,6 @@ impl DataGrid {
                 ctx.set(x.saturating_sub(1), y, cell);
             }
 
-            // Draw header cell background
             let bg = if is_selected {
                 self.colors.selected_bg
             } else {
@@ -54,7 +53,6 @@ impl DataGrid {
 
             let title = self.header_title(orig_idx, &col.title);
 
-            // Dim text if this column is being dragged
             let fg = if is_dragging {
                 DISABLED_FG
             } else {

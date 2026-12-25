@@ -20,7 +20,7 @@ use crate::{impl_props_builders, impl_styled_view};
 pub struct HeatMap {
     /// Data grid (row-major)
     pub(crate) data: Vec<Vec<f64>>,
-    /// Number of rows (cached for future use)
+    /// Number of rows (not read)
     pub(crate) _rows: usize,
     /// Number of columns
     pub(crate) cols: usize,
@@ -62,7 +62,6 @@ impl HeatMap {
         let rows = data.len();
         let cols = data.first().map(|r| r.len()).unwrap_or(0);
 
-        // Find min/max
         let mut min_val = f64::INFINITY;
         let mut max_val = f64::NEG_INFINITY;
         for row in &data {
@@ -123,7 +122,7 @@ impl HeatMap {
 
     /// Create GitHub-style contribution map
     pub fn contribution_map(contributions: &[u32]) -> Self {
-        // Assume 52 weeks x 7 days
+        // 52 weeks x 7 days; days past that are left out
         let weeks = 52;
         let days = 7;
         let mut data = vec![vec![0.0; weeks]; days];

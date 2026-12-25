@@ -94,7 +94,7 @@ impl MockTime {
         self.elapsed_ms.load(Ordering::Relaxed)
     }
 
-    /// Advance time by duration
+    /// Advance time by duration, in whole milliseconds (the rest is dropped)
     pub fn advance(&self, duration: Duration) {
         self.elapsed_ms
             .fetch_add(duration.as_millis() as u64, Ordering::Relaxed);

@@ -13,15 +13,15 @@ pub enum PresetRange {
     Last7Days,
     /// Last 30 days including today
     Last30Days,
-    /// Current week (Sunday/Monday to today)
+    /// Current week, from Sunday to today, whatever the picker's first day
     ThisWeek,
-    /// Previous full week
+    /// Previous full week, Sunday to Saturday
     LastWeek,
-    /// Current month
+    /// Current month to today
     ThisMonth,
     /// Previous full month
     LastMonth,
-    /// This year
+    /// This year to today
     ThisYear,
     /// Custom range (user selected)
     Custom,

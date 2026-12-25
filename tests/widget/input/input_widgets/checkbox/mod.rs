@@ -5,7 +5,6 @@ mod events;
 mod state;
 mod view;
 
-/// Test Checkbox edge cases
 mod edge_cases {
     use revue::layout::Rect;
     use revue::render::Buffer;
@@ -45,7 +44,6 @@ mod edge_cases {
     fn test_checkbox_toggle_multiple_times() {
         let mut checkbox = Checkbox::new("Test");
 
-        // Toggle many times using builder pattern
         for i in 0..100 {
             checkbox = checkbox.checked(i % 2 == 1);
         }

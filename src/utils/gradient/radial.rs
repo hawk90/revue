@@ -14,7 +14,8 @@ pub struct RadialGradient {
     pub center_x: f32,
     /// Center Y position (0.0 to 1.0)
     pub center_y: f32,
-    /// Radius scale (1.0 = edge of area)
+    /// Distance at which the last color is reached, as a fraction of the area
+    /// (from the middle, 0.5 = edge of area)
     pub radius: f32,
 }
 
@@ -30,6 +31,9 @@ impl RadialGradient {
     }
 
     /// Create a simple radial gradient from center to edge
+    ///
+    /// With the default radius of 1.0 the middle of an edge gets the halfway
+    /// color; use `radius(0.5)` to reach `edge` there.
     pub fn circular(center: Color, edge: Color) -> Self {
         Self::new(Gradient::linear(center, edge))
     }

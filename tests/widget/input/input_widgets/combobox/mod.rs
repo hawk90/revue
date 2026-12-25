@@ -491,9 +491,7 @@ fn test_combobox_update_filter_multiple_times() {
     assert_eq!(cb.filtered_count(), 4);
 }
 
-// =========================================================================
 // Rendering
-// =========================================================================
 
 fn render(cb: &Combobox, width: u16, height: u16) -> Buffer {
     let mut buffer = Buffer::new(width, height);
@@ -770,9 +768,7 @@ fn test_combobox_render_highlighted_option() {
     assert!(!row(&buffer, 3).contains('›'));
 }
 
-// =============================================================================
 // Option groups
-// =============================================================================
 
 /// Fruit and vegetables, listed out of group order.
 fn grocery() -> Combobox {

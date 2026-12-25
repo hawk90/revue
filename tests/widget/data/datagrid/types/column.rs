@@ -301,7 +301,6 @@ fn test_grid_column_public_fields_accessible() {
         .resizable(false)
         .frozen(true);
 
-    // Set remaining fields directly
     col.filterable = false;
     col.visible = false;
 

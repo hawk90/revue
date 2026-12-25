@@ -1,6 +1,7 @@
 //! Splitter widget for resizable split panels
 //!
-//! Allows dividing an area into resizable panes with draggable dividers.
+//! Divides an area into panes with dividers. A divider moves with the keyboard
+//! after [`Splitter::start_resize`]; the mouse is not handled.
 
 mod input;
 mod layout;

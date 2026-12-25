@@ -134,13 +134,11 @@ impl Terminal {
                 let px = x as f64 * self.cell_width;
                 let py = y as f64 * self.cell_height;
 
-                // Background
                 if cell.bg != "#1a1b26" {
                     ctx.set_fill_style(&JsValue::from_str(&cell.bg));
                     ctx.fill_rect(px, py, self.cell_width, self.cell_height);
                 }
 
-                // Character
                 if cell.ch != ' ' {
                     let font = if cell.bold && cell.italic {
                         "bold italic 16px monospace"
@@ -158,7 +156,6 @@ impl Terminal {
             }
         }
 
-        // Draw cursor
         if self.cursor_visible {
             let cx = self.cursor_x as f64 * self.cell_width;
             let cy = self.cursor_y as f64 * self.cell_height;
@@ -208,11 +205,10 @@ impl Playground {
         self.code.clone()
     }
 
-    /// Run code (simulated)
+    /// Draw a preview of the code; it is not executed
     pub fn run(&mut self) {
         self.terminal.clear();
 
-        // Simple demo - parse and display
         self.terminal.write(1, 1, "Revue Playground", "#7aa2f7", "#1a1b26");
         self.terminal.write(1, 2, "─".repeat(40).as_str(), "#565f89", "#1a1b26");
 

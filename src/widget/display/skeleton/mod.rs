@@ -53,12 +53,10 @@ pub struct Skeleton {
     frame: u8,
     /// Animate
     animate: bool,
-    /// Color
     /// The color the builder named, if it named one.
     ///
-    /// `None` is not the same as `Some(SEPARATOR_COLOR)`. While this was a plain
-    /// `Color`, naming the default explicitly was indistinguishable from
-    /// saying nothing, so a stylesheet outranked a builder that had spoken.
+    /// `None` is not the same as `Some(SEPARATOR_COLOR)`: a stylesheet's
+    /// color applies only over `None`.
     color: Option<Color>,
     /// Wave character
     wave_char: char,

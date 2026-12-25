@@ -41,9 +41,7 @@ fn same(a: &Buffer, b: &Buffer) -> bool {
     (0..a.height()).all(|y| (0..a.width()).all(|x| a.get(x, y) == b.get(x, y)))
 }
 
-// =============================================================================
 // EmptyStateType tests
-// =============================================================================
 
 #[test]
 fn test_empty_state_type_empty_icon() {
@@ -111,9 +109,7 @@ fn test_empty_state_type_first_use_color() {
     assert_eq!(color, Color::rgb(100, 200, 100));
 }
 
-// =============================================================================
 // EmptyStateVariant tests
-// =============================================================================
 
 #[test]
 fn test_empty_state_variant_default() {
@@ -121,9 +117,7 @@ fn test_empty_state_variant_default() {
     assert_eq!(variant, EmptyStateVariant::Full);
 }
 
-// =============================================================================
 // Constructor tests
-// =============================================================================
 
 #[test]
 fn test_empty_state_new() {
@@ -231,9 +225,7 @@ fn test_empty_state_first_use_helper() {
     ));
 }
 
-// =============================================================================
 // Builder method tests
-// =============================================================================
 
 #[test]
 fn test_empty_state_description() {
@@ -353,9 +345,7 @@ fn test_empty_state_builder_chain() {
     assert_eq!(row(&buffer, 7), "[ Clear Search ]");
 }
 
-// =============================================================================
 // Height calculation tests
-// =============================================================================
 
 #[test]
 fn test_empty_state_height_full() {
@@ -408,9 +398,7 @@ fn test_empty_state_height_minimal() {
     assert_eq!(es.height(), 1);
 }
 
-// =============================================================================
 // Render tests - Full variant
-// =============================================================================
 
 #[test]
 fn test_empty_state_render_full_basic() {
@@ -441,7 +429,6 @@ fn test_empty_state_render_full_with_action() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Should render action button brackets
     let mut found_bracket = false;
     for x in 0..40 {
         for y in 0..10 {
@@ -481,9 +468,7 @@ fn test_empty_state_render_full_with_custom_icon() {
     assert_eq!(find(&buffer, '★'), Some((19, 3)));
 }
 
-// =============================================================================
 // Render tests - Compact variant
-// =============================================================================
 
 #[test]
 fn test_empty_state_render_compact_basic() {
@@ -495,7 +480,6 @@ fn test_empty_state_render_compact_basic() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Icon should be at position 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '🔍');
 }
 
@@ -509,9 +493,7 @@ fn test_empty_state_render_compact_with_description() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Icon should be at position 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '📭');
-    // Title should start at position 2
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'N');
 }
 
@@ -525,7 +507,6 @@ fn test_empty_state_render_compact_with_action() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Icon should be at position 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '📭');
 }
 
@@ -539,7 +520,7 @@ fn test_empty_state_render_compact_no_icon() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Title should be at position 0 when no icon
+    // Without an icon the title starts at column 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'T');
 }
 
@@ -553,13 +534,10 @@ fn test_empty_state_render_compact_custom_icon() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Custom icon should be at position 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '⭐');
 }
 
-// =============================================================================
 // Render tests - Minimal variant
-// =============================================================================
 
 #[test]
 fn test_empty_state_render_minimal_basic() {
@@ -571,7 +549,6 @@ fn test_empty_state_render_minimal_basic() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Icon should be at position 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '🔍');
 }
 
@@ -585,7 +562,7 @@ fn test_empty_state_render_minimal_no_icon() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Title should be at position 0 when no icon
+    // Without an icon the title starts at column 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, 'T');
 }
 
@@ -599,13 +576,10 @@ fn test_empty_state_render_minimal_custom_icon() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     es.render(&mut ctx);
 
-    // Custom icon should be at position 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '●');
 }
 
-// =============================================================================
 // Render tests - All state types
-// =============================================================================
 
 #[test]
 fn test_empty_state_render_all_types_full() {
@@ -629,7 +603,6 @@ fn test_empty_state_render_all_types_full() {
         let mut ctx = RenderContext::new(&mut buffer, area);
         es.render(&mut ctx);
 
-        // Check for correct icon
         let mut found_icon = false;
         for x in 0..40 {
             for y in 0..10 {
@@ -674,7 +647,6 @@ fn test_empty_state_render_all_types_compact() {
         let mut ctx = RenderContext::new(&mut buffer, area);
         es.render(&mut ctx);
 
-        // Icon should be at position 0
         assert_eq!(
             buffer.get(0, 0).unwrap().symbol,
             icons[i],
@@ -706,7 +678,6 @@ fn test_empty_state_render_all_types_minimal() {
         let mut ctx = RenderContext::new(&mut buffer, area);
         es.render(&mut ctx);
 
-        // Icon should be at position 0
         assert_eq!(
             buffer.get(0, 0).unwrap().symbol,
             icons[i],
@@ -716,9 +687,7 @@ fn test_empty_state_render_all_types_minimal() {
     }
 }
 
-// =============================================================================
 // Render tests - All variants
-// =============================================================================
 
 #[test]
 fn test_empty_state_render_all_variants() {
@@ -745,9 +714,7 @@ fn test_empty_state_render_all_variants() {
     }
 }
 
-// =============================================================================
 // Edge case tests
-// =============================================================================
 
 #[test]
 fn test_empty_state_render_small_area() {
@@ -878,9 +845,7 @@ fn test_empty_state_unicode_action() {
     assert_eq!(buffer.get(26, 6).unwrap().symbol, ']');
 }
 
-// =============================================================================
 // CSS/Styling tests
-// =============================================================================
 
 #[test]
 fn test_empty_state_element_id() {
@@ -959,9 +924,7 @@ fn test_empty_state_disabled() {
     assert!(es.is_disabled());
 }
 
-// =============================================================================
 // Color tests for different state types
-// =============================================================================
 
 #[test]
 fn test_empty_state_colors_are_distinct() {
@@ -976,15 +939,11 @@ fn test_empty_state_colors_are_distinct() {
 
     let colors: Vec<_> = types.iter().map(|t| t.color()).collect();
 
-    // Check that Error color is distinct
     assert_eq!(colors[2], Color::rgb(220, 80, 80));
-    // Check that FirstUse color is distinct
     assert_eq!(colors[5], Color::rgb(100, 200, 100));
 }
 
-// =============================================================================
 // Meta and debug tests
-// =============================================================================
 
 #[test]
 fn test_empty_state_meta() {

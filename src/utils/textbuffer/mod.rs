@@ -4,7 +4,7 @@
 //! - Character-based (not byte-based) cursor positioning
 //! - Selection support (anchor + cursor)
 //! - Word navigation
-//! - Efficient UTF-8 handling
+//! - UTF-8 handling
 //!
 //! # Example
 //!
@@ -81,9 +81,7 @@ impl TextBuffer {
         self.byte_indices.push(self.content.len());
     }
 
-    // =========================================================================
     // Basic Accessors
-    // =========================================================================
 
     /// Get the text content
     #[inline]
@@ -115,9 +113,7 @@ impl TextBuffer {
         self.content.len()
     }
 
-    // =========================================================================
     // UTF-8 Index Conversion
-    // =========================================================================
 
     /// Convert character index to byte index
     ///
@@ -155,9 +151,7 @@ impl TextBuffer {
         self.chars.get(pos).copied()
     }
 
-    // =========================================================================
     // Content Modification
-    // =========================================================================
 
     /// Insert a character at cursor position
     ///
@@ -183,7 +177,7 @@ impl TextBuffer {
 
     /// Insert a character at a specific position
     ///
-    /// Returns the new cursor position (after the inserted char).
+    /// Returns the position after the inserted char. The cursor does not move.
     pub fn insert_char_at(&mut self, pos: usize, ch: char) -> usize {
         let byte_idx = self.char_to_byte(pos);
         self.content.insert(byte_idx, ch);
@@ -193,7 +187,7 @@ impl TextBuffer {
 
     /// Insert a string at a specific position
     ///
-    /// Returns the new cursor position (after the inserted string).
+    /// Returns the position after the inserted string. The cursor does not move.
     pub fn insert_str_at(&mut self, pos: usize, s: &str) -> usize {
         let byte_idx = self.char_to_byte(pos);
         self.content.insert_str(byte_idx, s);
@@ -271,9 +265,7 @@ impl TextBuffer {
         self.selection_anchor = None;
     }
 
-    // =========================================================================
     // Cursor Movement
-    // =========================================================================
 
     /// Set cursor position (clamped to valid range)
     pub fn set_cursor(&mut self, pos: usize) {
@@ -382,9 +374,7 @@ impl TextBuffer {
         self.cursor = (self.cursor + advance).min(char_len);
     }
 
-    // =========================================================================
     // Selection
-    // =========================================================================
 
     /// Start selection at current cursor position
     pub fn start_selection(&mut self) {
@@ -405,7 +395,7 @@ impl TextBuffer {
 
     /// Get selection range (start, end) if there is a selection
     ///
-    /// The returned range is normalized (start < end).
+    /// The returned range is normalized (start <= end; equal if nothing is selected yet).
     pub fn selection(&self) -> Option<(usize, usize)> {
         self.selection_anchor.map(|anchor| {
             if anchor < self.cursor {
@@ -442,9 +432,7 @@ impl TextBuffer {
         }
     }
 
-    // =========================================================================
     // Word Operations
-    // =========================================================================
 
     /// Delete word before cursor
     ///
@@ -473,9 +461,7 @@ impl TextBuffer {
         self.delete_range(start, end)
     }
 
-    // =========================================================================
     // Character Classification (for word boundaries)
-    // =========================================================================
 
     /// Check if position is at a word boundary
     pub fn is_word_boundary(&self, pos: usize) -> bool {
@@ -547,9 +533,7 @@ impl TextBuffer {
 mod tests {
     use super::*;
 
-    // =========================================================================
     // Basic Tests
-    // =========================================================================
 
     #[test]
     fn test_new() {
@@ -567,9 +551,7 @@ mod tests {
         assert_eq!(buf.char_count(), 5);
     }
 
-    // =========================================================================
     // UTF-8 Tests
-    // =========================================================================
 
     #[test]
     fn test_utf8_emoji() {
@@ -598,9 +580,7 @@ mod tests {
         assert_eq!(buf.char_to_byte(100), 6); // Beyond end
     }
 
-    // =========================================================================
     // Insert/Delete Tests
-    // =========================================================================
 
     #[test]
     fn test_insert_char() {
@@ -667,9 +647,7 @@ mod tests {
         assert_eq!(buf.text(), "World");
     }
 
-    // =========================================================================
     // Cursor Movement Tests
-    // =========================================================================
 
     #[test]
     fn test_move_left_right() {
@@ -707,9 +685,7 @@ mod tests {
         assert_eq!(buf.cursor(), 0);
     }
 
-    // =========================================================================
     // Selection Tests
-    // =========================================================================
 
     #[test]
     fn test_selection() {
@@ -758,9 +734,7 @@ mod tests {
         assert_eq!(buf.cursor(), 0);
     }
 
-    // =========================================================================
     // Word Operation Tests
-    // =========================================================================
 
     #[test]
     fn test_delete_word_before() {
@@ -795,9 +769,7 @@ mod tests {
         assert_eq!(buf.selected_text(), Some("hello"));
     }
 
-    // =========================================================================
     // Edge Cases
-    // =========================================================================
 
     #[test]
     fn test_empty_operations() {

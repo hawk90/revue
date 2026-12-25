@@ -24,7 +24,6 @@ impl View for RichTextEditor {
             return;
         }
 
-        // Fill background
         let bg = self
             .bg
             .unwrap_or_else(|| ctx.css_background(super::EDITOR_BG));
@@ -32,7 +31,6 @@ impl View for RichTextEditor {
 
         let mut y: u16 = 0;
 
-        // Render toolbar if enabled
         if self.show_toolbar {
             self.render_toolbar(ctx, 0, y, area.width);
             y += 1;
@@ -62,7 +60,6 @@ impl View for RichTextEditor {
             }
         }
 
-        // Render dialog if open
         if self.is_dialog_open() {
             self.render_dialog(ctx, 0, 0, area.width, area.height);
         }

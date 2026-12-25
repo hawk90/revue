@@ -61,7 +61,6 @@ fn parse_segments(s: &str) -> Vec<Segment<'_>> {
 
     while let Some((start, c)) = chars.next() {
         if c.is_ascii_digit() {
-            // Collect numeric segment
             let mut end = start + c.len_utf8();
             while let Some(&(i, next_c)) = chars.peek() {
                 if next_c.is_ascii_digit() {
@@ -78,7 +77,6 @@ fn parse_segments(s: &str) -> Vec<Segment<'_>> {
                 segments.push(Segment::Text(&s[start..end]));
             }
         } else {
-            // Collect text segment
             let mut end = start + c.len_utf8();
             while let Some(&(i, next_c)) = chars.peek() {
                 if !next_c.is_ascii_digit() {
@@ -99,8 +97,8 @@ fn parse_segments(s: &str) -> Vec<Segment<'_>> {
 ///
 /// Natural sorting handles numbers in strings in a human-friendly way:
 /// - "file2" < "file10" (unlike ASCII sort: "file10" < "file2")
-/// - Case-insensitive text comparison
-/// - Numbers are compared numerically, not lexicographically
+/// - Case-insensitive text comparison (ASCII letters only)
+/// - Numbers are compared numerically (as text if one does not fit a `u64`)
 ///
 /// # Example
 ///
@@ -171,8 +169,7 @@ pub fn natural_sort_case_sensitive<T: AsRef<str>>(slice: &mut [T]) {
 
 /// Key extractor for use with sort_by_key
 ///
-/// Returns a vector of comparable segments that can be used as a sort key.
-/// This is useful when you need to sort structs by a string field.
+/// A string split into comparable segments. Useful to sort structs by a string field.
 ///
 /// # Example
 ///

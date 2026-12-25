@@ -48,23 +48,21 @@
 use crate::event::MouseButton;
 use std::time::{Duration, Instant};
 
-// =============================================================================
 // Constants
-// =============================================================================
 
-/// Default minimum distance for swipe detection (pixels)
+/// Default minimum distance for swipe detection (cells)
 const DEFAULT_SWIPE_THRESHOLD: u16 = 3;
 
 /// Default maximum duration for swipe gesture (300ms)
 const DEFAULT_SWIPE_MAX_DURATION: Duration = Duration::from_millis(300);
 
-/// Default minimum velocity for swipe (pixels/second)
+/// Default minimum velocity for swipe (cells/second)
 const DEFAULT_SWIPE_MIN_VELOCITY: f64 = 10.0;
 
 /// Default duration for long press gesture (500ms)
 const DEFAULT_LONG_PRESS_DURATION: Duration = Duration::from_millis(500);
 
-/// Default minimum distance for drag detection (pixels)
+/// Default minimum distance for drag detection (cells)
 const DEFAULT_DRAG_THRESHOLD: u16 = 2;
 
 /// Default pinch scale per scroll wheel tick
@@ -73,12 +71,10 @@ const DEFAULT_PINCH_SCALE_PER_SCROLL: f64 = 0.1;
 /// Default interval between double taps (300ms)
 const DEFAULT_DOUBLE_TAP_INTERVAL: Duration = Duration::from_millis(300);
 
-/// Default maximum distance between double taps (pixels)
+/// Default maximum distance between double taps (cells)
 const DEFAULT_DOUBLE_TAP_DISTANCE: u16 = 2;
 
-// =============================================================================
 // Gesture Types
-// =============================================================================
 
 /// Direction of a swipe gesture
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -130,9 +126,7 @@ pub enum GestureState {
     Cancelled,
 }
 
-// =============================================================================
 // Gesture Data
-// =============================================================================
 
 /// Swipe gesture data
 #[derive(Debug, Clone)]
@@ -149,7 +143,7 @@ pub struct SwipeGesture {
     pub end_y: u16,
     /// Distance traveled
     pub distance: f64,
-    /// Velocity (distance per second)
+    /// Velocity (cells per second)
     pub velocity: f64,
     /// Duration of the swipe
     pub duration: Duration,
@@ -254,13 +248,11 @@ pub struct TapGesture {
     pub y: u16,
     /// Which button was tapped
     pub button: MouseButton,
-    /// Number of taps (1 = single, 2 = double, etc.)
+    /// Number of taps (1 = single, 2 = double)
     pub count: u8,
 }
 
-// =============================================================================
 // Gesture Tracking State
-// =============================================================================
 
 /// Internal state for tracking gestures
 #[derive(Debug, Clone)]
@@ -322,9 +314,7 @@ impl Default for TrackingState {
     }
 }
 
-// =============================================================================
 // Gesture Configuration
-// =============================================================================
 
 /// Configuration for gesture recognition
 ///
@@ -364,9 +354,7 @@ impl Default for GestureConfig {
     }
 }
 
-// =============================================================================
 // Gesture Event
-// =============================================================================
 
 /// High-level gesture event
 #[derive(Debug, Clone)]
@@ -384,7 +372,3 @@ pub enum Gesture {
     /// Double tap gesture
     DoubleTap(TapGesture),
 }
-
-// =============================================================================
-// Gesture Configuration
-// =============================================================================

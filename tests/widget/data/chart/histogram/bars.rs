@@ -90,7 +90,8 @@ proptest! {
     ) {
         let hist = if horizontal { histogram(&data).horizontal() } else { histogram(&data) };
         let buffer = render(&hist, w, h);
-        // The labels left of the plot are left-aligned and hold no spaces
+        // The leading label glyphs of each row. Labels are right-aligned
+        // (#1659), so this can measure less than the label column
         let label_end = (0..h - 2)
             .map(|y| {
                 (0..w)

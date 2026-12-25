@@ -324,8 +324,9 @@ proptest! {
         let (left, bottom) = if horizontal {
             (2u16.min(w / 3).max(1) + 1, h - 1)
         } else {
-            // The value labels are left-aligned on rows 1 + i * (h - 3) / 4
-            // and their column is at most a third of the width
+            // The leading non-blank columns of five rows. Labels are right-aligned
+            // on the nice ticks' rows (#1659, #1691), so this can measure less
+            // than the label column, which is at most a third of the width
             let label_end = (0..5u16)
                 .map(|i| {
                     let y = 1 + i * (h - 3) / 4;

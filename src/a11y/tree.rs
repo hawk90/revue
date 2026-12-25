@@ -1,7 +1,7 @@
 //! Accessibility tree for screen reader navigation
 //!
-//! Provides a hierarchical representation of UI elements that can be
-//! exposed to assistive technologies.
+//! A hierarchical representation of UI elements that an app builds and reads
+//! itself: nothing sends it to assistive technologies.
 
 use crate::utils::accessibility::{AccessibleNode, AccessibleState, Role};
 use std::collections::HashMap;
@@ -211,24 +211,20 @@ impl AccessibilityTree {
     pub fn remove_node(&mut self, id: &TreeNodeId) -> Option<TreeNode> {
         if let Some(node) = self.nodes.remove(id) {
             self.inserted.remove(id);
-            // Remove from parent's children
             if let Some(parent_id) = &node.parent {
                 if let Some(parent) = self.nodes.get_mut(parent_id) {
                     parent.children.retain(|c| c != id);
                 }
             }
 
-            // Recursively remove children
             for child_id in &node.children {
                 self.remove_node(child_id);
             }
 
-            // Clear focus if focused node was removed
             if self.focus.as_ref() == Some(id) {
                 self.focus = None;
             }
 
-            // Clear the root if the root was removed
             if self.root.as_ref() == Some(id) {
                 self.root = None;
             }
@@ -266,14 +262,12 @@ impl AccessibilityTree {
     pub fn set_focus(&mut self, id: &TreeNodeId) -> bool {
         if let Some(node) = self.nodes.get(id) {
             if node.is_focusable() {
-                // Clear old focus
                 if let Some(old_id) = &self.focus {
                     if let Some(old_node) = self.nodes.get_mut(old_id) {
                         old_node.state.focused = false;
                     }
                 }
 
-                // Set new focus
                 if let Some(new_node) = self.nodes.get_mut(id) {
                     new_node.state.focused = true;
                 }
@@ -387,7 +381,7 @@ impl AccessibilityTree {
         }
     }
 
-    /// Get all nodes
+    /// Get all nodes, in no defined order
     pub fn nodes(&self) -> impl Iterator<Item = &TreeNode> {
         self.nodes.values()
     }
@@ -401,7 +395,7 @@ impl AccessibilityTree {
             .collect()
     }
 
-    /// Get all landmark nodes
+    /// Get all landmark nodes, in no defined order
     pub fn landmarks(&self) -> Vec<&TreeNode> {
         self.nodes
             .values()
@@ -812,9 +806,7 @@ mod tests {
         assert!(tree.focus_id().is_none());
     }
 
-    // =========================================================================
     // Additional a11y tree tests
-    // =========================================================================
 
     #[test]
     fn test_tree_node_new_with_string_id() {

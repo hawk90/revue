@@ -16,7 +16,6 @@ pub trait Input {
             return false;
         }
 
-        // Dispatch to navigation trait methods
         match key {
             // Switch between date and time modes
             Key::Tab => {

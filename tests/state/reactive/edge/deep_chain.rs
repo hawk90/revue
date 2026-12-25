@@ -4,7 +4,7 @@ use revue::reactive::*;
 
 #[test]
 fn test_deep_signal_chain() {
-    // Test a long chain: a -> b -> c -> d -> e -> f
+    // a -> b -> c -> d -> e -> f, each link an effect
     let a = signal(1);
     let b = signal(0);
     let c = signal(0);
@@ -12,7 +12,6 @@ fn test_deep_signal_chain() {
     let e = signal(0);
     let f = signal(0);
 
-    // Chain effects
     let a1 = a.clone();
     let b1 = b.clone();
     let _eff_b = effect(move || b1.set(a1.get() * 2));
@@ -33,11 +32,9 @@ fn test_deep_signal_chain() {
     let f1 = f.clone();
     let _eff_f = effect(move || f1.set(e2.get() / 2));
 
-    // Verify initial computation
     // a=1 -> b=2 -> c=3 -> d=9 -> e=4 -> f=2
     assert_eq!(f.get(), 2);
 
-    // Change source
     a.set(5);
     // a=5 -> b=10 -> c=11 -> d=33 -> e=28 -> f=14
     assert_eq!(f.get(), 14);
@@ -45,7 +42,6 @@ fn test_deep_signal_chain() {
 
 #[test]
 fn test_deep_effect_chain() {
-    // Test effects triggering in a chain
     let a = signal(0);
     let b = signal(0);
     let c = signal(0);
@@ -67,7 +63,6 @@ fn test_deep_effect_chain() {
     // Initial state
     assert_eq!(c.get(), 10); // b=0, c=0+10
 
-    // Update a
     a.set(5);
     // a=5 -> b=10 -> c=20
     assert_eq!(b.get(), 10);

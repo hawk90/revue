@@ -117,7 +117,7 @@ mod snapshots {
 
     #[test]
     fn test_calendar_basic() {
-        let view = Calendar::new(2024, 6); // June 2024
+        let view = Calendar::new(2024, 6);
 
         let mut app = TestApp::new(view);
         let mut pilot = Pilot::new(&mut app);

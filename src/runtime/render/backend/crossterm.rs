@@ -28,8 +28,8 @@ use crate::Result;
 
 /// Crossterm-based terminal backend
 ///
-/// This is the default backend, providing cross-platform support
-/// for Windows, macOS, and Linux.
+/// The [`Backend`] that ships with revue, for Windows, macOS, and
+/// Linux. `App` does not use it: it draws through `Terminal`.
 pub struct CrosstermBackend<W: Write> {
     writer: W,
     raw_mode: bool,

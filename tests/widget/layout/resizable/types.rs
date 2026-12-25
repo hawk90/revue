@@ -2,9 +2,7 @@
 
 use revue::widget::{ResizeDirection, ResizeHandle, ResizeStyle};
 
-// =========================================================================
 // ResizeHandle tests
-// =========================================================================
 
 #[test]
 fn test_resize_handle_all_const() {
@@ -135,9 +133,7 @@ fn test_resize_handle_inequality() {
     assert_ne!(ResizeHandle::Top, ResizeHandle::TopLeft);
 }
 
-// =========================================================================
 // ResizeDirection tests
-// =========================================================================
 
 #[test]
 fn test_resize_direction_none_const() {
@@ -237,9 +233,7 @@ fn test_resize_direction_equality() {
     assert_eq!(dir1.vertical, dir2.vertical);
 }
 
-// =========================================================================
 // ResizeStyle tests
-// =========================================================================
 
 #[test]
 fn test_resize_style_default() {

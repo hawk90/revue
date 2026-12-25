@@ -25,7 +25,7 @@ impl Splitter {
         // The same sizing as SplitView: each pane its ratio's share, held to
         // its min and max, rounded so the panes add up to `available` and
         // equal ratios differ by at most a cell (#1514). The last pane keeps
-        // its minimum too; it used to get only what the others left.
+        // its minimum too.
         let specs: Vec<PaneSpec> = visible_panes
             .iter()
             .map(|p| PaneSpec {

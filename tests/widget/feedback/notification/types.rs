@@ -23,9 +23,7 @@ fn level_cells(level: NotificationLevel) -> (Color, char, Option<Color>, Option<
     (corner.fg.unwrap(), icon.symbol, icon.fg, icon.bg)
 }
 
-// =========================================================================
 // NotificationLevel
-// =========================================================================
 
 #[test]
 fn test_notification_level_default_and_variants() {
@@ -87,9 +85,7 @@ fn test_notification_level_icon_and_colors() {
     }
 }
 
-// =========================================================================
 // NotificationPosition
-// =========================================================================
 
 #[test]
 fn test_notification_position_default_and_variants() {
@@ -112,9 +108,7 @@ fn test_notification_position_default_and_variants() {
     }
 }
 
-// =========================================================================
 // Notification
-// =========================================================================
 
 #[test]
 fn test_notification_new_default_values() {

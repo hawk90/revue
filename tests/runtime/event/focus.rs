@@ -10,7 +10,6 @@ fn test_focus_register() {
     fm.register(2);
     fm.register(3);
 
-    // No focus yet
     assert!(fm.current().is_none());
 }
 
@@ -30,7 +29,6 @@ fn test_focus_next() {
     fm.next();
     assert_eq!(fm.current(), Some(3));
 
-    // Wrap around
     fm.next();
     assert_eq!(fm.current(), Some(1));
 }
@@ -51,7 +49,6 @@ fn test_focus_prev() {
     fm.prev();
     assert_eq!(fm.current(), Some(1));
 
-    // Wrap around
     fm.prev();
     assert_eq!(fm.current(), Some(3));
 }
@@ -240,7 +237,6 @@ fn test_focus_trap() {
     fm.register(3); // Modal button 1
     fm.register(4); // Modal button 2
 
-    // Focus on widget 1
     fm.focus(1);
     assert_eq!(fm.current(), Some(1));
 
@@ -259,7 +255,6 @@ fn test_focus_trap() {
     fm.next();
     assert_eq!(fm.current(), Some(3)); // Wraps within trap
 
-    // Release trap
     fm.release_trap();
     assert!(!fm.is_trapped());
 
@@ -289,11 +284,9 @@ fn test_focus_restoration() {
     fm.register(3);
     fm.register(4);
 
-    // Focus on widget 2
     fm.focus(2);
     assert_eq!(fm.current(), Some(2));
 
-    // Trap focus
     fm.trap_focus(100);
     fm.add_to_trap(3);
     fm.add_to_trap(4);
@@ -302,7 +295,6 @@ fn test_focus_restoration() {
     // Saved focus should be 2
     assert_eq!(fm.saved_focus(), Some(2));
 
-    // Release and restore
     fm.release_trap_and_restore();
     assert_eq!(fm.current(), Some(2));
 }
@@ -330,7 +322,6 @@ fn test_push_pop_trap() {
     fm.register(4);
     fm.register(5);
 
-    // Start on widget 1
     fm.focus(1);
     assert_eq!(fm.current(), Some(1));
 
@@ -490,29 +481,21 @@ fn test_focus_trap_without_restore_keeps_focus_on_release() {
     assert_eq!(fm.current(), Some(3)); // Not restored to 1
 }
 
-// ==================== Empty Widget List Tests ====================
+// Empty Widget List Tests
 
-/// Test that next() doesn't panic with empty widget list
-/// This tests line 194: `ids[0]` which could panic if ids is empty
+/// With no widgets there is no first id: `next()` must not index `ids[0]`
 #[test]
 fn test_focus_next_with_empty_widgets() {
     let mut fm = FocusManager::new();
-    // No widgets registered
-    // This used to be a panic risk at line 194: ids[0]
     fm.next();
-    // Should not panic, current should remain None
     assert!(fm.current().is_none());
 }
 
-/// Test that prev() doesn't panic with empty widget list
-/// This tests line 211 and 213: `ids[ids.len()-1]` which could panic
+/// With no widgets there is no last id: `prev()` must not index `ids[len - 1]`
 #[test]
 fn test_focus_prev_with_empty_widgets() {
     let mut fm = FocusManager::new();
-    // No widgets registered
-    // This used to be a panic risk at line 211: ids[ids.len()-1]
     fm.prev();
-    // Should not panic, current should remain None
     assert!(fm.current().is_none());
 }
 
@@ -532,32 +515,28 @@ fn an_empty_trap_lets_shift_tab_wrap_over_every_widget() {
     assert!(fm.is_trapped());
 }
 
-/// Test 2D navigation with empty widget list
 #[test]
 fn test_move_focus_with_no_widgets() {
     let mut fm = FocusManager::new();
-    // No widgets registered, no focus set
+    // No widgets registered, no focus set: false, not a panic
 
-    // All directions should return false, not panic
     assert!(!fm.move_focus(Direction::Up));
     assert!(!fm.move_focus(Direction::Down));
     assert!(!fm.move_focus(Direction::Left));
     assert!(!fm.move_focus(Direction::Right));
 }
 
-/// Test 2D navigation without position data
 #[test]
 fn test_move_focus_without_position() {
     let mut fm = FocusManager::new();
     fm.register(1);
     fm.focus(1);
 
-    // Widget has no position, can't do 2D nav
-    // Should return false, not panic
+    // No position, so no 2D navigation: false, not a panic
     assert!(!fm.move_focus(Direction::Right));
 }
 
-// ==================== Single Widget Tests ====================
+// Single Widget Tests
 
 #[test]
 fn test_focus_next_with_single_widget() {
@@ -567,7 +546,6 @@ fn test_focus_next_with_single_widget() {
     fm.next();
     assert_eq!(fm.current(), Some(1));
 
-    // Wrapping on single widget
     fm.next();
     assert_eq!(fm.current(), Some(1));
 }
@@ -580,7 +558,6 @@ fn test_focus_prev_with_single_widget() {
     fm.prev();
     assert_eq!(fm.current(), Some(1));
 
-    // Wrapping on single widget
     fm.prev();
     assert_eq!(fm.current(), Some(1));
 }
@@ -598,7 +575,7 @@ fn test_2d_nav_with_single_widget() {
     assert!(!fm.move_focus(Direction::Right));
 }
 
-// ==================== Trap Edge Cases ====================
+// Trap Edge Cases
 
 #[test]
 fn test_trap_with_single_child() {
@@ -609,17 +586,14 @@ fn test_trap_with_single_child() {
 
     fm.focus(1);
 
-    // Trap with single widget
     fm.trap_focus(100);
     fm.add_to_trap(2);
 
     assert!(fm.is_trapped());
 
-    // Should only focus on 2
     fm.next();
     assert_eq!(fm.current(), Some(2));
 
-    // Wraps within single widget trap
     fm.next();
     assert_eq!(fm.current(), Some(2));
 }
@@ -646,14 +620,12 @@ fn test_nested_empty_traps() {
     fm.register(1);
     fm.focus(1);
 
-    // Push multiple empty traps
     fm.push_trap(100, &[]);
     assert_eq!(fm.trap_depth(), 1);
 
     fm.push_trap(200, &[]);
     assert_eq!(fm.trap_depth(), 2);
 
-    // Pop should work
     fm.pop_trap();
     assert_eq!(fm.trap_depth(), 1);
 
@@ -667,12 +639,12 @@ fn test_pop_trap_without_push() {
     fm.register(1);
     fm.focus(1);
 
-    // Pop without push should use release_trap_and_restore
+    // With no trap pushed, `pop_trap` falls back to `release_trap_and_restore`
     let result = fm.pop_trap();
-    // Should return false (no stack to pop from)
+    // and returns false: there is no trap to pop
     assert!(!result);
 
-    // Focus should be preserved (no saved focus to restore)
+    // No saved focus to restore, so focus stays
     assert_eq!(fm.current(), Some(1));
 }
 
@@ -685,11 +657,9 @@ fn test_focus_trap_helper_with_no_children() {
     let mut trap = FocusTrap::new(100); // No children
     trap.activate(&mut fm);
 
-    // Should activate but not crash
     assert!(trap.is_active());
     assert!(fm.is_trapped());
 
-    // Deactivate should restore
     trap.deactivate(&mut fm);
     assert_eq!(fm.current(), Some(1));
 }
@@ -720,7 +690,7 @@ fn test_multiple_activations_of_same_trap() {
     assert!(!trap.is_active());
 }
 
-// ==================== Unregister Edge Cases ====================
+// Unregister Edge Cases
 
 #[test]
 fn test_unregister_last_widget_while_focused() {
@@ -728,10 +698,8 @@ fn test_unregister_last_widget_while_focused() {
     fm.register(1);
     fm.focus(1);
 
-    // Unregister the only focused widget
     fm.unregister(1);
 
-    // Should clear focus
     assert!(fm.current().is_none());
 }
 
@@ -802,7 +770,6 @@ fn test_unregister_all_widgets_during_navigation() {
     fm.register(2);
     fm.focus(1);
 
-    // Unregister all widgets
     fm.unregister(1);
     fm.unregister(2);
 
@@ -813,7 +780,7 @@ fn test_unregister_all_widgets_during_navigation() {
     assert!(fm.current().is_none());
 }
 
-// ==================== Large Widget ID Tests ====================
+// Large Widget ID Tests
 
 #[test]
 fn test_focus_with_large_ids() {
@@ -827,7 +794,6 @@ fn test_focus_with_large_ids() {
     fm.next();
     assert_eq!(fm.current(), Some(u64::MAX));
 
-    // Wrap around
     fm.next();
     assert_eq!(fm.current(), Some(u64::MAX - 1));
 }
@@ -842,7 +808,7 @@ fn test_focus_trap_with_large_container_id() {
     assert_eq!(fm.trap_container(), Some(u64::MAX));
 }
 
-// ==================== Invalid Focus Target Tests ====================
+// Invalid Focus Target Tests
 
 #[test]
 fn test_focus_nonexistent_widget() {
@@ -861,7 +827,6 @@ fn test_focus_after_clearing_all_widgets() {
     fm.register(2);
     fm.focus(1);
 
-    // Unregister all widgets
     fm.unregister(1);
     fm.unregister(2);
 
@@ -870,13 +835,12 @@ fn test_focus_after_clearing_all_widgets() {
     assert!(fm.current().is_none());
 }
 
-// ==================== Boundary Position Tests ====================
+// Boundary Position Tests
 
 #[test]
 fn test_2d_nav_with_boundary_positions() {
     let mut fm = FocusManager::new();
 
-    // Register widgets at u16 boundaries
     fm.register_with_position(1, 0, 0);
     fm.register_with_position(2, u16::MAX, 0);
     fm.register_with_position(3, 0, u16::MAX);
@@ -884,11 +848,9 @@ fn test_2d_nav_with_boundary_positions() {
 
     fm.focus(1);
 
-    // Navigate right to u16::MAX
     assert!(fm.move_focus(Direction::Right));
     assert_eq!(fm.current(), Some(2));
 
-    // Navigate down to u16::MAX
     assert!(fm.move_focus(Direction::Down));
     assert_eq!(fm.current(), Some(4));
 }
@@ -913,7 +875,7 @@ fn test_2d_nav_with_same_positions() {
     assert_eq!(fm.current(), Some(1));
 }
 
-// ==================== Rapid Navigation Tests ====================
+// Rapid Navigation Tests
 
 #[test]
 fn test_rapid_next_prev() {
@@ -944,16 +906,14 @@ fn test_alternating_next_prev() {
 
     fm.focus(2);
 
-    // Alternate between next and prev
     for _ in 0..50 {
         fm.next();
         fm.prev();
     }
-    // Should stay on widget 2
     assert_eq!(fm.current(), Some(2));
 }
 
-// ==================== Mixed Registration and Navigation ====================
+// Mixed Registration and Navigation
 
 #[test]
 fn test_register_during_navigation() {
@@ -964,7 +924,6 @@ fn test_register_during_navigation() {
     fm.next();
     assert_eq!(fm.current(), Some(1));
 
-    // Register more widgets
     fm.register(2);
     fm.register(3);
 
@@ -983,7 +942,6 @@ fn test_unregister_during_navigation() {
     fm.next();
     assert_eq!(fm.current(), Some(2));
 
-    // Unregister current widget
     fm.unregister(2);
 
     // Focus moved on to 3, the last widget, so Tab wraps to 1
@@ -992,7 +950,7 @@ fn test_unregister_during_navigation() {
     assert_eq!(fm.current(), Some(1));
 }
 
-// ==================== Default Implementation ====================
+// Default Implementation
 
 #[test]
 fn test_focus_manager_default() {
@@ -1014,7 +972,7 @@ fn test_focus_trap_config_default() {
     assert!(config.initial_focus.is_none());
 }
 
-// ==================== Traps without children ====================
+// Traps without children
 
 #[test]
 fn a_trap_with_no_widgets_added_leaves_every_widget_focusable() {

@@ -13,7 +13,7 @@ pub enum PaginationStyle {
     /// Full pagination with page numbers
     #[default]
     Full,
-    /// Simple prev/next only
+    /// `← Page 3 of 10 →`: arrows and the count, no page buttons
     Simple,
     /// Compact with current/total display
     Compact,

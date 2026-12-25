@@ -50,7 +50,6 @@ impl View for Checkbox {
 
         let check_fg = self.check_color();
 
-        // Render focus indicator
         if self.state.focused && !self.state.disabled {
             let mut cell = Cell::new('>');
             cell.fg = Some(Color::CYAN);
@@ -62,10 +61,8 @@ impl View for Checkbox {
             x += 1;
         }
 
-        // Render checkbox
         x = self.draw_box(ctx, x, check_fg, label_fg);
 
-        // Space before label
         ctx.set(x, 0, Cell::new(' '));
         x += 1;
 

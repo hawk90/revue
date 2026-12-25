@@ -11,7 +11,6 @@ fn test_clip_region_intersect_contained() {
     assert!(result.is_some());
 
     let intersection = result.unwrap();
-    // Should return the smaller region (clip2)
     assert_eq!(intersection.x_min, 25.0);
     assert_eq!(intersection.y_min, 25.0);
     assert_eq!(intersection.x_max, 75.0);

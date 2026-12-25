@@ -114,13 +114,11 @@ fn test_parse_grid_template_whitespace() {
 
 #[test]
 fn test_parse_repeat_function_invalid() {
-    // Test that invalid repeat() returns None through parse_grid_template
     assert!(parse_grid_template("repeat(abc, 1fr)").is_none());
 }
 
 #[test]
 fn test_parse_minmax_function_invalid() {
-    // Test that invalid minmax() is handled
     assert!(parse_grid_template("minmax(100px)").is_none()); // Missing second arg
 }
 
@@ -176,7 +174,6 @@ fn test_parse_spacing_four_values() {
 
 #[test]
 fn test_parse_spacing_with_extra_whitespace() {
-    // Extra whitespace should be handled correctly
     let spacing = parse_spacing("  10px   20px  ").unwrap();
     assert_eq!(spacing.top, 10);
     assert_eq!(spacing.right, 20);
@@ -195,7 +192,6 @@ fn test_parse_spacing_invalid() {
 
 #[test]
 fn test_apply_padding_shorthand() {
-    // Test that shorthand padding works through CSS parser
     let css = r#"
         .box {
             padding: 10px 20px;
@@ -212,7 +208,6 @@ fn test_apply_padding_shorthand() {
 
 #[test]
 fn test_apply_margin_shorthand() {
-    // Test that shorthand margin works through CSS parser
     let css = r#"
         .box {
             margin: 5 10 15 20;

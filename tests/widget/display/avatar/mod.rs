@@ -6,14 +6,11 @@ use revue::style::Color;
 use revue::widget::traits::{RenderContext, StyledView, View};
 use revue::widget::{avatar, avatar_icon, Avatar, AvatarShape, AvatarSize};
 
-// =============================================================================
 // Constructor Tests
-// =============================================================================
 
 #[test]
 fn test_avatar_new() {
     let a = Avatar::new("John Doe");
-    // Verify by rendering
     let mut buffer = Buffer::new(10, 1);
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
@@ -75,19 +72,15 @@ fn test_avatar_icon_helper_fn() {
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('🎨'));
 }
 
-// =============================================================================
 // Builder Methods - Size
-// =============================================================================
 
 #[test]
 fn test_avatar_size_small() {
     let a = avatar("John").small();
-    // Verify by rendering small avatar
     let mut buffer = Buffer::new(5, 1);
     let area = Rect::new(0, 0, 5, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Small size renders single char
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('J'));
 }
 
@@ -98,7 +91,6 @@ fn test_avatar_size_medium() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Medium size has circle markers
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('◖'));
 }
 
@@ -109,7 +101,6 @@ fn test_avatar_size_large() {
     let area = Rect::new(0, 0, 10, 3);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Large size has box drawing
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('╭'));
 }
 
@@ -123,9 +114,7 @@ fn test_avatar_size_explicit() {
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('╭'));
 }
 
-// =============================================================================
 // Builder Methods - Shape
-// =============================================================================
 
 #[test]
 fn test_avatar_shape_circle() {
@@ -134,7 +123,6 @@ fn test_avatar_shape_circle() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Circle uses half-blocks
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('◖'));
 }
 
@@ -145,7 +133,6 @@ fn test_avatar_shape_square() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Square uses brackets
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('['));
 }
 
@@ -156,7 +143,6 @@ fn test_avatar_shape_rounded() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Rounded uses parentheses
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('('));
 }
 
@@ -170,9 +156,7 @@ fn test_avatar_shape_explicit() {
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('['));
 }
 
-// =============================================================================
 // Builder Methods - Colors
-// =============================================================================
 
 #[test]
 fn test_avatar_bg_color() {
@@ -181,7 +165,6 @@ fn test_avatar_bg_color() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Check that bg color is applied (not default generated)
     let cell = buffer.get(1, 0).unwrap();
     assert_eq!(cell.bg, Some(Color::BLUE));
 }
@@ -209,9 +192,7 @@ fn test_avatar_colors_both() {
     assert_eq!(cell.fg, Some(Color::GREEN));
 }
 
-// =============================================================================
 // Builder Methods - Status
-// =============================================================================
 
 #[test]
 fn test_avatar_online() {
@@ -220,7 +201,6 @@ fn test_avatar_online() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Should have status dot
     assert_eq!(buffer.get(4, 0).map(|c| c.symbol), Some('●'));
     let status_cell = buffer.get(4, 0).unwrap();
     assert_eq!(status_cell.fg, Some(Color::rgb(40, 200, 80)));
@@ -278,14 +258,11 @@ fn test_avatar_status_override() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Should show busy color (last one set)
     let status_cell = buffer.get(4, 0).unwrap();
     assert_eq!(status_cell.fg, Some(Color::rgb(200, 60, 60)));
 }
 
-// =============================================================================
 // Builder Methods - Icon
-// =============================================================================
 
 #[test]
 fn test_avatar_set_icon() {
@@ -305,13 +282,10 @@ fn test_avatar_override_with_icon() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Icon overrides name-derived initials
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('X'));
 }
 
-// =============================================================================
 // StyledView Tests (CSS support)
-// =============================================================================
 
 #[test]
 fn test_avatar_element_id() {
@@ -370,9 +344,7 @@ fn test_avatar_classes_deduplication() {
     assert_eq!(View::classes(&a).len(), 1);
 }
 
-// =============================================================================
 // Render Tests - Small Size
-// =============================================================================
 
 #[test]
 fn test_avatar_render_small() {
@@ -395,9 +367,7 @@ fn test_avatar_render_small_with_status() {
     let a = avatar("John").small().online();
     a.render(&mut ctx);
 
-    // First char should be initial
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('J'));
-    // Second should be status dot
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('●'));
 }
 
@@ -436,13 +406,10 @@ fn test_avatar_render_small_empty_name() {
     let a = avatar("").small();
     a.render(&mut ctx);
 
-    // Should show fallback '?'
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('?'));
 }
 
-// =============================================================================
 // Render Tests - Medium Size
-// =============================================================================
 
 #[test]
 fn test_avatar_render_medium() {
@@ -469,7 +436,6 @@ fn test_avatar_render_medium_circle() {
     let a = avatar("JD").circle();
     a.render(&mut ctx);
 
-    // Circle shape uses half-blocks
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('◖'));
     assert_eq!(buffer.get(3, 0).map(|c| c.symbol), Some('◗'));
 }
@@ -483,7 +449,6 @@ fn test_avatar_render_medium_square() {
     let a = avatar("JD").square();
     a.render(&mut ctx);
 
-    // Square uses brackets
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('['));
     assert_eq!(buffer.get(3, 0).map(|c| c.symbol), Some(']'));
 }
@@ -497,7 +462,6 @@ fn test_avatar_render_medium_rounded() {
     let a = avatar("JD").rounded();
     a.render(&mut ctx);
 
-    // Rounded uses parentheses
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('('));
     assert_eq!(buffer.get(3, 0).map(|c| c.symbol), Some(')'));
 }
@@ -511,7 +475,6 @@ fn test_avatar_render_medium_with_status() {
     let a = avatar("JD").circle().online();
     a.render(&mut ctx);
 
-    // Status dot should be after the avatar
     assert_eq!(buffer.get(4, 0).map(|c| c.symbol), Some('●'));
 }
 
@@ -524,13 +487,10 @@ fn test_avatar_render_medium_single_initial() {
     let a = avatar("SingleName");
     a.render(&mut ctx);
 
-    // Should only have one initial
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('S'));
 }
 
-// =============================================================================
 // Render Tests - Large Size
-// =============================================================================
 
 #[test]
 fn test_avatar_render_large_circle() {
@@ -541,11 +501,9 @@ fn test_avatar_render_large_circle() {
     let a = avatar("John Doe").large().circle();
     a.render(&mut ctx);
 
-    // Check top row of circle
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('╭'));
     assert_eq!(buffer.get(4, 0).map(|c| c.symbol), Some('╮'));
 
-    // Check bottom row of circle
     assert_eq!(buffer.get(0, 2).map(|c| c.symbol), Some('╰'));
     assert_eq!(buffer.get(4, 2).map(|c| c.symbol), Some('╯'));
 }
@@ -559,11 +517,9 @@ fn test_avatar_render_large_square() {
     let a = avatar("John Doe").large().square();
     a.render(&mut ctx);
 
-    // Check top row of square
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('┌'));
     assert_eq!(buffer.get(4, 0).map(|c| c.symbol), Some('┐'));
 
-    // Check bottom row of square
     assert_eq!(buffer.get(0, 2).map(|c| c.symbol), Some('└'));
     assert_eq!(buffer.get(4, 2).map(|c| c.symbol), Some('┘'));
 }
@@ -591,7 +547,6 @@ fn test_avatar_render_large_with_status() {
     let a = avatar("John Doe").large().circle().online();
     a.render(&mut ctx);
 
-    // Status dot should be at bottom right
     assert_eq!(buffer.get(5, 2).map(|c| c.symbol), Some('●'));
 }
 
@@ -620,15 +575,11 @@ fn test_avatar_render_large_middle_row() {
     let a = avatar("JD").large().circle();
     a.render(&mut ctx);
 
-    // Check middle row has initials (positions may vary based on implementation)
-    // Just verify rendering completes successfully
     assert_eq!(buffer.get(0, 1).map(|c| c.symbol), Some('│'));
     assert_eq!(buffer.get(1, 1).map(|c| c.symbol), Some('J'));
 }
 
-// =============================================================================
 // Render Tests - Icons
-// =============================================================================
 
 #[test]
 fn test_avatar_render_icon_medium() {
@@ -639,7 +590,6 @@ fn test_avatar_render_icon_medium() {
     let a = avatar_icon('🎨').medium();
     a.render(&mut ctx);
 
-    // Should show icon in middle
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('🎨'));
 }
 
@@ -652,7 +602,6 @@ fn test_avatar_render_icon_large() {
     let a = avatar_icon('⚡').large().circle();
     a.render(&mut ctx);
 
-    // Should show icon in middle row
     assert_eq!(buffer.get(1, 1).map(|c| c.symbol), Some('⚡'));
 }
 
@@ -670,9 +619,7 @@ fn test_avatar_render_icon_with_custom_colors() {
     assert_eq!(cell.bg, Some(Color::RED));
 }
 
-// =============================================================================
 // Render Tests - All Status Colors
-// =============================================================================
 
 #[test]
 fn test_avatar_render_status_online_color() {
@@ -726,9 +673,7 @@ fn test_avatar_render_status_busy_color() {
     assert_eq!(status_cell.fg, Some(Color::rgb(200, 60, 60)));
 }
 
-// =============================================================================
 // Chained Builder Tests
-// =============================================================================
 
 #[test]
 fn test_avatar_chained_builders() {
@@ -741,17 +686,13 @@ fn test_avatar_chained_builders() {
         .element_id("user1")
         .class("active");
 
-    // Verify through rendering
     let mut buffer = Buffer::new(5, 1);
     let area = Rect::new(0, 0, 5, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
 
-    // Small renders single char
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('J'));
-    // Online status
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('●'));
-    // ID and class
     assert_eq!(View::id(&a), Some("user1"));
     assert!(a.has_class("active"));
 }
@@ -759,12 +700,10 @@ fn test_avatar_chained_builders() {
 #[test]
 fn test_avatar_size_override() {
     let a = avatar("John").small().medium().large();
-    // Verify through rendering
     let mut buffer = Buffer::new(10, 3);
     let area = Rect::new(0, 0, 10, 3);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Last size (large) wins
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('╭'));
 }
 
@@ -775,7 +714,6 @@ fn test_avatar_shape_override() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Last shape (rounded) wins - uses parentheses
     assert_eq!(buffer.get(0, 0).map(|c| c.symbol), Some('('));
 }
 
@@ -791,14 +729,11 @@ fn test_avatar_colors_override() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
     let cell = buffer.get(1, 0).unwrap();
-    // Last colors win
     assert_eq!(cell.bg, Some(Color::GREEN));
     assert_eq!(cell.fg, Some(Color::YELLOW));
 }
 
-// =============================================================================
 // Initials Edge Cases
-// =============================================================================
 
 #[test]
 fn test_avatar_initials_multiple_words() {
@@ -819,7 +754,6 @@ fn test_avatar_initials_single_word() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Only first char
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('S'));
 }
 
@@ -830,13 +764,10 @@ fn test_avatar_initials_uppercase() {
     let area = Rect::new(0, 0, 10, 1);
     let mut ctx = RenderContext::new(&mut buffer, area);
     a.render(&mut ctx);
-    // Should be uppercase
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some('J'));
 }
 
-// =============================================================================
 // Color Generation Tests
-// =============================================================================
 
 #[test]
 fn test_avatar_color_generation_different_names() {
@@ -892,9 +823,7 @@ fn test_avatar_color_generation_empty_name() {
     assert_eq!(buffer.get(3, 0).unwrap().fg, red);
 }
 
-// =============================================================================
 // All AvatarSize Variants
-// =============================================================================
 
 #[test]
 fn test_all_avatar_size_variants() {
@@ -902,7 +831,6 @@ fn test_all_avatar_size_variants() {
     let medium = avatar("Test").size(AvatarSize::Medium);
     let large = avatar("Test").size(AvatarSize::Large);
 
-    // Verify through rendering
     let mut buffer1 = Buffer::new(5, 1);
     let mut ctx1 = RenderContext::new(&mut buffer1, Rect::new(0, 0, 5, 1));
     small.render(&mut ctx1);
@@ -940,9 +868,7 @@ fn test_avatar_size_default() {
     assert_eq!(text, "◖T ◗      ");
 }
 
-// =============================================================================
 // All AvatarShape Variants
-// =============================================================================
 
 #[test]
 fn test_all_avatar_shape_variants() {
@@ -991,9 +917,7 @@ fn test_avatar_shape_default() {
     assert!(medium != draw(avatar("Test").rounded()));
 }
 
-// =============================================================================
 // Modifier Tests
-// =============================================================================
 
 #[test]
 fn test_avatar_render_bold_modifier() {
@@ -1014,9 +938,7 @@ fn test_avatar_render_bold_modifier() {
     assert_eq!(buffer.get(1, 0).unwrap().symbol, 'J');
 }
 
-// =============================================================================
 // Default Trait Tests
-// =============================================================================
 
 #[test]
 fn test_avatar_default_trait() {
@@ -1028,9 +950,6 @@ fn test_avatar_default_trait() {
     // Empty name shows space for initials
     assert_eq!(buffer.get(1, 0).map(|c| c.symbol), Some(' '));
 }
-
-// =============================================================================
-// =============================================================================
 
 mod view;
 

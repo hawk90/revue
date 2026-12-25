@@ -169,7 +169,6 @@ impl Alert {
             }
         }
 
-        // Draw border
         self.draw_alert_border(ctx, border_color, bg_color);
 
         // The text is drawn inside the border, so in an area shorter than the
@@ -196,7 +195,6 @@ impl Alert {
             0
         };
 
-        // Title (if present)
         // The dismiss button shares the first row with the title (or the
         // message when there is no title).
         let text_x = content_x + icon_offset;
@@ -218,7 +216,6 @@ impl Alert {
             );
         }
 
-        // Dismiss button
         if self.dismissible {
             Self::draw_dismiss(ctx, area.width - 4, 0, LIGHT_GRAY, Some(bg_color));
         }
@@ -240,7 +237,6 @@ impl Alert {
         let content_width = area.width.saturating_sub(3);
         let mut y: u16 = 0;
 
-        // Icon
         let icon_offset = if self.show_icon {
             self.draw_icon(ctx, content_x, y, accent_color, None);
             2
@@ -261,7 +257,6 @@ impl Alert {
             self.draw_message(ctx, text_x, y, first_row_w, max_w, text_fg, None);
         }
 
-        // Dismiss button
         if self.dismissible {
             Self::draw_dismiss(ctx, area.width - 2, 0, LIGHT_GRAY, None);
         }
@@ -275,7 +270,6 @@ impl Alert {
         // The first row ends before the dismiss button.
         let first_row_end = area.width.saturating_sub(self.dismiss_reserve());
 
-        // Icon
         if self.show_icon {
             self.draw_icon(ctx, x, y, accent_color, None);
             x += 2;
@@ -292,14 +286,12 @@ impl Alert {
             self.draw_message(ctx, x, y, first_w, max_w, text_fg, None);
         }
 
-        // Dismiss button
         if self.dismissible {
             Self::draw_dismiss(ctx, area.width - 1, y, DISABLED_FG, None);
         }
     }
 
     fn draw_alert_border(&self, ctx: &mut RenderContext, border_color: Color, bg_color: Color) {
-        // Use centralized border drawing utility
         draw_border(
             ctx.buffer,
             ctx.area,

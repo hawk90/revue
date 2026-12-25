@@ -100,7 +100,6 @@ impl RichText {
         }
         buffer.push_str(rest);
 
-        // Flush remaining buffer
         self.push_run(buffer, &open.style, &open.link);
     }
 

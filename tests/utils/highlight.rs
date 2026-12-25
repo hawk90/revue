@@ -83,7 +83,6 @@ fn test_highlight_range() {
 fn test_highlight_ranges_merge() {
     let spans = highlight_ranges("Hello World", &[(0, 3), (2, 5)]);
 
-    // Should merge overlapping ranges
     assert_eq!(spans.len(), 2);
     assert_eq!(spans[0].text, "Hello");
     assert!(spans[0].highlighted);
@@ -110,9 +109,7 @@ fn test_unicode_highlighting() {
     assert!(spans[2].highlighted); // 하
 }
 
-// =========================================================================
 // Chars whose lowercase has another length (#875)
-// =========================================================================
 
 #[test]
 fn test_highlight_substring_after_a_char_that_lowercases_to_two() {

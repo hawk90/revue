@@ -34,7 +34,6 @@ fn parse_animation_shorthand(value: &str) -> CssAnimationProperties {
         // Keywords and units in any ASCII case; the name stays as written
         let name = part;
         let part = &part.to_ascii_lowercase();
-        // Try parsing as duration
         if let Some(dur) = crate::style::transition::parse_duration(part) {
             if !found_duration {
                 props.duration = Some(dur);
@@ -45,7 +44,6 @@ fn parse_animation_shorthand(value: &str) -> CssAnimationProperties {
             continue;
         }
 
-        // Try parsing as easing
         if let Some(easing) = crate::style::Easing::parse(part) {
             props.easing = Some(easing);
             continue;
@@ -112,15 +110,12 @@ fn parse_fill_mode(value: &str) -> Option<AnimationFillMode> {
 /// not a finite number, with or without `px` or `%`
 fn css_value_to_f32(value: &str) -> Option<f32> {
     let value = value.trim();
-    // Direct number
     if let Some(v) = parse_number(value) {
         return Some(v);
     }
-    // px values
     if let Some(num) = value.strip_suffix("px") {
         return parse_number(num.trim());
     }
-    // percentage
     if let Some(num) = value.strip_suffix('%') {
         return parse_number(num.trim()).map(|v| v / 100.0);
     }
@@ -139,10 +134,8 @@ pub(super) fn resolve_animation(
         return None;
     }
 
-    // Need at least an animation name
     let anim_name = anim_props.name.as_ref()?;
 
-    // Look up @keyframes definition
     let keyframes_def = sheet.keyframes_definition(anim_name)?;
 
     Some(build_animation(anim_name, keyframes_def, &anim_props))
@@ -192,7 +185,6 @@ fn build_animation(
 
     let mut anim = KeyframeAnimation::new(name);
 
-    // Add keyframes
     for block in &keyframes_def.keyframes {
         anim = anim.keyframe(block.percent, |mut kf| {
             for decl in &block.declarations {
@@ -204,7 +196,6 @@ fn build_animation(
         });
     }
 
-    // Apply animation properties
     if let Some(duration) = anim_props.duration {
         anim = anim.duration(duration);
     }

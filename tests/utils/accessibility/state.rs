@@ -2,9 +2,7 @@
 
 use revue::utils::accessibility::AccessibleState;
 
-// =========================================================================
 // AccessibleState::new() and default tests
-// =========================================================================
 
 #[test]
 fn test_accessible_state_new() {
@@ -35,9 +33,7 @@ fn test_accessible_state_default() {
     assert!(!state.hidden);
 }
 
-// =========================================================================
 // AccessibleState::disabled() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_state_disabled_true() {
@@ -51,9 +47,7 @@ fn test_accessible_state_disabled_false() {
     assert!(!state.disabled);
 }
 
-// =========================================================================
 // AccessibleState::expanded() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_state_expanded_true() {
@@ -67,9 +61,7 @@ fn test_accessible_state_expanded_false() {
     assert_eq!(state.expanded, Some(false));
 }
 
-// =========================================================================
 // AccessibleState::selected() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_state_selected_true() {
@@ -83,9 +75,7 @@ fn test_accessible_state_selected_false() {
     assert!(!state.selected);
 }
 
-// =========================================================================
 // AccessibleState::checked() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_state_checked_true() {
@@ -99,9 +89,7 @@ fn test_accessible_state_checked_false() {
     assert_eq!(state.checked, Some(false));
 }
 
-// =========================================================================
 // AccessibleState::pressed() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_state_pressed_true() {
@@ -115,9 +103,7 @@ fn test_accessible_state_pressed_false() {
     assert_eq!(state.pressed, Some(false));
 }
 
-// =========================================================================
 // AccessibleState::focused() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_state_focused_true() {
@@ -131,9 +117,7 @@ fn test_accessible_state_focused_false() {
     assert!(!state.focused);
 }
 
-// =========================================================================
 // AccessibleState::value_range() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_state_value_range() {
@@ -151,9 +135,7 @@ fn test_accessible_state_value_range_custom() {
     assert_eq!(state.value_max, Some(90.0));
 }
 
-// =========================================================================
 // AccessibleState::position() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_state_position() {
@@ -169,9 +151,7 @@ fn test_accessible_state_position_first() {
     assert_eq!(state.set_size, Some(10));
 }
 
-// =========================================================================
 // AccessibleState::level() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_state_level() {
@@ -185,9 +165,7 @@ fn test_accessible_state_level_multiple() {
     assert_eq!(state.level, Some(5));
 }
 
-// =========================================================================
 // AccessibleState::error() tests
-// =========================================================================
 
 #[test]
 fn test_accessible_state_error_str() {
@@ -201,9 +179,7 @@ fn test_accessible_state_error_string() {
     assert_eq!(state.error_message, Some("Error occurred".to_string()));
 }
 
-// =========================================================================
 // AccessibleState clone tests
-// =========================================================================
 
 #[test]
 fn test_accessible_state_clone() {
@@ -217,9 +193,7 @@ fn test_accessible_state_clone() {
     assert_eq!(state.checked, cloned.checked);
 }
 
-// =========================================================================
 // AccessibleState builder chain tests
-// =========================================================================
 
 #[test]
 fn test_accessible_state_builder_chain() {

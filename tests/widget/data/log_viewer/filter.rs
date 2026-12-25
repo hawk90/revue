@@ -116,7 +116,6 @@ fn test_filter_combined_criteria() {
         .min_level(AdvLogLevel::Warning)
         .contains("error");
 
-    // Must be WARNING+ AND contain "error"
     let entry1 = AdvLogEntry::new("Some error occurred", 1).level(AdvLogLevel::Error);
     let entry2 = AdvLogEntry::new("Some error occurred", 2).level(AdvLogLevel::Info);
     let entry3 = AdvLogEntry::new("Normal warning", 3).level(AdvLogLevel::Warning);
@@ -128,7 +127,7 @@ fn test_filter_combined_criteria() {
 
 #[test]
 fn test_log_filter_matches_specific_levels() {
-    // Test the levels filter (not min_level, but specific levels)
+    // Exact levels, not a minimum
     let filter = log_filter().levels(vec![AdvLogLevel::Error, AdvLogLevel::Fatal]);
 
     let error_entry = AdvLogEntry::new("Error", 1).level(AdvLogLevel::Error);

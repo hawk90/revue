@@ -6,10 +6,12 @@ use super::{FocusManager, TrapState, WidgetId};
 impl FocusManager {
     /// Start trapping focus within a container
     ///
-    /// All widgets registered as trapped will be the only ones focusable.
+    /// Tab and arrow keys then stay among the widgets added with
+    /// [`add_to_trap`](Self::add_to_trap); until one is added, nothing is
+    /// trapped. [`focus`](Self::focus) can still move the focus anywhere.
+    ///
     /// Saves current focus for later restoration.
     pub fn trap_focus(&mut self, container_id: WidgetId) {
-        // Save current focus before trapping
         self.saved_focus = self.current();
         self.trap = Some(container_id);
         self.trapped_ids.clear();
@@ -29,7 +31,7 @@ impl FocusManager {
         }
     }
 
-    /// Release focus trap and optionally restore previous focus
+    /// Release focus trap. The focus stays where it is
     pub fn release_trap(&mut self) {
         self.trap = None;
         self.trapped_ids.clear();
@@ -60,13 +62,10 @@ impl FocusManager {
         self.saved_focus
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     // Nested Focus Traps (for nested modals/dialogs)
-    // ─────────────────────────────────────────────────────────────────────────
 
-    /// Push a new focus trap (supports nesting)
+    /// Push a new focus trap (supports nesting) and focus its first child
     pub fn push_trap(&mut self, container_id: WidgetId, children: &[WidgetId]) {
-        // Save current state
         let state = TrapState {
             container_id: self.trap,
             trapped_ids: self.trapped_ids.clone(),
@@ -75,26 +74,24 @@ impl FocusManager {
         };
         self.trap_stack.push(state);
 
-        // Set new trap
         self.trap = Some(container_id);
         self.trapped_ids = children.to_vec();
         self.trap_loops = true;
 
-        // Focus first child if any
         if let Some(&first) = children.first() {
             self.focus(first);
         }
     }
 
     /// Pop and restore the previous focus trap
+    ///
+    /// Returns `false` if no trap was pushed.
     pub fn pop_trap(&mut self) -> bool {
         if let Some(state) = self.trap_stack.pop() {
-            // Restore previous trap state
             self.trap = state.container_id;
             self.trapped_ids = state.trapped_ids;
             self.trap_loops = state.loop_focus;
 
-            // Restore focus
             if let Some(id) = state.previous_focus {
                 self.focus(id);
             }
@@ -214,7 +211,6 @@ impl FocusTrap {
         fm.push_trap(self.container_id, &self.children);
         fm.set_trap_loop(self.config.loop_focus);
 
-        // Set initial focus
         if let Some(initial) = self.config.initial_focus {
             fm.focus(initial);
         } else if let Some(&first) = self.children.first() {

@@ -11,9 +11,11 @@ pub enum FileFilter {
     All,
     /// Filter by extensions
     Extensions(Vec<String>),
-    /// Filter by pattern (glob-like)
+    /// Filter by name. One `*`, first (`*.rs`) or last (`test_*`), is the only
+    /// wildcard; a pattern without it is the exact name.
     Pattern(String),
-    /// Custom filter function name
+    /// A named custom filter. The name is not looked up: every path matches
+    /// (#2030).
     Custom(String),
     /// Directories only
     DirectoriesOnly,
@@ -43,7 +45,7 @@ impl FileFilter {
                 path.file_name()
                     .and_then(|n| n.to_str())
                     .map(|name| {
-                        // Simple glob matching
+                        // One `*`, first or last, is the only wildcard
                         if let Some(suffix) = pattern.strip_prefix('*') {
                             name.ends_with(suffix)
                         } else if let Some(prefix) = pattern.strip_suffix('*') {
@@ -54,7 +56,7 @@ impl FileFilter {
                     })
                     .unwrap_or(false)
             }
-            FileFilter::Custom(_) => true, // Custom filters need external handling
+            FileFilter::Custom(_) => true, // the named filter is not applied: every path matches
             FileFilter::DirectoriesOnly => path.is_dir(),
         }
     }

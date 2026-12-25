@@ -123,22 +123,18 @@ fn test_text_sizing_rendering() {
     // Call render_text_sizing directly (bypasses the is_supported check)
     bt.test_render_text_sizing(&mut RenderContext::new(&mut buffer, area));
 
-    // Verify that a sequence was registered
     assert_eq!(buffer.sequences().len(), 1);
 
-    // Verify the sequence contains OSC 66 marker
     let seq = &buffer.sequences()[0];
     assert!(seq.contains("\x1b]66;"), "Should contain OSC 66 marker");
     assert!(seq.contains("Test"), "Should contain the text");
 
-    // Verify the first cell has a sequence_id
     let first_cell = buffer.get(0, 0).unwrap();
     assert!(
         first_cell.sequence_id.is_some(),
         "First cell should have sequence_id"
     );
 
-    // Verify continuation cells
     let cont_cell = buffer.get(1, 0).unwrap();
     assert!(
         cont_cell.is_continuation(),

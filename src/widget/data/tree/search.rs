@@ -4,7 +4,7 @@ use super::Tree;
 use crate::utils::{fuzzy_match, FuzzyMatch};
 
 impl Tree {
-    // --- Fuzzy search methods ---
+    // Fuzzy search methods
 
     /// Get current search query
     pub fn query(&self) -> &str {

@@ -48,17 +48,14 @@ impl<V: View> DebugOverlay<V> {
             y += 1;
         }
 
-        // Performance metrics
         if self.config.show_metrics && y < max_y {
             y = self.draw_metrics(buffer, x, y, max_y, inner_width);
         }
 
-        // Widget tree
         if self.config.show_tree && y < max_y {
             y = self.draw_tree(buffer, x, y, max_y, inner_width);
         }
 
-        // Event log
         if self.config.show_events && y < max_y {
             self.draw_events(buffer, x, y, max_y, inner_width);
         }
@@ -163,10 +160,8 @@ impl<V: View> View for DebugOverlay<V> {
     }
 
     fn render(&self, ctx: &mut RenderContext) {
-        // Render inner view
         self.inner.render(ctx);
 
-        // Render debug overlay
         if self.visible {
             let panel_rect = self.panel_rect(ctx.area);
             self.render_panel(ctx.buffer, panel_rect);
@@ -194,9 +189,7 @@ mod tests {
         assert_eq!(panel.width, 20);
     }
 
-    // =========================================================================
     // panel_rect tests for all positions
-    // =========================================================================
 
     #[test]
     fn test_panel_rect_top_right() {

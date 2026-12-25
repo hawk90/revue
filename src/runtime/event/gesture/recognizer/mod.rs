@@ -62,9 +62,7 @@ impl GestureRecognizer {
         }
     }
 
-    // -------------------------------------------------------------------------
     // Configuration
-    // -------------------------------------------------------------------------
 
     /// Set the configuration
     pub fn set_config(&mut self, config: GestureConfig) {
@@ -104,9 +102,7 @@ impl GestureRecognizer {
         self.enabled
     }
 
-    // -------------------------------------------------------------------------
     // Event Processing
-    // -------------------------------------------------------------------------
 
     /// Process a mouse event and detect gestures
     pub fn handle_mouse_event(&mut self, event: &MouseEvent) -> Option<Gesture> {
@@ -170,9 +166,7 @@ impl GestureRecognizer {
         self.state = TrackingState::default();
     }
 
-    // -------------------------------------------------------------------------
     // Internal Event Handlers
-    // -------------------------------------------------------------------------
 
     fn handle_button_down(&mut self, x: u16, y: u16, button: MouseButton) -> Option<Gesture> {
         self.state.button_down = Some(button);
@@ -191,7 +185,6 @@ impl GestureRecognizer {
     }
 
     fn handle_button_up(&mut self, x: u16, y: u16, button: MouseButton) -> Option<Gesture> {
-        // Check if this matches the button that was pressed
         if self.state.button_down != Some(button) {
             return None;
         }
@@ -199,7 +192,6 @@ impl GestureRecognizer {
         let press_time = self.state.press_time?;
         let elapsed = crate::utils::clock::since(press_time);
 
-        // Update final position
         self.state.current_x = x;
         self.state.current_y = y;
 
@@ -226,7 +218,6 @@ impl GestureRecognizer {
             self.emit_tap(x, y, button)
         };
 
-        // Reset state
         self.state.button_down = None;
         self.state.press_time = None;
         self.state.is_dragging = false;
@@ -274,12 +265,10 @@ impl GestureRecognizer {
             return None;
         }
 
-        // Calculate distance from last position
         let dx = (x as i32 - self.state.current_x as i32).abs();
         let dy = (y as i32 - self.state.current_y as i32).abs();
         let step_distance = ((dx * dx + dy * dy) as f64).sqrt();
 
-        // Update positions
         self.state.prev_x = self.state.current_x;
         self.state.prev_y = self.state.current_y;
         self.state.current_x = x;
@@ -340,9 +329,7 @@ impl GestureRecognizer {
         None
     }
 
-    // -------------------------------------------------------------------------
     // Helpers
-    // -------------------------------------------------------------------------
 
     fn calculate_swipe_direction(
         start_x: u16,
@@ -353,7 +340,6 @@ impl GestureRecognizer {
         let dx = end_x as i32 - start_x as i32;
         let dy = end_y as i32 - start_y as i32;
 
-        // Determine primary direction
         if dx.abs() > dy.abs() {
             if dx > 0 {
                 SwipeDirection::Right
@@ -370,7 +356,6 @@ impl GestureRecognizer {
     fn emit_tap(&mut self, x: u16, y: u16, button: MouseButton) -> Option<Gesture> {
         let now = crate::utils::clock::now();
 
-        // Check for double tap
         if let Some(last_time) = self.state.last_tap_time {
             if now.duration_since(last_time) <= self.config.double_tap_interval
                 && self.state.last_tap_button == Some(button)
@@ -379,7 +364,6 @@ impl GestureRecognizer {
                 let dy = (y as i32 - self.state.last_tap_y as i32).unsigned_abs() as u16;
 
                 if dx <= self.config.double_tap_distance && dy <= self.config.double_tap_distance {
-                    // Double tap
                     self.state.last_tap_time = None; // Reset to prevent triple-tap as double
                     let tap = TapGesture {
                         x,
@@ -393,7 +377,6 @@ impl GestureRecognizer {
             }
         }
 
-        // Single tap
         self.state.last_tap_time = Some(now);
         self.state.last_tap_x = x;
         self.state.last_tap_y = y;

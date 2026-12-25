@@ -16,9 +16,7 @@ use revue::widget::{
 use serial_test::serial;
 use std::time::Duration;
 
-// =============================================================================
 // Helpers
-// =============================================================================
 
 fn render_in(overlay: &DebugOverlay<Text>, buffer: &mut Buffer, area: Rect) {
     let mut ctx = RenderContext::new(buffer, area);
@@ -62,9 +60,7 @@ fn event_text(event: &DebugEvent) -> &str {
     }
 }
 
-// =============================================================================
 // Builder options, observed through the rendered panel
-// =============================================================================
 
 #[test]
 fn test_debug_overlay_wrap_defaults() {
@@ -193,9 +189,7 @@ fn test_debug_overlay_builder_chain() {
     assert!(all.contains("Events:"));
 }
 
-// =============================================================================
 // Panel placement
-// =============================================================================
 
 #[test]
 fn test_debug_position_top_left() {
@@ -344,9 +338,7 @@ fn test_debug_overlay_truncates_wide_chars() {
     assert_eq!(symbol(&buffer, 79, 3), '│');
 }
 
-// =============================================================================
 // Panel contents
-// =============================================================================
 
 #[test]
 fn test_debug_overlay_render_with_metrics() {
@@ -476,9 +468,7 @@ fn test_perf_metrics_metrics_mut() {
     assert!(text(&render(&overlay)).contains("Layout: 5.00ms"));
 }
 
-// =============================================================================
 // DebugConfig
-// =============================================================================
 
 #[test]
 #[allow(deprecated)]
@@ -495,9 +485,7 @@ fn test_debug_config_default() {
     assert_eq!(config.opacity, 220);
 }
 
-// =============================================================================
 // PerfMetrics
-// =============================================================================
 
 #[test]
 fn test_perf_metrics_new() {
@@ -612,9 +600,7 @@ fn test_perf_metrics_very_long_duration() {
     assert_eq!(metrics.avg_render_time_ms(), 5000.0);
 }
 
-// =============================================================================
 // EventLog
-// =============================================================================
 
 #[test]
 fn test_event_log_default_keeps_events() {
@@ -675,9 +661,7 @@ fn test_debug_event_clone() {
     assert_eq!(event_text(&event), event_text(&cloned));
 }
 
-// =============================================================================
 // WidgetInfo
-// =============================================================================
 
 #[test]
 fn test_widget_info_id() {
@@ -727,9 +711,7 @@ fn test_widget_info_all_attributes() {
     );
 }
 
-// =============================================================================
 // Global debug state
-// =============================================================================
 
 #[test]
 #[serial]

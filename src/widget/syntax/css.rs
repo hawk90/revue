@@ -82,7 +82,7 @@ pub fn highlight_css(line: &str, theme: &SyntaxTheme) -> Vec<HighlightSpan> {
             continue;
         }
 
-        // Colors #hex
+        // Colors #hex: not reached, the selector branch above takes every '#'
         if chars[i] == '#' {
             let start = i;
             i += 1;

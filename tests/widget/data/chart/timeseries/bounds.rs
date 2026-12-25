@@ -5,11 +5,10 @@ use revue::widget::data::chart::timeseries::{TimeRange, TimeSeries, TimeSeriesDa
 
 #[test]
 fn test_time_series_series() {
-    // Verify series are stored by checking get_value_bounds works with data
+    // The value bounds cover the points of both series
     let chart = TimeSeries::new()
         .series(TimeSeriesData::new("Data1").point(100, 10.0))
         .series(TimeSeriesData::new("Data2").point(200, 20.0));
-    // Both series have data, so value bounds should reflect both
     let (min, max) = chart.get_value_bounds();
     assert!(min <= 10.0);
     assert!(max >= 20.0);
@@ -17,10 +16,9 @@ fn test_time_series_series() {
 
 #[test]
 fn test_time_series_time_range() {
-    // Verify time_range is applied by checking get_time_bounds
     let chart = TimeSeries::new().time_range(TimeRange::LastMinutes(30));
     let (start, end) = chart.get_time_bounds();
-    // end - start should be approximately 30 * 60 = 1800 seconds
+    // 30 minutes; two seconds of slack for the clock moving on
     let diff = end.saturating_sub(start);
     assert!((diff as i64 - 1800).abs() <= 2);
 }

@@ -33,7 +33,6 @@ mod validate;
 #[cfg(test)]
 mod tests;
 
-// Re-export all public items for backward compatibility
 pub use component::{extension, filename, is_hidden, parent, stem};
 pub use display::PathDisplay;
 pub use error::PathError;

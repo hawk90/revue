@@ -122,8 +122,7 @@ proptest! {
         let want: Vec<_> = want.iter().map(|(_, p)| key(p)).collect();
         prop_assert_eq!(got, want);
 
-        // `filter` started the selection over; it stays on the list. Where it
-        // lands after a list change is #975 (kept as a position).
+        // Something is selected whenever the list is not empty
         prop_assert_eq!(monitor.selected_process().is_some(), !kept.is_empty());
     }
 
@@ -164,7 +163,7 @@ proptest! {
         }
 
         // Rows show consecutive processes and the selection is among them.
-        // Which page is shown after moving back up is #973.
+        // Which page is shown is tested in `view.rs` (#973).
         let buffer = draw(&monitor, 60, height);
         let pids = pids_on_screen(&buffer);
         prop_assert_eq!(pids.len(), n.min(height as usize - 2));

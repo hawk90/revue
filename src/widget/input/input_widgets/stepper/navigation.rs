@@ -80,7 +80,7 @@ impl Stepper {
             .is_some_and(|s| s.status == StepStatus::Completed)
     }
 
-    /// Get progress as percentage
+    /// Get the share of completed steps, 0.0 to 1.0
     pub fn progress(&self) -> f64 {
         if self.steps.is_empty() {
             return 0.0;

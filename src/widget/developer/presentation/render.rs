@@ -293,21 +293,17 @@ impl View for Presentation {
         let bg = self.bg.unwrap_or_else(|| ctx.css_background(SLIDE_BG));
         ctx.fill_box_background(bg);
 
-        // Render current slide
         if self.on_title_slide() {
             self.render_title_slide(ctx, bg);
         } else if let Some(slide) = self.slides.get(self.current) {
             self.render_content_slide(ctx, slide);
         }
 
-        // Footer
         self.render_footer(ctx);
     }
 }
 
-// KEEP HERE: Private tests for Presentation
-// Private implementation tests
-// KEEP HERE - Private rendering tests (tests smoke tests for private render methods)
+// KEEP HERE - tests of private render methods
 
 #[cfg(test)]
 mod tests {
@@ -317,7 +313,6 @@ mod tests {
 
     #[test]
     fn test_render_title_slide() {
-        // Test private method that handles title slide rendering
         let pres = Presentation::new()
             .title("Test Title")
             .author("Test Author");
@@ -332,7 +327,6 @@ mod tests {
 
     #[test]
     fn test_render_content_slide() {
-        // Test private method that handles content slide rendering
         let slide = Slide::new("Content").line("Line 1").line("Line 2");
         let mut pres = Presentation::new().slide(slide);
         pres.goto(1); // Go to the first content slide
@@ -347,7 +341,6 @@ mod tests {
 
     #[test]
     fn test_render_centered_text() {
-        // Test private method for rendering centered text
         let pres = Presentation::new().slide(Slide::new("Test"));
 
         let mut buffer = Buffer::new(80, 24);
@@ -360,7 +353,6 @@ mod tests {
 
     #[test]
     fn test_render_footer() {
-        // Test private method for rendering footer
         let pres = Presentation::new()
             .slide(Slide::new("Slide 1"))
             .slide(Slide::new("Slide 2"));

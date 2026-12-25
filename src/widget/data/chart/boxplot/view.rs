@@ -77,7 +77,6 @@ impl View for BoxPlot {
             return;
         }
 
-        // Render using render module
         let render_state = render::BoxPlotRender::new(
             &self.groups,
             bounds,

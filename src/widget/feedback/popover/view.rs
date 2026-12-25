@@ -47,13 +47,12 @@ impl View for Popover {
         };
         let colors = self.colors(ctx);
 
-        // Draw shadow for elevated style (offset by 1 pixel right and down)
+        // The shadow is one column right and one row down
         if matches!(self.popover_style, PopoverStyle::Elevated) {
             Self::draw_shadow(ctx, frame);
         }
         Self::draw_background(ctx, frame, colors);
 
-        // Draw border
         let content_start_x;
         let content_start_y;
 
@@ -110,7 +109,6 @@ impl Popover {
 
         for y in shadow_y_start..shadow_y_end {
             for x in shadow_x_start..shadow_x_end {
-                // Only draw shadow outside the popover body
                 let inside_popup =
                     x >= popup_x && x < popup_x + popup_w && y >= popup_y && y < popup_y + popup_h;
                 if !inside_popup {

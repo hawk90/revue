@@ -25,7 +25,7 @@ fn test_image_protocol_name() {
 }
 
 // test_encoder_from_rgb and test_encoder_from_rgba access private fields
-// and must stay inline in src/render/image_protocol.rs
+// and stay inline in src/runtime/render/image_protocol/encoder.rs
 
 #[test]
 fn test_encoder_set_protocol() {
@@ -96,7 +96,7 @@ fn test_encoder_none_output() {
 }
 
 // test_sixel_encode_run and test_sixel_color_match access private methods
-// and must stay inline in src/render/image_protocol.rs
+// and stay inline in src/runtime/render/image_protocol/sixel.rs
 
 #[test]
 fn test_sixel_encoder_basic() {
@@ -177,15 +177,14 @@ fn test_encoder_empty_data() {
 
 #[test]
 fn test_encoder_large_image_chunking() {
-    // Create data larger than 4096 bytes to test chunking
+    // Over 4096 bytes, so it goes out in chunks
     let data = vec![0u8; 10000];
     let encoder = ImageEncoder::from_rgb(data, 100, 100).protocol(ImageProtocol::Kitty);
     let output = encoder.encode(10, 5, 1);
 
-    // Should have continuation markers
     assert!(output.contains("m=1")); // More data coming
     assert!(output.contains("m=0")); // Final chunk
 }
 
-// test_rgb_to_rgba_conversion and test_sixel_palette_building access private methods
-// and must stay inline in src/render/image_protocol.rs
+// test_rgb_to_rgba_conversion and test_sixel_palette_building access private
+// methods and stay inline in encoder.rs and sixel.rs there

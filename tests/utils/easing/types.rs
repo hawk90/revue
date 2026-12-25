@@ -2,21 +2,16 @@
 
 use revue::utils::easing::Easing;
 
-// =========================================================================
 // Easing type alias tests
-// =========================================================================
 
 #[test]
 fn test_easing_fn_type() {
     use revue::utils::easing::EasingFn;
-    // Just verify EasingFn can be defined and called
     let linear: EasingFn = |t| t;
     assert_eq!(linear(0.5), 0.5);
 }
 
-// =========================================================================
 // Easing trait tests
-// =========================================================================
 
 #[test]
 fn test_easing_default() {
@@ -51,7 +46,7 @@ fn test_easing_equality() {
 
 #[test]
 fn test_easing_partial_eq_all_variants() {
-    // All variants should be comparable
+    // Each variant equals itself and differs from the next one
     let easings = vec![
         Easing::Linear,
         Easing::InQuad,
@@ -86,12 +81,10 @@ fn test_easing_partial_eq_all_variants() {
         Easing::InOutBounce,
     ];
 
-    // Each variant should equal itself
     for easing in &easings {
         assert_eq!(*easing, *easing);
     }
 
-    // Check adjacent variants are not equal
     for i in 0..easings.len() - 1 {
         assert_ne!(easings[i], easings[i + 1]);
     }

@@ -119,7 +119,6 @@ mod tests {
         }
         draw_text_overlay(&mut buffer, 0, 0, "X", Color::WHITE);
 
-        // Background should be preserved
         assert_eq!(buffer.get(0, 0).unwrap().symbol, 'X');
         assert_eq!(buffer.get(0, 0).unwrap().bg, Some(Color::BLUE));
     }
@@ -184,7 +183,6 @@ mod tests {
         let original_symbol = buffer.get(0, 0).unwrap().symbol;
         draw_text_overlay(&mut buffer, 0, 0, "", Color::WHITE);
 
-        // Nothing should change
         assert_eq!(buffer.get(0, 0).unwrap().symbol, original_symbol);
     }
 
@@ -218,7 +216,6 @@ mod tests {
         let original_symbol = buffer.get(0, 0).unwrap().symbol;
         draw_separator_overlay(&mut buffer, 0, 0, 0, Color::WHITE);
 
-        // Nothing should change
         assert_eq!(buffer.get(0, 0).unwrap().symbol, original_symbol);
     }
 

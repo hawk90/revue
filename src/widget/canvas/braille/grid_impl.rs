@@ -9,7 +9,7 @@ use super::constants::{BRAILLE_BASE, BRAILLE_DOTS};
 
 /// A high-resolution grid using braille patterns
 ///
-/// Each terminal cell represents a 2x4 dot matrix, giving 8x the resolution
+/// Each terminal cell represents a 2x4 dot matrix, giving 4x the resolution
 /// in the vertical direction and 2x in the horizontal direction.
 pub struct BrailleGrid {
     /// Width in braille dots (2x terminal width)

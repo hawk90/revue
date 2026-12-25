@@ -1,8 +1,7 @@
 //! Contracts for the render pipeline.
 //!
-//! Two groups. The first states what the pipeline must do - the repaint
-//! guarantees, which `fix(render): always repaint from the view` established.
-//! The second pins the **2.x pipeline**, which 3.0 keeps behind
+//! Two groups. The first states what the pipeline must do: always repaint from
+//! the view. The second pins the **2.x pipeline**, which 3.0 keeps behind
 //! `dom_from_render(false)` / `css_layout(false)`: paint properties reach the
 //! root widget and stop there, and layout properties reach nothing at all.
 //! Those tests turn the flags off explicitly; the default path is pinned by
@@ -14,9 +13,7 @@
 use revue::prelude::*;
 use revue::testing::PipelineHarness;
 
-// ---------------------------------------------------------------------------
 // Fixtures
-// ---------------------------------------------------------------------------
 
 /// Content changes between frames; structure and metadata do not. This is what
 /// a `Signal` update looks like to the pipeline.
@@ -122,9 +119,7 @@ impl View for Parent {
     }
 }
 
-// ---------------------------------------------------------------------------
 // 1. Repaint guarantees
-// ---------------------------------------------------------------------------
 
 /// The screen follows the view, whatever changed.
 ///
@@ -217,9 +212,7 @@ fn an_unchanged_view_writes_nothing() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // 2. Without `dom_from_render` the DOM only contains `View::children()`
-// ---------------------------------------------------------------------------
 
 /// The fix is the default: a view that assembles its tree inside `render` -
 /// which is how every tutorial and example is written - gets a node for each
@@ -258,9 +251,7 @@ fn children_composed_inside_render_get_no_dom_node_without_dom_from_render() {
     assert!(h.node_id("greeting").is_none(), "#greeting resolved");
 }
 
-// ---------------------------------------------------------------------------
-// 3. Computed styles never reach a child widget
-// ---------------------------------------------------------------------------
+// 3. Without `dom_from_render` computed styles never reach a child widget
 
 /// **Pins the 2.x pipeline.** With `dom_from_render(false)`,
 /// `DomRenderer::render` fills `RenderContext::style` for the root view only.
@@ -289,8 +280,8 @@ fn a_child_render_context_carries_no_computed_style_without_dom_from_render() {
     assert!(!seen.get(), "a child received its computed style");
 }
 
-/// The root view does get its style, which is why this is a delivery problem
-/// rather than a cascade problem.
+/// The root view does get its style: what is missing is delivery to the children,
+/// not the cascade.
 #[test]
 fn the_root_render_context_does_carry_a_computed_style() {
     let seen = std::rc::Rc::new(std::cell::Cell::new(false));
@@ -307,26 +298,15 @@ fn the_root_render_context_does_carry_a_computed_style() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// 4. CSS layout properties have no effect
-// ---------------------------------------------------------------------------
+// 4. Without the flags CSS layout properties have no effect
 
-/// **Pins the 2.x pipeline.** The layout engine runs every frame and nothing
-/// reads it.
+/// **Pins the 2.x pipeline.** With `dom_from_render(false).css_layout(false)`,
+/// `width`, `padding`, `gap` and even `display: none` do nothing: widgets compute
+/// their own geometry inside `render` (`Stack::calculate_sizes`,
+/// `RenderContext::sub_area`), and nothing reads the layout engine's rects.
 ///
-/// `App::update_layout_tree` calls `LayoutEngine::compute`, but the only place
-/// that reads a computed rect back is the existence check inside
-/// `update_layout_tree_incremental`, which exists to decide whether to rebuild
-/// the layout tree. Widgets compute their own geometry inside `render` -
-/// `Stack::calculate_sizes`, `RenderContext::sub_area` - so the flex/grid
-/// geometry the engine produces is discarded.
-///
-/// The consequence is that `width`, `padding`, `gap` and even `display: none`
-/// do nothing.
-///
-/// Still true with `dom_from_render(false).css_layout(false)`. The 3.0 default
-/// makes the box properties work by letting them override container-computed
-/// geometry - see `tests/runtime/layout/css_layout.rs` and <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/findings-layout.md>.
+/// The 3.0 default makes the box properties work by letting them override
+/// container-computed geometry - see `tests/runtime/layout/css_layout.rs` and <https://github.com/hawk90/revue/blob/8f9dcb2e850e85e04f252a388e52ed037fe57179/docs/refactor/findings-layout.md>.
 /// `gap` is read by the container itself.
 #[test]
 fn css_layout_properties_have_no_effect_without_the_flags() {
@@ -360,8 +340,8 @@ fn css_layout_properties_have_no_effect_without_the_flags() {
     );
 }
 
-/// The control, and the shape of what a fix has to generalise: a paint property
-/// *does* work, on the one widget that is handed a computed style.
+/// The control: a paint property *does* work on the root widget, the one that is
+/// handed a computed style.
 #[test]
 fn a_css_paint_property_works_on_the_root_widget() {
     let mut plain = PipelineHarness::with_css("", 20, 4);

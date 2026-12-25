@@ -164,10 +164,8 @@ impl FocusManager {
     pub fn unregister(&mut self, id: WidgetId) {
         if let Some(pos) = self.widgets.iter().position(|w| w.id == id) {
             self.widgets.remove(pos);
-            // Adjust current index if needed
             if let Some(current) = self.current {
                 if self.widgets.is_empty() {
-                    // No more widgets, clear focus
                     self.current = None;
                 } else if pos < current {
                     // Removed before current, shift index down
@@ -181,7 +179,6 @@ impl FocusManager {
                     // else: stay at same index (now points to next widget)
                 }
             }
-            // Remove from trapped list if present
             self.trapped_ids.retain(|&i| i != id);
         }
     }

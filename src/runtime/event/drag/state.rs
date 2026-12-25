@@ -12,7 +12,7 @@ pub enum DragState {
     Dragging,
     /// Over a valid drop target
     OverTarget,
-    /// Drag completed successfully
+    /// The button was released, over a target or not
     Dropped,
     /// Drag was cancelled
     Cancelled,
@@ -51,10 +51,6 @@ pub enum DropResult {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    // =========================================================================
-    // DragState tests
-    // =========================================================================
 
     #[test]
     fn test_drag_state_default() {

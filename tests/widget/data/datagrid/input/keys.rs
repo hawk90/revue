@@ -11,24 +11,23 @@ fn test_handle_key_navigation() {
         .row(GridRow::new().cell("a", "1").cell("b", "2"))
         .row(GridRow::new().cell("a", "3").cell("b", "4"));
 
-    // Vim keys
-    assert!(grid.handle_key(&Key::Char('j'))); // Down
+    // Vim keys: the arrows, then g and G for the first and last row
+    assert!(grid.handle_key(&Key::Char('j')));
     assert_eq!(grid.selected_row, 1);
 
-    assert!(grid.handle_key(&Key::Char('k'))); // Up
+    assert!(grid.handle_key(&Key::Char('k')));
     assert_eq!(grid.selected_row, 0);
 
-    assert!(grid.handle_key(&Key::Char('l'))); // Right
+    assert!(grid.handle_key(&Key::Char('l')));
     assert_eq!(grid.selected_col, 1);
 
-    assert!(grid.handle_key(&Key::Char('h'))); // Left
+    assert!(grid.handle_key(&Key::Char('h')));
     assert_eq!(grid.selected_col, 0);
 
-    // Home/End
-    assert!(grid.handle_key(&Key::Char('g'))); // Home
+    assert!(grid.handle_key(&Key::Char('g')));
     assert_eq!(grid.selected_row, 0);
 
-    assert!(grid.handle_key(&Key::Char('G'))); // End
+    assert!(grid.handle_key(&Key::Char('G')));
     assert_eq!(grid.selected_row, 1);
 }
 
@@ -39,7 +38,7 @@ fn test_handle_key_enter_non_editable() {
         .row(GridRow::new().cell("a", "B"))
         .row(GridRow::new().cell("a", "A"));
 
-    // Enter on non-editable should sort
+    // Enter on a column that is not editable sorts by it
     grid.handle_key(&Key::Enter);
     assert_eq!(grid.sort_column, Some(0));
 }

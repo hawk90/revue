@@ -22,10 +22,8 @@ use crate::utils::EditState;
 use crate::utils::ScrollState;
 use crate::widget::traits::{WidgetProps, WidgetState};
 
-// Re-export public types
 pub use option::MultiSelectOption;
 
-// Re-export constructor functions
 pub use helpers::{multi_select, multi_select_from};
 
 /// A multi-select widget for choosing multiple options
@@ -175,6 +173,5 @@ impl Default for MultiSelect {
     }
 }
 
-// Macro implementations
 crate::impl_styled_view!(MultiSelect);
 crate::impl_widget_builders!(MultiSelect);

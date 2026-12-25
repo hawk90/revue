@@ -154,9 +154,7 @@ fn test_get_selection() {
     assert_eq!(sel.unwrap(), "hello");
 }
 
-// =========================================================================
 // Edits drop the selection (#1074)
-// =========================================================================
 
 #[test]
 fn test_backspace_merge_drops_the_selection() {

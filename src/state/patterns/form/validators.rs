@@ -107,7 +107,7 @@ impl Validators {
             // 3. Must have at least one '.' after '@'
             // 4. Must have at least one character after the last '.'
             // 5. No whitespace allowed
-            // 6. Reasonable length limits
+            // 6. At most 254 bytes: 64 before the '@', 253 after it
 
             if value.contains(char::is_whitespace) {
                 return Err(ValidationError::new(
@@ -141,14 +141,12 @@ impl Validators {
                 ));
             }
 
-            // Domain must contain at least one dot
             if !domain_part.contains('.') {
                 return Err(ValidationError::new(
                     "Invalid email: domain must contain '.'",
                 ));
             }
 
-            // Last dot must not be at the end
             if let Some(last_dot_pos) = domain_part.rfind('.') {
                 if last_dot_pos == domain_part.len() - 1 {
                     return Err(ValidationError::new(

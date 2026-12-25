@@ -4,7 +4,8 @@ use super::Tree;
 use crate::event::Key;
 
 impl Tree {
-    /// Handle key input, returns true if selection or expansion changed
+    /// Handle key input, returns true if the selection, the expansion or the
+    /// search changed
     pub fn handle_key(&mut self, key: &Key) -> bool {
         if self.searchable && self.handle_search_key(key) {
             return true;

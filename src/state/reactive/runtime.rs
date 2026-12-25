@@ -3,7 +3,10 @@
 use super::SignalId;
 use std::collections::HashSet;
 
-/// Runtime for managing reactive updates
+/// A queue of dirty signals and effects that you flush yourself
+///
+/// Signals and effects do not use it; they notify through the dependency
+/// tracker.
 pub struct ReactiveRuntime {
     dirty: HashSet<SignalId>,
     pending_effects: Vec<Box<dyn Fn()>>,
@@ -28,7 +31,7 @@ impl ReactiveRuntime {
         self.pending_effects.push(f);
     }
 
-    /// Flush all pending updates
+    /// Forget the dirty signals and run the scheduled effects
     pub fn flush(&mut self) {
         self.dirty.clear();
         let effects = std::mem::take(&mut self.pending_effects);

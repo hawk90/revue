@@ -20,7 +20,6 @@ pub fn parse_key_binding(s: &str) -> Option<KeyBinding> {
     let mut shift = false;
     let mut key_part = s;
 
-    // Parse modifiers
     loop {
         let lower = key_part.to_lowercase();
         // `s-tab` is a key name (BackTab), not the `s-` modifier on Tab
@@ -98,7 +97,6 @@ fn parse_key(s: &str) -> Option<Key> {
         "f11" => Some(Key::F(11)),
         "f12" => Some(Key::F(12)),
         _ => {
-            // Single character
             let chars: Vec<char> = s.chars().collect();
             if chars.len() == 1 {
                 Some(Key::Char(chars[0]))

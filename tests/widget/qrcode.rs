@@ -264,7 +264,6 @@ fn test_qrcode_matrix() {
 fn test_qrcode_matrix_empty() {
     let qr = QrCodeWidget::new("");
     let size = qr.required_size();
-    // Empty string should still generate QR code
     assert!(size.is_some());
 }
 
@@ -307,7 +306,6 @@ fn test_qrcode_required_size_braille() {
 fn test_qrcode_required_size_with_long_data() {
     // Longer data that should still generate a QR code
     let qr = QrCodeWidget::new("a".repeat(500));
-    // Should generate a QR code with higher version
     let size = qr.required_size();
     assert!(size.is_some());
 }
@@ -457,7 +455,7 @@ mod edge_cases {
         let area = Rect::new(0, 0, 100, 100);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Should handle long data (may truncate or fail gracefully)
+        // Too long for any QR version: must not panic
         qr.render(&mut ctx);
     }
 
@@ -556,7 +554,7 @@ mod edge_cases {
     fn test_qrcode_data_update() {
         let mut qr = QrCodeWidget::new("Initial");
         qr.set_data("Updated");
-        // data field is private, just verify the method doesn't panic
+        // Only that it does not panic: the new data is not checked
         let _size = qr.required_size();
     }
 

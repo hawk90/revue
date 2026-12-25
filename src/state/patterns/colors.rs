@@ -29,9 +29,7 @@
 
 use crossterm::style::Color;
 
-// ============================================================================
 // Primary Colors
-// ============================================================================
 
 /// Cyan - For highlights, borders, titles
 /// RGB(118, 217, 224) - GitHub Dark accent color
@@ -89,9 +87,7 @@ pub const ORANGE: Color = Color::Rgb {
     b: 40,
 };
 
-// ============================================================================
 // Foreground Colors
-// ============================================================================
 
 /// Primary foreground - For main text content
 /// RGB(230, 237, 243) - GitHub foreground default
@@ -117,9 +113,7 @@ pub const FG_SUBTLE: Color = Color::Rgb {
     b: 105,
 };
 
-// ============================================================================
 // Background Colors
-// ============================================================================
 
 /// Primary background - For main canvas
 /// RGB(13, 17, 23) - GitHub canvas default
@@ -141,9 +135,7 @@ pub const BG_SUBTLE: Color = Color::Rgb {
 /// RGB(1, 4, 9) - GitHub canvas inset
 pub const BG_INSET: Color = Color::Rgb { r: 1, g: 4, b: 9 };
 
-// ============================================================================
 // Border Colors
-// ============================================================================
 
 /// Default border - For standard borders
 /// RGB(48, 54, 61) - GitHub border default
@@ -161,9 +153,7 @@ pub const BORDER_MUTED: Color = Color::Rgb {
     b: 45,
 };
 
-// ============================================================================
 // Semantic Colors
-// ============================================================================
 
 /// Success color (alias for GREEN)
 pub const SUCCESS: Color = GREEN;
@@ -177,9 +167,7 @@ pub const WARNING: Color = YELLOW;
 /// Info color (alias for BLUE)
 pub const INFO: Color = BLUE;
 
-// ============================================================================
 // Helper Functions
-// ============================================================================
 
 /// Get color for success/failure states
 ///

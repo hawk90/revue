@@ -123,7 +123,7 @@ first line of every commit.
 1. Create a feature branch from `main`
 2. Make changes, commit with conventional commits
 3. Push and open a PR
-4. CI runs automatically (clippy, fmt, tests, security audit)
+4. CI runs automatically (see [CI Checks](#ci-checks))
 5. Get review and approval
 6. Squash and merge
 
@@ -146,7 +146,7 @@ Run these before committing:
 cargo fmt
 
 # Lint
-cargo clippy --all-features -- -D warnings
+cargo clippy --all-features --all-targets -- -D warnings
 
 # Run tests
 cargo test --all-features
@@ -159,13 +159,17 @@ typos
 
 PRs must pass all CI checks:
 
-- `cargo fmt --check`
-- `cargo clippy --all-features -- -D warnings`
-- `cargo test --all-features`
+- `cargo fmt --all -- --check`
+- `cargo clippy --all-features --all-targets -- -D warnings`
+- `cargo nextest run --all-features --tests` on each OS, and the doc tests
+- clippy and tests with `--no-default-features`
+- the MSRV build (Rust 1.95) and `cargo doc`
+- the standalone crates (`revue-cli`, `tools/dupfind`) and a project made by `revue new`
 - `cargo-deny` (license and security)
 - `typos` (spell check)
 - `actionlint` (workflow files under `.github/workflows/`, with shellcheck on their `run:` scripts)
 - `scripts/public-api.sh` (public API snapshot, see below)
+- Instructions (instruction counts, see below)
 
 The Mutants jobs also run on PRs but only report (see below).
 
@@ -204,8 +208,8 @@ They need Linux, Valgrind and `gungraun-runner` of the same version as the
 `gungraun` dev-dependency:
 
 ```bash
-cargo install gungraun-runner --version 0.20.0 --locked
-cargo bench --bench instructions
+cargo install gungraun-runner --version 0.20.1 --locked
+cargo bench --all-features --bench instructions
 ```
 
 The Criterion benches (`cargo bench --bench frame` and the others) stay for
@@ -223,7 +227,7 @@ touches, so a survivor is a lead: another test binary may still catch it.
 
 The jobs report and do not fail on survivors, and they are not part of CI Gate,
 so they are not required; they become required once the survivor rate on real
-PRs is known. A PR gets one shard (a runner) per 25 mutants, at most 4, and
+PRs is known. A PR gets one shard (a runner) per 40 mutants, at most 4, and
 each shard stops after 100 minutes and reports what it tested. A run over the whole
 crate takes hours, so it is not part of PR CI.
 
@@ -261,7 +265,7 @@ All public items must have documentation:
 /// # Returns
 ///
 /// A new Button widget
-pub fn new(label: &str) -> Self { ... }
+pub fn new(label: impl Into<String>) -> Self { ... }
 ```
 
 #### 2. Use `thiserror` for Error Handling
@@ -305,23 +309,28 @@ pub fn parse_css(input: &str) -> Result<StyleSheet, ParseError> {
 ```rust
 pub struct Button {
     label: String,
-    on_click: Option<Callback>,
+    variant: ButtonVariant,
+    // ...
 }
 
 impl Button {
     pub fn new(label: impl Into<String>) -> Self {
         Self {
             label: label.into(),
-            on_click: None,
+            variant: ButtonVariant::Default,
+            // ...
         }
     }
 
-    pub fn on_click(mut self, callback: Callback) -> Self {
-        self.on_click = Some(callback);
+    pub fn variant(mut self, variant: ButtonVariant) -> Self {
+        self.variant = variant;
         self
     }
 }
 ```
+
+A widget reports what happened as a return value (`Button::handle_key` returns
+`true` when it was pressed), so most widgets take no callbacks.
 
 #### 6. Module Documentation
 
@@ -337,8 +346,7 @@ Each module should have a top-level doc comment:
 //! ```rust,ignore
 //! use revue::widget::Button;
 //!
-//! let button = Button::new("Click me")
-//!     .on_click(|| println!("Clicked!"));
+//! let button = Button::new("Click me").primary();
 //! ```
 ```
 
@@ -473,21 +481,26 @@ All examples in documentation should:
 ```
 revue/
 ├── src/
-│   ├── app/           # Application lifecycle
-│   ├── dom/           # Virtual DOM and CSS cascade
-│   ├── event/         # Event handling
-│   ├── layout/        # Layout engine
-│   ├── reactive/      # Signal/Computed/Effect
-│   ├── render/        # Terminal rendering
-│   ├── style/         # CSS parsing and theming
+│   ├── core/app/      # Application lifecycle, event loop, routing
+│   ├── runtime/       # dom, event, layout, render, style
+│   ├── state/         # reactive, patterns, plugin, tasks, worker
 │   ├── widget/        # Widget implementations
-│   ├── patterns/      # Reusable patterns
+│   ├── text/          # Text wrapping, width and bidi
+│   ├── query/         # Query DSL
+│   ├── validation/    # Validators
+│   ├── a11y/          # Accessibility tree and backends
+│   ├── devtools/      # Inspector, profiler, time travel
+│   ├── testing/       # TestApp, Pilot, snapshots
 │   ├── utils/         # Utility functions
 │   ├── prelude.rs     # `revue::prelude` re-exports
 │   └── lib.rs         # Library root
 ├── docs/              # Documentation
 ├── examples/          # Example applications
 ├── tests/             # Integration tests
+├── benches/           # Criterion and instruction benchmarks
+├── fuzz/              # Fuzz targets
+├── revue-cli/         # The `revue` command
+├── revue-macros/      # `#[derive(Store)]`
 └── Cargo.toml         # Package manifest
 ```
 
@@ -498,7 +511,7 @@ revue/
 Before submitting a PR:
 
 - [ ] Run `cargo fmt`
-- [ ] Run `cargo clippy --all-features` with no warnings
+- [ ] Run `cargo clippy --all-features --all-targets -- -D warnings` with no warnings
 - [ ] Run `cargo test --all-features` and all tests pass
 - [ ] Update documentation for public API changes
 - [ ] Add tests for new functionality

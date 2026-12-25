@@ -2,7 +2,7 @@
 //!
 //! Provides accessibility support including:
 //! - ARIA-like roles and labels
-//! - Screen reader announcements
+//! - An announcement queue (the app reads it; nothing is sent to a screen reader)
 //! - Focus tracking
 //! - Keyboard navigation helpers
 //!
@@ -28,10 +28,8 @@ mod state;
 
 pub mod aria;
 
-// Re-export ARIA types
 pub use aria::{aria_attributes, aria_pairs, AriaAttribute, AriaBuilder, LiveRegion};
 
-// Re-export main types
 pub use announcement::{Announcement, Priority};
 pub use manager::{
     accessibility_manager, announce, announce_now, shared_accessibility, AccessibilityManager,
@@ -43,7 +41,6 @@ pub use state::AccessibleState;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-// ID counter for unique IDs
 static ID_COUNTER: AtomicUsize = AtomicUsize::new(0);
 
 /// Generate unique ID (pub for testing)

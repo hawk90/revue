@@ -3,7 +3,8 @@
 use crate::style::Color;
 use crate::widget::theme::MUTED_TEXT;
 
-/// Diagram type
+/// Diagram type. The drawing does not read it: every type is drawn as a
+/// flowchart.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DiagramType {
     /// Flowchart (boxes and arrows)
@@ -17,7 +18,8 @@ pub enum DiagramType {
     Er,
 }
 
-/// Node shape
+/// Node shape. The shape is set with [`DiagramNode::shape`]: `parse` makes
+/// every node a rectangle, whatever its brackets.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum NodeShape {
     /// Rectangle `[text]` (Mermaid syntax)
@@ -27,11 +29,11 @@ pub enum NodeShape {
     Rounded,
     /// Diamond `{text}` (Mermaid syntax)
     Diamond,
-    /// Circle `((text))` (Mermaid syntax)
+    /// Circle `((text))` (Mermaid syntax); drawn as the bare label
     Circle,
-    /// Parallelogram `/text/` (Mermaid syntax)
+    /// Parallelogram `/text/` (Mermaid syntax); drawn as the bare label
     Parallelogram,
-    /// Database `[(text)]` (Mermaid syntax)
+    /// Database `[(text)]` (Mermaid syntax); drawn as the bare label
     Database,
 }
 
@@ -45,7 +47,7 @@ pub enum ArrowStyle {
     Dashed,
     /// Thick arrow ==>
     Thick,
-    /// No arrow ---
+    /// Plain line `---`; drawn with an arrowhead, like `Solid`
     Line,
 }
 

@@ -32,7 +32,6 @@ pub fn new_project(name: &str, template: &str, init_git: bool) -> Result<()> {
         )
     })?;
 
-    // Step 1: Create directory
     pb.set_message("Creating project directory...");
     let project_path = Path::new(name);
     if project_path.exists() {
@@ -48,7 +47,6 @@ pub fn new_project(name: &str, template: &str, init_git: bool) -> Result<()> {
     fs::create_dir_all(project_path.join("assets"))?;
     pb.inc(1);
 
-    // Step 2: Generate Cargo.toml
     pb.set_message("Generating Cargo.toml...");
     let cargo_toml = templates::cargo_toml(package_name);
     fs::write(project_path.join("Cargo.toml"), cargo_toml)?;
@@ -59,7 +57,6 @@ pub fn new_project(name: &str, template: &str, init_git: bool) -> Result<()> {
     write_dir(files, project_path)?;
     pb.inc(2);
 
-    // Step 5: Initialize git
     if init_git {
         pb.set_message("Initializing git repository...");
         let gitignore = templates::gitignore();
@@ -203,7 +200,6 @@ pub fn inspect(mode: &str) -> Result<()> {
     println!("  {} {}", "Mode:".green(), mode);
     println!();
 
-    // Set environment variable to enable inspector
     std::env::set_var("REVUE_INSPECTOR", mode);
 
     let status = Command::new("cargo").args(["run"]).status()?;
@@ -302,7 +298,6 @@ pub fn install_theme(name: &str, force: bool) -> Result<()> {
         }
     };
 
-    // Create styles directory if it doesn't exist
     fs::create_dir_all("styles")?;
 
     // Write theme file, keeping one already there
@@ -413,15 +408,12 @@ pub fn add_component(component: &str, name: Option<&str>) -> Result<()> {
     );
     println!();
 
-    // Check if we're in a Revue project
     if !Path::new("Cargo.toml").exists() {
         return Err("Not in a Cargo project. Run 'revue new <name>' first.".into());
     }
 
-    // Create src directory if it doesn't exist
     fs::create_dir_all("src")?;
 
-    // Generate component code
     let (filename, code) = match component {
         "search" => {
             let file = name.unwrap_or("search").to_string() + ".rs";
@@ -460,12 +452,10 @@ pub fn add_component(component: &str, name: Option<&str>) -> Result<()> {
 
     let filepath = format!("src/{}", filename);
 
-    // Check if file exists
     if Path::new(&filepath).exists() {
         return Err(format!("File {} already exists", filepath).into());
     }
 
-    // Write file
     fs::write(&filepath, code)?;
 
     println!("{}", "✅ Component added!".green().bold());
@@ -481,23 +471,19 @@ pub fn add_component(component: &str, name: Option<&str>) -> Result<()> {
     Ok(())
 }
 
-// =============================================================================
 // Plugin Commands
-// =============================================================================
 
 /// List installed plugins
 pub fn plugin_list() -> Result<()> {
     println!("{}", "🔌 Installed Plugins".cyan().bold());
     println!();
 
-    // Check if we're in a Revue project
     if !Path::new("Cargo.toml").exists() {
         return Err("Not in a Cargo project.".into());
     }
 
     let cargo_content = fs::read_to_string("Cargo.toml")?;
 
-    // Find revue-plugin-* dependencies
     let mut plugins_found = false;
     for line in cargo_content.lines() {
         if line.contains("revue-plugin-") || line.contains("revue_plugin_") {
@@ -645,7 +631,6 @@ pub fn plugin_install(name: &str, version: Option<&str>) -> Result<()> {
     );
     println!();
 
-    // Check if we're in a Cargo project
     if !Path::new("Cargo.toml").exists() {
         return Err("Not in a Cargo project. Run 'revue new <name>' first.".into());
     }
@@ -659,7 +644,6 @@ pub fn plugin_install(name: &str, version: Option<&str>) -> Result<()> {
     pb.set_message("Adding dependency...");
     pb.enable_steady_tick(Duration::from_millis(100));
 
-    // Use cargo add
     let mut args = vec!["add", &plugin_name];
     let version_str;
     if let Some(v) = version {
@@ -791,7 +775,6 @@ pub fn plugin_new(name: &str) -> Result<()> {
             .progress_chars("█▓▒░"),
     );
 
-    // Step 1: Create directory
     pb.set_message("Creating plugin directory...");
     let project_path = Path::new(&plugin_name);
     if project_path.exists() {
@@ -801,7 +784,6 @@ pub fn plugin_new(name: &str) -> Result<()> {
     fs::create_dir_all(project_path.join("src"))?;
     pb.inc(1);
 
-    // Step 2: Generate Cargo.toml
     pb.set_message("Generating Cargo.toml...");
     let cargo_toml = format!(
         r#"[package]
@@ -823,7 +805,6 @@ revue = "{}"
     fs::write(project_path.join("Cargo.toml"), cargo_toml)?;
     pb.inc(1);
 
-    // Step 3: Generate lib.rs
     pb.set_message("Generating source files...");
     let struct_name = to_pascal_case(&plugin_name.replace("revue-plugin-", ""));
     let struct_name_lower = struct_name.to_lowercase();
@@ -909,7 +890,6 @@ mod tests {{
     fs::write(project_path.join("src/lib.rs"), lib_rs)?;
     pb.inc(1);
 
-    // Step 4: Generate README
     pb.set_message("Generating README...");
     let readme = format!(
         r#"# {}
@@ -990,7 +970,6 @@ pub fn run_benchmark(filter: Option<&str>, save: bool) -> Result<()> {
     println!("{}", "⏱️  Running benchmarks...".cyan().bold());
     println!();
 
-    // Check if we're in a Revue project
     if !Path::new("Cargo.toml").exists() {
         return Err("Not in a Cargo project.".into());
     }

@@ -72,10 +72,8 @@ impl StatusIndicator {
     fn render_dot_with_label(&self, ctx: &mut RenderContext, color: Color, visible: bool) {
         let area = ctx.area;
 
-        // Render dot
         self.render_dot(ctx, color, visible);
 
-        // Render label
         let label = self.get_label();
         let label_start = self.size.width() + 1;
         let max_label_width = area.width.saturating_sub(label_start);
@@ -101,7 +99,6 @@ impl StatusIndicator {
             ctx.set(i, 0, cell);
         }
 
-        // Dot
         let dot = if visible { self.size.dot() } else { ' ' };
         let mut dot_cell = Cell::new(dot);
         dot_cell.fg = Some(color);

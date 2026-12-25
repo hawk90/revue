@@ -10,9 +10,7 @@ mod types;
 use revue::style::Color;
 use revue::utils::gradient::*;
 
-// =============================================================================
 // ColorStop Tests
-// =============================================================================
 
 #[test]
 fn test_color_stop_new() {
@@ -39,9 +37,7 @@ fn test_color_stop_start_end() {
     assert!((end.position - 1.0).abs() < f32::EPSILON);
 }
 
-// =============================================================================
 // Gradient Creation Tests
-// =============================================================================
 
 #[test]
 fn test_gradient_linear() {
@@ -82,16 +78,13 @@ fn test_gradient_single_color() {
     assert_eq!(gradient.at(1.0), Color::RED);
 }
 
-// =============================================================================
 // Gradient Interpolation Tests
-// =============================================================================
 
 #[test]
 fn test_gradient_at_midpoint() {
     let gradient = Gradient::linear(Color::BLACK, Color::WHITE);
     let mid = gradient.at(0.5);
 
-    // Should be approximately gray
     assert!(mid.r > 120 && mid.r < 135);
     assert!(mid.g > 120 && mid.g < 135);
     assert!(mid.b > 120 && mid.b < 135);
@@ -109,7 +102,7 @@ fn test_gradient_at_edges() {
 fn test_gradient_at_clamped() {
     let gradient = Gradient::linear(Color::RED, Color::BLUE);
 
-    // Out of range should clamp
+    // Out of range clamps
     assert_eq!(gradient.at(-0.5), Color::RED);
     assert_eq!(gradient.at(1.5), Color::BLUE);
 }
@@ -124,9 +117,7 @@ fn test_gradient_alpha_interpolation() {
     assert!(mid.a > 120 && mid.a < 135);
 }
 
-// =============================================================================
 // Spread Mode Tests
-// =============================================================================
 
 #[test]
 fn test_spread_repeat() {
@@ -152,9 +143,7 @@ fn test_spread_reflect() {
     assert_ne!(at_0, at_1);
 }
 
-// =============================================================================
 // Colors Generation Tests
-// =============================================================================
 
 #[test]
 fn test_colors_generation() {
@@ -180,9 +169,7 @@ fn test_colors_single() {
     assert_eq!(colors.len(), 1);
 }
 
-// =============================================================================
 // Reversed Gradient Tests
-// =============================================================================
 
 #[test]
 fn test_gradient_reversed() {
@@ -193,9 +180,7 @@ fn test_gradient_reversed() {
     assert_eq!(reversed.at(1.0), Color::RED);
 }
 
-// =============================================================================
 // Linear Gradient 2D Tests
-// =============================================================================
 
 #[test]
 fn test_linear_gradient_horizontal() {
@@ -228,16 +213,13 @@ fn test_linear_gradient_2d() {
     assert_eq!(colors[0].len(), 3); // 3 columns
 }
 
-// =============================================================================
 // Radial Gradient Tests
-// =============================================================================
 
 #[test]
 fn test_radial_gradient_center() {
     let rg = RadialGradient::circular(Color::WHITE, Color::BLACK);
 
     let center = rg.at(5, 5, 11, 11);
-    // Center should be start color (or close to it)
     assert_eq!(center, Color::WHITE);
 }
 
@@ -246,13 +228,11 @@ fn test_radial_gradient_edge() {
     let rg = RadialGradient::circular(Color::WHITE, Color::BLACK);
 
     let edge = rg.at(10, 5, 11, 11); // Right edge
-                                     // Edge should be closer to end color
+                                     // The right edge is nearer the end color
     assert!(edge.r < 200);
 }
 
-// =============================================================================
 // Preset Tests
-// =============================================================================
 
 #[test]
 fn test_preset_rainbow() {
@@ -265,11 +245,11 @@ fn test_preset_heat_map() {
     let heat = revue::utils::gradient::presets::heat_map();
     assert_eq!(heat.len(), 5);
 
-    // Cold should be blue
+    // Cold is blue
     let cold = heat.at(0.0);
     assert!(cold.b > cold.r);
 
-    // Hot should be red
+    // Hot is red
     let hot = heat.at(1.0);
     assert!(hot.r > hot.b);
 }
@@ -280,9 +260,7 @@ fn test_preset_viridis() {
     assert_eq!(viridis.len(), 5);
 }
 
-// =============================================================================
 // HSL Interpolation Tests
-// =============================================================================
 
 #[test]
 fn test_hsl_interpolation() {
@@ -290,8 +268,8 @@ fn test_hsl_interpolation() {
         Gradient::linear(Color::RED, Color::BLUE).interpolation(InterpolationMode::HslShort);
 
     let mid = gradient.at(0.5);
-    // HSL short path from red to blue goes through magenta
-    // Should have high red and blue, low green
+    // HSL short path from red to blue goes through magenta: red and blue, no
+    // green (green is not checked)
     assert!(mid.r > 100);
     assert!(mid.b > 100);
 }

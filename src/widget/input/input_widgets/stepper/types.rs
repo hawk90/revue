@@ -84,13 +84,14 @@ pub enum StepperOrientation {
 /// Stepper style
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
 pub enum StepperStyle {
-    /// Simple dots
+    /// Status icons without connectors
     #[default]
     Dots,
     /// Numbered steps
     Numbered,
     /// With connector lines
     Connected,
-    /// Progress bar style
+    /// Connector lines that turn heavy after a completed step (horizontal
+    /// steppers only)
     Progress,
 }

@@ -74,7 +74,7 @@ fn enter_and_confirm_return_the_same_path() {
     }
     let confirmed = picker.confirm();
     let entered = picker.enter();
-    // fails on unix: confirm gives <real>/a.txt, enter gives <real>/alias/a.txt
+    // On unix `confirm` gave <real>/a.txt and `enter` <real>/alias/a.txt
     assert_eq!(format!("{entered:?}"), format!("{:?}", Some(confirmed)));
 }
 

@@ -111,7 +111,6 @@ impl<T: ToString + Clone> VirtualList<T> {
         let total = self.total_height() as f32;
         let visible = f32::from(viewport_height);
         if total <= visible {
-            // No scrollbar needed
             return;
         }
 

@@ -7,7 +7,7 @@ use revue::style::Color;
 use revue::widget::traits::RenderContext;
 use revue::widget::{RadioGroup, RadioLayout, RadioStyle, View};
 
-// ==================== Constructor Tests ====================
+// Constructor Tests
 
 #[test]
 fn test_radio_group_new() {
@@ -40,10 +40,10 @@ fn test_radio_group_new_with_strings() {
 #[test]
 fn test_radio_group_default() {
     let _rg = RadioGroup::default();
-    // Private field - just verify it compiles
+    // Only builds; the default is not checked
 }
 
-// ==================== Selection Tests ====================
+// Selection Tests
 
 #[test]
 fn test_radio_group_selection() {
@@ -60,10 +60,10 @@ fn test_radio_group_selection() {
     assert_eq!(rg.selected_index(), 2);
 
     rg.select_next();
-    assert_eq!(rg.selected_index(), 0); // Wraps around
+    assert_eq!(rg.selected_index(), 0);
 
     rg.select_prev();
-    assert_eq!(rg.selected_index(), 2); // Wraps around
+    assert_eq!(rg.selected_index(), 2);
 }
 
 #[test]
@@ -84,9 +84,9 @@ fn test_radio_group_set_selected() {
 #[test]
 fn test_radio_group_set_selected_bounds() {
     let mut rg = RadioGroup::new(vec!["A", "B", "C"]);
-    // Setting beyond bounds should be handled by Selection
+    // Only must not panic here; where the selection goes is checked in
+    // test_radio_group_selected_value_out_of_bounds
     rg.set_selected(10);
-    // The Selection type handles bounds
 }
 
 #[test]
@@ -94,7 +94,7 @@ fn test_radio_group_select_prev_wrap() {
     let mut rg = RadioGroup::new(vec!["A", "B"]);
     rg.set_selected(0);
     rg.select_prev();
-    assert_eq!(rg.selected_index(), 1); // Wraps to last
+    assert_eq!(rg.selected_index(), 1);
 }
 
 #[test]
@@ -102,7 +102,7 @@ fn test_radio_group_select_next_wrap() {
     let mut rg = RadioGroup::new(vec!["A", "B"]);
     rg.set_selected(1);
     rg.select_next();
-    assert_eq!(rg.selected_index(), 0); // Wraps to first
+    assert_eq!(rg.selected_index(), 0);
 }
 
 #[test]
@@ -117,13 +117,13 @@ fn test_radio_group_disabled_selection() {
     let mut rg = RadioGroup::new(vec!["A", "B"]).disabled(true);
 
     rg.select_next();
-    assert_eq!(rg.selected_index(), 0); // Should not change
+    assert_eq!(rg.selected_index(), 0);
 
     rg.select_prev();
-    assert_eq!(rg.selected_index(), 0); // Should not change
+    assert_eq!(rg.selected_index(), 0);
 }
 
-// ==================== Builder Tests ====================
+// Builder Tests
 
 #[test]
 fn test_radio_group_focused_builder() {
@@ -167,31 +167,31 @@ fn test_radio_group_is_disabled() {
 #[test]
 fn test_radio_group_style_builder() {
     let _rg = RadioGroup::new(vec!["A", "B"]).style(RadioStyle::Unicode);
-    // Private field - just verify it compiles
+    // Only builds; the style is not checked
 }
 
 #[test]
 fn test_radio_group_layout_builder() {
     let _rg = RadioGroup::new(vec!["A", "B"]).layout(RadioLayout::Horizontal);
-    // Private field - just verify it compiles
+    // Only builds; the layout is not checked
 }
 
 #[test]
 fn test_radio_group_gap_builder() {
     let _rg = RadioGroup::new(vec!["A", "B"]).gap(2);
-    // Private field - just verify it compiles
+    // Only builds; the gap is not checked
 }
 
 #[test]
 fn test_radio_group_fg_builder() {
     let _rg = RadioGroup::new(vec!["A", "B"]).fg(Color::CYAN);
-    // Private field - just verify it compiles
+    // Only builds; the color is not checked
 }
 
 #[test]
 fn test_radio_group_selected_fg_builder() {
     let _rg = RadioGroup::new(vec!["A", "B"]).selected_fg(Color::GREEN);
-    // Private field - just verify it compiles
+    // Only builds; the selected color is not checked
 }
 
 #[test]
@@ -211,7 +211,7 @@ fn test_radio_group_builder_chain() {
     assert!(!rg.is_disabled());
 }
 
-// ==================== Style Tests ====================
+// Style Tests
 
 #[test]
 fn test_radio_style_default() {
@@ -251,7 +251,7 @@ fn test_radio_style_all_variants() {
     let _ = RadioStyle::Diamond;
 }
 
-// ==================== Layout Tests ====================
+// Layout Tests
 
 #[test]
 fn test_radio_layout_default() {
@@ -271,7 +271,7 @@ fn test_radio_layout_horizontal() {
     assert_eq!(layout, RadioLayout::Horizontal);
 }
 
-// ==================== Key Handling Tests ====================
+// Key Handling Tests
 
 #[test]
 fn test_radio_group_handle_key_up() {
@@ -387,7 +387,7 @@ fn test_radio_group_vertical_keys_horizontal_ignored() {
     assert!(rg.handle_key(&Key::Down));
 }
 
-// ==================== Rendering Tests ====================
+// Rendering Tests
 
 #[test]
 fn test_radio_group_render() {
@@ -397,7 +397,7 @@ fn test_radio_group_render() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     rg.render(&mut ctx);
-    // Smoke test - should render without panic
+    // Only must not panic
 }
 
 #[test]
@@ -408,7 +408,7 @@ fn test_radio_group_render_focused() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     rg.render(&mut ctx);
-    // Should render focus indicator
+    // Only must not panic; the focus marker is not checked
 }
 
 #[test]
@@ -419,7 +419,7 @@ fn test_radio_group_render_disabled() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     rg.render(&mut ctx);
-    // Should render without focus indicator
+    // Only must not panic; what is drawn is not checked
 }
 
 #[test]
@@ -430,7 +430,7 @@ fn test_radio_group_render_empty() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     rg.render(&mut ctx);
-    // Should render without panic
+    // Only must not panic
 }
 
 #[test]
@@ -441,7 +441,7 @@ fn test_radio_group_render_zero_area() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     rg.render(&mut ctx);
-    // Should handle zero area gracefully
+    // Only must not panic
 }
 
 #[test]
@@ -452,7 +452,7 @@ fn test_radio_group_render_horizontal() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     rg.render(&mut ctx);
-    // Should render horizontally
+    // Only must not panic; the horizontal layout is not checked
 }
 
 #[test]
@@ -463,7 +463,7 @@ fn test_radio_group_render_with_gap() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     rg.render(&mut ctx);
-    // Should render with gap
+    // Only must not panic; the gap is not checked
 }
 
 #[test]
@@ -474,7 +474,7 @@ fn test_radio_group_render_unicode_style() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     rg.render(&mut ctx);
-    // Should render with unicode indicators
+    // Only must not panic; the marks are not checked
 }
 
 #[test]
@@ -485,7 +485,7 @@ fn test_radio_group_render_diamond_style() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     rg.render(&mut ctx);
-    // Should render with diamond indicators
+    // Only must not panic; the marks are not checked
 }
 
 #[test]
@@ -496,10 +496,10 @@ fn test_radio_group_render_brackets_style() {
     let mut ctx = RenderContext::new(&mut buffer, area);
 
     rg.render(&mut ctx);
-    // Should render with brackets
+    // Only must not panic; the marks are not checked
 }
 
-// ==================== Edge Cases ====================
+// Edge Cases
 
 #[test]
 fn test_radio_group_selected_value_empty() {
@@ -517,8 +517,7 @@ fn test_radio_group_selected_value_single() {
 fn test_radio_group_selected_value_out_of_bounds() {
     let mut rg = RadioGroup::new(vec!["A"]);
     rg.set_selected(5);
-    // Selection handles out of bounds - check index directly
-    assert_eq!(rg.selected_index(), 0); // Should be clamped or wrapped
+    assert_eq!(rg.selected_index(), 0); // clamped to the last option
 }
 
 #[test]
@@ -546,7 +545,7 @@ fn test_radio_group_empty_string_option() {
     assert_eq!(rg.selected_value(), Some(""));
 }
 
-// ==================== Helper Function Tests ====================
+// Helper Function Tests
 
 #[test]
 fn test_radio_group_helper() {
@@ -557,10 +556,8 @@ fn test_radio_group_helper() {
 #[test]
 fn test_radio_group_helper_with_strings() {
     let _rg = revue::widget::radio_group(vec![String::from("A"), String::from("B")]);
-    // Verify it compiles
 }
 
-/// Test RadioGroup edge cases
 mod edge_cases {
     use revue::layout::Rect;
     use revue::render::Buffer;
@@ -573,7 +570,7 @@ mod edge_cases {
         let area = Rect::new(0, 0, 10, 10);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Should handle empty options gracefully
+        // Only must not panic
         radio.render(&mut ctx);
     }
 
@@ -610,15 +607,14 @@ mod edge_cases {
 
     #[test]
     fn test_radio_group_selection_edge_cases() {
-        let radio = RadioGroup::new(["A", "B", "C"]).selected(100); // Out of bounds
-                                                                    // Clamped to the last option
+        let radio = RadioGroup::new(["A", "B", "C"]).selected(100); // clamped to the last option
         assert_eq!(radio.selected_index(), 2);
         assert_eq!(radio.selected_value(), Some("C"));
         let mut buffer = Buffer::new(10, 10);
         let area = Rect::new(0, 0, 10, 10);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Should handle out of bounds selection gracefully
+        // Only must not panic
         radio.render(&mut ctx);
     }
 

@@ -59,7 +59,6 @@ impl FilePicker {
     /// The title, the current path, a separator and the parent row, in
     /// `width` columns
     fn header(&self, mut content: Stack, width: u16) -> Stack {
-        // Title
         if let Some(title) = &self.title {
             content = content.child(Text::new(title).bold());
         }
@@ -179,7 +178,6 @@ impl FilePicker {
         // Separator
         content = content.child(Text::new("─".repeat(width as usize)).fg(DARK_GRAY));
 
-        // Filename input (for save mode)
         if self.mode == PickerMode::Save {
             content = content.child(NameField {
                 name: self.input_name.clone(),
@@ -187,7 +185,6 @@ impl FilePicker {
             });
         }
 
-        // Selection count (for multi-select)
         if self.mode == PickerMode::MultiSelect && !self.selected.is_empty() {
             content = content.child(
                 Text::new(format!("Selected: {} files", self.selected.len())).fg(Color::GREEN),

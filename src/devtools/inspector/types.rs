@@ -202,7 +202,6 @@ mod tests {
         nodes.insert(1, child1_with_parent);
         nodes.insert(2, child2_with_parent);
 
-        // Check depths
         assert_eq!(nodes[&0].depth(&nodes), 0);
         assert_eq!(nodes[&1].depth(&nodes), 1);
         assert_eq!(nodes[&2].depth(&nodes), 2);
@@ -269,9 +268,7 @@ mod tests {
         assert_ne!(PickerMode::Active, PickerMode::Hovering);
     }
 
-    // =========================================================================
     // Additional inspector types tests
-    // =========================================================================
 
     #[test]
     fn test_widget_node_clone() {
@@ -307,7 +304,7 @@ mod tests {
         let mut node_with_parent = node;
         node_with_parent.parent = Some(999); // Non-existent parent
         nodes.insert(1, node_with_parent);
-        // Should handle missing parent gracefully
+        // A missing parent still counts as one level
         assert_eq!(nodes[&1].depth(&nodes), 1);
     }
 

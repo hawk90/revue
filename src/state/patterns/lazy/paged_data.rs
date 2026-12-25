@@ -65,7 +65,12 @@ where
             .unwrap_or(false)
     }
 
-    /// Get item at index
+    /// Get item at index, loading its page if needed
+    ///
+    /// # Panics
+    ///
+    /// Panics if that page is not loaded while a `Ref` from this `PagedData` is
+    /// still held.
     pub fn get(&self, index: usize) -> Option<std::cell::Ref<'_, T>> {
         if index >= self.total {
             return None;
@@ -88,6 +93,12 @@ where
     }
 
     /// Get a range of items (loads pages as needed)
+    ///
+    /// # Panics
+    ///
+    /// Panics if the range spans several pages and one after the first is not
+    /// loaded: the items already collected hold a `Ref`. Call
+    /// [`prefetch`](Self::prefetch) for the range first.
     pub fn get_range(&self, start: usize, end: usize) -> Vec<std::cell::Ref<'_, T>> {
         let mut result = Vec::new();
         for i in start..end.min(self.total) {
@@ -135,7 +146,6 @@ where
             }
         }
 
-        // Mark as loading
         {
             let mut loading = self.loading.borrow_mut();
             if loading.get(page).copied().unwrap_or(false) {
@@ -146,15 +156,12 @@ where
             }
         }
 
-        // Load the page
         let items = (self.loader)(page, self.page_size);
 
-        // Store the page
         if let Some(slot) = self.pages.borrow_mut().get_mut(page) {
             *slot = Some(items);
         }
 
-        // Clear loading flag
         if let Some(slot) = self.loading.borrow_mut().get_mut(page) {
             *slot = false;
         }

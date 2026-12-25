@@ -3,7 +3,7 @@
 /// Represents an item in a tree structure
 #[derive(Clone, Debug)]
 pub struct TreeItem {
-    /// Unique identifier
+    /// Identifier: must be the item's index in the order items are added
     pub id: usize,
     /// Parent item id (None for root level)
     pub parent: Option<usize>,

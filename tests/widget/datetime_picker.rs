@@ -1,8 +1,4 @@
 //! DateTimePicker widget integration tests
-//!
-//! DateTimePicker 위젯의 통합 테스트입니다.
-//! 생성자, 빌더 메서드, 날짜/시간 선택, 모드 전환,
-//! 유효성 검사, 렌더링 등 다양한 기능을 테스트합니다.
 
 use revue::event::Key;
 use revue::layout::Rect;
@@ -19,9 +15,7 @@ use revue::widget::{
 };
 use std::time::{Duration, UNIX_EPOCH};
 
-// =============================================================================
-// 생성자 및 빌더 테스트 (Constructor and Builder Tests)
-// =============================================================================
+// Constructor and Builder Tests
 
 /// A mock clock at 2024-02-29 09:41:07 UTC, five hours west of UTC
 fn leap_day_morning() -> (MockTime, MockClockGuard) {
@@ -243,9 +237,7 @@ fn test_datetime_picker_builder_chain() {
     assert_eq!(picker.get_time(), Time::new(14, 30, 0));
 }
 
-// =============================================================================
-// Time 구조체 테스트 (Time Struct Tests)
-// =============================================================================
+// Time Struct Tests
 
 #[test]
 fn test_time_new() {
@@ -348,9 +340,7 @@ fn test_time_format_12h_evening() {
     assert_eq!(time.format_12h(), "11:59 PM");
 }
 
-// =============================================================================
-// DateTime 구조체 테스트 (DateTime Struct Tests)
-// =============================================================================
+// DateTime Struct Tests
 
 #[test]
 fn test_datetime_new() {
@@ -380,9 +370,7 @@ fn test_datetime_from_parts() {
     assert_eq!(dt.time.second, 45);
 }
 
-// =============================================================================
-// Query 메서드 테스트 (Query Method Tests)
-// =============================================================================
+// Query Method Tests
 
 #[test]
 fn test_datetime_picker_get_datetime() {
@@ -416,9 +404,7 @@ fn test_datetime_picker_get_mode_time() {
     assert_eq!(picker.get_mode(), DateTimeMode::Time);
 }
 
-// =============================================================================
-// 키보드 핸들링 테스트 - 날짜 모드 (Keyboard Handling Tests - Date Mode)
-// =============================================================================
+// Keyboard Handling Tests - Date Mode
 
 #[test]
 fn test_datetime_picker_handle_key_left() {
@@ -480,9 +466,7 @@ fn test_datetime_picker_handle_key_space() {
     assert!(picker.handle_key(&Key::Char(' ')));
 }
 
-// =============================================================================
-// 키보드 핸들링 테스트 - 시간 모드 (Keyboard Handling Tests - Time Mode)
-// =============================================================================
+// Keyboard Handling Tests - Time Mode
 
 #[test]
 fn test_datetime_picker_handle_key_time_left() {
@@ -508,9 +492,7 @@ fn test_datetime_picker_handle_key_time_down() {
     assert!(picker.handle_key(&Key::Down));
 }
 
-// =============================================================================
-// 모드 전환 테스트 (Mode Switching Tests)
-// =============================================================================
+// Mode Switching Tests
 
 #[test]
 fn test_datetime_picker_tab_switch_mode() {
@@ -546,9 +528,7 @@ fn test_datetime_picker_time_only_no_tab_switch() {
     assert_eq!(picker.get_mode(), DateTimeMode::Time);
 }
 
-// =============================================================================
-// Vim 키 테스트 (Vim Key Tests)
-// =============================================================================
+// Vim Key Tests
 
 #[test]
 fn test_datetime_picker_vim_keys_date_mode() {
@@ -570,19 +550,16 @@ fn test_datetime_picker_vim_keys_time_mode() {
     assert!(picker.handle_key(&Key::Char('j'))); // decrement
 }
 
-// =============================================================================
-// 시간 필드 탐색 테스트 (Time Field Navigation Tests)
-// =============================================================================
+// Time Field Navigation Tests
 
 #[test]
 fn test_datetime_picker_time_field_navigation() {
     let mut picker = time_picker().selected_time(Time::new(10, 30, 0));
 
-    // Start with Hour field (default)
+    // Nothing is asserted: only that moving between the fields does not panic
     picker.handle_key(&Key::Right); // Move to Minute
-    picker.handle_key(&Key::Right); // Should cycle based on show_seconds
+    picker.handle_key(&Key::Right); // Back to Hour: no seconds field
 
-    // Without show_seconds, cycles back to Hour
     picker.handle_key(&Key::Left); // Back to Minute
 }
 
@@ -592,7 +569,7 @@ fn test_datetime_picker_time_field_navigation_with_seconds() {
         .selected_time(Time::new(10, 30, 45))
         .show_seconds(true);
 
-    // Hour -> Minute -> Second -> Hour cycle
+    // Hour -> Minute -> Second -> Hour; nothing is asserted, only that it does not panic
     picker.handle_key(&Key::Right);
     picker.handle_key(&Key::Right);
     picker.handle_key(&Key::Right); // Back to Hour
@@ -602,9 +579,7 @@ fn test_datetime_picker_time_field_navigation_with_seconds() {
     picker.handle_key(&Key::Left); // To Hour
 }
 
-// =============================================================================
-// 시간 증감 테스트 (Time Increment/Decrement Tests)
-// =============================================================================
+// Time Increment/Decrement Tests
 
 #[test]
 fn test_datetime_picker_time_increment_hour() {
@@ -658,9 +633,7 @@ fn test_datetime_picker_time_decrement_second() {
     assert_eq!(picker.get_time().second, 44);
 }
 
-// =============================================================================
-// 시간 랩 어라운드 테스트 (Time Wrap-around Tests)
-// =============================================================================
+// Time Wrap-around Tests
 
 #[test]
 fn test_datetime_picker_time_wrap_hour_up() {
@@ -714,9 +687,7 @@ fn test_datetime_picker_time_wrap_second_down() {
     assert_eq!(picker.get_time().second, 59);
 }
 
-// =============================================================================
-// 렌더링 테스트 (Rendering Tests)
-// =============================================================================
+// Rendering Tests
 
 #[test]
 fn test_datetime_picker_render_basic() {
@@ -774,7 +745,7 @@ fn test_datetime_picker_render_small_area() {
     let area = Rect::new(0, 0, 10, 3);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    // Should return early for small area
+    // Too small to draw in: must not panic
     picker.render(&mut ctx);
 }
 
@@ -789,9 +760,7 @@ fn test_datetime_picker_render_zero_area() {
     picker.render(&mut ctx);
 }
 
-// =============================================================================
-// DateTimeFormat 테스트 (DateTimeFormat Tests)
-// =============================================================================
+// DateTimeFormat Tests
 
 #[test]
 fn test_datetime_format_date_only() {
@@ -847,9 +816,7 @@ fn test_datetime_format_datetime12() {
     picker.render(&mut ctx);
 }
 
-// =============================================================================
-// Helper 함수 테스트 (Helper Function Tests)
-// =============================================================================
+// Helper Function Tests
 
 #[test]
 fn test_datetime_helper_datetime() {
@@ -869,9 +836,7 @@ fn test_time_helper() {
     assert_eq!(picker.get_mode(), DateTimeMode::Time);
 }
 
-// =============================================================================
-// 엣지 케이스 테스트 (Edge Case Tests)
-// =============================================================================
+// Edge Case Tests
 
 #[test]
 fn test_datetime_picker_unhandled_key() {
@@ -882,8 +847,7 @@ fn test_datetime_picker_unhandled_key() {
 
 #[test]
 fn test_datetime_picker_disabled_state() {
-    // DateTimePicker doesn't have a disabled() method
-    // Just verify normal operation works
+    // There is no disabled state: this only checks that Enter is handled
     let mut picker = datetime_picker();
     let handled = picker.handle_key(&Key::Enter);
     assert!(handled);
@@ -972,24 +936,19 @@ fn test_datetime_picker_time_operations_sequence() {
         .show_seconds(true)
         .selected_time(Time::new(12, 30, 45));
 
-    // Increment hour
     picker.handle_key(&Key::Up);
     assert_eq!(picker.get_time().hour, 13);
 
-    // Move to minute and increment
     picker.handle_key(&Key::Right);
     picker.handle_key(&Key::Up);
     assert_eq!(picker.get_time().minute, 31);
 
-    // Move to second and increment
     picker.handle_key(&Key::Right);
     picker.handle_key(&Key::Up);
     assert_eq!(picker.get_time().second, 46);
 }
 
-// =============================================================================
-// Clone 테스트 (Clone Tests)
-// =============================================================================
+// Clone Tests
 
 fn render_picker(picker: &DateTimePicker) -> Buffer {
     let mut buffer = Buffer::new(30, 15);
@@ -1087,9 +1046,7 @@ fn test_navigation_stops_at_the_date_range() {
     assert_eq!(picker.get_date(), max);
 }
 
-// =============================================================================
 // use_24h / min_time / max_time (#799)
-// =============================================================================
 
 /// The text of a time-only picker's field row.
 fn time_row(picker: &DateTimePicker) -> String {
@@ -1237,10 +1194,8 @@ fn test_time_only_help_does_not_offer_tab() {
     }
 }
 
-// =============================================================================
 // Highlight backgrounds (#1573): the text of a highlighted day or time field
 // keeps the highlight background, cell by cell
-// =============================================================================
 
 /// Render `picker` into a 40x20 buffer at an area offset by (3, 2).
 fn render_at_offset(picker: &DateTimePicker) -> Buffer {

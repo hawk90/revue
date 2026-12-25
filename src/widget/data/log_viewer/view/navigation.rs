@@ -54,7 +54,8 @@ impl LogViewer {
             .collect()
     }
 
-    /// Jump to timestamp
+    /// Select the shown entry whose `timestamp_value` is nearest to
+    /// `timestamp`; the first shown entry when none has one
     pub fn jump_to_timestamp(&mut self, timestamp: i64) {
         let filtered: Vec<_> = self.filtered_entries().collect();
 

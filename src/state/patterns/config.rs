@@ -1,7 +1,7 @@
 //! Configuration loading utilities
 //!
-//! Provides standard patterns for loading TOML configuration files
-//! from XDG-compliant locations (~/.config/app-name/config.toml).
+//! Loads TOML configuration files from `~/.config/app-name/config.toml`, on
+//! every platform (`XDG_CONFIG_HOME` is not read).
 //!
 //! # Example
 //!
@@ -150,7 +150,7 @@ pub trait AppConfig: Sized + DeserializeOwned {
     /// Returns error if:
     /// - Home directory not found
     /// - Config file doesn't exist
-    /// - File can't be read
+    /// - File can't be read, or is over 1 MiB
     /// - TOML parsing fails
     fn load() -> Result<Self, ConfigError> {
         let path = Self::config_path()?;
@@ -246,7 +246,7 @@ pub trait AppConfig: Sized + DeserializeOwned {
         toml::from_str(&contents).map_err(|e| ConfigError::ParseError(e.to_string()))
     }
 
-    /// Load config or use default
+    /// Load config, or use the default on any error (an invalid file too)
     ///
     /// # Example
     ///
@@ -387,7 +387,7 @@ pub fn ensure_config_dir(app_name: &str) -> Result<PathBuf, ConfigError> {
     Ok(config_dir)
 }
 
-/// Helper to write default config file
+/// Write a default config file; an error if the file already exists
 ///
 /// # Example
 ///
@@ -629,7 +629,6 @@ mod tests {
         let path = result.unwrap();
         assert!(path.exists());
 
-        // Verify contents
         let contents = std::fs::read_to_string(&path).unwrap();
         assert_eq!(contents, "key = \"value\"");
 
@@ -642,7 +641,6 @@ mod tests {
     fn test_write_default_config_exists() {
         let app_name = format!("revue-test-exists-{}", std::process::id());
 
-        // Create first
         let path = write_default_config(&app_name, "test.toml", "first").unwrap();
 
         // Try to create again - should fail

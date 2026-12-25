@@ -12,11 +12,9 @@ fn test_form_reactive_validation() {
     // Initially invalid (empty + required)
     assert!(!form.is_valid());
 
-    // Set invalid email
     form.set_value("email", "invalid");
     assert!(!form.is_valid());
 
-    // Set valid email
     form.set_value("email", "test@example.com");
     assert!(form.is_valid());
 
@@ -33,7 +31,6 @@ fn test_matches_validator() {
         .field("confirm", |f| f.password().required().matches("password"))
         .build();
 
-    // Set password
     form.set_value("password", "secret123");
 
     // Confirm doesn't match
@@ -57,7 +54,6 @@ fn test_matches_validator_reactive() {
     // Both empty - should match
     assert!(form.is_valid());
 
-    // Set both to same value
     form.set_value("password", "test123");
     form.set_value("confirm", "test123");
     assert!(form.is_valid());
@@ -68,7 +64,6 @@ fn test_matches_validator_reactive() {
     let confirm_errors = form.get("confirm").unwrap().errors();
     assert!(confirm_errors.iter().any(|e| e.message.contains("match")));
 
-    // Update confirm to match
     form.set_value("confirm", "changed");
     assert!(form.is_valid());
 }

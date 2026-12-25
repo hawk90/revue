@@ -22,7 +22,6 @@ struct ReactiveCounter {
 
 impl ReactiveCounter {
     fn new() -> Self {
-        // Create reactive signal
         let count = signal(0);
 
         // Create computed value that doubles the count
@@ -82,7 +81,7 @@ impl ReactiveCounter {
 
 impl View for ReactiveCounter {
     fn render(&self, ctx: &mut RenderContext) {
-        // Get reactive values - these are cached and only recompute when dependencies change!
+        // Reading a `Computed` returns the cached value unless a dependency changed
         let count = self.count.get();
         let doubled = self.doubled.get();
         let status = self.status.get();

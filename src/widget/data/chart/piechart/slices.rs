@@ -58,30 +58,26 @@ impl PieChart {
 
         let area = ctx.area;
 
-        // Aspect ratio correction for terminal characters (typically 2:1)
+        // A terminal cell is about twice as tall as wide
         let aspect_ratio = 2.0;
 
-        // Draw the pie using polar coordinates
         let mut current_angle = self.start_angle;
 
         for (slice_idx, slice) in self.slices.iter().enumerate() {
             let slice_angle = self.slice_angle(slice.value);
             let color = self.slice_color(slice_idx);
 
-            // Calculate explode offset if this slice is exploded
             let (offset_x, offset_y) = {
                 let mid_angle = current_angle + slice_angle / 2.0;
                 let (x, y) = self.explode_offset(slice_idx, mid_angle.to_radians(), radius);
                 (x as i32, y as i32)
             };
 
-            // Draw filled slice
             for y in 0..=(radius * 2) {
                 for x in 0..=(radius * 2) {
                     let dx = x as f64 - radius as f64;
                     let dy = (y as f64 - radius as f64) * aspect_ratio;
 
-                    // Check if point is within the slice
                     let distance = (dx * dx + dy * dy).sqrt();
                     let inner_radius = if self.style == PieStyle::Donut {
                         radius as f64 * self.hole_ratio()
@@ -93,11 +89,9 @@ impl PieChart {
                         continue;
                     }
 
-                    // Calculate angle of this point
                     let point_angle = dy.atan2(dx).to_degrees();
                     let point_angle = ((point_angle - self.start_angle) % 360.0 + 360.0) % 360.0;
 
-                    // Check if within slice
                     let slice_start = ((current_angle - self.start_angle) % 360.0 + 360.0) % 360.0;
                     let slice_end = slice_start + slice_angle;
 

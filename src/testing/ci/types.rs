@@ -28,7 +28,7 @@ pub enum CiProvider {
 pub struct CiEnvironment {
     /// CI provider
     pub provider: CiProvider,
-    /// Whether running in CI
+    /// Whether the `CI` or `CONTINUOUS_INTEGRATION` variable is set
     pub is_ci: bool,
     /// Branch name (if available)
     pub branch: Option<String>,
@@ -46,9 +46,7 @@ pub struct CiEnvironment {
 mod tests {
     use super::*;
 
-    // =========================================================================
     // CiProvider tests
-    // =========================================================================
 
     #[test]
     fn test_ci_provider_variants() {
@@ -82,9 +80,7 @@ mod tests {
         assert!(debug.contains("Local"));
     }
 
-    // =========================================================================
     // CiEnvironment tests
-    // =========================================================================
 
     #[test]
     fn test_ci_environment_new() {

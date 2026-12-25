@@ -17,7 +17,7 @@ thread_local! {
         const { std::cell::RefCell::new(Vec::new()) };
 }
 
-/// A derived value that automatically updates when dependencies change
+/// A derived value, recomputed on the next read after a dependency changes
 ///
 /// Thread-safe: can be shared across threads.
 pub struct Computed<T: Clone + Send + Sync + 'static> {
@@ -38,12 +38,8 @@ pub struct Computed<T: Clone + Send + Sync + 'static> {
     ref_count: Arc<AtomicUsize>,
 }
 
-// Computed<T> auto-derives Send when T: Send, Sync when T: Send + Sync.
-// All fields are inherently thread-safe:
-// - id: SubscriberId (Copy, u64)
-// - compute: Arc<dyn Fn() -> T + Send + Sync> (Send+Sync)
-// - cached: Arc<RwLock<Option<T>>> (Send when T: Send, Sync when T: Send+Sync)
-// - dirty: Arc<AtomicBool> (Send+Sync)
+// Computed<T> is Send + Sync when T is: every field is a Copy id or an Arc of a
+// Send + Sync type.
 
 impl<T: Clone + Send + Sync + 'static> Computed<T> {
     /// Create a new computed value
@@ -81,7 +77,7 @@ impl<T: Clone + Send + Sync + 'static> Computed<T> {
         // this value - also when it is served from the cache.
         track_read(self.source);
 
-        // Fast path: check if we can use cached value without locking
+        // Fast path: the cached value, without the recompute lock
         if !self.needs_recompute() {
             if let Some(value) = self.get_cached() {
                 return value;
@@ -153,7 +149,6 @@ impl<T: Clone + Send + Sync + 'static> Computed<T> {
         mark_immediate(self.id);
         let value = run_tracked(subscriber, || (self.compute)());
 
-        // Cache the result and mark as clean
         *write_or_recover(&self.cached) = Some(value.clone());
         self.dirty.store(false, Ordering::SeqCst);
 
@@ -186,7 +181,6 @@ impl<T: Clone + Send + Sync + 'static> Clone for Computed<T> {
     /// Clone creates a shared reference to the same computed value.
     /// Both clones share the same cache, dirty flag, and recompute lock.
     fn clone(&self) -> Self {
-        // Increment reference count
         self.ref_count.fetch_add(1, Ordering::SeqCst);
 
         Self {
@@ -207,9 +201,7 @@ impl<T: Clone + Send + Sync + 'static> Drop for Computed<T> {
     /// This prevents memory leaks in the dependency tracker by removing
     /// the subscriber callback when the Computed value is no longer used.
     fn drop(&mut self) {
-        // Decrement reference count and check if this is the last clone
         if self.ref_count.fetch_sub(1, Ordering::SeqCst) == 1 {
-            // This was the last reference, dispose the subscriber
             dispose_subscriber(self.id);
         }
     }
@@ -323,7 +315,6 @@ mod tests {
     #[test]
     fn test_computed_clone_shares_cache() {
         let c1 = Computed::new(|| 42);
-        // Get from first instance
         assert_eq!(c1.get(), 42);
 
         // Clone should share the same cache

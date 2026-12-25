@@ -70,7 +70,7 @@ pub enum PseudoClass {
     Focus,
     /// :hover - mouse hovering
     Hover,
-    /// :active - being activated/pressed
+    /// :active - being activated/pressed; never matches, as nothing sets the state
     Active,
     /// :disabled - disabled state
     Disabled,
@@ -80,7 +80,7 @@ pub enum PseudoClass {
     Checked,
     /// :selected - selected item
     Selected,
-    /// :empty - no children
+    /// :empty - no children; never matches, as nothing sets the state
     Empty,
     /// :first-child
     FirstChild,
@@ -92,7 +92,7 @@ pub enum PseudoClass {
     NthChild(NthExpr),
     /// :nth-last-child(An+B)
     NthLastChild(NthExpr),
-    /// :not(selector)
+    /// :not(pseudo-class) - takes one pseudo-class
     Not(Box<PseudoClass>),
 }
 
@@ -141,7 +141,7 @@ pub enum AttributeOp {
 pub struct AttributeSelector {
     /// Attribute name
     pub name: String,
-    /// Operator (None for existence check)
+    /// Operator ([`AttributeOp::Exists`] for an existence check)
     pub op: AttributeOp,
     /// Value to match (None for existence check)
     pub value: Option<String>,
@@ -193,7 +193,7 @@ impl fmt::Display for AttributeSelector {
 /// A single selector part (between combinators)
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SelectorPart {
-    /// Type/element name (None = universal)
+    /// Type/element name (None = any type)
     pub element: Option<String>,
     /// ID selector
     pub id: Option<String>,
@@ -373,7 +373,7 @@ impl Selector {
         self.then(Combinator::Child, part)
     }
 
-    /// Get the last (most specific) part
+    /// Get the last part, the one the matched node itself has to satisfy
     pub fn target(&self) -> Option<&SelectorPart> {
         self.parts.last().map(|(part, _)| part)
     }

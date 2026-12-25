@@ -213,7 +213,6 @@ impl Default for ThemePicker {
     }
 }
 
-// Implement styled view macros
 impl_styled_view!(ThemePicker);
 impl_props_builders!(ThemePicker);
 

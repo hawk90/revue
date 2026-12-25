@@ -6,7 +6,8 @@ use super::RichTextEditor;
 use super::{BlockType, EditOp, TextFormat};
 
 impl RichTextEditor {
-    /// Toggle bold format
+    /// Toggle bold. Like the other toggles below, this lights the toolbar
+    /// button only: typed and selected text keeps no format from it.
     pub fn toggle_bold(&mut self) {
         self.current_format.bold = !self.current_format.bold;
     }
@@ -31,7 +32,7 @@ impl RichTextEditor {
         self.current_format.code = !self.current_format.code;
     }
 
-    /// Get current format
+    /// Get the toggled formats
     pub fn current_format(&self) -> TextFormat {
         self.current_format
     }
@@ -40,7 +41,6 @@ impl RichTextEditor {
     pub fn set_block_type(&mut self, block_type: BlockType) {
         let old_type = self.blocks[self.cursor.0].block_type;
 
-        // Record for undo
         self.undo_stack.push(EditOp::ChangeBlockType {
             block: self.cursor.0,
             old: old_type,

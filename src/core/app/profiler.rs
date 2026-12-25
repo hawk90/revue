@@ -89,7 +89,6 @@ impl Stats {
         let avg = total / count as u32;
         let last = samples.last().map(|s| s.duration).unwrap_or_default();
 
-        // Calculate throughput based on time window
         let throughput = if let (Some(first), Some(last_sample)) = (samples.first(), samples.last())
         {
             let window = last_sample.timestamp.duration_since(first.timestamp);
@@ -102,7 +101,6 @@ impl Stats {
             0.0
         };
 
-        // Calculate standard deviation
         let avg_nanos = avg.as_nanos() as f64;
         let variance: f64 = samples
             .iter()
@@ -472,7 +470,6 @@ impl Profiler {
         lines.push(format!("FPS: {:.1}", self.fps()));
         lines.push(String::new());
 
-        // Sort metrics by name
         let mut metric_names: Vec<_> = self.metrics.keys().collect();
         metric_names.sort();
 
@@ -687,9 +684,8 @@ mod tests {
             fps.frame();
         }
 
-        // FPS should be calculated (may be very high without sleep)
         let measured = fps.fps();
-        // Just verify it returns a positive number (logic works)
+        // May be very high without a sleep
         assert!(measured >= 0.0);
     }
 
@@ -782,9 +778,7 @@ mod tests {
         assert!(summary.contains("render"));
     }
 
-    // =========================================================================
     // Additional profiler tests
-    // =========================================================================
 
     #[test]
     fn test_profiler_default() {
@@ -858,7 +852,6 @@ mod tests {
         profiler.frame();
         profiler.frame();
         profiler.frame();
-        // FPS should be calculated
         let fps = profiler.fps();
         // May be very high since we didn't sleep
         assert!(fps >= 0.0);

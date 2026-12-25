@@ -72,9 +72,7 @@ fn plain() -> FileTree {
     file_tree().icons(false)
 }
 
-// =========================================================================
 // Empty input
-// =========================================================================
 
 #[test]
 fn test_filetree_empty_renders_nothing() {
@@ -117,9 +115,7 @@ fn test_filetree_empty_directory_expanded() {
     assert_eq!(rows(&render(&tree, 10, 3)), ["▼ empty", "", ""]);
 }
 
-// =========================================================================
 // #855: children stay under their directory
-// =========================================================================
 
 /// Roots `a/` (expanded, holding `z.txt`) and `b/`: sorting the flat list
 /// put `z.txt` after `b`, where its indent made it look like `b`'s child.
@@ -206,9 +202,7 @@ fn test_filetree_toggle_follows_the_shown_order() {
     assert_eq!(names(&tree), ["a", "inner", "x", "b"]);
 }
 
-// =========================================================================
 // Edge values
-// =========================================================================
 
 /// The size column used `width - len - 1`, which underflowed in a narrow area.
 #[test]
@@ -334,9 +328,7 @@ fn test_filetree_hidden_toggle_drops_the_row() {
     render(&tree, 10, 2);
 }
 
-// =========================================================================
 // Matrix: random trees × every option
-// =========================================================================
 
 #[derive(Debug, Clone)]
 struct Node {
@@ -572,9 +564,7 @@ fn b_dir_first(a: &Node, b: &Node) -> Ordering {
     b.dir.cmp(&a.dir)
 }
 
-// =========================================================================
 // Cross-module
-// =========================================================================
 
 /// Inside a vstack with a sibling, through the stylesheet and DOM path: the
 /// rows keep their order, the sibling stays and plain files take `color`.
@@ -641,9 +631,7 @@ fn test_filetree_keys_follow_the_shown_order() {
     assert!(!tree.handle_key(&Key::Char('x')));
 }
 
-// =========================================================================
 // #967: the selection, Left, the view, the indent, a shared path
-// =========================================================================
 
 #[test]
 fn test_filetree_hiding_rows_keeps_a_selection() {

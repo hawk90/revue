@@ -121,7 +121,6 @@ fn test_chart_with_inline_styles() {
     let chart = CandleChart::new(sample_data()).class("styled");
 
     let meta = chart.meta();
-    // Verify that the chart was created successfully
     assert!(meta.classes.contains("styled"));
 }
 

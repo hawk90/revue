@@ -2,7 +2,7 @@
 //!
 //! Common statistical calculations used by Histogram and BoxPlot widgets.
 
-// Allow dead code for utility functions that are not yet used but available for future use
+// Some of these helpers have no caller
 #![allow(dead_code)]
 
 /// Filter non-finite values from data
@@ -150,7 +150,6 @@ pub fn compute_bins(data: &[f64], config: &BinConfig) -> Vec<HistogramBin> {
     // cover the data and not 1 past its minimum (#990)
     let range = if max > min { max - min } else { 1.0 };
 
-    // Determine bin edges
     let edges = match config {
         BinConfig::Auto => {
             // Sturges' rule
@@ -179,7 +178,6 @@ pub fn compute_bins(data: &[f64], config: &BinConfig) -> Vec<HistogramBin> {
         BinConfig::Edges(edges) => edges.clone(),
     };
 
-    // Count values in each bin
     let total = valid_data.len();
     let mut bins = Vec::new();
 

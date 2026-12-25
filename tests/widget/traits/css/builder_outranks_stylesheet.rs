@@ -189,14 +189,12 @@ both_directions!(
     LIGHT_GRAY
 );
 
-// ---------------------------------------------------------------------------
 // Batch 2
-// ---------------------------------------------------------------------------
 
 case!(
     GaugeNamed,
     GaugeSilent,
-    // `value` is normalised 0..1, and the warning/critical thresholds are unset
+    // `value` is normalized 0..1, and the warning/critical thresholds are unset
     // by default, so this paints the ordinary fill.
     Gauge::new()
         .value(0.5)
@@ -255,9 +253,7 @@ both_directions!(
     Color::WHITE
 );
 
-// ---------------------------------------------------------------------------
 // Batch 3
-// ---------------------------------------------------------------------------
 
 case!(
     SwitchNamed,
@@ -315,9 +311,7 @@ both_directions!(
     Color::CYAN
 );
 
-// ---------------------------------------------------------------------------
 // Batch 4
-// ---------------------------------------------------------------------------
 
 /// `text_color` paints the *typed* query; an empty bar shows the placeholder in
 /// its own color, so the fixture has to type something.
@@ -407,9 +401,7 @@ both_directions!(
     HANDLE_GRAY
 );
 
-// ---------------------------------------------------------------------------
 // Batch 5
-// ---------------------------------------------------------------------------
 
 case!(
     ResizableNamed,
@@ -479,9 +471,7 @@ both_directions!(
     SUBTLE_GRAY
 );
 
-// ---------------------------------------------------------------------------
 // Batch 6
-// ---------------------------------------------------------------------------
 
 fn zen(named: bool) -> ZenMode {
     let mut z = if named {
@@ -569,9 +559,7 @@ both_directions!(
     Color::WHITE
 );
 
-// ---------------------------------------------------------------------------
 // Batch 6b
-// ---------------------------------------------------------------------------
 
 case!(
     DeckNamed,
@@ -623,7 +611,6 @@ fn a_silent_markdown_deck_defers_to_css() {
     assert!(any_bg(&h, RED));
 }
 
-// ---------------------------------------------------------------------------
 // 3.0: public fields that became `Option<Color>`
 //
 // These could not tell "you named this color" from "this is the default" while
@@ -631,7 +618,6 @@ fn a_silent_markdown_deck_defers_to_css() {
 // release. Each is asserted three ways: the default render is what it always
 // was, a named color - even the default one - outranks the stylesheet, and a
 // silent builder still yields to it.
-// ---------------------------------------------------------------------------
 
 fn draw_sized<V: View>(css: &str, view: &V, width: u16, height: u16) -> PipelineHarness {
     let mut h = PipelineHarness::with_css(css, width, height).dom_from_render(true);

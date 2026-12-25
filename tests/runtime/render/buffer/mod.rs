@@ -59,10 +59,8 @@ fn test_buffer_get_mut() {
 fn test_buffer_out_of_bounds() {
     let mut buf = Buffer::new(10, 10);
 
-    // Should not panic
     buf.set(100, 100, Cell::new('X'));
 
-    // Should return None
     assert!(buf.get(100, 100).is_none());
 }
 
@@ -119,7 +117,7 @@ fn test_buffer_fill() {
 
         assert_eq!(buf.get(2, 2).unwrap().symbol, '#');
         assert_eq!(buf.get(4, 4).unwrap().symbol, '#');
-        assert_eq!(buf.get(1, 1).unwrap().symbol, ' '); // empty cell = space
+        assert_eq!(buf.get(1, 1).unwrap().symbol, ' ');
     }
     {
         let mut buffer = Buffer::new(10, 5);
@@ -136,7 +134,7 @@ fn test_buffer_clear() {
         buf.clear();
 
         let cell = buf.get(5, 5).unwrap();
-        assert_eq!(cell.symbol, ' '); // reset to space
+        assert_eq!(cell.symbol, ' ');
     }
     {
         let mut buffer = Buffer::new(10, 5);
@@ -154,7 +152,7 @@ fn test_buffer_resize_grow() {
 
     assert_eq!(buf.width(), 10);
     assert_eq!(buf.height(), 10);
-    assert_eq!(buf.get(2, 2).unwrap().symbol, 'X'); // content preserved
+    assert_eq!(buf.get(2, 2).unwrap().symbol, 'X');
 }
 
 #[test]
@@ -168,7 +166,7 @@ fn test_buffer_resize_shrink() {
     assert_eq!(buf.width(), 5);
     assert_eq!(buf.height(), 5);
     assert_eq!(buf.get(2, 2).unwrap().symbol, 'X');
-    assert!(buf.get(8, 8).is_none()); // out of bounds now
+    assert!(buf.get(8, 8).is_none());
 }
 
 #[test]
@@ -235,7 +233,6 @@ fn test_buffer_put_sequence() {
     let next = buf.get(6, 5).unwrap();
     assert!(next.is_continuation());
 
-    // Cell on second row should be continuation
     let row2 = buf.get(5, 6).unwrap();
     assert!(row2.is_continuation());
 }
@@ -243,51 +240,45 @@ fn test_buffer_put_sequence() {
 #[test]
 fn test_buffer_sequence_in_bounds() {
     let mut buf = Buffer::new(10, 5);
-    // Put a sequence that would exceed bounds
+    // Two cells wide and one high fit; the rest is past the edge and ignored
     buf.put_sequence(8, 4, "test", 5, 3);
 
-    // Should not panic, cells outside bounds are ignored
     let first = buf.get(8, 4).unwrap();
     assert!(first.sequence_id.is_some());
 }
 
 #[test]
 fn test_buffer_fill_no_overflow_near_u16_max() {
-    // Test that fill doesn't panic near u16::MAX
-    // This is the fix for issue #145
+    // Near u16::MAX the end of the fill must not overflow (issue #145)
     let mut buf = Buffer::new(100, 100);
 
-    // Fill starting near the edge of the buffer - should not panic
     buf.fill(90, 90, 20, 20, Cell::new('#'));
 
-    // Verify cells within bounds were filled
     assert_eq!(buf.get(90, 90).unwrap().symbol, '#');
     assert_eq!(buf.get(99, 99).unwrap().symbol, '#');
 
     // Fill with coordinates that would overflow if not handled
-    // x + width would overflow u16::MAX
+    // x + width overflows u16::MAX
     buf.fill(u16::MAX - 5, 0, 10, 1, Cell::new('X'));
-    // y + height would overflow u16::MAX
+    // y + height overflows u16::MAX
     buf.fill(0, u16::MAX - 5, 1, 10, Cell::new('Y'));
-    // Both would overflow
+    // Both overflow
     buf.fill(u16::MAX - 5, u16::MAX - 5, 10, 10, Cell::new('Z'));
 
-    // Should not panic - out of bounds writes are silently ignored
+    // Reaching here without a panic is the check: out of bounds writes are ignored
 }
 
 #[test]
 fn test_buffer_put_str_no_overflow_near_u16_max() {
-    // Test that put_str doesn't panic with wide chars near u16::MAX
+    // The continuation cell of a wide char must not overflow near the edge
     let mut buf = Buffer::new(100, 100);
 
-    // Put string starting near the edge - should not panic
     buf.put_str(95, 0, "Hello");
 
     // Put wide chars near the edge - the continuation cell handling
     // should not overflow
     buf.put_str(98, 0, "한글"); // Korean chars are 2 cells wide
 
-    // Verify what was written within bounds
     assert_eq!(buf.get(98, 0).unwrap().symbol, '한');
 }
 
@@ -295,10 +286,8 @@ fn test_buffer_put_str_no_overflow_near_u16_max() {
 fn test_buffer_put_hyperlink_no_overflow() {
     let mut buf = Buffer::new(100, 100);
 
-    // Put hyperlink with wide chars near the edge
     buf.put_hyperlink(98, 0, "한글", "http://example.com", None, None);
 
-    // Should not panic
     assert_eq!(buf.get(98, 0).unwrap().symbol, '한');
 }
 
@@ -664,7 +653,7 @@ fn test_buffer_try_new_size_exceeds_maximum() {
 
 #[test]
 fn test_buffer_try_new_exactly_at_limits() {
-    // Test boundary conditions - exactly at the limit should work
+    // Exactly at the dimension limit works
     let result = Buffer::try_new(16_384, 10);
     assert!(result.is_ok());
 
@@ -702,7 +691,6 @@ fn test_buffer_error_display() {
 #[test]
 #[should_panic(expected = "width")]
 fn test_buffer_new_panics_on_invalid_width() {
-    // Buffer::new() should panic on invalid dimensions
     let _ = Buffer::new(20_000, 10);
 }
 

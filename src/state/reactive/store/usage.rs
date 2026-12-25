@@ -27,22 +27,18 @@ impl TypeStoreCache {
     {
         let type_id = TypeId::of::<T>();
 
-        // Try to read from cache
         {
             let stores = read_or_recover(&self.stores);
             if let Some(store_any) = stores.get(&type_id) {
-                // Try to downcast to Arc<T>
                 if let Ok(store) = Arc::downcast::<T>(store_any.clone()) {
                     return store;
                 }
             }
         }
 
-        // Not in cache, create new instance
         let new_store = Arc::new(factory());
         let store_any: Arc<dyn Any + Send + Sync> = new_store.clone();
 
-        // Insert into cache
         {
             let mut stores = write_or_recover(&self.stores);
             stores.insert(type_id, store_any);
@@ -107,11 +103,7 @@ where
     type_store_cache().get_or_create::<T>(|| T::default())
 }
 
-/// Create a new store instance (always creates a new instance)
-///
-/// This is a convenience function for creating fresh store instances.
-/// Unlike `use_store()`, this always creates a new instance rather than
-/// returning a singleton.
+/// Create a new store instance, unlike `use_store()`, which shares one
 ///
 /// The new instance has the same [`Store::id`] as every other instance of
 /// `T` from `#[derive(Store)]`, so registering two of them in the

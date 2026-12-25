@@ -92,21 +92,26 @@ impl DateTime {
     }
 }
 
-/// DateTime display format
+/// Which parts the picker shows: the date, the time, or both
+///
+/// Seconds are shown only with
+/// [`show_seconds`](super::DateTimePicker::show_seconds) and a 12-hour clock
+/// only with [`use_24h(false)`](super::DateTimePicker::use_24h), whatever the
+/// format.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DateTimeFormat {
-    /// Date only (YYYY-MM-DD)
+    /// Date only
     DateOnly,
-    /// Time only (HH:MM)
+    /// Time only
     TimeOnly,
-    /// Time with seconds (HH:MM:SS)
+    /// Time only, the same as `TimeOnly`
     TimeWithSeconds,
-    /// Date and time (YYYY-MM-DD HH:MM)
+    /// Date and time
     #[default]
     DateTime,
-    /// Date and time 24h (YYYY-MM-DD HH:MM:SS)
+    /// Date and time, the same as `DateTime`
     DateTime24,
-    /// Date and time 12h (YYYY-MM-DD hh:mm AM/PM)
+    /// Date and time, the same as `DateTime`
     DateTime12,
 }
 

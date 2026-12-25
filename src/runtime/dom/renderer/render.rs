@@ -93,10 +93,8 @@ impl DomRenderer {
         // is nothing to hit-test against. Better empty than stale.
         self.hit_map.clear();
 
-        // Compute styles with inheritance
         self.compute_styles_with_inheritance();
 
-        // Get root style and state
         let root_id = self.tree.root_id();
         let (style, state) = if let Some(id) = root_id {
             let style = self.styles.get(&id);
@@ -122,7 +120,7 @@ impl DomRenderer {
         let own_background = ctx.box_background();
 
         // Phase 2: Render overlays on top (sorted by z-index)
-        // ctx must go out of scope so buffer borrow is released
+        // `ctx` is not used below, so its borrow of `buffer` has ended
         let _ = ctx;
         if let Some(bg) = own_background {
             render_context::fill_background_under(buffer, area, bg);

@@ -39,9 +39,7 @@ use std::sync::Arc;
 /// (e.g., Signal A updates Signal B which updates Signal A).
 const MAX_NOTIFY_DEPTH: usize = 100;
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Subscriber Types
-// ─────────────────────────────────────────────────────────────────────────────
 
 /// Unique identifier for a subscriber (effect or computed)
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -64,8 +62,7 @@ impl Default for SubscriberId {
 
 /// A subscriber callback that can be notified when a signal changes
 ///
-/// Uses Arc for thread-safe reference counting, but the callback itself
-/// only needs to be callable (not Send/Sync) since it runs on the main thread.
+/// It runs on the thread that changed the signal.
 pub type SubscriberCallback = Arc<dyn Fn() + Send + Sync>;
 
 /// Information about a subscriber
@@ -92,9 +89,7 @@ impl Subscriber {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Dependency Tracker
-// ─────────────────────────────────────────────────────────────────────────────
 
 /// Thread-local dependency tracker for automatic subscription management
 pub struct DependencyTracker {
@@ -129,11 +124,9 @@ impl DependencyTracker {
         // Clear old dependencies for this subscriber (re-tracking)
         self.clear_subscriber_deps(subscriber.id);
 
-        // Store callback for later notification
         self.subscribers
             .insert(subscriber.id, subscriber.callback.clone());
 
-        // Push onto stack
         self.subscriber_stack.push(subscriber);
     }
 
@@ -168,19 +161,14 @@ impl DependencyTracker {
 
     /// Notify all subscribers that depend on a signal
     ///
-    /// Optimized to avoid Arc cloning during collection by first collecting
-    /// subscriber IDs (cheap: u64), then looking up callbacks after dropping
-    /// the lock. This also prevents deadlock if callbacks re-enter the tracker.
+    /// The callbacks run while `self` is borrowed. Called through
+    /// [`with_tracker`], one that reads or sets a signal panics.
     pub fn notify_subscribers(&self, signal_id: SignalId) {
         if let Some(subscriber_ids) = self.dependencies.get(&signal_id) {
-            // Collect subscriber IDs (cheap: just u64, not Arc)
-            // Use Vec with small capacity since most signals have few dependents
             let ids: Vec<_> = subscriber_ids.iter().copied().collect();
 
-            // Now we've dropped the lock on dependencies, look up callbacks
             for id in ids {
                 if let Some(callback) = self.subscribers.get(&id) {
-                    // Call the Arc callback directly without cloning
                     callback();
                 }
             }
@@ -222,9 +210,7 @@ impl Default for DependencyTracker {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Thread-Local Tracker Instance
-// ─────────────────────────────────────────────────────────────────────────────
 
 thread_local! {
     static TRACKER: RefCell<DependencyTracker> = RefCell::new(DependencyTracker::new());
@@ -272,7 +258,6 @@ pub fn notify_dependents(signal_id: SignalId) {
 
 /// Notify the dependents tracked on this thread
 pub(crate) fn notify_local_dependents(signal_id: SignalId) {
-    // Check and increment recursion depth
     let _depth = enter_notify();
     let batching = super::batch::is_batching();
 
@@ -371,9 +356,7 @@ pub(crate) fn mark_immediate(subscriber_id: SubscriberId) {
     });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Deferred notification (batch)
-// ─────────────────────────────────────────────────────────────────────────────
 
 thread_local! {
     /// Effects to run when the outermost batch ends, each once, in the order
@@ -447,9 +430,7 @@ pub fn is_tracking() -> bool {
     with_tracker(|t| t.is_tracking())
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Tests
-// ─────────────────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
 mod tests {
@@ -485,7 +466,6 @@ mod tests {
         // Stop tracking
         tracker.stop_tracking();
 
-        // Verify dependency was registered
         assert_eq!(tracker.dependent_count(signal_id), 1);
 
         // Notify and check callback was invoked

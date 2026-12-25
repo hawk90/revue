@@ -215,16 +215,13 @@ impl AriaBuilder {
 
     /// Add attribute from accessible node
     pub fn from_node(mut self, node: &AccessibleNode) -> Self {
-        // Role
         self.attributes
             .push(AriaAttribute::Role(node.role.name().to_string()));
 
-        // Label
         if let Some(label) = &node.label {
             self.attributes.push(AriaAttribute::Label(label.clone()));
         }
 
-        // Description
         if let Some(desc) = &node.description {
             self.attributes
                 .push(AriaAttribute::DescribedBy(desc.clone()));
@@ -277,7 +274,6 @@ impl AriaBuilder {
                 .push(AriaAttribute::ErrorMessage(err.clone()));
         }
 
-        // Tabindex based on focusability
         if node.is_focusable() {
             self.attributes.push(AriaAttribute::TabIndex(0));
         } else if !node.role.is_interactive() {

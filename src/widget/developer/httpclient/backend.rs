@@ -75,7 +75,8 @@ impl MockHttpBackend {
         self.responses.read()
     }
 
-    /// Add a mock response for a URL pattern
+    /// Add a mock response for the URLs containing `url_pattern` (`*` for
+    /// every URL)
     pub fn mock_response(&self, url_pattern: impl Into<String>, response: HttpResponse) {
         if let Ok(mut responses) = self.responses.write() {
             responses.push((url_pattern.into(), response));

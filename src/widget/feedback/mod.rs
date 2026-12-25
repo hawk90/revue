@@ -29,7 +29,7 @@
 //!
 //! | Widget | Description | Constructor |
 //! |--------|-------------|-------------|
-//! | [`Tooltip`] | Hover tooltip | [`tooltip()`] |
+//! | [`Tooltip`] | Help text at an anchor point | [`tooltip()`] |
 //! | [`Popover`] | Anchor-positioned overlay | [`popover()`] |
 //! | [`ContextMenu`] | Right-click menu | [`context_menu()`] |
 //!

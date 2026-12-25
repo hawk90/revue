@@ -225,9 +225,7 @@ fn test_reload() {
     assert_eq!(pres.current_index(), 0); // Reset after reload
 }
 
-// =========================================================================
 // Preview scrolling (#973)
-// =========================================================================
 
 /// Ten paragraphs, `p0` to `p9`: one row each in the preview
 fn ten_paragraphs() -> MarkdownPresentation {
@@ -273,10 +271,8 @@ fn test_progress() {
     assert!((pres.progress_value() - 0.25).abs() < 0.01);
 }
 
-// =========================================================================
 // Slide titles: the first heading becomes the big title and is not
 // repeated in the slide body
-// =========================================================================
 
 #[test]
 fn test_slide_title_is_not_repeated_in_body() {
@@ -305,9 +301,7 @@ fn test_slide_with_only_a_heading_has_no_body() {
     assert!(!rows(&buffer).iter().any(|r| r.contains("Title Only")));
 }
 
-// =========================================================================
 // ViewMode enum tests
-// =========================================================================
 
 #[test]
 fn test_view_mode_default() {
@@ -329,9 +323,7 @@ fn test_view_mode_partial_eq() {
     assert_ne!(ViewMode::Preview, ViewMode::Slides);
 }
 
-// =========================================================================
 // MarkdownPresentation::from_slides tests
-// =========================================================================
 
 #[test]
 fn test_from_slides() {
@@ -351,9 +343,7 @@ fn test_from_slides_empty() {
     assert_eq!(pres.slide_count(), 0);
 }
 
-// =========================================================================
 // Title fonts
-// =========================================================================
 
 #[test]
 fn test_text_sizing_disabled_draws_figlet_title() {
@@ -374,9 +364,7 @@ fn test_figlet_font() {
     assert_ne!(rows(&block), rows(&small));
 }
 
-// =========================================================================
 // Link and code colors
-// =========================================================================
 
 #[test]
 fn test_link_fg() {
@@ -394,9 +382,7 @@ fn test_code_fg() {
     assert_eq!(buffer.get(x, y).unwrap().fg, Some(Color::GREEN));
 }
 
-// =========================================================================
 // MarkdownPresentation::current_slide tests
-// =========================================================================
 
 #[test]
 fn test_current_slide() {
@@ -411,9 +397,7 @@ fn test_current_slide_empty() {
     assert!(pres.current_slide().is_none());
 }
 
-// =========================================================================
 // MarkdownPresentation::slides tests
-// =========================================================================
 
 #[test]
 fn test_slides() {
@@ -427,9 +411,7 @@ fn test_slides_empty() {
     assert_eq!(pres.slides().len(), 0); // No slides for empty markdown
 }
 
-// =========================================================================
 // MarkdownPresentation::source tests
-// =========================================================================
 
 #[test]
 fn test_source() {
@@ -438,9 +420,7 @@ fn test_source() {
     assert_eq!(pres.source(), markdown);
 }
 
-// =========================================================================
 // MarkdownPresentation::prev_slide tests
-// =========================================================================
 
 #[test]
 fn test_prev_slide() {
@@ -458,9 +438,7 @@ fn test_prev_slide() {
     assert_eq!(pres.current_index(), 0);
 }
 
-// =========================================================================
 // Helper function tests
-// =========================================================================
 
 #[test]
 fn test_markdown_presentation_helper() {
@@ -468,9 +446,7 @@ fn test_markdown_presentation_helper() {
     assert_eq!(pres.source(), "# Test");
 }
 
-// =========================================================================
 // MarkdownPresentation Default tests
-// =========================================================================
 
 #[test]
 fn test_default() {
@@ -479,9 +455,7 @@ fn test_default() {
     assert_eq!(pres.current_mode(), ViewMode::Preview);
 }
 
-// =========================================================================
 // Edge case tests
-// =========================================================================
 
 #[test]
 fn test_goto_bounds() {
@@ -500,9 +474,7 @@ fn test_mode_setter() {
     assert_eq!(pres.current_mode(), ViewMode::Slides);
 }
 
-// =========================================================================
 // Clone tests
-// =========================================================================
 
 #[test]
 fn test_clone() {
@@ -518,9 +490,7 @@ fn test_clone() {
     );
 }
 
-// =========================================================================
 // Debug trait tests
-// =========================================================================
 
 #[test]
 fn test_view_mode_debug() {
@@ -536,9 +506,7 @@ fn test_markdown_presentation_debug() {
     assert!(debug_str.contains("MarkdownPresentation"));
 }
 
-// =========================================================================
 // Combined builder tests
-// =========================================================================
 
 #[test]
 fn test_combined_builder() {

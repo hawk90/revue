@@ -36,9 +36,7 @@ fn test_from_markdown_horizontal_rule() {
     assert_eq!(editor.current_block_type(), BlockType::HorizontalRule);
 }
 
-// =========================================================================
 // #1076: fences, numbered lines, code rows, preview numbering and headings
-// =========================================================================
 
 use revue::layout::Rect;
 use revue::render::{Buffer, Modifier};

@@ -110,7 +110,6 @@ impl PluginRegistry {
         }
         self.plugins.push(entry);
 
-        // Sort by priority (descending)
         self.plugins
             .sort_by_key(|e| std::cmp::Reverse(e.plugin.priority()));
     }
@@ -189,14 +188,12 @@ impl PluginRegistry {
         (!styles.is_empty()).then(|| styles.join("\n\n"))
     }
 
-    // =========================================================================
     // Lifecycle methods
-    // =========================================================================
 
     /// Run hook `name` of one plugin with the context pointed at it.
     ///
     /// A panic disables the plugin; an error or a panic is logged to the
-    /// context as `"<Stage> failed: ..."`, as before.
+    /// context as `"<Stage> failed: ..."`.
     fn run_hook(
         entry: &mut Entry,
         context: &mut PluginContext,
@@ -472,9 +469,7 @@ mod tests {
         assert!(styles.contains(".plugin-widget"));
     }
 
-    // =========================================================================
     // PluginRegistry constructor tests
-    // =========================================================================
 
     #[test]
     fn test_registry_new() {
@@ -489,9 +484,7 @@ mod tests {
         assert!(registry.is_empty());
     }
 
-    // =========================================================================
     // PluginRegistry registration tests
-    // =========================================================================
 
     #[test]
     fn test_registry_is_empty() {
@@ -559,9 +552,7 @@ mod tests {
         assert_eq!(registry.len(), 3);
     }
 
-    // =========================================================================
     // PluginRegistry context tests
-    // =========================================================================
 
     #[test]
     fn test_registry_context() {
@@ -581,9 +572,7 @@ mod tests {
         // Just verify we can mutate
     }
 
-    // =========================================================================
     // PluginRegistry lifecycle tests
-    // =========================================================================
 
     #[test]
     fn test_registry_init_once() {
@@ -641,9 +630,7 @@ mod tests {
         assert_eq!(h, 40);
     }
 
-    // =========================================================================
     // PluginRegistry styles tests
-    // =========================================================================
 
     #[test]
     fn test_collect_styles_empty() {
@@ -695,9 +682,7 @@ mod tests {
         assert!(styles.contains("\n\n"));
     }
 
-    // =========================================================================
     // Error handling tests
-    // =========================================================================
 
     struct FailingPlugin {
         fail_on: &'static str,

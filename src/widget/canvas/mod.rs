@@ -25,5 +25,4 @@ pub use layer::Layer;
 pub use transform::Transform;
 pub use widget::{braille_canvas, canvas, BrailleCanvas, Canvas};
 
-// Re-export braille context at the top level
 pub use braille::BrailleContext;

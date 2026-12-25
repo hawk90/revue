@@ -63,7 +63,6 @@ fn test_timeline_select_next_at_end() {
         .event(TimelineEvent::new("Event 2"));
     tl.select(Some(1));
     tl.select_next();
-    // Should stay at last index
     assert_eq!(tl.selected_event().unwrap().title, "Event 2");
 }
 
@@ -74,7 +73,6 @@ fn test_timeline_select_prev_from_start() {
         .event(TimelineEvent::new("Event 2"));
     tl.select(Some(0));
     tl.select_prev();
-    // Should stay at first index
     assert_eq!(tl.selected_event().unwrap().title, "Event 1");
 }
 
@@ -95,7 +93,6 @@ fn test_timeline_select_prev_from_none() {
         .event(TimelineEvent::new("Event 1"))
         .event(TimelineEvent::new("Event 2"));
     tl.select_prev();
-    // Should remain None
     assert!(tl.selected_event().is_none());
 }
 
@@ -144,14 +141,12 @@ fn test_timeline_empty_select_operations() {
     tl.select(Some(0));
     assert!(tl.selected_event().is_none());
 
-    // Note: select_next() and select_prev() on empty timeline cause overflow in implementation
-    // This is an edge case - implementation doesn't handle empty timeline properly
-    // For now, just verify the widget handles empty state without crashing on render
+    // Drawing an empty timeline must not panic; selecting on one is checked
+    // in timeline_selection_stays_on_an_event (#975)
     let mut buffer = Buffer::new(40, 10);
     let area = Rect::new(0, 0, 40, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
     tl.render(&mut ctx);
-    // Should not panic on render even with empty timeline
 }
 
 #[test]
@@ -223,7 +218,6 @@ fn test_timeline_navigation_through_many_events() {
         tl = tl.event(TimelineEvent::new(format!("Event {}", i)));
     }
 
-    // Navigate to various positions
     tl.select(Some(25));
     assert_eq!(tl.selected_event().unwrap().title, "Event 25");
 

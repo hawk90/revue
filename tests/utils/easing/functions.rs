@@ -2,9 +2,7 @@
 
 use revue::utils::easing::*;
 
-// =========================================================================
 // Linear tests
-// =========================================================================
 
 #[test]
 fn test_linear() {
@@ -23,9 +21,7 @@ fn test_linear_clamp_above() {
     assert_eq!(linear(1.5), 1.0);
 }
 
-// =========================================================================
 // Quadratic tests
-// =========================================================================
 
 #[test]
 fn test_ease_in_quad() {
@@ -50,9 +46,7 @@ fn test_ease_in_out_quad() {
     assert_eq!(ease_in_out_quad(1.0), 1.0);
 }
 
-// =========================================================================
 // Cubic tests
-// =========================================================================
 
 #[test]
 fn test_ease_in_cubic() {
@@ -75,9 +69,7 @@ fn test_ease_in_out_cubic() {
     assert_eq!(ease_in_out_cubic(1.0), 1.0);
 }
 
-// =========================================================================
 // Quartic tests
-// =========================================================================
 
 #[test]
 fn test_ease_in_quart() {
@@ -99,9 +91,7 @@ fn test_ease_in_out_quart() {
     assert_eq!(ease_in_out_quart(1.0), 1.0);
 }
 
-// =========================================================================
 // Quintic tests
-// =========================================================================
 
 #[test]
 fn test_ease_in_quint() {
@@ -123,9 +113,7 @@ fn test_ease_in_out_quint() {
     assert_eq!(ease_in_out_quint(1.0), 1.0);
 }
 
-// =========================================================================
 // Sine tests
-// =========================================================================
 
 #[test]
 fn test_ease_in_sine() {
@@ -153,9 +141,7 @@ fn test_ease_in_out_sine() {
     assert!((result1 - 1.0).abs() < 0.001);
 }
 
-// =========================================================================
 // Exponential tests
-// =========================================================================
 
 #[test]
 fn test_ease_in_expo_zero() {
@@ -177,7 +163,7 @@ fn test_ease_out_expo_one() {
 #[test]
 fn test_ease_out_expo_zero() {
     let result = ease_out_expo(0.0);
-    // ease_out_expo(0.0) should be very close to 0, but not quite
+    // Only the range is checked, not how close to 0 it is
     assert!(result >= 0.0);
     assert!(result <= 1.0);
 }
@@ -188,9 +174,7 @@ fn test_ease_in_out_expo_edges() {
     assert_eq!(ease_in_out_expo(1.0), 1.0);
 }
 
-// =========================================================================
 // Circular tests
-// =========================================================================
 
 #[test]
 fn test_ease_in_circ() {
@@ -211,9 +195,7 @@ fn test_ease_in_out_circ() {
     assert_eq!(ease_in_out_circ(1.0), 1.0);
 }
 
-// =========================================================================
 // Back tests
-// =========================================================================
 
 #[test]
 fn test_ease_in_back() {
@@ -229,15 +211,13 @@ fn test_ease_out_back() {
 
 #[test]
 fn test_ease_in_out_back() {
-    // Just verify no panic at key points
+    // Checks only that it does not panic at the key points
     let _ = ease_in_out_back(0.0);
     let _ = ease_in_out_back(0.5);
     let _ = ease_in_out_back(1.0);
 }
 
-// =========================================================================
 // Elastic tests
-// =========================================================================
 
 #[test]
 fn test_ease_in_elastic_edges() {
@@ -257,9 +237,7 @@ fn test_ease_in_out_elastic_edges() {
     assert_eq!(ease_in_out_elastic(1.0), 1.0);
 }
 
-// =========================================================================
 // Bounce tests
-// =========================================================================
 
 #[test]
 fn test_ease_out_bounce() {
@@ -282,7 +260,7 @@ fn test_ease_in_out_bounce() {
 #[test]
 fn test_ease_in_out_bounce_mid() {
     let result = ease_in_out_bounce(0.5);
-    // Bounce should be around 0.5 at midpoint
+    // Only the range is checked, not the midpoint value
     assert!(result > 0.0);
     assert!(result < 1.0);
 }

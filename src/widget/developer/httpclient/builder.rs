@@ -117,7 +117,6 @@ impl RequestBuilder {
     /// Set basic authorization
     pub fn basic_auth(self, username: impl Into<String>, password: impl Into<String>) -> Self {
         let credentials = format!("{}:{}", username.into(), password.into());
-        // Simple base64 encoding
         let encoded = base64_encode(credentials.as_bytes());
         let mut encoder = Vec::new();
         let _ = write!(encoder, "Basic {}", encoded);

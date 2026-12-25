@@ -60,9 +60,7 @@ fn test_rich_text_editor_focused() {
     assert!(!editor.focused);
 }
 
-// =========================================================================
 // CSS integration tests (id, classes, styles)
-// =========================================================================
 
 #[test]
 fn test_rich_text_editor_element_id() {
@@ -103,9 +101,7 @@ fn test_rich_text_editor_classes_with_spaces() {
         .contains(&"class1 class2 class3".to_string()));
 }
 
-// =========================================================================
 // Builder method chain tests
-// =========================================================================
 
 #[test]
 fn test_rich_text_editor_builder_chain_full() {
@@ -166,9 +162,7 @@ fn test_rich_text_editor_builder_chain_multiple_focused() {
     assert!(editor.focused);
 }
 
-// =========================================================================
 // Color builder tests
-// =========================================================================
 
 #[test]
 fn test_rich_text_editor_bg_rgb() {
@@ -203,9 +197,7 @@ fn test_rich_text_editor_colors_combined() {
     assert_eq!(editor.fg, Some(Color::rgb(205, 214, 244)));
 }
 
-// =========================================================================
 // View mode enum tests
-// =========================================================================
 
 #[test]
 fn test_view_mode_editor() {
@@ -225,9 +217,7 @@ fn test_view_mode_split() {
     assert!(matches!(editor.view_mode, EditorViewMode::Split));
 }
 
-// =========================================================================
 // Content getter tests
-// =========================================================================
 
 #[test]
 fn test_get_content_single_line() {
@@ -261,9 +251,7 @@ fn test_get_content_with_markdown() {
     assert!(content.contains("Title") || content.contains("Paragraph"));
 }
 
-// =========================================================================
 // Block count tests
-// =========================================================================
 
 #[test]
 fn test_block_count_empty() {
@@ -297,9 +285,7 @@ fn test_block_count_from_markdown() {
     assert_eq!(editor.block_count(), 3);
 }
 
-// =========================================================================
 // Cursor position tests
-// =========================================================================
 
 #[test]
 fn test_cursor_position_initial() {
@@ -330,7 +316,6 @@ fn test_set_cursor_valid() {
 fn test_set_cursor_out_of_bounds_block() {
     let mut editor = RichTextEditor::new().content("Line 1");
     editor.set_cursor(10, 0);
-    // Should clamp to valid range
     assert!(editor.cursor_position().0 < editor.block_count());
 }
 
@@ -338,13 +323,10 @@ fn test_set_cursor_out_of_bounds_block() {
 fn test_set_cursor_out_of_bounds_col() {
     let mut editor = RichTextEditor::new().content("Short");
     editor.set_cursor(0, 100);
-    // Should clamp to line length
     assert!(editor.cursor_position().1 <= 5); // "Short".len()
 }
 
-// =========================================================================
 // Clone and trait tests
-// =========================================================================
 
 #[test]
 fn test_rich_text_editor_clone() {

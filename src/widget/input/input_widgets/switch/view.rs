@@ -74,7 +74,6 @@ impl View for Switch {
 
         let y: u16 = 0;
 
-        // Render label if on left
         if self.label_left {
             if let Some(ref label) = self.label {
                 let label_color = self.label_color(ctx);
@@ -83,7 +82,6 @@ impl View for Switch {
         }
         let mut x = self.switch_x();
 
-        // Render switch
         if x < area.width {
             match self.style {
                 SwitchStyle::Default => self.render_default(ctx, x, y),
@@ -97,7 +95,6 @@ impl View for Switch {
             x += self.track_width();
         }
 
-        // Render label if on right
         if !self.label_left {
             if let Some(ref label) = self.label {
                 x += 1;

@@ -29,7 +29,7 @@ fn fails(validator: &Validator, expected: &str, values: &[&str]) {
     }
 }
 
-// ==================== ValidationError ====================
+// ValidationError
 
 #[test]
 fn error_new_keeps_code_and_message_and_displays_the_message() {
@@ -59,7 +59,7 @@ fn error_is_a_std_error() {
     assert_eq!(err.to_string(), "boxed");
 }
 
-// ==================== Validator value ====================
+// Validator value
 
 #[test]
 fn validator_is_clone_send_sync_and_clones_share_the_check() {
@@ -91,7 +91,7 @@ fn validator_debug_does_not_panic() {
     assert_eq!(format!("{:?}", Validator::required()), "Validator { .. }");
 }
 
-// ==================== required ====================
+// required
 
 #[test]
 fn required_fails_empty_and_whitespace_only() {
@@ -104,7 +104,7 @@ fn required_fails_empty_and_whitespace_only() {
     );
 }
 
-// ==================== lengths ====================
+// lengths
 
 #[test]
 fn min_length_counts_characters_at_the_boundary() {
@@ -149,7 +149,7 @@ fn length_range_with_min_above_max_passes_nothing() {
     fails(&v, "length_range", &["", "ab", "abc"]);
 }
 
-// ==================== email ====================
+// email
 
 #[test]
 fn email_accepts_addresses_and_the_empty_value() {
@@ -206,7 +206,7 @@ fn email_length_limits_are_in_bytes() {
     );
 }
 
-// ==================== url ====================
+// url
 
 #[test]
 fn url_needs_an_http_scheme_and_a_host() {
@@ -260,7 +260,7 @@ fn url_table() {
     }
 }
 
-// ==================== numbers ====================
+// numbers
 
 #[test]
 fn numeric_accepts_finite_numbers_only() {
@@ -321,7 +321,7 @@ fn value_range_is_inclusive_at_both_ends() {
     );
 }
 
-// ==================== character classes ====================
+// character classes
 
 #[test]
 fn alphanumeric_is_unicode_aware() {
@@ -363,7 +363,7 @@ fn no_whitespace_rejects_any_whitespace() {
     );
 }
 
-// ==================== text sets ====================
+// text sets
 
 #[test]
 fn contains_passes_empty_and_names_the_substring() {
@@ -416,7 +416,7 @@ fn custom_reports_its_message_with_the_custom_code() {
     fails(&v, "custom", &[""]);
 }
 
-// ==================== combinators ====================
+// combinators
 
 #[test]
 fn and_reports_the_first_failure_in_order() {
@@ -493,7 +493,7 @@ fn with_message_keeps_the_code() {
     passes(&v, &["a@b.c"]);
 }
 
-// ==================== pattern ====================
+// pattern
 
 #[cfg(feature = "regex")]
 mod pattern {
@@ -540,7 +540,7 @@ mod pattern {
     }
 }
 
-// ==================== parity with the deprecated form set ====================
+// parity with the deprecated form set
 
 /// The new email check is the form set's strict one
 #[test]

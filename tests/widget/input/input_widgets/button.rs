@@ -7,9 +7,7 @@ use revue::style::Color;
 use revue::widget::traits::{EventResult, Interactive, RenderContext, StyledView, View};
 use revue::widget::{button, Button, ButtonVariant};
 
-// =============================================================================
 // Constructor Tests
-// =============================================================================
 
 #[test]
 fn test_button_new() {
@@ -34,9 +32,7 @@ fn test_button_helper() {
     assert!(!btn.is_disabled());
 }
 
-// =============================================================================
 // ButtonVariant Tests
-// =============================================================================
 
 #[test]
 fn test_button_default_variant() {
@@ -111,9 +107,7 @@ fn test_button_all_variants() {
     }
 }
 
-// =============================================================================
 // Builder Methods Tests
-// =============================================================================
 
 #[test]
 fn test_button_icon() {
@@ -145,8 +139,7 @@ fn test_button_width() {
 
     btn.render(&mut ctx);
 
-    // Button with width 20 renders successfully
-    // Verify the button text appears somewhere
+    // Only looks for the `O` of the label; the width is not checked
     let mut found_ok = false;
     for x in 0..area.width {
         if let Some(cell) = buffer.get(x, area.y) {
@@ -215,9 +208,7 @@ fn test_button_builder_chain() {
     assert!(found_icon);
 }
 
-// =============================================================================
 // State Query Methods Tests
-// =============================================================================
 
 #[test]
 fn test_button_is_pressed() {
@@ -241,9 +232,7 @@ fn test_button_is_hovered() {
     assert!(btn.is_hovered());
 }
 
-// =============================================================================
 // Keyboard Handling Tests (handle_key method - returns bool)
-// =============================================================================
 
 #[test]
 fn test_button_handle_key_enter() {
@@ -272,9 +261,7 @@ fn test_button_handle_key_disabled() {
     assert!(!btn.handle_key(&Key::Char(' ')));
 }
 
-// =============================================================================
 // Interactive Trait - handle_key Tests (returns EventResult)
-// =============================================================================
 
 #[test]
 fn test_button_interactive_handle_key_enter() {
@@ -312,9 +299,7 @@ fn test_button_interactive_handle_key_disabled() {
     assert_eq!(result, EventResult::Ignored);
 }
 
-// =============================================================================
 // Mouse Handling Tests (handle_mouse method - returns (bool, bool))
-// =============================================================================
 
 #[test]
 fn test_button_handle_mouse_click_inside() {
@@ -448,9 +433,7 @@ fn test_button_handle_mouse_right_button() {
     assert!(!clicked);
 }
 
-// =============================================================================
 // Interactive Trait - handle_mouse Tests (returns EventResult)
-// =============================================================================
 
 #[test]
 fn test_button_interactive_handle_mouse_down() {
@@ -523,9 +506,7 @@ fn test_button_interactive_handle_mouse_disabled() {
     assert_eq!(result, EventResult::Ignored);
 }
 
-// =============================================================================
 // Focusable Tests
-// =============================================================================
 
 #[test]
 fn test_button_focusable_when_enabled() {
@@ -539,9 +520,7 @@ fn test_button_not_focusable_when_disabled() {
     assert!(!Interactive::focusable(&btn));
 }
 
-// =============================================================================
 // Focus/Blur Tests
-// =============================================================================
 
 #[test]
 fn test_button_on_focus() {
@@ -580,9 +559,7 @@ fn test_button_on_blur_preserves_disabled() {
     assert!(btn.is_disabled());
 }
 
-// =============================================================================
 // Render Tests
-// =============================================================================
 
 #[test]
 fn test_button_render_basic() {
@@ -694,9 +671,7 @@ fn test_button_render_focused_no_brackets_when_disabled() {
     }
 }
 
-// =============================================================================
 // CSS/Styling Tests
-// =============================================================================
 
 #[test]
 fn test_button_css_id() {
@@ -788,9 +763,7 @@ fn test_button_duplicate_class_not_added() {
     assert!(classes.contains(&"test".to_string()));
 }
 
-// =============================================================================
 // CSS Color Context Tests
-// =============================================================================
 
 #[test]
 fn test_button_css_colors_from_context() {
@@ -835,9 +808,7 @@ fn test_button_inline_override_css() {
     btn.render(&mut ctx);
 }
 
-// =============================================================================
 // Variant Color Tests (behavioral testing through rendering)
-// =============================================================================
 
 #[test]
 fn test_button_default_variant_renders() {
@@ -909,9 +880,7 @@ fn test_button_success_variant_renders() {
     assert!(cell.bg.is_some());
 }
 
-// =============================================================================
 // Width and Layout Tests
-// =============================================================================
 
 #[test]
 fn test_button_render_centering() {
@@ -961,9 +930,7 @@ fn test_button_render_with_icon_and_label() {
     assert!(found_label);
 }
 
-// =============================================================================
 // Complex Interaction Tests
-// =============================================================================
 
 #[test]
 fn test_button_full_click_cycle() {
@@ -1031,9 +998,7 @@ fn test_button_multiple_key_presses() {
     }
 }
 
-// =============================================================================
 // Edge Cases
-// =============================================================================
 
 #[test]
 fn test_button_empty_label() {
@@ -1112,9 +1077,7 @@ fn test_button_click_at_edge() {
     assert!(clicked);
 }
 
-// =============================================================================
 // Meta and Debug Tests
-// =============================================================================
 
 #[test]
 fn test_button_meta() {
@@ -1153,7 +1116,6 @@ fn test_button_debug_format() {
     assert!(debug_str.contains("Button"));
 }
 
-/// Test Button edge cases
 mod edge_cases {
     use revue::layout::Rect;
     use revue::render::Buffer;
@@ -1166,7 +1128,7 @@ mod edge_cases {
         let area = Rect::new(0, 0, 10, 10);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Should not panic with empty label
+        // Only must not panic
         button.render(&mut ctx);
     }
 
@@ -1178,7 +1140,7 @@ mod edge_cases {
         let area = Rect::new(0, 0, 10, 10);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Should clip to buffer width
+        // Only must not panic; that the label is clipped is not checked
         button.render(&mut ctx);
     }
 

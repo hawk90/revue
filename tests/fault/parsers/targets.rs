@@ -16,7 +16,7 @@ fn paint(view: &dyn View) {
     view.render(&mut ctx);
 }
 
-// ─── Targets ────────────────────────────────────────────────────────────────
+// Targets
 
 fn css(s: &str) {
     use revue::style::{parse_css, Style};
@@ -205,7 +205,7 @@ fn syntax(s: &str) {
     }
 }
 
-// ─── Token soups ────────────────────────────────────────────────────────────
+// Token soups
 
 const CSS_TOKENS: &[&str] = &[
     "a",
@@ -549,7 +549,7 @@ const SYNTAX_TOKENS: &[&str] = &[
     "${", "0x", "1e", "漢", "<<EOF", "'''",
 ];
 
-// ─── Corpus ─────────────────────────────────────────────────────────────────
+// Corpus
 
 /// Bytes from a fixed xorshift stream, decoded lossily.
 fn lossy(seed: u64, len: usize) -> String {
@@ -699,7 +699,7 @@ pub fn corpus() -> Vec<(&'static str, String)> {
     c
 }
 
-// ─── Targets by name ─────────────────────────────────────────────────────────
+// Targets by name
 
 /// A parser entry point: its name in case keys and fuzz target names, the
 /// function, and the tokens its soups are made of

@@ -234,7 +234,6 @@ impl VimState {
 
     /// Keep an edit or insert action for `.`
     fn remember_for_repeat(&mut self, action: &VimAction) {
-        // Save for repeat
         if *action != VimAction::None
             && *action != VimAction::Escape
             && matches!(
@@ -259,9 +258,7 @@ impl VimState {
 mod tests {
     use super::*;
 
-    // =========================================================================
     // Private field access tests
-    // =========================================================================
 
     #[test]
     fn test_set_mode_from_insert_clears_operator() {

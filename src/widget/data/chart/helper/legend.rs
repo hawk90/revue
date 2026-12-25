@@ -50,7 +50,7 @@ impl Chart {
                 LegendPosition::BottomRight => (right, bottom),
                 LegendPosition::Left => (left, middle_y),
                 LegendPosition::Right => (right, middle_y),
-                // None is filtered out by the if condition above, but provide fallback
+                // Not reached: the condition above leaves `None` out
                 LegendPosition::None => (inner_x + 1, inner_y + 1),
             };
 

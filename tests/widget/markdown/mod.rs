@@ -13,9 +13,7 @@ use revue::widget::markdown::Markdown;
 use revue::widget::traits::RenderContext;
 use revue::widget::traits::View;
 
-// =========================================================================
 // Constructor Tests
-// =========================================================================
 
 #[test]
 fn test_markdown_new_creates_widget() {
@@ -29,9 +27,7 @@ fn test_markdown_helper_function() {
     assert_eq!(md.source(), "Test content");
 }
 
-// =========================================================================
 // Parsing Tests - Headings
-// =========================================================================
 
 #[test]
 fn test_markdown_heading_parsed() {
@@ -49,9 +45,7 @@ fn test_markdown_multiple_headings() {
     assert!(md.line_count() >= 3);
 }
 
-// =========================================================================
 // Parsing Tests - Paragraphs
-// =========================================================================
 
 #[test]
 fn test_markdown_paragraph() {
@@ -69,9 +63,7 @@ fn test_markdown_paragraph_with_multiple_lines() {
     assert!(md.line_count() >= 1);
 }
 
-// =========================================================================
 // Parsing Tests - Text Formatting
-// =========================================================================
 
 #[test]
 fn test_markdown_bold_text() {
@@ -97,9 +89,7 @@ fn test_markdown_inline_code() {
     assert!(md.line_count() >= 1);
 }
 
-// =========================================================================
 // Parsing Tests - Lists
-// =========================================================================
 
 #[test]
 fn test_markdown_unordered_list() {
@@ -121,9 +111,7 @@ fn test_markdown_ordered_list() {
     assert!(md.line_count() >= 3);
 }
 
-// =========================================================================
 // Parsing Tests - Blockquotes
-// =========================================================================
 
 #[test]
 fn test_markdown_blockquote() {
@@ -141,9 +129,7 @@ fn test_markdown_multiline_blockquote() {
     assert!(md.line_count() >= 1);
 }
 
-// =========================================================================
 // Parsing Tests - Links
-// =========================================================================
 
 #[test]
 fn test_markdown_link() {
@@ -151,9 +137,7 @@ fn test_markdown_link() {
     assert!(md.line_count() >= 1);
 }
 
-// =========================================================================
 // Parsing Tests - Horizontal Rules
-// =========================================================================
 
 #[test]
 fn test_markdown_horizontal_rule() {
@@ -167,9 +151,7 @@ Below",
     assert!(md.line_count() >= 3);
 }
 
-// =========================================================================
 // Parsing Tests - Footnotes
-// =========================================================================
 
 #[test]
 fn test_markdown_footnote_reference() {
@@ -223,9 +205,7 @@ fn test_markdown_footnote_number_ordering() {
     assert!(md.line_count() >= 3);
 }
 
-// =========================================================================
 // Parsing Tests - Admonitions
-// =========================================================================
 
 #[test]
 fn test_markdown_admonition_note() {
@@ -310,9 +290,7 @@ After.",
     assert!(md.line_count() >= 3);
 }
 
-// =========================================================================
 // Rendering Tests
-// =========================================================================
 
 #[test]
 fn test_markdown_render_heading_bold() {
@@ -327,7 +305,6 @@ Hello world.",
     );
     md.render(&mut ctx);
 
-    // Check that heading was rendered with bold modifier
     let mut found_bold = false;
     for x in 0..10 {
         if let Some(cell) = buffer.get(x, 0) {
@@ -385,9 +362,7 @@ fn test_markdown_render_admonition_with_border() {
     assert!(found_bar);
 }
 
-// =========================================================================
 // Table of Contents Tests
-// =========================================================================
 
 #[test]
 fn test_markdown_toc_empty_for_no_headings() {
@@ -418,9 +393,7 @@ fn test_markdown_toc_levels() {
     assert_eq!(toc[2].level, 1);
 }
 
-// =========================================================================
 // Rendering Regression Tests
-// =========================================================================
 
 /// Render `source` into a `width` x 24 buffer and return each row as text,
 /// with trailing blanks trimmed.
@@ -672,9 +645,7 @@ fn test_markdown_blockquote_unfinished_marker_renders() {
     }
 }
 
-// =========================================================================
 // FIGlet Heading Tests
-// =========================================================================
 
 #[test]
 fn test_markdown_figlet_headings_render_big_text() {
@@ -710,9 +681,7 @@ fn test_markdown_figlet_headings_use_heading_fg() {
     assert_eq!(fg_at(md, 60, "█"), Some(revue::style::Color::MAGENTA));
 }
 
-// =========================================================================
 // Table of Contents Tests
-// =========================================================================
 
 #[test]
 fn test_markdown_show_toc_renders_contents_first() {
@@ -769,9 +738,7 @@ fn test_markdown_toc_title_and_fg() {
     assert_eq!(fg_at(md, 60, "Title 1"), Some(revue::style::Color::GREEN));
 }
 
-// =========================================================================
 // Inline content inside headings
-// =========================================================================
 
 /// The modifier of the cell under the first occurrence of `needle`.
 fn modifier_at(md: Markdown, width: u16, needle: &str) -> Option<revue::render::Modifier> {

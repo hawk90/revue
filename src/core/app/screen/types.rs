@@ -67,7 +67,7 @@ pub enum Transition {
 /// Screen mode
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ScreenMode {
-    /// Full screen (replaces previous)
+    /// Full screen (hides the previous one)
     #[default]
     Fullscreen,
     /// Modal (overlays previous): the screen below is still drawn under it
@@ -85,7 +85,7 @@ pub enum ScreenEvent {
     Unmount,
     /// Screen became visible
     Show,
-    /// Screen became hidden
+    /// Screen is popped; not sent to a screen another one covers
     Hide,
     /// Screen received focus
     Focus,
@@ -111,9 +111,9 @@ pub enum ScreenResult {
     Push(ScreenId),
     /// Replace with a new screen
     Replace(ScreenId),
-    /// Go to a specific screen (clear stack)
+    /// Go to a specific screen (clear the stack except the root)
     Goto(ScreenId),
-    /// Exit the application
+    /// Exit the application; `ScreenManager` only hands it back to the caller
     Exit,
     /// Pass event to next handler
     Pass,
@@ -257,7 +257,7 @@ pub trait Screen: Send + Sync {
         ScreenResult::Pass
     }
 
-    /// Update screen state (called every tick)
+    /// Update screen state (called by `ScreenManager::update` on the top screen)
     fn update(&mut self) -> ScreenResult {
         ScreenResult::Continue
     }

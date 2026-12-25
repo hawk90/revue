@@ -13,7 +13,8 @@ use std::cmp::Ordering;
 pub struct Specificity {
     /// Inline style flag (highest priority)
     pub inline: bool,
-    /// !important flag
+    /// !important flag. The cascade never sets it: the parser drops
+    /// `!important` (#1997)
     pub important: bool,
     /// ID count
     pub ids: usize,

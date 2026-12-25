@@ -13,7 +13,6 @@ fn test_sidebar_toggle_item() {
 
     sb.toggle_item("parent");
 
-    // After expanding, 2 items visible
     assert_eq!(sb.item_count(), 2);
 }
 

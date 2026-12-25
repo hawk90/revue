@@ -58,7 +58,7 @@ const LIMIT: Duration = Duration::from_secs(10);
 #[cfg(unix)]
 const CLIPBOARD_CHILD: &str = "REVUE_FAULT_CLIPBOARD_CASE";
 
-// ─── Helpers ────────────────────────────────────────────────────────────────
+// Helpers
 
 /// A scratch directory under the target directory: inside the working
 /// directory, so the hot reload watcher's path check accepts it.
@@ -111,7 +111,7 @@ fn chmod(path: &Path, mode: u32) {
     let _ = fs::set_permissions(path, fs::Permissions::from_mode(mode));
 }
 
-// ─── File faults ────────────────────────────────────────────────────────────
+// File faults
 
 /// A broken file a loader is pointed at.
 #[derive(Clone, Copy, Debug)]
@@ -386,7 +386,7 @@ fn config_loader() -> Loader {
     }
 }
 
-// ─── Directories ────────────────────────────────────────────────────────────
+// Directories
 
 /// Names the picker lists, read off the highlighted entry as it walks down.
 fn picker_names(picker: &mut revue::widget::FilePicker) -> Vec<String> {
@@ -546,7 +546,7 @@ fn picker_cases(cases: &mut Vec<Case>) {
     ));
 }
 
-// ─── File watching ──────────────────────────────────────────────────────────
+// File watching
 
 #[cfg(feature = "hot-reload")]
 fn watch_cases(cases: &mut Vec<Case>) {
@@ -770,7 +770,7 @@ fn watch_cases(cases: &mut Vec<Case>) {
     }));
 }
 
-// ─── Clipboard ──────────────────────────────────────────────────────────────
+// Clipboard
 
 fn clipboard_cases(cases: &mut Vec<Case>) {
     use revue::utils::clipboard::{
@@ -927,7 +927,7 @@ fn expect_err<T: std::fmt::Debug>(
     }
 }
 
-// ─── HTTP ───────────────────────────────────────────────────────────────────
+// HTTP
 
 fn http_cases(cases: &mut Vec<Case>) {
     use revue::widget::{
@@ -1042,7 +1042,7 @@ fn http_cases(cases: &mut Vec<Case>) {
     }));
 }
 
-// ─── The layer ──────────────────────────────────────────────────────────────
+// The layer
 
 fn cases() -> Vec<Case> {
     let mut cases = Vec::new();

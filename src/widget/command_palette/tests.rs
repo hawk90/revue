@@ -170,6 +170,5 @@ fn test_palette_highlight_match() {
     let mut p = sample_palette();
     p.set_query("save");
     let highlights = p.highlight_match("Save File");
-    // Some chars should be highlighted
     assert!(highlights.iter().any(|(_, matched)| *matched));
 }

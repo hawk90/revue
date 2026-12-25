@@ -106,7 +106,7 @@ pub struct KeyframeAnimation {
     name: String,
     /// Keyframes sorted by percentage
     keyframes: Vec<CssKeyframe>,
-    /// Total duration
+    /// Duration of one iteration
     pub duration: Duration,
     /// Delay before starting
     pub delay: Duration,

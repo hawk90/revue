@@ -2,9 +2,7 @@
 
 use revue::utils::UndoHistory;
 
-// =============================================================================
 // undo_count / redo_count
-// =============================================================================
 
 #[test]
 fn empty_history_has_zero_counts() {
@@ -48,9 +46,7 @@ fn redo_moves_to_undo_stack() {
     assert_eq!(history.redo_count(), 0);
 }
 
-// =============================================================================
 // clear / clear_redo
-// =============================================================================
 
 #[test]
 fn clear_removes_all() {
@@ -76,9 +72,7 @@ fn clear_redo_only_clears_redo() {
     assert_eq!(history.redo_count(), 0);
 }
 
-// =============================================================================
 // peek_undo / peek_redo
-// =============================================================================
 
 #[test]
 fn peek_undo_returns_last_without_removing() {
@@ -112,9 +106,7 @@ fn peek_redo_empty_returns_none() {
     assert_eq!(history.peek_redo(), None);
 }
 
-// =============================================================================
 // max_size / set_max_size
-// =============================================================================
 
 #[test]
 fn default_max_size() {
@@ -148,9 +140,7 @@ fn set_max_size_larger_does_nothing() {
     assert_eq!(history.undo_count(), 2);
 }
 
-// =============================================================================
 // undo_peek / undo_commit
-// =============================================================================
 
 #[test]
 fn undo_peek_clones_without_moving() {

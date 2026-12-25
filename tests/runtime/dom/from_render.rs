@@ -1,13 +1,14 @@
 //! Contracts for building the DOM from the render traversal.
 //!
-//! `App::builder().dom_from_render(true)` makes the frame render twice - once to
-//! discover the tree, once to paint it - so the DOM describes what was actually
-//! rendered and every widget gets its own computed style.
+//! With `App::builder().dom_from_render(true)`, the default since 3.0, a frame
+//! renders twice - once to discover the tree, once to paint it - so the DOM
+//! describes what was actually rendered and every widget gets its own computed
+//! style.
 //!
-//! Without it the DOM comes from [`View::children`], which almost nothing
-//! implements: the idiomatic widget assembles its tree inside `render`. That
-//! left a real application with a DOM of one node. `tests/runtime/render/pipeline.rs`
-//! pins that older behavior, which is still the default.
+//! With it off the DOM comes from [`View::children`], which almost nothing
+//! implements: the idiomatic widget assembles its tree inside `render`, so a real
+//! application has a DOM of one node. `tests/runtime/render/pipeline.rs` pins that
+//! 2.x behavior.
 
 use revue::prelude::*;
 use revue::testing::PipelineHarness;
@@ -54,9 +55,7 @@ fn harness(css: &str) -> PipelineHarness {
     PipelineHarness::with_css(css, 40, 10).dom_from_render(true)
 }
 
-// ---------------------------------------------------------------------------
 // The DOM describes the app
-// ---------------------------------------------------------------------------
 
 #[test]
 fn widgets_composed_inside_render_get_dom_nodes() {
@@ -115,9 +114,7 @@ fn node_identity_survives_a_prepend() {
     assert!(h.node_id("x").is_some());
 }
 
-// ---------------------------------------------------------------------------
 // CSS reaches widgets below the root
-// ---------------------------------------------------------------------------
 
 /// The point of the whole exercise.
 #[test]
@@ -167,9 +164,7 @@ fn enabling_it_does_not_change_the_output_without_css() {
     assert_eq!(off.screen_text(), on.screen_text());
 }
 
-// ---------------------------------------------------------------------------
 // Known limits
-// ---------------------------------------------------------------------------
 
 /// **Pins a limit.** A view that delegates its whole body to another widget -
 /// `vstack()...render(ctx)` - merges with it rather than nesting under it.

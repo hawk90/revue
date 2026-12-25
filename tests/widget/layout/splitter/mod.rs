@@ -44,9 +44,9 @@ fn test_pane_new() {
     let pane = Pane::new("pane1");
 
     assert_eq!(pane.id, "pane1");
-    assert_eq!(pane.min_size, 5); // default
+    assert_eq!(pane.min_size, 5);
     assert_eq!(pane.max_size, 0); // default (0 = unlimited)
-    assert_eq!(pane.ratio, 0.5); // default
+    assert_eq!(pane.ratio, 0.5);
     assert!(!pane.collapsible);
     assert!(!pane.collapsed);
 }
@@ -311,13 +311,10 @@ fn test_splitter_multiple_panes_builder() {
     assert_eq!(ids, vec!["left", "middle", "right"]);
 }
 
-// =========================================================================
 // Korean (Hangul) Unicode Boundary Tests
-// =========================================================================
 
 #[test]
 fn test_hsplit_areas_with_korean_text() {
-    // Test that HSplit calculates correct areas even with Korean text
     let hsplit = HSplit::new(0.5);
     let area = Rect::new(0, 0, 40, 10);
 
@@ -327,37 +324,30 @@ fn test_hsplit_areas_with_korean_text() {
     assert_eq!(left.x, 0);
     assert_eq!(left.width, 19);
 
-    // Right pane: starts after left + splitter
     assert_eq!(right.x, 20); // 19 (left width) + 1 (splitter)
     assert_eq!(right.width, 20);
 
-    // Splitter is at x=19
     assert_eq!(left.x + left.width, 19);
 }
 
 #[test]
 fn test_hsplit_korean_text_does_not_overflow_pane() {
-    // Create a buffer and render Korean text that exceeds pane width
     let mut buffer = Buffer::new(40, 5);
     let hsplit = HSplit::new(0.5);
     let area = Rect::new(0, 0, 40, 5);
 
     let (left_area, right_area) = hsplit.areas(area);
 
-    // Render Korean text in left pane that exceeds its width
-    // "안녕하세요" = 10 display width (5 chars × 2)
-    // Left pane width = 19, so we need text longer than 19
-    let long_korean = "안녕하세요안녕하세요안녕하세요안녕하세요"; // 40 display width
+    // 40 columns of text in the 19-column left pane
+    let long_korean = "안녕하세요안녕하세요안녕하세요안녕하세요";
     let mut ctx = RenderContext::new(&mut buffer, left_area);
     let text = RichText::new().push(long_korean, Default::default());
     text.render(&mut ctx);
 
-    // Verify splitter position is not overwritten (x=19)
-    // The splitter column should be empty (default cell) after text rendering
+    // The splitter's column (19) and the right pane stay blank
     let splitter_x = left_area.x + left_area.width;
     for y in 0..5 {
         let cell = buffer.get(splitter_x, y).unwrap();
-        // Cell should be default (space), not Korean character
         assert!(
             cell.symbol == ' ' || cell.symbol == '\0',
             "Splitter position x={} y={} should not contain Korean text, got '{}'",
@@ -367,7 +357,6 @@ fn test_hsplit_korean_text_does_not_overflow_pane() {
         );
     }
 
-    // Verify right pane is not overwritten
     for y in 0..5 {
         for x in right_area.x..right_area.x + right_area.width {
             let cell = buffer.get(x, y).unwrap();
@@ -393,31 +382,26 @@ fn test_vsplit_areas_with_korean_text() {
     assert_eq!(top.y, 0);
     assert_eq!(top.height, 9);
 
-    // Bottom pane: starts after top + splitter
     assert_eq!(bottom.y, 10); // 9 (top height) + 1 (splitter)
     assert_eq!(bottom.height, 10);
 }
 
 #[test]
 fn test_korean_text_exact_boundary() {
-    // Test Korean text that exactly fits the pane width
     let mut buffer = Buffer::new(20, 3);
-    let area = Rect::new(0, 0, 10, 3); // Pane width = 10
+    let area = Rect::new(0, 0, 10, 3);
 
-    // "안녕하세" = 8 display width (4 chars × 2)
-    // Should fit perfectly with 2 cells to spare
+    // 8 columns: two to spare
     let korean = "안녕하세";
     let mut ctx = RenderContext::new(&mut buffer, area);
     let text = RichText::new().push(korean, Default::default());
     text.render(&mut ctx);
 
-    // Check text is rendered correctly
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '안');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '녕');
     assert_eq!(buffer.get(4, 0).unwrap().symbol, '하');
     assert_eq!(buffer.get(6, 0).unwrap().symbol, '세');
 
-    // Check position 10 (outside pane) is not written
     let outside_cell = buffer.get(10, 0).unwrap();
     assert!(
         outside_cell.symbol == ' ' || outside_cell.symbol == '\0',
@@ -427,24 +411,20 @@ fn test_korean_text_exact_boundary() {
 
 #[test]
 fn test_korean_text_partial_char_at_boundary() {
-    // Test when a Korean char would be cut in half at the boundary
     let mut buffer = Buffer::new(10, 3);
-    let area = Rect::new(0, 0, 5, 3); // Pane width = 5
+    let area = Rect::new(0, 0, 5, 3);
 
-    // "안녕하세요" = 10 display width
-    // Only "안녕" (4 width) should fit, "하" would exceed boundary
+    // 10 columns of text in 5: "안녕" (4 columns) fits, "하" would cross the
+    // edge
     let korean = "안녕하세요";
     let mut ctx = RenderContext::new(&mut buffer, area);
     let text = RichText::new().push(korean, Default::default());
     text.render(&mut ctx);
 
-    // Check only first 2 chars rendered (4 display width)
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '안');
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '녕');
 
-    // Position 4 should be empty (would be start of '하' but exceeds boundary)
-    // Actually, position 4 might have continuation marker for '녕'
-    // Let's check position 5 is definitely empty (outside pane)
+    // Column 5, outside the pane; column 4, inside it, is not checked
     let outside_cell = buffer.get(5, 0).unwrap();
     assert!(
         outside_cell.symbol == ' ' || outside_cell.symbol == '\0',
@@ -455,7 +435,6 @@ fn test_korean_text_partial_char_at_boundary() {
 
 #[test]
 fn test_splitter_pane_areas_korean_ratio() {
-    // Test pane area calculation with various ratios
     let splitter = Splitter::new()
         .horizontal()
         .pane(Pane::new("left").ratio(0.3))
@@ -468,14 +447,11 @@ fn test_splitter_pane_areas_korean_ratio() {
     assert_eq!(areas[0].0, "left");
     assert_eq!(areas[1].0, "right");
 
-    // Left should be ~30%, right ~70% (minus splitter width)
-    // With 1 splitter width: 99 available
-    // Left: 99 * 0.3 ≈ 29-30
-    // Right: remaining
+    // Only that the panes do not overlap is checked, not their widths
+    // (99 columns shared 30:70)
     let left_width = areas[0].1.width;
     let _right_width = areas[1].1.width;
 
-    // Verify they don't overlap and splitter is between them
     assert!(
         areas[0].1.x + left_width < areas[1].1.x,
         "Panes should not overlap"
@@ -484,7 +460,6 @@ fn test_splitter_pane_areas_korean_ratio() {
 
 #[test]
 fn test_mixed_korean_ascii_in_pane() {
-    // Test mixed Korean and ASCII text
     let mut buffer = Buffer::new(20, 3);
     let area = Rect::new(0, 0, 10, 3);
 
@@ -499,7 +474,7 @@ fn test_mixed_korean_ascii_in_pane() {
     assert_eq!(buffer.get(2, 0).unwrap().symbol, '안');
     assert_eq!(buffer.get(4, 0).unwrap().symbol, '녕');
 
-    // Position 6 onward should be empty
+    // The next column stays empty
     let outside = buffer.get(6, 0).unwrap();
     assert!(outside.symbol == ' ' || outside.symbol == '\0');
 }
@@ -517,11 +492,11 @@ mod float_inputs {
         let area = Rect::new(0, 0, 100, 50);
         let (left, right) = split.areas(area);
 
-        // Ratio clamped to 0.1, but min_left (5) and min_right (5) also apply
-        // Available = 99, clamped ratio gives 0.1, but min constraints apply
+        // The ratio is clamped to 0.1; only the default minimums (5) and the
+        // total are checked
         assert!(left.width >= 5);
         assert!(right.width >= 5);
-        assert_eq!(left.width + right.width + 1, 100); // Total width preserved
+        assert_eq!(left.width + right.width + 1, 100);
     }
 
     #[test]
@@ -530,7 +505,8 @@ mod float_inputs {
         let area = Rect::new(0, 0, 100, 50);
         let (left, right) = split.areas(area);
 
-        // Ratio clamped to 0.9, but min constraints apply
+        // The ratio is clamped to 0.9; only the minimums and the total are
+        // checked
         assert!(left.width >= 5);
         assert!(right.width >= 5);
         assert_eq!(left.width + right.width + 1, 100);
@@ -542,7 +518,8 @@ mod float_inputs {
         let area = Rect::new(0, 0, 100, 50);
         let (left, right) = split.areas(area);
 
-        // Ratio clamped to 0.1, but min constraints apply
+        // The ratio is clamped to 0.1; only the minimums and the total are
+        // checked
         assert!(left.width >= 5);
         assert!(right.width >= 5);
         assert_eq!(left.width + right.width + 1, 100);
@@ -554,8 +531,7 @@ mod float_inputs {
         let area = Rect::new(0, 0, 100, 50);
         let (left, _right) = split.areas(area);
 
-        // NaN should be handled by clamp in new()
-        // Minimum width should still apply
+        // NaN passes the clamp and gives 0 columns, raised to the minimum
         assert!(left.width >= 5); // min_left default is 5
     }
 
@@ -565,7 +541,6 @@ mod float_inputs {
         let area = Rect::new(0, 0, 100, 50);
         let (top, bottom) = split.areas(area);
 
-        // Ratio should be clamped
         assert!(top.height >= 3); // min_top default is 3
         assert!(bottom.height >= 3); // min_bottom default is 3
     }
@@ -576,7 +551,6 @@ mod float_inputs {
         let area = Rect::new(0, 0, 100, 50);
         let (top, bottom) = split.areas(area);
 
-        // Ratio should be clamped
         assert!(top.height <= 47); // 50 - min_bottom - 1
         assert!(bottom.height >= 3);
     }

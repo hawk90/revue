@@ -70,9 +70,7 @@ pub fn template_dirs() -> impl Iterator<Item = &'static str> {
         .filter_map(|dir| dir.path().file_name()?.to_str())
 }
 
-// =============================================================================
 // Theme Definitions
-// =============================================================================
 
 pub fn theme_dracula() -> &'static str {
     r#"/* Dracula Theme for Revue */
@@ -404,9 +402,7 @@ pub fn theme_catppuccin() -> &'static str {
 "#
 }
 
-// =============================================================================
 // Component Templates
-// =============================================================================
 
 /// Search component template
 pub fn component_search() -> &'static str {

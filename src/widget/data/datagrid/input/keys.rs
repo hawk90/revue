@@ -17,7 +17,6 @@ impl DataGrid {
 
     /// Handle key input
     pub fn handle_key(&mut self, key: &Key) -> bool {
-        // If editing, delegate to edit handler
         if self.is_editing() {
             return self.handle_edit_key(key);
         }
@@ -58,7 +57,6 @@ impl DataGrid {
                 true
             }
             Key::Enter => {
-                // Try to start editing, fall back to sort
                 if !self.start_edit() {
                     self.sort(self.selected_col);
                 }

@@ -21,7 +21,6 @@ impl Streamline {
             return Vec::new();
         }
 
-        // Order layers if needed
         let ordered_indices = self.ordered_indices();
 
         let mut stacks: Vec<Vec<(f64, f64)>> = vec![Vec::new(); self.layers.len()];

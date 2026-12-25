@@ -1,9 +1,9 @@
-//! Rendering performance benchmark
+//! Rendering stress test
 //!
-//! Simple stress test to measure rendering performance
-//! Run with: cargo run --example benchmark_rendering --release
+//! Run with: cargo run --example benchmark_rendering --release -- [seconds]
 //!
-//! This will run for 5 seconds and report statistics.
+//! Draws a view for 5 seconds (or the given number) and prints how long it ran.
+//! It does not measure frame times: watch the process's CPU use meanwhile.
 
 use revue::prelude::*;
 use revue::utils::clock;
@@ -33,7 +33,6 @@ pub fn main() -> Result<()> {
     println!("╚══════════════════════════════════════════════════════════╝\n");
     println!("Running... (Press Ctrl+C to stop early)\n");
 
-    // Create a moderately complex view
     let view = vstack()
         .gap(1)
         .child(Text::heading("Performance Benchmark"))
@@ -74,10 +73,6 @@ pub fn main() -> Result<()> {
             "Will auto-exit after {} seconds",
             test_duration_secs
         )));
-
-    // Simple measurement: just count how long we can render for
-    // The actual performance measurement will be done by observing
-    // system resources and responsiveness
 
     let mut app = App::builder().build();
     let duration = Duration::from_secs(test_duration_secs);

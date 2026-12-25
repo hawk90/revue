@@ -89,7 +89,6 @@ cargo run --example <example_name>
 
 - [ ] I have updated the documentation accordingly
 - [ ] I have added/updated doc comments for public APIs
-- [ ] I have updated the CHANGELOG (if applicable)
 
 ### Review
 

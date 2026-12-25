@@ -79,7 +79,6 @@ impl Callout {
         // Header line
         let mut x: u16 = 2;
 
-        // Collapse icon (if collapsible)
         if self.collapsible {
             let mut icon_cell = Cell::new(self.collapse_icon());
             icon_cell.fg = Some(title_color);
@@ -88,7 +87,6 @@ impl Callout {
             x += 2;
         }
 
-        // Type icon
         if self.show_icon {
             let icon = self.get_icon();
             let mut icon_cell = Cell::new(icon);
@@ -98,7 +96,6 @@ impl Callout {
             x += 2;
         }
 
-        // Title
         let title = self.get_title();
         let max_title_x = area.width - 1;
         for ch in title.chars() {
@@ -160,7 +157,6 @@ impl Callout {
         // Header line
         let mut x: u16 = 2;
 
-        // Collapse icon (if collapsible)
         if self.collapsible {
             let mut icon_cell = Cell::new(self.collapse_icon());
             icon_cell.fg = Some(title_color);
@@ -168,7 +164,6 @@ impl Callout {
             x += 2;
         }
 
-        // Type icon
         if self.show_icon {
             let icon = self.get_icon();
             let mut icon_cell = Cell::new(icon);
@@ -177,7 +172,6 @@ impl Callout {
             x += 2;
         }
 
-        // Title
         let title = self.get_title();
         let max_title_x = area.width;
         for ch in title.chars() {
@@ -230,7 +224,6 @@ impl Callout {
         // Header line
         let mut x: u16 = 0;
 
-        // Collapse icon (if collapsible)
         if self.collapsible {
             let mut icon_cell = Cell::new(self.collapse_icon());
             icon_cell.fg = Some(title_color);
@@ -238,7 +231,6 @@ impl Callout {
             x += 2;
         }
 
-        // Type icon
         if self.show_icon {
             let icon = self.get_icon();
             let mut icon_cell = Cell::new(icon);
@@ -247,7 +239,6 @@ impl Callout {
             x += 2;
         }
 
-        // Title
         let title = self.get_title();
         let max_title_x = area.width;
         for ch in title.chars() {

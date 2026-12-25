@@ -1,6 +1,6 @@
 //! Position offset handling
 //!
-//! Applies position offsets for relative, absolute, and fixed positioning.
+//! Applies position offsets for relative, absolute, fixed, and sticky positioning.
 
 use super::node::{ComputedLayout, LayoutNode};
 use crate::style::Position;
@@ -36,7 +36,7 @@ pub fn apply_position_offsets(
             apply_fixed_offset(node, viewport);
         }
         Position::Sticky => {
-            // Sticky behaves like relative until scroll threshold is reached
+            // Only the relative part of sticky: nothing here follows the scroll
             apply_relative_offset(node);
         }
     }
@@ -66,7 +66,7 @@ fn apply_relative_offset(node: &mut LayoutNode) {
 
 /// Apply absolute position offset
 ///
-/// Absolute positioning is relative to the parent's content area.
+/// Absolute positioning is relative to the parent's box, its padding included.
 fn apply_absolute_offset(node: &mut LayoutNode, parent_layout: ComputedLayout) {
     let inset = &node.spacing.inset;
 
@@ -306,7 +306,6 @@ mod tests {
 
     #[test]
     fn test_clamp_to_u16() {
-        // Test the helper function directly
         assert_eq!(clamp_to_u16(0), 0);
         assert_eq!(clamp_to_u16(100), 100);
         assert_eq!(clamp_to_u16(-100), 0);
@@ -318,8 +317,8 @@ mod tests {
 
     #[test]
     fn test_relative_overflow_clamps_to_u16_max() {
-        // Test that large offsets clamp to u16::MAX instead of wrapping
-        // This is the fix for issue #150
+        // Large offsets clamp to u16::MAX instead of wrapping
+        // (issue #150)
         let mut node = make_node_at(60000, 60000, 50, 30, Position::Relative);
         node.spacing.inset = Inset {
             top: Some(10000),  // 60000 + 10000 = 70000 > u16::MAX

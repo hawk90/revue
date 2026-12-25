@@ -40,9 +40,7 @@
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-// =============================================================================
 // Batch State
-// =============================================================================
 
 thread_local! {
     /// Batch depth counter for nested batches (per-thread)
@@ -55,9 +53,7 @@ thread_local! {
 /// Counter for tracking batch operations (for debugging)
 static BATCH_COUNTER: AtomicUsize = AtomicUsize::new(0);
 
-// =============================================================================
 // Batch API
-// =============================================================================
 
 /// Run `f` as a batch: effects and subscriptions it triggers run once,
 /// after it returns
@@ -188,8 +184,8 @@ pub fn batch_count() -> usize {
 ///
 /// Runs the updates queued with [`queue_update`] and the effects and
 /// subscriptions deferred so far, and keeps going until they stop
-/// triggering each other. The batch stays open. Outside a batch nothing is
-/// held back, so this does nothing.
+/// triggering each other. The batch stays open. Outside a batch only what
+/// other threads have queued is left to run.
 ///
 /// # Panics
 ///
@@ -256,9 +252,7 @@ pub fn pending_count() -> usize {
     PENDING_UPDATES.with(|updates| updates.borrow().len())
 }
 
-// =============================================================================
 // Internal
-// =============================================================================
 
 fn flush_updates() {
     // An update may queue another while the batch is still open: drain until
@@ -275,13 +269,12 @@ fn flush_updates() {
     }
 }
 
-// =============================================================================
 // Transaction API
-// =============================================================================
 
 /// A transaction that can be committed or rolled back
 ///
-/// Provides all-or-nothing semantics for signal updates.
+/// Updates are held until the commit. One that panics does not undo the
+/// updates before it.
 ///
 /// # Example
 ///
@@ -360,7 +353,6 @@ impl Drop for Transaction {
     fn drop(&mut self) {
         // If not committed, updates are discarded
         if !self.committed && !self.updates.is_empty() {
-            // Log warning in debug mode
             #[cfg(debug_assertions)]
             eprintln!(
                 "Warning: Transaction dropped without commit ({} updates discarded)",
@@ -370,9 +362,7 @@ impl Drop for Transaction {
     }
 }
 
-// =============================================================================
 // Batch Guard
-// =============================================================================
 
 /// RAII guard for batch scope
 ///
@@ -626,10 +616,8 @@ mod tests {
             queue_update(move || {
                 executed_clone.store(true, Ordering::SeqCst);
             });
-            // Should not execute yet
             assert!(!executed.load(Ordering::SeqCst));
         });
-        // Should execute after batch ends
         assert!(executed.load(Ordering::SeqCst));
     }
 
@@ -709,7 +697,6 @@ mod tests {
             !executed.load(Ordering::SeqCst),
             "Updates should be discarded"
         );
-        // After rollback, tx is moved and cannot be accessed
     }
 
     #[test]
@@ -741,8 +728,6 @@ mod tests {
 
         assert_eq!(tx.len(), 2);
         tx.commit();
-        // After commit, tx is moved and cannot be accessed
-        // The commit method calls batch() which drains updates
     }
 
     // BatchGuard tests

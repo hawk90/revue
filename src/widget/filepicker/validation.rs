@@ -29,7 +29,8 @@ pub enum FilePickerError {
     #[error("Path contains Windows reserved device name: {0}")]
     ReservedDeviceName(String),
 
-    /// Symlink detected and not allowed
+    /// Symlink detected and not allowed. Not returned today: a symlink that
+    /// leaves the directory gives `OutsideAllowedDirectory`.
     #[error("Symbolic links are not allowed")]
     SymlinkNotAllowed,
 
@@ -42,13 +43,11 @@ pub enum FilePickerError {
 ///
 /// Returns error if the path contains null bytes or other invalid sequences.
 pub(crate) fn validate_path_characters(path: &Path) -> Result<(), FilePickerError> {
-    // Check for null bytes in path
     let path_str = path.to_string_lossy();
     if path_str.contains('\0') {
         return Err(FilePickerError::InvalidCharacters);
     }
 
-    // Check each component for null bytes
     for component in path.components() {
         if let std::path::Component::Normal(os_str) = component {
             if os_str.as_encoded_bytes().contains(&b'\0') {
@@ -172,13 +171,10 @@ pub(crate) fn validate_file_name(name: &str) -> Result<(), FilePickerError> {
 ///
 /// This is used for `start_dir()` to allow setting paths that don't exist yet.
 pub(crate) fn validate_security_only(path: &Path) -> Result<PathBuf, FilePickerError> {
-    // Check for invalid characters first
     validate_path_characters(path)?;
 
-    // Check for traversal patterns
     validate_path_no_traversal(path)?;
 
-    // Check Windows device names
     validate_windows_device_names(path)?;
 
     Ok(path.to_path_buf())
@@ -203,10 +199,8 @@ pub(crate) fn validate_and_canonicalize(
     // Check for traversal patterns before canonicalization
     validate_path_no_traversal(path)?;
 
-    // Check Windows device names
     validate_windows_device_names(path)?;
 
-    // Canonicalize the base directory once (if it exists)
     let base_canonical = if base_dir.exists() {
         Some(
             base_dir
@@ -217,21 +211,17 @@ pub(crate) fn validate_and_canonicalize(
         None
     };
 
-    // Try to canonicalize the target path
     let canonical = path.canonicalize().map_err(|_| {
         FilePickerError::InvalidPath("path does not exist or cannot be accessed".to_string())
     })?;
 
-    // Check if the canonical path is within base directory bounds
     if let Some(ref base) = base_canonical {
-        // Verify the canonical path starts with the base canonical path
-        // This prevents symlink escapes and other boundary violations
+        // Refuses a symlink that leads out of the base directory
         if !canonical.starts_with(base) {
             return Err(FilePickerError::OutsideAllowedDirectory);
         }
 
-        // Additional check: verify we're not escaping via ".." components
-        // by ensuring the canonical path length is >= base length
+        // A second guard: never true once `starts_with` above holds
         if canonical.as_os_str().len() < base.as_os_str().len() {
             return Err(FilePickerError::OutsideAllowedDirectory);
         }

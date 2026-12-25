@@ -35,7 +35,7 @@ fn test_select_next_col() {
     grid.select_next_col();
     assert_eq!(grid.selected_col, 2);
     grid.select_next_col();
-    assert_eq!(grid.selected_col, 2); // Can't go past last
+    assert_eq!(grid.selected_col, 2); // stops at the last
 }
 
 #[test]
@@ -48,7 +48,7 @@ fn test_select_prev_col() {
     grid.select_prev_col();
     assert_eq!(grid.selected_col, 0);
     grid.select_prev_col();
-    assert_eq!(grid.selected_col, 0); // Can't go before first
+    assert_eq!(grid.selected_col, 0); // stops at the first
 }
 
 /// After a reorder, Right and Left walk the columns as drawn and stop at
@@ -104,7 +104,7 @@ fn test_page_up() {
     assert_eq!(grid.selected_row, 15);
 
     grid.page_up(20);
-    assert_eq!(grid.selected_row, 0); // Clamped to 0
+    assert_eq!(grid.selected_row, 0);
 }
 
 #[test]
@@ -120,7 +120,6 @@ fn test_ensure_visible_with_height() {
     grid.scroll_row = 0;
     grid.ensure_visible_with_height(10);
 
-    // Scroll should adjust to show selected row
     assert!(grid.scroll_row > 0);
 }
 
@@ -183,7 +182,6 @@ fn test_toggle_selection_without_multi_select() {
         .row(GridRow::new().cell("a", "1"));
 
     grid.toggle_selection();
-    // Should not toggle when multi_select is disabled
     assert!(!grid.rows[0].selected);
 }
 

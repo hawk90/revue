@@ -50,7 +50,6 @@ impl View for Text {
             // clip and let this text escape an enclosing `overflow: hidden`.
             let mut adjusted_ctx = ctx.sub_ctx(adjusted_area);
 
-            // Delegate to RichText for actual rendering
             rich_text.render(&mut adjusted_ctx);
         }
     }

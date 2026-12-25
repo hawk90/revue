@@ -78,9 +78,7 @@ fn test_modal_with_body() {
     assert_eq!(m.height, Some(10));
 }
 
-// =========================================================================
 // Modal builder method tests for edge cases
-// =========================================================================
 
 #[test]
 fn test_modal_empty_title() {
@@ -139,9 +137,7 @@ fn test_modal_border_colors() {
     assert_eq!(m.border_fg, Some(Color::MAGENTA));
 }
 
-// =========================================================================
 // Modal builder chain tests
-// =========================================================================
 
 #[test]
 fn test_modal_builder_chain_full() {
@@ -177,9 +173,7 @@ fn test_modal_buttons_builder_chain() {
     assert_eq!(m.buttons[2].label, "Three");
 }
 
-// =========================================================================
 // Focus trap integration tests
-// =========================================================================
 
 #[test]
 fn test_modal_show_with_focus_trap() {
@@ -242,9 +236,7 @@ mod types {
         assert!(matches!(btn.style, ModalButtonStyle::Danger));
     }
 
-    // =========================================================================
     // ModalButtonStyle enum tests
-    // =========================================================================
 
     #[test]
     fn test_modal_button_style_default() {
@@ -298,9 +290,7 @@ mod types {
         }
     }
 
-    // =========================================================================
     // ModalButton Clone trait tests
-    // =========================================================================
 
     #[test]
     fn test_modal_button_clone() {
@@ -311,9 +301,7 @@ mod types {
         assert_eq!(btn1.style, btn2.style);
     }
 
-    // =========================================================================
     // ModalButton builder method tests
-    // =========================================================================
 
     #[test]
     fn test_modal_button_new_with_string() {
@@ -394,7 +382,6 @@ mod render {
         let m = Modal::new().title("Test");
         m.render(&mut ctx);
 
-        // Hidden modal shouldn't render anything special
         assert_eq!(buffer.get(0, 0).unwrap().symbol, ' ');
     }
 
@@ -408,8 +395,7 @@ mod render {
         m.show();
         m.render(&mut ctx);
 
-        // Modal should render centered - check for border characters
-        // The exact position depends on centering calculation
+        // The modal is centered: its corner is at the box's top left
         let center_x = (80 - 40) / 2;
         let center_y = (24 - m.required_height()) / 2;
 
@@ -433,7 +419,6 @@ mod render {
         m.show();
         m.render(&mut ctx);
 
-        // Modal with body should render
         let center_x = (80 - 50) / 2;
         let center_y = (24 - 12) / 2;
         assert_eq!(buffer.get(center_x, center_y).unwrap().symbol, '┌');
@@ -468,7 +453,7 @@ mod render {
     #[test]
     fn test_modal_render_text_content_in_short_area() {
         // With text content the line loop compares against the bottom of
-        // the modal, which used to underflow for modals under 2 rows
+        // the modal: no underflow for modals under 2 rows
         let text = |buffer: &Buffer| -> String {
             (0..24)
                 .map(|y| {

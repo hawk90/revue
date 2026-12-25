@@ -34,7 +34,6 @@ pub fn join_paths(base: impl AsRef<Path>, parts: &[&str]) -> Result<PathBuf, Pat
     for part in parts {
         let part_path = Path::new(part);
 
-        // Check for traversal patterns
         validate_no_traversal(part_path)?;
 
         // Reject absolute paths - they would escape the base

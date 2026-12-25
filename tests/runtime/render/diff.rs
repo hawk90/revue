@@ -3,7 +3,6 @@
 use revue::layout::Rect;
 use revue::render::{diff, Buffer, Cell};
 
-// Helper to create a test rect
 fn rect(x: u16, y: u16, width: u16, height: u16) -> Rect {
     Rect {
         x,
@@ -19,7 +18,7 @@ fn test_diff_empty_rects_fallbacks_to_full_diff() {
     let mut buf2 = Buffer::new(10, 10);
     buf2.set(5, 5, Cell::new('X'));
 
-    // No dirty rects should behave like a full diff for now
+    // No dirty rects means a full diff
     let changes = diff(&buf1, &buf2, &[]);
     assert_eq!(changes.len(), 1);
     assert_eq!(changes[0].x, 5);
@@ -69,7 +68,7 @@ fn test_diff_overlapping_dirty_rects() {
     let dirty_rects = vec![rect(0, 0, 5, 5), rect(2, 2, 5, 5)];
     let changes = diff(&buf1, &buf2, &dirty_rects);
 
-    // HashSet should ensure we only get one change
+    // Cells already visited are skipped, so there is one change
     assert_eq!(changes.len(), 1);
     assert_eq!(changes[0].x, 2);
     assert_eq!(changes[0].y, 2);
@@ -108,22 +107,21 @@ fn test_original_diff_logic_with_full_rect() {
 
 #[test]
 fn test_diff_no_overflow_near_u16_max() {
-    // Test that diff doesn't panic with rects that would overflow u16::MAX
-    // This is the fix for issue #145
+    // A rect whose end overflows u16::MAX must not panic (issue #145)
     let buf1 = Buffer::new(100, 100);
     let buf2 = Buffer::new(100, 100);
 
-    // Rect where x + width would overflow
+    // x + width overflows
     let overflow_x = rect(u16::MAX - 5, 0, 10, 1);
     let changes = diff(&buf1, &buf2, &[overflow_x]);
-    assert!(changes.is_empty()); // No changes, but importantly no panic
+    assert!(changes.is_empty());
 
-    // Rect where y + height would overflow
+    // y + height overflows
     let overflow_y = rect(0, u16::MAX - 5, 1, 10);
     let changes = diff(&buf1, &buf2, &[overflow_y]);
     assert!(changes.is_empty());
 
-    // Rect where both would overflow
+    // Both overflow
     let overflow_both = rect(u16::MAX - 5, u16::MAX - 5, 10, 10);
     let changes = diff(&buf1, &buf2, &[overflow_both]);
     assert!(changes.is_empty());
@@ -136,12 +134,11 @@ fn test_diff_no_overflow_near_u16_max() {
 
 #[test]
 fn test_diff_rect_exceeds_buffer() {
-    // Test that rects larger than the buffer are handled correctly
+    // A dirty rect larger than the buffer is cut to it
     let buf1 = Buffer::new(10, 10);
     let mut buf2 = Buffer::new(10, 10);
     buf2.set(5, 5, Cell::new('X'));
 
-    // Rect larger than buffer
     let large_rect = rect(0, 0, 1000, 1000);
     let changes = diff(&buf1, &buf2, &[large_rect]);
     assert_eq!(changes.len(), 1);

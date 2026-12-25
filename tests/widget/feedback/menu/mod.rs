@@ -100,9 +100,7 @@ fn test_context_menu_function() {
     assert!((0..4).all(|y| row(&buffer, y).trim().is_empty()));
 }
 
-// =========================================================================
 // Additional helper function tests
-// =========================================================================
 
 #[test]
 fn test_menu_empty_title() {
@@ -304,9 +302,7 @@ mod snapshots {
     }
 }
 
-// ============================================================================
 // Scrolling (#973)
-// ============================================================================
 
 /// A dropdown taller than the area was cut, and Down moved the selection
 /// onto rows that were not drawn.

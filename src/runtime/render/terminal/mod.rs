@@ -20,14 +20,12 @@ mod tests {
     use crossterm::style::Color as CrosstermColor;
     use std::io::{self, Write};
 
-    // Helper function to convert Color to CrosstermColor (duplicated from render.rs)
+    // A copy of the one in render.rs
     fn to_crossterm_color(color: Color) -> CrosstermColor {
-        // Check if it's a named color (using helper methods)
         let Color { r, g, b, a: _ } = color;
         CrosstermColor::Rgb { r, g, b }
     }
 
-    // Mock writer for testing
     struct MockWriter {
         buffer: Vec<u8>,
     }
@@ -57,7 +55,7 @@ mod tests {
         }
     }
 
-    // RenderState is internal, so we use a minimal test struct
+    // A copy of the tracked fields, not the real `types::RenderState`
     #[derive(Default)]
     struct RenderState {
         fg: Option<Color>,
@@ -241,9 +239,8 @@ mod tests {
     #[test]
     fn test_mock_writer_multiple_writes() {
         let mut writer = MockWriter::new();
-        // `write_all` rather than `write`: the test only cares that every byte
-        // lands, and `write` may report a partial write that the old `.unwrap()`
-        // would have silently accepted.
+        // `write_all` rather than `write`, which may write only a part of the
+        // bytes
         writer.write_all(b"hello").unwrap();
         writer.write_all(b" ").unwrap();
         writer.write_all(b"world").unwrap();
@@ -280,9 +277,7 @@ mod tests {
         assert!(!modifier.contains(Modifier::UNDERLINE));
     }
 
-    // =========================================================================
     // Issue #175: Cursor tracking tests
-    // =========================================================================
 
     #[test]
     fn test_render_state_cursor_default() {
@@ -402,16 +397,13 @@ mod tests {
         // After 'C', cursor would be at (3, 0)
     }
 
-    // =========================================================================
     // Issue #174: render_dirty tests
-    // =========================================================================
 
     #[test]
     fn test_render_dirty_only_diffs_dirty_regions() {
         let buf1 = Buffer::new(20, 20);
         let mut buf2 = Buffer::new(20, 20);
 
-        // Make changes at two different locations
         buf2.set(5, 5, Cell::new('X')); // Inside dirty rect
         buf2.set(15, 15, Cell::new('Y')); // Outside dirty rect
 
@@ -419,7 +411,6 @@ mod tests {
         let dirty_rects = vec![Rect::new(0, 0, 10, 10)];
         let changes = crate::render::diff::diff(&buf1, &buf2, &dirty_rects);
 
-        // Should only find the change at (5, 5), not (15, 15)
         assert_eq!(changes.len(), 1);
         assert_eq!(changes[0].x, 5);
         assert_eq!(changes[0].y, 5);
@@ -430,7 +421,6 @@ mod tests {
         let buf1 = Buffer::new(20, 20);
         let mut buf2 = Buffer::new(20, 20);
 
-        // Make changes in two different dirty regions
         buf2.set(2, 2, Cell::new('X'));
         buf2.set(15, 15, Cell::new('Y'));
 
@@ -441,7 +431,6 @@ mod tests {
         ];
         let changes = crate::render::diff::diff(&buf1, &buf2, &dirty_rects);
 
-        // Should find both changes
         assert_eq!(changes.len(), 2);
     }
 

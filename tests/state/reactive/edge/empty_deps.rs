@@ -13,11 +13,9 @@ fn test_effect_with_no_dependencies() {
         rc.fetch_add(1, Ordering::SeqCst);
     });
 
-    // Should run once on creation
     assert_eq!(run_count.load(Ordering::SeqCst), 1);
 
-    // Should not run again (no dependencies to trigger it)
-    // In practice, there's no way to trigger it without dependencies
+    // Nothing can trigger it again
 }
 
 #[test]
@@ -27,6 +25,5 @@ fn test_computed_with_no_dependencies() {
     assert_eq!(constant.get(), 42);
     assert_eq!(constant.get(), 42);
 
-    // Should always return same value
     assert!(!constant.is_dirty());
 }

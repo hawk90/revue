@@ -192,8 +192,6 @@ impl<T> AsyncTask<T> {
     }
 }
 
-// Removed AsyncPoller trait - just implement poll() directly in your App
-
 /// Spinner frames for loading indicators
 pub const SPINNER_FRAMES: &[&str] = &["⣾", "⣽", "⣻", "⢿", "⡿", "⣟", "⣯", "⣷"];
 

@@ -33,7 +33,6 @@ fn bench_nested_layout(c: &mut Criterion) {
 
     for depth in [1, 3, 5].iter() {
         group.bench_with_input(BenchmarkId::from_parameter(depth), depth, |b, &depth| {
-            // Create a nested vstack structure
             let mut view = vstack().child(text("Leaf"));
             for i in 0..depth {
                 view = vstack().child(text(format!("Level {}", i))).child(view);
@@ -115,14 +114,12 @@ fn bench_table_render(c: &mut Criterion) {
 fn bench_buffer_ops(c: &mut Criterion) {
     let mut group = c.benchmark_group("buffer_ops");
 
-    // Buffer creation
     group.bench_function("create_80x24", |b| {
         b.iter(|| {
             std::hint::black_box(Buffer::new(80, 24));
         });
     });
 
-    // Buffer clear
     group.bench_function("clear_80x24", |b| {
         let mut buffer = Buffer::new(80, 24);
         b.iter(|| {
@@ -131,7 +128,6 @@ fn bench_buffer_ops(c: &mut Criterion) {
         });
     });
 
-    // Buffer resize
     group.bench_function("resize", |b| {
         let mut buffer = Buffer::new(80, 24);
         b.iter(|| {
@@ -141,7 +137,6 @@ fn bench_buffer_ops(c: &mut Criterion) {
         });
     });
 
-    // put_str performance
     group.bench_function("put_str_short", |b| {
         let mut buffer = Buffer::new(80, 24);
         b.iter(|| {

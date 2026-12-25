@@ -1,17 +1,10 @@
-//! Boundary condition tests for collection operations
-//!
-//! Tests edge cases for collection handling including:
-//! - Empty collections
-//! - Single item collections
-//! - Index boundaries
-//! - Collection overflow scenarios
+//! Stacks at the edges: empty, one item, more items than fit, large gaps
 
 use revue::layout::Rect;
 use revue::render::Buffer;
 use revue::widget::traits::{RenderContext, View};
 use revue::widget::{Direction, Stack, Text};
 
-/// Test empty container widgets
 mod empty_containers {
     use super::*;
 
@@ -67,7 +60,6 @@ mod empty_containers {
     }
 }
 
-/// Test single item containers
 mod single_item_containers {
     use super::*;
 
@@ -83,7 +75,6 @@ mod single_item_containers {
 
         stack.render(&mut ctx);
 
-        // Should render the single item
         let cell = buffer.get(0, 0);
         assert!(cell.is_some());
         assert_eq!(cell.unwrap().symbol, 'H');
@@ -107,7 +98,6 @@ mod single_item_containers {
     }
 }
 
-/// Test container overflow scenarios
 mod container_overflow {
     use super::*;
 
@@ -122,7 +112,6 @@ mod container_overflow {
         let area = Rect::new(0, 0, 10, 10);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Should handle overflow gracefully (clip)
         stack.render(&mut ctx);
         let row = |y: u16| -> String {
             (0..buffer.width())
@@ -161,7 +150,6 @@ mod container_overflow {
     }
 }
 
-/// Test container size calculations
 mod size_calculations {
     use super::*;
 
@@ -204,7 +192,6 @@ mod size_calculations {
         let area = Rect::new(0, 0, 5, 10);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Should clip to container width
         stack.render(&mut ctx);
         let row = |y: u16| -> String {
             (0..buffer.width())
@@ -229,7 +216,6 @@ mod size_calculations {
         let area = Rect::new(0, 0, 10, 5);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Should clip to container height
         stack.render(&mut ctx);
         let row = |y: u16| -> String {
             (0..buffer.width())
@@ -243,7 +229,6 @@ mod size_calculations {
     }
 }
 
-/// Test container modification
 mod container_modification {
     use super::*;
 
@@ -267,7 +252,6 @@ mod container_modification {
     }
 }
 
-/// Test container with empty items
 mod empty_items {
     use super::*;
 
@@ -283,7 +267,6 @@ mod empty_items {
         let area = Rect::new(0, 0, 20, 10);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Should handle empty text widget
         stack.render(&mut ctx);
         let row = |y: u16| -> String {
             (0..buffer.width())
@@ -320,7 +303,6 @@ mod empty_items {
     }
 }
 
-/// Test large collections
 mod large_collections {
     use super::*;
 

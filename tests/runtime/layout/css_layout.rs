@@ -45,9 +45,7 @@ fn harness(css: &str) -> PipelineHarness {
         .css_layout(true)
 }
 
-// ---------------------------------------------------------------------------
 // The properties do something
-// ---------------------------------------------------------------------------
 
 #[test]
 fn display_none_hides_a_widget() {
@@ -136,8 +134,8 @@ fn a_margin_offsets_a_widget() {
     assert_eq!(h.screen_text(), "   AAAA", "`margin-left` had no effect");
 }
 
-/// The longhands exist. Only the shorthand did, so `margin-left: 3` parsed to
-/// nothing and silently did nothing.
+/// The longhands apply. Only the shorthand used to: `margin-left: 3` silently did
+/// nothing.
 #[test]
 fn the_spacing_longhands_are_understood() {
     let mut h = harness("#AAAA { margin-top: 2; margin-left: 1; }");
@@ -161,9 +159,7 @@ fn a_percentage_resolves_against_the_offered_area() {
     assert_eq!(h.screen_text(), "AAAAAAAAAA");
 }
 
-// ---------------------------------------------------------------------------
 // Guards
-// ---------------------------------------------------------------------------
 
 /// On by default since 3.0; turned off, a stylesheet's layout properties
 /// change nothing, as in 2.x.
@@ -181,8 +177,7 @@ fn it_can_be_turned_off() {
     );
 }
 
-/// Enabling it must not move anything that specifies no layout property. This
-/// is the regression guard for the whole change.
+/// Enabling it must not move anything that specifies no layout property.
 #[test]
 fn enabling_it_changes_nothing_without_layout_css() {
     let view = App::new(&["AAAA", "BBBB", "CCCC"]);
@@ -285,14 +280,10 @@ fn a_child_that_renders_differently_under_css_does_not_desync_its_siblings() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // gap: the one flow property a container can honor
-// ---------------------------------------------------------------------------
 
-/// `gap` describes flow, so it stays with the container - but the container can
-/// read it, and `Stack` now does. `gap: 0` is the initial value and reads as
-/// "not specified", so a stylesheet that says nothing leaves the builder's own
-/// gap alone.
+/// `gap` describes flow, so it stays with the container, and `Stack` reads it. A
+/// stylesheet that says nothing leaves the builder's own gap alone.
 #[test]
 fn a_css_gap_overrides_the_builders_gap() {
     struct Two;
@@ -331,14 +322,9 @@ fn a_css_gap_overrides_the_builders_gap() {
     );
 }
 
-/// The other direction, which is the one that was broken: a stylesheet has to
-/// be able to say `gap: 0` and mean it.
-///
-/// `gap` was a plain `u16`, so "the stylesheet said zero" and "the stylesheet
-/// said nothing" were the same value and the builder's gap won either way -
-/// the limitation `docs/FEATURES.md` recorded. `column-gap` and `row-gap` were
-/// already `Option<u16>` and did not have it, which is what made the
-/// inconsistency visible.
+/// A stylesheet has to be able to say `gap: 0` and mean it. `gap` was a plain
+/// `u16`, so "zero" and "not specified" were the same value and the builder's gap
+/// won either way; it is an `Option<u16>` now.
 #[test]
 fn a_css_gap_of_zero_overrides_the_builders_gap() {
     struct Spaced;

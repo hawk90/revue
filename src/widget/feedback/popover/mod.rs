@@ -1,7 +1,8 @@
 //! Popover widget for anchor-positioned interactive overlays
 //!
-//! Unlike Tooltip (hover-only), Popover supports click triggers, focus trapping,
-//! and interactive content. Essential for DatePicker, Combobox, etc.
+//! Unlike [`Tooltip`](super::Tooltip), a popover handles input: a click on
+//! its anchor opens it, and Escape or a click outside closes it. Its content
+//! is plain text, and it does not trap focus.
 //!
 //! # Example
 //!
@@ -34,19 +35,17 @@ mod view;
 use crate::style::Color;
 use crate::widget::traits::{WidgetProps, WidgetState};
 
-// Re-exports
 pub use types::{PopoverArrow, PopoverPosition, PopoverStyle, PopoverTrigger};
 
 pub use helper::popover;
 
 /// A popover widget for interactive overlays
 ///
-/// Popovers are positioned relative to an anchor point and can contain
-/// interactive content. They support various triggers and can be configured
-/// to close on escape or click outside.
+/// Popovers show text positioned relative to an anchor point. They can be
+/// configured to close on escape or click outside.
 #[derive(Clone)]
 pub struct Popover {
-    /// Content text (for simple popovers)
+    /// Content text
     content: String,
     /// Anchor point (x, y)
     anchor: (u16, u16),
@@ -66,7 +65,7 @@ pub struct Popover {
     close_on_click_outside: bool,
     /// Title (optional)
     title: Option<String>,
-    /// Max width (0 = auto)
+    /// Max text width (0 = 40)
     max_width: u16,
     /// Custom border color
     border_color: Option<Color>,

@@ -33,7 +33,7 @@ pub struct Tree {
     selected_bg: Option<Color>,
     highlight_fg: Option<Color>,
     indent: u16,
-    /// Search query for filtering/highlighting
+    /// Search query for finding and highlighting matches
     query: String,
     /// Enable search mode
     searchable: bool,
@@ -78,7 +78,8 @@ impl Tree {
         }
     }
 
-    /// Enable search mode for fuzzy filtering
+    /// Enable search mode: typed letters build a query, and the selection
+    /// moves over the fuzzy matches. Nodes that do not match stay shown.
     pub fn searchable(mut self, enable: bool) -> Self {
         self.searchable = enable;
         self
@@ -143,7 +144,11 @@ impl Tree {
         self
     }
 
-    /// Set selection callback invoked when a node is selected
+    /// Set the callback for multi-select toggles
+    ///
+    /// It is called by [`toggle_select`](Self::toggle_select), both when a
+    /// node is selected and when it is deselected, not when the highlighted
+    /// row moves.
     pub fn on_select(mut self, callback: impl Fn(&TreeNode) + 'static) -> Self {
         self.on_select = Some(std::sync::Arc::new(callback));
         self
@@ -203,7 +208,7 @@ pub fn tree_node(label: impl Into<String>) -> TreeNode {
     TreeNode::new(label)
 }
 
-// KEEP HERE: Tests that access private fields (fg, bg, indent)
+// In src, not tests/: `fg`, `bg` and `indent` are private
 
 #[cfg(test)]
 mod tests {
@@ -211,13 +216,8 @@ mod tests {
 
     use super::*;
 
-    // =========================================================================
-    // Private field access tests
-    // =========================================================================
-
     #[test]
     fn test_tree_fg_bg_colors() {
-        // KEEP HERE: accesses private fields fg and bg
         let t = Tree::new().fg(Color::RED).bg(Color::BLUE);
         assert_eq!(t.fg, Some(Color::RED));
         assert_eq!(t.bg, Some(Color::BLUE));
@@ -225,7 +225,6 @@ mod tests {
 
     #[test]
     fn test_tree_indent() {
-        // KEEP HERE: accesses private field indent
         let t = Tree::new().indent(4);
         assert_eq!(t.indent, 4);
     }

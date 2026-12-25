@@ -24,10 +24,10 @@
 
 > Build terminal UIs like you build web apps — with **CSS** and **reactive state**.
 
-- **CSS Styling** — Write styles in familiar CSS syntax with variables, selectors, and animations
-- **Reactive State** — Vue-inspired `Signal`/`Computed`/`Effect` system for automatic UI updates
-- **100+ Widgets** — Rich component library: inputs, tables, charts, markdown, images, and more
-- **Hot Reload** — See CSS changes instantly without restarting your app
+- **CSS Styling** — Write styles in familiar CSS syntax with variables, selectors, and pseudo-classes
+- **Reactive State** — Vue-inspired `Signal`/`Computed`/`Effect` system: derived values and side effects follow your state
+- **100+ Widgets** — Rich component library: inputs, tables, charts, markdown, and more
+- **Hot Reload** — See CSS changes instantly without restarting your app (`hot-reload` feature)
 - **Developer Tools** — Widget inspector, snapshot testing, and performance profiler built-in
 - **Single Binary** — Pure Rust, no runtime dependencies, blazing fast
 
@@ -80,12 +80,8 @@ impl View for Counter {
     fn render(&self, ctx: &mut RenderContext) {
         let count = self.count.get();
         vstack()
-            .class("container")
-            .child(Text::new(format!("Count: {}", count)).bold())
-            .child(
-                hstack().gap(1)
-                    .child(Text::new("↑/↓ to change, q to quit"))
-            )
+            .child(Text::new(format!("Count: {}", count)).bold().class("count"))
+            .child(Text::new("↑/↓ to change, q to quit").class("hint"))
             .render(ctx);
     }
 }
@@ -93,20 +89,17 @@ impl View for Counter {
 
 ```css
 /* styles.css */
-.container {
-    padding: 2;
-    gap: 1;
-    border: rounded cyan;
-    align-items: center;
+:root {
+    --primary: cyan;
 }
 
-button {
-    padding: 0 2;
-    background: var(--primary);
+.count {
+    color: var(--primary);
 }
 
-button:hover {
-    background: var(--primary-dark);
+.hint {
+    color: gray;
+    margin-top: 1;
 }
 ```
 
@@ -152,6 +145,7 @@ Rich animations with easing functions and keyframes:
 
 ```rust
 use revue::prelude::*;
+use revue::style::{easing, Animations};
 use std::time::Duration;
 
 // Interpolate a value over time with an easing function
@@ -159,8 +153,8 @@ let tween = Tween::new(0.0, 100.0, Duration::from_millis(300))
     .easing(easing::ease_out_cubic);
 
 // Built-in presets
-let fade = Tween::fade_in(Duration::from_millis(300));
-let slide = Tween::slide_in_left(20.0, Duration::from_millis(500));
+let fade = Animations::fade_in(Duration::from_millis(300));
+let slide = Animations::slide_in_left(20.0, Duration::from_millis(500));
 ```
 
 Keyframe and spring animations are also available — see the [`animations` example](examples/animations.rs).
@@ -173,7 +167,7 @@ Execute background tasks without blocking the UI:
 use revue::worker::{WorkerHandle, WorkerPool};
 
 // Spawn blocking task
-let handle = WorkerHandle::spawn_blocking(|| {
+let mut handle = WorkerHandle::spawn_blocking(|| {
     heavy_computation()
 });
 
@@ -192,7 +186,8 @@ if let Some(result) = handle.try_join() {
 
 ### Hot Reload
 
-CSS changes update instantly without restart:
+CSS changes update instantly without restart. This needs the `hot-reload` feature
+(`cargo add revue --features hot-reload`):
 
 ```rust
 let mut app = App::builder()
@@ -222,25 +217,20 @@ app.run(view, handler)?;
 
 See the `revue::devtools` module docs for toggling and drawing the panel.
 
-**Features:**
-- Widget inspector with computed styles
-- Performance profiler for identifying bottlenecks
-- Snapshot testing for UI regression testing
-
 <br>
 
 ## Widgets
 
 | Category | Components |
 |:---------|:-----------|
-| **Layout** | `vstack` `hstack` `grid` `scroll` `tabs` `accordion` `splitter` `layers` |
-| **Input** | `input` `textarea` `select` `checkbox` `radio` `switch` `slider` `number_input` |
+| **Layout** | `vstack` `hstack` `grid` `scroll_view` `tabs` `accordion` `splitter` `layers` |
+| **Input** | `input` `textarea` `select` `checkbox` `radio_group` `switch` `slider` `number_input` |
 | **Forms** | `form` `form_field` — Built-in validation system |
-| **Display** | `text` `markdown` `table` `tree` `list` `progress` `badge` `image` `presentation` |
-| **Feedback** | `modal` `toast` `notification` `tooltip` `popover` `alert` `callout` |
+| **Display** | `text` `markdown` `table` `tree` `list` `progress` `badge` `Image` `presentation` |
+| **Feedback** | `modal` `toast` `notification_center` `tooltip` `popover` `alert` `callout` |
 | **Charts** | `barchart` `line_chart` `sparkline` `heatmap` `gauge` `boxplot` `histogram` |
 | **Advanced** | `rich_text_editor` `json_viewer` `csv_viewer` `diagram` `command_palette` |
-| **Dev** | `debug_overlay` `snapshot_test` `profiler` |
+| **Dev** | `DebugOverlay`, the `revue::devtools` panels, snapshot tests in `revue::testing` |
 
 > **100+ Widgets** — See the [feature registry](docs/specs/features.yaml) for the complete list and status ([overview](docs/FEATURES.md))
 
@@ -284,12 +274,12 @@ cargo run --example gallery       # Widget showcase
 # Advanced
 cargo run --example animations    # Animation system
 cargo run --example worker_basic  # Background tasks
-cargo run --example slideshow     # Terminal presentations
+cargo run --example slideshow --features markdown  # Terminal presentations
 cargo run --example ide           # IDE layout: explorer, editor tabs, terminal
 
 # Real-world
-cargo run --example chat          # Multi-user chat
-cargo run --example data_explorer # JSON/CSV viewer
+cargo run --example chat          # Messaging interface
+cargo run --example data_explorer # Data grid with filtering and sorting
 ```
 
 Browse all examples in the [examples/](examples/) directory.
@@ -304,7 +294,6 @@ Browse all examples in the [examples/](examples/) directory.
 | [Counter App](docs/tutorials/02-counter.md) | Learn state management with signals | 10 min |
 | [Todo App](docs/tutorials/03-todo.md) | Build a full-featured todo list | 20 min |
 | [Reactive State](docs/tutorials/04-reactive.md) | Deep dive into Signal, Computed, Effect | 15 min |
-| [Styling](docs/tutorials/05-styling.md) | CSS styling and theming | 15 min |
 | [Forms](docs/tutorials/06-forms.md) | Form handling with validation | 20 min |
 
 <br>
@@ -315,7 +304,9 @@ Browse all examples in the [examples/](examples/) directory.
 |:------|:------------|
 | [App Builder](docs/guides/app-builder.md) | Complete App Builder API reference |
 | [Styling](docs/guides/styling.md) | CSS properties, selectors, and theming |
+| [Layout](docs/guides/layout.md) | How stacks size children; `measure` and `fills` for custom widgets |
 | [State Management](docs/guides/state.md) | Reactive state with signals |
+| [Forms](docs/guides/forms.md) | Multi-step forms, dynamic fields, conditional validation, large forms |
 | [Testing](docs/guides/testing.md) | Test your TUI apps |
 | [Accessibility](docs/guides/accessibility.md) | Build inclusive apps |
 | [Performance](docs/guides/performance.md) | Optimization tips |
@@ -383,7 +374,7 @@ cd revue && cargo test
 1. Fork the repository
 2. Create a feature branch (`feat/your-feature`, `fix/your-bug`)
 3. Make your changes with tests
-4. Run `cargo test` and `cargo clippy`
+4. Run the checks in [CONTRIBUTING.md](CONTRIBUTING.md)
 5. Submit a pull request
 
 <br>

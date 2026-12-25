@@ -98,4 +98,3 @@ pub fn is_available() -> bool {
 pub fn active_screen_reader() -> Option<String> {
     get_backend().active_screen_reader()
 }
-// All tests use only public functions from revue::a11y

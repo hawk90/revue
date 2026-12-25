@@ -4,9 +4,9 @@
 //!
 //! # Features
 //!
-//! - Custom event type registration
+//! - Any type that implements [`CustomEvent`] is an event
 //! - Type-safe event dispatching
-//! - Event bubbling/capturing support
+//! - Capture handlers, then target handlers
 //! - Event metadata (timestamp, source)
 //! - Event cancellation
 //! - Priority levels
@@ -51,7 +51,6 @@ mod response;
 mod result;
 mod types;
 
-// Re-exports
 pub use bus::{CustomEventBus, EventRecord};
 pub use dispatcher::EventDispatcher;
 pub use events::{AppEvent, ErrorEvent, NavigateEvent, StateChangeEvent};
@@ -62,6 +61,5 @@ pub use types::{CustomEvent, DispatchPhase, EventEnvelope, EventId, EventMeta, E
 
 #[cfg(test)]
 mod tests {
-    // Tests for custom event system
-    // Keeping module for future tests
+    // Empty: the tests are in the submodules
 }

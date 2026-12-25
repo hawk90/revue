@@ -33,7 +33,6 @@ impl ThemeManager {
             dark_theme: "dark".to_string(),
         };
 
-        // Register default themes
         manager.register("dark", Theme::dark());
         manager.register("light", Theme::light());
         manager.register("high_contrast", Theme::high_contrast());
@@ -46,7 +45,8 @@ impl ThemeManager {
         manager
     }
 
-    /// Create theme manager with custom initial theme
+    /// Create theme manager with custom initial theme; an unknown ID leaves
+    /// "dark" current
     pub fn with_theme(theme_id: impl Into<String>) -> Self {
         let mut manager = Self::new();
         let id = theme_id.into();
@@ -61,16 +61,16 @@ impl ThemeManager {
         self.themes.insert(id.into(), theme);
     }
 
-    /// Unregister a theme
+    /// Unregister a theme. The current theme is kept, and `None` returned.
     pub fn unregister(&mut self, id: &str) -> Option<Theme> {
-        // Don't remove current theme
         if id == self.current_id {
             return None;
         }
         self.themes.remove(id)
     }
 
-    /// Set current theme by ID
+    /// Set current theme by ID and notify the listeners; `false` when no theme
+    /// has that ID
     pub fn set_theme(&mut self, id: impl Into<String>) -> bool {
         let id = id.into();
         if self.themes.contains_key(&id) {
@@ -138,8 +138,7 @@ impl ThemeManager {
     /// Switches between `dark_theme` (default: "dark") and `light_theme` (default: "light").
     /// Use [`Self::set_dark_theme`] and [`Self::set_light_theme`] to customize toggle targets.
     pub fn toggle_dark_light(&mut self) {
-        // Clone is necessary here due to Rust borrowing rules - we can't hold
-        // a reference to self.light_theme/self.dark_theme while calling set_theme(&mut self)
+        // Cloned: `set_theme` borrows all of `self`
         let new_id = if self.current().is_dark() {
             self.light_theme.clone()
         } else {
@@ -215,7 +214,7 @@ impl Default for ThemeManager {
     }
 }
 
-/// Global theme state for shared access
+/// A [`ThemeManager`] behind a lock; clones share the same one
 #[derive(Clone)]
 pub struct SharedTheme {
     inner: Arc<RwLock<ThemeManager>>,

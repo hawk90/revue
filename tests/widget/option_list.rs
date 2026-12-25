@@ -10,9 +10,7 @@ use revue::widget::OptionItem;
 use revue::widget::OptionList;
 use revue::widget::OptionSeparatorStyle as SeparatorStyle;
 
-// ============================================================================
 // Basic OptionList tests
-// ============================================================================
 
 #[test]
 fn test_separators() {
@@ -206,20 +204,16 @@ fn test_helper_functions() {
 
 #[test]
 fn test_disabled_fg_constant() {
-    // Verify that DISABLED_FG constant is properly imported and usable
+    // Only the unset default and the constant: no row is drawn here
     let list = OptionList::new().add_option(OptionItem::new("Disabled").disabled(true));
 
-    // The disabled_fg should default to DISABLED_FG when not explicitly set
     assert_eq!(list.__test_disabled_fg(), &None);
-    // When rendering, disabled items should use DISABLED_FG as fallback
     assert_eq!(DISABLED_FG.r, 100);
     assert_eq!(DISABLED_FG.g, 100);
     assert_eq!(DISABLED_FG.b, 100);
 }
 
-// ============================================================================
 // SeparatorStyle enum tests
-// ============================================================================
 
 #[test]
 fn test_separator_style_default() {
@@ -255,9 +249,7 @@ fn test_separator_style_debug() {
     assert!(debug_str.contains("Blank"));
 }
 
-// ============================================================================
 // OptionEntry enum tests
-// ============================================================================
 
 #[test]
 fn test_option_entry_clone() {
@@ -277,9 +269,7 @@ fn test_option_entry_debug() {
     assert!(debug_str.contains("Option"));
 }
 
-// ============================================================================
 // OptionList::new tests
-// ============================================================================
 
 #[test]
 fn test_option_list_new_default_values() {
@@ -303,17 +293,12 @@ fn test_option_list_new_default_values() {
     assert!(list.__test_show_icons());
 }
 
-// ============================================================================
 // OptionList builder tests
-// ============================================================================
 
 #[test]
 fn test_option_list_separator_style() {
     let list = OptionList::new().separator_style(SeparatorStyle::Dashed);
     assert_eq!(list.__test_separator_style(), SeparatorStyle::Dashed);
-
-    // SeparatorStyle is not exported from widget module, skip test
-    // The separator_style() method exists but requires the SeparatorStyle type
 }
 
 #[test]
@@ -322,8 +307,6 @@ fn test_option_list_title() {
     assert_eq!(list.__test_title(), &Some("Main Menu".to_string()));
 
     let _list = OptionList::new().title("Select an option");
-
-    // Title was set successfully
 }
 
 #[test]
@@ -332,8 +315,6 @@ fn test_option_list_width() {
     assert_eq!(list.__test_width(), &Some(60));
 
     let _list = OptionList::new().width(50);
-
-    // Width was set successfully
 }
 
 #[test]
@@ -342,8 +323,6 @@ fn test_option_list_show_descriptions() {
     assert!(list.__test_show_descriptions());
 
     let _list = OptionList::new().show_descriptions(true);
-
-    // Show descriptions was set successfully
 }
 
 #[test]
@@ -368,8 +347,6 @@ fn test_option_list_colors() {
         .bg(Color::BLUE)
         .selected_fg(Color::WHITE)
         .disabled_fg(Color::rgb(128, 128, 128));
-
-    // Colors were set successfully
 }
 
 #[test]
@@ -378,8 +355,6 @@ fn test_option_list_max_visible() {
     assert_eq!(list.__test_max_visible(), 5);
 
     let _list = OptionList::new().max_visible(10);
-
-    // Max visible was set successfully
 }
 
 #[test]
@@ -388,8 +363,6 @@ fn test_option_list_focused() {
     assert!(list.__test_focused());
 
     let _list = OptionList::new().focused(true);
-
-    // Focus state was set successfully
 }
 
 #[test]
@@ -398,8 +371,6 @@ fn test_option_list_show_icons() {
     assert!(!list.__test_show_icons());
 
     let _list = OptionList::new().show_icons(true);
-
-    // Show icons was set successfully
 }
 
 #[test]
@@ -422,9 +393,7 @@ fn test_option_list_full_builder_chain() {
     assert_eq!(list.__test_separator_style(), SeparatorStyle::Double);
 }
 
-// ============================================================================
 // OptionList selection tests
-// ============================================================================
 
 #[test]
 fn test_select() {
@@ -477,9 +446,7 @@ fn test_get_selected_value_fallback_to_text() {
     assert_eq!(list.get_selected_value(), Some("Display Only"));
 }
 
-// ============================================================================
 // OptionList highlight tests
-// ============================================================================
 
 #[test]
 fn test_highlight_next_at_end() {
@@ -603,9 +570,7 @@ fn test_get_highlighted_none() {
     assert!(list.get_highlighted().is_none());
 }
 
-// ============================================================================
 // OptionList separator_char tests
-// ============================================================================
 
 #[test]
 fn test_separator_char_line() {
@@ -631,9 +596,7 @@ fn test_separator_char_blank() {
     assert_eq!(list.__test_separator_char(), " ");
 }
 
-// ============================================================================
 // OptionList Default tests
-// ============================================================================
 
 #[test]
 fn test_option_list_default() {
@@ -641,9 +604,7 @@ fn test_option_list_default() {
     assert_eq!(list.option_count(), 0);
 }
 
-// ============================================================================
 // OptionList Clone tests
-// ============================================================================
 
 #[test]
 fn test_option_list_clone() {
@@ -760,7 +721,6 @@ fn test_option_list_option_count() {
 fn test_option_list_add_separator() {
     let list = OptionList::new().option("Option 1", "").separator();
 
-    // Separator was added
     assert_eq!(list.option_count(), 1); // Separator doesn't count as option
 }
 
@@ -768,7 +728,7 @@ fn test_option_list_add_separator() {
 fn test_option_list_add_group() {
     let _list = OptionList::new().group("File Menu");
 
-    // Group was added
+    // Only that it builds
 }
 
 #[test]
@@ -782,7 +742,7 @@ fn test_option_list_builder_pattern() {
         .fg(Color::CYAN)
         .bg(Color::BLUE);
 
-    // Builder pattern works successfully
+    // Only that the chain builds
 }
 
 #[test]
@@ -799,9 +759,7 @@ fn test_option_list_not_empty() {
     assert!(list.option_count() > 0);
 }
 
-// ============================================================================
 // The view follows the highlight (#973)
-// ============================================================================
 
 fn screen(list: &OptionList, width: u16, height: u16) -> Vec<String> {
     use revue::layout::Rect;

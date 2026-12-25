@@ -61,9 +61,7 @@ const AREA: Rect = Rect {
     height: 5,
 };
 
-// ---------------------------------------------------------------------------
 // Remove / drag edge cases
-// ---------------------------------------------------------------------------
 
 #[test]
 fn test_sortable_list_remove_updates_selection() {
@@ -147,9 +145,7 @@ fn test_sortable_list_move_down_on_empty_list() {
     assert!(list.items().is_empty());
 }
 
-// ---------------------------------------------------------------------------
 // Drop targets and end_drag reordering
-// ---------------------------------------------------------------------------
 
 #[test]
 fn test_sortable_list_update_drop_target_needs_drag() {
@@ -222,9 +218,7 @@ fn test_sortable_list_end_drag_without_target_keeps_order() {
     assert!(!list.is_dragging());
 }
 
-// ---------------------------------------------------------------------------
 // on_reorder callback
-// ---------------------------------------------------------------------------
 
 #[test]
 fn test_sortable_list_on_reorder_called_by_move() {
@@ -266,9 +260,7 @@ fn test_sortable_list_on_reorder_not_called_without_move() {
     assert!(calls.borrow().is_empty());
 }
 
-// ---------------------------------------------------------------------------
 // Rendering
-// ---------------------------------------------------------------------------
 
 #[test]
 fn test_sortable_list_render() {
@@ -368,9 +360,7 @@ fn test_sortable_list_item_height_zero_reads_as_one() {
     assert_eq!(list.drop_target, Some(3));
 }
 
-// ---------------------------------------------------------------------------
 // Keyboard
-// ---------------------------------------------------------------------------
 
 #[test]
 fn test_sortable_list_handle_key() {
@@ -441,9 +431,7 @@ fn test_sortable_list_escape_cancels_drag() {
     assert!(!list.is_dragging());
 }
 
-// ---------------------------------------------------------------------------
 // Mouse
-// ---------------------------------------------------------------------------
 
 #[test]
 fn test_sortable_list_handle_mouse_click_selects() {
@@ -525,7 +513,8 @@ fn test_sortable_list_selection_scrolls_into_view() {
     list.handle_key(&KeyEvent::new(Key::End));
     let buffer = render(&list, 6, 3);
     assert_eq!(row(&buffer, 2), "≡ ▶ E "); // was "≡   C "
-                                           // Up inside the view keeps it, and the scroll follows mouse clicks
+
+    // Up inside the view keeps it, and the scroll follows mouse clicks
     list.handle_key(&KeyEvent::new(Key::Up));
     let buffer = render(&list, 6, 3);
     assert_eq!(row(&buffer, 0), "≡   C ");
@@ -542,9 +531,7 @@ fn test_sortable_list_handle_mouse_on_empty_list() {
     assert!(!list.is_dragging());
 }
 
-// ---------------------------------------------------------------------------
 // Draggable
-// ---------------------------------------------------------------------------
 
 #[test]
 fn test_sortable_list_draggable_source() {

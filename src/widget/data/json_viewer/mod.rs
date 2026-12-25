@@ -5,7 +5,7 @@
 //! - Syntax highlighting by type (string, number, boolean, null)
 //! - Search functionality
 //! - Expand/collapse all
-//! - Copy path/value support
+//! - Path and value of the selected node, for the app to copy
 //! - Virtual scrolling for large documents
 
 mod helpers;
@@ -18,5 +18,4 @@ pub use search::Search;
 pub use types::{JsonNode, JsonType};
 pub use view::JsonViewer;
 
-// Re-export helper
 pub use helpers::json_viewer;

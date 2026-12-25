@@ -291,9 +291,7 @@ impl EditState {
         self
     }
 
-    // -----------------------------------------------------------------
     // Text
-    // -----------------------------------------------------------------
 
     /// The text, lines joined by `\n`
     pub fn text(&self) -> String {
@@ -374,9 +372,7 @@ impl EditState {
         EditPos::new(line, col_of(text, byte))
     }
 
-    // -----------------------------------------------------------------
     // Cursors
-    // -----------------------------------------------------------------
 
     /// The primary cursor's position
     pub fn cursor(&self) -> EditPos {
@@ -519,9 +515,7 @@ impl EditState {
         self.primary = primary_at;
     }
 
-    // -----------------------------------------------------------------
     // Edits
-    // -----------------------------------------------------------------
 
     /// Type `text` at every cursor, replacing what each selects. Typing
     /// joins the last undo step when it follows it closely (see the module
@@ -827,9 +821,7 @@ impl EditState {
         self.joinable = false;
     }
 
-    // -----------------------------------------------------------------
     // Rules for new text
-    // -----------------------------------------------------------------
 
     /// Text as this field takes it: on one line, newlines and tabs become
     /// spaces

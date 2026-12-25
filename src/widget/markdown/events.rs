@@ -7,7 +7,6 @@ use crate::utils::syntax::Language;
 use crate::utils::unicode::display_width;
 use crate::widget::theme::{DARK_GRAY, PLACEHOLDER_FG};
 
-// Import pulldown-cmark types for parser
 #[cfg(feature = "markdown")]
 use pulldown_cmark::{CodeBlockKind, Tag, TagEnd};
 
@@ -66,17 +65,15 @@ impl Markdown {
                     ctx.item_needs_bullet = false;
                     ctx.mark_task(checked);
                 }
-                // Handle remaining events
                 _ => {}
             }
         }
 
-        // Render footnotes at the end if any
+        // Footnotes go at the end
         if !ctx.footnote_definitions.is_empty() {
             ctx.new_line();
             ctx.flush_line();
 
-            // Separator
             let mut sep_line = Line::new();
             sep_line.push(
                 StyledText::new("────────────────────────────────────────").with_fg(DARK_GRAY),
@@ -84,7 +81,7 @@ impl Markdown {
             ctx.push_row(sep_line);
             ctx.new_line();
 
-            // Sort footnotes by reference number
+            // Sorted by reference number; one never referenced goes last
             let mut sorted_definitions: Vec<_> = ctx.footnote_definitions.iter().collect();
             sorted_definitions
                 .sort_by_key(|d| ctx.footnote_label_map.get(&d.label).copied().unwrap_or(999));
@@ -197,7 +194,6 @@ impl Markdown {
                 }
             }
             Tag::Paragraph => {
-                // Start new line if not empty
                 ctx.flush_line();
             }
             Tag::Table(alignments) => {
@@ -278,7 +274,7 @@ impl Markdown {
             TagEnd::BlockQuote(_) => {
                 ctx.blockquote_first_text = false;
                 ctx.close_quote();
-                // Add empty line after admonition
+                // An empty row after an admonition
                 if ctx.current_admonition.is_some() {
                     ctx.push_row(Line::new());
                     ctx.push_row(Line::new());
@@ -337,7 +333,7 @@ impl Markdown {
                 ctx.current_admonition = Some(admonition);
                 ctx.color_quote_bar(admonition.color());
                 ctx.flush_line();
-                // Render admonition header with icon and label
+                // The admonition's header: icon and label
                 ctx.current_fg = Some(admonition.color());
                 ctx.current_modifier |= Modifier::BOLD;
                 ctx.add_text(&format!("{} {}", admonition.icon(), admonition.label()));
@@ -348,7 +344,6 @@ impl Markdown {
                 ctx.flush_pending_quote();
             }
         } else if ctx.in_blockquote {
-            // Blockquote / admonition content
             ctx.add_quote_text(text);
         } else {
             ctx.add_text(text);
@@ -378,7 +373,6 @@ impl Markdown {
             ctx.current_admonition = Some(admonition);
             ctx.color_quote_bar(admonition.color());
             ctx.flush_line();
-            // Render admonition header with icon and label
             let color = admonition.color();
             ctx.current_fg = Some(color);
             ctx.current_modifier |= Modifier::BOLD;
@@ -389,7 +383,6 @@ impl Markdown {
     }
 
     fn handle_footnote_reference(&self, ctx: &mut parser::ParserContext, text: &str) {
-        // Track footnote references
         if !ctx.footnote_label_map.contains_key(text) {
             ctx.footnote_counter += 1;
             ctx.footnote_label_map

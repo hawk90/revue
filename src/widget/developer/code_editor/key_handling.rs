@@ -5,9 +5,7 @@ use crate::utils::EditOutcome;
 use crate::widget::traits::{EventResult, Interactive};
 
 impl super::CodeEditor {
-    // =========================================================================
     // Key Handling
-    // =========================================================================
 
     /// Handle a key without modifiers, as
     /// [`handle_key_event`](Self::handle_key_event) does

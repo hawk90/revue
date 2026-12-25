@@ -105,8 +105,8 @@ impl AppBuilder {
     ///
     /// Not applied: `padding`, which insets a widget's content and would move
     /// the border of a widget that draws one, and `flex-*` / `grid-*`, which
-    /// describe flow and belong to the container. `gap` is read by the
-    /// container itself.
+    /// describe flow and belong to the container. Stacks read `gap` and
+    /// `flex-wrap` themselves.
     ///
     /// Turn it off to keep paint properties (colors, `text-align`, borders)
     /// while ignoring box properties, as 2.x did.
@@ -159,11 +159,10 @@ impl AppBuilder {
 
     /// Let Tab and Shift+Tab move `:focus` between focusable widgets.
     ///
-    /// **Off by default.** Until now the only thing that produced focus was a
-    /// click, so an app with no mouse had no `:focus` at all and every rule
-    /// naming it was dead. This walks the DOM in document order - the order the
-    /// reader meets things - skipping `disabled` nodes and wrapping at both
-    /// ends.
+    /// **Off by default.** Without it only a click moves focus, so an app with no
+    /// mouse never matches `:focus`. This walks the DOM in document order - the
+    /// order the reader meets things - skipping `disabled` nodes and wrapping at
+    /// both ends.
     ///
     /// It is off by default because Tab is a key an existing app may already
     /// handle itself; the runtime taking it would be a silent behavior change.
@@ -219,6 +218,10 @@ impl AppBuilder {
     }
 
     /// Add a CSS stylesheet from file
+    ///
+    /// A file that cannot be read, is over
+    /// [`MAX_CSS_FILE_SIZE`] or does not parse
+    /// is logged and skipped.
     pub fn style(mut self, path: impl Into<PathBuf>) -> Self {
         let path = path.into();
         self.style_paths.push(path.clone());
@@ -234,6 +237,8 @@ impl AppBuilder {
     }
 
     /// Add inline CSS styles
+    ///
+    /// CSS that does not parse is logged and skipped.
     pub fn css(mut self, css: impl Into<String>) -> Self {
         let css = css.into();
         match parse_css(&css) {
@@ -300,7 +305,6 @@ impl AppBuilder {
             }
         }
 
-        // Initialize plugins
         if let Err(e) = self.plugins.init() {
             log_warn!("Plugin initialization failed: {}", e);
         }
@@ -511,7 +515,6 @@ mod tests {
     #[test]
     fn test_builder_css_valid() {
         let builder = AppBuilder::new().css("div { color: red; }");
-        // Should parse without error; stylesheet gets updated
         assert!(!builder.stylesheet.rules.is_empty());
     }
 
@@ -526,7 +529,6 @@ mod tests {
     fn test_builder_css_invalid() {
         // Invalid CSS should log warning but not panic
         let builder = AppBuilder::new().css("not { valid {{{ css");
-        // Should still return a builder (with warning logged)
         assert!(builder.style_paths.is_empty());
     }
 
@@ -535,7 +537,6 @@ mod tests {
         let builder = AppBuilder::new()
             .css("div { color: red; }")
             .css("span { color: blue; }");
-        // Both should be merged
         assert!(!builder.stylesheet.rules.is_empty());
     }
 
@@ -582,16 +583,13 @@ mod tests {
     #[ignore = "flaky: crossterm::terminal::size() returns (0,0) in parallel test environment"]
     fn test_builder_build_initializes_buffers() {
         let app = AppBuilder::new().build();
-        // Should have initialized buffers
         assert!(app.buffers[0].width() > 0 || app.buffers[0].height() > 0);
     }
 
     #[test]
     fn test_builder_devtools_actually_enables() {
-        // Build with devtools enabled
         let app = AppBuilder::new().devtools(true).build();
 
-        // Verify devtools was enabled by build()
         assert!(
             app.is_devtools_enabled(),
             "devtools should be enabled after build() with devtools(true)"
@@ -600,10 +598,8 @@ mod tests {
 
     #[test]
     fn test_builder_devtools_disabled_by_default_when_feature_off() {
-        // Build with devtools explicitly disabled
         let app = AppBuilder::new().devtools(false).build();
 
-        // Verify devtools is disabled
         assert!(
             !app.is_devtools_enabled(),
             "devtools should be disabled when devtools(false)"
@@ -616,7 +612,6 @@ mod tests {
     fn test_builder_hot_reload_with_style_path() {
         use std::io::Write;
 
-        // Create a temporary CSS file
         let temp_dir = match tempfile::tempdir() {
             Ok(dir) => dir,
             Err(_) => return, // Skip test if tempdir creation fails
@@ -628,20 +623,16 @@ mod tests {
         };
         let _ = writeln!(file, "div {{ color: red; }}");
 
-        // Build with hot reload enabled
         let app = AppBuilder::new().hot_reload(true).style(&css_path).build();
 
-        // Verify hot reload is set up (app has hot_reload field)
         assert!(app.hot_reload.is_some(), "hot_reload should be initialized");
     }
 
     #[test]
     #[cfg(feature = "hot-reload")]
     fn test_builder_hot_reload_disabled_no_watcher() {
-        // Build with hot reload disabled
         let app = AppBuilder::new().hot_reload(false).build();
 
-        // Verify hot reload is not set up
         assert!(
             app.hot_reload.is_none(),
             "hot_reload should be None when disabled"
@@ -671,10 +662,8 @@ mod tests {
     #[test]
     #[cfg(feature = "hot-reload")]
     fn test_builder_hot_reload_no_style_paths() {
-        // Build with hot reload enabled but no style paths
         let app = AppBuilder::new().hot_reload(true).build();
 
-        // hot_reload should be None because there are no style paths to watch
         assert!(
             app.hot_reload.is_none(),
             "hot_reload should be None when no style paths"

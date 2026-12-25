@@ -84,7 +84,7 @@ impl<T: Send + 'static> TaskRunner<T> {
     /// Spawn a background task
     ///
     /// The task function runs in a separate thread and results are
-    /// collected via `poll()`.
+    /// collected via `poll()`. Does nothing if a task with this id is pending.
     pub fn spawn<F>(&mut self, id: TaskId, task: F)
     where
         F: FnOnce() -> T + Send + 'static,
@@ -365,7 +365,6 @@ mod tests {
         }
 
         assert!(result.is_some());
-        // Should get result from first task
         assert_eq!(result.unwrap().result, Ok(1));
     }
 

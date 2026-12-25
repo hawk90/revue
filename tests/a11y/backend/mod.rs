@@ -16,9 +16,7 @@ use revue::a11y::{
 use revue::utils::accessibility::Priority;
 use serial_test::serial;
 
-// =============================================================================
 // BackendType Tests
-// =============================================================================
 
 #[test]
 fn test_backend_type_name() {
@@ -45,9 +43,7 @@ fn test_backend_type_clone_copy() {
     assert_eq!(backend_type, copied);
 }
 
-// =============================================================================
 // LoggingBackend Tests
-// =============================================================================
 
 #[test]
 fn test_logging_backend_announce_order() {
@@ -131,9 +127,7 @@ fn test_logged_announcement_is_nameable() {
     assert_eq!(last.priority, Priority::Assertive);
 }
 
-// =============================================================================
 // Platform-Specific Backend Tests (via ScreenReaderBackend)
-// =============================================================================
 
 #[test]
 #[cfg(target_os = "macos")]
@@ -165,9 +159,7 @@ fn test_linux_backend_via_screen_reader_backend() {
     backend.stop();
 }
 
-// =============================================================================
 // NullBackend Tests (via ScreenReaderBackend::None)
-// =============================================================================
 
 #[test]
 fn test_null_backend_no_op() {
@@ -182,14 +174,11 @@ fn test_null_backend_no_op() {
     assert!(backend.active_screen_reader().is_none());
 }
 
-// =============================================================================
 // Global Backend Management Tests
-// =============================================================================
 
 #[test]
 #[serial]
 fn test_init_backend_auto() {
-    // Auto-detection should work
     let backend = init_backend(BackendType::Auto);
     assert!(matches!(
         backend.backend_type(),
@@ -201,8 +190,7 @@ fn test_init_backend_auto() {
 #[serial]
 fn test_init_backend_specific() {
     let backend = init_backend(BackendType::Logging);
-    // If backend was already initialized by another test, it may not be Logging
-    // Just verify the backend is functional
+    // If another test initialized the backend first, it may be None instead
     assert!(
         backend.backend_type() == BackendType::Logging
             || backend.backend_type() == BackendType::None
@@ -213,7 +201,6 @@ fn test_init_backend_specific() {
 #[test]
 #[serial]
 fn test_announce_to_screen_reader() {
-    // Use logging backend for testing
     init_backend(BackendType::Logging);
 
     // Should not panic
@@ -243,7 +230,7 @@ fn test_get_backend_returns_same() {
     let backend1 = get_backend();
     let backend2 = get_backend();
 
-    // Should return the same static instance
+    // Compares only the backend type; global.rs compares the addresses
     assert_eq!(backend1.backend_type(), backend2.backend_type());
 }
 
@@ -253,18 +240,15 @@ fn test_set_backend() {
     let custom_backend = ScreenReaderBackend::new(BackendType::Logging);
     let success = set_backend(custom_backend);
 
-    // Setting backend only succeeds if it hasn't been set yet
-    // Since other tests may have initialized it, just verify the call doesn't panic
+    // Succeeds only if no other test set the backend first, so the result is
+    // not asserted: this checks only that the calls do not panic
     let _ = success;
 
     let backend = get_backend();
-    // Just verify backend is accessible, may be Logging or other type
     let _backend_type = backend.backend_type();
 }
 
-// =============================================================================
 // ScreenReaderConfig Tests
-// =============================================================================
 
 #[test]
 fn test_config_default() {
@@ -309,9 +293,7 @@ fn test_config_announce_roles() {
     assert!(!config.announce_roles);
 }
 
-// =============================================================================
 // ScreenReaderBackend Tests
-// =============================================================================
 
 #[test]
 fn test_backend_new() {
@@ -369,10 +351,9 @@ fn test_backend_announce_focus_without_roles() {
 fn test_backend_announce_various_messages() {
     let backend = ScreenReaderBackend::new(BackendType::Logging);
 
-    // Test various message types
+    // Checks only that these do not panic
     backend.announce("Toggle: checked", Priority::Polite);
     backend.announce("Error: Something went wrong", Priority::Assertive);
-    // Should not panic
 }
 
 #[test]
@@ -390,13 +371,14 @@ fn test_backend_debounce_polite() {
     };
     let backend = ScreenReaderBackend::with_config(config);
 
-    // First announcement
+    // Not asserted: `ScreenReaderBackend` does not expose what it announced.
+    // This checks only that the calls do not panic.
     backend.announce("First", Priority::Polite);
 
-    // Immediate second polite announcement should be debounced
+    // Within `debounce_ms` of the first, so meant to be dropped
     backend.announce("Second (debounced)", Priority::Polite);
 
-    // But assertive should still go through
+    // Assertive messages are not debounced
     backend.announce("Urgent (not debounced)", Priority::Assertive);
 }
 
@@ -408,29 +390,24 @@ fn test_backend_debounce_zero() {
     };
     let backend = ScreenReaderBackend::with_config(config);
 
-    // With zero debounce, all announcements should go through
+    // No debounce. What was announced is not asserted, only that nothing panics.
     backend.announce("First", Priority::Polite);
     backend.announce("Second", Priority::Polite);
 }
 
-// =============================================================================
 // Integration Tests
-// =============================================================================
 
 #[test]
 #[serial]
 fn test_full_lifecycle() {
-    // Initialize backend
+    // Checks only that these calls do not panic
     init_backend(BackendType::Logging);
 
-    // Make announcements - should not panic
     announce_to_screen_reader("App started", Priority::Polite);
     announce_to_screen_reader("Welcome!", Priority::Polite);
 
-    // Get backend and check it's functional
     let backend = get_backend();
-    // If backend is Logging, it should be available
-    // If another test already initialized it with None, that's okay too
+    // Not asserted: another test may have initialized the backend with None
     let _backend_type = backend.backend_type();
 }
 
@@ -439,7 +416,6 @@ fn test_multiple_backends_coexist() {
     let logging = ScreenReaderBackend::new(BackendType::Logging);
     let null = ScreenReaderBackend::new(BackendType::None);
 
-    // Both should work independently
     logging.announce("To logging", Priority::Polite);
     null.announce("To null", Priority::Polite);
 
@@ -457,10 +433,9 @@ fn test_backend_type() {
 fn test_screen_reader_trait_methods() {
     let backend = LoggingBackend::new();
 
-    // Test all ScreenReader trait methods
     backend.announce("Test", Priority::Polite);
     backend.announce_focus("Button", "button");
-    // announce_state and announce_error are trait methods that format messages
+    // State changes and errors go through `announce`
     backend.announce("Toggle: on", Priority::Polite);
     backend.announce("Error occurred", Priority::Assertive);
     backend.stop();

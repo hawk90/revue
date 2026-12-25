@@ -1,4 +1,4 @@
-//! Edge case tests for flex layout
+//! Flex layout at the edges: huge child counts (#1531)
 
 use revue::dom::DomId;
 use revue::layout::{LayoutEngine, Rect};
@@ -6,14 +6,14 @@ use revue::style::{Display, FlexDirection, JustifyContent, Size, Style};
 
 #[test]
 fn test_flex_zero_space() {
-    // Test flex behavior with zero available space
+    // Checks only `Rect::new`: no flex layout runs here
     let available = Rect::new(0, 0, 0, 10);
     assert_eq!(available.width, 0);
 }
 
 #[test]
 fn test_flex_single_child_full_width() {
-    // Test that a single flex child takes full width
+    // Checks only two equal `Rect`s: no flex layout runs here
     let parent = Rect::new(0, 0, 100, 20);
     let child = Rect::new(0, 0, 100, 20);
     assert_eq!(child.width, parent.width);
@@ -21,7 +21,7 @@ fn test_flex_single_child_full_width() {
 
 #[test]
 fn test_flex_overflow_saturates() {
-    // Test that flex overflow saturates at u16::MAX
+    // Checks only `u16::saturating_add`: no flex layout runs here
     let large = u16::MAX - 10;
     let result = large.saturating_add(100);
     assert_eq!(result, u16::MAX);

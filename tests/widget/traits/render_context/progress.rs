@@ -23,7 +23,6 @@ fn test_draw_progress_bar_zero() {
 
     ctx.draw_progress_bar(&config);
 
-    // All should be empty char
     for i in 0..10 {
         if let Some(cell) = buffer.get(5 + i, 2) {
             assert_eq!(cell.symbol, '░');
@@ -49,7 +48,6 @@ fn test_draw_progress_bar_half() {
 
     ctx.draw_progress_bar(&config);
 
-    // First 5 should be filled, rest empty
     for i in 0..5 {
         if let Some(cell) = buffer.get(5 + i, 2) {
             assert_eq!(cell.symbol, '█');
@@ -80,7 +78,6 @@ fn test_draw_progress_bar_full() {
 
     ctx.draw_progress_bar(&config);
 
-    // All should be filled
     for i in 0..10 {
         if let Some(cell) = buffer.get(5 + i, 2) {
             assert_eq!(cell.symbol, '█');
@@ -106,7 +103,6 @@ fn test_draw_progress_bar_clamps_above() {
 
     ctx.draw_progress_bar(&config);
 
-    // Should be clamped to full
     for i in 0..10 {
         if let Some(cell) = buffer.get(5 + i, 2) {
             assert_eq!(cell.symbol, '█');
@@ -132,7 +128,6 @@ fn test_draw_progress_bar_clamps_below() {
 
     ctx.draw_progress_bar(&config);
 
-    // Should be clamped to empty
     for i in 0..10 {
         if let Some(cell) = buffer.get(5 + i, 2) {
             assert_eq!(cell.symbol, '░');
@@ -158,7 +153,6 @@ fn test_draw_progress_bar_custom_chars() {
 
     ctx.draw_progress_bar(&config);
 
-    // First 3 should be filled with '=', rest with '-'
     for i in 0..3 {
         if let Some(cell) = buffer.get(5 + i, 2) {
             assert_eq!(cell.symbol, '=');
@@ -257,7 +251,6 @@ fn test_draw_progress_bar_labeled_brackets() {
 
     ctx.draw_progress_bar_labeled(5, 2, 10, 0.5, Color::GREEN);
 
-    // Check brackets are drawn
     if let Some(cell) = buffer.get(9, 2) {
         assert_eq!(cell.symbol, '[');
     }
@@ -301,7 +294,6 @@ mod float_inputs {
         let area = Rect::new(0, 0, 20, 1);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Negative progress should be clamped to 0.0
         let config = ProgressBarConfig {
             x: 0,
             y: 0,
@@ -312,7 +304,6 @@ mod float_inputs {
             fg: Color::WHITE,
         };
 
-        // Should not panic
         ctx.draw_progress_bar(&config);
 
         // All characters should be empty since progress is clamped to 0
@@ -328,7 +319,6 @@ mod float_inputs {
         let area = Rect::new(0, 0, 20, 1);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Progress > 1.0 should be clamped to 1.0
         let config = ProgressBarConfig {
             x: 0,
             y: 0,
@@ -339,7 +329,6 @@ mod float_inputs {
             fg: Color::WHITE,
         };
 
-        // Should not panic
         ctx.draw_progress_bar(&config);
 
         // All characters should be filled since progress is clamped to 1
@@ -355,7 +344,7 @@ mod float_inputs {
         let area = Rect::new(0, 0, 20, 1);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // NaN progress - should be clamped (NaN comparisons return false)
+        // clamp(NaN) is NaN
         let config = ProgressBarConfig {
             x: 0,
             y: 0,
@@ -366,7 +355,7 @@ mod float_inputs {
             fg: Color::WHITE,
         };
 
-        // Should not panic - clamp(NaN, 0.0, 1.0) returns NaN, but the comparison handles it
+        // Only that it does not panic: what is drawn is not checked
         ctx.draw_progress_bar(&config);
     }
 
@@ -376,7 +365,6 @@ mod float_inputs {
         let area = Rect::new(0, 0, 20, 1);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Infinity progress - should be clamped to 1.0
         let config = ProgressBarConfig {
             x: 0,
             y: 0,
@@ -387,10 +375,8 @@ mod float_inputs {
             fg: Color::WHITE,
         };
 
-        // Should not panic
         ctx.draw_progress_bar(&config);
 
-        // All should be filled
         for i in 0..10 {
             let cell = buffer.get(i, 0).unwrap();
             assert_eq!(cell.symbol, '█');
@@ -403,7 +389,6 @@ mod float_inputs {
         let area = Rect::new(0, 0, 20, 1);
         let mut ctx = RenderContext::new(&mut buffer, area);
 
-        // Negative infinity - should be clamped to 0.0
         let config = ProgressBarConfig {
             x: 0,
             y: 0,
@@ -414,10 +399,8 @@ mod float_inputs {
             fg: Color::WHITE,
         };
 
-        // Should not panic
         ctx.draw_progress_bar(&config);
 
-        // All should be empty
         for i in 0..10 {
             let cell = buffer.get(i, 0).unwrap();
             assert_eq!(cell.symbol, '░');

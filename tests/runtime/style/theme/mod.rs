@@ -168,9 +168,7 @@ fn test_shared_theme_helper() {
     assert_eq!(shared.current_id(), "dark");
 }
 
-// =========================================================================
 // cycle_theme goes on from the theme use_theme holds (#1748)
-// =========================================================================
 
 /// The registered id after `id` in `theme_ids` order, wrapping
 fn next_id(id: &str) -> String {

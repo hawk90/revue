@@ -106,8 +106,10 @@ impl Fill {
 ///
 /// # Container Widgets
 ///
-/// Container widgets (like `Stack`, `Grid`) should override [`children()`][Self::children]
-/// to expose their children for DOM traversal:
+/// Container widgets draw their children with
+/// [`RenderContext::render_child`], which puts them in the DOM. A container
+/// that also keeps them boxed (as `Stack` does) can expose them through
+/// [`children()`][Self::children]:
 ///
 /// ```
 /// # use revue::prelude::*;
@@ -166,10 +168,10 @@ pub trait View {
 
     /// The size this view wants, given at most `max_width` x `max_height`.
     ///
-    /// `None` - the default - means "I fill whatever I am given", which is
-    /// what every view did before this existed. A view whose size follows from
-    /// its content answers with it, so a container that sizes children to
-    /// their content (`Stack::content_sized`) can give it exactly that.
+    /// `None` - the default - means "I fill whatever I am given". A view whose
+    /// size follows from its content answers with it, so a container that
+    /// sizes children to their content (`Stack::content_sized`) can give it
+    /// exactly that.
     ///
     /// Answer with what the view would *paint*, clamped to the maximum: a
     /// one-line `Text` is one row tall and as wide as its text.
@@ -321,8 +323,11 @@ pub trait View {
 
     /// Get child views (for container widgets)
     ///
-    /// Container widgets (Stack, Grid, etc.) should override this to expose
-    /// their children, enabling the DOM builder to traverse the full widget tree.
+    /// The DOM is built from this only with
+    /// [`dom_from_render`](crate::core::app::AppBuilder::dom_from_render) off.
+    /// By default it is built from the render traversal
+    /// ([`RenderContext::render_child`]). `Stack` is the one built-in container
+    /// that overrides this.
     ///
     /// The returned slice should contain **boxed trait objects** to enable
     /// heterogeneous child collections.
@@ -350,8 +355,9 @@ pub trait View {
 
     /// Check if this widget needs re-rendering
     ///
-    /// Returns `true` by default. When it returns `false`, [`Stack`] does not
-    /// draw this child in that frame. Other containers do not read it.
+    /// Returns `true` by default. When it returns `false`, [`Stack`],
+    /// `Layers`, `SplitView` and `TabView` do not draw this child in that
+    /// frame. Other containers do not read it.
     ///
     /// [`Stack`]: crate::widget::Stack
     ///

@@ -49,7 +49,6 @@ impl App {
     /// - Drawing to terminal fails
     /// - Event reading fails (e.g., terminal disconnected)
     /// - Terminal restoration fails
-    /// - Hot-reload CSS parsing fails (when `hot-reload` feature is enabled)
     ///
     /// # Example
     ///
@@ -91,11 +90,9 @@ impl App {
         let mut terminal = Terminal::new(stdout())?;
         terminal.init_with_mouse(self.mouse_capture)?;
 
-        // Update plugin context with terminal size
         let (width, height) = terminal.size();
         self.plugins.update_terminal_size(width, height);
 
-        // Mount plugins
         if let Err(e) = self.plugins.mount() {
             crate::log_warn!("Plugin mount failed: {}", e);
         }
@@ -250,7 +247,6 @@ impl App {
         W: Write,
     {
         while self.running {
-            // Check for hot reload events
             #[cfg(feature = "hot-reload")]
             {
                 if let Some(should_reload) = self.check_hot_reload() {
@@ -280,7 +276,6 @@ impl App {
             }
         }
 
-        // Unmount plugins before exit
         if let Err(e) = self.plugins.unmount() {
             crate::log_warn!("Plugin unmount failed: {}", e);
         }
@@ -310,7 +305,6 @@ impl App {
     /// - Drawing to terminal fails
     /// - Event reading fails (e.g., terminal disconnected)
     /// - Terminal restoration fails
-    /// - Hot-reload CSS parsing fails (when `hot-reload` feature is enabled)
     ///
     /// # Example
     ///
@@ -396,10 +390,9 @@ impl App {
                 let now = crate::utils::clock::now();
                 let delta = now.duration_since(self.last_tick);
                 self.last_tick = now;
-                // Update both legacy and node-aware transitions
+                // The transitions by property name, then those of a node
                 self.transitions.update(delta);
                 self.transitions.update_nodes(delta);
-                // Tick plugins
                 if let Err(e) = self.plugins.tick(delta) {
                     crate::log_warn!("Plugin tick failed: {}", e);
                 }
@@ -482,8 +475,7 @@ impl App {
     ///
     /// The map it queries is filled by the paint pass, so this is inert unless
     /// [`dom_from_render`](crate::dom::DomRenderer::dom_from_render) is on -
-    /// without it no node below the root is ever associated with an area, and
-    /// `:hover` never matched anything anyway.
+    /// without it no node below the root is ever associated with an area.
     fn track_hover(&mut self, x: u16, y: u16) -> bool {
         if !self.dom.dom_from_render() {
             return false;
@@ -522,10 +514,9 @@ impl App {
     /// a plain container - leaves focus where it was, rather than clearing it;
     /// that is what every other toolkit does and what users expect.
     ///
-    /// This sets `NodeState.focused` and nothing else. Widgets still read their
-    /// own `focused` field, so no widget *behavior* changes yet - what changes
-    /// is that `:focus` rules finally match. Handing widgets the node's state
-    /// is Phase 2-2.
+    /// This sets `NodeState.focused` and nothing else: `:focus` rules match, but
+    /// widgets still read their own `focused` field, so their behavior does not
+    /// change.
     fn track_click_focus(&mut self, x: u16, y: u16) -> bool {
         if !self.dom.dom_from_render() {
             return false;

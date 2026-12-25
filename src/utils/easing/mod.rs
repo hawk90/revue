@@ -25,11 +25,9 @@ mod functions;
 mod helpers;
 mod types;
 
-// Re-export public API
 pub use helpers::{lerp, lerp_fn, Interpolator};
 pub use types::{Easing, EasingFn};
 
-// Re-export all easing functions
 pub use functions::{
     ease_in_back, ease_in_bounce, ease_in_circ, ease_in_cubic, ease_in_elastic, ease_in_expo,
     ease_in_out_back, ease_in_out_bounce, ease_in_out_circ, ease_in_out_cubic, ease_in_out_elastic,
@@ -39,9 +37,7 @@ pub use functions::{
     ease_out_quint, ease_out_sine, linear,
 };
 
-// ============================================================================
 // Easing impl
-// ============================================================================
 
 impl Easing {
     /// Apply the easing function to a progress value

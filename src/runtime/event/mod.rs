@@ -307,10 +307,14 @@ pub enum Event {
     /// Tick event (for animations, updates)
     Tick,
     /// Terminal gained focus
+    ///
+    /// `App::run` does not ask the terminal for focus reports, so it never sends
+    /// this or [`FocusLost`](Self::FocusLost).
     FocusGained,
     /// Terminal lost focus
     FocusLost,
-    /// Pasted text (requires bracketed paste mode)
+    /// Pasted text (requires bracketed paste mode, which `App::run` does not
+    /// turn on)
     Paste(String),
 }
 

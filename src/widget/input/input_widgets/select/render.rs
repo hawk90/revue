@@ -57,7 +57,6 @@ impl View for Select {
         let display_text = self.value().unwrap_or(&self.placeholder);
         let arrow = if self.open { "▲" } else { "▼" };
 
-        // Draw background for header
         ctx.fill_row(0, width, fg, bg);
 
         // Draw focus indicator (inside area bounds)

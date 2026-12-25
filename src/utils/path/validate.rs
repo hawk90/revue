@@ -8,7 +8,6 @@ use crate::utils::path::error::PathError;
 /// Note: File names containing ".." like "file..txt" are allowed - only actual
 /// parent directory components (..) are rejected.
 pub fn validate_no_traversal(path: &Path) -> Result<(), PathError> {
-    // Check components using the Path API
     for component in path.components() {
         if component == Component::ParentDir {
             return Err(PathError::PathTraversal(path.display().to_string()));
@@ -29,8 +28,8 @@ pub fn validate_relative_only(path: &Path) -> Result<(), PathError> {
         )));
     }
 
-    // Also check for RootDir and Prefix components explicitly
-    // This catches edge cases like UNC paths (//server/share) on Unix
+    // On Windows a path can have a root or a prefix without being absolute:
+    // `\etc`, `C:name`
     for component in path.components() {
         match component {
             Component::RootDir | Component::Prefix(_) => {
@@ -92,13 +91,11 @@ pub(crate) fn find_existing_ancestor(mut path: &Path) -> Option<std::path::PathB
 /// 2. The next character after the prefix is a path separator or end of string
 ///    (prevents "/baseevil" from matching "/base")
 fn is_within_base_by_prefix(path: &Path, base: &Path) -> bool {
-    // Use Path::starts_with which handles this correctly
-    // Then verify that if there's more to the path, it starts with a separator
+    // `Path::starts_with` compares whole components, so "/baseevil" is not under "/base"
     if !path.starts_with(base) {
         return false;
     }
 
-    // If path equals base exactly, it's within base
     let path_bytes = path.as_os_str().as_encoded_bytes();
     let base_bytes = base.as_os_str().as_encoded_bytes();
 
@@ -106,9 +103,7 @@ fn is_within_base_by_prefix(path: &Path, base: &Path) -> bool {
         return true;
     }
 
-    // Check that the next character after base is a path separator
-    // This prevents "/baseevil" from matching "/base"
-    // We check the bytes directly since we know paths are valid UTF-8 or we're checking for ASCII separators
+    // The same check on the bytes: a separator follows the base
     if path_bytes.len() > base_bytes.len() {
         let next_byte = path_bytes[base_bytes.len()];
         next_byte == b'/' || next_byte == b'\\'
@@ -125,7 +120,8 @@ fn is_within_base_by_prefix(path: &Path, base: &Path) -> bool {
 /// For non-existent paths, walks up the directory tree to find an existing ancestor
 /// and validates that ancestor stays within the base directory.
 ///
-/// Returns error if base doesn't exist and path is absolute outside base.
+/// If the base does not exist, an absolute path outside it is an error and a
+/// relative path is accepted.
 ///
 /// # Security
 ///
@@ -134,13 +130,11 @@ fn is_within_base_by_prefix(path: &Path, base: &Path) -> bool {
 /// 2. Symlink escape detection via ancestor canonicalization
 /// 3. Secure prefix matching to prevent prefix bypass attacks
 pub fn validate_within_base(path: &Path, base: &Path) -> Result<(), PathError> {
-    // First validate for traversal patterns
     validate_no_traversal(path)?;
 
     // Base must exist for proper validation
     // If base doesn't exist, we can't reliably validate containment
     if !base.exists() {
-        // For absolute paths outside a non-existent base, this is suspicious
         if path.is_absolute() {
             // Use secure prefix checking to prevent bypass
             if !is_within_base_by_prefix(path, base) {
@@ -152,7 +146,6 @@ pub fn validate_within_base(path: &Path, base: &Path) -> Result<(), PathError> {
         return Ok(());
     }
 
-    // Cache base canonicalization
     let base_canonical = match base.canonicalize() {
         Ok(c) => c,
         Err(_) => {
@@ -165,7 +158,6 @@ pub fn validate_within_base(path: &Path, base: &Path) -> Result<(), PathError> {
         }
     };
 
-    // If path exists, validate directly
     if path.exists() {
         if let Ok(path_canonical) = path.canonicalize() {
             if !path_canonical.starts_with(&base_canonical) {
@@ -183,7 +175,6 @@ pub fn validate_within_base(path: &Path, base: &Path) -> Result<(), PathError> {
             // No existing ancestor found - path is entirely in non-existent territory
             // Use prefix checking as a fallback, but also verify no suspicious patterns
             if is_within_base_by_prefix(path, base) {
-                // Double-check that the relative path from base is safe
                 if let Ok(rel) = path.strip_prefix(base) {
                     validate_no_traversal(rel)?;
                     validate_relative_only(rel)?;
@@ -194,7 +185,6 @@ pub fn validate_within_base(path: &Path, base: &Path) -> Result<(), PathError> {
         }
     };
 
-    // Validate the ancestor is within base
     if let Ok(ancestor_canonical) = ancestor.canonicalize() {
         if !ancestor_canonical.starts_with(&base_canonical) {
             return Err(PathError::OutsideBounds);
@@ -204,9 +194,7 @@ pub fn validate_within_base(path: &Path, base: &Path) -> Result<(), PathError> {
     // Also validate that the relative path from base doesn't contain suspicious patterns
     // This catches cases where the path might look legitimate but point outside base
     if let Ok(rel) = path.strip_prefix(base) {
-        // Double-check no traversal in the relative path
         validate_no_traversal(rel)?;
-        // Also ensure the relative part is not absolute
         validate_relative_only(rel)?;
     }
 

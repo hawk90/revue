@@ -2,9 +2,7 @@
 //!
 //! Common text processing functions used across widgets.
 
-// =============================================================================
 // Character Index Utilities (UTF-8 safe)
-// =============================================================================
 
 /// Get byte index from character index in a string
 ///
@@ -101,7 +99,6 @@ pub fn char_to_byte_index_with_char(s: &str, char_idx: usize) -> (usize, Option<
 /// and validating UTF-8 boundaries.
 #[inline]
 pub fn byte_to_char_index(s: &str, byte_idx: usize) -> usize {
-    // Clamp to valid range
     let byte_idx = byte_idx.min(s.len());
 
     // Use is_char_boundary to safely handle invalid byte positions
@@ -109,7 +106,6 @@ pub fn byte_to_char_index(s: &str, byte_idx: usize) -> usize {
     let safe_idx = if s.is_char_boundary(byte_idx) {
         byte_idx
     } else {
-        // Find the previous valid character boundary by scanning backwards
         let mut safe = 0;
         for (i, _) in s.char_indices() {
             if i <= byte_idx && s.is_char_boundary(i) {
@@ -211,7 +207,7 @@ pub fn remove_char_range(s: &mut String, start: usize, end: usize) {
 ///
 /// # Arguments
 /// * `text` - Text to truncate
-/// * `max_width` - Maximum character width
+/// * `max_width` - Maximum display width in columns
 ///
 /// # Returns
 /// Truncated string with ellipsis if truncation occurred. The result is
@@ -298,9 +294,8 @@ pub fn pad_right(text: &str, width: usize) -> String {
 
 /// Wrap text to fit within max_width
 ///
-/// The rows [`crate::text::wrap_text`] gives (#1474), the function of the
-/// same name this one used to break differently from. A `max_width` of 0
-/// is taken as 1, as there.
+/// Same rows as [`crate::text::wrap_text`] (#1474). A `max_width` of 0 is
+/// taken as 1.
 #[deprecated(
     since = "3.15.0",
     note = "use `revue::text::wrap_text`, which breaks the same way"
@@ -309,7 +304,9 @@ pub fn wrap_text(text: &str, max_width: usize) -> Vec<String> {
     crate::text::wrap_text(text, max_width)
 }
 
-/// Split text into fixed-width chunks (for display in columns)
+/// Split text into chunks of at most `width` columns (for display in columns)
+///
+/// Stops at a character wider than `width`: it and the rest are dropped.
 pub fn split_fixed_width(text: &str, width: usize) -> Vec<String> {
     if width == 0 {
         return vec![];
@@ -389,7 +386,6 @@ pub fn progress_bar_precise(value: f64, width: usize) -> String {
         .saturating_sub(full_blocks)
         .saturating_sub(if remainder > 0 { 1 } else { 0 });
 
-    // Pre-allocate capacity
     let capacity = (full_blocks + partial.len() + empty) * 3;
     let mut result = String::with_capacity(capacity);
 

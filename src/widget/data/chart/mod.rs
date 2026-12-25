@@ -97,13 +97,12 @@
 //!
 //! # Common Features
 //!
-//! All charts support:
+//! Every chart takes custom colors. The others depend on the chart, whose
+//! builders say what it has:
 //!
-//! - **Custom colors** - Set color schemes and palettes
 //! - **Axes** - Configure X and Y axes with labels
 //! - **Grid lines** - Show/hide grid lines
 //! - **Legends** - Add legends with customizable position
-//! - **Labels** - Add labels to data points
 //! - **Orientation** - Horizontal or vertical layouts
 
 pub mod barchart;
@@ -122,7 +121,6 @@ pub mod timeseries;
 pub mod types;
 pub mod waveline;
 
-// Re-exports for convenience
 // Some chart_common types are re-exported for public API but not used internally
 #[allow(unused_imports)]
 pub use chart_common::{

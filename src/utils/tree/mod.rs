@@ -13,7 +13,6 @@ mod navigation;
 mod prefix;
 mod types;
 
-// Re-exports
 pub use navigation::TreeNav;
 pub use prefix::tree_chars;
 pub use prefix::TreePrefix;

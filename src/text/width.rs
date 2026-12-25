@@ -36,7 +36,6 @@ pub enum TerminalType {
 impl TerminalType {
     /// Detect terminal type from environment variables
     pub fn detect() -> Self {
-        // Check specific terminal identifiers
         if env::var("TERM_PROGRAM").as_deref() == Ok("iTerm.app") {
             return Self::ITerm2;
         }
@@ -90,7 +89,7 @@ impl TerminalType {
         match self {
             // Terminals with good nerd font support
             Self::Kitty | Self::WezTerm | Self::Alacritty | Self::ITerm2 => 1,
-            // Others may render as 2
+            // Others may draw some as 2 columns, but 1 is assumed
             _ => 1,
         }
     }
@@ -248,7 +247,7 @@ impl Default for CharWidthTable {
     }
 }
 
-/// Get character width using default table
+/// Get character width in terminal columns
 ///
 /// This delegates to `utils::unicode::char_width` for consistency across the codebase.
 /// The return type is `u8` for compatibility with terminal cell operations.
@@ -304,7 +303,6 @@ mod tests {
     fn test_emoji_width() {
         let table = CharWidthTable::new();
 
-        // Basic emoji
         assert_eq!(table.width('😀'), 2);
         assert_eq!(table.width('🔥'), 2);
     }

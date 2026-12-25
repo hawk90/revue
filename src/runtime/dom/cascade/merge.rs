@@ -13,7 +13,7 @@ pub trait StyleMerge {
 impl StyleMerge for Style {
     /// Every field of `other` that differs from its default replaces the
     /// field in `self`. A field equal to its default reads as "not set", so
-    /// it cannot override (#1139, fixed in 4.0).
+    /// it cannot override (#1139).
     fn merge(&self, other: &Self) -> Self {
         let mut result = self.clone();
         merge_layout(&mut result.layout, &other.layout);

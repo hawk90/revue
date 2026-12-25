@@ -63,8 +63,7 @@ where
     where
         F: Clone,
     {
-        // Can't reload with FnOnce without Clone
-        // This is a limitation - consider using Fn instead
+        // The loader is spent after one load (`FnOnce`); `LazyReloadable` can reload
     }
 
     /// Ensure the data is loaded

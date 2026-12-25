@@ -54,9 +54,8 @@
 //!
 //! # Performance Benefits
 //!
-//! With standard `Computed`, adding 1 item to a 1000-item filtered list would
-//! require re-filtering all 1001 items. With `IncrementalComputed`, only the
-//! new item is checked, resulting in ~1000x performance improvement for this case.
+//! With `Computed`, adding 1 item to a 1000-item filtered list filters all 1001
+//! items again. With `IncrementalComputed`, only the new item is checked.
 
 use super::signal_vec::{SignalVec, VecSubscription};
 use super::tracker::{notify_dependents, track_read};
@@ -90,7 +89,10 @@ impl<T: 'static, R: 'static> Clone for IncrementalHandlers<T, R> {
 }
 
 impl<T: 'static, R: 'static> IncrementalHandlers<T, R> {
-    /// Create new incremental handlers
+    /// Create handlers that do nothing, except `replace`
+    ///
+    /// Set `replace`: the default one panics, and `clear` and `replace` on the
+    /// source call it.
     pub fn new() -> Self {
         Self {
             on_insert: Arc::new(|_, _, _| {}),
@@ -311,9 +313,8 @@ mod tests {
 
     /// The defaults are three no-ops and a `replace` that refuses.
     ///
-    /// This used to be `assert!(true)` under a "just verify it compiles"
-    /// comment. The handlers are public fields holding `Arc<dyn Fn>`, so what
-    /// they *do* is observable - calling them is the test.
+    /// The handlers are public fields holding `Arc<dyn Fn>`, so what they *do* is
+    /// observable - calling them is the test.
     #[test]
     fn test_incremental_handlers_new() {
         let handlers: IncrementalHandlers<i32, Vec<i32>> = IncrementalHandlers::new();
@@ -353,8 +354,7 @@ mod tests {
             })
             .replace(|_source: &SignalVec<i32>| vec![]);
 
-        // "Verify handlers are set" used to be `assert!(true)`, which verified
-        // nothing. Call the one that was given a body and check it ran.
+        // Call the handler that was given a body
         let mut result = vec![1, 3];
         (handlers.on_insert)(&mut result, 1, 2);
         assert_eq!(result, vec![1, 2, 3], "the insert handler did not run");
@@ -395,7 +395,6 @@ mod tests {
             .replace(|_| vec![]);
 
         let _cloned = handlers.clone();
-        // Verify cloning works
     }
 
     #[test]
@@ -419,7 +418,6 @@ mod tests {
         let computed =
             IncrementalComputed::new(items.clone(), |v| v.len(), IncrementalHandlers::new());
 
-        // Verify we can access the source
         let _source_ref = computed.source();
     }
 
@@ -500,8 +498,7 @@ mod tests {
             })
             .replace(|source| source.get().join(","));
 
-        // All four handlers have real bodies; "just verify it compiles" used to
-        // be the whole test. Run each one.
+        // Run all four handlers
         let mut result = String::from("ab");
         (handlers.on_insert)(&mut result, 2, "c");
         assert_eq!(result, "abc", "insert did not append");
@@ -561,7 +558,6 @@ mod tests {
             res.insert(index, value);
         });
 
-        // Call the insert handler
         (handlers.on_insert)(&mut result, 0, 42);
         assert_eq!(result, vec![42]);
     }
@@ -574,7 +570,6 @@ mod tests {
                 res[index] = new;
             });
 
-        // Call the update handler
         (handlers.on_update)(&mut result, 1, 2, 20);
         assert_eq!(result, vec![1, 20, 3]);
     }
@@ -586,7 +581,6 @@ mod tests {
             res.remove(index);
         });
 
-        // Call the remove handler
         (handlers.on_remove)(&mut result, 1, 2);
         assert_eq!(result, vec![1, 3]);
     }
@@ -599,7 +593,6 @@ mod tests {
         let handlers =
             IncrementalHandlers::<i32, usize>::new().replace(|source| source.get().len());
 
-        // Call the replace handler
         let result = (handlers.on_replace)(&items);
         assert_eq!(result, 3);
     }

@@ -58,7 +58,7 @@ pub struct VimState {
     last_action: Option<VimAction>,
     /// Register (for yank/paste)
     register: String,
-    /// Register name (for future named register support)
+    /// Not read; there is one unnamed register
     _register_name: char,
     /// Key sequence buffer
     key_buffer: Vec<char>,
@@ -136,7 +136,8 @@ impl VimState {
         self.register = content.into();
     }
 
-    /// Add a custom key mapping
+    /// Store a custom key mapping. Key handling does not look it up, so
+    /// typing `keys` does not run `action`.
     pub fn map(&mut self, keys: &str, action: VimAction) {
         self.mappings.insert(keys.to_string(), action);
     }

@@ -26,9 +26,7 @@ fn harness(css: &str) -> PipelineHarness {
     PipelineHarness::with_css(css, 30, 12).dom_from_render(true)
 }
 
-// ---------------------------------------------------------------------------
 // Card
-// ---------------------------------------------------------------------------
 
 struct CardView;
 
@@ -111,9 +109,7 @@ fn a_card_with_a_body_still_draws_its_footer() {
     );
 }
 
-// ---------------------------------------------------------------------------
 // Modal
-// ---------------------------------------------------------------------------
 
 #[test]
 fn a_modals_body_gets_a_node() {
@@ -144,9 +140,7 @@ fn a_modals_body_gets_a_node() {
     assert!(h.node_id("mbody").is_some(), "the modal's body has no node");
 }
 
-// ---------------------------------------------------------------------------
 // Layers
-// ---------------------------------------------------------------------------
 
 /// `Layers` stacks its children by z-index and painted them with
 /// `child.render(ctx)`, which leaves every one of them out of the DOM.

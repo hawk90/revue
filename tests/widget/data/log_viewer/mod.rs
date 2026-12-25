@@ -23,9 +23,7 @@ use revue::widget::data::log_viewer::{
 use revue::widget::traits::{RenderContext, View};
 use revue::widget::{AdvLogEntry, AdvLogLevel};
 
-// ========================================================================
 // LogLevel tests
-// ========================================================================
 
 #[test]
 fn test_log_level_ordering() {
@@ -65,7 +63,7 @@ fn test_log_level_parse_all_variants() {
 
 #[test]
 fn test_log_level_color() {
-    // Each level should return a color (smoke test)
+    // Only checks that asking for each color does not panic
     let _ = LogLevel::Trace.color();
     let _ = LogLevel::Debug.color();
     let _ = LogLevel::Info.color();
@@ -99,9 +97,7 @@ fn test_log_level_default() {
     assert_eq!(LogLevel::default(), LogLevel::Info);
 }
 
-// ========================================================================
 // LogEntry tests
-// ========================================================================
 
 #[test]
 fn test_log_entry_new() {
@@ -165,9 +161,7 @@ fn test_log_entry_toggle_expanded() {
     assert!(!entry.expanded);
 }
 
-// ========================================================================
 // LogFilter tests
-// ========================================================================
 
 #[test]
 fn test_log_filter_new() {
@@ -247,9 +241,7 @@ fn test_log_filter_matches_bookmarked() {
     assert!(!filter.matches(&not_bookmarked));
 }
 
-// ========================================================================
 // LogParser tests
-// ========================================================================
 
 #[test]
 fn test_log_parser_new() {
@@ -296,9 +288,7 @@ fn test_log_parser_parse_standard_format() {
     assert_eq!(entry.level, LogLevel::Info);
 }
 
-// ========================================================================
 // LogViewer tests
-// ========================================================================
 
 #[test]
 fn test_log_viewer_new() {
@@ -462,7 +452,7 @@ Line 2
 Line 3",
     );
 
-    // Bookmark first and last
+    // The first and the last line; where the jumps land is not checked
     viewer.toggle_bookmark();
     viewer.select_next();
     viewer.select_next();
@@ -607,9 +597,7 @@ fn test_log_viewer_toggle_expanded() {
     viewer.toggle_selected_expanded();
 }
 
-// ========================================================================
 // Helper function tests
-// ========================================================================
 
 #[test]
 fn test_log_viewer_helper() {
@@ -635,9 +623,7 @@ fn test_log_parser_helper() {
     assert!(parser.json_parsing);
 }
 
-// ========================================================================
 // SearchMatch tests
-// ========================================================================
 
 #[test]
 fn test_search_match() {
@@ -651,9 +637,7 @@ fn test_search_match() {
     assert_eq!(m.end, 10);
 }
 
-// ========================================================================
 // Render tests
-// ========================================================================
 
 #[test]
 fn test_log_viewer_render() {
@@ -678,7 +662,7 @@ fn test_log_viewer_render_empty() {
 
     let viewer = LogViewer::new();
     viewer.render(&mut ctx);
-    // Should show "No log entries" message
+    // Only must not panic; the text drawn is not checked
 }
 
 #[test]

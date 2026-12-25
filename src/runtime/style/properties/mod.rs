@@ -11,7 +11,6 @@ mod style;
 mod types;
 mod visual;
 
-// Re-export all public types
 pub use layout::LayoutStyle;
 pub use sizing::SizingStyle;
 pub use spacing::SpacingStyle;

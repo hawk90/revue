@@ -1,6 +1,6 @@
 //! Virtual list - Efficiently render large lists with virtualization
 //!
-//! Only renders visible items plus overscan for performance.
+//! Only renders visible items for performance.
 
 /// Core virtual list implementation
 pub mod core;

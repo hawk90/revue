@@ -44,9 +44,7 @@ fn numbers(n: usize) -> VirtualList<usize> {
     VirtualList::new((0..n).collect()).selected_style(Color::BLACK, SELECTED_BG)
 }
 
-// =========================================================================
 // #857
-// =========================================================================
 
 #[test]
 fn test_virtual_list_draws_with_the_custom_renderer() {
@@ -76,9 +74,7 @@ fn test_virtual_list_item_taller_than_the_viewport() {
     );
 }
 
-// =========================================================================
 // Empty input
-// =========================================================================
 
 #[test]
 fn test_virtual_list_empty_renders_nothing_at_any_size() {
@@ -121,9 +117,7 @@ fn test_virtual_list_zero_size_areas_draw_nothing() {
     }
 }
 
-// =========================================================================
 // Edges
-// =========================================================================
 
 #[test]
 fn test_virtual_list_wide_characters_take_two_cells() {
@@ -227,9 +221,7 @@ fn test_virtual_list_jump_past_the_view_keeps_the_thumb_inside() {
     assert!(thumb > 0, "thumb went missing");
 }
 
-// =========================================================================
 // Matrix
-// =========================================================================
 
 #[derive(Debug, Clone, Copy)]
 enum Move {
@@ -353,9 +345,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // Cross-module
-// =========================================================================
 
 /// Inside a vstack with a sibling, through the stylesheet and DOM path: the
 /// selection is in view, ordinary items take `color`, the selected one keeps
@@ -407,9 +397,7 @@ fn test_virtual_list_in_a_stack_with_a_stylesheet() {
     assert_eq!(buffer.get(0, lit[0]).unwrap().fg, Some(Color::BLACK));
 }
 
-// ---------------------------------------------------------------------------
 // #971: rows, the row offset, ScrollMode and jump alignment
-// ---------------------------------------------------------------------------
 
 #[test]
 fn test_virtual_list_draws_variable_heights() {

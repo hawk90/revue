@@ -15,7 +15,7 @@ impl Input {
             bg: None,
             cursor_fg: Some(Color::BLACK),
             cursor_bg: Some(Color::WHITE),
-            selection_bg: None, // Steel blue
+            selection_bg: None, // None: the theme's selection color
             focused: true,
             clipboard: None,
             props: WidgetProps::new(),

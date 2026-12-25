@@ -121,9 +121,7 @@ fn test_render_empty_group_draws_nothing() {
     assert!(cell.bg.is_none());
 }
 
-// ============================================================================
 // TransitionGroup Widget Tests
-// ============================================================================
 
 #[test]
 fn test_transition_group_new_vec() {
@@ -351,7 +349,6 @@ fn test_transition_group_items_reference() {
     let group = TransitionGroup::new(["a", "b"]);
     let items = group.items();
 
-    // items() returns a reference, so we can read from it
     assert_eq!(items[0], "a");
     assert_eq!(items[1], "b");
 }

@@ -59,9 +59,7 @@ mod tests {
         }
     }
 
-    // =========================================================================
     // Basic UndoHistory Tests
-    // =========================================================================
 
     #[test]
     fn test_new() {
@@ -247,9 +245,7 @@ mod tests {
         );
     }
 
-    // =========================================================================
     // Merge Tests
-    // =========================================================================
 
     #[test]
     fn test_push_merge() {
@@ -269,7 +265,6 @@ mod tests {
             text: "!".into(),
         });
 
-        // Should be merged into one operation
         assert_eq!(history.undo_count(), 1);
 
         let op = history.undo();
@@ -316,9 +311,7 @@ mod tests {
         assert_eq!(history.undo_count(), 2);
     }
 
-    // =========================================================================
     // Group Tests
-    // =========================================================================
 
     #[test]
     fn test_grouped_history() {
@@ -346,7 +339,6 @@ mod tests {
     fn test_grouped_history_groups() {
         let mut history = GroupedUndoHistory::new();
 
-        // Create a group
         history.begin_group();
         history.push(TestOp::Insert {
             pos: 0,
@@ -410,7 +402,6 @@ mod tests {
 
         history.end_group();
 
-        // Should be one group with 2 ops
         let group = history.undo().unwrap();
         assert_eq!(group.len(), 2);
     }
@@ -458,9 +449,7 @@ mod tests {
         );
     }
 
-    // =========================================================================
     // Edge Cases
-    // =========================================================================
 
     #[test]
     fn test_undo_empty() {
@@ -504,6 +493,5 @@ mod tests {
 mod types;
 mod undo_redo;
 
-// Re-export all public types
 pub use group::{GroupedUndoHistory, UndoGroup};
 pub use types::{Mergeable, UndoHistory, DEFAULT_MAX_HISTORY};

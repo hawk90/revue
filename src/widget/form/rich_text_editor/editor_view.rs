@@ -64,10 +64,8 @@ impl RichTextEditor {
             .unwrap_or_else(|| ctx.css_background(super::EDITOR_BG));
         let fg = self.fg.unwrap_or_else(|| ctx.css_color(super::EDITOR_FG));
 
-        // Fill editor background
         fill(ctx, x, y, width, height, bg);
 
-        // Render visible blocks
         for (row, block_idx) in (self.scroll.offset()..).take(height as usize).enumerate() {
             if block_idx >= self.blocks.len() {
                 break;
@@ -174,7 +172,6 @@ impl RichTextEditor {
                     bg
                 };
 
-                // Build cell with span formatting
                 let text_fg = if links.iter().any(|r| r.contains(&char_idx)) {
                     self.link_fg
                 } else {

@@ -2,9 +2,7 @@
 
 use revue::widget::traits::{EventResult, FocusStyle};
 
-// =========================================================================
 // EventResult tests
-// =========================================================================
 
 #[test]
 fn test_event_result_default() {
@@ -43,7 +41,6 @@ fn test_event_result_or_one_consumed() {
 
 #[test]
 fn test_event_result_or_consumed_and_render_wins() {
-    // ConsumedAndRender always wins
     let result = EventResult::Ignored.or(EventResult::ConsumedAndRender);
     assert_eq!(result, EventResult::ConsumedAndRender);
 
@@ -66,9 +63,7 @@ fn test_event_result_from_bool() {
     assert_eq!(result, EventResult::Ignored);
 }
 
-// =========================================================================
 // FocusStyle tests
-// =========================================================================
 
 #[test]
 fn test_focus_style_default() {
@@ -88,7 +83,6 @@ fn test_focus_style_variants() {
         FocusStyle::Ascii,
     ];
 
-    // All should be different from each other
     for i in 0..styles.len() {
         for j in (i + 1)..styles.len() {
             assert_ne!(styles[i], styles[j]);

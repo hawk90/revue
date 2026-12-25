@@ -67,11 +67,11 @@ fn test_show_footer_false() {
 #[test]
 fn test_show_footer_override() {
     let grid = DataGrid::new()
-        .footer(FooterRow::new("Totals")) // Enables footer
-        .show_footer(false); // Disable it
+        .footer(FooterRow::new("Totals"))
+        .show_footer(false);
 
     assert!(!grid.show_footer);
-    assert_eq!(grid.footer_rows.len(), 1); // Footer row still exists
+    assert_eq!(grid.footer_rows.len(), 1); // the row stays, hidden
 }
 
 #[test]
@@ -204,7 +204,6 @@ fn test_footer_with_explicit_footer_and_add_methods() {
         .footer(FooterRow::new("Custom"))
         .add_sum("value");
 
-    // add_sum should reuse the first footer
     assert_eq!(grid.footer_rows.len(), 1);
     assert_eq!(grid.footer_rows[0].label, "Custom");
     assert_eq!(grid.footer_rows[0].aggregations.len(), 1);

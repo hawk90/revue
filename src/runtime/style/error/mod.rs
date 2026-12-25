@@ -26,9 +26,7 @@ pub use suggest::{suggest_property, KNOWN_PROPERTIES};
 
 use std::fmt;
 
-// =============================================================================
 // Error Code
-// =============================================================================
 
 /// CSS error codes for documentation lookup
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -113,9 +111,7 @@ impl fmt::Display for ErrorCode {
     }
 }
 
-// =============================================================================
 // Error Severity
-// =============================================================================
 
 /// Error severity level
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -148,9 +144,7 @@ impl Severity {
     }
 }
 
-// =============================================================================
 // Source Location
-// =============================================================================
 
 /// Source code location
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -209,9 +203,7 @@ impl SourceLocation {
     }
 }
 
-// =============================================================================
 // Suggestion
-// =============================================================================
 
 /// A suggestion for fixing an error
 #[derive(Debug, Clone)]
@@ -240,9 +232,7 @@ impl Suggestion {
     }
 }
 
-// =============================================================================
 // Rich Parse Error
-// =============================================================================
 
 /// Rich CSS parsing error with context
 #[derive(Debug, Clone)]
@@ -486,21 +476,18 @@ impl fmt::Display for RichParseError {
     }
 }
 
-// =============================================================================
 // Error Collection
-// =============================================================================
 
 /// Collection of parse errors for error recovery
 #[derive(Debug)]
 pub struct ParseErrors {
     /// Collected errors
     errors: Vec<RichParseError>,
-    /// Maximum errors before giving up
+    /// How many errors make [`is_full`](Self::is_full) true
     max_errors: usize,
 }
 
-/// The same as [`ParseErrors::new`]: room for ten errors (a derived
-/// `Default` had room for none, so it was full while empty, #1989)
+/// The same as [`ParseErrors::new`]: room for ten errors (#1989)
 impl Default for ParseErrors {
     fn default() -> Self {
         Self::new()
@@ -516,7 +503,8 @@ impl ParseErrors {
         }
     }
 
-    /// Set maximum errors
+    /// Set how many errors make [`is_full`](Self::is_full) true;
+    /// [`push`](Self::push) still adds errors past it
     pub fn max_errors(mut self, max: usize) -> Self {
         self.max_errors = max;
         self
@@ -532,7 +520,7 @@ impl ParseErrors {
         self.errors.len() >= self.max_errors
     }
 
-    /// Check if there are any errors
+    /// Check if any entry has [`Severity::Error`] (warnings and hints do not count)
     pub fn has_errors(&self) -> bool {
         self.errors.iter().any(|e| e.severity == Severity::Error)
     }

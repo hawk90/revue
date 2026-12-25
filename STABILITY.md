@@ -4,8 +4,8 @@
 
 Revue follows [Semantic Versioning](https://semver.org/):
 
-- **Patch** (2.x.Y): Bug fixes, performance improvements, documentation updates
-- **Minor** (2.X.0): New features, new widgets, new CSS properties (backward compatible)
+- **Patch** (3.x.Y): Bug fixes, performance improvements, documentation updates
+- **Minor** (3.X.0): New features, new widgets, new CSS properties (backward compatible)
 - **Major** (X.0.0): Breaking API changes (rare, with migration guide)
 
 ## Stability Tiers
@@ -64,6 +64,9 @@ MSRV bumps are treated as minor version changes and documented in CHANGELOG.md.
 All CSS properties listed in the feature registry ([docs/specs/features.yaml](docs/specs/features.yaml), `CSS-*` items) are considered stable. New properties are added in minor versions and never removed.
 
 ### Supported Property Categories
+
+The parser reads these. Some have no effect at paint time yet: the
+[Styling Guide](docs/guides/styling.md#parsed-but-not-applied-yet-planned-for-3x) lists which.
 
 - **Layout**: display, position, flex-direction, flex-wrap, flex-grow, justify-content, align-items, align-self, order, gap
 - **Spacing**: padding, margin, width, height, min/max constraints

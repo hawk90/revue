@@ -145,9 +145,8 @@ impl<W: Write> Terminal<W> {
 
     /// Render a buffer with dirty-rect tracking for optimized updates
     ///
-    /// Only cells within the specified dirty regions will be compared and updated.
-    /// This significantly reduces CPU usage for mostly-static UIs where only
-    /// specific regions change each frame.
+    /// Only cells within the specified dirty regions are compared and updated.
+    /// An empty slice compares the whole screen, as [`render`](Self::render) does.
     ///
     /// # Arguments
     ///

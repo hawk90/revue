@@ -41,7 +41,6 @@ impl View for NumberInput {
 
         let mut x: u16 = 0;
 
-        // Draw prefix
         if let Some(ref prefix) = self.prefix {
             ctx.draw_text_clipped(x, 0, prefix, LIGHT_GRAY, field_width.saturating_sub(x));
             x = x.saturating_add(display_width_u16(prefix));
@@ -80,7 +79,6 @@ impl View for NumberInput {
         });
         x += w;
 
-        // Draw suffix
         if let Some(ref suffix) = self.suffix {
             ctx.draw_text_clipped(x, 0, suffix, LIGHT_GRAY, field_width.saturating_sub(x));
             x = x.saturating_add(display_width_u16(suffix));

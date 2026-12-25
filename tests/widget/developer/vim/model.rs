@@ -213,9 +213,9 @@ fn follow_the_model(start: VimMode, keys: &[Key]) -> Result<(), TestCaseError> {
         g: false,
     };
     for k in keys {
-        // Backspace on a one-char command line or pattern leaves the
-        // mode instead of keeping the empty line open (#1081);
-        // skip it rather than encode it.
+        // Backspace on a one-char command line or pattern is left out here;
+        // test_vim_search_backspace_and_huge_line_numbers checks that a
+        // search line stays open until it is empty (#1081)
         if *k == Key::Backspace
             && ((model.mode == VimMode::Command && model.command.chars().count() == 1)
                 || (model.mode == VimMode::Search && model.search.chars().count() == 1))

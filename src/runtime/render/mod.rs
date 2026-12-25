@@ -86,8 +86,7 @@
 //! # Performance
 //!
 //! - Diff-based updates minimize terminal writes
-//! - Batch operations group multiple cell updates
-//! - ANSI escape sequences are cached
+//! - Style escape sequences are written only where the style changes
 //! - Terminal capabilities are detected once
 
 pub mod backend;

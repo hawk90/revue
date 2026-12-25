@@ -47,10 +47,9 @@ fn test_consecutive_bonus() {
 
 #[test]
 fn test_word_boundary_bonus() {
-    // "cmd" in "CommandPalette" should match C, m, d at word boundaries
+    // "cp" matches C at the start and P at the camelCase boundary
     let m = fuzzy_match("cp", "CommandPalette").unwrap();
     assert!(m.score > 0);
-    // C at start, P at camelCase boundary
     assert_eq!(m.indices, vec![0, 7]);
 }
 
@@ -60,7 +59,6 @@ fn test_fuzzy_filter() {
     let results = fuzzy_filter("app", &items);
 
     assert_eq!(results.len(), 3);
-    // All should contain "app"
     for (item, _) in &results {
         assert!(item.contains("app"));
     }
@@ -104,19 +102,16 @@ fn test_real_world_commands() {
     let results = fuzzy_filter("fs", &commands);
     assert!(!results.is_empty());
 
-    // "gp" should match "Git: Push"
+    // "gp" ranks a "Git" command first
     let results = fuzzy_filter("gp", &commands);
     assert!(!results.is_empty());
     assert!(results[0].0.contains("Git"));
 }
 
-// =============================================================================
 // Edge Case Tests
-// =============================================================================
 
 #[test]
 fn test_unicode_pattern() {
-    // Pattern with unicode characters
     let m = fuzzy_match("你好", "你好世界").unwrap();
     assert!(m.score > 0);
     assert_eq!(m.indices, vec![0, 1]);
@@ -124,7 +119,6 @@ fn test_unicode_pattern() {
 
 #[test]
 fn test_unicode_target() {
-    // ASCII pattern in unicode target
     let m = fuzzy_match("hw", "Hello 世界 World").unwrap();
     assert!(m.score > 0);
 }
@@ -148,11 +142,9 @@ fn test_both_empty() {
 
 #[test]
 fn test_min_score_threshold() {
-    // Low threshold should match
     let m = fuzzy_match_threshold("a", "apple", 1);
     assert!(m.is_some());
 
-    // Very high threshold should not match
     let m = fuzzy_match_threshold("a", "zzzzza", 100);
     assert!(m.is_none());
 }
@@ -169,10 +161,8 @@ fn test_filter_sort_order() {
     let items = vec!["abc", "abcd", "ab"];
     let results = fuzzy_filter("ab", &items);
 
-    // "ab" should be first (exact match at start)
-    // Results should be sorted by score descending
+    // Checks that scores descend, not which item is first
     assert_eq!(results.len(), 3);
-    // Verify scores are in descending order
     for i in 0..results.len() - 1 {
         assert!(results[i].1.score >= results[i + 1].1.score);
     }
@@ -181,10 +171,10 @@ fn test_filter_sort_order() {
 #[test]
 fn test_matcher_min_score() {
     let matcher = FuzzyMatcher::new("a").min_score(10);
-    // Single 'a' in long string may not meet threshold
+    // One match far from the start stays below 10
     assert!(matcher.match_str("zzzzzzzzza").is_none());
 
-    // But 'a' at start should have higher score
+    // At the start it may match or not; a match scores 10 or more
     assert!(
         matcher.match_str("apple").is_none() || matcher.match_str("apple").unwrap().score >= 10
     );
@@ -221,10 +211,9 @@ fn test_fuzzy_filter_simple() {
 
 #[test]
 fn test_case_sensitive_bonus() {
-    // Exact case match should score higher
+    // An exact case match scores at least as high (equal passes too)
     let exact = fuzzy_match("Abc", "Abc").unwrap();
     let lower = fuzzy_match("abc", "Abc").unwrap();
-    // Note: exact case match gets bonus points
     assert!(exact.score >= lower.score);
 }
 
@@ -237,9 +226,7 @@ fn test_special_characters() {
     assert!(m.score > 0);
 }
 
-// =========================================================================
 // Chars whose lowercase has another length (#875)
-// =========================================================================
 
 #[test]
 fn test_match_after_a_char_that_lowercases_to_two() {

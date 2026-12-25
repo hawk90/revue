@@ -16,30 +16,25 @@ fn test_computed_caching_efficiency() {
         s.get() * 2
     });
 
-    // First access computes
     assert_eq!(expensive.get(), 20);
     assert_eq!(compute_count.load(Ordering::SeqCst), 1);
 
-    // Multiple accesses use cache
     assert_eq!(expensive.get(), 20);
     assert_eq!(expensive.get(), 20);
     assert_eq!(expensive.get(), 20);
-    assert_eq!(compute_count.load(Ordering::SeqCst), 1); // Still 1
+    assert_eq!(compute_count.load(Ordering::SeqCst), 1);
 
-    // Update source
     source.set(20);
 
-    // Manual invalidation is required
+    // Redundant here: `set` already marked it dirty through dependency tracking
     expensive.invalidate();
 
-    // Next access recomputes
     assert_eq!(expensive.get(), 40);
     assert_eq!(compute_count.load(Ordering::SeqCst), 2);
 
-    // Again, multiple accesses use cache
     assert_eq!(expensive.get(), 40);
     assert_eq!(expensive.get(), 40);
-    assert_eq!(compute_count.load(Ordering::SeqCst), 2); // Still 2
+    assert_eq!(compute_count.load(Ordering::SeqCst), 2);
 }
 
 #[test]
@@ -54,11 +49,9 @@ fn test_computed_invalidation() {
     assert_eq!(sum.get(), 3);
     assert!(!sum.is_dirty());
 
-    // Changing either signal should invalidate
+    // Not asserted: that each `set` marks `sum` dirty
+    // (computed_propagation.rs checks that a computed follows its inputs)
     a.set(10);
-    // Note: In current impl, computed doesn't auto-track dependencies
-    // This test documents expected behavior if it did
 
     b.set(20);
-    // Manual invalidation would be needed in current impl
 }

@@ -49,7 +49,8 @@ impl FormStateBuilder {
             }
         }
 
-        // Second pass: build fields with matches (target field must exist)
+        // Second pass: fields with matches. A target that is unknown, or not built
+        // yet because it has `matches` too, adds no check
         for (name, builder, match_field) in pending_matches {
             let match_signal = fields.get(&match_field).map(|f| f.value_signal().clone());
             fields.insert(name, builder.build_with_match(match_signal));
@@ -122,7 +123,7 @@ impl FormState {
         self.fields.values().any(|f| f.has_errors())
     }
 
-    /// Get all field names with errors
+    /// The fields with errors, as (name, first error message), in no fixed order
     pub fn errors(&self) -> Vec<(String, String)> {
         self.fields
             .iter()
@@ -143,7 +144,9 @@ impl FormState {
         }
     }
 
-    /// Focus next field
+    /// Focus next field, wrapping around
+    ///
+    /// With no field focused, this focuses the second field, not the first.
     pub fn focus_next(&self) {
         if self.field_order.is_empty() {
             return;
@@ -203,7 +206,6 @@ impl FormState {
     pub fn submit(&self) -> bool {
         self.submitted.set(true);
 
-        // Touch all fields
         for field in self.fields.values() {
             field.touch();
         }
@@ -216,7 +218,7 @@ impl FormState {
         self.submitted.get()
     }
 
-    /// Reset form to initial state
+    /// Empty every field and clear the submitted flag; the focus stays
     pub fn reset(&self) {
         for field in self.fields.values() {
             field.reset();

@@ -6,9 +6,7 @@ use revue::utils::path::{
 };
 use std::path::Path;
 
-// =========================================================================
 // shorten_path tests
-// =========================================================================
 
 #[test]
 fn test_shorten_path_no_shortening_needed() {
@@ -117,15 +115,13 @@ fn test_path_display_max_width_keeps_wide_path_that_fits_in_columns() {
     assert_eq!(display.max_width(11).format("/홈/파일.txt"), "…/파일.txt");
 }
 
-// =========================================================================
 // abbreviate_path tests
-// =========================================================================
 
 #[test]
 fn test_abbreviate_path_short_path() {
     let path = "/usr/bin";
     let result = abbreviate_path(path);
-    // Path is too short to abbreviate
+    // Too short to abbreviate
     assert_eq!(result, "/usr/bin");
 }
 
@@ -133,7 +129,7 @@ fn test_abbreviate_path_short_path() {
 fn test_abbreviate_path_long_path() {
     let path = "/Users/john/Documents/Projects/rust/main.rs";
     let result = abbreviate_path(path);
-    // Should abbreviate middle components
+    // Middle components are cut to their first letter
     assert!(result.contains("/U/"));
     assert!(result.contains("main.rs"));
 }
@@ -142,19 +138,15 @@ fn test_abbreviate_path_long_path() {
 fn test_abbreviate_path_no_leading_slash() {
     let path = "Users/john/Documents/file.txt";
     let result = abbreviate_path(path);
-    // Should work without leading slash
     assert!(result.contains("file.txt"));
 }
 
-// =========================================================================
 // abbreviate_path_keep tests
-// =========================================================================
 
 #[test]
 fn test_abbreviate_path_keep_zero() {
     let path = "/a/b/c/d/e";
     let result = abbreviate_path_keep(path, 0);
-    // Should abbreviate all but last
     assert!(result.contains("/e"));
 }
 
@@ -162,7 +154,6 @@ fn test_abbreviate_path_keep_zero() {
 fn test_abbreviate_path_keep_one() {
     let path = "/a/b/c/d/e";
     let result = abbreviate_path_keep(path, 1);
-    // Should keep only last component
     assert!(result.ends_with("/e"));
 }
 
@@ -170,7 +161,6 @@ fn test_abbreviate_path_keep_one() {
 fn test_abbreviate_path_keep_two() {
     let path = "/a/b/c/d/e";
     let result = abbreviate_path_keep(path, 2);
-    // Should keep last two components
     assert!(result.contains("/d/e"));
 }
 
@@ -178,7 +168,6 @@ fn test_abbreviate_path_keep_two() {
 fn test_abbreviate_path_keep_all() {
     let path = "/a/b/c";
     let result = abbreviate_path_keep(path, 10);
-    // Should keep all components when keep is large enough
     assert_eq!(result, "/a/b/c");
 }
 
@@ -189,9 +178,7 @@ fn test_abbreviate_path_keep_with_leading_slash() {
     assert!(result.starts_with('/'));
 }
 
-// =========================================================================
 // relative_to tests
-// =========================================================================
 
 #[test]
 fn test_relative_to_direct_child() {
@@ -222,7 +209,6 @@ fn test_relative_to_no_common_prefix() {
     let base = Path::new("/home/user");
     let path = Path::new("/var/log");
     let result = relative_to(path, base);
-    // Should return full path when no common prefix
     assert_eq!(result, "/var/log");
 }
 
@@ -231,6 +217,6 @@ fn test_relative_to_partial_overlap() {
     let base = Path::new("/home/user1");
     let path = Path::new("/home/user2");
     let result = relative_to(path, base);
-    // No true common prefix, should return full path
+    // "user" is shared text, not a shared component: the full path
     assert_eq!(result, "/home/user2");
 }

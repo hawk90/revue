@@ -9,7 +9,7 @@ Revue uses CSS for styling, bringing familiar web development patterns to termin
 ```rust
 let mut app = App::builder()
     .style("styles.css")
-    .hot_reload(true)  // Auto-reload on file changes
+    .hot_reload(true)  // Auto-reload on file changes (`hot-reload` feature)
     .build();
 ```
 
@@ -264,12 +264,6 @@ time yet. Builders cover what they would do:
 | alpha in `rgba()`, `hsla()` | kept in the style, but a cell has no alpha and paints the color opaque; `transparent` reads as unset, so the widget's own color shows |
 | `!important` | the declaration applies, but as a normal one: it does not win over a more specific rule ([#1997](https://github.com/hawk90/revue/issues/1997)) |
 
-`:checked` matches a ticked `Checkbox` and a `Switch` that is on, and
-`:selected` matches a `Tag` marked selected. Rows a widget draws inside itself
-(a `List` item, a table row) are not nodes, so `:selected` does not reach them.
-`:active` parses and matches node state, but nothing sets that state in a
-running app yet, so rules naming it never match.
-
 ## CSS Variables
 
 Define reusable values:
@@ -340,6 +334,12 @@ builder color says otherwise. A matching `:disabled` rule, or `.fg()` / `.bg()`
 on the widget, still applies. What a disabled widget never gets is the hover,
 press and focus tint, because it does not react to the pointer.
 
+`:checked` matches a ticked `Checkbox` and a `Switch` that is on, and
+`:selected` matches a `Tag` marked selected. Rows a widget draws inside itself
+(a `List` item, a table row) are not nodes, so `:selected` does not reach them.
+`:active` parses and matches node state, but nothing sets that state in a
+running app yet, so rules naming it never match.
+
 ### Structural pseudo-classes
 
 `:first-child`, `:last-child`, `:only-child` and `:nth-child(An+B)` (with
@@ -359,12 +359,30 @@ let rows = ["alpha", "beta", "gamma", "delta"]
 
 ## Themes
 
-### Built-in Themes
+### Theme Stylesheets
+
+A built-in theme stylesheet defines CSS variables and rules. Load it when the
+app is built:
+
+```rust
+use revue::style::BuiltinTheme;
+
+App::builder()
+    .css(BuiltinTheme::Dracula.css())
+    .build();
+```
+
+The others are `Nord`, `Monokai`, `Gruvbox`, `Catppuccin`, `HighContrastDark`
+and `HighContrastLight`.
+
+### The Current Theme
+
+`set_theme` sets the current `Theme`, a set of colors a view can read. It does
+not change CSS variables or the loaded stylesheet:
 
 ```rust
 use revue::style::Themes;
 
-// Apply a theme
 set_theme(Themes::dracula());
 set_theme(Themes::nord());
 set_theme(Themes::monokai());
@@ -377,7 +395,7 @@ set_theme(Themes::solarized_dark());
 // Get current theme as signal
 let theme = use_theme();
 
-// Toggle between themes
+// Toggle between dark and light
 toggle_theme();
 
 // Cycle through themes
@@ -387,9 +405,9 @@ cycle_theme();
 ### Custom Themes
 
 ```rust
-use revue::style::{Theme, ThemeBuilder};
+use revue::style::Theme;
 
-let my_theme = Themes::custom("my-theme")
+let my_theme = Theme::custom("my-theme")
     .background(Color::rgb(26, 27, 38))
     .text(Color::rgb(192, 202, 245))
     .primary(Color::rgb(122, 162, 247))
@@ -488,6 +506,22 @@ Progress {
 ```rust
 use revue::prelude::*;
 
+fn main() -> Result<()> {
+    let mut app = App::builder()
+        .style("styles.css")
+        .hot_reload(true)
+        .build();
+
+    app.run(Settings, |event, _view, app| {
+        if let Event::Key(k) = event {
+            if k.key == Key::Char('q') {
+                app.quit();  // Only app.quit() exits; returning a bool controls redraw
+            }
+        }
+        true
+    })
+}
+
 struct Settings;
 
 impl View for Settings {
@@ -509,3 +543,9 @@ impl View for Settings {
     }
 }
 ```
+
+## See Also
+
+- [App Builder](app-builder.md#stylepath) - Loading stylesheets and hot reload
+- [Forms Tutorial](../tutorials/06-forms.md) - Form handling with validation
+- [Theme Switcher Example](../../examples/theme_switcher.rs) - Runtime theme switching

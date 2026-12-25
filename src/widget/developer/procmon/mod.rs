@@ -1,7 +1,7 @@
 //! Process Monitor widget (htop-style)
 //!
-//! Displays system processes with CPU/memory usage,
-//! sorting, filtering, and process management.
+//! Displays system processes with CPU/memory usage, sorting and filtering.
+//! It does not kill or change processes.
 
 #[cfg(feature = "sysinfo")]
 use sysinfo::System;

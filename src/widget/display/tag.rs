@@ -12,7 +12,7 @@ pub enum TagStyle {
     /// Filled background (default)
     #[default]
     Filled,
-    /// Outlined with border
+    /// No background, between `⟨` and `⟩`
     Outlined,
     /// Subtle/light background
     Subtle,
@@ -41,14 +41,13 @@ pub enum TagStyle {
 pub struct Tag {
     /// Label text
     text: String,
-    /// Color
     /// The color the builder named, if it named one.
     ///
-    /// `None` is not the same as `Some(DARK_GRAY)`. While this was a plain
-    /// `Color`, naming the default explicitly was indistinguishable from
-    /// saying nothing, so a stylesheet outranked a builder that had spoken.
+    /// `None` is not the same as `Some(DARK_GRAY)`: a stylesheet's color
+    /// applies only over `None`.
     color: Option<Color>,
-    /// Text color (auto-calculated if not set)
+    /// Text color of a filled tag (the stylesheet's, else white, if not
+    /// set); the other styles draw the text in the tag's color
     text_color: Option<Color>,
     /// Style
     style: TagStyle,
@@ -110,7 +109,7 @@ impl Tag {
         self
     }
 
-    /// Make closable
+    /// Show a `×` after the text. The tag handles no input itself.
     pub fn closable(mut self) -> Self {
         self.closable = true;
         self
@@ -164,9 +163,10 @@ impl Tag {
         self
     }
 
-    /// Get effective colors
-    /// The builder's color if it moved off the initial value, else the
-    /// stylesheet's, else the initial - see [`RenderContext::color_or`].
+    /// Get effective colors (background, text)
+    ///
+    /// The builder's color if it named one, else the stylesheet's, else the
+    /// default.
     fn effective_colors(&self, ctx: &RenderContext) -> (Option<Color>, Color) {
         let color = self.color.unwrap_or_else(|| ctx.css_color(DARK_GRAY));
         let text_color = self
@@ -246,7 +246,6 @@ impl View for Tag {
             _ => (' ', ' '),
         };
 
-        // Render
         let mut x: u16 = 0;
 
         // Left padding/border

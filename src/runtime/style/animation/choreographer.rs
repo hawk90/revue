@@ -107,7 +107,7 @@ impl Choreographer {
             .unwrap_or(0.0)
     }
 
-    /// Check if a named animation is completed
+    /// Check if a named animation is completed (also `true` for an unknown name)
     pub fn is_completed(&self, name: &str) -> bool {
         if let Some(group) = self.groups.get(name) {
             return group.is_completed();

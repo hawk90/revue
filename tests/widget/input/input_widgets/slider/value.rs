@@ -219,9 +219,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // #1012: with max off the step grid, the top is the last grid value
-// =========================================================================
 
 #[test]
 fn slider_arrows_and_end_agree_at_the_top() {

@@ -39,7 +39,7 @@ pub struct A11yTestRunner {
     widgets: HashMap<String, AccessibleNode>,
     /// Widget IDs in the order they were first registered
     order: Vec<String>,
-    /// Announcements made during test
+    /// Announcements made during test (nothing adds to it)
     announcements: Vec<String>,
 }
 
@@ -354,6 +354,9 @@ impl A11yTestRunner {
     }
 
     /// Assert announcement was made
+    ///
+    /// Always panics: the runner records no announcements. Check
+    /// [`take_announcements`](crate::utils::take_announcements) instead.
     pub fn assert_announced(&self, expected_message: &str) {
         let found = self
             .announcements
@@ -367,7 +370,7 @@ impl A11yTestRunner {
         );
     }
 
-    /// Get all announcements made
+    /// Get all announcements made (always empty: the runner records none)
     pub fn announcements(&self) -> &[String] {
         &self.announcements
     }
@@ -454,37 +457,30 @@ fn calculate_contrast_ratio(fg: Color, bg: Color) -> f32 {
 /// Convenience macro for accessibility assertions
 #[macro_export]
 macro_rules! a11y_assert {
-    // Assert focus order
     (focus_order: $runner:expr, [$($expected:expr),* $(,)?]) => {
         $runner.assert_focus_order(&[$($expected),*])
     };
 
-    // Assert aria label
     (aria_label: $runner:expr, $widget:expr, $label:expr) => {
         $runner.assert_aria_label($widget, $label)
     };
 
-    // Assert role
     (role: $runner:expr, $widget:expr, $role:expr) => {
         $runner.assert_role($widget, $role)
     };
 
-    // Assert required
     (required: $runner:expr, $widget:expr) => {
         $runner.assert_required($widget)
     };
 
-    // Assert focusable
     (focusable: $runner:expr, $widget:expr) => {
         $runner.assert_focusable($widget)
     };
 
-    // Assert disabled
     (disabled: $runner:expr, $widget:expr) => {
         $runner.assert_disabled($widget)
     };
 
-    // Assert enabled
     (enabled: $runner:expr, $widget:expr) => {
         $runner.assert_enabled($widget)
     };
@@ -642,14 +638,14 @@ mod tests {
         let runner = A11yTestRunner::new();
         assert_eq!(runner.announcements().len(), 0);
 
-        // Since we can't easily make announcements, test the accessor
+        // The runner records no announcements, so there is nothing to compare
         let _ = runner.announcements();
     }
 
     #[test]
     fn test_a11y_test_runner_clear_announcements() {
         let mut runner = A11yTestRunner::new();
-        // Can't add announcements easily, so just test it doesn't panic
+        // Nothing to clear: only that it does not panic
         runner.clear_announcements();
         assert_eq!(runner.announcements().len(), 0);
     }

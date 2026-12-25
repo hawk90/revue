@@ -22,6 +22,6 @@ fn test_log_viewer_tail_auto_follow() {
     viewer.push("Line 2");
     viewer.push("Line 3");
 
-    // In tail mode, should auto-follow new entries
+    // Only checks that tail mode stays on, not which rows are shown
     assert!(viewer.is_tail_mode());
 }

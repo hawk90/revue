@@ -6,9 +6,7 @@ use revue::widget::{DropZone, DropZoneStyle};
 
 use super::{fg, render, row, symbol};
 
-// =========================================================================
 // Constructor
-// =========================================================================
 
 #[test]
 fn test_drop_zone_new_shows_placeholder() {
@@ -22,9 +20,7 @@ fn test_drop_zone_new_with_string_owned() {
     let buffer = render(&zone, 30, 3);
     assert!(row(&buffer, 1).contains("Owned text"));
 }
-// =========================================================================
 // Builders
-// =========================================================================
 
 #[test]
 fn test_drop_zone_border_color() {
@@ -94,9 +90,7 @@ fn test_drop_zone_builder_chain() {
     assert_eq!(symbol(&buffer, 1, 0), '╌');
     assert_eq!(fg(&buffer, 1, 0), Some(border));
 }
-// =========================================================================
 // StyledView
-// =========================================================================
 
 #[test]
 fn test_drop_zone_set_id() {
@@ -139,9 +133,7 @@ fn test_drop_zone_has_class_false() {
     let zone = DropZone::new("Test");
     assert!(!zone.has_class("active"));
 }
-// =========================================================================
 // WidgetState builders
-// =========================================================================
 
 #[test]
 fn test_drop_zone_focused() {
@@ -167,9 +159,7 @@ fn test_drop_zone_set_focused() {
     zone.set_focused(false);
     assert!(!zone.is_focused());
 }
-// =========================================================================
 // Integration
-// =========================================================================
 
 #[test]
 fn test_drop_zone_full_builder_chain() {

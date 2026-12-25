@@ -111,7 +111,6 @@ impl Gauge {
         let filled = (self.value * width as f64).round() as u16;
         let color = self.current_color(ctx);
 
-        // Draw bar
         for x in 0..width {
             let is_filled = x < filled;
             let ch = if is_filled { '█' } else { '░' };
@@ -128,7 +127,6 @@ impl Gauge {
             ctx.set(x, 0, cell);
         }
 
-        // Draw label inside
         if matches!(self.label_position, LabelPosition::Inside) {
             let label = self.get_label();
             let lw = display_width_u16(&label);
@@ -255,10 +253,9 @@ impl Gauge {
         tr.fg = Some(color);
         ctx.set(width - 1, 0, tr);
 
-        // Middle with label
         if area.height > 1 {
             // Cut to the `width - 2` cells between the borders, so the label
-            // never covers them; centered on the arc as before
+            // never covers them; centered on the arc
             let label = truncate_with_ellipsis(&self.get_label(), usize::from(width - 2));
             let lw = display_width_u16(&label);
             let label_x = (width.saturating_sub(lw)) / 2;
@@ -310,14 +307,9 @@ impl Gauge {
     fn render_circle(&self, ctx: &mut RenderContext) {
         let color = self.current_color(ctx);
 
-        // Braille-based circle approximation
-        // ⠀⢀⣴⣾⣿⣷⣦⡀⠀
-        // ⠀⣿⣿⣿⣿⣿⣿⣿⠀
-        // ⠀⠻⣿⣿⣿⣿⣿⠟⠀
-
         let label = self.get_label();
 
-        // Simple representation: (●●●○○) 60%, with fewer dots in an area
+        // (●●●○○) 60%, with fewer dots in an area
         // too narrow for five
         let Some(segments) = self.circle_dots(ctx.area.width) else {
             return;
@@ -452,7 +444,6 @@ impl View for Gauge {
             return;
         }
 
-        // Draw title if present
         let mut y_offset = 0u16;
         if let Some(ref title) = self.title {
             ctx.put_str_with(0, 0, title, area.width, |ch| {

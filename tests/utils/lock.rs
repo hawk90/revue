@@ -25,7 +25,6 @@ fn test_lock_or_recover_poisoned() {
     // Wait for the thread to panic
     let _ = handle.join();
 
-    // Should recover instead of panicking
     let guard = lock_or_recover(&mutex);
     assert_eq!(*guard, 42);
 }

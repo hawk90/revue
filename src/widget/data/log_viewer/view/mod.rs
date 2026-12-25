@@ -50,7 +50,7 @@ pub struct LogViewer {
     show_levels: bool,
     /// Show source/logger
     show_source: bool,
-    /// Word wrap enabled
+    /// Word wrap flag (not read when drawing)
     wrap: bool,
     /// Log parser configuration
     parser: LogParser,
@@ -156,13 +156,14 @@ impl LogViewer {
         self
     }
 
-    /// Enable/disable word wrap
+    /// Set the word wrap flag. It has no effect on drawing: a long message
+    /// is always cut at the edge.
     pub fn wrap(mut self, enable: bool) -> Self {
         self.wrap = enable;
         self
     }
 
-    /// Toggle word wrap
+    /// Toggle the word wrap flag (see [`wrap`](Self::wrap))
     pub fn toggle_wrap(&mut self) {
         self.wrap = !self.wrap;
     }
@@ -322,7 +323,7 @@ impl LogViewer {
         self.reveal_selected();
     }
 
-    /// Toggle expanded state of selected entry
+    /// Toggle the expanded flag of the selected entry (not drawn)
     pub fn toggle_selected_expanded(&mut self) {
         if let Some(idx) = self.selected_entry_index() {
             self.entries[idx].toggle_expanded();

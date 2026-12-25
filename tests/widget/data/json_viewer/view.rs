@@ -1,8 +1,5 @@
 //! JsonViewer rendering: empty input, the row layout and colors, a matrix
 //! over random documents and options, and the widget in a stack
-//!
-//! Only behavior that holds today is asserted. Open bugs (#860 speed, wide
-//! characters #974) stay with their issues.
 
 use proptest::prelude::*;
 use revue::layout::Rect;
@@ -35,9 +32,7 @@ fn column_of(buffer: &Buffer, y: u16, needle: char) -> Option<u16> {
 
 const DOC: &str = r#"{"s":"x","n":1,"b":true,"z":null,"o":{},"l":[]}"#;
 
-// =========================================================================
 // Empty input
-// =========================================================================
 
 #[test]
 fn test_json_viewer_empty_draws_nothing_at_any_size() {
@@ -86,9 +81,7 @@ fn test_json_viewer_scalar_root_is_one_row() {
     assert_eq!(row_text(&render(&viewer, 20, 3), 0), "42");
 }
 
-// =========================================================================
 // Edges: the row layout and colors
-// =========================================================================
 
 #[test]
 fn test_json_viewer_rows_show_key_and_value_of_each_type() {
@@ -184,9 +177,7 @@ fn test_json_viewer_line_number_gutter_grows_with_the_rows() {
     assert_eq!(row_text(&buffer, 0), "  1 ▼ [");
 }
 
-// =========================================================================
 // Matrix
-// =========================================================================
 
 #[derive(Debug, Clone)]
 enum Value {
@@ -317,9 +308,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // Cross-module
-// =========================================================================
 
 /// Inside a vstack with a sibling, through the stylesheet and DOM path: a
 /// plain row takes `background`, the selected row keeps its highlight, and
@@ -358,9 +347,7 @@ fn test_json_viewer_in_a_stack_with_a_stylesheet() {
     assert_eq!(buffer.get(29, 1).unwrap().bg, Some(paper), "plain row");
 }
 
-// =========================================================================
 // The view and the selection (#973, #975)
-// =========================================================================
 
 /// `render` worked the first row out from the selection each frame and
 /// dropped it, so moving up inside the view scrolled it

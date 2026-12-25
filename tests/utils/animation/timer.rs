@@ -38,7 +38,7 @@ fn test_timer_pause() {
     timer.start();
     timer.pause();
     assert!(!timer.is_running());
-    // Elapsed time may be zero on fast systems, which is valid
+    // No time need pass, so this checks nothing about the elapsed value
     let elapsed_before = timer.elapsed();
     assert!(elapsed_before >= Duration::ZERO);
 }
@@ -68,13 +68,12 @@ fn test_timer_restart() {
     timer.pause();
     timer.restart();
     assert!(timer.is_running());
-    // Cannot test private `paused` field - is_running() is sufficient
 }
 
 #[test]
 fn test_timer_elapsed() {
     let mut timer = Timer::from_millis(100);
-    timer.reset(); // Ensure clean state
+    timer.reset();
     timer.start();
     let elapsed = timer.elapsed();
     // Elapsed should be >= 0 and <= duration (may be 0 on fast systems)
@@ -157,5 +156,3 @@ fn test_timer_progress_eased() {
     let progress = timer.progress_eased(Easing::Linear);
     assert!((0.0..=1.0).contains(&progress));
 }
-
-// Removed test_timer_default_fields - it accessed private fields (elapsed_on_pause, paused)

@@ -37,10 +37,7 @@ fn render_rows(c: &Card, width: u16, height: u16) -> Vec<String> {
         .collect()
 }
 
-// =============================================================================
 // Constructor and Builder Tests
-// 생성자 및 빌더 테스트
-// =============================================================================
 
 #[test]
 fn test_card_new() {
@@ -77,7 +74,7 @@ fn test_card_title() {
 
 #[test]
 fn test_card_title_str() {
-    let title = "제목입니다"; // Korean title test
+    let title = "제목입니다";
     let c = Card::new().title(title);
     // Five wide characters take ten columns
     assert_eq!(render_rows(&c, 20, 10)[1], "│ 제목입니다       │");
@@ -97,7 +94,7 @@ fn test_card_subtitle() {
 
 #[test]
 fn test_card_subtitle_korean() {
-    let subtitle = "부제목입니다"; // Korean subtitle test
+    let subtitle = "부제목입니다";
     let c = Card::new().subtitle(subtitle);
     assert_eq!(render_rows(&c, 20, 10)[1], "│ 부제목입니다     │");
 }
@@ -164,10 +161,7 @@ fn test_card_all_sections() {
     );
 }
 
-// =============================================================================
 // Variant Tests
-// 변형 테스트
-// =============================================================================
 
 #[test]
 fn test_card_variant_outlined() {
@@ -188,7 +182,6 @@ fn test_card_variant_filled() {
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
-    // Filled variant should have background color
     let cell = buffer.get(1, 1).unwrap();
     assert_eq!(cell.bg, Some(Color::rgb(30, 30, 35)));
 }
@@ -245,10 +238,7 @@ fn test_card_all_variants() {
     }
 }
 
-// =============================================================================
 // Border Style Tests
-// 테두리 스타일 테스트
-// =============================================================================
 
 #[test]
 fn test_card_rounded() {
@@ -257,7 +247,6 @@ fn test_card_rounded() {
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
-    // Check rounded corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╭');
     assert_eq!(buffer.get(19, 0).unwrap().symbol, '╮');
     assert_eq!(buffer.get(0, 9).unwrap().symbol, '╰');
@@ -271,7 +260,6 @@ fn test_card_border_style() {
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
-    // Double border corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╔');
 }
 
@@ -296,10 +284,7 @@ fn test_card_flat_removes_border() {
     );
 }
 
-// =============================================================================
 // Color Tests
-// 색상 테스트
-// =============================================================================
 
 #[test]
 fn test_card_background_color() {
@@ -356,10 +341,7 @@ fn test_card_all_colors() {
     }
 }
 
-// =============================================================================
 // Collapsible Tests
-// 접기/펼치기 테스트
-// =============================================================================
 
 #[test]
 fn test_card_collapsible() {
@@ -409,7 +391,6 @@ fn test_card_toggle_not_collapsible() {
     assert!(c.is_expanded());
 
     c.toggle();
-    // Should remain expanded when not collapsible
     assert!(c.is_expanded());
 }
 
@@ -431,10 +412,7 @@ fn test_card_collapse() {
     assert!(!c.is_expanded());
 }
 
-// =============================================================================
 // Keyboard Handling Tests
-// 키보드 처리 테스트
-// =============================================================================
 
 #[test]
 fn test_card_handle_key_enter() {
@@ -505,10 +483,7 @@ fn test_card_handle_key_unknown() {
     assert!(!c.handle_key(&Key::Down));
 }
 
-// =============================================================================
 // Padding Tests
-// 패딩 테스트
-// =============================================================================
 
 #[test]
 fn test_card_padding() {
@@ -557,10 +532,7 @@ fn test_card_padding_large() {
     );
 }
 
-// =============================================================================
 // Clickable Tests
-// 클릭 가능 테스트
-// =============================================================================
 
 #[test]
 fn test_card_clickable() {
@@ -596,10 +568,7 @@ fn test_card_not_clickable_default() {
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::rgb(60, 60, 70)));
 }
 
-// =============================================================================
 // Rendering Tests
-// 렌더링 테스트
-// =============================================================================
 
 #[test]
 fn test_card_render_basic() {
@@ -610,7 +579,6 @@ fn test_card_render_basic() {
     let c = Card::new();
     c.render(&mut ctx);
 
-    // Check border corners for outlined variant (default)
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
     assert_eq!(buffer.get(19, 0).unwrap().symbol, '┐');
     assert_eq!(buffer.get(0, 9).unwrap().symbol, '└');
@@ -626,11 +594,9 @@ fn test_card_render_with_title() {
     let c = Card::new().title("Test Card");
     c.render(&mut ctx);
 
-    // Should still have border corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
     assert_eq!(buffer.get(19, 0).unwrap().symbol, '┐');
 
-    // Check title appears in first row
     let first_row: String = (0..20)
         .map(|x| buffer.get(x, 1).map(|c| c.symbol).unwrap_or(' '))
         .collect();
@@ -643,13 +609,12 @@ fn test_card_render_with_korean_title() {
     let area = Rect::new(0, 0, 20, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    let c = Card::new().title("테스트 카드"); // "Test Card" in Korean
+    let c = Card::new().title("테스트 카드");
     c.render(&mut ctx);
 
-    // Check border corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
 
-    // Title should appear (even with Korean characters)
+    // Either of two of its glyphs is enough
     let first_row: String = (0..20)
         .map(|x| buffer.get(x, 1).map(|c| c.symbol).unwrap_or(' '))
         .collect();
@@ -665,7 +630,6 @@ fn test_card_render_with_title_and_subtitle() {
     let c = Card::new().title("Title").subtitle("Subtitle");
     c.render(&mut ctx);
 
-    // Check border
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
     // The title is bold and white, the subtitle below it gray and plain
     let title = buffer.get(2, 1).unwrap();
@@ -685,7 +649,7 @@ fn test_card_render_with_body() {
     let c = Card::new().title("Title").body(Text::new("Body content"));
     c.render(&mut ctx);
 
-    // Should have separator between title and body
+    // The separator between the title and the body
     assert_eq!(buffer.get(0, 2).unwrap().symbol, '├');
 }
 
@@ -715,7 +679,6 @@ fn test_card_render_rounded_border() {
     let c = Card::new().rounded().title("Rounded");
     c.render(&mut ctx);
 
-    // Check rounded corners
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╭');
     assert_eq!(buffer.get(19, 0).unwrap().symbol, '╮');
     assert_eq!(buffer.get(0, 9).unwrap().symbol, '╰');
@@ -731,7 +694,7 @@ fn test_card_render_flat_variant() {
     let c = Card::new().flat().title("Flat");
     c.render(&mut ctx);
 
-    // Flat variant should not have border corners
+    // Only this corner is checked
     assert_ne!(buffer.get(0, 0).unwrap().symbol, '┌');
 }
 
@@ -744,7 +707,6 @@ fn test_card_render_filled_variant() {
     let c = Card::new().filled().title("Filled");
     c.render(&mut ctx);
 
-    // Should have background color
     let cell = buffer.get(1, 1).unwrap();
     assert_eq!(cell.bg, Some(Color::rgb(30, 30, 35)));
 }
@@ -824,7 +786,6 @@ fn test_card_render_collapsible_expanded() {
         .body(Text::new("Body content"));
     c.render(&mut ctx);
 
-    // Should show collapse icon (▼) when expanded
     let first_row: String = (0..20)
         .map(|x| buffer.get(x, 1).map(|c| c.symbol).unwrap_or(' '))
         .collect();
@@ -844,7 +805,6 @@ fn test_card_render_collapsible_collapsed() {
         .body(Text::new("Body content"));
     c.render(&mut ctx);
 
-    // Should show expand icon (▶) when collapsed
     let first_row: String = (0..20)
         .map(|x| buffer.get(x, 1).map(|c| c.symbol).unwrap_or(' '))
         .collect();
@@ -863,18 +823,13 @@ fn test_card_render_with_custom_colors() {
         .title_color(Color::GREEN);
     c.render(&mut ctx);
 
-    // Check border color
     let top_left = buffer.get(0, 0).unwrap();
     assert_eq!(top_left.fg, Some(Color::RED));
     assert_eq!(buffer.get(19, 9).unwrap().fg, Some(Color::RED));
-    // and the title's
     assert_eq!(buffer.get(2, 1).unwrap().fg, Some(Color::GREEN));
 }
 
-// =============================================================================
 // CSS/Styling Tests
-// CSS/스타일링 테스트
-// =============================================================================
 
 #[test]
 fn test_card_css_id() {
@@ -911,10 +866,7 @@ fn test_card_styled_view_methods() {
     assert!(!c.has_class("selected"));
 }
 
-// =============================================================================
 // Edge Cases Tests
-// 엣지 케이스 테스트
-// =============================================================================
 
 #[test]
 fn test_card_too_small_area() {
@@ -985,7 +937,6 @@ fn test_card_multiple_chained_builders() {
     let area = Rect::new(0, 0, 30, 10);
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
-    // Should render with rounded corners and shadow
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '╭');
     let row = |y: u16| -> String { (0..30).map(|x| buffer.get(x, y).unwrap().symbol).collect() };
     assert_eq!(row(0), "╭───────────────────────────╮ ");
@@ -1010,7 +961,6 @@ fn test_card_disabled_keyboard() {
     let mut c = Card::new().collapsible(true).disabled(true);
     assert!(c.is_disabled());
 
-    // Should not handle keys when disabled
     assert!(!c.handle_key(&Key::Enter));
     assert!(!c.handle_key(&Key::Char(' ')));
 }

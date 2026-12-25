@@ -21,19 +21,14 @@ fn cols(text: &str) -> u16 {
     display_width(text) as u16
 }
 
-// =============================================================================
 // Demo App
-// =============================================================================
 
 struct DragDropDemo {
-    // Sortable list items
     tasks: Vec<String>,
     // Drop zone received items
     completed: Vec<String>,
     trash: Vec<String>,
-    // Selected tab
     active_tab: usize,
-    // Status message
     status: String,
 }
 
@@ -74,7 +69,6 @@ impl DragDropDemo {
                 true
             }
             Key::Char('r') => {
-                // Reset demo
                 *self = Self::new();
                 self.status = "Demo reset!".to_string();
                 true
@@ -258,9 +252,7 @@ impl DragDropDemo {
     }
 }
 
-// =============================================================================
 // Sortable List Demo (separate view for API showcase)
-// =============================================================================
 
 struct SortableDemo {
     items: Vec<String>,
@@ -290,7 +282,7 @@ impl View for SortableDemo {
             .selected_color(Color::CYAN)
             .handles(true);
 
-        // For the demo, we'll render a simulated view
+        // The list above is not rendered; this view imitates it
         let view = vstack()
             .gap(1)
             .child_sized(Text::new("SortableList API Demo").bold(), 1)
@@ -321,9 +313,7 @@ impl View for SortableDemo {
     }
 }
 
-// =============================================================================
 // DropZone Demo (separate view for API showcase)
-// =============================================================================
 
 struct DropZoneDemo {
     dropped_items: Vec<String>,
@@ -343,7 +333,7 @@ impl View for DropZoneDemo {
         // This demonstrates the DropZone widget API
         let _dropzone = DropZone::new("Drop items here").accepts(&["text", "file", "list_item"]);
 
-        // For the demo, we'll render a simulated view
+        // The zone above is not rendered; this view imitates it
         let view = vstack()
             .gap(1)
             .child_sized(Text::new("DropZone API Demo").bold(), 1)
@@ -368,12 +358,9 @@ impl View for DropZoneDemo {
     }
 }
 
-// =============================================================================
 // DragContext Demo (manual drag API showcase)
-// =============================================================================
 
 fn demonstrate_drag_context_api() {
-    // Create a drag context
     let mut ctx = DragContext::new();
 
     // Start a drag operation with text data
@@ -424,9 +411,7 @@ fn demonstrate_drag_context_api() {
     let _custom_data = DragData::new("custom", custom).with_label("My Item");
 }
 
-// =============================================================================
 // Main
-// =============================================================================
 
 pub fn main() -> Result<()> {
     println!("🎯 Drag & Drop Example");

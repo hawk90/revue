@@ -1,6 +1,7 @@
 //! File tree widget for file system navigation
 //!
-//! Provides a tree view for browsing directories and files.
+//! Provides a tree view for browsing directories and files. The widget does
+//! not read the file system: the app gives it the entries.
 
 mod render;
 mod types;
@@ -32,7 +33,7 @@ pub struct FileTree {
     pub(crate) show_sizes: bool,
     /// Show icons
     pub(crate) show_icons: bool,
-    /// Use simple (ASCII) icons
+    /// Use simple one-column icons
     pub(crate) simple_icons: bool,
     /// Use natural sorting (e.g., file2 < file10)
     pub(crate) natural_sort: bool,
@@ -102,7 +103,7 @@ impl FileTree {
         self
     }
 
-    /// Use simple ASCII icons
+    /// Use simple one-column icons (`▸`, `→`, …) instead of emoji
     pub fn simple_icons(mut self, simple: bool) -> Self {
         self.simple_icons = simple;
         self
@@ -284,7 +285,7 @@ impl FileTree {
     }
 
     /// Collapse the selected directory, or select its parent when it is not
-    /// an expanded directory (#967: Left used to expand)
+    /// an expanded directory (#967)
     fn collapse_or_go_to_parent(&mut self) {
         let rows = self.visible_rows();
         let Some((place, entry)) = rows.get(self.selected_index()) else {
@@ -399,7 +400,7 @@ pub fn dir_entry(name: impl Into<String>, path: impl Into<PathBuf>) -> FileEntry
     FileEntry::directory(name, path)
 }
 
-// KEEP HERE - Private implementation tests (all tests access private fields: name, path, file_type, size, etc.)
+// In src, not tests/: `visible_entries` and `selected_index` are private to the crate
 
 #[cfg(test)]
 mod tests {
@@ -409,9 +410,7 @@ mod tests {
     use crate::widget::theme::DISABLED_FG;
     use crate::widget::traits::{RenderContext, View};
 
-    // =========================================================================
     // FileType tests
-    // =========================================================================
 
     #[test]
     fn test_file_type_icon() {
@@ -442,9 +441,7 @@ mod tests {
         assert!(hidden_color == DISABLED_FG);
     }
 
-    // =========================================================================
     // FileEntry constructor tests
-    // =========================================================================
 
     #[test]
     fn test_file_entry_new() {
@@ -540,9 +537,7 @@ mod tests {
         assert!(!file.is_dir());
     }
 
-    // =========================================================================
     // FileEntry toggle tests
-    // =========================================================================
 
     #[test]
     fn test_file_entry_toggle_directory() {
@@ -565,9 +560,7 @@ mod tests {
         assert!(!file.expanded); // Files don't toggle
     }
 
-    // =========================================================================
     // FileEntry visible_entries tests
-    // =========================================================================
 
     #[test]
     fn test_file_entry_visible_entries_leaf() {
@@ -606,9 +599,7 @@ mod tests {
         assert_eq!(visible.len(), 3); // root, level1, deep.txt
     }
 
-    // =========================================================================
     // FileEntry format_size tests
-    // =========================================================================
 
     #[test]
     fn test_format_size_bytes() {
@@ -646,9 +637,7 @@ mod tests {
         assert_eq!(entry.format_size(), "");
     }
 
-    // =========================================================================
     // FileTree constructor tests
-    // =========================================================================
 
     #[test]
     fn test_file_tree_new() {
@@ -736,10 +725,7 @@ mod tests {
         assert!(!tree.dirs_first);
     }
 
-    // =========================================================================
     // FileTree visibility tests
-    // =========================================================================
-    // KEEP HERE: accesses private fields (tree.visible_entries())
 
     #[test]
     fn test_file_tree_visible_entries_empty() {
@@ -801,10 +787,7 @@ mod tests {
         assert_eq!(entries.len(), 1); // .gitignore filtered out
     }
 
-    // =========================================================================
     // FileTree sorting tests
-    // =========================================================================
-    // KEEP HERE: accesses private fields (tree.visible_entries())
 
     #[test]
     fn test_natural_sort() {
@@ -879,9 +862,7 @@ mod tests {
         assert_eq!(names, vec!["src", "target", "file2.txt", "file10.txt"]);
     }
 
-    // =========================================================================
     // FileTree selection tests
-    // =========================================================================
 
     #[test]
     fn test_file_tree_selected_entry() {
@@ -910,9 +891,7 @@ mod tests {
         assert!(tree.selected_path().is_none());
     }
 
-    // =========================================================================
     // FileTree navigation tests
-    // =========================================================================
 
     #[test]
     fn test_navigation() {
@@ -969,10 +948,7 @@ mod tests {
         assert_eq!(tree.selected_index(), 0);
     }
 
-    // =========================================================================
     // FileTree expand/collapse tests
-    // =========================================================================
-    // KEEP HERE: accesses private fields (tree.visible_entries())
 
     #[test]
     fn test_toggle_selected_directory() {
@@ -1060,10 +1036,7 @@ mod tests {
         assert_eq!(tree.visible_entries().len(), 3);
     }
 
-    // =========================================================================
     // FileTree key handling tests
-    // =========================================================================
-    // KEEP HERE: accesses private fields (tree.visible_entries())
 
     #[test]
     fn test_handle_key_up() {
@@ -1193,9 +1166,7 @@ mod tests {
         assert!(!tree.handle_key(&Key::Char('x')));
     }
 
-    // =========================================================================
     // FileTree rendering tests
-    // =========================================================================
 
     #[test]
     fn test_render() {
@@ -1319,9 +1290,7 @@ mod tests {
         tree.render(&mut ctx);
     }
 
-    // =========================================================================
     // Helper function tests
-    // =========================================================================
 
     #[test]
     fn test_file_tree_helper() {
@@ -1341,10 +1310,7 @@ mod tests {
         assert!(dir.is_dir());
     }
 
-    // =========================================================================
     // Edge case tests
-    // =========================================================================
-    // KEEP HERE: accesses private fields (tree.visible_entries())
 
     #[test]
     fn test_file_entry_with_symlink() {

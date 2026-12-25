@@ -313,9 +313,7 @@ fn accordion_selection_stays_on_its_section_when_one_above_is_removed() {
     assert_eq!(acc.selected(), 0, "B is now at 0");
 }
 
-// ---------------------------------------------------------------------------
 // A border from the stylesheet (#883)
-// ---------------------------------------------------------------------------
 
 /// Draw `acc` with `style` as its computed style.
 fn draw_styled(acc: &Accordion, style: &revue::style::Style, w: u16, h: u16) -> Buffer {

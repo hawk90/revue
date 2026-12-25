@@ -88,19 +88,16 @@ impl Command {
             return Some(FuzzyMatch::new(0, vec![]));
         }
 
-        // Try fuzzy match on label
         if let Some(m) = fuzzy_match(query, &self.label) {
             return Some(m);
         }
 
-        // Try match on description
         if let Some(ref desc) = self.description {
             if let Some(m) = fuzzy_match(query, desc) {
                 return Some(m);
             }
         }
 
-        // Try match on category
         if let Some(ref cat) = self.category {
             if let Some(m) = fuzzy_match(query, cat) {
                 return Some(m);
@@ -124,12 +121,10 @@ impl Command {
 
         let mut score = 0;
 
-        // Use fuzzy match score
         if let Some(m) = fuzzy_match(query, &self.label) {
             score += m.score;
         }
 
-        // Bonus for pinned/recent
         if self.pinned {
             score += 50;
         }

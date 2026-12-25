@@ -74,9 +74,7 @@ fn test_center_width() {
     assert_eq!(box_width(&render(&c, 80, 10), (0, 0)), 20, "minimum is 20");
 }
 
-// =========================================================================
 // Placement, sizes and a model of the stacking
-// =========================================================================
 
 #[test]
 fn test_center_zero_areas_and_offset() {
@@ -325,9 +323,8 @@ fn test_notification_box_four_columns_wide() {
 }
 
 /// Growing up from the bottom, a box with no room above the last one is left
-/// out: it was pinned at row 0 and drawn over the box below it (#1048,
-/// moved from #884). Growing down, a box past the bottom is left out, as
-/// before.
+/// out: it was pinned at row 0 and drawn over the box below it (#1048).
+/// Growing down, a box past the bottom is left out.
 #[test]
 fn test_notification_stack_leaves_out_the_boxes_that_do_not_fit() {
     for position in [

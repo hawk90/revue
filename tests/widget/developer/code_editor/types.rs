@@ -35,7 +35,7 @@ fn test_editor_config_custom() {
     };
 
     let editor = CodeEditor::new().config(config);
-    // Config is applied - we can't easily verify internals but it shouldn't panic
+    // Only must not panic; that the config is used is not checked
     assert_eq!(editor.line_count(), 1);
 }
 
@@ -84,7 +84,7 @@ fn test_detect_language_rust() {
     let editor = CodeEditor::new()
         .content("fn main() {}")
         .detect_language("main.rs");
-    // Language should be detected (can't easily verify, but shouldn't panic)
+    // Only that the content is kept; the detected language is not checked
     assert_eq!(editor.get_content(), "fn main() {}");
 }
 

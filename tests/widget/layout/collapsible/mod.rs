@@ -34,9 +34,7 @@ fn blank(buffer: &Buffer) -> bool {
     })
 }
 
-// =============================================================================
 // Constructor Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_new() {
@@ -59,9 +57,7 @@ fn test_collapsible_helper() {
     assert_eq!(c.height(), 1);
 }
 
-// =============================================================================
 // Builder Methods Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_content() {
@@ -133,7 +129,6 @@ fn test_collapsible_icons() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
 
-    // Check custom collapsed icon
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '[');
 }
 
@@ -146,7 +141,6 @@ fn test_collapsible_icons_custom() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
 
-    // Check custom collapsed icon
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '+');
 
     let c2 = Collapsible::new("Info").icons('•', '◦').expanded(true);
@@ -155,7 +149,6 @@ fn test_collapsible_icons_custom() {
     let mut ctx2 = RenderContext::new(&mut buffer2, area);
     c2.render(&mut ctx2);
 
-    // Check custom expanded icon
     assert_eq!(buffer2.get(0, 0).unwrap().symbol, '◦');
 }
 
@@ -168,7 +161,6 @@ fn test_collapsible_header_colors() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
 
-    // Check header color applied
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::CYAN));
 }
 
@@ -181,7 +173,6 @@ fn test_collapsible_header_colors_no_bg() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
 
-    // Check header foreground color
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::WHITE));
 }
 
@@ -198,7 +189,6 @@ fn test_collapsible_content_colors() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
 
-    // Check content color applied at content line
     assert_eq!(buffer.get(2, 1).unwrap().fg, Some(Color::YELLOW));
 }
 
@@ -215,7 +205,6 @@ fn test_collapsible_content_colors_no_bg() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
 
-    // Check content color
     assert_eq!(
         buffer.get(2, 1).unwrap().fg,
         Some(Color::rgb(128, 128, 128))
@@ -234,7 +223,6 @@ fn test_collapsible_border() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
 
-    // Check border present
     assert_eq!(buffer.get(0, 1).unwrap().symbol, '│');
 }
 
@@ -250,7 +238,6 @@ fn test_collapsible_no_border() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
 
-    // Check no border
     assert_ne!(buffer.get(0, 1).unwrap().symbol, '│');
 }
 
@@ -267,7 +254,6 @@ fn test_collapsible_border_color() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
 
-    // Check border color
     assert_eq!(buffer.get(0, 1).unwrap().fg, Some(Color::RED));
 }
 
@@ -290,17 +276,12 @@ fn test_collapsible_builder_chain() {
     let mut ctx = RenderContext::new(&mut buffer, area);
     c.render(&mut ctx);
 
-    // Check custom icon
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ']');
-    // Check header color
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::CYAN));
-    // Check border color
     assert_eq!(buffer.get(0, 1).unwrap().fg, Some(Color::GREEN));
 }
 
-// =============================================================================
 // Toggle Methods Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_toggle() {
@@ -378,9 +359,7 @@ fn test_collapsible_set_expanded_same_value() {
     assert!(c.is_expanded());
 }
 
-// =============================================================================
 // Height Query Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_height_collapsed() {
@@ -436,9 +415,7 @@ fn test_collapsible_height_many_lines() {
     assert_eq!(c.height(), 22);
 }
 
-// =============================================================================
 // Key Handling Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_handle_key_enter() {
@@ -548,9 +525,7 @@ fn test_collapsible_handle_key_multiple_toggles() {
     }
 }
 
-// =============================================================================
 // Render Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_render_collapsed() {
@@ -561,9 +536,7 @@ fn test_collapsible_render_collapsed() {
     let c = Collapsible::new("Click to expand");
     c.render(&mut ctx);
 
-    // Check icon at position 0
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '▶');
-    // Check title starts at position 2
     assert_eq!(buffer.get(2, 0).unwrap().symbol, 'C');
 }
 
@@ -579,11 +552,8 @@ fn test_collapsible_render_expanded_with_border() {
         .border(true);
     c.render(&mut ctx);
 
-    // Check expanded icon
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '▼');
-    // Check left border
     assert_eq!(buffer.get(0, 1).unwrap().symbol, '│');
-    // Check bottom corner
     assert_eq!(buffer.get(0, 2).unwrap().symbol, '└');
 }
 
@@ -599,9 +569,7 @@ fn test_collapsible_render_expanded_without_border() {
         .border(false);
     c.render(&mut ctx);
 
-    // Check expanded icon
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '▼');
-    // No border at content start
     assert_ne!(buffer.get(0, 1).unwrap().symbol, '│');
 }
 
@@ -617,13 +585,10 @@ fn test_collapsible_render_multiple_lines() {
         .border(true);
     c.render(&mut ctx);
 
-    // Check icon
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '▼');
-    // Check borders for each line
     assert_eq!(buffer.get(0, 1).unwrap().symbol, '│');
     assert_eq!(buffer.get(0, 2).unwrap().symbol, '│');
     assert_eq!(buffer.get(0, 3).unwrap().symbol, '│');
-    // Check bottom border
     assert_eq!(buffer.get(0, 4).unwrap().symbol, '└');
 }
 
@@ -638,7 +603,6 @@ fn test_collapsible_render_custom_icons() {
         .expanded(true);
     c.render(&mut ctx);
 
-    // Check custom expanded icon
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ']');
 }
 
@@ -656,9 +620,7 @@ fn test_collapsible_render_with_colors() {
         .border_color(Color::GREEN);
     c.render(&mut ctx);
 
-    // Check icon color
     assert_eq!(buffer.get(0, 0).unwrap().fg, Some(Color::CYAN));
-    // Check border color
     assert_eq!(buffer.get(0, 1).unwrap().fg, Some(Color::GREEN));
 }
 
@@ -671,7 +633,6 @@ fn test_collapsible_render_focused() {
     let c = Collapsible::new("Focused").focused(true);
     c.render(&mut ctx);
 
-    // Check that focused icon has BOLD modifier
     let icon_cell = buffer.get(0, 0).unwrap();
     assert!(icon_cell.modifier.contains(revue::render::Modifier::BOLD));
 }
@@ -685,7 +646,6 @@ fn test_collapsible_render_disabled() {
     let c = Collapsible::new("Disabled").disabled(true);
     c.render(&mut ctx);
 
-    // Check disabled color (gray)
     assert_eq!(
         buffer.get(0, 0).unwrap().fg,
         Some(Color::rgb(100, 100, 100))
@@ -701,7 +661,7 @@ fn test_collapsible_render_small_area() {
     let c = Collapsible::new("Small").content("Test").expanded(true);
     c.render(&mut ctx);
 
-    // Should not panic and should render something
+    // Only the icon is checked
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '▼');
 }
 
@@ -792,9 +752,7 @@ fn test_collapsible_render_empty_content() {
     assert_eq!(row(&buffer, 2), "");
 }
 
-// =============================================================================
 // CSS/Styling Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_css_id() {
@@ -881,9 +839,7 @@ fn test_collapsible_duplicate_class_not_added() {
     assert!(classes.contains(&"test".to_string()));
 }
 
-// =============================================================================
 // Meta and Debug Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_meta() {
@@ -899,24 +855,19 @@ fn test_collapsible_meta() {
     assert!(meta.classes.contains("info"));
 }
 
-// =============================================================================
 // Integration Tests
-// =============================================================================
 
 #[test]
 fn test_collapsible_full_expand_collapse_cycle() {
     let mut c = Collapsible::new("Cycle").content("Test content");
 
-    // Initial state
     assert!(!c.is_expanded());
     assert_eq!(c.height(), 1);
 
-    // Expand
     c.expand();
     assert!(c.is_expanded());
     assert_eq!(c.height(), 3); // 1 + 1 + 1 with border
 
-    // Collapse
     c.collapse();
     assert!(!c.is_expanded());
     assert_eq!(c.height(), 1);
@@ -926,19 +877,15 @@ fn test_collapsible_full_expand_collapse_cycle() {
 fn test_collapsible_keyboard_navigation() {
     let mut c = Collapsible::new("Navigation").content("Content");
 
-    // Expand with Enter
     assert!(c.handle_key(&Key::Enter));
     assert!(c.is_expanded());
 
-    // Collapse with Left
     assert!(c.handle_key(&Key::Left));
     assert!(!c.is_expanded());
 
-    // Expand with Right
     assert!(c.handle_key(&Key::Right));
     assert!(c.is_expanded());
 
-    // Toggle with Space
     assert!(c.handle_key(&Key::Char(' ')));
     assert!(!c.is_expanded());
 }
@@ -962,20 +909,16 @@ fn test_collapsible_builder_with_all_options() {
 
     c.render(&mut ctx);
 
-    // Verify rendering
     assert_eq!(buffer.get(0, 0).unwrap().symbol, ']');
     assert_eq!(buffer.get(0, 1).unwrap().symbol, '│');
 
-    // Verify state
     assert!(c.is_expanded());
     assert_eq!(c.height(), 5);
     assert_eq!(View::id(&c), Some("complete"));
     assert!(c.has_class("test-widget"));
 }
 
-// =============================================================================
 // Edge Cases
-// =============================================================================
 
 #[test]
 fn test_collapsible_empty_title() {
@@ -1071,7 +1014,6 @@ fn test_collapsible_render_expanded_icon() {
     let area = Rect::new(0, 0, 20, 3);
     let mut ctx = RenderContext::new(&mut buffer, area);
 
-    // Collapsed shows collapsed icon
     let c1 = Collapsible::new("Test").icons('+', '-');
     c1.render(&mut ctx);
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '+');
@@ -1079,12 +1021,9 @@ fn test_collapsible_render_expanded_icon() {
     let mut buffer2 = Buffer::new(20, 3);
     let mut ctx2 = RenderContext::new(&mut buffer2, area);
 
-    // Expanded shows expanded icon
     let c2 = Collapsible::new("Test").icons('+', '-').expanded(true);
     c2.render(&mut ctx2);
     assert_eq!(buffer2.get(0, 0).unwrap().symbol, '-');
 }
-
-// =============================================================================
 
 mod view;

@@ -56,9 +56,7 @@ fn highlighted_rows(buffer: &Buffer) -> Vec<u16> {
         .collect()
 }
 
-// =========================================================================
 // Empty input
-// =========================================================================
 
 #[test]
 fn test_log_viewer_empty_renders_the_message_at_any_size() {
@@ -131,9 +129,7 @@ fn test_log_viewer_zero_size_areas_with_entries() {
     }
 }
 
-// =========================================================================
 // Edges: the column layout
-// =========================================================================
 
 /// Every column on: line number right-aligned in 5, a space, the bookmark
 /// in 2, the timestamp as wide as the widest and a space (#1667), the level
@@ -502,8 +498,6 @@ fn test_log_viewer_search_highlights_the_matched_characters() {
     assert!((0..30).all(|x| buffer.get(x, 1).unwrap().bg != Some(Color::YELLOW)));
 }
 
-/// The messages on each row of a `bare()` viewer drawn `width` wide: the
-/// six cells after the bookmark column, clear of the right-hand markers
 /// `load` keeps the last `max_entries` lines, as `push` does (#1554)
 #[test]
 fn test_log_viewer_load_keeps_the_last_max_entries() {
@@ -550,6 +544,8 @@ fn test_log_viewer_load_keeps_the_last_max_entries() {
     assert_eq!(messages(&viewer, 30, 3), ["l2", "l3", ""]);
 }
 
+/// The messages on each row of a `bare()` viewer drawn `width` wide: the
+/// six cells after the bookmark column, clear of the right-hand markers
 fn messages(viewer: &LogViewer, width: u16, height: u16) -> Vec<String> {
     let buffer = render(viewer, width, height);
     (0..height)
@@ -563,9 +559,7 @@ fn numbered(viewer: &mut LogViewer, n: usize) {
     }
 }
 
-// =========================================================================
 // Scrolling and selection (#858, #973, #975)
-// =========================================================================
 
 /// Tail mode used to scroll to the last entry and draw it alone on the top
 /// row (#858).
@@ -702,9 +696,7 @@ fn test_log_viewer_entries_from_push_entry_render_their_fields() {
     assert_eq!(cells(&buffer, 25, 0, 10), "slow reply");
 }
 
-// =========================================================================
 // Matrix
-// =========================================================================
 
 fn line() -> impl Strategy<Value = String> {
     prop_oneof![
@@ -845,9 +837,7 @@ proptest! {
     }
 }
 
-// =========================================================================
 // Cross-module
-// =========================================================================
 
 /// Inside a vstack with a sibling, through the stylesheet and DOM path: the
 /// viewer draws its rows in its own box, given by the stylesheet, and the

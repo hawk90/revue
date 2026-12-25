@@ -43,9 +43,7 @@ fn corner(h: &PipelineHarness) -> char {
     h.buffer().get(0, 0).map(|c| c.symbol).unwrap_or(' ')
 }
 
-// ---------------------------------------------------------------------------
 // border-style
-// ---------------------------------------------------------------------------
 
 #[test]
 fn the_default_border_is_a_single_line() {
@@ -97,9 +95,7 @@ fn the_border_shorthand_reaches_the_screen() {
     assert_eq!(corner(&h), '╔');
 }
 
-// ---------------------------------------------------------------------------
 // border-color
-// ---------------------------------------------------------------------------
 
 #[test]
 fn border_color_reaches_the_screen() {
@@ -147,9 +143,7 @@ fn the_builders_color_still_wins() {
     assert_ne!(h.buffer().get(0, 0).and_then(|c| c.fg), Some(RED));
 }
 
-// ---------------------------------------------------------------------------
 // Scope
-// ---------------------------------------------------------------------------
 
 #[test]
 fn it_is_inert_without_dom_from_render() {
