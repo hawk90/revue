@@ -162,10 +162,9 @@ impl FileEntry {
         entries
     }
 
-    /// Get all visible entries mutably
+    /// This entry only, never its expanded children; use
+    /// [`visible_entries`](Self::visible_entries) to read them all. Removed in 4.0 (#801).
     pub fn visible_entries_mut(&mut self) -> Vec<&mut FileEntry> {
-        // We need to handle this carefully to avoid borrow issues
-        // For now, just return a simple implementation
         vec![self]
     }
 

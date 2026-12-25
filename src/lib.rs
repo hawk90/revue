@@ -265,7 +265,7 @@ pub use runtime::{dom, event, layout, render, style};
 pub mod state;
 pub use state::{patterns, plugin, reactive, tasks, worker};
 
-// Other modules (keep at root for now)
+// Other modules
 pub mod a11y;
 pub mod devtools;
 pub mod query;

@@ -240,7 +240,6 @@
 //! ```
 
 mod breadcrumb;
-// Note: calendar moved to data/calendar
 mod callout;
 mod canvas;
 mod command_palette;
@@ -255,7 +254,6 @@ mod filepicker;
 mod form;
 #[cfg(feature = "image")]
 mod image;
-// Input widgets (moved to input/input_widgets/)
 #[path = "input/input_widgets/mod.rs"]
 pub mod input_widgets;
 mod layout;
@@ -278,7 +276,6 @@ mod streamline;
 pub mod syntax; // Syntax highlighting module
 pub mod theme;
 mod theme_picker;
-// Note: timer moved to data/timer
 pub mod traits;
 mod transition;
 pub mod validation;

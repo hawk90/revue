@@ -193,70 +193,22 @@ impl<T: Send + 'static> WorkerHandle<T> {
 
             // Simple polling executor with exponential backoff
             //
-            // SAFETY & CONTRACT VIOLATION WORKAROUND:
-            //
-            // This code constructs a Waker from a null pointer, which appears to violate
-            // the Rust contract for Waker creation. However, this is safe in this specific
-            // context because:
-            //
-            // 1. **No Data Requirement**: The RawWakerVTable functions don't actually use
-            //    the pointer value - they're all no-ops that ignore the parameter.
-            //
-            // 2. **No Wake Operations**: We never call wake() or wake_by_ref() on this waker.
-            //    The polling executor continuously polls in a loop rather than waiting for
-            //    wake notifications.
-            //
-            // 3. **Only Safe Operations Called**: The only vtable methods ever invoked are:
-            //    - clone(): Creates a new RawWaker with the same null pointer (safe)
-            //    - drop(): No-op, no resources to clean up (safe)
-            //
-            // 4. **Context Usage Only**: The waker is only used to create a Context, which
-            //    is passed to Future::poll(). The futures we poll never attempt to wake
-            //    themselves (they're designed for polling executors).
-            //
-            // 5. **Fallback Code Path**: This is only executed when the "async" feature is
-            //    disabled. When async is enabled, the proper tokio runtime with valid wakers
-            //    is used instead.
-            //
-            // **WHY NULL POINTER?**
-            // Using null() is intentional and safe because:
-            // - No memory is being pointed to
-            // - No dereferencing occurs
-            // - The pointer value is irrelevant to the vtable functions
-            // - Alternative approaches (e.g., pointing to dummy data) would be misleading
-            //
-            // **POTENTIAL ISSUES:**
-            // - If a future attempts to call wake() on this waker, it will do nothing
-            // - This is acceptable for polling executors where continuous polling is expected
-            // - Futures designed for wake-based notification may not work correctly
-            //
-            // **TESTING:**
-            // This code path is tested by:
-            // - test_polling_executor_no_async: Basic future polling
-            // - test_polling_executor_with_async_fn: Async function execution
-            // - test_polling_executor_panic_handling: Panic recovery
+            // The waker does nothing: the loop below polls again after each sleep,
+            // so a future that calls wake() is polled at the next round anyway.
             static VTABLE: RawWakerVTable = RawWakerVTable::new(
-                // clone: Create a new RawWaker from the same pointer
-                // SAFETY: Ignores ptr, returns new null-pointer RawWaker
+                // clone
                 |_ptr| RawWaker::new(std::ptr::null(), &VTABLE),
-                // wake: No-op since we never wake
-                // SAFETY: Does nothing (polling executor doesn't use wake)
+                // wake
                 |_ptr| {},
-                // wake_by_ref: No-op since we never wake
-                // SAFETY: Does nothing (polling executor doesn't use wake)
+                // wake_by_ref
                 |_ptr| {},
-                // drop: No-op since we have no resources to clean up
-                // SAFETY: Does nothing (no resources allocated)
+                // drop
                 |_ptr| {},
             );
             let dummy_raw_waker = RawWaker::new(std::ptr::null(), &VTABLE);
-            // SAFETY: The dummy_raw_waker is constructed correctly according to the
-            // safety contract documented above. While it uses a null pointer, this
-            // is safe because:
-            // 1. The vtable functions never dereference the pointer
-            // 2. Only clone() and drop() are ever called on this waker
-            // 3. wake() and wake_by_ref() are never called
-            // 4. The waker is only used to construct a Context for polling
+            // SAFETY: no vtable function reads the pointer, so null is fine, and they
+            // hold no state, so they are thread-safe and may be called at any time,
+            // any number of times.
             let waker = unsafe { Waker::from_raw(dummy_raw_waker) };
             let mut cx = Context::from_waker(&waker);
             let mut future = Box::pin(future);
