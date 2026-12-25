@@ -264,12 +264,6 @@ time yet. Builders cover what they would do:
 | alpha in `rgba()`, `hsla()` | kept in the style, but a cell has no alpha and paints the color opaque; `transparent` reads as unset, so the widget's own color shows |
 | `!important` | the declaration applies, but as a normal one: it does not win over a more specific rule ([#1997](https://github.com/hawk90/revue/issues/1997)) |
 
-`:checked` matches a ticked `Checkbox` and a `Switch` that is on, and
-`:selected` matches a `Tag` marked selected. Rows a widget draws inside itself
-(a `List` item, a table row) are not nodes, so `:selected` does not reach them.
-`:active` parses and matches node state, but nothing sets that state in a
-running app yet, so rules naming it never match.
-
 ## CSS Variables
 
 Define reusable values:
@@ -339,6 +333,12 @@ The grey of a disabled widget is only its default, used when no rule and no
 builder color says otherwise. A matching `:disabled` rule, or `.fg()` / `.bg()`
 on the widget, still applies. What a disabled widget never gets is the hover,
 press and focus tint, because it does not react to the pointer.
+
+`:checked` matches a ticked `Checkbox` and a `Switch` that is on, and
+`:selected` matches a `Tag` marked selected. Rows a widget draws inside itself
+(a `List` item, a table row) are not nodes, so `:selected` does not reach them.
+`:active` parses and matches node state, but nothing sets that state in a
+running app yet, so rules naming it never match.
 
 ### Structural pseudo-classes
 
@@ -506,6 +506,22 @@ Progress {
 ```rust
 use revue::prelude::*;
 
+fn main() -> Result<()> {
+    let mut app = App::builder()
+        .style("styles.css")
+        .hot_reload(true)
+        .build();
+
+    app.run(Settings, |event, _view, app| {
+        if let Event::Key(k) = event {
+            if k.key == Key::Char('q') {
+                app.quit();  // Only app.quit() exits; returning a bool controls redraw
+            }
+        }
+        true
+    })
+}
+
 struct Settings;
 
 impl View for Settings {
@@ -527,3 +543,9 @@ impl View for Settings {
     }
 }
 ```
+
+## See Also
+
+- [App Builder](app-builder.md#stylepath) - Loading stylesheets and hot reload
+- [Forms Tutorial](../tutorials/06-forms.md) - Form handling with validation
+- [Theme Switcher Example](../../examples/theme_switcher.rs) - Runtime theme switching

@@ -294,7 +294,6 @@ Browse all examples in the [examples/](examples/) directory.
 | [Counter App](docs/tutorials/02-counter.md) | Learn state management with signals | 10 min |
 | [Todo App](docs/tutorials/03-todo.md) | Build a full-featured todo list | 20 min |
 | [Reactive State](docs/tutorials/04-reactive.md) | Deep dive into Signal, Computed, Effect | 15 min |
-| [Styling](docs/tutorials/05-styling.md) | CSS styling and theming | 15 min |
 | [Forms](docs/tutorials/06-forms.md) | Form handling with validation | 20 min |
 
 <br>
@@ -307,6 +306,7 @@ Browse all examples in the [examples/](examples/) directory.
 | [Styling](docs/guides/styling.md) | CSS properties, selectors, and theming |
 | [Layout](docs/guides/layout.md) | How stacks size children; `measure` and `fills` for custom widgets |
 | [State Management](docs/guides/state.md) | Reactive state with signals |
+| [Forms](docs/guides/forms.md) | Multi-step forms, dynamic fields, conditional validation, large forms |
 | [Testing](docs/guides/testing.md) | Test your TUI apps |
 | [Accessibility](docs/guides/accessibility.md) | Build inclusive apps |
 | [Performance](docs/guides/performance.md) | Optimization tips |

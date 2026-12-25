@@ -22,90 +22,16 @@ Build terminal UIs like you build web apps — with **CSS** and **reactive state
 cargo add revue
 ```
 
-```rust
-use revue::prelude::*;
-
-fn main() -> Result<()> {
-    let mut app = App::builder()
-        .style("styles.css")
-        .build();
-
-    let counter = Counter::new();
-    app.run(counter, |event, counter, app| match event {
-        Event::Key(key) if key.key == Key::Char('q') => {
-            app.quit();
-            false
-        }
-        Event::Key(key) => counter.handle_key(&key.key),
-        _ => false,
-    })
-}
-
-struct Counter {
-    count: Signal<i32>,
-}
-
-impl Counter {
-    fn new() -> Self {
-        Self { count: signal(0) }
-    }
-
-    fn handle_key(&mut self, key: &Key) -> bool {
-        match key {
-            Key::Up => { self.count.update(|n| *n += 1); true }
-            Key::Down => { self.count.update(|n| *n -= 1); true }
-            _ => false,
-        }
-    }
-}
-
-impl View for Counter {
-    fn render(&self, ctx: &mut RenderContext) {
-        vstack()
-            .child(Text::new(format!("Count: {}", self.count.get())).bold().class("count"))
-            .child(Text::new("↑/↓ to change, q to quit").class("hint"))
-            .render(ctx);
-    }
-}
-```
-
-```css
-/* styles.css */
-.count {
-    color: cyan;
-}
-
-.hint {
-    color: gray;
-    margin-top: 1;
-}
-```
-
----
-
-## Features
-
-| Feature | Description |
-|:--------|:------------|
-| **CSS Styling** | External CSS files with variables, selectors, and pseudo-classes |
-| **Reactive State** | Vue-inspired Signal/Computed/Effect system: derived values and side effects follow your state |
-| **100+ Widgets** | Inputs, tables, charts, markdown, and more |
-| **Hot Reload** | See CSS changes instantly without restarting (`hot-reload` feature) |
-| **Developer Tools** | Widget inspector, snapshot testing, and performance profiler |
-| **Single Binary** | Pure Rust, no runtime dependencies |
+The [README](../README.md#quick-start) has a complete counter app with its
+stylesheet; [Getting Started](tutorials/01-getting-started.md) builds a first
+app step by step.
 
 ---
 
 ## Tutorials
 
-| Level | Tutorial | Description | Time |
-|:------|:---------|:------------|:-----|
-| Beginner | [Getting Started](tutorials/01-getting-started.md) | Install and create your first app | 5 min |
-| Beginner | [Counter App](tutorials/02-counter.md) | Learn state management with signals | 10 min |
-| Intermediate | [Todo App](tutorials/03-todo.md) | Build a full-featured todo list | 20 min |
-| Intermediate | [Reactive State](tutorials/04-reactive.md) | Deep dive into Signal, Computed, Effect | 15 min |
-| Intermediate | [Styling](tutorials/05-styling.md) | CSS styling and theming | 15 min |
-| Intermediate | [Forms](tutorials/06-forms.md) | Form handling with validation | 20 min |
+The [tutorials](tutorials/README.md) go from a first app to state, styling and
+forms.
 
 ---
 
@@ -117,6 +43,7 @@ impl View for Counter {
 | [Styling](guides/styling.md) | CSS properties, selectors, and theming |
 | [Layout](guides/layout.md) | How stacks size children; `measure` and `fills` for custom widgets |
 | [State Management](guides/state.md) | Reactive state with signals |
+| [Forms](guides/forms.md) | Multi-step forms, dynamic fields, conditional validation, large forms |
 | [Testing](guides/testing.md) | Test your TUI apps |
 | [Accessibility](guides/accessibility.md) | Build inclusive apps |
 | [Performance](guides/performance.md) | Optimization tips |

@@ -249,6 +249,6 @@ Effects are for side effects only (logging, saving, announcements). Don't use th
 
 ## Next Steps
 
-- [Styling Guide](./05-styling.md) - CSS styling and theming
+- [Styling Guide](../guides/styling.md) - CSS styling and theming
 - [Forms Tutorial](./06-forms.md) - Form handling with validation
 - [Counter Example](../../examples/counter.rs) - See reactive patterns in action
