@@ -709,10 +709,8 @@ mod tests {
         assert!(!inspector.is_picker_active());
 
         inspector.toggle_picker();
-        // The picker state might be internal, just check it doesn't crash
 
         inspector.toggle_picker();
-        // Just check it doesn't crash
     }
 
     #[test]

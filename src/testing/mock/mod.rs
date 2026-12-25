@@ -1,7 +1,5 @@
 //! Mocking utilities for testing Revue applications
 //!
-//! Provides utilities for mocking events, time, terminal size, and more.
-//!
 //! # Example
 //!
 //! ```rust

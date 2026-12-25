@@ -337,7 +337,6 @@ mod tests {
 
     #[test]
     fn test_absolute_large_inset_clamps() {
-        // Test that very large inset values clamp properly
         let mut node = make_node_at(10, 20, 50, 30, Position::Absolute);
         node.spacing.inset = Inset {
             top: Some(i16::MAX), // Large positive value
@@ -349,7 +348,7 @@ mod tests {
         let parent = ComputedLayout::new(0, 0, 100, 100);
         apply_position_offsets(&mut node, parent, (200, 200));
 
-        // i16::MAX (32767) fits in u16, should work correctly
+        // i16::MAX (32767) fits in u16
         assert_eq!(node.computed.x, 32767);
         assert_eq!(node.computed.y, 32767);
     }

@@ -1,8 +1,5 @@
 //! Chart widgets - Data visualization components
 //!
-//! This module provides comprehensive chart and graph widgets for visualizing data.
-//! Includes statistical charts, time series, sparklines, and more.
-//!
 //! # Chart Categories
 //!
 //! ## Statistical Charts

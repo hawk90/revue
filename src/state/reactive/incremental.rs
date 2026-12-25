@@ -475,7 +475,6 @@ mod tests {
         let computed =
             IncrementalComputed::new(items.clone(), |v| v.len(), IncrementalHandlers::new());
 
-        // Read should work
         let guard = computed.read();
         assert_eq!(*guard, 3);
     }

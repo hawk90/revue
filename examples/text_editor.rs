@@ -1,6 +1,4 @@
-//! Text Editor Example - Demonstrates TextArea widget with full features
-//!
-//! A full-featured text editor showing TextArea, StatusBar, and vim-like keybindings.
+//! Text editor example: TextArea, StatusBar and vim-like keybindings
 //!
 //! Run with: cargo run --example text_editor
 

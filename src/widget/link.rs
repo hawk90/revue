@@ -1,7 +1,7 @@
 //! Clickable link widget
 //!
 //! Displays hyperlinks that can be opened in the default browser.
-//! Supports OSC 8 terminal hyperlinks for modern terminals.
+//! Writes OSC 8 hyperlinks, for terminals that support them.
 //!
 //! # Example
 //!

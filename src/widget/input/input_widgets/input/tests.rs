@@ -242,7 +242,6 @@ fn test_input_utf8_emoji() {
     input.handle_key(&Key::Left);
     assert_eq!(input.cursor(), 12);
 
-    // Select all should work correctly
     input.select_all();
     assert_eq!(input.selected_text(), Some("Hello 🎉 World"));
 

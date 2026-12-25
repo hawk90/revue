@@ -100,13 +100,11 @@ When using Revue in your applications:
 
 ## Security Features
 
-Revue includes several security features:
-
-- **No unsafe code** in core library (where possible)
-- **Input sanitization** for text widgets
-- **Memory-safe Rust** implementation
-- **Regular dependency audits** via `cargo-deny`
-- **Command injection protection** for accessibility backends (macOS osascript, Windows PowerShell)
+- **Little `unsafe` code**: two small blocks in the library, each with a `SAFETY` comment
+- **Control characters skipped** when a widget draws a string, so an escape sequence in your text does not reach the
+  terminal. A `Cell` your own `render` writes directly is not filtered
+- **Dependency audits** in CI via `cargo-deny`
+- **Command injection protection** for the screen reader backends (macOS osascript, Windows PowerShell; deprecated since 3.17.0)
 - **Path traversal validation** in FilePicker to prevent directory escape attacks
 - **Shell escaping utilities** (`escape_applescript()`, `escape_powershell()`) for safe command execution
 
@@ -116,7 +114,7 @@ Revue includes several security features:
   - URLs were passed through `cmd /C start`, where characters such as `>`, `<`, `^` and `%VAR%` slipped past validation
   - Windows now launches `explorer <url>` with the URL as a single argument, without a shell
 - **v2.43.1** (PR #340): Fixed command injection in accessibility backends
-  - macOS osascript commands now properly escape quotes, backslashes, and control characters
+  - macOS osascript commands escape quotes, backslashes, and control characters
   - Windows PowerShell commands use single-quote escaping for safe parameter passing
 - **v2.43.0** (PR #337): Hardened FilePicker security validation
   - Added validation to prevent path traversal attacks (e.g., `../`, absolute paths)

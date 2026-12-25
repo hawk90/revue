@@ -485,12 +485,12 @@ mod tests {
         manager.push("screen2");
         assert_eq!(manager.depth(), 2);
 
-        // Pop should work (2 screens -> 1 screen)
+        // 2 screens -> 1 screen
         assert!(manager.pop());
         assert_eq!(manager.depth(), 1);
         assert_eq!(manager.current_id().unwrap(), "screen1".into());
 
-        // Pop should fail (only 1 screen left)
+        // The last screen stays
         assert!(!manager.pop());
         assert_eq!(manager.depth(), 1);
     }

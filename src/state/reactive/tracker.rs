@@ -551,7 +551,6 @@ mod tests {
     #[test]
     #[serial]
     fn test_notify_depth_resets_after_normal_notify() {
-        // Verify depth tracking works correctly for normal (non-recursive) notifications
         let signal_id = SignalId::new();
         let sub_id = SubscriberId::new();
 
@@ -571,11 +570,9 @@ mod tests {
             t.stop_tracking();
         });
 
-        // Notify should work and depth should reset to 0 after
         notify_dependents(signal_id);
         assert_eq!(called.load(Ordering::SeqCst), 1);
 
-        // Verify depth is back to 0 (by doing another notify which should work)
         notify_dependents(signal_id);
         assert_eq!(called.load(Ordering::SeqCst), 2);
 

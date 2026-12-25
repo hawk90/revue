@@ -1,7 +1,7 @@
 //! # Revue
 //!
 //! A Vue-style TUI framework for Rust with CSS styling, reactive state management,
-//! and a rich set of widgets for building beautiful terminal user interfaces.
+//! and widgets for building terminal user interfaces.
 //!
 //! ## Features
 //!
@@ -372,8 +372,6 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// ```
 ///
 /// ## Internal Code
-///
-/// Choose the appropriate error handling strategy:
 ///
 /// | Situation | Use | Example |
 /// |-----------|-----|---------|

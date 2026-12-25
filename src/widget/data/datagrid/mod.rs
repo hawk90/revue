@@ -1,6 +1,4 @@
-//! DataGrid widget for advanced data display
-//!
-//! A feature-rich data grid with sorting, filtering, and cell editing.
+//! DataGrid widget: a table with sorting, filtering and cell editing
 
 mod columns;
 mod core;

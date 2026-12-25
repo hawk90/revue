@@ -366,7 +366,6 @@ fn test_form_state_value_range_boundaries() {
 
 #[test]
 fn test_form_state_unicode_emoji() {
-    // Form should handle emoji correctly
     let form = FormState::new().field("emoji", |f| f.min_length(1)).build();
     form.set_value("emoji", "😀"); // Single emoji
     assert!(form.is_valid());
@@ -374,7 +373,6 @@ fn test_form_state_unicode_emoji() {
 
 #[test]
 fn test_form_state_unicode_combining_characters() {
-    // Form should handle combining characters
     let form = FormState::new()
         .field("accented", |f| f.min_length(1))
         .build();
@@ -443,7 +441,6 @@ fn test_form_state_multiple_fields_validation() {
 
 #[test]
 fn test_form_state_email_with_subdomain() {
-    // Email should handle subdomains correctly
     let form = FormState::new().field("email", |f| f.email()).build();
 
     form.set_value("email", "user@mail.example.com");

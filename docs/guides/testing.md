@@ -1,7 +1,5 @@
 # Testing Guide
 
-Revue provides comprehensive testing utilities for TUI applications.
-
 ## Pilot Testing Framework
 
 Pilot allows you to test widgets by simulating user interactions.

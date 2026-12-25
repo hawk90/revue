@@ -26,10 +26,10 @@
 
 - **CSS Styling** — Write styles in familiar CSS syntax with variables, selectors, and pseudo-classes
 - **Reactive State** — Vue-inspired `Signal`/`Computed`/`Effect` system: derived values and side effects follow your state
-- **100+ Widgets** — Rich component library: inputs, tables, charts, markdown, and more
+- **100+ Widgets** — Inputs, tables, charts, markdown and others
 - **Hot Reload** — See CSS changes instantly without restarting your app (`hot-reload` feature)
 - **Developer Tools** — Widget inspector, snapshot testing, and performance profiler built-in
-- **Single Binary** — Pure Rust, no runtime dependencies, blazing fast
+- **Single Binary** — Pure Rust, no runtime dependencies
 
 <br>
 
@@ -263,7 +263,7 @@ The templates live in [revue-cli/templates](revue-cli/templates/); see the
 # Basics
 cargo run --example counter       # Reactive counter with Signal
 cargo run --example css_features  # CSS features showcase
-cargo run --example todo          # Full-featured todo app
+cargo run --example todo          # Todo app with filtering
 cargo run --example hello_world   # Minimal "Hello World"
 
 # UI Components

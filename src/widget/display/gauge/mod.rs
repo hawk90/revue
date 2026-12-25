@@ -1,7 +1,6 @@
 //! Gauge widget for displaying metrics and progress
 //!
-//! Advanced progress indicators with various styles including
-//! arc, battery, thermometer, and more.
+//! The styles are in [`GaugeStyle`].
 
 mod render;
 mod types;

@@ -1,7 +1,7 @@
 //! Heat map widget
 //!
-//! Displays 2D data as a color-coded grid, useful for visualizing matrices,
-//! activity patterns, correlation data, and more.
+//! Displays 2D data as a color-coded grid, for example a matrix, activity by
+//! day, or correlations.
 
 mod cell;
 mod types;

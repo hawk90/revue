@@ -372,9 +372,6 @@ mod tests {
     #[test]
     #[allow(deprecated)] // TextBuffer, until 4.0
     fn test_all_modules_compile() {
-        // This test ensures that importing and using the utility API compiles correctly.
-        // The actual functionality is tested in each module's own test suite.
-
         let mode = FilterMode::default();
         assert_eq!(mode, FilterMode::Fuzzy);
 

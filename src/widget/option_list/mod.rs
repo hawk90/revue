@@ -1,8 +1,7 @@
 //! Option list widget
 //!
-//! A flexible list for displaying options with rich formatting, grouping,
-//! separators, and keyboard navigation. Unlike SelectionList which is for
-//! multi-select, OptionList is for single selection with enhanced display.
+//! A single-selection list with groups, separators, descriptions and keyboard
+//! navigation. For multi-select, use `SelectionList`.
 //!
 //! [`OptionList::handle_key`] handles the keys: `Up`/`k` and `Down`/`j` move
 //! the highlight, `Home` and `End` go to the first and last option, and

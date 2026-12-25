@@ -1,6 +1,5 @@
 //! TextArea widget for multi-line text editing
 //!
-//! A full-featured text editor widget with:
 //! - Multi-line editing
 //! - Cursor navigation
 //! - Text selection

@@ -64,7 +64,7 @@ line there, and its `main` is `pub fn main` so the test can call it.
 | [chat](chat.rs) | Messaging interface |
 | [dashboard](dashboard.rs) | System monitoring dashboard |
 | [data_explorer](data_explorer.rs) | Data grid with filtering/sorting |
-| [text_editor](text_editor.rs) | Full-featured text editor |
+| [text_editor](text_editor.rs) | Text editor with vim-like keys |
 | [ide](ide.rs) | Mini IDE on `dock()`: file explorer, editor tabs, terminal |
 | [slideshow](slideshow.rs) | Markdown presentation slides (`--features markdown`) |
 

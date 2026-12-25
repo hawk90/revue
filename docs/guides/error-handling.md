@@ -8,12 +8,11 @@ made up to show the pattern; they are not part of revue.
 
 ## Overview
 
-Revue uses a consistent error handling strategy to provide clear, actionable error messages while maintaining code ergonomics.
-
 ## Core Principles
 
-1. **Public APIs always return `Result`** - Never panic in public APIs
-2. **Use appropriate types** - `Result` for recoverable errors, `Option` for optional values
+1. **Return `Result` from a public API that can fail.** A few functions panic on misuse, such as `Buffer::new`
+   with a size over the limit; each says so under `# Panics`, and some have a `try_` version
+2. **Pick the type by the case** - `Result` for recoverable errors, `Option` for optional values
 3. **Provide context** - Errors should explain what failed and why
 4. **Never silently fail** - Either handle the error explicitly or propagate it
 

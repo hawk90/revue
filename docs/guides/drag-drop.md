@@ -453,7 +453,7 @@ if key == Key::Escape && ctx.is_dragging() {
 }
 ```
 
-### 5. Set Appropriate Threshold
+### 5. Set the Threshold
 
 ```rust
 // Small threshold for precise control

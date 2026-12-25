@@ -266,8 +266,7 @@ impl Timer {
         }
     }
 
-    /// Get appropriate color based on remaining time
-    /// The normal color takes `color`; the warning and danger thresholds
+    /// Color for the remaining time. The normal color takes `color`; the warning and danger thresholds
     /// keep theirs - those are the reading.
     fn current_color(&self, ctx: &RenderContext) -> Color {
         let secs = self.remaining_seconds();

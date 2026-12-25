@@ -64,7 +64,6 @@ proptest! {
         prop_assert!(!rect.contains(x, y.saturating_sub(1)));
     }
 
-    /// Rect right edge is computed correctly
     #[test]
     fn rect_right_edge_correct(x: u16, y: u16, w: u16, h: u16) {
         let rect = Rect::new(x, y, w, h);
@@ -75,7 +74,6 @@ proptest! {
         }
     }
 
-    /// Rect bottom edge is computed correctly
     #[test]
     fn rect_bottom_edge_correct(x: u16, y: u16, w: u16, h: u16) {
         let rect = Rect::new(x, y, w, h);
