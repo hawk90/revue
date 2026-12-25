@@ -45,7 +45,8 @@ impl ThemeManager {
         manager
     }
 
-    /// Create theme manager with custom initial theme
+    /// Create theme manager with custom initial theme; an unknown ID leaves
+    /// "dark" current
     pub fn with_theme(theme_id: impl Into<String>) -> Self {
         let mut manager = Self::new();
         let id = theme_id.into();
@@ -60,7 +61,7 @@ impl ThemeManager {
         self.themes.insert(id.into(), theme);
     }
 
-    /// Unregister a theme
+    /// Unregister a theme. The current theme is kept, and `None` returned.
     pub fn unregister(&mut self, id: &str) -> Option<Theme> {
         if id == self.current_id {
             return None;
@@ -68,7 +69,8 @@ impl ThemeManager {
         self.themes.remove(id)
     }
 
-    /// Set current theme by ID
+    /// Set current theme by ID and notify the listeners; `false` when no theme
+    /// has that ID
     pub fn set_theme(&mut self, id: impl Into<String>) -> bool {
         let id = id.into();
         if self.themes.contains_key(&id) {
@@ -212,7 +214,7 @@ impl Default for ThemeManager {
     }
 }
 
-/// Global theme state for shared access
+/// A [`ThemeManager`] behind a lock; clones share the same one
 #[derive(Clone)]
 pub struct SharedTheme {
     inner: Arc<RwLock<ThemeManager>>,

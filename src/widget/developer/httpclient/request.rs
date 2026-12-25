@@ -14,8 +14,8 @@ impl HttpRequest {
     ///
     /// # Security
     ///
-    /// Only allows http:// and https:// schemes to prevent SSRF attacks.
-    /// Enforces maximum URL length to prevent DoS.
+    /// Only allows http:// and https:// schemes and limits the URL length.
+    /// The host is not checked, so this alone does not prevent SSRF.
     ///
     /// # Errors
     ///

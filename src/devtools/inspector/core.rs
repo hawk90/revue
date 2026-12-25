@@ -176,7 +176,7 @@ impl Inspector {
         &mut self.picker
     }
 
-    /// Toggle picker mode (Ctrl+Shift+C shortcut)
+    /// Toggle picker mode (no key is bound to it)
     pub fn toggle_picker(&mut self) {
         self.picker.toggle();
     }

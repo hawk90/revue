@@ -1,7 +1,6 @@
-//! Mermaid-style diagram rendering in ASCII
+//! Mermaid-style diagram rendering in Unicode art
 //!
-//! Renders flowcharts, sequence diagrams, and other diagrams
-//! using ASCII/Unicode art.
+//! Every diagram is drawn as a flowchart: nodes in a grid, joined by arrows.
 
 mod core;
 mod helpers;

@@ -120,7 +120,8 @@ fn is_within_base_by_prefix(path: &Path, base: &Path) -> bool {
 /// For non-existent paths, walks up the directory tree to find an existing ancestor
 /// and validates that ancestor stays within the base directory.
 ///
-/// Returns error if base doesn't exist and path is absolute outside base.
+/// If the base does not exist, an absolute path outside it is an error and a
+/// relative path is accepted.
 ///
 /// # Security
 ///

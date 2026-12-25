@@ -6,7 +6,7 @@
 /// Filter mode for matching items against user input
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum FilterMode {
-    /// Fuzzy matching (typo tolerant, e.g., "hw" matches "Hello World")
+    /// Fuzzy matching (the typed characters in order, e.g., "hw" matches "Hello World")
     #[default]
     Fuzzy,
     /// Prefix matching (starts with, e.g., "Hel" matches "Hello")

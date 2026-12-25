@@ -443,7 +443,8 @@ impl<'a> StyleResolver<'a> {
     /// Compute final style for a node with inheritance from parent
     ///
     /// CSS inheritance works as follows:
-    /// 1. Start with inherited values from parent (color, opacity, visible)
+    /// 1. Start with inherited values from parent (color, opacity, visible,
+    ///    text-align, font-weight)
     /// 2. Apply matching CSS rules in specificity order
     /// 3. Apply inline styles last
     ///

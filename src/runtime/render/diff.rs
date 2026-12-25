@@ -43,6 +43,8 @@ fn cell_changed(old: &Buffer, new: &Buffer, x: u16, y: u16) -> Option<Cell> {
 }
 
 /// Compute the differences between two buffers within specified dirty regions.
+///
+/// An empty `dirty_rects` compares the whole screen.
 pub fn diff(old: &Buffer, new: &Buffer, dirty_rects: &[Rect]) -> Vec<Change> {
     let mut changes = Vec::new();
 

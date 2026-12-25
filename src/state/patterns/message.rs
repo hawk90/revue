@@ -1,6 +1,6 @@
 //! Message display with automatic timeout
 //!
-//! Provides a simple message state that automatically clears after a timeout period.
+//! A message that `check_timeout()` clears once its time is over.
 //! Commonly used for showing temporary status messages, errors, or confirmations.
 //!
 //! # Example
@@ -40,13 +40,13 @@ use std::time::{Duration, Instant};
 
 /// Default message display duration (3 seconds)
 ///
-/// This is a re-export of [`crate::constants::MESSAGE_DEFAULT_DURATION`] for backwards compatibility.
+/// The same value as [`crate::constants::MESSAGE_DEFAULT_DURATION`].
 pub const DEFAULT_MESSAGE_DURATION: Duration = MESSAGE_DEFAULT_DURATION;
 
 /// Message state with automatic timeout
 ///
-/// Messages are automatically cleared after `MESSAGE_DURATION` seconds.
-/// Returns `true` from `check_timeout()` when a message is cleared,
+/// Call `check_timeout()` on every tick: it clears the message once its duration
+/// ([`DEFAULT_MESSAGE_DURATION`] unless set) has passed, and then returns `true`,
 /// indicating that a redraw is needed.
 #[derive(Clone, Debug)]
 pub struct MessageState {

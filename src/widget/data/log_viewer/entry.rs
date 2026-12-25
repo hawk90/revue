@@ -13,7 +13,8 @@ pub struct LogEntry {
     pub level: LogLevel,
     /// Parsed timestamp string
     pub timestamp: Option<String>,
-    /// Timestamp as sortable value (for jump-to-time)
+    /// Timestamp as sortable value (for jump-to-time and the time range).
+    /// The parser sets it only from a JSON field holding an integer.
     pub timestamp_value: Option<i64>,
     /// Source/logger name
     pub source: Option<String>,
@@ -23,7 +24,7 @@ pub struct LogEntry {
     pub bookmarked: bool,
     /// Parsed JSON fields (if JSON log)
     pub json_fields: Option<Vec<(String, String)>>,
-    /// Is expanded to show full details
+    /// Is marked expanded (kept for the app; the viewer draws it the same)
     pub expanded: bool,
 }
 

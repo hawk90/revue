@@ -28,9 +28,9 @@ pub struct HighlightSpan {
     pub text: String,
     /// Whether this span is highlighted
     pub highlighted: bool,
-    /// Start index in original string
+    /// Start byte offset in original string
     pub start: usize,
-    /// End index in original string (exclusive)
+    /// End byte offset in original string (exclusive)
     pub end: usize,
 }
 
@@ -216,7 +216,13 @@ pub fn highlight_substring_case(
     spans
 }
 
-/// Highlight a range in a string
+/// Highlight a byte range in a string
+///
+/// Offsets past the end are clamped.
+///
+/// # Panics
+///
+/// If an offset is not on a character boundary.
 pub fn highlight_range(text: &str, start: usize, end: usize) -> Vec<HighlightSpan> {
     let end = end.min(text.len());
     let start = start.min(end);
@@ -422,7 +428,7 @@ impl Highlighter {
         Self::with_color(Color::WHITE, Color::MAGENTA)
     }
 
-    /// Underline style (foreground only)
+    /// Cyan text; no underline is drawn
     pub fn underline() -> Self {
         Self {
             highlight_fg: Some(Color::CYAN),

@@ -17,7 +17,7 @@ thread_local! {
         const { std::cell::RefCell::new(Vec::new()) };
 }
 
-/// A derived value that automatically updates when dependencies change
+/// A derived value, recomputed on the next read after a dependency changes
 ///
 /// Thread-safe: can be shared across threads.
 pub struct Computed<T: Clone + Send + Sync + 'static> {

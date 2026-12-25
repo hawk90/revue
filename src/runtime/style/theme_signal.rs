@@ -1,7 +1,7 @@
 //! Signal-based theme system for reactive theme switching
 //!
-//! Provides a reactive theme system where theme changes automatically
-//! trigger UI updates through the Signal system.
+//! A theme change reaches every effect and computed value that reads the
+//! [`use_theme`] signal.
 //!
 //! # Example
 //!

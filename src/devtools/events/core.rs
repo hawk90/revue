@@ -56,7 +56,7 @@ pub struct EventLogger {
     scroll: usize,
     /// Is paused
     paused: bool,
-    /// Start time for relative timestamps (for future UI)
+    /// Unused: each event's age is counted from its own timestamp
     _start_time: Instant,
 }
 
@@ -120,7 +120,7 @@ impl EventLogger {
         self.paused
     }
 
-    /// Log an event
+    /// Log an event and return its ID (0, logging nothing, while paused)
     pub fn log(&mut self, event_type: EventType, details: impl Into<String>) -> u64 {
         if self.paused {
             return 0;
@@ -162,7 +162,7 @@ impl EventLogger {
         self.log(EventType::MouseMove, format!("({}, {})", x, y))
     }
 
-    /// Log focus change
+    /// Log focus change (also while paused)
     pub fn log_focus(&mut self, target: &str, gained: bool) -> u64 {
         let event_type = if gained {
             EventType::FocusIn

@@ -12,6 +12,6 @@ pub enum SimulatedEvent {
     Mouse(MouseEvent),
     /// Wait for duration
     Wait(Duration),
-    /// Custom callback
+    /// Custom named event
     Custom(String),
 }

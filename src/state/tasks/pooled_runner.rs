@@ -128,7 +128,7 @@ pub struct PooledTaskRunner<T: Send + 'static> {
     _workers: Vec<Worker>,
     /// Pending tasks (to prevent duplicate IDs)
     pending: HashMap<TaskId, ()>,
-    /// Queue of tasks waiting to be submitted (for future backpressure)
+    /// Unused
     _queue: VecDeque<(TaskId, Task<T>)>,
 }
 

@@ -70,7 +70,7 @@ pub struct Card {
     collapsible: bool,
     /// Whether the card is expanded (when collapsible)
     expanded: bool,
-    /// Whether the card is clickable
+    /// Whether the border shows focus; clicks are not handled
     clickable: bool,
     /// Padding inside the card
     padding: u16,

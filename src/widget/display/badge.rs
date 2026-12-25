@@ -41,12 +41,12 @@ impl BadgeVariant {
 /// Badge shape
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum BadgeShape {
-    /// Rounded with space padding (default)
+    /// One blank column on each side (default)
     #[default]
     Rounded,
-    /// Square/rectangular
+    /// Drawn the same as `Rounded`
     Square,
-    /// Pill shape (extra rounded)
+    /// Two blank columns on each side
     Pill,
     /// Dot indicator
     Dot,

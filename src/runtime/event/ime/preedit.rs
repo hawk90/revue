@@ -14,7 +14,7 @@ pub struct PreeditString {
 pub struct PreeditSegment {
     /// The text content
     pub text: String,
-    /// Whether this segment is highlighted (selected)
+    /// Whether this segment is highlighted (`PreeditString::from_ime` never sets it)
     pub highlighted: bool,
     /// Whether this segment has the cursor
     pub has_cursor: bool,

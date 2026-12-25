@@ -11,7 +11,7 @@
 //! | **Field Validation** | Built-in validators for common patterns |
 //! | **Custom Validators** | Add your own validation logic |
 //! | **Form State** | Track overall validity and errors |
-//! | **Type Safety** | Strongly typed field values |
+//! | **Text Values** | Every value is a `String`; parse it on submit |
 //!
 //! # Quick Start
 //!

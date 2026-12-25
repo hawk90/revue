@@ -33,7 +33,7 @@ pub struct Tree {
     selected_bg: Option<Color>,
     highlight_fg: Option<Color>,
     indent: u16,
-    /// Search query for filtering/highlighting
+    /// Search query for finding and highlighting matches
     query: String,
     /// Enable search mode
     searchable: bool,
@@ -78,7 +78,8 @@ impl Tree {
         }
     }
 
-    /// Enable search mode for fuzzy filtering
+    /// Enable search mode: typed letters build a query, and the selection
+    /// moves over the fuzzy matches. Nodes that do not match stay shown.
     pub fn searchable(mut self, enable: bool) -> Self {
         self.searchable = enable;
         self
@@ -143,7 +144,11 @@ impl Tree {
         self
     }
 
-    /// Set selection callback invoked when a node is selected
+    /// Set the callback for multi-select toggles
+    ///
+    /// It is called by [`toggle_select`](Self::toggle_select), both when a
+    /// node is selected and when it is deselected, not when the highlighted
+    /// row moves.
     pub fn on_select(mut self, callback: impl Fn(&TreeNode) + 'static) -> Self {
         self.on_select = Some(std::sync::Arc::new(callback));
         self

@@ -30,6 +30,8 @@ impl Event {
     }
 
     /// Take ownership of event data
+    ///
+    /// `None` if the data is not a `T`; the data is lost then.
     pub fn take_data<T: 'static>(&mut self) -> Option<T> {
         self.data
             .take()
@@ -75,8 +77,7 @@ impl Event {
 #[derive(Default)]
 pub struct EventBus {
     queue: VecDeque<Event>,
-    /// Subscriptions: event_id -> list of subscriber callbacks
-    /// Note: For simplicity, we use polling instead of callbacks
+    /// The event types subscribed to
     filters: HashMap<EventId, bool>,
 }
 
@@ -128,7 +129,10 @@ impl EventBus {
         self.queue.clear();
     }
 
-    /// Subscribe to an event type (enables filtering)
+    /// Record that an event type is subscribed to
+    ///
+    /// This filters nothing: `poll` still returns every event. The returned number
+    /// is how many types are subscribed to, not a unique id.
     pub fn subscribe(&mut self, id: EventId) -> Subscription {
         self.filters.insert(id, true);
         // The number of event types subscribed to, not a unique id

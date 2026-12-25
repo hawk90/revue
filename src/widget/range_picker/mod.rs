@@ -3,8 +3,8 @@
 //! Provides a widget for selecting date ranges with:
 //! - Start and end date selection
 //! - Common preset ranges (Today, Last 7 Days, etc.)
-//! - Optional time selection
-//! - Validation to ensure end >= start
+//! - Optional times in the summary row (no key edits them)
+//! - An end date before the start date swaps the two
 
 mod core;
 mod impls;

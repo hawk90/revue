@@ -17,12 +17,14 @@ pub enum PopoverPosition {
 /// Popover trigger type
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum PopoverTrigger {
-    /// Triggered by click
+    /// A click on the anchor cell opens it (in `handle_click`)
     #[default]
     Click,
-    /// Triggered by hover
+    /// For opening on hover: the popover does not watch the pointer, so the
+    /// app calls `show` and `hide`
     Hover,
-    /// Triggered by focus
+    /// For opening on focus: the popover does not watch the focus, so the
+    /// app calls `show` and `hide`
     Focus,
     /// Manually controlled (no automatic trigger)
     Manual,

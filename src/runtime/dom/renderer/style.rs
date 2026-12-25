@@ -78,10 +78,9 @@ impl DomRenderer {
 
     /// Compute every node's style, with inheritance.
     ///
-    /// It used to fill the style cache without inheritance, which then gave
-    /// those styles to [`style_for_with_inheritance`] and the app (#1937).
-    ///
-    /// [`style_for_with_inheritance`]: Self::style_for_with_inheritance
+    /// The same as
+    /// [`compute_styles_with_inheritance`](Self::compute_styles_with_inheritance):
+    /// the style cache holds inherited styles only (#1937).
     #[deprecated(
         since = "3.20.0",
         note = "use compute_styles_with_inheritance; the cache holds inherited styles only (#1937)"

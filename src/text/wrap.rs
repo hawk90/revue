@@ -59,7 +59,7 @@ impl TextWrapper {
         self
     }
 
-    /// Set overflow handling
+    /// Set overflow handling (used only by `WrapMode::NoWrap`)
     pub fn overflow(mut self, overflow: Overflow) -> Self {
         self.overflow = overflow;
         self
@@ -77,7 +77,7 @@ impl TextWrapper {
         self
     }
 
-    /// Set whether to break long words
+    /// Set whether to break long words (used only by `WrapMode::Word`)
     pub fn break_words(mut self, break_words: bool) -> Self {
         self.break_words = break_words;
         self
@@ -238,7 +238,7 @@ pub fn wrap_chars(text: &str, width: usize) -> Vec<String> {
     TextWrapper::new(width).mode(WrapMode::Char).wrap(text)
 }
 
-/// Truncate text with ellipsis
+/// Truncate the first line of text with ellipsis (later lines are dropped)
 pub fn truncate(text: &str, width: usize) -> String {
     TextWrapper::new(width)
         .mode(WrapMode::NoWrap)
@@ -249,7 +249,7 @@ pub fn truncate(text: &str, width: usize) -> String {
         .unwrap_or_default()
 }
 
-/// Truncate text with ellipsis in the middle
+/// Truncate the first line of text with ellipsis in the middle (later lines are dropped)
 pub fn truncate_middle(text: &str, width: usize) -> String {
     TextWrapper::new(width)
         .mode(WrapMode::NoWrap)

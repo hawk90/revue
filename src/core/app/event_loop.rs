@@ -49,7 +49,6 @@ impl App {
     /// - Drawing to terminal fails
     /// - Event reading fails (e.g., terminal disconnected)
     /// - Terminal restoration fails
-    /// - Hot-reload CSS parsing fails (when `hot-reload` feature is enabled)
     ///
     /// # Example
     ///
@@ -306,7 +305,6 @@ impl App {
     /// - Drawing to terminal fails
     /// - Event reading fails (e.g., terminal disconnected)
     /// - Terminal restoration fails
-    /// - Hot-reload CSS parsing fails (when `hot-reload` feature is enabled)
     ///
     /// # Example
     ///
@@ -477,8 +475,7 @@ impl App {
     ///
     /// The map it queries is filled by the paint pass, so this is inert unless
     /// [`dom_from_render`](crate::dom::DomRenderer::dom_from_render) is on -
-    /// without it no node below the root is ever associated with an area, and
-    /// `:hover` never matched anything anyway.
+    /// without it no node below the root is ever associated with an area.
     fn track_hover(&mut self, x: u16, y: u16) -> bool {
         if !self.dom.dom_from_render() {
             return false;
@@ -517,10 +514,9 @@ impl App {
     /// a plain container - leaves focus where it was, rather than clearing it;
     /// that is what every other toolkit does and what users expect.
     ///
-    /// This sets `NodeState.focused` and nothing else. Widgets still read their
-    /// own `focused` field, so no widget *behavior* changes yet - what changes
-    /// is that `:focus` rules finally match. Handing widgets the node's state
-    /// is Phase 2-2.
+    /// This sets `NodeState.focused` and nothing else: `:focus` rules match, but
+    /// widgets still read their own `focused` field, so their behavior does not
+    /// change.
     fn track_click_focus(&mut self, x: u16, y: u16) -> bool {
         if !self.dom.dom_from_render() {
             return false;

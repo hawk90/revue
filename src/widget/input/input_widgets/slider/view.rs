@@ -12,7 +12,7 @@ impl Slider {
     /// Supports the following placeholders in `value_format`:
     /// - `{value}` - the current value (1 decimal place)
     /// - `{pct}` - the value as a percentage of the range (0 decimal places)
-    /// - `{}` - the current value (1 decimal place, legacy placeholder)
+    /// - `{}` - the same as `{value}`
     pub(super) fn format_value(&self) -> String {
         if let Some(ref fmt) = self.value_format {
             fmt.replace("{value}", &format!("{:.1}", self.value))

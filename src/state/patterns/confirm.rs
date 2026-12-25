@@ -59,7 +59,7 @@
 
 /// Common confirmation actions
 ///
-/// You can extend this with your own action types or use `Custom` for one-off cases.
+/// Use `Custom` for an action that is not listed.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ConfirmAction {
     /// Delete confirmation
@@ -193,10 +193,9 @@ impl ConfirmState {
         }
     }
 
-    /// Execute with explicit action check
+    /// Execute only if `predicate` accepts the pending action
     ///
-    /// Similar to `execute`, but provides the action as a reference first.
-    /// Useful when you need to check the action before committing.
+    /// If it does not, nothing runs and the action stays pending.
     ///
     /// # Example
     ///

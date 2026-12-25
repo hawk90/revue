@@ -1,6 +1,6 @@
 //! Animation utilities for terminal UI
 //!
-//! Provides frame-based animation primitives that work well with terminal
+//! Provides time-based animation primitives that work well with terminal
 //! render loops. Includes spring physics, keyframes, sequences, and timers.
 //!
 //! # Example

@@ -146,10 +146,10 @@ impl ResizeDirection {
 /// Visual style for resize handles
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ResizeStyle {
-    /// Border with corner markers
+    /// Border; the hovered corner takes the active color
     #[default]
     Border,
-    /// Only show handles on hover
+    /// Border drawn only while a handle is hovered or dragged
     Subtle,
     /// Invisible handles
     Hidden,

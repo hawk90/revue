@@ -62,8 +62,7 @@ impl Default for SubscriberId {
 
 /// A subscriber callback that can be notified when a signal changes
 ///
-/// Uses Arc for thread-safe reference counting, but the callback itself
-/// only needs to be callable (not Send/Sync) since it runs on the main thread.
+/// It runs on the thread that changed the signal.
 pub type SubscriberCallback = Arc<dyn Fn() + Send + Sync>;
 
 /// Information about a subscriber
@@ -162,9 +161,8 @@ impl DependencyTracker {
 
     /// Notify all subscribers that depend on a signal
     ///
-    /// Optimized to avoid Arc cloning during collection by first collecting
-    /// subscriber IDs (cheap: u64), then looking up callbacks after dropping
-    /// the lock. This also prevents deadlock if callbacks re-enter the tracker.
+    /// The callbacks run while `self` is borrowed. Called through
+    /// [`with_tracker`], one that reads or sets a signal panics.
     pub fn notify_subscribers(&self, signal_id: SignalId) {
         if let Some(subscriber_ids) = self.dependencies.get(&signal_id) {
             let ids: Vec<_> = subscriber_ids.iter().copied().collect();

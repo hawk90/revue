@@ -22,7 +22,7 @@ pub enum SnapshotResult {
         /// Line-by-line differences (line number, expected, actual)
         diff: Vec<(usize, String, String)>,
     },
-    /// New snapshot created
+    /// Snapshot created, or rewritten because updating is on
     Created,
     /// Nothing was compared: the golden could not be read or written
     NotFound,
@@ -307,7 +307,8 @@ pub fn snapshot() -> Snapshot {
 /// Assert that a view matches its snapshot
 ///
 /// # Panics
-/// Panics if the snapshot doesn't match and UPDATE_SNAPSHOTS is not set
+/// Panics if the snapshot differs and `UPDATE_SNAPSHOTS` is not `1` or `true`.
+/// A snapshot file that cannot be read or written only logs a warning.
 #[macro_export]
 macro_rules! assert_snapshot {
     ($name:expr, $view:expr) => {

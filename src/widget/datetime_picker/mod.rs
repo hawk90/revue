@@ -70,9 +70,9 @@ pub struct DateTimePicker {
     pub min_date: Option<Date>,
     /// Maximum date constraint
     pub max_date: Option<Date>,
-    /// Minimum time constraint (for time-only picker)
+    /// Minimum time constraint, in every format with a time
     pub min_time: Option<Time>,
-    /// Maximum time constraint (for time-only picker)
+    /// Maximum time constraint, in every format with a time
     pub max_time: Option<Time>,
     /// Calendar cursor position (day of month)
     pub cursor_day: u32,

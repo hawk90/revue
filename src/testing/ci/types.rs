@@ -28,7 +28,7 @@ pub enum CiProvider {
 pub struct CiEnvironment {
     /// CI provider
     pub provider: CiProvider,
-    /// Whether running in CI
+    /// Whether the `CI` or `CONTINUOUS_INTEGRATION` variable is set
     pub is_ci: bool,
     /// Branch name (if available)
     pub branch: Option<String>,

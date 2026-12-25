@@ -278,6 +278,9 @@ impl<T: Send + 'static> WorkerHandle<T> {
     }
 
     /// Cancel the task
+    ///
+    /// A pending task never runs. An async task ends at its next check; a
+    /// blocking task that already started runs to its end.
     pub fn cancel(&self) {
         {
             let mut c = lock_util::lock_or_recover(&self.cancelled);
@@ -295,7 +298,7 @@ impl<T: Send + 'static> WorkerHandle<T> {
     ///
     /// # Errors
     ///
-    /// Returns `Err(WorkerError::ChannelClosed)` if the result channel is closed.
+    /// Returns `Err(WorkerError::ChannelClosed)` if `try_join` already took the result.
     /// Returns `Err(WorkerError::Cancelled)` if the task was cancelled.
     /// Returns `Err(WorkerError::Panicked)` if the task panicked.
     pub fn join(mut self) -> WorkerResult<T> {
@@ -310,12 +313,12 @@ impl<T: Send + 'static> WorkerHandle<T> {
 
     /// Try to get result without blocking
     ///
-    /// Returns `None` if the task is still running.
+    /// Returns `None` if the task is still running, or if the result was already
+    /// taken.
     ///
     /// # Errors
     ///
     /// If the task is finished, returns `Some(Ok(value))` or `Some(Err(...))`:
-    /// - `Err(WorkerError::ChannelClosed)` if the result channel is closed
     /// - `Err(WorkerError::Cancelled)` if the task was cancelled
     /// - `Err(WorkerError::Panicked)` if the task panicked
     pub fn try_join(&mut self) -> Option<WorkerResult<T>> {
@@ -329,6 +332,7 @@ impl<T: Send + 'static> WorkerHandle<T> {
     /// Wait for completion with timeout
     ///
     /// This blocks the current thread until the task completes or the timeout elapses.
+    /// On a timeout the task is cancelled, as by [`cancel`](Self::cancel).
     ///
     /// # Errors
     ///
@@ -348,7 +352,7 @@ impl<T: Send + 'static> WorkerHandle<T> {
         self.join()
     }
 
-    /// Poll for result (non-blocking)
+    /// The current state, without blocking (always `Some`)
     pub fn poll(&self) -> Option<WorkerState> {
         Some(self.state())
     }

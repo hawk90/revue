@@ -4,9 +4,9 @@
 //!
 //! # Features
 //!
-//! - Custom event type registration
+//! - Any type that implements [`CustomEvent`] is an event
 //! - Type-safe event dispatching
-//! - Event bubbling/capturing support
+//! - Capture handlers, then target handlers
 //! - Event metadata (timestamp, source)
 //! - Event cancellation
 //! - Priority levels

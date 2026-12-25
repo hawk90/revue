@@ -79,12 +79,13 @@ impl Sidebar {
         path
     }
 
-    /// Check if sidebar is collapsed
+    /// Check if the mode is `Collapsed` (false in `Auto`, whatever the width)
     pub fn is_collapsed(&self) -> bool {
         matches!(self.collapse_mode, CollapseMode::Collapsed)
     }
 
-    /// Get current width based on collapse state
+    /// Get the width of the current collapse mode. `Auto` gives the expanded
+    /// width; the real one is decided when drawing.
     pub fn current_width(&self) -> u16 {
         match self.collapse_mode {
             CollapseMode::Expanded => self.expanded_width,
@@ -139,7 +140,8 @@ impl Sidebar {
         }
     }
 
-    /// Get total item count (excluding sections)
+    /// Number of items listed: children of a collapsed item and section rows
+    /// are not counted
     pub fn item_count(&self) -> usize {
         self.visible_items()
             .iter()

@@ -120,7 +120,7 @@ impl TestReport {
         self.results.iter().filter(|r| !r.passed)
     }
 
-    /// Get total duration
+    /// Time since the report was created
     pub fn duration(&self) -> std::time::Duration {
         self.start_time
             .map(|s| s.elapsed())
@@ -249,7 +249,7 @@ impl TestReport {
         fs::write(path, content)
     }
 
-    /// Save artifacts for failed tests
+    /// Save the report and the diff files, if any test failed
     pub fn save_artifacts(&self, ci: &CiEnvironment) -> std::io::Result<()> {
         if self.all_passed() {
             return Ok(());

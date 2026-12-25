@@ -12,10 +12,10 @@
 //! ```
 //!
 //! Where:
-//! - `s=2` - Scaling mode
-//! - `n` - Numerator (size factor)
-//! - `d` - Denominator (text wrapping divisor)
-//! - `w` - Width parameter
+//! - `s` - Scale: the text takes `s` times as many cells each way
+//! - `n` - Numerator of the fractional scale
+//! - `d` - Denominator of the fractional scale
+//! - `w` - Width of the text in cells
 //!
 //! # Example
 //!
@@ -49,13 +49,9 @@ static TEXT_SIZING_SUPPORTED: OnceLock<bool> = OnceLock::new();
 
 /// Check if the current terminal supports the Text Sizing Protocol
 ///
-/// This function caches its result for performance. The detection is based on:
-/// 1. Centralized terminal detection for Kitty
-/// 2. GHOSTTY_RESOURCES_DIR environment variable (Ghostty check)
+/// True only in Kitty ([`terminal_type`]). Cached after the first call.
 ///
-/// Note: This is a heuristic. Kitty versions < 0.40 don't support OSC 66,
-/// but there's no reliable way to query the version without side effects.
-/// In practice, most Kitty users keep their terminal updated.
+/// Kitty before 0.40 does not support OSC 66; the version is not checked.
 pub fn is_supported() -> bool {
     *TEXT_SIZING_SUPPORTED.get_or_init(|| {
         if terminal_type() == TerminalType::Kitty {

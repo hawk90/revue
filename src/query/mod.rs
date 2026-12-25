@@ -1,17 +1,17 @@
 //! Query DSL for filtering and searching items
 //!
-//! Provides a powerful search query language inspired by eilmeldung's
-//! article filtering with enhanced capabilities.
+//! A small search language to filter, sort and page items.
 //!
 //! # Query Syntax
 //!
 //! - **Free text**: `hello world` - matches items containing these words
-//! - **Field match**: `author:john` - exact field match
+//! - **Field match**: `author:john` - field equals value
 //! - **Contains**: `title~rust` - field contains value
 //! - **Not equal**: `status:!draft` - field not equal to value
-//! - **Comparison**: `age:>18`, `price:<100` - numeric comparisons
+//! - **Comparison**: `age:>18`, `price:<=100` - numbers, strings and dates
 //! - **Boolean**: `active:true`, `published:false`
-//! - **Date**: `after:2024-01-01`, `before:2024-12-31`
+//! - **Date**: `created:>=2024-01-01` (ISO 8601 dates, compared as text)
+//! - **Sort and page**: `sort:name:desc`, `limit:10`, `offset:20`
 //!
 //! # Case
 //!
@@ -440,10 +440,9 @@ impl Query {
     ///
     /// # Errors
     ///
-    /// Returns `Err(ParseError)` if:
-    /// - The query syntax is invalid
-    /// - A field operator is not recognized
-    /// - A value cannot be parsed for its expected type
+    /// Returns `Err(ParseError)` only for a `sort:` with no field name or with a
+    /// direction other than `asc` or `desc`. A `limit:` or `offset:` that is not
+    /// a number is ignored.
     pub fn parse(input: &str) -> Result<Self, ParseError> {
         parser::parse(input)
     }

@@ -56,12 +56,10 @@ pub struct Divider {
     orientation: Orientation,
     /// Style
     style: DividerStyle,
-    /// Color
     /// The color the builder named, if it named one.
     ///
-    /// `None` is not the same as `Some(DARK_GRAY)`. While this was a plain
-    /// `Color`, naming the default explicitly was indistinguishable from
-    /// saying nothing, so a stylesheet outranked a builder that had spoken.
+    /// `None` is not the same as `Some(DARK_GRAY)`: a stylesheet's color
+    /// applies only over `None`.
     color: Option<Color>,
     /// Label (centered in the divider)
     label: Option<String>,

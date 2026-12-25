@@ -483,12 +483,11 @@ impl fmt::Display for RichParseError {
 pub struct ParseErrors {
     /// Collected errors
     errors: Vec<RichParseError>,
-    /// Maximum errors before giving up
+    /// How many errors make [`is_full`](Self::is_full) true
     max_errors: usize,
 }
 
-/// The same as [`ParseErrors::new`]: room for ten errors (a derived
-/// `Default` had room for none, so it was full while empty, #1989)
+/// The same as [`ParseErrors::new`]: room for ten errors (#1989)
 impl Default for ParseErrors {
     fn default() -> Self {
         Self::new()
@@ -504,7 +503,8 @@ impl ParseErrors {
         }
     }
 
-    /// Set maximum errors
+    /// Set how many errors make [`is_full`](Self::is_full) true;
+    /// [`push`](Self::push) still adds errors past it
     pub fn max_errors(mut self, max: usize) -> Self {
         self.max_errors = max;
         self
@@ -520,7 +520,7 @@ impl ParseErrors {
         self.errors.len() >= self.max_errors
     }
 
-    /// Check if there are any errors
+    /// Check if any entry has [`Severity::Error`] (warnings and hints do not count)
     pub fn has_errors(&self) -> bool {
         self.errors.iter().any(|e| e.severity == Severity::Error)
     }

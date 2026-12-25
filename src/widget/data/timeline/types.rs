@@ -55,7 +55,7 @@ pub struct TimelineEvent {
     pub event_type: EventType,
     /// Custom color override
     pub color: Option<Color>,
-    /// Additional metadata
+    /// Additional metadata (kept for the app, not drawn)
     pub metadata: Vec<(String, String)>,
 }
 
@@ -114,7 +114,7 @@ impl TimelineEvent {
         self
     }
 
-    /// Add metadata
+    /// Add metadata (not drawn)
     pub fn meta(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
         self.metadata.push((key.into(), value.into()));
         self
@@ -142,10 +142,10 @@ pub enum TimelineStyle {
     /// Simple line with dots
     #[default]
     Line,
-    /// Connected boxes
+    /// Drawn the same as `Line`
     Boxed,
     /// Minimal (no line)
     Minimal,
-    /// Alternating sides
+    /// Drawn the same as `Line`
     Alternating,
 }

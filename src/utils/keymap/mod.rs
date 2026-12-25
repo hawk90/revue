@@ -133,7 +133,7 @@ impl KeymapConfig {
         self.current_mode
     }
 
-    /// Add a binding to a specific mode
+    /// Add a binding to a specific mode (ignored if `keys` does not parse)
     pub fn bind(&mut self, mode: Mode, keys: &str, action: impl Into<String>) {
         if let Some(chord) = KeyChord::parse(keys) {
             self.bindings
@@ -143,7 +143,7 @@ impl KeymapConfig {
         }
     }
 
-    /// Add a global binding (all modes)
+    /// Add a global binding, for all modes (ignored if `keys` does not parse)
     pub fn bind_global(&mut self, keys: &str, action: impl Into<String>) {
         if let Some(chord) = KeyChord::parse(keys) {
             self.global_bindings.insert(chord, action.into());
@@ -160,6 +160,9 @@ impl KeymapConfig {
     }
 
     /// Look up action for a key
+    ///
+    /// A global binding wins over one of the current mode, and a complete binding
+    /// wins over a longer chord that starts with it.
     ///
     /// A chord left unfinished for longer than the
     /// [`chord_timeout`](Self::chord_timeout) is forgotten: the key then

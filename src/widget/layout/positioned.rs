@@ -33,9 +33,10 @@ pub enum Anchor {
 /// A widget that positions its child at specific coordinates
 ///
 /// The position can be specified as:
-/// - Absolute pixels from top-left
+/// - Cells from the parent's top-left; a negative value counts as 0
 /// - Percentage of parent area
-/// - Relative to different anchor points
+///
+/// The anchor is the point of the child placed at that position.
 ///
 /// # Example
 ///

@@ -21,7 +21,7 @@ pub fn mock_alt_key(key: Key) -> KeyEvent {
     KeyEvent::alt(key)
 }
 
-/// Create a mock mouse click event
+/// Create a mock left mouse-button press
 pub fn mock_click(x: u16, y: u16) -> MouseEvent {
     use crate::event::MouseButton;
     MouseEvent::new(x, y, MouseEventKind::Down(MouseButton::Left))

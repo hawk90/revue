@@ -7,7 +7,8 @@ pub struct BreadcrumbItem {
     pub label: String,
     /// Optional icon
     pub icon: Option<char>,
-    /// Is item clickable
+    /// Whether the item is clickable. The widget does not read this: it is for
+    /// the app.
     pub clickable: bool,
 }
 

@@ -48,7 +48,7 @@ impl EventSimulator {
         self.alt(Key::Char(c))
     }
 
-    /// Add Shift+char (uppercase)
+    /// Add the uppercase of `c` (without a shift modifier)
     pub fn shift(self, c: char) -> Self {
         self.key(Key::Char(c.to_ascii_uppercase()))
     }
@@ -257,7 +257,7 @@ impl EventSimulator {
         self.events.into_iter().collect()
     }
 
-    /// Repeat the sequence n times
+    /// Repeat the sequence n times (0 is taken as 1)
     pub fn repeat(mut self, n: usize) -> Self {
         let events: Vec<_> = self.events.iter().cloned().collect();
         for _ in 1..n {

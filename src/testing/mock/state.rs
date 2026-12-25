@@ -34,7 +34,7 @@ impl<T> MockState<T> {
         *self.change_count.borrow_mut() += 1;
     }
 
-    /// Get the number of times the value has changed
+    /// Get the number of `set` and `update` calls (`get_mut` is not counted)
     pub fn change_count(&self) -> usize {
         *self.change_count.borrow()
     }

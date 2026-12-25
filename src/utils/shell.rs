@@ -50,13 +50,11 @@ pub fn escape_powershell(s: &str) -> String {
 
 /// Sanitize a string by removing potentially dangerous characters
 ///
-/// This is a fallback for when escaping is not feasible. It removes:
-/// - Control characters (except newline, tab, carriage return)
-/// - Backslashes
-/// - Quotes (both single and double)
-/// - Dollar signs (variable expansion in shells)
-/// - Backticks (command substitution in shells)
-/// - Pipe and other shell metacharacters
+/// This is a fallback for when escaping is not feasible. It is an allowlist:
+/// it keeps ASCII letters, digits and whitespace, `,.-_=+/@`, and
+/// U+0080-U+FFFF. Everything else is removed: quotes, backslashes, `$`,
+/// backticks, `|` and other shell metacharacters, ASCII control characters
+/// other than whitespace, but also `%`, `#`, `!`, `~`, `:` and emoji.
 ///
 /// # Example
 /// ```

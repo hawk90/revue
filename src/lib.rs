@@ -7,8 +7,8 @@
 //!
 //! | Feature | Description |
 //! |---------|-------------|
-//! | **CSS Styling** | External CSS files with variables, selectors, transitions, and hot reload |
-//! | **Flexbox Layout** | Custom TUI-optimized layout engine for flexible layouts |
+//! | **CSS Styling** | External CSS files with variables, selectors, and hot reload |
+//! | **Layout** | Stacks, grids and other containers that size and place their children |
 //! | **Reactive State** | Vue-inspired Signal/Computed/Effect pattern |
 //! | **100+ Widgets** | Text, Button, Input, Table, Tree, Modal, Toast, Charts, and more |
 //! | **Markdown & Images** | Built-in markdown rendering with Kitty image protocol support |
@@ -139,7 +139,7 @@
 //! ### Feedback
 //! - [`widget::Modal`] - Dialog overlay
 //! - [`widget::Toast`] - Notification popup
-//! - [`widget::CommandPalette`] - Fuzzy command search (Ctrl+P)
+//! - [`widget::CommandPalette`] - Fuzzy command search
 //!
 //! ## Module Overview
 //!
@@ -148,7 +148,7 @@
 //! | [`core::app`] | Application lifecycle and event loop |
 //! | [`dom`] | Virtual DOM and rendering tree |
 //! | [`event`] | Keyboard/mouse events and keymaps |
-//! | [`layout`] | Flexbox layout engine |
+//! | [`layout`] | `Rect`, breakpoints and an optional layout engine (painting does not use it) |
 //! | [`reactive`] | Signal/Computed/Effect primitives |
 //! | [`render`] | Terminal rendering and buffer |
 //! | [`style`] | CSS parsing and theming |
@@ -198,16 +198,14 @@
 //! | Reactive State | ✅ | ❌ | ✅ | ❌ |
 //! | Hot Reload | ✅ | ❌ | ✅ | ❌ |
 //! | Widget Count | 100+ | ~14 | ~37 | ~40 |
-//! | Snapshot Testing | ✅ | ❌ | ❌ | ❌ |
+//! | Snapshot Testing | ✅ | ❌ | ✅ (plugin) | ❌ |
 
 #![warn(missing_docs)]
 
 /// The version of the library, including the git commit hash in development builds.
 ///
-/// In production releases (from crates.io), this will be a semver like "2.33.4".
-///
-/// In development builds, this will be in the format "2.33.4-SHA" where SHA is the
-/// short git commit hash, allowing precise identification of the exact code version.
+/// A release from crates.io has the plain version, like "3.20.0". A
+/// development build adds the short git commit hash: "3.20.0-SHA".
 pub const VERSION: &str = env!("REVUE_VERSION");
 
 /// The full git commit hash of this build.
@@ -285,8 +283,7 @@ pub use revue_macros::Store;
 
 /// Error type for Revue operations.
 ///
-/// This enum covers all error cases that can occur when using Revue,
-/// including CSS parsing errors, I/O errors, and general runtime errors.
+/// Covers CSS parsing errors, I/O errors, and general runtime errors.
 ///
 /// # Example
 ///
@@ -305,7 +302,7 @@ pub use revue_macros::Store;
 pub enum Error {
     /// CSS parsing error.
     ///
-    /// Occurs when parsing invalid CSS syntax or unsupported properties.
+    /// Occurs when a style sheet does not parse. An unknown property is not an error.
     #[error("CSS error: {0}")]
     Css(#[from] style::ParseError),
 
@@ -323,7 +320,7 @@ pub enum Error {
 
     /// Rendering error.
     ///
-    /// Occurs during buffer operations or rendering.
+    /// For app and plugin code: revue itself does not return it.
     #[error("Render error: {0}")]
     Render(String),
 
@@ -472,8 +469,8 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// - [`layout::Rect`] - Rectangle geometry
 ///
 /// ## Widgets
-/// All 85+ widgets and their constructors are included.
-/// See [`widget`] module documentation for the full list.
+/// The common widgets and their constructors. The others, such as
+/// [`widget::DataGrid`], are in the [`widget`] module.
 ///
 /// ## Testing
 /// - [`testing::Pilot`], [`testing::TestApp`], [`testing::TestConfig`] - Testing utilities

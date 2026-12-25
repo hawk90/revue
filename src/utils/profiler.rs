@@ -1,7 +1,6 @@
 //! Performance profiler for Revue applications
 //!
-//! Tracks render times, layout calculations, memory usage,
-//! and provides performance insights.
+//! Records how long the sections you time take.
 //!
 //! # Example
 //!

@@ -6,9 +6,10 @@
 //! # Features
 //!
 //! - **Slide parsing**: Uses `---` (horizontal rule) as slide delimiter
-//! - **Header sizing**: Uses Kitty Text Sizing Protocol (OSC 66) when available
+//! - **Header sizing**: a slide's title uses the Kitty Text Sizing Protocol
+//!   (OSC 66) when available, else Figlet
 //! - **Two viewing modes**: Preview (full scroll) and Slides (one at a time)
-//! - **Navigation**: Arrow keys, vim keys, or programmatic control
+//! - **Navigation**: by method calls; the widget handles no keys itself
 //!
 //! # Example
 //!
@@ -92,7 +93,7 @@ pub struct MarkdownPresentation {
     /// Background color
     /// The color the builder named, if it named one - see #656.
     bg: Option<Color>,
-    /// Accent color (for headers, links, etc.)
+    /// Accent color (title rule, scroll markers, progress bar)
     accent: Color,
     /// Show slide numbers in presentation mode
     show_numbers: bool,
@@ -172,8 +173,8 @@ impl MarkdownPresentation {
 
     /// Enable or disable text sizing protocol
     ///
-    /// When enabled, uses Kitty's OSC 66 protocol for header rendering.
-    /// When disabled (or unsupported), falls back to Figlet ASCII art.
+    /// When enabled, a slide's title uses Kitty's OSC 66 protocol.
+    /// When disabled (or unsupported), it falls back to Figlet ASCII art.
     pub fn text_sizing(mut self, enable: bool) -> Self {
         self.use_text_sizing = enable && text_sizing_supported();
         self

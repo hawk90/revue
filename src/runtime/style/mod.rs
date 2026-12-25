@@ -1,18 +1,18 @@
 //! CSS styling system for Revue.
 //!
-//! Full CSS support with variables, selectors, transitions, and theming.
-//! Revue uses a subset of CSS3 optimized for terminal UIs.
+//! Variables, selectors, theming, and parsing of transitions and animations:
+//! a subset of CSS3 for terminal UIs.
 //!
 //! # Supported CSS Features
 //!
-//! | Feature | Support | Example |
-//! |---------|---------|---------|
-//! | Variables | ✅ Full | `--primary: #bd93f9` |
-//! | Selectors | ✅ Full | `.class`, `#id`, `:hover` |
-//! | Transitions | ✅ Full | `transition: all 0.3s ease` |
-//! | Animations | ✅ Full | `@keyframes fade { ... }` |
-//! | Colors | ✅ Full | `#hex`, `rgb()`, named |
-//! | Units | ⚡ Partial | `px`, `%` (no `em`/`rem`) |
+//! | Feature | Example | Notes |
+//! |---------|---------|-------|
+//! | Variables | `--primary: #bd93f9` | Defined in `:root` only |
+//! | Selectors | `.class`, `#id`, `:hover` | See [`crate::dom`] for the full list |
+//! | Transitions | `opacity 0.3s ease` | A `transition` declaration starts nothing by itself |
+//! | Animations | `@keyframes fade { ... }` | [`StyleSheet::animation`] builds one to run yourself |
+//! | Colors | `#hex`, `rgb()`, `hsl()`, named | |
+//! | Units | `10`, `10px`, `50%` | `px` is one cell; no `em`/`rem` |
 //!
 //! # Quick Start
 //!
@@ -73,7 +73,8 @@
 //!
 //! # Transitions
 //!
-//! Animate property changes:
+//! Declare which property changes to animate. The declaration starts nothing by
+//! itself: a widget or the app starts the transition (see [`TransitionManager`]).
 //!
 //! ```css
 //! .button {
@@ -88,7 +89,7 @@
 //!
 //! Available easing functions:
 //! - `linear` - Constant speed
-//! - `ease` - Smooth acceleration
+//! - `ease` - Quick start, slow end
 //! - `ease-in` - Slow start
 //! - `ease-out` - Slow end
 //! - `ease-in-out` - Slow start and end

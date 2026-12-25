@@ -15,7 +15,7 @@ use crate::widget::RenderContext;
 struct StackEntry {
     /// Screen instance
     screen: Box<dyn Screen>,
-    /// Entry timestamp (for future analytics)
+    /// Entry timestamp; nothing reads it
     _entered_at: Instant,
     /// Whether screen is visible
     visible: bool,
@@ -24,13 +24,13 @@ struct StackEntry {
 /// Active transition state
 #[allow(deprecated)] // Transition
 struct TransitionState {
-    /// Transition type (for future animation interpolation)
+    /// Transition type; nothing reads it
     _transition: Transition,
     /// Start time
     start: Instant,
     /// Duration
     duration: Duration,
-    /// Whether entering or exiting (for future use)
+    /// Whether entering or exiting; nothing reads it
     _entering: bool,
 }
 
@@ -58,7 +58,7 @@ pub struct ScreenManager {
     transition: Option<TransitionState>,
     /// Data to pass to next screen
     pending_data: Option<ScreenData>,
-    /// Event queue (for future event propagation)
+    /// Event queue; nothing uses it
     _event_queue: Vec<(ScreenId, ScreenEvent)>,
 }
 
@@ -83,7 +83,10 @@ impl ScreenManager {
         self.registry.insert(id, Box::new(factory));
     }
 
-    /// Register a screen instance directly
+    /// Put a screen instance on top of the stack, hidden
+    ///
+    /// It is not drawn until it is pushed by its id or the screens above it are
+    /// popped.
     pub fn register_screen(&mut self, screen: Box<dyn Screen>) {
         let entry = StackEntry {
             screen,
@@ -95,6 +98,9 @@ impl ScreenManager {
     }
 
     /// Push a screen onto the stack
+    ///
+    /// A screen that is on the stack already moves to the top. Returns `false`
+    /// if `id` is neither there nor registered.
     pub fn push(&mut self, id: impl Into<ScreenId>) -> bool {
         self.push_with_config(id, None)
     }
@@ -160,7 +166,7 @@ impl ScreenManager {
         true
     }
 
-    /// Pop the current screen
+    /// Pop the current screen, unless it is the only one
     pub fn pop(&mut self) -> bool {
         if self.stack.len() <= 1 {
             return false; // Keep at least one screen
@@ -329,7 +335,8 @@ impl ScreenManager {
         }
     }
 
-    /// Render current screen
+    /// Render the visible screens: the topmost fullscreen one and the modals and
+    /// popups above it
     pub fn render(&self, ctx: &mut RenderContext) {
         // Render visible screens from bottom to top, starting at the topmost
         // fullscreen one: modals and popups above it are drawn over it, and

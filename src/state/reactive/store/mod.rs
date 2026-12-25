@@ -1,7 +1,7 @@
 //! Pinia-inspired centralized state stores
 //!
 //! Provides a scalable pattern for managing application state using
-//! reactive signals with actions, getters, and devtools integration.
+//! reactive signals with actions and getters.
 //!
 //! # Example
 //!
@@ -107,7 +107,7 @@ pub trait Store: Any + Send + Sync {
     fn name(&self) -> &str;
 
     /// Get all state as a map of property names to values
-    /// Used for devtools integration and state inspection
+    /// For debugging and state inspection
     fn get_state(&self) -> HashMap<String, String>;
 
     /// Get all getter values as a map
@@ -116,7 +116,7 @@ pub trait Store: Any + Send + Sync {
 
 /// Store extension trait for common operations
 pub trait StoreExt: Store {
-    /// Does nothing yet: the returned value is never told about a change.
+    /// Does nothing: the returned value is never told about a change.
     ///
     /// To react to a store, read its signals in an `effect`.
     #[deprecated(
@@ -143,7 +143,7 @@ impl<T: Store> StoreExt for T {
 
 /// A subscription to a store
 ///
-/// When dropped, the subscription is automatically cancelled.
+/// Nothing is registered, so there is nothing to cancel when it is dropped.
 #[derive(Clone, Debug)]
 pub struct StoreSubscription {
     #[allow(dead_code)]
@@ -159,7 +159,8 @@ impl Drop for StoreSubscription {
 
 /// Global store registry
 ///
-/// Maintains a registry of all active stores for devtools and debugging.
+/// Holds only the stores you register: `use_store` and `create_store` do not
+/// add any.
 pub struct StoreRegistry {
     stores: Arc<std::sync::RwLock<HashMap<StoreId, Arc<dyn Store>>>>,
 }

@@ -188,7 +188,8 @@ impl RadioGroup {
         self.selection.set(index);
     }
 
-    /// Handle key input, returns true if selection changed
+    /// Handle key input. Returns true when the key was used, even if the
+    /// selection stays the same.
     pub fn handle_key(&mut self, key: &Key) -> bool {
         if self.disabled {
             return false;

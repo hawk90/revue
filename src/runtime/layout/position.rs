@@ -1,6 +1,6 @@
 //! Position offset handling
 //!
-//! Applies position offsets for relative, absolute, and fixed positioning.
+//! Applies position offsets for relative, absolute, fixed, and sticky positioning.
 
 use super::node::{ComputedLayout, LayoutNode};
 use crate::style::Position;
@@ -66,7 +66,7 @@ fn apply_relative_offset(node: &mut LayoutNode) {
 
 /// Apply absolute position offset
 ///
-/// Absolute positioning is relative to the parent's content area.
+/// Absolute positioning is relative to the parent's box, its padding included.
 fn apply_absolute_offset(node: &mut LayoutNode, parent_layout: ComputedLayout) {
     let inset = &node.spacing.inset;
 

@@ -190,8 +190,8 @@
 //!
 //! ## Transition Period
 //!
-//! Some widgets may have both patterns during migration. Prefer function-style
-//! for simple widgets, but `Widget::new()` remains valid for all widgets.
+//! Some widgets have both patterns. Prefer function-style for simple widgets,
+//! but `Widget::new()` remains valid for all widgets.
 //!
 //! # Creating Custom Widgets
 //!

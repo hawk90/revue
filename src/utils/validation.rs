@@ -202,7 +202,11 @@ pub fn url() -> Validator {
     })
 }
 
-/// Create a pattern validator using regex-like matching
+/// Create a validator for one of a few known patterns
+///
+/// Known: `^\d+$`, `^[a-zA-Z]+$`, `^[a-zA-Z0-9]+$`, `^[a-zA-Z0-9_]+$`,
+/// `^[a-zA-Z0-9_-]+$`, `^[a-z]+$` and `^[A-Z]+$`. Any other pattern accepts
+/// every value.
 #[deprecated(
     since = "3.19.0",
     note = "use revue::validation::Validator::pattern (a real regex, feature `regex`) (#1268)"

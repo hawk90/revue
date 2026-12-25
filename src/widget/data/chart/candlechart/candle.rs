@@ -48,7 +48,7 @@ impl Candle {
         self
     }
 
-    /// Check if bullish (close > open)
+    /// Check if bullish (close >= open)
     pub fn is_bullish(&self) -> bool {
         self.close >= self.open
     }

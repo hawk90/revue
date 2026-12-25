@@ -1,4 +1,4 @@
-//! Double buffer implementation
+//! Screen buffer implementation
 
 use super::Cell;
 use crate::layout::Rect;
@@ -353,6 +353,8 @@ impl Buffer {
     }
 
     /// Put a string at position, handling wide characters correctly
+    ///
+    /// Returns the number of columns it advanced.
     pub fn put_str(&mut self, x: u16, y: u16, s: &str) -> u16 {
         self.put_str_styled(x, y, s, None, None)
     }
@@ -413,8 +415,6 @@ impl Buffer {
     }
 
     /// Fill a rectangular area with a cell
-    ///
-    /// Optimized using slice operations for better performance.
     pub fn fill(&mut self, x: u16, y: u16, width: u16, height: u16, cell: Cell) {
         let (x, y, width, height) = match self.clip {
             None => (x, y, width, height),
@@ -497,8 +497,7 @@ impl Buffer {
     ///
     /// Copies the cell data from `other` into this buffer, with the
     /// hyperlinks and escape sequences the cells' ids point to, and the
-    /// caret. Both
-    /// buffers must have the same dimensions.
+    /// caret. Does nothing if the dimensions differ.
     pub fn copy_from(&mut self, other: &Buffer) {
         if self.width == other.width && self.height == other.height {
             self.cells.copy_from_slice(&other.cells);
@@ -517,8 +516,6 @@ impl Buffer {
     /// most `MAX_BUFFER_SIZE` (10,000,000) cells. A resize comes from the
     /// terminal, so it cannot be refused; a size past the limits would
     /// otherwise allocate billions of cells.
-    ///
-    /// Optimized using slice copy operations for better performance.
     pub fn resize(&mut self, width: u16, height: u16) {
         let width = width.min(MAX_BUFFER_DIMENSION);
         let mut height = height.min(MAX_BUFFER_DIMENSION);
@@ -645,13 +642,15 @@ impl Buffer {
         &self.hyperlinks
     }
 
-    /// Clear hyperlinks (call on buffer clear/resize)
+    /// Clear the registered hyperlinks; [`clear`](Self::clear) does this too
     pub fn clear_hyperlinks(&mut self) {
         self.hyperlinks.clear();
         self.hyperlink_cache.clear();
     }
 
-    /// Put a hyperlinked string at position
+    /// Put a hyperlinked, underlined string at position
+    ///
+    /// Returns the number of columns it advanced.
     pub fn put_hyperlink(
         &mut self,
         x: u16,
@@ -729,7 +728,7 @@ impl Buffer {
         &self.sequences
     }
 
-    /// Clear sequences (call on buffer clear/resize)
+    /// Clear the registered sequences; [`clear`](Self::clear) does this too
     pub fn clear_sequences(&mut self) {
         self.sequences.clear();
         self.sequence_cache.clear();

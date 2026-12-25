@@ -1,6 +1,6 @@
 //! RichLog widget for console/log output
 //!
-//! Provides a scrollable log view with syntax highlighting and log levels.
+//! Provides a scrollable log view with log levels, each in its color.
 
 mod navigation;
 mod prefix;

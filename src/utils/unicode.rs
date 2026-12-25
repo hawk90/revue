@@ -142,7 +142,7 @@ pub fn truncate_to_width(s: &str, max_width: usize) -> &str {
 
 /// Truncate a string and add ellipsis if needed
 ///
-/// If the string is truncated, appends "…" (or custom suffix).
+/// If the string is truncated, appends "…".
 /// The result will fit within `max_width` including the ellipsis: a
 /// string that does not fit is `""` at 0 and `"…"` at 1.
 ///
@@ -217,7 +217,7 @@ pub fn right_align_to_width(s: &str, target_width: usize) -> String {
 
 /// Split a string at a specific display width position
 ///
-/// Returns (left, right) where left has the specified width.
+/// Returns (left, right) where left is at most `width` columns wide.
 pub fn split_at_width(s: &str, width: usize) -> (&str, &str) {
     let left = truncate_to_width(s, width);
     let right = &s[left.len()..];

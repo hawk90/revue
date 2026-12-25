@@ -50,7 +50,7 @@ impl Iterm2Image {
         )
     }
 
-    /// Set custom cursor shape using an image
+    /// Always returns an empty string: iTerm2 has no escape sequence for a cursor image
     pub fn custom_cursor(_data: &[u8]) -> String {
         // Not supported: iTerm2 has no escape sequence for a cursor image
         String::new()

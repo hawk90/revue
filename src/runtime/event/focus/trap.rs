@@ -6,7 +6,10 @@ use super::{FocusManager, TrapState, WidgetId};
 impl FocusManager {
     /// Start trapping focus within a container
     ///
-    /// All widgets registered as trapped will be the only ones focusable.
+    /// Tab and arrow keys then stay among the widgets added with
+    /// [`add_to_trap`](Self::add_to_trap); until one is added, nothing is
+    /// trapped. [`focus`](Self::focus) can still move the focus anywhere.
+    ///
     /// Saves current focus for later restoration.
     pub fn trap_focus(&mut self, container_id: WidgetId) {
         self.saved_focus = self.current();
@@ -28,7 +31,7 @@ impl FocusManager {
         }
     }
 
-    /// Release focus trap and optionally restore previous focus
+    /// Release focus trap. The focus stays where it is
     pub fn release_trap(&mut self) {
         self.trap = None;
         self.trapped_ids.clear();
@@ -61,7 +64,7 @@ impl FocusManager {
 
     // Nested Focus Traps (for nested modals/dialogs)
 
-    /// Push a new focus trap (supports nesting)
+    /// Push a new focus trap (supports nesting) and focus its first child
     pub fn push_trap(&mut self, container_id: WidgetId, children: &[WidgetId]) {
         let state = TrapState {
             container_id: self.trap,
@@ -81,6 +84,8 @@ impl FocusManager {
     }
 
     /// Pop and restore the previous focus trap
+    ///
+    /// Returns `false` if no trap was pushed.
     pub fn pop_trap(&mut self) -> bool {
         if let Some(state) = self.trap_stack.pop() {
             self.trap = state.container_id;

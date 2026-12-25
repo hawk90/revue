@@ -42,13 +42,13 @@ pub struct BorderTitle {
     pub position: TitlePosition,
     /// Foreground color
     pub fg: Option<Color>,
-    /// Background color (uses border bg if None)
+    /// Background color (`None` clears it to the terminal default)
     pub bg: Option<Color>,
     /// Padding before text
     pub pad_start: u16,
     /// Padding after text
     pub pad_end: u16,
-    /// Offset from calculated position (can be negative via wrapping)
+    /// Columns to shift from the calculated position (negative = left)
     pub offset: i16,
 }
 
@@ -169,7 +169,7 @@ impl BorderTitle {
 /// Draw a border title on the given area
 ///
 /// This draws the title text with padding, replacing the border characters.
-/// Use this after drawing the border.
+/// Use this after drawing the border. A title that does not fit is not drawn.
 ///
 /// # Example
 /// ```

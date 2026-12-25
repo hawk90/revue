@@ -1,8 +1,7 @@
 //! Transition and TransitionGroup widgets for declarative animations
 //!
-//! These widgets provide Vue/React-style declarative animation APIs
-//! that automatically apply animations when widgets are added, removed,
-//! or reordered.
+//! A [`Transition`] animates one line of text when it is shown or hidden.
+//! A [`TransitionGroup`] draws a list of items and does not animate them.
 //!
 //! # Example
 //!

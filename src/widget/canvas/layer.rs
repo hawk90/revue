@@ -5,14 +5,15 @@ use crate::style::Color;
 
 /// A drawable layer that can be composed with other layers
 ///
-/// Layers wrap a BrailleGrid and add visibility and opacity controls.
+/// Layers wrap a BrailleGrid and add visibility and opacity controls. An
+/// opacity above 0 draws the layer in full: there is no blending.
 /// Multiple layers can be composited together for complex scenes.
 pub struct Layer {
     /// The underlying grid
     grid: BrailleGrid,
     /// Visibility
     visible: bool,
-    /// Opacity (0.0 - 1.0)
+    /// Opacity (0.0 - 1.0): 0 hides the layer, anything above draws it in full
     opacity: f32,
 }
 
@@ -36,7 +37,8 @@ impl Layer {
         self.visible
     }
 
-    /// Set opacity (0.0 - 1.0)
+    /// Set opacity, clamped to 0.0 - 1.0. At 0 the layer is not composited;
+    /// any value above 0 draws it in full.
     pub fn set_opacity(&mut self, opacity: f32) {
         self.opacity = opacity.clamp(0.0, 1.0);
     }

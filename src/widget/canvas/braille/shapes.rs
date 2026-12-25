@@ -195,7 +195,7 @@ pub struct Arc {
     pub y: f64,
     /// Radius
     pub radius: f64,
-    /// Start angle in radians (0 = right, counter-clockwise)
+    /// Start angle in radians (0 = right, clockwise on screen: y grows down)
     pub start_angle: f64,
     /// End angle in radians
     pub end_angle: f64,

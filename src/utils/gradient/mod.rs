@@ -134,11 +134,11 @@ pub fn fill_gradient_vertical(
 ///
 /// # Arguments
 ///
-/// * `base_color` - The base hue (will be dimmed for 0%)
+/// * `base_color` - The color at 100%
 ///
 /// # Returns
 ///
-/// A gradient from dim(base_color, 0.3) to base_color
+/// A gradient from `base_color` darkened by 40% to `base_color`
 pub fn progress_gradient(base_color: crate::style::Color) -> Gradient {
     use crate::utils::color::darken;
 

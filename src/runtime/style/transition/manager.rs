@@ -18,7 +18,7 @@ pub struct ActiveTransition {
     pub delay: Duration,
     /// Easing
     pub easing: Easing,
-    /// Elapsed time
+    /// Time spent so far: in the delay until `started`, then in the transition
     pub elapsed: Duration,
     /// Whether the transition has started (after delay)
     pub started: bool,
@@ -74,7 +74,7 @@ impl ActiveTransition {
 /// Transition manager for handling multiple active transitions
 #[derive(Debug, Clone, Default)]
 pub struct TransitionManager {
-    /// Active transitions (legacy, not node-aware)
+    /// Active transitions not tied to an element
     active: Vec<ActiveTransition>,
     /// Node-aware transitions: maps element ID to active transitions
     node_transitions: std::collections::HashMap<String, Vec<ActiveTransition>>,
@@ -153,7 +153,8 @@ impl TransitionManager {
         self.node_transitions.clear();
     }
 
-    /// Get all current transition values as a map
+    /// Get the current values of the transitions not tied to an element, by
+    /// property
     ///
     /// Returns a HashMap that can be passed to RenderContext for widgets
     /// to access animated property values during rendering.
@@ -230,7 +231,7 @@ impl TransitionManager {
 
     /// Get all element IDs with active transitions
     ///
-    /// Used for partial rendering - only these nodes need to be redrawn.
+    /// Only these nodes change between frames.
     pub fn active_node_ids(&self) -> impl Iterator<Item = &str> {
         self.node_transitions.keys().map(|s| s.as_str())
     }

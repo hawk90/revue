@@ -68,18 +68,22 @@ impl DataGrid {
         self.ensure_visible_with_height(height);
     }
 
-    /// Get scroll position info (current, total, viewport)
+    /// Get scroll position info (first row shown, rows left after the
+    /// filter, viewport)
+    ///
+    /// The viewport is always 20, not the height last drawn (#2033).
     pub fn scroll_info(&self) -> (usize, usize, usize) {
         let total = self.filtered_count();
         (self.scroll_row, total, 20) // always 20, not the viewport of the last render
     }
 
-    /// Get total row count
+    /// Get the number of rows left after the filter
     pub fn row_count(&self) -> usize {
         self.filtered_count()
     }
 
-    /// Get visible row count
+    /// Get the number of rows left after the filter, as
+    /// [`row_count`](Self::row_count) does (not only those in the viewport)
     pub fn visible_row_count(&self) -> usize {
         self.filtered_count()
     }

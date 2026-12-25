@@ -9,11 +9,11 @@ pub enum TrackSize {
     Fixed(u16),
     /// Fractional unit (like CSS `fr`)
     Fr(f32),
-    /// Auto size (content-based)
+    /// Sized as `Fr(1.0)`; the content is not measured
     Auto,
-    /// Minimum content size
+    /// Sized as `Fr(1.0)`, like `Auto`
     MinContent,
-    /// Maximum content size
+    /// Sized as `Fr(1.0)`, like `Auto`
     MaxContent,
     /// Percentage of available space
     Percent(f32),

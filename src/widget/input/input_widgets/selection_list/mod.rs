@@ -111,8 +111,9 @@ impl SelectionList {
 
     /// Set initial selection
     ///
-    /// Indices past the end are dropped, the rest are kept sorted without
-    /// duplicates, and at most `max_selections` of them are kept.
+    /// Indices past the end and of disabled items are dropped, the rest are
+    /// kept sorted without duplicates, and at most `max_selections` of them
+    /// are kept.
     pub fn selected(mut self, indices: Vec<usize>) -> Self {
         self.selected = indices;
         self.normalize_selected();

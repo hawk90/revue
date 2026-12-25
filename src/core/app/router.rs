@@ -222,7 +222,9 @@ impl Router {
         self.routes.push(route);
     }
 
-    /// Set default route for unmatched paths
+    /// Set the path [`push`](Self::push) goes to when no route matches
+    ///
+    /// [`replace`](Self::replace) and [`reset`](Self::reset) do not use it.
     pub fn default(mut self, path: impl Into<String>) -> Self {
         self.default_route = Some(path.into());
         self
@@ -291,6 +293,8 @@ impl Router {
     }
 
     /// Navigate to a path
+    ///
+    /// Returns `false` and stays put if no route matches or a guard refuses.
     pub fn push(&mut self, path: impl Into<String>) -> bool {
         let path = path.into();
         let (path, query) = parse_path_and_query(&path);
@@ -335,6 +339,8 @@ impl Router {
     }
 
     /// Replace current route
+    ///
+    /// Returns `false` and stays put if no route matches or a guard refuses.
     pub fn replace(&mut self, path: impl Into<String>) -> bool {
         let path = path.into();
         let (path, query) = parse_path_and_query(&path);

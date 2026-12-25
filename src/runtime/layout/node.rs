@@ -121,7 +121,7 @@ pub struct LayoutSpacing {
     pub padding: Edges,
     /// Outer margin
     pub margin: Edges,
-    /// Position insets (for absolute/relative/fixed)
+    /// Position insets (for relative/absolute/fixed/sticky)
     pub inset: Inset,
 }
 

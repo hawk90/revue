@@ -1,6 +1,7 @@
 //! Timer and Stopwatch widgets
 //!
-//! Interactive countdown timer and stopwatch with visual displays.
+//! Countdown timer and stopwatch with visual displays. They handle no keys:
+//! the app calls `start`, `pause` and the rest.
 //!
 //! # Example
 //!
@@ -46,7 +47,7 @@ pub enum TimerFormat {
     /// HH:MM:SS
     #[default]
     Full,
-    /// MM:SS
+    /// MM:SS, or HH:MM:SS from an hour on
     Short,
     /// MM:SS.mmm, or HH:MM:SS.mmm from an hour on
     Precise,

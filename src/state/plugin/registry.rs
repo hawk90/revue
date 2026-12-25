@@ -193,7 +193,7 @@ impl PluginRegistry {
     /// Run hook `name` of one plugin with the context pointed at it.
     ///
     /// A panic disables the plugin; an error or a panic is logged to the
-    /// context as `"<Stage> failed: ..."`, as before.
+    /// context as `"<Stage> failed: ..."`.
     fn run_hook(
         entry: &mut Entry,
         context: &mut PluginContext,

@@ -145,7 +145,7 @@ pub fn abbreviate_path_keep(path: impl AsRef<Path>, keep_last: usize) -> String 
     result
 }
 
-/// Get the relative path from a base directory
+/// Get the path relative to a base directory (unchanged if not under it)
 pub fn relative_to(path: impl AsRef<Path>, base: impl AsRef<Path>) -> String {
     let path = path.as_ref();
     let base = base.as_ref();

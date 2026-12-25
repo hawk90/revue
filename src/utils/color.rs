@@ -101,7 +101,8 @@ pub fn fade(color: Color, factor: f32) -> Color {
 
 /// Get a contrasting color (black or white) for readability
 ///
-/// Uses relative luminance to determine if black or white provides better contrast.
+/// Black above a [`relative_luminance`] of 0.5, white otherwise. For mid-tone
+/// colors this is not always the one with the higher contrast ratio.
 pub fn contrast_color(color: Color) -> Color {
     let luminance = relative_luminance(color);
     if luminance > 0.5 {

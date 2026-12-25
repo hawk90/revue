@@ -5,7 +5,7 @@ use crate::style::Color;
 /// Toast notification level
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ToastLevel {
-    /// Informational message (blue)
+    /// Informational message (cyan)
     #[default]
     Info,
     /// Success message (green)

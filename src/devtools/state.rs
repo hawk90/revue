@@ -142,7 +142,7 @@ pub struct StateDebugger {
     filter: String,
     /// Show computed values
     show_computed: bool,
-    /// Show update counts (for future UI)
+    /// Unused: update counts are always shown
     _show_updates: bool,
 }
 

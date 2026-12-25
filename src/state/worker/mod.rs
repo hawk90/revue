@@ -156,11 +156,11 @@ pub enum WorkerError {
     Cancelled,
     /// Task panicked
     Panicked(String),
-    /// Channel closed
+    /// The result was already taken
     ChannelClosed,
     /// Timeout
     Timeout,
-    /// Custom error
+    /// Custom error (never produced by revue)
     Custom(String),
     /// Runtime creation failed
     RuntimeCreationFailed(String),

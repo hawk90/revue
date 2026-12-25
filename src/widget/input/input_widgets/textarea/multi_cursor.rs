@@ -15,7 +15,7 @@ impl TextArea {
         }
     }
 
-    /// Add cursor at position, in chars (Alt+Click)
+    /// Add cursor at position, in chars. No key or click is bound to it.
     pub fn add_cursor_at(&mut self, line: usize, col: usize) {
         let pos = self.edit_pos(CursorPos::new(line, col));
         self.push_cursor(EditCursor::at(pos));

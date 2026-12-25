@@ -207,7 +207,7 @@ pub fn remove_char_range(s: &mut String, start: usize, end: usize) {
 ///
 /// # Arguments
 /// * `text` - Text to truncate
-/// * `max_width` - Maximum character width
+/// * `max_width` - Maximum display width in columns
 ///
 /// # Returns
 /// Truncated string with ellipsis if truncation occurred. The result is
@@ -294,9 +294,8 @@ pub fn pad_right(text: &str, width: usize) -> String {
 
 /// Wrap text to fit within max_width
 ///
-/// The rows [`crate::text::wrap_text`] gives (#1474), the function of the
-/// same name this one used to break differently from. A `max_width` of 0
-/// is taken as 1, as there.
+/// Same rows as [`crate::text::wrap_text`] (#1474). A `max_width` of 0 is
+/// taken as 1.
 #[deprecated(
     since = "3.15.0",
     note = "use `revue::text::wrap_text`, which breaks the same way"
@@ -305,7 +304,9 @@ pub fn wrap_text(text: &str, max_width: usize) -> Vec<String> {
     crate::text::wrap_text(text, max_width)
 }
 
-/// Split text into fixed-width chunks (for display in columns)
+/// Split text into chunks of at most `width` columns (for display in columns)
+///
+/// Stops at a character wider than `width`: it and the rest are dropped.
 pub fn split_fixed_width(text: &str, width: usize) -> Vec<String> {
     if width == 0 {
         return vec![];

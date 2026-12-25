@@ -1,7 +1,7 @@
 //! Form and FormField widgets for automated form rendering
 //!
-//! These widgets provide automatic two-way binding with FormState,
-//! reducing form creation boilerplate by 50-70%.
+//! A [`Form`] draws the fields of a [`FormState`] with their values and errors.
+//! It takes no key input: the app changes the state, and the form shows it.
 //!
 //! # Example
 //!
@@ -218,13 +218,13 @@ pub struct FormFieldWidget {
     placeholder: String,
     /// Helper text displayed below the field
     helper_text: String,
-    /// Input type
+    /// Input type (kept, not used when drawing)
     input_type: InputType,
     /// Widget properties
     props: WidgetProps,
     /// Whether to show label
     show_label: bool,
-    /// Whether to show errors inline
+    /// Whether to show errors inline (kept, not used when drawing)
     show_errors: bool,
 }
 
@@ -255,7 +255,7 @@ impl FormFieldWidget {
         self
     }
 
-    /// Set input type
+    /// Set input type, which does not change what the field draws
     pub fn input_type(mut self, input_type: InputType) -> Self {
         self.input_type = input_type;
         self
@@ -267,7 +267,7 @@ impl FormFieldWidget {
         self
     }
 
-    /// Set whether to show errors inline
+    /// Set whether to show errors inline. The field draws no errors either way.
     pub fn show_errors(mut self, show: bool) -> Self {
         self.show_errors = show;
         self

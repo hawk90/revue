@@ -108,10 +108,8 @@ impl App {
     /// to the terminal, and the buffer diff in [`draw_to_terminal`](Self::draw_to_terminal) already
     /// reduces that to exactly the cells that changed.
     ///
-    /// This used to skip rendering when the DOM reported no dirty nodes, and to
-    /// clear only the dirty regions otherwise. Both were unsound: a widget's
-    /// content is not part of `WidgetMeta`, so an ordinary state change marks
-    /// nothing dirty - and the app simply stopped repainting.
+    /// Dirty DOM nodes cannot decide whether to render: a widget's content is not
+    /// part of `WidgetMeta`, so an ordinary state change marks nothing dirty.
     fn render_to_buffer<V: View>(&mut self, view: &V, buffer_idx: usize) {
         let new_buffer = &mut self.buffers[buffer_idx];
         let area = crate::layout::Rect::new(0, 0, new_buffer.width(), new_buffer.height());
@@ -151,10 +149,8 @@ impl App {
     /// Recursively build the layout tree from the DOM tree.
     ///
     /// **Post-order.** [`LayoutEngine::create_node_with_children`](crate::layout::LayoutEngine::create_node_with_children) links only
-    /// the children that already exist, so a parent built first ends up with no
-    /// children at all - and a layout tree with no edges computes a rect for
-    /// the root and leaves every other node at 0x0. That is what this used to
-    /// do, which is why nothing could read the engine's output.
+    /// the children that already exist, so a parent built first would end up with
+    /// no children at all, and every node but the root would get a 0x0 rect.
     fn build_layout_tree(&mut self, dom_id: crate::dom::DomId) {
         // Cloned: the recursion needs `&mut self`
         let children = self

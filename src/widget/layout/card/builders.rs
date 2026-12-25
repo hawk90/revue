@@ -116,7 +116,8 @@ impl Card {
         self
     }
 
-    /// Make the card clickable
+    /// Mark the card as clickable: its border shows focus. The card handles no
+    /// clicks itself.
     pub fn clickable(mut self, clickable: bool) -> Self {
         self.clickable = clickable;
         self

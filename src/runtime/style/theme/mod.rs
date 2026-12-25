@@ -4,7 +4,7 @@
 //! - Built-in themes (Dark, Light, High Contrast)
 //! - Popular themes (Dracula, Nord, Monokai, Solarized)
 //! - Theme switching at runtime
-//! - Theme persistence
+//! - Change listeners and a shared, cloneable manager
 //!
 //! # Example
 //!
@@ -120,7 +120,7 @@ pub struct ThemeBuilder {
 }
 
 impl ThemeBuilder {
-    /// Create a new theme builder
+    /// Create a new theme builder, starting from [`Theme::dark`]
     pub fn new(name: impl Into<String>) -> Self {
         Self {
             theme: Theme {

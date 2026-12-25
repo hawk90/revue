@@ -1,9 +1,6 @@
 //! Async state management for reactive systems
 //!
-//! Provides hooks for integrating async operations with the reactive system.
-//! Uses background threads for non-blocking execution while maintaining
-//! reactive updates. Since Signals are now thread-safe (`Arc<RwLock>`),
-//! async operations can directly update signals from background threads.
+//! Runs an operation on a background thread and puts its result in a signal.
 //!
 //! # Example
 //!
@@ -145,9 +142,8 @@ pub type AsyncResult<T> = Result<T, String>;
 /// Create an async state with manual trigger control
 ///
 /// Returns a tuple of (state signal, trigger function).
-/// Call the trigger function to start the async operation.
-/// Since Signal is now thread-safe, the background thread can
-/// directly update the signal.
+/// Call the trigger function to start the async operation. The background
+/// thread updates the signal directly.
 ///
 /// # Example
 ///
@@ -236,7 +232,7 @@ enum PollState<T> {
 /// Returns a tuple of (state, start_fn, poll_fn) where:
 /// - state: The reactive state signal
 /// - start_fn: Call to begin the async operation
-/// - poll_fn: Call each tick to check for completion (returns true when done)
+/// - poll_fn: Call each tick to check for completion (returns true once, when done)
 ///
 /// # Thread Safety
 ///

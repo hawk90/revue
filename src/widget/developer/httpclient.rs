@@ -7,7 +7,7 @@
 //! - Multiple HTTP methods (GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS)
 //! - Request headers and body
 //! - Query parameters with URL builder
-//! - Response body with JSON/XML formatting
+//! - Response body with JSON formatting
 //! - Loading and error states
 //! - Request history navigation
 //!

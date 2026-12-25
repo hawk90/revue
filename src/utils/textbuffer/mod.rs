@@ -4,7 +4,7 @@
 //! - Character-based (not byte-based) cursor positioning
 //! - Selection support (anchor + cursor)
 //! - Word navigation
-//! - Efficient UTF-8 handling
+//! - UTF-8 handling
 //!
 //! # Example
 //!
@@ -177,7 +177,7 @@ impl TextBuffer {
 
     /// Insert a character at a specific position
     ///
-    /// Returns the new cursor position (after the inserted char).
+    /// Returns the position after the inserted char. The cursor does not move.
     pub fn insert_char_at(&mut self, pos: usize, ch: char) -> usize {
         let byte_idx = self.char_to_byte(pos);
         self.content.insert(byte_idx, ch);
@@ -187,7 +187,7 @@ impl TextBuffer {
 
     /// Insert a string at a specific position
     ///
-    /// Returns the new cursor position (after the inserted string).
+    /// Returns the position after the inserted string. The cursor does not move.
     pub fn insert_str_at(&mut self, pos: usize, s: &str) -> usize {
         let byte_idx = self.char_to_byte(pos);
         self.content.insert_str(byte_idx, s);
@@ -395,7 +395,7 @@ impl TextBuffer {
 
     /// Get selection range (start, end) if there is a selection
     ///
-    /// The returned range is normalized (start < end).
+    /// The returned range is normalized (start <= end; equal if nothing is selected yet).
     pub fn selection(&self) -> Option<(usize, usize)> {
         self.selection_anchor.map(|anchor| {
             if anchor < self.cursor {

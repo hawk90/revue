@@ -38,9 +38,9 @@ pub struct DiffChange {
     pub op: DiffOp,
     /// The text content
     pub text: String,
-    /// Line number in old text (for line diffs)
+    /// 1-based line number in the old text (word position for a word diff)
     pub old_line: Option<usize>,
-    /// Line number in new text (for line diffs)
+    /// 1-based line number in the new text (word position for a word diff)
     pub new_line: Option<usize>,
 }
 
@@ -95,7 +95,9 @@ impl DiffChange {
 
 /// Compute line-by-line diff between two texts
 ///
-/// Uses the Myers diff algorithm for efficient comparison.
+/// Finds a longest common subsequence. Very large inputs (over 10,000 lines, or
+/// a table over 50 MB) use greedy matching instead, whose diff may be longer
+/// than needed.
 ///
 /// # Example
 ///

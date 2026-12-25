@@ -225,15 +225,15 @@ impl CsvViewer {
         self.data.first().map(|r| r.len()).unwrap_or(0)
     }
 
-    /// Get selected row index
-    ///
-    /// This is the row's position on screen, counted from the first data row
-    /// in the current sort order. Without sorting it is also its index for
     /// Where the data rows are scrolled to (drawn in `view.rs`)
     pub(super) fn row_scroll(&self) -> &ScrollState {
         &self.row_scroll
     }
 
+    /// Get selected row index
+    ///
+    /// This is the row's position on screen, counted from the first data row
+    /// in the current sort order. Without sorting it is also its index for
     /// [`get_cell`](Self::get_cell).
     pub fn selected_row(&self) -> usize {
         self.selected_row

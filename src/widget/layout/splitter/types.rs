@@ -20,7 +20,7 @@ pub enum SplitterStyle {
     Double,
     /// Thick line
     Thick,
-    /// No visible splitter
+    /// No visible splitter (its cells are blank, not given to the panes)
     Hidden,
 }
 
@@ -35,7 +35,7 @@ pub struct Pane {
     pub max_size: u16,
     /// Initial size ratio (0.0 - 1.0)
     pub ratio: f32,
-    /// Whether pane is collapsible
+    /// Whether [`toggle_collapse`](Self::toggle_collapse) works on the pane
     pub collapsible: bool,
     /// Whether pane is collapsed
     pub collapsed: bool,

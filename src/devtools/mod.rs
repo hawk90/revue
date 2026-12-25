@@ -9,6 +9,8 @@
 //! | [`StyleInspector`] | CSS style inspector |
 //! | [`EventLogger`] | Event stream logger |
 //!
+//! The app fills every tool itself: nothing in revue feeds them.
+//!
 //! # Quick Start
 //!
 //! [`DevTools`] is a panel the app mounts itself: revue does not draw it

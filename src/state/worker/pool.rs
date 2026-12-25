@@ -33,7 +33,7 @@ pub struct WorkerPool {
 }
 
 impl WorkerPool {
-    /// Create a new worker pool with default config
+    /// Create a new worker pool with `threads` threads (at least 1)
     pub fn new(threads: usize) -> Self {
         Self::with_config(WorkerConfig::with_threads(threads))
     }
@@ -58,7 +58,7 @@ impl WorkerPool {
         }
     }
 
-    /// Spawn a blocking task
+    /// Run a blocking task on a new thread, not on the pool's
     pub fn spawn_blocking<F, T>(&self, f: F) -> WorkerHandle<T>
     where
         F: FnOnce() -> T + Send + 'static,
@@ -67,7 +67,7 @@ impl WorkerPool {
         WorkerHandle::spawn_blocking(f)
     }
 
-    /// Submit a task to the pool's queue
+    /// Submit a task to the pool's queue (`false` if full or shut down)
     pub fn submit<F>(&self, f: F) -> bool
     where
         F: FnOnce() + Send + 'static,
@@ -75,7 +75,7 @@ impl WorkerPool {
         self.submit_with_priority(f, Priority::Normal)
     }
 
-    /// Submit a task with priority
+    /// Submit a task with priority (`false` if the queue is full or shut down)
     pub fn submit_with_priority<F>(&self, f: F, priority: Priority) -> bool
     where
         F: FnOnce() + Send + 'static,
@@ -97,7 +97,7 @@ impl WorkerPool {
         false
     }
 
-    /// Get number of active workers
+    /// Get number of workers whose thread is running, busy or not
     pub fn active_workers(&self) -> usize {
         self.workers.iter().filter(|w| w.is_active()).count()
     }
@@ -113,7 +113,9 @@ impl WorkerPool {
         self.config.threads
     }
 
-    /// Shutdown the pool gracefully
+    /// Stop taking tasks; the workers finish the queued ones
+    ///
+    /// Returns at once.
     pub fn shutdown(&self) {
         let (lock, cvar) = &*self.state;
         let mut state = lock_util::lock_or_recover(lock);
@@ -174,7 +176,7 @@ pub struct Worker {
     id: usize,
     /// Thread handle for joining on shutdown
     thread: Option<JoinHandle<()>>,
-    /// Active flag
+    /// Whether the thread is running, busy or not
     active: Arc<Mutex<bool>>,
 }
 
@@ -237,7 +239,7 @@ impl Worker {
         self.id
     }
 
-    /// Check if worker is active
+    /// Check if the worker's thread is running, busy or not
     pub fn is_active(&self) -> bool {
         *lock_util::lock_or_recover(&self.active)
     }

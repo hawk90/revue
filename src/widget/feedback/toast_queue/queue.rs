@@ -136,13 +136,14 @@ impl ToastQueue {
         }
     }
 
-    /// Dismiss a specific toast by ID
+    /// Dismiss a specific toast by ID, visible or pending, even a
+    /// non-dismissible one
     pub fn dismiss(&mut self, id: &str) {
         self.visible.retain(|t| t.id.as_deref() != Some(id));
         self.queue.retain(|t| t.id.as_deref() != Some(id));
     }
 
-    /// Dismiss the first visible toast
+    /// Dismiss the first visible toast, if it is dismissible
     pub fn dismiss_first(&mut self) {
         if !self.visible.is_empty() {
             let first = &self.visible[0];
@@ -152,7 +153,7 @@ impl ToastQueue {
         }
     }
 
-    /// Dismiss all toasts
+    /// Dismiss all toasts, visible and pending, except non-dismissible ones
     pub fn dismiss_all(&mut self) {
         self.visible.retain(|t| !t.dismissible);
         self.queue.retain(|t| !t.dismissible);

@@ -159,7 +159,7 @@ impl SlideContent {
 /// * `source` - The markdown source to parse
 ///
 /// # Returns
-/// A vector of `SlideContent`, one for each slide
+/// A vector of `SlideContent`, one for each slide; blank slides are left out
 pub fn parse_slides(source: &str) -> Vec<SlideContent> {
     let mut slides = Vec::new();
     let mut current = String::new();

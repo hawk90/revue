@@ -38,8 +38,7 @@ use std::sync::{Arc, RwLock};
 ///
 /// # Thread Safety
 ///
-/// Effect closures must be `Send + Sync` since Signals are now thread-safe.
-/// This is automatically satisfied when capturing Signals.
+/// Effect closures must be `Send + Sync`, which a captured `Signal` is.
 #[must_use = "an effect stops when its handle is dropped; bind it, e.g. `let _effect = ...`"]
 pub struct Effect {
     /// The effect function wrapped in Arc for sharing with tracker

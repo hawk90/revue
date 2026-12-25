@@ -146,9 +146,6 @@ impl ImeState {
     // Composition Control
 
     /// Emit CandidatesChanged event with current candidates
-    ///
-    /// Helper method to avoid repeated string cloning code.
-    /// Called whenever the candidate selection changes.
     fn emit_candidates_changed(&mut self) {
         let candidates: Vec<String> = self.candidates.iter().map(|c| c.text.clone()).collect();
         self.emit(CompositionEvent::CandidatesChanged {
@@ -264,7 +261,9 @@ impl ImeState {
         }
     }
 
-    /// Commit composition with current text or selected candidate
+    /// Commit `text` as given and end the composition
+    ///
+    /// Returns `None` if nothing is being composed.
     pub fn commit(&mut self, text: &str) -> Option<String> {
         if self.state == CompositionState::Idle {
             return None;

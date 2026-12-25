@@ -1,4 +1,8 @@
-//! Image widget for displaying images using Kitty graphics protocol
+//! Image widget: decodes and scales an image, and encodes it for the Kitty
+//! graphics protocol
+//!
+//! Drawing it shows only the placeholder, in every terminal (#2031);
+//! [`Image::kitty_escape`] gives the sequence that shows the image.
 
 mod kitty;
 mod load;
@@ -10,7 +14,10 @@ use crate::render::Cell;
 use crate::widget::traits::{RenderContext, View, WidgetProps};
 use crate::{impl_props_builders, impl_styled_view};
 
-/// Image widget using Kitty graphics protocol
+/// An image, drawn as its placeholder character over the scaled size
+///
+/// Nothing sends the image to the terminal: not in Kitty either (#2031). To
+/// show it, write [`kitty_escape`](Self::kitty_escape) to the terminal.
 #[derive(Clone)]
 pub struct Image {
     data: Vec<u8>,
@@ -31,7 +38,8 @@ impl Image {
         self
     }
 
-    /// Set placeholder character (shown in non-Kitty terminals)
+    /// Set the placeholder character that fills the image's area, in every
+    /// terminal (#2031; default: a space)
     pub fn placeholder(mut self, ch: char) -> Self {
         self.placeholder = ch;
         self

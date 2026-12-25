@@ -27,7 +27,7 @@ enum ChildSize {
     /// when there is too little room, or the next sibling would start inside
     /// the child
     AutoAtLeast(u16),
-    /// Fixed pixel size
+    /// Fixed size in cells
     Fixed(u16),
     /// The size a content-sized child measured (its CSS box folded in).
     /// Like `Fixed`, except that when the measured and fixed children

@@ -7,7 +7,7 @@
 //! ## Form Widget
 //!
 //! [`Form`] renders the fields of a [`FormState`](crate::patterns::FormState) with their labels
-//! and validation errors, and a submit button:
+//! and validation errors. It draws no submit button; the app calls [`Form::submit`]:
 //!
 //! ```
 //! use revue::patterns::FormState;
@@ -28,7 +28,7 @@
 //!
 //! Individual input components:
 //!
-//! - [`form_field()`] - A field of the form by name, with its label and error display
+//! - [`form_field()`] - A field on its own: its name, placeholder and helper text, not its value
 //! - [`password_input()`] - Password field with masking
 //! - [`pin_input()`] - PIN/OTP code input
 //! - [`masked_input()`] - Input whose characters are masked ([`MaskStyle`])

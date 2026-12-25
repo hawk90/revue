@@ -105,8 +105,8 @@ impl AppBuilder {
     ///
     /// Not applied: `padding`, which insets a widget's content and would move
     /// the border of a widget that draws one, and `flex-*` / `grid-*`, which
-    /// describe flow and belong to the container. `gap` is read by the
-    /// container itself.
+    /// describe flow and belong to the container. Stacks read `gap` and
+    /// `flex-wrap` themselves.
     ///
     /// Turn it off to keep paint properties (colors, `text-align`, borders)
     /// while ignoring box properties, as 2.x did.
@@ -159,11 +159,10 @@ impl AppBuilder {
 
     /// Let Tab and Shift+Tab move `:focus` between focusable widgets.
     ///
-    /// **Off by default.** Until now the only thing that produced focus was a
-    /// click, so an app with no mouse had no `:focus` at all and every rule
-    /// naming it was dead. This walks the DOM in document order - the order the
-    /// reader meets things - skipping `disabled` nodes and wrapping at both
-    /// ends.
+    /// **Off by default.** Without it only a click moves focus, so an app with no
+    /// mouse never matches `:focus`. This walks the DOM in document order - the
+    /// order the reader meets things - skipping `disabled` nodes and wrapping at
+    /// both ends.
     ///
     /// It is off by default because Tab is a key an existing app may already
     /// handle itself; the runtime taking it would be a silent behavior change.
@@ -219,6 +218,10 @@ impl AppBuilder {
     }
 
     /// Add a CSS stylesheet from file
+    ///
+    /// A file that cannot be read, is over
+    /// [`MAX_CSS_FILE_SIZE`](crate::constants::MAX_CSS_FILE_SIZE) or does not parse
+    /// is logged and skipped.
     pub fn style(mut self, path: impl Into<PathBuf>) -> Self {
         let path = path.into();
         self.style_paths.push(path.clone());
@@ -234,6 +237,8 @@ impl AppBuilder {
     }
 
     /// Add inline CSS styles
+    ///
+    /// CSS that does not parse is logged and skipped.
     pub fn css(mut self, css: impl Into<String>) -> Self {
         let css = css.into();
         match parse_css(&css) {

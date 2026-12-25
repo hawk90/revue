@@ -24,7 +24,7 @@ impl super::CodeEditor {
         self.goto_line_mode
     }
 
-    /// Go to specific line
+    /// Go to a line, counted from 1
     pub fn goto_line(&mut self, line: usize) {
         self.clear_selection();
         self.set_cursor(line.saturating_sub(1), 0);

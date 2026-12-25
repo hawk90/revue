@@ -45,13 +45,10 @@ impl Default for HotReloadConfig {
 /// Hot reload watcher
 ///
 /// Dropping it does not wait for the file-system watcher to stop: that is
-/// left to a thread of its own. On macOS, notify 8's watcher stopped by asking
-/// `fseventsd` for the current event id and purging up to it, and waited for
-/// that; with `fseventsd` slow it took many seconds, and the thread that
-/// dropped the `HotReload` (the UI thread, in an app) waited with it
-/// (#1265). notify 9, which watches now, drops the purge (#1323) but still
-/// joins its run-loop thread, which stops and releases the stream in
-/// `fseventsd`, so the drop stays off the calling thread.
+/// left to a thread of its own. On macOS the watcher joins its run-loop
+/// thread, which stops and releases the stream in `fseventsd`; with
+/// `fseventsd` slow that can take seconds, and the dropping thread (the UI
+/// thread, in an app) would wait with it (#1265).
 pub struct HotReload {
     /// Always `Some` until dropped
     watcher: Option<notify::RecommendedWatcher>,

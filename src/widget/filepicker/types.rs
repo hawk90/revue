@@ -11,9 +11,11 @@ pub enum FileFilter {
     All,
     /// Filter by extensions
     Extensions(Vec<String>),
-    /// Filter by pattern (glob-like)
+    /// Filter by name. One `*`, first (`*.rs`) or last (`test_*`), is the only
+    /// wildcard; a pattern without it is the exact name.
     Pattern(String),
-    /// Custom filter function name
+    /// A named custom filter. The name is not looked up: every path matches
+    /// (#2030).
     Custom(String),
     /// Directories only
     DirectoriesOnly,

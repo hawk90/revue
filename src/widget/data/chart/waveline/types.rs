@@ -12,19 +12,19 @@ pub enum WaveStyle {
     Mirrored,
     /// Bars instead of smooth line
     Bars,
-    /// Dots at data points
+    /// Dots instead of a line, one per column
     Dots,
-    /// Smooth bezier curve
+    /// Drawn the same as `Line`; the [`Interpolation`] sets the smoothness
     Smooth,
 }
 
 /// Interpolation method for smooth curves
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Interpolation {
-    /// No interpolation (connect points directly)
+    /// Straight lines between the points
     #[default]
     Linear,
-    /// Smooth bezier curves
+    /// Drawn the same as `CatmullRom`
     Bezier,
     /// Catmull-Rom spline
     CatmullRom,

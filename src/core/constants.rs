@@ -65,7 +65,7 @@ pub const MAX_TASK_QUEUE_SIZE: usize = 1000;
 
 /// Maximum comment length in CSS (100KB)
 ///
-/// No longer enforced: the CSS parser skips a comment of any length, since the
+/// Not enforced: the CSS parser skips a comment of any length, since the
 /// whole stylesheet is already capped at [`MAX_CSS_FILE_SIZE`].
 pub const MAX_COMMENT_LENGTH: usize = 100 * KB as usize;
 
@@ -78,7 +78,7 @@ pub const FRAME_DURATION_60FPS: Duration = Duration::from_millis(16);
 
 /// Duration for ~30 FPS frame rate
 ///
-/// Used for less demanding applications or when battery life is a concern.
+/// For less demanding applications. Nothing in revue reads it.
 pub const FRAME_DURATION_30FPS: Duration = Duration::from_millis(33);
 
 // Animation Duration Constants
@@ -156,29 +156,29 @@ pub const STAGGER_DELAY_DEFAULT: Duration = Duration::from_millis(50);
 
 /// Default message display duration (3 seconds)
 ///
-/// How long toast messages and notifications are shown by default.
+/// How long [`MessageState`](crate::patterns::MessageState) shows a message by default.
 pub const MESSAGE_DEFAULT_DURATION: Duration = Duration::from_secs(3);
 
 /// Quick message display duration (2 seconds)
 ///
-/// Shorter duration for less important notifications.
+/// For less important messages. Nothing in revue reads it.
 pub const MESSAGE_QUICK_DURATION: Duration = Duration::from_secs(2);
 
 /// Long message display duration (5 seconds)
 ///
-/// Longer duration for important messages that need more reading time.
+/// For messages that need more reading time. Nothing in revue reads it.
 pub const MESSAGE_LONG_DURATION: Duration = Duration::from_secs(5);
 
 // Test / Debug Constants
 
 /// Test sleep duration (10ms)
 ///
-/// Short sleep used in tests to allow async operations to complete.
+/// Short sleep for tests that wait on another thread.
 pub const TEST_SLEEP_SHORT: Duration = Duration::from_millis(10);
 
 /// Test sleep duration (50ms)
 ///
-/// Medium sleep used in tests for operations that need more time.
+/// Medium sleep for tests that need more time.
 pub const TEST_SLEEP_MEDIUM: Duration = Duration::from_millis(50);
 
 /// Test sleep duration (100ms)
@@ -190,10 +190,10 @@ pub const TEST_SLEEP_LONG: Duration = Duration::from_millis(100);
 
 /// Profiler report interval (5 seconds)
 ///
-/// How often the profiler plugin reports metrics.
+/// Nothing in revue reads it: the profiler reports only when asked.
 pub const PROFILER_REPORT_INTERVAL: Duration = Duration::from_secs(5);
 
 /// FPS counter window (1 second)
 ///
-/// Time window for calculating average FPS.
+/// Nothing in revue reads it: `FpsCounter` has its own 1 second window.
 pub const FPS_COUNTER_WINDOW: Duration = Duration::from_secs(1);

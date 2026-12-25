@@ -32,7 +32,7 @@ impl FileType {
         }
     }
 
-    /// Get simple icon (ASCII-friendly)
+    /// Get simple one-column icon
     pub fn simple_icon(&self) -> char {
         match self {
             FileType::Directory => '▸',

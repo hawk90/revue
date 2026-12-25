@@ -4,9 +4,8 @@
 //!
 //! # Performance
 //!
-//! The layout engine uses efficient recursive traversal and only computes
-//! nodes that are visible (not Display::None). For large trees, consider
-//! splitting your UI into separate components to minimize recalculation scope.
+//! A `Display::None` node and everything below it is not laid out. A node that
+//! is not marked dirty keeps its layout, but its children are still visited.
 
 use super::node::ComputedLayout;
 use super::tree::LayoutTree;
@@ -25,10 +24,10 @@ const MAX_LAYOUT_DEPTH: usize = 100;
 /// * `width` - Available width
 /// * `height` - Available height
 ///
-/// # Performance
-///
-/// This function currently computes the entire tree. For incremental updates,
-/// nodes marked as \`dirty\` will be recomputed, while clean nodes may skip computation.
+/// Only nodes marked `dirty` are recomputed; the root always is. A clean node
+/// keeps its layout even when the size available to it changed, so mark it with
+/// [`LayoutTree::mark_dirty`] in that case. A node nested deeper than 100 levels
+/// gets a zero size.
 pub fn compute_layout(tree: &mut LayoutTree, root_id: u64, width: u16, height: u16) {
     if let Some(root) = tree.get_mut(root_id) {
         root.computed = ComputedLayout::new(0, 0, width, height);

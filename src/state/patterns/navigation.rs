@@ -63,6 +63,9 @@ impl Route {
     }
 
     /// Check if route matches a path pattern
+    ///
+    /// `:name` matches any one part and `*` the rest. With either in the pattern,
+    /// only the parts both sides have are compared.
     pub fn matches(&self, pattern: &str) -> bool {
         // Compared up to the shorter of the two: "detail/:id" matches "detail"
         let pattern_parts: Vec<&str> = pattern.split('/').collect();
@@ -143,7 +146,7 @@ impl NavigationState {
         }
     }
 
-    /// Set maximum history size
+    /// Set maximum history size (0 = unlimited)
     pub fn max_history(mut self, max: usize) -> Self {
         self.max_history = max;
         self
@@ -223,7 +226,10 @@ impl NavigationState {
         self.current_index < self.history.len() - 1
     }
 
-    /// Go to specific index in history
+    /// Move `delta` entries through the history (negative = back)
+    ///
+    /// Returns `false`, without moving, if that is outside the history. The
+    /// navigation listeners are not called.
     pub fn go(&mut self, delta: isize) -> bool {
         let new_index = self.current_index as isize + delta;
         if new_index >= 0 && (new_index as usize) < self.history.len() {

@@ -184,8 +184,8 @@ pub fn batch_count() -> usize {
 ///
 /// Runs the updates queued with [`queue_update`] and the effects and
 /// subscriptions deferred so far, and keeps going until they stop
-/// triggering each other. The batch stays open. Outside a batch nothing is
-/// held back, so this does nothing.
+/// triggering each other. The batch stays open. Outside a batch only what
+/// other threads have queued is left to run.
 ///
 /// # Panics
 ///
@@ -273,7 +273,8 @@ fn flush_updates() {
 
 /// A transaction that can be committed or rolled back
 ///
-/// Provides all-or-nothing semantics for signal updates.
+/// Updates are held until the commit. One that panics does not undo the
+/// updates before it.
 ///
 /// # Example
 ///

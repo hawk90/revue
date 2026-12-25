@@ -10,6 +10,8 @@ pub trait CustomEvent: Any + Send + Sync + 'static {
         Self: Sized;
 
     /// Whether this event can be cancelled
+    ///
+    /// Nothing reads this: every event can be cancelled.
     fn cancellable() -> bool
     where
         Self: Sized,
@@ -18,6 +20,8 @@ pub trait CustomEvent: Any + Send + Sync + 'static {
     }
 
     /// Whether this event bubbles up the component tree
+    ///
+    /// Nothing reads this: events do not bubble.
     fn bubbles() -> bool
     where
         Self: Sized,
@@ -57,9 +61,9 @@ pub enum EventPriority {
     /// Normal priority (default)
     #[default]
     Normal = 1,
-    /// High priority - processed first
+    /// High priority - before `Normal`
     High = 2,
-    /// Critical priority - always processed first
+    /// Critical priority - processed first
     Critical = 3,
 }
 
@@ -71,7 +75,7 @@ pub enum DispatchPhase {
     /// At the target element
     #[default]
     Target,
-    /// Bubbling phase (target to root)
+    /// Bubbling phase (target to root); the dispatcher never enters it
     Bubble,
 }
 
@@ -95,7 +99,7 @@ pub struct EventMeta {
     pub target: Option<String>,
     /// Current dispatch phase
     pub phase: DispatchPhase,
-    /// Priority level
+    /// Priority level. Handlers run in the order of their own priority, not this one
     pub priority: EventPriority,
     /// Whether the event has been cancelled
     cancelled: bool,
@@ -135,7 +139,7 @@ impl EventMeta {
         self
     }
 
-    /// Set priority
+    /// Set priority (it does not change the order handlers run in)
     pub fn with_priority(mut self, priority: EventPriority) -> Self {
         self.priority = priority;
         self
@@ -161,7 +165,7 @@ impl EventMeta {
         self.propagation_stopped
     }
 
-    /// Stop immediate propagation (no more handlers on this element)
+    /// Stop immediate propagation (no more handlers run, as with `stop_propagation`)
     pub fn stop_immediate_propagation(&mut self) {
         self.immediate_propagation_stopped = true;
         self.propagation_stopped = true;

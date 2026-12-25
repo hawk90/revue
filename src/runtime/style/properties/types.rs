@@ -16,7 +16,9 @@ pub enum Display {
     None,
 }
 
-/// Position mode for layout
+/// Position mode for layout. Only
+/// [`LayoutEngine`](crate::layout::LayoutEngine) reads it, and nothing is painted
+/// from its result, so it does not move a widget on screen.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Position {
     /// Static positioning (default, normal flow)
@@ -24,11 +26,11 @@ pub enum Position {
     Static,
     /// Relative to normal position
     Relative,
-    /// Positioned relative to nearest positioned ancestor
+    /// Positioned relative to the parent, whether or not the parent is positioned
     Absolute,
     /// Positioned relative to viewport
     Fixed,
-    /// Sticky: acts like relative until a scroll threshold, then acts like fixed
+    /// Laid out like `Relative`: the box does not stick when content scrolls
     Sticky,
 }
 
@@ -39,12 +41,12 @@ pub enum GridTrack {
     Fixed(u16),
     /// Fractional unit (fr)
     Fr(f32),
-    /// Automatic sizing
+    /// Automatic sizing; content is not measured, so it counts as `1fr`
     #[default]
     Auto,
-    /// Minimum content
+    /// Minimum content; content is not measured, so it counts as `1fr`
     MinContent,
-    /// Maximum content
+    /// Maximum content; content is not measured, so it counts as `1fr`
     MaxContent,
 }
 
@@ -88,7 +90,7 @@ impl GridTemplate {
 pub struct GridPlacement {
     /// Start line (1-based, 0 = auto)
     pub start: i16,
-    /// End line (1-based, 0 = auto)
+    /// End line (1-based, 0 = auto); a negative value spans that many tracks
     pub end: i16,
 }
 
@@ -146,7 +148,8 @@ pub enum JustifyContent {
     SpaceAround,
 }
 
-/// Overflow behavior
+/// Overflow behavior. Containers act on `Hidden` only; the other values
+/// behave like `Visible`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Overflow {
     /// Content is visible outside the box (default)
@@ -156,7 +159,7 @@ pub enum Overflow {
     Hidden,
     /// Content is scrollable if it overflows
     Scroll,
-    /// Browser decides (scroll if needed)
+    /// Scroll only when needed
     Auto,
 }
 
@@ -186,10 +189,10 @@ pub enum FlexWrap {
     WrapReverse,
 }
 
-/// Individual item cross-axis alignment (overrides parent's align-items)
+/// Individual item cross-axis alignment. Parsed, but layout does not use it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum AlignSelf {
-    /// Use parent's align-items (default)
+    /// The parent's align-items (default)
     #[default]
     Auto,
     /// Align to start

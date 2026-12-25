@@ -11,7 +11,7 @@ pub struct SpacingStyle {
     pub padding: Spacing,
     /// Outer margin
     pub margin: Spacing,
-    /// Top offset (for absolute/fixed/relative)
+    /// Top offset (for absolute/fixed/relative/sticky)
     pub top: Option<i16>,
     /// Right offset
     pub right: Option<i16>,

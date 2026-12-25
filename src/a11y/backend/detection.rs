@@ -53,7 +53,7 @@ pub(crate) fn is_windows_screen_reader_running() -> bool {
     false
 }
 
-/// Check if AT-SPI is available on Linux
+/// Check if `spd-say`, Orca or AT-SPI is present on Linux
 pub(crate) fn is_atspi_available() -> bool {
     #[cfg(target_os = "linux")]
     {

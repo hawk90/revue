@@ -1,12 +1,7 @@
 //! The one selector matcher.
 //!
-//! There used to be two - one behind [`DomTree::query`](crate::dom::DomTree)
-//! and one inside the cascade - and they disagreed in both directions. The
-//! query matcher backtracked but ignored attribute selectors; the cascade
-//! matcher checked attributes but committed to the first candidate it found, so
-//! `.outer > .mid .leaf` failed whenever the *nearest* `.mid` was not the one
-//! that satisfied the `>`. Only the cascade paints, so its answer is the one
-//! users saw, and `query()` reported a different set.
+//! [`DomTree::query`](crate::dom::DomTree) and the cascade both use it, so a
+//! query returns exactly the nodes a rule with the same selector styles.
 //!
 //! Matching is right-to-left and recursive, because the "any" combinators
 //! (descendant and general sibling) need to try every candidate rather than the

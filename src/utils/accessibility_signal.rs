@@ -1,7 +1,8 @@
-//! Signal-based global accessibility state
+//! Global accessibility state
 //!
-//! Provides a reactive accessibility system that can be used throughout the application.
-//! Uses signals for reactive state management of accessibility preferences and announcements.
+//! One process-wide store of accessibility preferences and queued
+//! announcements, behind a lock. It is not made of signals: a change does not
+//! redraw by itself.
 //!
 //! # Example
 //!
@@ -126,7 +127,8 @@ pub fn set_reduced_motion(enabled: bool) {
 
 /// Check if reduced motion is preferred
 ///
-/// Returns true if the user prefers reduced motion.
+/// Returns what [`set_reduced_motion`] last set (`false` at first); no system
+/// setting is read.
 /// Widgets should check this before running animations.
 ///
 /// # Example
@@ -153,7 +155,7 @@ pub fn prefers_reduced_motion() -> bool {
 
 /// Set high contrast mode
 ///
-/// When enabled, widgets should use higher contrast colors.
+/// Only records the preference: no built-in widget or theme reads it.
 pub fn set_high_contrast(enabled: bool) {
     let mut manager = get_accessibility().write().unwrap_or_else(|e| {
         crate::log_error!("Accessibility lock poisoned: {e}");
@@ -164,8 +166,8 @@ pub fn set_high_contrast(enabled: bool) {
 
 /// Check if high contrast mode is enabled
 ///
-/// Returns true if high contrast mode is active.
-/// Widgets should use the high-contrast theme variants when this is true.
+/// Returns true if high contrast mode is active. An app can pick a
+/// high-contrast theme when it is.
 ///
 /// # Example
 ///
@@ -187,6 +189,8 @@ pub fn is_high_contrast() -> bool {
 }
 
 /// Enable or disable the accessibility system
+///
+/// While disabled, new announcements are dropped.
 pub fn set_accessibility_enabled(enabled: bool) {
     let mut manager = get_accessibility().write().unwrap_or_else(|e| {
         crate::log_error!("Accessibility lock poisoned: {e}");

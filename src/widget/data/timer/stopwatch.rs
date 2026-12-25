@@ -109,7 +109,7 @@ impl Stopwatch {
         }
     }
 
-    /// Stop and reset
+    /// Stop, and reset the time and the laps
     pub fn stop(&mut self) {
         self.state = TimerState::Stopped;
         self.elapsed_ms = 0;

@@ -13,9 +13,11 @@ pub struct NodeState {
     pub selected: bool,
     /// Node is checked (for checkboxes, radio buttons)
     pub checked: bool,
-    /// Node is active (being pressed)
+    /// Node is active (being pressed). Nothing in revue sets it, so `:active`
+    /// never matches
     pub active: bool,
-    /// Node is empty (no content)
+    /// Node is empty (no content). Nothing in revue sets it, so `:empty` never
+    /// matches
     pub empty: bool,
     /// Node's content, style or layout is dirty and needs repaint
     pub dirty: bool,

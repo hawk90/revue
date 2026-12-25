@@ -6,9 +6,9 @@ pub enum FigletFont {
     /// Block style using Unicode box-drawing characters
     #[default]
     Block,
-    /// Slant style
+    /// Slant style (a character without a Slant glyph is drawn in Block style)
     Slant,
-    /// Simple banner style
+    /// Simple banner style (a character without a Banner glyph is drawn in Block style)
     Banner,
     /// Small compact style
     Small,

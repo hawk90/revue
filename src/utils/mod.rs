@@ -45,7 +45,7 @@
 //! | [`path`] | Path manipulation | File display |
 //! | [`ansi`] | ANSI escape parsing | Terminal output |
 //! | [`easing`] | Animation easing | Smooth transitions |
-//! | [`animation`] | Frame-based animation | Spring, keyframes |
+//! | [`animation`] | Time-based animation | Spring, keyframes |
 //! | [`debounce`] | Event debouncing | Rate limiting |
 //! | [`mod@once`] | One-shot execution | Call once pattern |
 //! | [`profiler`] | Performance timing | Benchmarks |
@@ -58,7 +58,7 @@
 //!|--------|-------------|----------|
 //! | [`clipboard`] | Clipboard access | Copy/paste |
 //! | [`i18n`] | Internationalization | Multi-language |
-//! | [`accessibility`] | Screen reader support | A11y features |
+//! | [`accessibility`] | Roles, focus and announcement queue | A11y features |
 //! | [`validation`] | Form validation (deprecated: [`crate::validation`]) | Input checking |
 //! | [`keymap`] | Key bindings | Keyboard shortcuts |
 //! | [`browser`] | System browser | Open URLs |

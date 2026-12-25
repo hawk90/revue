@@ -17,7 +17,7 @@ pub enum SparklineStyle {
     Block,
     /// Braille dots pattern
     Braille,
-    /// Simple ASCII: _.-=+*#
+    /// Simple ASCII: _.-=+*#@
     Ascii,
 }
 
@@ -108,7 +108,7 @@ impl Sparkline {
         self
     }
 
-    /// Show min/max bounds as labels
+    /// Show the maximum, rounded to a whole number, before the line
     pub fn show_bounds(mut self, show: bool) -> Self {
         self.show_bounds = show;
         self

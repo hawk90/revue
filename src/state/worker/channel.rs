@@ -6,8 +6,7 @@ use std::sync::{Arc, Mutex};
 
 use crate::utils::lock as lock_util;
 
-/// Shared inner state for worker channel
-/// This reduces Arc clones from 10 to 6 (3 per split, shared between sender/receiver)
+/// Inner state shared by the two ends of a worker channel
 struct ChannelInner<T> {
     /// Messages from worker to UI
     to_ui: Arc<Mutex<VecDeque<WorkerMessage<T>>>>,
@@ -120,7 +119,7 @@ impl<T: Clone> WorkerChannel<T> {
         )
     }
 
-    /// Send message from worker side
+    /// Send message from worker side (`false` if the queue is full)
     pub fn send(&self, msg: WorkerMessage<T>) -> bool {
         let mut queue = lock_util::lock_or_recover(&self.inner.to_ui);
         if queue.len() < self.inner.capacity {
@@ -210,7 +209,7 @@ pub struct WorkerSender<T> {
 }
 
 impl<T: Clone> WorkerSender<T> {
-    /// Send message to UI
+    /// Send message to UI (`false` if the queue is full)
     pub fn send(&self, msg: WorkerMessage<T>) -> bool {
         let mut queue = lock_util::lock_or_recover(&self.inner.to_ui);
         if queue.len() < self.inner.capacity {

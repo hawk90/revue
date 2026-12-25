@@ -97,8 +97,8 @@ fn parse_segments(s: &str) -> Vec<Segment<'_>> {
 ///
 /// Natural sorting handles numbers in strings in a human-friendly way:
 /// - "file2" < "file10" (unlike ASCII sort: "file10" < "file2")
-/// - Case-insensitive text comparison
-/// - Numbers are compared numerically, not lexicographically
+/// - Case-insensitive text comparison (ASCII letters only)
+/// - Numbers are compared numerically (as text if one does not fit a `u64`)
 ///
 /// # Example
 ///
@@ -169,8 +169,7 @@ pub fn natural_sort_case_sensitive<T: AsRef<str>>(slice: &mut [T]) {
 
 /// Key extractor for use with sort_by_key
 ///
-/// Returns a vector of comparable segments that can be used as a sort key.
-/// This is useful when you need to sort structs by a string field.
+/// A string split into comparable segments. Useful to sort structs by a string field.
 ///
 /// # Example
 ///

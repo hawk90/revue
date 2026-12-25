@@ -72,7 +72,7 @@ impl LogLevel {
     }
 }
 
-/// Timestamp format for parsing and display
+/// Timestamp format. No parser or widget reads it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TimestampFormat {
     /// ISO 8601 format (2024-01-15T10:30:00)

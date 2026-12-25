@@ -82,9 +82,9 @@ pub enum MouseAction {
     Move(u16, u16),
     /// Drag from one position to another
     Drag(u16, u16, u16, u16),
-    /// Scroll up at position
+    /// Scroll up at position (x, y, amount)
     ScrollUp(u16, u16, u16),
-    /// Scroll down at position
+    /// Scroll down at position (x, y, amount)
     ScrollDown(u16, u16, u16),
 }
 

@@ -4,9 +4,9 @@ use super::Event;
 
 /// Event propagation context
 ///
-/// Provides control over event propagation similar to DOM events.
-/// Use `stop_propagation()` to prevent the event from bubbling up,
-/// and `prevent_default()` to cancel default behavior.
+/// Lets a handler stop the handlers that would run after it
+/// (`stop_propagation()`) and tell the caller to skip its default behavior
+/// (`prevent_default()`).
 #[derive(Default)]
 pub struct EventContext {
     /// Whether propagation has been stopped
@@ -23,7 +23,7 @@ impl EventContext {
         Self::default()
     }
 
-    /// Stop the event from propagating to parent handlers
+    /// Stop the event: the handlers after this one do not run
     pub fn stop_propagation(&mut self) {
         self.propagation_stopped = true;
     }
@@ -81,7 +81,7 @@ pub struct EventHandler {
     capture_handlers: Vec<(HandlerId, HandlerFn)>,
     /// Bubble phase handlers (called last, bottom-up)
     bubble_handlers: Vec<(HandlerId, HandlerFn)>,
-    /// Simple handlers (for backward compatibility)
+    /// Handlers without a context, run only by `dispatch`
     simple_handlers: Vec<(HandlerId, SimpleHandlerFn)>,
     /// Next handler ID
     next_id: u64,
@@ -105,7 +105,9 @@ impl EventHandler {
         id
     }
 
-    /// Register a bubble phase event handler (returns ID for removal)
+    /// Register a handler without a context (returns ID for removal)
+    ///
+    /// `dispatch` runs these first, in order, until one returns `true`.
     pub fn on<F>(&mut self, handler: F) -> HandlerId
     where
         F: Fn(&Event) -> bool + 'static,
@@ -151,6 +153,9 @@ impl EventHandler {
     }
 
     /// Dispatch an event with full propagation control
+    ///
+    /// Runs the capture and bubble handlers, not the ones registered with
+    /// [`on`](Self::on).
     pub fn dispatch_with_context(&self, event: &Event) -> EventContext {
         let mut ctx = EventContext::new();
 

@@ -10,7 +10,7 @@
 //! | Widget | Description | Constructor |
 //! |--------|-------------|-------------|
 //! | [`CodeEditor`] | Code editor with syntax highlighting | [`code_editor()`] |
-//! | [`Terminal`] | Embedded terminal emulator | [`terminal()`] |
+//! | [`Terminal`] | Shows terminal output the app writes to it (starts no shell) | [`terminal()`] |
 //!
 //! ## HTTP & API
 //!

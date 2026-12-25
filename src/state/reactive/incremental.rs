@@ -54,9 +54,8 @@
 //!
 //! # Performance Benefits
 //!
-//! With standard `Computed`, adding 1 item to a 1000-item filtered list would
-//! require re-filtering all 1001 items. With `IncrementalComputed`, only the
-//! new item is checked, resulting in ~1000x performance improvement for this case.
+//! With `Computed`, adding 1 item to a 1000-item filtered list filters all 1001
+//! items again. With `IncrementalComputed`, only the new item is checked.
 
 use super::signal_vec::{SignalVec, VecSubscription};
 use super::tracker::{notify_dependents, track_read};
@@ -90,7 +89,10 @@ impl<T: 'static, R: 'static> Clone for IncrementalHandlers<T, R> {
 }
 
 impl<T: 'static, R: 'static> IncrementalHandlers<T, R> {
-    /// Create new incremental handlers
+    /// Create handlers that do nothing, except `replace`
+    ///
+    /// Set `replace`: the default one panics, and `clear` and `replace` on the
+    /// source call it.
     pub fn new() -> Self {
         Self {
             on_insert: Arc::new(|_, _, _| {}),
@@ -311,9 +313,8 @@ mod tests {
 
     /// The defaults are three no-ops and a `replace` that refuses.
     ///
-    /// This used to be `assert!(true)` under a "just verify it compiles"
-    /// comment. The handlers are public fields holding `Arc<dyn Fn>`, so what
-    /// they *do* is observable - calling them is the test.
+    /// The handlers are public fields holding `Arc<dyn Fn>`, so what they *do* is
+    /// observable - calling them is the test.
     #[test]
     fn test_incremental_handlers_new() {
         let handlers: IncrementalHandlers<i32, Vec<i32>> = IncrementalHandlers::new();

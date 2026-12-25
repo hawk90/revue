@@ -18,7 +18,8 @@ pub enum ImageError {
     #[error("Failed to decode image: {0}")]
     DecodeError(String),
 
-    /// Failed to guess image format
+    /// Failed to guess image format. Not returned today: an unknown format
+    /// gives `DecodeError`.
     #[error("Failed to determine image format")]
     UnknownFormat,
 

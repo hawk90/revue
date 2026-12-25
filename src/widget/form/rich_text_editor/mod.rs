@@ -117,7 +117,7 @@ pub struct RichTextEditor {
     /// Where the blocks (one row each) are scrolled to: the view follows
     /// the cursor's block, and the preview shares it
     scroll: ScrollState,
-    /// Current format for new text
+    /// The toggled formats, shown on the toolbar only: typed text is plain
     current_format: TextFormat,
     /// Undo stack
     undo_stack: Vec<EditOp>,

@@ -24,7 +24,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 ///
 /// # Thread Safety
 ///
-/// `Once` uses atomic operations and is safe to use across threads.
+/// `call` and `reset` take `&mut self`, so sharing one across threads needs a lock.
 #[derive(Debug, Default)]
 pub struct Once {
     /// Flag indicating if the action has been executed
@@ -93,10 +93,7 @@ impl Once {
 
     /// Reset the one-shot, allowing it to be called again
     ///
-    /// # Warning
-    ///
-    /// This can be useful in certain scenarios, but be careful not to create
-    /// unexpected behavior. Use with caution!
+    /// The next `call` runs its closure again.
     ///
     /// # Example
     ///

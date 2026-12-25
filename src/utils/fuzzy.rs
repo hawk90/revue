@@ -21,7 +21,7 @@
 pub struct FuzzyMatch {
     /// Match score (higher is better)
     pub score: i32,
-    /// Indices of matched characters in the target string
+    /// Character (not byte) indices of matched characters in the target string
     pub indices: Vec<usize>,
 }
 

@@ -116,7 +116,7 @@ impl CiEnvironment {
         }
     }
 
-    /// Check if running in CI
+    /// Check if the `CI` or `CONTINUOUS_INTEGRATION` variable is set
     pub fn is_ci(&self) -> bool {
         self.is_ci
     }

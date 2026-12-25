@@ -64,7 +64,7 @@ impl Tooltip {
         self
     }
 
-    /// Set show delay
+    /// Set the show delay, in calls of [`tick`](Self::tick)
     pub fn delay(mut self, frames: u16) -> Self {
         self.delay = frames;
         self

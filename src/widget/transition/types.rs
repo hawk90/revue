@@ -17,6 +17,10 @@ pub struct Animation {
 }
 
 /// Animation presets for common transitions
+///
+/// [`Transition`](super::Transition) does not read the preset: whichever is
+/// set, it reveals (or hides) its text character by character, dimmed while
+/// it runs. Only the duration, easing and delay change what is drawn.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum AnimationPreset {
     /// Fade opacity from 0 to 1 (enter) or 1 to 0 (leave)

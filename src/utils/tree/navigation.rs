@@ -41,7 +41,7 @@ impl TreeNav {
         }
     }
 
-    /// Add an item to the tree
+    /// Add an item to the tree (its `id` must be its index in add order)
     pub fn add_item(&mut self, item: TreeItem) {
         self.items.push(item);
     }

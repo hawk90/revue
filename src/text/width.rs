@@ -247,7 +247,7 @@ impl Default for CharWidthTable {
     }
 }
 
-/// Get character width using default table
+/// Get character width in terminal columns
 ///
 /// This delegates to `utils::unicode::char_width` for consistency across the codebase.
 /// The return type is `u8` for compatibility with terminal cell operations.

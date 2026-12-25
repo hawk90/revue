@@ -78,9 +78,9 @@ pub struct FilePicker {
     input_name: EditState,
     /// What the last key decided, until [`take_result`](Self::take_result)
     result: Option<PickerResult>,
-    /// Is inputting filename (for future save mode UI)
+    /// Not read
     _input_mode: bool,
-    /// Confirm selection needed (for future save mode UI)
+    /// Not read
     _confirm_overwrite: bool,
     /// Width
     width: u16,

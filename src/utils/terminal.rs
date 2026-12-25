@@ -24,7 +24,10 @@ static TERMINAL_TYPE: OnceLock<TerminalType> = OnceLock::new();
 ///
 /// Uses cached detection for performance. Detection checks for:
 /// - KITTY_WINDOW_ID or KITTY_PID environment variables (Kitty terminal)
-/// - TERM_PROGRAM environment variable (iTerm2, Kitty, WezTerm, etc.)
+/// - TERM_PROGRAM environment variable (Kitty, iTerm2)
+/// - LC_TERMINAL environment variable (iTerm2)
+///
+/// Any other terminal is `TerminalType::Unknown`.
 ///
 /// # Example
 ///
@@ -83,12 +86,12 @@ fn is_iterm2_terminal() -> bool {
 
 /// Check if terminal supports Sixel graphics
 ///
-/// Checks TERM environment variable for known Sixel-capable terminals.
+/// Looks for known Sixel-capable terminals in the TERM environment variable only.
 pub fn is_sixel_capable() -> bool {
     is_sixel_capable_auto()
 }
 
-/// Auto-detect Sixel capability without checking user override
+/// Detect Sixel capability from TERM
 fn is_sixel_capable_auto() -> bool {
     if let Ok(term) = std::env::var("TERM") {
         let term_lower = term.to_lowercase();

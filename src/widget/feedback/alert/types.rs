@@ -5,7 +5,7 @@ use crate::style::Color;
 /// Alert severity level
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AlertLevel {
-    /// Informational message (blue)
+    /// Informational message (cyan)
     #[default]
     Info,
     /// Success message (green)

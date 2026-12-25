@@ -1,6 +1,6 @@
 //! Scatter Chart widget for X-Y data visualization
 //!
-//! Supports scatter plots, bubble charts, multiple series, and trend lines.
+//! Supports scatter plots, bubble charts, and multiple series.
 
 mod marks;
 mod scale;

@@ -138,9 +138,7 @@ impl<T: 'static> Signal<T> {
         read_or_recover(&self.value)
     }
 
-    /// Borrow the value immutably (alias for read, zero-copy)
-    ///
-    /// For compatibility with previous API. Prefer `read()` for clarity.
+    /// Same as [`read`](Self::read)
     #[inline]
     pub fn borrow(&self) -> RwLockReadGuard<'_, T> {
         self.read()
@@ -158,9 +156,7 @@ impl<T: 'static> Signal<T> {
         write_or_recover(&self.value)
     }
 
-    /// Borrow the value mutably (alias for write, zero-copy)
-    ///
-    /// For compatibility with previous API. Prefer `write()` for clarity.
+    /// Same as [`write`](Self::write)
     #[inline]
     pub fn borrow_mut(&self) -> RwLockWriteGuard<'_, T> {
         self.write()
@@ -424,7 +420,7 @@ mod tests {
         signal.set(1);
     }
 
-    /// Test that multiple subscriptions can be dropped during notification
+    /// Test that notifying several subscribers does not deadlock
     #[test]
     fn test_multiple_subscriptions_drop_during_notify() {
         let signal = Signal::new(0);

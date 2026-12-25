@@ -21,18 +21,17 @@
 //!
 //! # Restoring exactly once
 //!
-//! With unwinding (the dev profile), a panic used to restore the terminal twice:
-//! the hook first, then the `Drop` of the `Terminal` the unwind passes through.
-//! The second restore is not harmless. `LeaveAlternateScreen` (`?1049l`) also
-//! restores the cursor position saved on entry, so a second one moves the
-//! cursor back above the panic message the hook just printed, and whatever is
-//! written next - the shell prompt - overwrites it.
+//! When a panic unwinds (the dev profile), the hook restores the terminal first
+//! and the `Drop` of the `Terminal` runs after it. A second restore is not
+//! harmless: `LeaveAlternateScreen` (`?1049l`) also restores the cursor position
+//! saved on entry, so it would move the cursor back above the panic message, and
+//! the shell prompt would overwrite it.
 //!
 //! So a TUI session is restored once. `ARMED` doubles as the session's "still
-//! needs restoring" flag: every restore path - the hook, [`restore_terminal`],
-//! `Terminal::restore` and `CrosstermBackend::restore` - goes through
-//! `claim_restore`, and only the caller that flips it from `true` to `false`
-//! writes the restore sequence.
+//! needs restoring" flag: every restore path - the hook, `Terminal::restore` and
+//! `CrosstermBackend::restore` - goes through `claim_restore`, and only the
+//! caller that flips it from `true` to `false` writes the restore sequence.
+//! [`restore_terminal`] claims the session too, but always writes.
 
 use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};

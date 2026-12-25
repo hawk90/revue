@@ -1,7 +1,7 @@
 //! Visual regression testing for TUI applications
 //!
-//! Provides comprehensive visual testing including color, style, and layout comparison.
-//! Unlike simple text snapshots, visual tests capture the full rendered appearance.
+//! Compares the text, colors and styles (bold, italic, underline, dim) of
+//! every cell, where a text snapshot compares only the text.
 //!
 //! # Features
 //!
@@ -110,6 +110,12 @@ impl VisualTest {
     }
 
     /// Assert that buffer matches golden file
+    ///
+    /// Creates the file when it is missing (unless `fail_on_missing`).
+    ///
+    /// # Panics
+    ///
+    /// If the buffer differs from the golden file.
     pub fn assert_matches(&self, buffer: &Buffer) -> VisualTestResult {
         let actual = VisualCapture::from_buffer(
             buffer,

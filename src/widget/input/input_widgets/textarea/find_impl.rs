@@ -126,8 +126,8 @@ impl TextArea {
         }
     }
 
-    /// Replace all matches (Ctrl+Shift+H), as one undo step; the cursor
-    /// ends after the last replacement
+    /// Replace all matches, as one undo step; the cursor ends after the last
+    /// replacement. No key is bound to it.
     pub fn replace_all(&mut self) {
         let Some(state) = self.find_replace.as_ref() else {
             return;

@@ -42,10 +42,9 @@ impl std::error::Error for ParseError {}
 ///
 /// # Errors
 ///
-/// Returns `Err(ParseError)` if:
-/// - The query syntax is invalid
-/// - A field operator is not recognized
-/// - A value cannot be parsed for its expected type
+/// Returns `Err(ParseError)` only for a `sort:` with no field name or with a
+/// direction other than `asc` or `desc`. A `limit:` or `offset:` that is not
+/// a number is ignored.
 pub fn parse(input: &str) -> Result<Query, ParseError> {
     let mut query = Query::new();
     let input = input.trim();

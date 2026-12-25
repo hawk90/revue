@@ -23,7 +23,7 @@ pub struct DragContext {
     targets: Vec<DropTarget>,
     /// Currently hovered target
     hovered_target: Option<DragId>,
-    /// Drag threshold (pixels before drag starts)
+    /// Drag threshold (cells before drag starts)
     threshold: u16,
     /// Show drag preview
     show_preview: bool,
@@ -39,7 +39,7 @@ impl DragContext {
         }
     }
 
-    /// Set drag threshold (distance before drag starts)
+    /// Set drag threshold (cells before drag starts)
     pub fn threshold(mut self, pixels: u16) -> Self {
         self.threshold = pixels;
         self
@@ -190,13 +190,15 @@ impl DragContext {
     }
 
     /// Check if should show preview
+    ///
+    /// `false` while the drag is over a valid target.
     pub fn should_show_preview(&self) -> bool {
         self.show_preview && self.state == DragState::Dragging
     }
 
     // Drop target management
 
-    /// Register a drop target
+    /// Register a drop target, replacing the one with the same id
     pub fn register_target(&mut self, target: DropTarget) {
         if let Some(existing) = self.targets.iter_mut().find(|t| t.id == target.id) {
             existing.bounds = target.bounds;

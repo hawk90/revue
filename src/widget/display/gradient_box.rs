@@ -107,7 +107,7 @@ impl GradientBox {
     /// - '░' - Light shade (sparse)
     /// - '▒' - Medium shade
     /// - '▓' - Dark shade
-    /// - ' ' - Space (transparent)
+    /// - ' ' - Space (only the gradient background)
     pub fn fill_char(mut self, ch: char) -> Self {
         self.fill_char = ch;
         self
@@ -162,7 +162,7 @@ impl GradientBox {
     ///
     /// Speed controls how fast the gradient flows.
     /// - 0.0 = no movement (static)
-    /// - 1.0 = normal speed
+    /// - 1.0 = one full cycle in 5 seconds
     /// - 2.0+ = faster animation
     pub fn speed(mut self, speed: f32) -> Self {
         self.speed = speed.max(0.0);
@@ -171,7 +171,8 @@ impl GradientBox {
 
     /// Set animation offset directly
     ///
-    /// Use this to manually control the gradient position.
+    /// Use this to manually control the gradient position. It applies only
+    /// with [`animate(true)`](Self::animate) and reduced motion off.
     /// Value is clamped to 0.0-1.0 range.
     pub fn offset(mut self, offset: f32) -> Self {
         self.offset = offset.clamp(0.0, 1.0);

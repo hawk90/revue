@@ -128,7 +128,7 @@ impl Profiler {
         self.frames.len()
     }
 
-    /// Get total recording duration
+    /// Time since recording started (zero when not recording)
     pub fn recording_duration(&self) -> Duration {
         self.recording_start
             .map(|start| start.elapsed())

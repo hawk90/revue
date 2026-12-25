@@ -57,7 +57,7 @@ impl DataGrid {
         }
     }
 
-    /// Clear all multi-column sorts
+    /// Clear the sort, single and multi-column; the rows keep their order
     pub fn clear_sort(&mut self) {
         self.sort_columns.clear();
         self.sort_column = None;

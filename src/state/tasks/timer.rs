@@ -169,12 +169,12 @@ impl Timer {
         self.expired.pop()
     }
 
-    /// Check if any timers are pending
+    /// Check if any timers are pending, paused ones too
     pub fn has_pending(&self) -> bool {
         !self.timers.is_empty()
     }
 
-    /// Get count of active timers
+    /// Get count of pending timers, paused ones too
     pub fn count(&self) -> usize {
         self.timers.len()
     }

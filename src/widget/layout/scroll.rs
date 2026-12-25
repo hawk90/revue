@@ -314,7 +314,8 @@ impl ScrollView {
         }
     }
 
-    /// Create a clipped buffer for scrolled content
+    /// Create an empty buffer `width` wide and as tall as the whole content, to
+    /// draw into and pass to [`render_content`](Self::render_content)
     pub fn create_content_buffer(&self, width: u16) -> Buffer {
         Buffer::new(width, self.content_height)
     }

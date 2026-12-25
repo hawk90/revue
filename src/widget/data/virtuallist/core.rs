@@ -37,7 +37,7 @@ pub struct VirtualList<T> {
     pub scrollbar_bg: Color,
     /// Custom item renderer
     pub renderer: Option<ItemRenderer<T>>,
-    /// Overscan (extra items to render above/below viewport)
+    /// Overscan (extra items in `visible_range` above/below the viewport)
     pub overscan: usize,
     /// Enable wrap-around navigation
     pub wrap_navigation: bool,
@@ -122,7 +122,8 @@ impl<T: ToString + Clone> VirtualList<T> {
         self
     }
 
-    /// Set overscan (extra items to render for smoother scrolling)
+    /// Set overscan: extra items `visible_range` reports on either side of
+    /// the viewport. Drawing does not use it.
     pub fn overscan(mut self, count: usize) -> Self {
         self.overscan = count;
         self

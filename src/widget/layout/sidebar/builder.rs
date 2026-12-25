@@ -39,7 +39,7 @@ impl Sidebar {
         self
     }
 
-    /// Set collapse threshold for auto mode
+    /// Set the width below which auto mode shows icons only
     pub fn collapse_threshold(mut self, width: u16) -> Self {
         self.collapse_threshold = width;
         self

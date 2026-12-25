@@ -41,7 +41,7 @@ use crate::{impl_props_builders, impl_styled_view};
 /// Waveline chart widget
 #[derive(Debug, Clone)]
 pub struct Waveline {
-    /// Data points (values between 0.0 and 1.0 work best)
+    /// Data points (drawn within -1.0 to 1.0 after the amplitude)
     data: Vec<f64>,
     /// Display style
     style: WaveStyle,

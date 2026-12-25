@@ -16,9 +16,9 @@ pub struct LogFilter {
     pub source: Option<String>,
     /// Show only bookmarked entries
     pub bookmarked_only: bool,
-    /// Time range start
+    /// Time range start, in the units of `LogEntry::timestamp_value`
     pub time_start: Option<i64>,
-    /// Time range end
+    /// Time range end (inclusive), in the units of `LogEntry::timestamp_value`
     pub time_end: Option<i64>,
 }
 
@@ -58,7 +58,11 @@ impl LogFilter {
         self
     }
 
-    /// Set time range
+    /// Set time range (both ends inclusive), in the units of the entries'
+    /// `timestamp_value`
+    ///
+    /// Entries without a `timestamp_value` pass: text log lines never get
+    /// one from the parser, even with a timestamp in them.
     pub fn time_range(mut self, start: i64, end: i64) -> Self {
         self.time_start = Some(start);
         self.time_end = Some(end);

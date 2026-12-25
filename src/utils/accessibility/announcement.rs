@@ -1,4 +1,4 @@
-//! Announcement for screen readers
+//! Announcements, queued for the app to read
 
 /// Announcement priority
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -9,7 +9,7 @@ pub enum Priority {
     Assertive,
 }
 
-/// Announcement for screen readers
+/// A queued announcement; nothing is sent to a screen reader
 #[derive(Clone, Debug)]
 pub struct Announcement {
     /// Message text

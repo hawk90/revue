@@ -215,12 +215,12 @@ impl Default for Tween {
     }
 }
 
-/// Animation preset
+/// A named set of tweens that run together
 #[derive(Clone)]
 pub struct Animation {
     /// Animation name
     pub name: String,
-    /// Keyframes
+    /// The tweens
     pub tweens: Vec<Tween>,
 }
 

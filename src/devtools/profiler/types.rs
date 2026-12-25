@@ -199,7 +199,7 @@ pub struct ComponentStats {
     pub total_time: Duration,
     /// Average render time
     pub avg_time: Duration,
-    /// Min render time
+    /// Min render time (`Duration::MAX` before the first render)
     pub min_time: Duration,
     /// Max render time
     pub max_time: Duration,

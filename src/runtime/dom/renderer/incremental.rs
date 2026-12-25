@@ -122,9 +122,7 @@ fn update_node_meta_matched(
 ///
 /// Runs against an immutably borrowed tree and mutates nothing. That is what
 /// lets the lookup tables borrow element ids and keys straight out of the
-/// existing nodes: reconciliation runs on every frame once enabled, and cloning
-/// every sibling's id and widget type per frame was the single largest cost in
-/// the first version of this code.
+/// existing nodes instead of cloning them for every sibling on every frame.
 ///
 /// Results are indices into `old_children`, not [`DomId`]s, so the caller can
 /// track what has been claimed with a `Vec<bool>` instead of a hash set.

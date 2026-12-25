@@ -1,7 +1,7 @@
 //! Accessibility tree for screen reader navigation
 //!
-//! Provides a hierarchical representation of UI elements that can be
-//! exposed to assistive technologies.
+//! A hierarchical representation of UI elements that an app builds and reads
+//! itself: nothing sends it to assistive technologies.
 
 use crate::utils::accessibility::{AccessibleNode, AccessibleState, Role};
 use std::collections::HashMap;
@@ -381,7 +381,7 @@ impl AccessibilityTree {
         }
     }
 
-    /// Get all nodes
+    /// Get all nodes, in no defined order
     pub fn nodes(&self) -> impl Iterator<Item = &TreeNode> {
         self.nodes.values()
     }
@@ -395,7 +395,7 @@ impl AccessibilityTree {
             .collect()
     }
 
-    /// Get all landmark nodes
+    /// Get all landmark nodes, in no defined order
     pub fn landmarks(&self) -> Vec<&TreeNode> {
         self.nodes
             .values()

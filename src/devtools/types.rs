@@ -21,7 +21,7 @@ pub enum DevToolsPosition {
 pub struct DevToolsConfig {
     /// Panel position
     pub position: DevToolsPosition,
-    /// Panel size (width or height depending on position)
+    /// Panel size (width or height depending on position; unused by `Overlay`)
     pub size: u16,
     /// Is visible
     pub visible: bool,

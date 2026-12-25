@@ -1,9 +1,8 @@
 //! Zen Mode widget for distraction-free content viewing
 //!
-//! Provides a fullscreen overlay that hides all other UI elements,
-//! focusing only on the wrapped content with optional padding and styling.
-//!
-//! Inspired by eilmeldung's ArticleContentDistractionFree mode.
+//! While on, it fills its area with a background and draws only the wrapped
+//! content, inside a padding. Place it over the whole screen for a
+//! fullscreen view.
 
 use crate::style::Color;
 use crate::widget::traits::{RenderContext, View, WidgetProps};
@@ -11,8 +10,8 @@ use crate::{impl_props_builders, impl_styled_view};
 
 /// Zen Mode wrapper for distraction-free content display
 ///
-/// Wraps any View and provides a toggle between normal and fullscreen modes.
-/// In zen mode, the content fills the entire screen with configurable padding.
+/// Wraps any View and toggles between normal and zen mode (off at first).
+/// In zen mode, the content fills the widget's area with configurable padding.
 ///
 /// # Example
 ///
@@ -119,7 +118,7 @@ impl ZenMode {
     /// Center content vertically in zen mode
     ///
     /// The content gets the height it [`measure`](View::measure)s at; a
-    /// content that does not measure fills the padded area as before.
+    /// content that does not measure fills the padded area.
     pub fn center(mut self) -> Self {
         self.center_vertical = true;
         self

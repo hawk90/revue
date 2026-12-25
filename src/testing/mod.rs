@@ -222,7 +222,7 @@
 //!
 //! # Visual Regression Testing
 //!
-//! For pixel-perfect UI testing with color and style comparison:
+//! Compares every cell, with its colors and styles:
 //!
 //! ```rust
 //! # use revue::prelude::*;
@@ -323,7 +323,7 @@ pub struct TestConfig {
     pub height: u16,
     /// Timeout for async operations (ms)
     pub timeout_ms: u64,
-    /// Enable debug output
+    /// Enable debug output (not read by anything)
     pub debug: bool,
 }
 

@@ -102,7 +102,12 @@ impl Diagram {
         self
     }
 
-    /// Parse mermaid-like syntax
+    /// Parse mermaid-like syntax, adding to the nodes and edges there are
+    ///
+    /// It reads `A --> B` and `A -->|label| B` lines, where a node may carry a
+    /// label: `A[Label]`, `A{Label}` or `A(Label)`. Every other line is skipped,
+    /// a `graph LR` header included: set the direction with
+    /// [`direction`](Self::direction).
     pub fn parse(mut self, source: &str) -> Self {
         for line in source.lines() {
             let line = line.trim();

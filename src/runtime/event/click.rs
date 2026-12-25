@@ -37,7 +37,7 @@ use std::time::{Duration, Instant};
 /// Default double-click threshold (500ms - platform standard)
 const DEFAULT_DOUBLE_CLICK_THRESHOLD: Duration = Duration::from_millis(500);
 
-/// Default maximum distance between clicks (5 pixels)
+/// Default maximum distance between clicks (5 cells)
 const DEFAULT_MAX_DISTANCE: u16 = 5;
 
 /// Type of click detected
@@ -89,7 +89,7 @@ impl ClickDetector {
     ///
     /// Default thresholds:
     /// - Double click time: 500ms (platform standard)
-    /// - Max distance: 5 pixels
+    /// - Max distance: 5 cells
     pub fn new() -> Self {
         Self {
             last_click: None,
@@ -138,22 +138,18 @@ impl ClickDetector {
 
     /// Handle a mouse click event and detect click type
     ///
-    /// Returns the click type if a complete click sequence is detected,
-    /// or `None` if still waiting for more clicks or if the click sequence
-    /// has timed out.
+    /// A double or triple click is reported at once. A first click returns `None`:
+    /// it is a single click only when no second one follows, which
+    /// [`check_timeout`](Self::check_timeout) reports.
     ///
-    /// # Click Detection Logic
-    ///
-    /// - **Single click**: Detected after timeout with no subsequent click
-    /// - **Double click**: Two clicks less than the threshold apart, within the distance
-    /// - **Triple click**: Three clicks, each less than the threshold after the last, within the distance
+    /// Clicks belong together when each comes less than the threshold after the
+    /// last, within the distance.
     ///
     /// # Returns
     ///
-    /// - `Some(ClickType::Single)` - Single click detected (timeout expired)
-    /// - `Some(ClickType::Double)` - Double click detected (2nd click)
-    /// - `Some(ClickType::Triple)` - Triple click detected (3rd click)
-    /// - `None` - Waiting for more clicks or click sequence reset
+    /// - `Some(ClickType::Double)` - 2nd click
+    /// - `Some(ClickType::Triple)` - 3rd click
+    /// - `None` - first click, or the click started a new sequence
     pub fn handle_click(&mut self, x: u16, y: u16) -> Option<ClickType> {
         let now = crate::utils::clock::now();
 

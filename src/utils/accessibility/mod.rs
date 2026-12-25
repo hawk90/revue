@@ -2,7 +2,7 @@
 //!
 //! Provides accessibility support including:
 //! - ARIA-like roles and labels
-//! - Screen reader announcements
+//! - An announcement queue (the app reads it; nothing is sent to a screen reader)
 //! - Focus tracking
 //! - Keyboard navigation helpers
 //!

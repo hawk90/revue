@@ -38,7 +38,7 @@ impl RenderContext<'_> {
         self.draw_vline(x + w - 1, y + 1, h - 2, v_char, color);
     }
 
-    /// Draw a focus ring with automatic style based on context
+    /// Draw a focus ring in the `Rounded` style
     pub fn draw_focus_ring_auto(&mut self, x: u16, y: u16, w: u16, h: u16, color: Color) {
         self.draw_focus_ring(x, y, w, h, color, FocusStyle::Rounded);
     }
@@ -107,7 +107,8 @@ impl RenderContext<'_> {
         }
     }
 
-    /// Add reverse video effect to indicate focus
+    /// Swap foreground and background in a region to indicate focus, as
+    /// [`invert_colors`](Self::invert_colors) does
     pub fn draw_focus_reverse(&mut self, x: u16, y: u16, w: u16, h: u16) {
         self.invert_colors(x, y, w, h);
     }

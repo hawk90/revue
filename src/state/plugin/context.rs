@@ -5,8 +5,8 @@ use std::collections::HashMap;
 
 /// Context provided to plugins during lifecycle hooks
 ///
-/// Provides access to shared state, configuration, and utilities
-/// that plugins can use to interact with the application.
+/// Gives a plugin the terminal size, whether the app is running, a log, and
+/// data of its own.
 ///
 /// # Example
 ///

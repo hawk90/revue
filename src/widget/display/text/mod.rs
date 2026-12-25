@@ -41,11 +41,8 @@ pub struct Text {
     reverse: bool,
     /// The alignment the builder named, if it named one.
     ///
-    /// `None` is not the same as `Some(Alignment::Left)`. While this was a
-    /// plain `Alignment` whose default is `Left`, an explicit `.align(Left)`
-    /// was indistinguishable from saying nothing - so it fell through to CSS
-    /// and an inherited `text-align: center` won, inverting the precedence
-    /// the builder is supposed to have.
+    /// `None` is not the same as `Some(Alignment::Left)`: CSS, including an
+    /// inherited `text-align: center`, applies only over `None`.
     align: Option<Alignment>,
     /// OSC 8 hyperlink target for every cell this text paints
     hyperlink: Option<String>,

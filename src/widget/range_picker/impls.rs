@@ -73,7 +73,7 @@ impl RangePicker {
         self
     }
 
-    /// Show or hide time selection
+    /// Show or hide the start and end times in the summary row
     pub fn show_time(mut self, show: bool) -> Self {
         self.show_time = show;
         self

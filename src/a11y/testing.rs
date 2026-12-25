@@ -39,7 +39,7 @@ pub struct A11yTestRunner {
     widgets: HashMap<String, AccessibleNode>,
     /// Widget IDs in the order they were first registered
     order: Vec<String>,
-    /// Announcements made during test
+    /// Announcements made during test (nothing adds to it)
     announcements: Vec<String>,
 }
 
@@ -354,6 +354,9 @@ impl A11yTestRunner {
     }
 
     /// Assert announcement was made
+    ///
+    /// Always panics: the runner records no announcements. Check
+    /// [`take_announcements`](crate::utils::take_announcements) instead.
     pub fn assert_announced(&self, expected_message: &str) {
         let found = self
             .announcements
@@ -367,7 +370,7 @@ impl A11yTestRunner {
         );
     }
 
-    /// Get all announcements made
+    /// Get all announcements made (always empty: the runner records none)
     pub fn announcements(&self) -> &[String] {
         &self.announcements
     }

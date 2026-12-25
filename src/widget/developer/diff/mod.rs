@@ -118,7 +118,7 @@ impl DiffViewer {
         self
     }
 
-    /// Compare two files/strings
+    /// Set both contents: `left` is the original, `right` the modified text
     pub fn compare(mut self, left: impl Into<String>, right: impl Into<String>) -> Self {
         self.left_content = left.into();
         self.right_content = right.into();

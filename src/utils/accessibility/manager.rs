@@ -39,7 +39,7 @@ impl AccessibilityManager {
         }
     }
 
-    /// Enable/disable accessibility
+    /// Enable/disable accessibility (while disabled, new announcements are dropped)
     pub fn set_enabled(&mut self, enabled: bool) {
         self.enabled = enabled;
     }
@@ -106,7 +106,7 @@ impl AccessibilityManager {
         }
     }
 
-    /// Set focus
+    /// Set focus (stays on the current id if the node is missing or not focusable)
     pub fn set_focus(&mut self, id: impl Into<String>) {
         let id = id.into();
 
@@ -134,7 +134,7 @@ impl AccessibilityManager {
         self.focus.as_ref().and_then(|id| self.nodes.get(id))
     }
 
-    /// Move focus to next focusable element
+    /// Move focus to next focusable element, in no defined order
     pub fn focus_next(&mut self) -> Option<&str> {
         let focusable: Vec<_> = self
             .nodes
@@ -159,7 +159,7 @@ impl AccessibilityManager {
         self.focus.as_deref()
     }
 
-    /// Move focus to previous focusable element
+    /// Move focus to previous focusable element, in no defined order
     pub fn focus_prev(&mut self) -> Option<&str> {
         let focusable: Vec<_> = self
             .nodes
@@ -216,7 +216,7 @@ impl AccessibilityManager {
         self.announcements.clear();
     }
 
-    /// Get all focusable nodes
+    /// Get all focusable nodes, in no defined order
     pub fn focusable_nodes(&self) -> Vec<&AccessibleNode> {
         self.nodes.values().filter(|n| n.is_focusable()).collect()
     }
@@ -243,7 +243,7 @@ impl Default for AccessibilityManager {
     }
 }
 
-/// Global accessibility state
+/// Shared handle to an [`AccessibilityManager`]; clones share one manager
 #[derive(Clone)]
 pub struct SharedAccessibility {
     inner: Arc<RwLock<AccessibilityManager>>,
@@ -294,12 +294,12 @@ pub fn shared_accessibility() -> SharedAccessibility {
     SharedAccessibility::new()
 }
 
-/// Convenience function to announce politely
+/// Build a polite announcement (it is not queued)
 pub fn announce(message: impl Into<String>) -> Announcement {
     Announcement::polite(message)
 }
 
-/// Convenience function to announce assertively
+/// Build an assertive announcement (it is not queued)
 pub fn announce_now(message: impl Into<String>) -> Announcement {
     Announcement::assertive(message)
 }

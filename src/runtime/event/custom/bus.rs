@@ -8,7 +8,9 @@ use super::response::EventResponse;
 use super::result::DispatchResult;
 use super::types::{CustomEvent, EventId, EventMeta};
 
-/// Global event bus for application-wide events
+/// An [`EventDispatcher`] with a history of the events dispatched
+///
+/// You create and share it yourself; there is no global one.
 pub struct CustomEventBus {
     dispatcher: EventDispatcher,
     /// Event history for debugging (use VecDeque for O(1) front removal)

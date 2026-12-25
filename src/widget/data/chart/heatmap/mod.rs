@@ -20,7 +20,7 @@ use crate::{impl_props_builders, impl_styled_view};
 pub struct HeatMap {
     /// Data grid (row-major)
     pub(crate) data: Vec<Vec<f64>>,
-    /// Number of rows (cached for future use)
+    /// Number of rows (not read)
     pub(crate) _rows: usize,
     /// Number of columns
     pub(crate) cols: usize,

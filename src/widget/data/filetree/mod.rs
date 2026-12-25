@@ -1,6 +1,7 @@
 //! File tree widget for file system navigation
 //!
-//! Provides a tree view for browsing directories and files.
+//! Provides a tree view for browsing directories and files. The widget does
+//! not read the file system: the app gives it the entries.
 
 mod render;
 mod types;
@@ -32,7 +33,7 @@ pub struct FileTree {
     pub(crate) show_sizes: bool,
     /// Show icons
     pub(crate) show_icons: bool,
-    /// Use simple (ASCII) icons
+    /// Use simple one-column icons
     pub(crate) simple_icons: bool,
     /// Use natural sorting (e.g., file2 < file10)
     pub(crate) natural_sort: bool,
@@ -102,7 +103,7 @@ impl FileTree {
         self
     }
 
-    /// Use simple ASCII icons
+    /// Use simple one-column icons (`▸`, `→`, …) instead of emoji
     pub fn simple_icons(mut self, simple: bool) -> Self {
         self.simple_icons = simple;
         self
@@ -284,7 +285,7 @@ impl FileTree {
     }
 
     /// Collapse the selected directory, or select its parent when it is not
-    /// an expanded directory (#967: Left used to expand)
+    /// an expanded directory (#967)
     fn collapse_or_go_to_parent(&mut self) {
         let rows = self.visible_rows();
         let Some((place, entry)) = rows.get(self.selected_index()) else {

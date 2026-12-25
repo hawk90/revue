@@ -35,7 +35,7 @@ impl RenderContext<'_> {
         cx
     }
 
-    /// Draw key hints (key in bold color, action in dim)
+    /// Draw key hints: each key bold in `key_color`, its action in `action_color`
     pub fn draw_key_hints(
         &mut self,
         x: u16,

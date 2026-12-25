@@ -37,7 +37,7 @@ pub struct DataGrid {
     pub selected_col: usize,
     /// Scroll offset
     pub scroll_row: usize,
-    /// Unused horizontal scroll offset (reserved for future use)
+    /// Not read; the horizontal offset is `scroll_col`
     pub _scroll_col: usize,
 
     // Display Options & Colors (extracted structs)
@@ -323,9 +323,9 @@ impl DataGrid {
         self
     }
 
-    /// Set overscan rows (extra rows rendered above/below viewport)
+    /// Set overscan rows (extra rows walked above/below the viewport)
     ///
-    /// Higher values provide smoother scrolling but use more memory.
+    /// None of them is drawn, so this does not change what is seen.
     /// Default is 5 rows.
     pub fn overscan(mut self, rows: usize) -> Self {
         self.options.overscan = rows;

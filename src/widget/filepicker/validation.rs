@@ -29,7 +29,8 @@ pub enum FilePickerError {
     #[error("Path contains Windows reserved device name: {0}")]
     ReservedDeviceName(String),
 
-    /// Symlink detected and not allowed
+    /// Symlink detected and not allowed. Not returned today: a symlink that
+    /// leaves the directory gives `OutsideAllowedDirectory`.
     #[error("Symbolic links are not allowed")]
     SymlinkNotAllowed,
 

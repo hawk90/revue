@@ -35,7 +35,7 @@ pub enum Align {
 pub struct Column {
     /// Column header text
     pub header: String,
-    /// Column width in characters
+    /// Width in terminal columns
     pub width: usize,
     /// Text alignment
     pub align: Align,

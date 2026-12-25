@@ -1,6 +1,7 @@
 //! Breadcrumb navigation widget
 //!
-//! Shows hierarchical navigation path with clickable segments.
+//! Shows a hierarchical navigation path. The keys move the selection; it
+//! handles no mouse clicks itself.
 
 mod core;
 mod helper;

@@ -12,11 +12,11 @@ pub struct VisualTestConfig {
     pub update_mode: bool,
     /// Tolerance for color differences (0-255)
     pub color_tolerance: u8,
-    /// Whether to generate diff images
+    /// Whether to write a text `.diff` file next to the golden file on a mismatch
     pub generate_diff: bool,
     /// Whether to fail on missing golden files
     pub fail_on_missing: bool,
-    /// Include style information (bold, italic, etc.)
+    /// Include style information (bold, italic, underline, dim)
     pub include_styles: bool,
     /// Include color information
     pub include_colors: bool,
@@ -83,7 +83,7 @@ pub enum VisualTestResult {
     Created,
     /// Golden file was updated
     Updated,
-    /// Test failed (differences found)
+    /// Never returned: a difference panics instead
     Failed,
 }
 

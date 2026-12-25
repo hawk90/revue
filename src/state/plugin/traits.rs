@@ -10,7 +10,7 @@ use std::time::Duration;
 ///
 /// # Lifecycle
 ///
-/// 1. `on_init` - Called once when the plugin is registered
+/// 1. `on_init` - Called once when the app is built
 /// 2. `on_mount` - Called when the app starts running
 /// 3. `on_tick` - Called on each tick (frame update)
 /// 4. `on_unmount` - Called when the app is shutting down
@@ -35,7 +35,7 @@ pub trait Plugin: Send {
     /// Plugin name (should be unique)
     fn name(&self) -> &str;
 
-    /// Called when the plugin is first registered
+    /// Called once when the app is built, or on registration if that is later
     ///
     /// Use this for one-time initialization like loading configuration
     /// or setting up resources.
@@ -74,8 +74,7 @@ pub trait Plugin: Send {
 
     /// Plugin priority (higher = runs first)
     ///
-    /// Default is 0. Use positive values for early initialization,
-    /// negative for late cleanup.
+    /// Default is 0. `on_unmount` runs in the opposite order: lowest first.
     fn priority(&self) -> i32 {
         0
     }

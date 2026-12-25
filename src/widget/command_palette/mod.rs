@@ -9,11 +9,11 @@
 //!|---------|-------------|
 //! | **Fuzzy Search** | Fuzzy matching on labels, descriptions, categories |
 //! | **Keyboard Navigation** | Arrow keys (Ctrl+J and Ctrl+K with `handle_key_event`), Enter, Escape |
-//! | **Categories** | Group related commands |
+//! | **Categories** | Extra text to search; not drawn and not grouped |
 //! | **Shortcuts** | Display keyboard shortcuts |
 //! | **Icons** | Visual indicators |
-//! | **Pinning** | Pin frequently used commands |
-//! | **Recent Commands** | Track recently used |
+//! | **Pinning** | Pinned commands rank higher |
+//! | **Recent Commands** | Commands marked recent rank higher; the app marks them |
 //!
 //! # Quick Start
 //!
@@ -87,7 +87,9 @@
 //!   letters in order)
 //! - **Description matching**: `disk` matches commands with "disk" in description
 //! - **Category matching**: the category is searched last
-//! - **Scoring**: Exact matches > Prefix matches > Substring matches
+//! - **Scoring**: only the label scores: letters in a row, at a word's or the
+//!   label's start, or in the same case score more. An exact match scores no
+//!   more than a prefix. Pinned (+50) and recent (+25) add to the score.
 //!
 //! The command ID is not searched.
 //!

@@ -104,6 +104,8 @@ impl ImageEncoder {
     }
 
     /// Encode the image for terminal display
+    ///
+    /// Sixel ignores `cols` and `rows` and draws the image at its pixel size.
     pub fn encode(&self, cols: u16, rows: u16, image_id: u32) -> String {
         match self.protocol {
             ImageProtocol::Kitty => self.encode_kitty(cols, rows, image_id),

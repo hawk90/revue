@@ -10,6 +10,8 @@ use super::view::View;
 ///
 /// This trait extends [`View`] with keyboard and mouse handling capabilities.
 /// Widgets that need to respond to user input should implement this trait.
+/// The app calls its methods; the library does not, `on_focus` and `on_blur`
+/// included.
 ///
 /// # Implementing Interactive
 ///

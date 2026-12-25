@@ -18,6 +18,8 @@ pub enum ImageProtocol {
 
 impl ImageProtocol {
     /// Detect the best available protocol for the current terminal
+    ///
+    /// `REVUE_IMAGE_PROTOCOL` (`kitty`, `iterm2`, `sixel` or `none`) overrides it.
     pub fn detect() -> Self {
         // Check for user override first (highest priority)
         if let Ok(override_protocol) = std::env::var("REVUE_IMAGE_PROTOCOL") {

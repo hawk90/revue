@@ -5,10 +5,11 @@
 //!
 //! ## Features
 //!
-//! - **Full CommonMark support** via pulldown-cmark
+//! - **CommonMark** parsed by pulldown-cmark, with tables and strikethrough;
+//!   an image shows its alt text, and raw HTML is not drawn
 //! - **Syntax highlighting** for fenced code blocks, by the fence language
 //! - **Table of contents** generation
-//! - **Admonitions** (note, tip, warning, danger)
+//! - **Admonitions** (`> [!NOTE]`, tip, important, warning, caution)
 //! - **Footnotes** support
 //! - **Task lists** with checkboxes
 //! - **Headings** with FIGLET big text option

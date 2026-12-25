@@ -209,7 +209,8 @@ pub fn create_context_with_default<T>(default: T) -> Context<T> {
 
 /// Provide a context value
 ///
-/// The value will be available to all descendants via [`use_context`].
+/// The value is visible to every [`use_context`] on this thread; it is not
+/// scoped to a part of the widget tree.
 ///
 /// # Notes
 ///

@@ -285,7 +285,8 @@ pub fn render_x_axis_labels(
     );
 }
 
-/// Render axis title
+/// Render the X axis title, centered on the last row of `area`. With
+/// `is_x_axis` false it draws nothing (#2032).
 ///
 /// The `area` parameter uses **relative** coordinates.
 pub fn render_axis_title(

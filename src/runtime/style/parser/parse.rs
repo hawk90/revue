@@ -10,7 +10,6 @@ fn make_error(css: &str, pos: usize, message: &str, code: ErrorCode) -> ParseErr
     ParseError::at_offset(message, css, pos).with_code(code)
 }
 
-/// Create a ParseError for missing brace
 /// A limit was passed: "Too many {what}: {count} (max: {max})", then `advice`
 fn limit_error(
     css: &str,
@@ -32,6 +31,7 @@ fn limit_error(
 /// simplifying it
 const SIMPLIFY: &str = ". Consider simplifying your styles.";
 
+/// Create a ParseError for missing brace
 fn missing_brace_error(css: &str, pos: usize, expected: char) -> ParseError {
     make_error(
         css,
@@ -477,8 +477,7 @@ fn scan_value(css: &str, mut pos: usize) -> (String, usize) {
 /// case, spaces allowed between them), trimmed
 ///
 /// The declaration then applies as a normal one: the cascade has no
-/// important layer yet (#1997), but without this every value parser
-/// rejected the flag and the declaration did nothing (#1983).
+/// important layer (#1997), and the value parsers reject the flag (#1983).
 fn without_important(value: &str) -> &str {
     let Some(rest) = value
         .len()

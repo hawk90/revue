@@ -123,7 +123,7 @@ impl FormState {
         self.fields.values().any(|f| f.has_errors())
     }
 
-    /// Get all field names with errors
+    /// The fields with errors, as (name, first error message), in no fixed order
     pub fn errors(&self) -> Vec<(String, String)> {
         self.fields
             .iter()
@@ -144,7 +144,9 @@ impl FormState {
         }
     }
 
-    /// Focus next field
+    /// Focus next field, wrapping around
+    ///
+    /// With no field focused, this focuses the second field, not the first.
     pub fn focus_next(&self) {
         if self.field_order.is_empty() {
             return;
@@ -216,7 +218,7 @@ impl FormState {
         self.submitted.get()
     }
 
-    /// Reset form to initial state
+    /// Empty every field and clear the submitted flag; the focus stays
     pub fn reset(&self) {
         for field in self.fields.values() {
             field.reset();

@@ -1,12 +1,12 @@
 //! CSS selector parsing and representation
 //!
-//! Supports full CSS selector syntax:
+//! Supports these CSS selectors:
 //! - Type: `Button`, `Input`
 //! - ID: `#submit`, `#main-content`
 //! - Class: `.primary`, `.btn-large`
 //! - Universal: `*`
 //! - Attribute: `[disabled]`, `[type="text"]`
-//! - Pseudo-class: `:focus`, `:hover`, `:nth-child(2)`
+//! - Pseudo-class: `:focus`, `:hover`, `:nth-child(2)`, `:not(:hover)`
 //! - Combinators: ` ` (descendant), `>` (child), `+` (adjacent), `~` (sibling)
 //! - Grouping: `Button, Input` (comma-separated)
 

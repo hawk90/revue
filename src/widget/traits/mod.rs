@@ -415,10 +415,11 @@ macro_rules! impl_view_meta {
     };
 }
 
-/// Generate View trait implementation for StyledView widgets.
+/// Generate the `StyledView` implementation of a widget with
+/// `props: WidgetProps`.
 ///
-/// This macro generates View trait methods that delegate to WidgetProps
-/// for id() and classes() methods.
+/// It sets the id and adds, removes, toggles and looks up classes in the
+/// props. The widget's `View` is implemented on its own.
 ///
 /// # Example
 /// ```rust

@@ -20,7 +20,7 @@ pub enum RatingStyle {
     Circle,
     /// Square icons ■□
     Square,
-    /// Numeric display (1-5)
+    /// Drawn the same as `Circle`
     Numeric,
     /// Custom characters
     Custom(char, char),

@@ -103,11 +103,7 @@ where
     type_store_cache().get_or_create::<T>(|| T::default())
 }
 
-/// Create a new store instance (always creates a new instance)
-///
-/// This is a convenience function for creating fresh store instances.
-/// Unlike `use_store()`, this always creates a new instance rather than
-/// returning a singleton.
+/// Create a new store instance, unlike `use_store()`, which shares one
 ///
 /// The new instance has the same [`Store::id`] as every other instance of
 /// `T` from `#[derive(Store)]`, so registering two of them in the

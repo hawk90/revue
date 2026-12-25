@@ -68,8 +68,8 @@ impl LayoutEngine {
     ///
     /// # Errors
     ///
-    /// Returns `Err(LayoutError::NodeNotFound)` if the node cannot be created
-    /// or if a node with the same ID already exists.
+    /// None: always returns `Ok`. A node that already has this ID is replaced, and the
+    /// new node starts with no parent and no children.
     pub fn create_node(&mut self, dom_id: DomId, style: &Style) -> LayoutResult<()> {
         let node_id = dom_id.inner();
         let node = style_to_layout_node(node_id, style);
@@ -82,8 +82,8 @@ impl LayoutEngine {
     ///
     /// # Errors
     ///
-    /// Returns `Err(LayoutError::NodeNotFound)` if any child node is not found
-    /// in the layout tree.
+    /// None: always returns `Ok`. Children that are not in the layout tree are skipped,
+    /// so create the children first. A node that already has this ID is replaced.
     pub fn create_node_with_children(
         &mut self,
         dom_id: DomId,
@@ -201,9 +201,7 @@ impl LayoutEngine {
 
     /// Children of a node, in layout order.
     ///
-    /// Empty for a leaf - and, before the post-order fix in
-    /// `App::build_layout_tree`, empty for *every* node, which is how the
-    /// layout tree ended up with no edges at all.
+    /// Empty for a leaf and for a node that is not in the tree.
     pub fn children(&self, dom_id: DomId) -> Vec<DomId> {
         self.tree
             .get(dom_id.inner())

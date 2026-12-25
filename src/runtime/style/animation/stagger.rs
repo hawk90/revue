@@ -51,8 +51,8 @@ impl Stagger {
 
     /// Set easing for delay distribution
     ///
-    /// With easing, earlier items have shorter delays and later items have longer ones
-    /// (or vice versa depending on the easing function).
+    /// The curve decides where each item falls in the same overall span, from
+    /// the first item's delay to the last one's.
     pub fn easing(mut self, easing: EasingFn) -> Self {
         self.easing = Some(easing);
         self

@@ -38,7 +38,7 @@ impl Ticker {
         }
     }
 
-    /// Tick and get delta time in seconds
+    /// Tick and get delta time in seconds, clamped to 0.001-0.1
     pub fn tick(&mut self) -> f64 {
         let now = crate::utils::clock::now();
         let dt = match self.last_tick {

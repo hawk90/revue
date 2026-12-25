@@ -17,12 +17,9 @@ pub struct Breadcrumb {
     selection: Selection,
     /// Separator style
     separator: SeparatorStyle,
-    /// Item color
-    /// The color the builder named, if it named one.
-    ///
-    /// `None` is not the same as `Some(LIGHT_GRAY)`. While this was a plain
-    /// `Color`, naming the default explicitly was indistinguishable from
-    /// saying nothing, so a stylesheet outranked a builder that had spoken.
+    /// Item color, if the builder named one. `None` leaves it to the
+    /// stylesheet, then to light gray; `Some(LIGHT_GRAY)` outranks the
+    /// stylesheet.
     item_color: Option<Color>,
     /// Selected item color
     selected_color: Color,

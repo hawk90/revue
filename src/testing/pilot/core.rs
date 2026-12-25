@@ -169,7 +169,11 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self.wait(Duration::from_millis(ms))
     }
 
-    /// Wait for a condition to be true
+    /// Wait for a condition to be true, rendering again every 10 ms
+    ///
+    /// # Panics
+    ///
+    /// If it is still false after the config's `timeout_ms`.
     pub fn wait_until<F>(&mut self, condition: F) -> &mut Self
     where
         F: Fn(&Buffer) -> bool,
@@ -302,7 +306,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self.app.find_text(text)
     }
 
-    /// Click on text (finds and clicks)
+    /// Click on text (panics if it is not on screen)
     pub fn click_text(&mut self, text: &str) -> &mut Self {
         if let Some((x, y)) = self.find_text(text) {
             self.click(x, y);
@@ -324,7 +328,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         self.history.clear();
     }
 
-    /// Get screen size
+    /// Get the config's screen size (80x24 unless set, whatever size the app has)
     pub fn size(&self) -> (u16, u16) {
         (self.config.width, self.config.height)
     }

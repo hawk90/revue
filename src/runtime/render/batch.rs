@@ -1,7 +1,4 @@
-//! Render batching for optimized terminal updates
-//!
-//! Collects multiple render operations and executes them efficiently
-//! to minimize terminal I/O overhead.
+//! Queued drawing operations, applied to a [`Buffer`](super::Buffer) in one go
 //!
 //! # Example
 //!
@@ -68,9 +65,9 @@ pub enum RenderOp {
     },
     /// Clear screen
     Clear,
-    /// Set cursor position
+    /// Set cursor position; ignored by [`RenderBatch::apply_to_buffer`]
     MoveCursor { x: u16, y: u16 },
-    /// Show/hide cursor
+    /// Show/hide cursor; ignored by [`RenderBatch::apply_to_buffer`]
     ShowCursor(bool),
 }
 
@@ -250,7 +247,9 @@ impl RenderBatch {
         self.dirty_regions.push(rect);
     }
 
-    /// Get dirty regions
+    /// Get dirty regions: one for each op queued since the last screen clear
+    ///
+    /// The clear itself adds none.
     pub fn dirty_regions(&self) -> &[Rect] {
         &self.dirty_regions
     }
@@ -470,9 +469,9 @@ impl RenderBatch {
 /// Statistics for render batches
 #[derive(Debug, Default, Clone)]
 pub struct BatchStats {
-    /// Total operations processed
+    /// Operations in the batch
     pub total_ops: usize,
-    /// Operations after optimization
+    /// Always the same as `total_ops`
     pub optimized_ops: usize,
     /// Cells written
     pub cells_written: usize,
@@ -517,7 +516,7 @@ impl BatchStats {
         stats
     }
 
-    /// Optimization ratio (0.0-1.0, lower is better)
+    /// `optimized_ops / total_ops`: always 1.0 for stats from [`from_batch`](Self::from_batch)
     pub fn optimization_ratio(&self) -> f32 {
         if self.total_ops == 0 {
             1.0
