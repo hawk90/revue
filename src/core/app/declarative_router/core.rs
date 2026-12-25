@@ -320,7 +320,6 @@ mod tests {
             .fallback(|ctx, _| {
                 let _ = ctx.path.clone();
             });
-        // fallback is set
         assert!(router.fallback.is_some());
     }
 

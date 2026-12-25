@@ -135,7 +135,6 @@ where
             }
         }
 
-        // Mark as loading
         {
             let mut loading = self.loading.borrow_mut();
             if loading.get(page).copied().unwrap_or(false) {
@@ -146,15 +145,12 @@ where
             }
         }
 
-        // Load the page
         let items = (self.loader)(page, self.page_size);
 
-        // Store the page
         if let Some(slot) = self.pages.borrow_mut().get_mut(page) {
             *slot = Some(items);
         }
 
-        // Clear loading flag
         if let Some(slot) = self.loading.borrow_mut().get_mut(page) {
             *slot = false;
         }

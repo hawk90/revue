@@ -182,19 +182,15 @@ impl Default for Text {
 impl_styled_view!(Text);
 impl_props_builders!(Text);
 
-// Tests below access private fields and must stay inline
+// In src, not tests/: private fields
 
 #[cfg(test)]
 mod tests {
-    // KEEP HERE - These tests access private fields and must stay inline
-
     #[test]
     fn test_text_private_initialization() {
-        // Test private field initialization that can't be tested via public API
         use super::*;
 
         let text = Text::new("Test");
-        // Test that private fields are properly initialized
         assert_eq!(text.content, "Test");
         assert!(text.fg.is_none());
         assert!(text.bg.is_none());
@@ -207,7 +203,6 @@ mod tests {
 
     #[test]
     fn test_text_private_builder_patterns() {
-        // Test builder pattern implementation on private fields
         use super::*;
 
         let text = Text::new("Test")
@@ -225,7 +220,6 @@ mod tests {
 
     #[test]
     fn test_text_private_alignment() {
-        // Test private alignment field that can't be tested via public API
         use super::*;
 
         let text = Text::new("Test").align(Alignment::Center);
@@ -234,7 +228,6 @@ mod tests {
 
     #[test]
     fn test_text_private_reverse() {
-        // Test reverse private field implementation
         use super::*;
 
         let text = Text::new("Test").reverse();

@@ -127,7 +127,7 @@ impl TimeTravelDebugger {
             y = y.saturating_add(2);
         }
 
-        // List recent snapshots
+        // The snapshots, oldest first, from the scroll offset
         let start = self.scroll;
         for (i, snapshot) in self.snapshots.iter().enumerate().skip(start) {
             if y >= max_y {

@@ -3,7 +3,6 @@
 mod async_pilot;
 mod core;
 
-// Re-exports
 pub use async_pilot::AsyncPilot;
 pub use core::Pilot;
 
@@ -474,7 +473,6 @@ mod tests {
         let mut app = TestApp::new(view);
         let mut pilot = Pilot::new(&mut app);
 
-        // Test method chaining
         pilot
             .press_key(Key::Char('a'))
             .press_enter()

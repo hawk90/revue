@@ -204,12 +204,10 @@ impl View for Sparkline {
         let fg = self.fg.unwrap_or_else(|| ctx.css_color(Color::CYAN));
         let chars = self.style.chars();
 
-        // Calculate bounds
         let (min, max) = self.calc_bounds();
 
-        // Calculate how many data points we can show
         let bounds_width = if self.show_bounds {
-            // Dynamic width: format max value + 1 for space separator
+            // The max value and a space
             let max_str = format!("{:.0}", max);
             max_str.len() + 1
         } else {
@@ -217,14 +215,13 @@ impl View for Sparkline {
         };
         let available_width = (area.width as usize).saturating_sub(bounds_width);
 
-        // Get the data slice to display
+        // The latest values that fit
         let data_slice = if self.data.len() > available_width {
             &self.data[self.data.len() - available_width..]
         } else {
             &self.data[..]
         };
 
-        // Render sparkline
         let mut x = 0u16;
 
         // Show max bound

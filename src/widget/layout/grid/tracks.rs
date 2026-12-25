@@ -41,7 +41,7 @@ impl Grid {
                     total_fr += fr;
                 }
                 TrackSize::Auto | TrackSize::MinContent | TrackSize::MaxContent => {
-                    // For now, treat auto as 1fr
+                    // Not measured: Auto, MinContent and MaxContent are all 1fr
                     total_fr += 1.0;
                 }
             }

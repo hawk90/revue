@@ -138,7 +138,6 @@ impl Spring {
         // Acceleration: a = F / m
         let acceleration = (spring_force + damping_force) / self.mass;
 
-        // Update velocity and position
         self.velocity += acceleration * dt;
         self.value += self.velocity * dt;
 

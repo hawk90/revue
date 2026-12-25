@@ -40,13 +40,12 @@ impl Text {
     pub(super) fn to_rich_text_with_ctx(&self, ctx: &RenderContext, line: &str) -> RichText {
         let mut style = self.attributes_with_ctx(ctx);
 
-        // Get foreground color: inline > CSS > none
+        // Builder, then the stylesheet, then none
         let fg = self.fg.or_else(|| ctx.css_color_if_set());
         if let Some(fg) = fg {
             style = style.fg(fg);
         }
 
-        // Get background color: inline > CSS > none
         let bg = self.bg.or_else(|| ctx.css_background_if_set());
         if let Some(bg) = bg {
             style = style.bg(bg);

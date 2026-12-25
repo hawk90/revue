@@ -48,7 +48,6 @@ impl HttpClient {
         self.error = None;
         self.state = RequestState::Sending;
 
-        // Save to history
         self.history.push(self.request.clone());
         self.history_index = self.history.len();
 

@@ -401,10 +401,8 @@ impl MarkdownPresentation {
 
     /// Render preview mode (full scrollable content)
     fn render_preview(&self, ctx: &mut RenderContext) {
-        // Fill background
         self.fill_background(ctx);
 
-        // Render full markdown using Markdown widget
         let md = Markdown::new(&self.source)
             .link_fg(self.link_fg)
             .code_fg(self.code_fg)
@@ -428,11 +426,10 @@ impl MarkdownPresentation {
     fn render_slide(&self, ctx: &mut RenderContext) {
         let area = ctx.area;
 
-        // Fill background
         self.fill_background(ctx);
 
         if let Some(slide) = self.nav.current_slide() {
-            // Render title with BigText if present
+            // The title as BigText
             let mut content_start_y = 0u16;
 
             if let Some(title) = slide.title() {
@@ -443,7 +440,6 @@ impl MarkdownPresentation {
 
                 let title_height = bt.height();
 
-                // Create sub-area for title
                 let title_area = ctx.sub_area(
                     0,
                     1,
@@ -471,7 +467,7 @@ impl MarkdownPresentation {
                 }
             }
 
-            // Render content (markdown without the title)
+            // The slide without its title
             let content = self.strip_title(slide.markdown());
             if !content.trim().is_empty() {
                 let content_area = ctx.sub_area(
@@ -533,12 +529,12 @@ impl MarkdownPresentation {
         let mut skipped_title = false;
 
         while let Some(line) = lines.next() {
-            // Skip first H1/H2 heading
+            // The first H1/H2 is the title, drawn on its own
             if !skipped_title
                 && (line.trim_start().starts_with("# ") || line.trim_start().starts_with("## "))
             {
                 skipped_title = true;
-                // Skip any immediately following blank lines
+                // and the blank lines after it
                 while lines.peek().is_some_and(|l| l.trim().is_empty()) {
                     lines.next();
                 }
@@ -609,7 +605,6 @@ impl MarkdownPresentation {
             }
         }
 
-        // Mode indicator
         let mode_str = match self.mode {
             ViewMode::Preview => "[P]",
             ViewMode::Slides => "[S]",

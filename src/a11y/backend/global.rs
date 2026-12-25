@@ -44,4 +44,3 @@ pub fn set_backend(backend: ScreenReaderBackend) -> bool {
 pub fn announce_to_screen_reader(message: impl Into<String>, priority: Priority) {
     get_backend().announce(message.into(), priority);
 }
-// All tests use only public functions from a11y::backend

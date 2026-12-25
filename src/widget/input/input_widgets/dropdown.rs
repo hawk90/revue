@@ -135,14 +135,12 @@ pub fn render_status_row(
     text_fg: Option<Color>,
 ) {
     let text_width = label_width(width, 0);
-    // Background
     for x in 0..width {
         let mut cell = Cell::new(' ');
         cell.fg = fg;
         cell.bg = bg;
         entry.push(x, 0, cell);
     }
-    // Text
     let truncated = crate::utils::truncate_to_width(text, text_width);
     let mut cx = LABEL_COL;
     for ch in truncated.chars() {

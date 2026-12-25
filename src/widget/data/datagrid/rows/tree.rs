@@ -84,7 +84,6 @@ impl DataGrid {
                 is_last_child: is_last,
             });
 
-            // Recurse into expanded children
             if row.expanded && !row.children.is_empty() {
                 let mut new_parent_is_last = parent_is_last.to_vec();
                 new_parent_is_last.push(is_last);

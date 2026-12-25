@@ -40,14 +40,12 @@ impl View for MenuBar {
             return;
         }
 
-        // Draw menu bar background
         for x in 0..area.width {
             let mut cell = Cell::new(' ');
             cell.bg = Some(bg);
             ctx.set(x, 0, cell);
         }
 
-        // Draw menu titles
         let mut x: u16 = 0;
         for (i, menu) in self.menus.iter().enumerate() {
             let is_selected = i == self.selected_menu;
@@ -64,7 +62,6 @@ impl View for MenuBar {
             x = x.saturating_add(display_width_u16(&title));
         }
 
-        // Draw dropdown if open
         if self.open {
             if let Some(menu) = self.menus.get(self.selected_menu) {
                 self.render_dropdown(ctx, menu, 1);
@@ -125,7 +122,6 @@ impl MenuBar {
 
     /// The dropdown's left column: the selected title's offset in the bar.
     fn dropdown_x(&self) -> u16 {
-        // Calculate dropdown position (relative)
         let mut menu_x: u16 = 0;
         for (i, m) in self.menus.iter().enumerate() {
             if i == self.selected_menu {

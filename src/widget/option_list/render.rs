@@ -18,7 +18,6 @@ impl View for OptionList {
 
         let mut content = vstack();
 
-        // Title
         if let Some(title) = &self.title {
             content = content.child(Text::new(title).bold());
         }
@@ -36,7 +35,6 @@ impl View for OptionList {
                     let is_highlighted = option_idx == self.highlighted && self.focused;
                     let is_selected = self.selected == Some(option_idx);
 
-                    // Build option text
                     let icon = if self.show_icons {
                         item.icon.as_deref().unwrap_or("")
                     } else {
@@ -53,12 +51,10 @@ impl View for OptionList {
 
                     let main_text = format!("{}{}{}", prefix, icon, item.text);
 
-                    // Calculate padding for hint
                     let hint = item.hint.as_deref().unwrap_or("");
                     let padding =
                         width.saturating_sub(display_width(&main_text) + display_width(hint));
 
-                    // Determine colors
                     let fg = if item.disabled {
                         self.disabled_fg.unwrap_or(DISABLED_FG)
                     } else if is_highlighted {
@@ -75,7 +71,6 @@ impl View for OptionList {
                         self.bg
                     };
 
-                    // Build row
                     let mut text =
                         Text::new(format!("{}{}{}", main_text, " ".repeat(padding), hint)).fg(fg);
 
@@ -89,7 +84,6 @@ impl View for OptionList {
 
                     rows.push(text);
 
-                    // Show description
                     if self.show_descriptions {
                         if let Some(desc) = &item.description {
                             rows.push(Text::new(format!("    {}", desc)).fg(PLACEHOLDER_FG));

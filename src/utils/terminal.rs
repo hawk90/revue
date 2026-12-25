@@ -41,12 +41,10 @@ static TERMINAL_TYPE: OnceLock<TerminalType> = OnceLock::new();
 /// ```
 pub fn terminal_type() -> TerminalType {
     *TERMINAL_TYPE.get_or_init(|| {
-        // Check for Kitty terminal first
         if is_kitty_terminal() {
             return TerminalType::Kitty;
         }
 
-        // Check for iTerm2
         if is_iterm2_terminal() {
             return TerminalType::Iterm2;
         }
@@ -92,10 +90,8 @@ pub fn is_sixel_capable() -> bool {
 
 /// Auto-detect Sixel capability without checking user override
 fn is_sixel_capable_auto() -> bool {
-    // Check for known Sixel-capable terminals
     if let Ok(term) = std::env::var("TERM") {
         let term_lower = term.to_lowercase();
-        // mlterm, xterm with Sixel, foot, contour, etc.
         term_lower.contains("mlterm")
             || term_lower.contains("yaft")
             || term_lower.contains("foot")

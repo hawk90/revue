@@ -11,12 +11,11 @@ impl DataGrid {
     pub fn handle_mouse(&mut self, kind: MouseEventKind, x: u16, y: u16, area: Rect) -> bool {
         match kind {
             MouseEventKind::Down(MouseButton::Left) => {
-                // Check for resize handle first (higher priority)
+                // The resize handle wins over the header under it
                 if let Some(col) = self.hit_test_resize_handle(x, y, area) {
                     self.start_resize(col, x, area);
                     return true;
                 }
-                // Check for column header drag (reorder)
                 if self.reorderable {
                     if let Some(col) = self.hit_test_header(x, y, area) {
                         self.start_column_drag(col);
@@ -48,7 +47,6 @@ impl DataGrid {
                 false
             }
             MouseEventKind::Move => {
-                // Update hover state for resize handles
                 let prev = self.hovered_resize;
                 self.hovered_resize = self.hit_test_resize_handle(x, y, area);
                 prev != self.hovered_resize
@@ -71,7 +69,6 @@ impl DataGrid {
 
     /// Test if position is on a column resize handle
     pub(crate) fn hit_test_resize_handle(&self, x: u16, y: u16, area: Rect) -> Option<usize> {
-        // Only detect in header row
         if !self.options.show_header || y != area.y {
             return None;
         }
@@ -90,7 +87,6 @@ impl DataGrid {
 
     /// Test if position is on a column header
     pub(crate) fn hit_test_header(&self, x: u16, y: u16, area: Rect) -> Option<usize> {
-        // Only detect in header row
         if !self.options.show_header || y != area.y {
             return None;
         }

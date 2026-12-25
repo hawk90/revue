@@ -29,7 +29,6 @@ impl View for SortableList {
         {
             let y = (i - scroll) as u16 * self.row_height();
 
-            // Determine colors
             let is_selected = self.selected == Some(i);
             let is_dragging = item.dragging;
             let is_drop_target = self.drop_target == Some(i);
@@ -45,13 +44,11 @@ impl View for SortableList {
                     .unwrap_or_else(|| ctx.css_color(crate::widget::theme::SECONDARY_TEXT))
             };
 
-            // Draw drop indicator
             if is_drop_target && self.dragging.is_some() {
                 ctx.draw_hline(0, y, area.width, '─', self.drag_color);
                 continue;
             }
 
-            // Draw handle if enabled
             let mut x: u16 = 0;
             if self.show_handles {
                 let handle = if is_dragging { "↕ " } else { "≡ " };
@@ -101,7 +98,7 @@ impl View for SortableList {
             }
         }
 
-        // Draw final drop indicator at end if needed
+        // A drop after the last item
         if let Some(target) = self.drop_target {
             if target == self.items.len() && self.dragging.is_some() {
                 let y = visible_count.min(self.items.len() - scroll) as u16 * self.row_height();
@@ -175,7 +172,7 @@ impl Interactive for SortableList {
         match event.kind {
             crate::event::MouseEventKind::Down(crate::event::MouseButton::Left) => {
                 self.selected = Some(clicked_idx);
-                // Check if clicking on handle area to start drag
+                // A click on the handle starts a drag
                 if self.show_handles && event.x < area.x + 2 {
                     self.start_drag();
                 }
@@ -251,7 +248,6 @@ impl crate::widget::traits::Draggable for SortableList {
     fn on_drop(&mut self, data: crate::event::drag::DragData) -> bool {
         if let Some(from_idx) = data.as_list_index() {
             if let Some(to_idx) = self.drop_target {
-                // Reorder
                 if from_idx < self.items.len() && from_idx != to_idx {
                     let item = self.items.remove(from_idx);
                     let insert_idx = if to_idx > from_idx {

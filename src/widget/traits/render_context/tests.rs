@@ -338,9 +338,7 @@ fn test_clear() {
     let mut ctx = RenderContext::new(&mut buffer, test_area());
     let color = Color::rgb(255, 255, 255);
 
-    // First fill with content
     ctx.fill(0, 0, 3, 2, '#', color);
-    // Then clear
     ctx.clear(0, 0, 3, 2);
 
     for y in 0..2 {
@@ -1198,9 +1196,7 @@ fn test_set_get_with_offset() {
     let cell = ctx.get(2, 1).unwrap();
     assert_eq!(cell.symbol, 'Z');
 
-    // Verify via the buffer directly. `drop(ctx)` used to stand here to end
-    // the borrow, but `RenderContext` has no `Drop` - the borrow already ends
-    // at its last use above, which is what actually frees `buffer`.
+    // Verify via the buffer directly
     assert_eq!(buffer.get(7, 4).unwrap().symbol, 'Z');
 }
 

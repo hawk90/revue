@@ -246,7 +246,6 @@ impl View for Tag {
             _ => (' ', ' '),
         };
 
-        // Render
         let mut x: u16 = 0;
 
         // Left padding/border

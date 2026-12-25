@@ -262,8 +262,7 @@ fn test_markdown_bullet_list_multiple_items() {
 fn test_markdown_bullet_list_nested() {
     let editor = RichTextEditor::new().from_markdown("- Item 1\n  - Nested");
     assert_eq!(editor.block_count(), 2);
-    // Note: Nested lists may be handled differently in the implementation
-    // Just verify we have 2 blocks
+    // Only the block count is checked: the indented item is read as a paragraph
 }
 
 // Numbered list tests
@@ -425,7 +424,7 @@ fn test_to_markdown_numbered_list() {
     let editor = RichTextEditor::new().from_markdown("1. First\n2. Second");
     let md = editor.to_markdown();
     assert!(md.contains("1. First"));
-    // Note: The second item might not be exported correctly in the current implementation
+    // Every item is exported as `1. `, so "2. Second" is not checked
 }
 
 #[test]

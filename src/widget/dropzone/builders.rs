@@ -135,7 +135,6 @@ impl DropZone<fn(DragData) -> bool> {
     }
 }
 
-// StyledView trait for CSS class management
 impl crate::widget::traits::StyledView for DropZone<fn(DragData) -> bool> {
     fn set_id(&mut self, id: impl Into<String>) {
         self.props.id = Some(id.into());

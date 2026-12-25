@@ -41,7 +41,6 @@ use crate::style::Color;
 use crate::widget::traits::{View, WidgetProps, WidgetState};
 use crate::{impl_styled_view, impl_widget_builders};
 
-// Re-exports
 pub use helper::card;
 pub use types::CardVariant;
 

@@ -213,7 +213,7 @@ impl View for Tooltip {
             self.draw_arrow(ctx, placed, fg);
         }
 
-        // Queue tooltip as overlay; fallback to inline
+        // Drawn inline when there is no overlay layer
         if !ctx.queue_overlay(entry.clone()) {
             for oc in &entry.cells {
                 ctx.set(rect.x + oc.x, rect.y + oc.y, oc.cell);

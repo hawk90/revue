@@ -224,10 +224,8 @@ impl View for Form {
     fn render(&self, ctx: &mut RenderContext) {
         let area = ctx.area;
 
-        // Render border
         self.render_border(ctx);
 
-        // Render title
         self.render_title(ctx);
 
         // Render form fields inside the border

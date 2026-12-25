@@ -131,7 +131,7 @@ impl Transition {
     /// Update animation state (call each frame/tick)
     pub fn update(&mut self) {
         if let Some(ref mut tween) = self.tween {
-            // Call value() to advance the tween's internal state
+            // `value()` advances the tween
             let _ = tween.value();
             if tween.is_completed() {
                 match self.phase {
@@ -175,19 +175,17 @@ impl View for Transition {
     crate::impl_view_meta!("Transition");
 
     fn render(&self, ctx: &mut RenderContext) {
-        // Hidden phase: don't render anything
         if self.phase == TransitionPhase::Hidden {
             return;
         }
 
-        // Not visible and not animating: don't render
         if !self.visible && self.phase == TransitionPhase::Visible {
             return;
         }
 
         // Determine animation progress for fade effect
         let progress = if let Some(ref tween) = self.tween {
-            // Use progress() (immutable) to get 0.0-1.0 without needing &mut self
+            // `progress()` needs no `&mut self`
             tween.progress()
         } else {
             match self.phase {
@@ -206,7 +204,6 @@ impl View for Transition {
             TransitionPhase::Hidden => 0.0,
         };
 
-        // Render content with animation applied
         let area = ctx.area;
         // The transitioning content takes the stylesheet; the dimming applied
         // mid-animation is progress, not a color choice.
@@ -246,7 +243,7 @@ impl View for Transition {
         }
     }
 
-    // Note: Animation updates would happen via event handling in the widget tree
+    // Nothing here advances the animation: the app calls `update`
 }
 
 impl_styled_view!(Transition);

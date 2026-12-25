@@ -27,7 +27,6 @@ impl Digits {
         let height = self.height();
         let mut lines: Vec<String> = vec![String::new(); height];
 
-        // Render each character
         for c in value.chars() {
             let pattern = patterns::char_pattern(self.style, c);
             for (i, row) in pattern.iter().enumerate() {

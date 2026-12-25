@@ -258,9 +258,8 @@ impl View for Badge {
 
         match self.shape {
             BadgeShape::Dot => {
-                // Just a colored dot
                 let mut cell = Cell::new('●');
-                cell.fg = Some(bg); // Use bg color as the dot color
+                cell.fg = Some(bg); // the dot is the badge's background color
                 ctx.set(0, 0, cell);
             }
             BadgeShape::Rounded | BadgeShape::Square | BadgeShape::Pill => {

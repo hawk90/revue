@@ -83,7 +83,6 @@ impl View for Switch {
         }
         let mut x = self.switch_x();
 
-        // Render switch
         if x < area.width {
             match self.style {
                 SwitchStyle::Default => self.render_default(ctx, x, y),

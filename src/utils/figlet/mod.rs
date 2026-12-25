@@ -10,7 +10,6 @@ mod small;
 mod tests {
     use super::*;
 
-    // Import from sibling modules through parent
     use super::types::FigletFont;
 
     #[test]
@@ -48,7 +47,6 @@ mod tests {
     #[test]
     fn test_figlet_space() {
         let result = figlet("A B");
-        // Should contain space between A and B
         assert!(result.contains("   "));
     }
 
@@ -109,7 +107,6 @@ mod tests {
     fn test_figlet_banner() {
         let result = figlet_with_font("HELLO", FigletFont::Banner);
         assert!(result.lines().count() == 7);
-        // Banner uses # characters
         assert!(result.contains('#'));
     }
 
@@ -141,7 +138,6 @@ mod tests {
 
     #[test]
     fn test_figlet_lowercase_conversion() {
-        // Lowercase should be converted to uppercase
         let lower = figlet("hello");
         let upper = figlet("HELLO");
         assert_eq!(lower, upper);
@@ -157,7 +153,6 @@ mod tests {
 
     #[test]
     fn test_figlet_unknown_char() {
-        // Unknown char should use fallback glyph
         let result = figlet("€");
         assert_eq!(result.lines().count(), 6);
         assert!(result.contains('▄') || result.contains('█') || result.contains('▀'));
@@ -263,14 +258,12 @@ mod tests {
     fn test_figlet_multiword() {
         let result = figlet("HELLO WORLD");
         assert_eq!(result.lines().count(), 6);
-        // Should be wider due to space
         let first_line = result.lines().next().unwrap();
         assert!(first_line.len() > 20);
     }
 
     #[test]
     fn test_figlet_with_font_routes_correctly() {
-        // Each font should produce different output
         let block = figlet_with_font("A", FigletFont::Block);
         let small = figlet_with_font("A", FigletFont::Small);
         let mini = figlet_with_font("A", FigletFont::Mini);

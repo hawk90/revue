@@ -321,5 +321,4 @@ pub fn form_field(name: impl Into<String>) -> FormFieldWidget {
     FormFieldWidget::new(name)
 }
 
-// Re-export FormField from patterns module for convenience
 pub use crate::patterns::form::FormField;

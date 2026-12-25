@@ -137,7 +137,6 @@ impl EventHandler {
 
     /// Remove a handler by ID
     pub fn remove(&mut self, id: HandlerId) -> bool {
-        // Try to remove from each list
         let len_before =
             self.capture_handlers.len() + self.bubble_handlers.len() + self.simple_handlers.len();
 
@@ -180,14 +179,12 @@ impl EventHandler {
 
     /// Dispatch an event to handlers (simple, backward compatible)
     pub fn dispatch(&self, event: &Event) -> bool {
-        // First try simple handlers
         for (_, handler) in &self.simple_handlers {
             if handler(event) {
                 return true;
             }
         }
 
-        // Then try context-aware handlers
         let ctx = self.dispatch_with_context(event);
         ctx.is_handled()
     }

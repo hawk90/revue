@@ -110,14 +110,12 @@ impl AccessibilityManager {
     pub fn set_focus(&mut self, id: impl Into<String>) {
         let id = id.into();
 
-        // Update old focus
         if let Some(old_id) = &self.focus {
             if let Some(node) = self.nodes.get_mut(old_id) {
                 node.state.focused = false;
             }
         }
 
-        // Update new focus
         if let Some(node) = self.nodes.get_mut(&id) {
             if node.is_focusable() {
                 node.state.focused = true;

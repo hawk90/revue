@@ -217,9 +217,8 @@ impl GradientBox {
             return;
         }
 
-        // Convert delta to seconds and apply speed
         let delta_secs = delta.as_secs_f32();
-        // Base speed: complete one full cycle in ~5 seconds at speed 1.0
+        // One full cycle in 5 seconds at speed 1.0
         let increment = (delta_secs * self.speed / 5.0) % 1.0;
         self.offset = (self.offset + increment) % 1.0;
     }
@@ -291,7 +290,6 @@ impl View for GradientBox {
             return;
         }
 
-        // Clip to area
         let width = self.width.min(area.width);
         let height = self.height.min(area.height);
 
@@ -373,7 +371,6 @@ impl GradientBox {
             GradientDirection::Angle(deg) => angle_position(deg, nx, ny),
         };
 
-        // Apply animation offset if enabled
         if self.offset_applies() {
             (t + self.offset) % 1.0
         } else {

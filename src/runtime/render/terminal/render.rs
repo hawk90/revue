@@ -28,12 +28,10 @@ impl<W: Write> Terminal<W> {
         for change in changes {
             // Only draw if not a continuation cell (continuation cells are handled by the wide char)
             if !change.cell.is_continuation() {
-                // Look up hyperlink URL if cell has one
                 let hyperlink_url = change
                     .cell
                     .hyperlink_id
                     .and_then(|id| buffer.get_hyperlink(id));
-                // Look up escape sequence if cell has one
                 let escape_sequence = change
                     .cell
                     .sequence_id
@@ -105,7 +103,6 @@ impl<W: Write> Terminal<W> {
                 state.bg = None;
                 state.modifier = Modifier::empty();
             }
-            // Write the raw escape sequence
             write!(self.writer, "{}", seq)?;
             // Escape sequences can move cursor unpredictably, invalidate position
             state.cursor = None;
@@ -115,11 +112,9 @@ impl<W: Write> Terminal<W> {
         // Handle hyperlink state changes
         let new_hyperlink_id = cell.hyperlink_id;
         if new_hyperlink_id != state.hyperlink_id {
-            // Close previous hyperlink if any
             if state.hyperlink_id.is_some() {
                 self.write_hyperlink_end()?;
             }
-            // Open new hyperlink if any
             if let Some(url) = hyperlink_url {
                 self.write_hyperlink_start(url)?;
             }
@@ -131,7 +126,6 @@ impl<W: Write> Terminal<W> {
             if let Some(fg) = cell.fg {
                 queue!(self.writer, SetForegroundColor(to_crossterm_color(fg)))?;
             } else if state.fg.is_some() {
-                // Reset to default foreground
                 queue!(self.writer, SetForegroundColor(CrosstermColor::Reset))?;
             }
             state.fg = cell.fg;
@@ -141,7 +135,6 @@ impl<W: Write> Terminal<W> {
             if let Some(bg) = cell.bg {
                 queue!(self.writer, SetBackgroundColor(to_crossterm_color(bg)))?;
             } else if state.bg.is_some() {
-                // Reset to default background
                 queue!(self.writer, SetBackgroundColor(CrosstermColor::Reset))?;
             }
             state.bg = cell.bg;
@@ -161,7 +154,6 @@ impl<W: Write> Terminal<W> {
                 }
             }
 
-            // Apply new modifiers
             if cell.modifier.contains(Modifier::BOLD) {
                 queue!(self.writer, SetAttribute(Attribute::Bold))?;
             }
@@ -184,7 +176,6 @@ impl<W: Write> Terminal<W> {
             state.modifier = cell.modifier;
         }
 
-        // Print the character
         queue!(self.writer, Print(cell.symbol))?;
 
         // Update expected cursor position (cursor advances by character width)

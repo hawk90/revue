@@ -209,7 +209,6 @@ pub fn draw_border_title(ctx: &mut RenderContext, area: Rect, title: &BorderTitl
                 area.y + area.height - 1
             };
 
-            // Calculate x position
             let base_x = match title.position {
                 TitlePosition::Start => area.x + 1,
                 TitlePosition::Center => area.x + 1 + (available.saturating_sub(total_width)) / 2,
@@ -268,7 +267,6 @@ pub fn draw_border_title(ctx: &mut RenderContext, area: Rect, title: &BorderTitl
                 area.x + area.width - 1
             };
 
-            // Calculate y position
             let base_y = match title.position {
                 TitlePosition::Start => area.y + 1,
                 TitlePosition::Center => area.y + 1 + (available.saturating_sub(total_height)) / 2,
@@ -286,7 +284,6 @@ pub fn draw_border_title(ctx: &mut RenderContext, area: Rect, title: &BorderTitl
                 ctx.buffer.set(x, y.saturating_add(dy), cell);
             }
 
-            // Draw text (vertically)
             let text_y = y.saturating_add(title.pad_start);
             for (i, ch) in glyphs().enumerate() {
                 let mut cell = Cell::new(ch);

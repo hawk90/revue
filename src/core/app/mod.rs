@@ -284,7 +284,7 @@ impl App {
             incremental_dom: false,   // Opt-in until the benches say otherwise
             tab_navigation: false,    // Opt-in: Tab may already be the app's key
             default_prevented: false,
-            layout_engine: false, // Nothing reads it yet
+            layout_engine: false, // Opt-in: nothing in the app reads its result
             plugins,
             devtools_enabled,
             #[cfg(feature = "hot-reload")]

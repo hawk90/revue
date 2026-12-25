@@ -161,24 +161,20 @@ impl ClickDetector {
             // The window is half-open, [0, threshold): at the threshold it
             // has closed, as `check_timeout` and `time_until_timeout` agree
             if now.duration_since(last_time) >= self.double_click_threshold {
-                // Too much time elapsed, start new sequence
                 self.click_count = 1;
                 self.last_click = Some((now, x, y));
                 return None;
             }
 
-            // Check if within distance threshold
             let dx = x.abs_diff(last_x);
             let dy = y.abs_diff(last_y);
 
             if dx > self.max_distance || dy > self.max_distance {
-                // Too far away, start new sequence
                 self.click_count = 1;
                 self.last_click = Some((now, x, y));
                 return None;
             }
 
-            // Within thresholds, increment count
             self.click_count += 1;
             self.last_click = Some((now, x, y));
 
@@ -193,7 +189,6 @@ impl ClickDetector {
                 _ => None,
             }
         } else {
-            // First click
             self.click_count = 1;
             self.last_click = Some((now, x, y));
             None
@@ -210,7 +205,6 @@ impl ClickDetector {
         if self.click_count == 1 {
             if let Some((last_time, _, _)) = self.last_click {
                 if crate::utils::clock::since(last_time) >= self.double_click_threshold {
-                    // Timeout expired, emit single click
                     let result = Some(ClickType::Single);
                     self.reset();
                     return result;
@@ -251,7 +245,6 @@ mod tests {
         assert_eq!(detector.handle_click(10, 10), None);
         assert_eq!(detector.click_count(), 1);
 
-        // After timeout, should detect single click
         time.advance(detector.double_click_threshold + Duration::from_millis(50));
         assert_eq!(detector.check_timeout(), Some(ClickType::Single));
     }

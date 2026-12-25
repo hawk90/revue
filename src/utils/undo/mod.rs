@@ -496,6 +496,5 @@ mod tests {
 mod types;
 mod undo_redo;
 
-// Re-export all public types
 pub use group::{GroupedUndoHistory, UndoGroup};
 pub use types::{Mergeable, UndoHistory, DEFAULT_MAX_HISTORY};

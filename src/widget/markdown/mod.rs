@@ -98,7 +98,6 @@ use std::borrow::Cow;
 
 pub use types::{AdmonitionType, FootnoteDefinition, Line, StyledText, TocEntry};
 
-// Re-export helpers
 pub use helpers::markdown;
 
 /// Markdown configuration options
@@ -397,7 +396,6 @@ pub(crate) fn draw_lines(lines: &[Line], ctx: &mut RenderContext) {
 impl_styled_view!(Markdown);
 impl_props_builders!(Markdown);
 
-// KEEP HERE - Private implementation tests (AdmonitionType internals: from_marker, icon, label, color)
 #[cfg(test)]
 mod tests {
     //! Markdown widget private implementation tests

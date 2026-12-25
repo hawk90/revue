@@ -10,13 +10,10 @@ mod types;
 
 pub use types::{BackendType, ScreenReader, ScreenReaderConfig};
 
-// Re-export core backend
 pub use core::ScreenReaderBackend;
 
-// Re-export platform-specific types
 pub use platform::{LoggedAnnouncement, LoggingBackend};
 
-// Re-export global functions
 pub use global::{announce_to_screen_reader, get_backend, init_backend, set_backend};
 
 // KEEP HERE - Tests import non-public types from platform module (LinuxBackend, MacOSBackend, etc.)
@@ -155,7 +152,7 @@ mod tests {
     fn test_announce_focus() {
         let backend = ScreenReaderBackend::new(BackendType::Logging);
         backend.announce_focus("Submit", "button");
-        // Should announce "Submit, button"
+        // Not asserted: "Submit, button" is announced
     }
 
     #[test]
@@ -168,7 +165,7 @@ mod tests {
 
         let backend = ScreenReaderBackend::with_config(config);
 
-        // First announcement should go through
+        // Nothing is asserted. The first announcement goes through
         backend.announce("First", Priority::Polite);
 
         // Second polite announcement within debounce window should be skipped

@@ -544,7 +544,6 @@ impl Query {
             .filter(|item| self.matches_with(*item, case))
             .collect();
 
-        // Apply sorting
         if let Some(ref sort) = self.sort {
             result.sort_by(|a, b| {
                 let a_val = a.field_value(&sort.field);
@@ -569,12 +568,10 @@ impl Query {
             });
         }
 
-        // Apply offset
         if let Some(offset) = self.offset {
             result = result.into_iter().skip(offset).collect();
         }
 
-        // Apply limit
         if let Some(limit) = self.limit {
             result.truncate(limit);
         }
@@ -725,7 +722,7 @@ mod tests {
                 "{name} < {value}"
             );
         }
-        // Upper case no longer sorts before every lower-case letter.
+        // Upper case does not sort before every lower-case letter.
         assert!(Filter::gt("name", "alice").matches(&named("Bob")));
         assert!(Filter::lt("name", "Carol").matches(&named("bob")));
     }

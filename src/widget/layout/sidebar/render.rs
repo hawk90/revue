@@ -35,7 +35,6 @@ impl Sidebar {
         let bar_area = ctx.sub_area(0, 0, content_width, area.height);
         let ctx = &mut ctx.sub_ctx(bar_area);
 
-        // Fill background
         let bar_bg = self.bar_bg(ctx);
         for y in 0..area.height {
             for x in 0..content_width {
@@ -47,7 +46,6 @@ impl Sidebar {
 
         let mut y: u16 = 0;
 
-        // Render header if present
         if let Some(header) = &self.header {
             if !is_collapsed {
                 // The header takes the plain rows' color: the builder's,
@@ -57,7 +55,6 @@ impl Sidebar {
             }
             y += 1;
 
-            // Separator line after header
             self.draw_separator(ctx, 0..content_width, y);
             y += 1;
         }
@@ -73,7 +70,6 @@ impl Sidebar {
             .filter(|_| area.height.saturating_sub(1) >= header_rows);
         let footer_height = if footer.is_some() { 2 } else { 0 };
 
-        // Get visible items
         let items = self.visible_items();
 
         // Render items: the rows between the header and the footer, scrolled
@@ -95,9 +91,7 @@ impl Sidebar {
             y += 1;
         }
 
-        // Render footer if there is room for it
         if let Some(footer) = footer {
-            // Separator line before footer
             let footer_y = area.height - 2;
             self.draw_separator(ctx, 0..content_width, footer_y);
 
@@ -145,7 +139,6 @@ impl Sidebar {
     /// Whether the bar is collapsed in an area `area_width` wide, and the
     /// width it takes there
     fn bar(&self, area_width: u16) -> Bar {
-        // Determine if collapsed based on mode and available width
         let is_collapsed = match self.collapse_mode {
             CollapseMode::Expanded => false,
             CollapseMode::Collapsed => true,
@@ -247,7 +240,6 @@ impl Sidebar {
         let is_selected = self.selected.as_ref() == Some(&item.id);
         let is_hovered = index == self.hovered_index();
 
-        // Determine colors
         let (fg, bg) = if item.disabled {
             (self.disabled_fg, self.bar_bg(ctx))
         } else if is_selected {
@@ -260,7 +252,6 @@ impl Sidebar {
             (self.fg.or_else(|| ctx.css_color_if_set()), self.bar_bg(ctx))
         };
 
-        // Fill row background
         for x in 0..content_width {
             let mut cell = Cell::new(' ');
             cell.bg = bg;

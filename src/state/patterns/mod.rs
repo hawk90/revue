@@ -166,7 +166,6 @@ pub mod navigation;
 pub mod search;
 pub mod undo;
 
-// Re-export commonly used items
 pub use async_ops::{spinner_char, AsyncTask, SPINNER_FRAMES};
 pub use colors::*;
 #[cfg(feature = "config")]

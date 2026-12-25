@@ -347,7 +347,6 @@ impl View for Rating {
         let mut x: u16 = 0;
         let y: u16 = 0;
 
-        // Render label if present
         if let Some(ref label) = self.label {
             ctx.put_str_with(x, y, label, area.width, |ch| Cell::new(ch).fg(Color::WHITE));
             x += self.label_width() + 1; // Space after label
@@ -357,7 +356,6 @@ impl View for Rating {
         let display_value = self.hover_value.unwrap_or(self.value);
         let (filled_char, empty_char) = self.style.chars();
 
-        // Render stars
         for i in 0..self.max_value {
             if x >= area.width {
                 break;

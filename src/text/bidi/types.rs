@@ -127,7 +127,6 @@ impl BidiClass {
     pub fn of(c: char) -> Self {
         let code = c as u32;
 
-        // Check for explicit directional formatting characters
         match c {
             '\u{202A}' => return BidiClass::LRE,
             '\u{202B}' => return BidiClass::RLE,
@@ -143,7 +142,7 @@ impl BidiClass {
 
         // Arabic block (0600-06FF) and Arabic Supplement (0750-077F)
         if (0x0600..=0x06FF).contains(&code) || (0x0750..=0x077F).contains(&code) {
-            // Arabic numbers
+            // Arabic-Indic digits. Unicode has the second range as EN, not AN
             if (0x0660..=0x0669).contains(&code) || (0x06F0..=0x06F9).contains(&code) {
                 return BidiClass::AN;
             }

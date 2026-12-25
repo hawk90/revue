@@ -203,7 +203,7 @@ pub fn tree_node(label: impl Into<String>) -> TreeNode {
     TreeNode::new(label)
 }
 
-// KEEP HERE: Tests that access private fields (fg, bg, indent)
+// In src, not tests/: `fg`, `bg` and `indent` are private
 
 #[cfg(test)]
 mod tests {
@@ -211,11 +211,8 @@ mod tests {
 
     use super::*;
 
-    // Private field access tests
-
     #[test]
     fn test_tree_fg_bg_colors() {
-        // KEEP HERE: accesses private fields fg and bg
         let t = Tree::new().fg(Color::RED).bg(Color::BLUE);
         assert_eq!(t.fg, Some(Color::RED));
         assert_eq!(t.bg, Some(Color::BLUE));
@@ -223,7 +220,6 @@ mod tests {
 
     #[test]
     fn test_tree_indent() {
-        // KEEP HERE: accesses private field indent
         let t = Tree::new().indent(4);
         assert_eq!(t.indent, 4);
     }

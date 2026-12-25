@@ -190,10 +190,8 @@ impl Accordion {
             self.header_bg
         };
 
-        // Fill header background
         ctx.fill_bg(inner.x, y, inner.width, 1, header_bg);
 
-        // Icon
         ctx.draw_char_bg(inner.x + 1, y, section.icon(), self.header_fg, header_bg);
 
         // Title
@@ -222,7 +220,6 @@ impl Accordion {
 
     /// One content row of an expanded section, indented under the title.
     fn render_content_line(&self, ctx: &mut RenderContext, inner: Inner, y: u16, line: &str) {
-        // Fill content background
         ctx.fill_bg(inner.x, y, inner.width, 1, self.content_bg);
 
         // Content with indent

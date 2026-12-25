@@ -172,7 +172,5 @@ impl ThemeBuilder {
     }
 }
 
-// Tests
-
 #[cfg(test)]
 mod tests;

@@ -162,5 +162,4 @@ impl crate::widget::traits::View for Sidebar {
 impl_styled_view!(Sidebar);
 impl_props_builders!(Sidebar);
 
-// Re-export helper functions
 pub use helpers::{sidebar, sidebar_item, sidebar_section, sidebar_section_titled};

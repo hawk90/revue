@@ -143,7 +143,7 @@ pub fn pomodoro() -> Timer {
 mod tests {
     use super::*;
 
-    // KEEP HERE: calls private function format_ms
+    // In src, not tests/: `format_ms` and `render_large_time` are private
     #[test]
     fn test_format_ms() {
         assert_eq!(format_ms(3661000, TimerFormat::Full), "01:01:01");
@@ -154,19 +154,16 @@ mod tests {
         assert_eq!(format_ms(90000, TimerFormat::Compact), "1m 30s");
     }
 
-    // KEEP HERE: calls private function format_ms
     #[test]
     fn test_format_ms_compact_seconds_only() {
         assert_eq!(format_ms(500, TimerFormat::Compact), "0.5s");
     }
 
-    // KEEP HERE: calls private function format_ms
     #[test]
     fn test_format_ms_compact_hours() {
         assert_eq!(format_ms(3665000, TimerFormat::Compact), "1h 1m 5s");
     }
 
-    // KEEP HERE: calls private function render_large_time
     #[test]
     fn test_render_large_time() {
         let result = render_large_time("12:34");
@@ -176,7 +173,6 @@ mod tests {
         assert!(result[2].contains('▀'));
     }
 
-    // KEEP HERE: calls private function render_large_time
     #[test]
     fn test_render_large_time_with_colon() {
         let result = render_large_time("1:23");
@@ -186,7 +182,6 @@ mod tests {
             [" ▀█   ▀▀█ ▀▀█ ", "  █ • █▀▀  ▀█ ", "  ▀   ▀▀▀ ▀▀▀ "]
         );
     }
-    // KEEP HERE: calls private function render_large_time
     #[test]
     fn test_render_large_time_empty() {
         let result = render_large_time("");
@@ -196,7 +191,6 @@ mod tests {
         assert!(result[2].is_empty());
     }
 
-    // KEEP HERE: calls private function render_large_time
     #[test]
     fn test_render_large_time_invalid_chars() {
         // Characters other than digits and ':' are skipped

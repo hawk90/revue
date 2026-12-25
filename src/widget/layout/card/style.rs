@@ -82,7 +82,6 @@ impl Card {
         let border = self.border_color.unwrap_or(default_border);
         let title = self.title_color.unwrap_or(default_title);
 
-        // Adjust for focus state
         if self.shows_focus() {
             (bg, Color::CYAN, title)
         } else {

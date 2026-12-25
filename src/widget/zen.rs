@@ -248,11 +248,10 @@ impl View for ZenMode {
         let area = ctx.area;
 
         if self.enabled {
-            // Zen mode: fill background and render content with padding
+            // Zen mode
             let bg = self.bg_color.unwrap_or_else(|| ctx.css_background(ZEN_BG));
             ctx.fill_box_background(bg);
 
-            // Calculate padded area
             let content_width = area.width.saturating_sub(self.padding_x.saturating_mul(2));
             let content_height = area.height.saturating_sub(self.padding_y.saturating_mul(2));
 
@@ -278,7 +277,6 @@ impl View for ZenMode {
                 ctx.render_child(self.content.as_ref(), content_area);
             }
         } else {
-            // Normal mode: just render content in full area
             self.content.render(ctx);
         }
     }

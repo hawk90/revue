@@ -103,10 +103,8 @@ impl ToastQueue {
 
     /// Push a toast entry
     pub fn push_entry(&mut self, entry: ToastEntry) {
-        // Check for duplicates
         if self.deduplicate {
             if let Some(ref id) = entry.id {
-                // Check if ID already exists
                 let exists = self.visible.iter().any(|t| t.id.as_ref() == Some(id))
                     || self.queue.iter().any(|t| t.id.as_ref() == Some(id));
                 if exists {
@@ -126,13 +124,11 @@ impl ToastQueue {
 
     /// Update the queue (call on each tick)
     pub fn tick(&mut self) {
-        // Remove expired toasts (unless paused)
         if !self.paused {
             self.visible
                 .retain(|t| !t.is_expired(self.default_duration));
         }
 
-        // Move toasts from queue to visible
         while self.visible.len() < self.max_visible && !self.queue.is_empty() {
             let mut entry = self.queue.remove(0);
             entry.shown_at = Some(crate::utils::clock::now());

@@ -106,14 +106,12 @@ impl Inspector {
 
     /// Select node
     pub fn select(&mut self, id: Option<usize>) {
-        // Deselect current
         if let Some(current) = self.selected {
             if let Some(node) = self.nodes.get_mut(&current) {
                 node.selected = false;
             }
         }
 
-        // Select new
         self.selected = id;
         if let Some(id) = id {
             if let Some(node) = self.nodes.get_mut(&id) {
@@ -218,9 +216,7 @@ impl Inspector {
         }
 
         if let Some(node_id) = self.picker.find_node_at(x, y, &self.nodes) {
-            // Select the clicked component
             self.select(Some(node_id));
-            // Disable picker after selection
             self.picker.disable();
             // Expand parents to show selected node
             self.reveal_node(node_id);
@@ -232,7 +228,6 @@ impl Inspector {
 
     /// Reveal a node by expanding all its parents
     pub fn reveal_node(&mut self, node_id: usize) {
-        // Collect parent chain
         let mut parents = Vec::new();
         let mut current = self.nodes.get(&node_id).and_then(|n| n.parent);
 
@@ -241,7 +236,6 @@ impl Inspector {
             current = self.nodes.get(&parent_id).and_then(|n| n.parent);
         }
 
-        // Expand all parents
         for parent_id in parents {
             if let Some(node) = self.nodes.get_mut(&parent_id) {
                 node.expanded = true;
@@ -575,13 +569,11 @@ mod tests {
         let id1 = inspector.add_root("Root1");
         let id2 = inspector.add_root("Root2");
 
-        // Select first node
         inspector.select(Some(id1));
         assert_eq!(inspector.selected, Some(id1));
         let node = inspector.get(id1).unwrap();
         assert!(node.selected);
 
-        // Select second node (first should be deselected)
         inspector.select(Some(id2));
         assert_eq!(inspector.selected, Some(id2));
         let node1 = inspector.get(id1).unwrap();
@@ -589,7 +581,6 @@ mod tests {
         let node2 = inspector.get(id2).unwrap();
         assert!(node2.selected);
 
-        // Deselect
         inspector.select(None);
         assert!(inspector.selected.is_none());
         let node2 = inspector.get(id2).unwrap();
@@ -621,12 +612,10 @@ mod tests {
         // Nodes start expanded by default
         assert!(node.expanded);
 
-        // Collapse it
         inspector.toggle_expand(root);
         let node = inspector.get(root).unwrap();
         assert!(!node.expanded);
 
-        // Expand it again
         inspector.toggle_expand(root);
         let node = inspector.get(root).unwrap();
         assert!(node.expanded);
@@ -772,18 +761,14 @@ mod tests {
         let child1_node = inspector.get(child1).unwrap();
         assert!(child1_node.expanded);
 
-        // Collapse them first to test reveal
         inspector.toggle_expand(root);
         inspector.toggle_expand(child1);
 
-        // Verify collapsed
         assert!(!inspector.get(root).unwrap().expanded);
         assert!(!inspector.get(child1).unwrap().expanded);
 
-        // Reveal the nested child
         inspector.reveal_node(child2);
 
-        // Parents should now be expanded
         let root_node = inspector.get(root).unwrap();
         assert!(root_node.expanded);
         let child1_node = inspector.get(child1).unwrap();
@@ -830,7 +815,6 @@ mod tests {
         assert_eq!(visible.len(), 3);
         assert_eq!(visible[0], root);
 
-        // Collapse root
         inspector.toggle_expand(root);
 
         // Now children should not be visible

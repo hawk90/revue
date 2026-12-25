@@ -126,7 +126,6 @@ impl Tabs {
             x += 1;
         }
 
-        // Draw label
         x = Self::draw_label(ctx, area, x, &tab.label, fg, bg, is_active);
 
         // Draw padding
@@ -138,7 +137,6 @@ impl Tabs {
             x += 1;
         }
 
-        // Draw divider (unless last tab)
         if i < self.tabs.len() - 1 && x < area.width {
             let mut cell = Cell::new(self.divider);
             let (fg, bg) = self.tab_colors(ctx, false);

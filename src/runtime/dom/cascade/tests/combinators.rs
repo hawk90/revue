@@ -17,16 +17,13 @@ fn test_match_descendant_combinator() {
     };
     let mut resolver = StyleResolver::new(&stylesheet);
 
-    // Create parent node
     let parent_id = DomId::new(1);
     let parent = DomNode::new(parent_id, WidgetMeta::new("Container"));
 
-    // Create child node with parent reference
     let child_id = DomId::new(2);
     let mut child = DomNode::new(child_id, WidgetMeta::new("Button"));
     child.parent = Some(parent_id);
 
-    // Closure to get parent node
     let get_node = |id: DomId| -> Option<&DomNode> {
         if id == parent_id {
             Some(&parent)

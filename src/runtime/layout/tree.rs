@@ -32,7 +32,6 @@ impl LayoutTree {
 
     /// Remove a node from the tree
     pub fn remove(&mut self, id: u64) -> Option<LayoutNode> {
-        // Also remove from parent's children list
         if let Some(node) = self.nodes.get(&id) {
             if let Some(parent_id) = node.parent {
                 if let Some(parent) = self.nodes.get_mut(&parent_id) {
@@ -41,7 +40,6 @@ impl LayoutTree {
             }
         }
 
-        // Clear root if removing root node
         if self.root == Some(id) {
             self.root = None;
         }
@@ -78,14 +76,12 @@ impl LayoutTree {
     ///
     /// This also marks all descendants as dirty to ensure correct layout propagation.
     pub fn mark_dirty(&mut self, id: u64) {
-        // Mark this node and all descendants as dirty
         let mut stack = vec![id];
 
         while let Some(current_id) = stack.pop() {
             if let Some(node) = self.nodes.get_mut(&current_id) {
                 node.dirty = true;
 
-                // Add children to stack for processing
                 for &child_id in &node.children {
                     stack.push(child_id);
                 }
@@ -119,12 +115,10 @@ impl LayoutTree {
 
     /// Add a child to a parent node
     pub fn add_child(&mut self, parent_id: u64, child_id: u64) {
-        // Set child's parent
         if let Some(child) = self.nodes.get_mut(&child_id) {
             child.parent = Some(parent_id);
         }
 
-        // Add to parent's children list
         if let Some(parent) = self.nodes.get_mut(&parent_id) {
             if !parent.children.contains(&child_id) {
                 parent.children.push(child_id);
@@ -134,14 +128,12 @@ impl LayoutTree {
 
     /// Set children for a node (replaces existing children)
     pub fn set_children(&mut self, parent_id: u64, children: Vec<u64>) {
-        // Update parent references for all children
         for &child_id in &children {
             if let Some(child) = self.nodes.get_mut(&child_id) {
                 child.parent = Some(parent_id);
             }
         }
 
-        // Set children list
         if let Some(parent) = self.nodes.get_mut(&parent_id) {
             parent.children = children;
         }

@@ -28,10 +28,8 @@ impl ClipboardHistory {
         // Remove if exists elsewhere (to move to top)
         self.entries.retain(|e| e != &content);
 
-        // Add to front
         self.entries.insert(0, content);
 
-        // Trim to max size
         self.entries.truncate(self.max_size);
     }
 

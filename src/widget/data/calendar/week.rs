@@ -11,7 +11,6 @@ impl<'a> CalendarRender<'a> {
     /// - Week 1 contains the first Thursday of the year
     /// - Week numbers range from 1 to 52 or 53
     pub fn get_week_number(&self, year: i32, month: u32, day: u32) -> u32 {
-        // Calculate day of year (1-based)
         let day_of_year = (1..month).map(|m| days_in_month(year, m)).sum::<u32>() + day;
 
         // Calculate weekday (0=Monday, 6=Sunday) using Zeller's congruence
@@ -29,7 +28,6 @@ impl<'a> CalendarRender<'a> {
             ((h + 5) % 7) as u32
         };
 
-        // Calculate ISO week number
         // Thursday of the same week determines the year for ISO week
         let thursday_day_of_year = day_of_year as i32 + 3 - weekday as i32;
 
@@ -44,7 +42,6 @@ impl<'a> CalendarRender<'a> {
             return 1;
         }
 
-        // Calculate week number
         ((thursday_day_of_year as u32 - 1) / 7) + 1
     }
 }

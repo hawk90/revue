@@ -13,21 +13,17 @@ use crate::widget::traits::RenderContext;
 pub(super) fn justify_words(content: &str, width: u16) -> Option<Vec<(&str, usize)>> {
     let words: Vec<&str> = content.split_whitespace().collect();
 
-    // If no words or single word, fall back to left alignment
     if words.len() <= 1 {
         return None;
     }
 
-    // Calculate total text width (without spaces)
     let text_width: usize = words.iter().map(|w| display_width(w)).sum();
     let available_width = width as usize;
 
-    // If text is too wide, fall back to left alignment
     if text_width >= available_width {
         return None;
     }
 
-    // Calculate space distribution
     let total_space = available_width - text_width;
     let gap_count = words.len() - 1;
     let base_space = total_space / gap_count;

@@ -48,7 +48,6 @@ impl View for StatusBar {
         let center_width = group_width(&center);
         let right_width = group_width(&right);
 
-        // Render left sections
         self.render_group(ctx, &left, 0, y);
         // First column a later group may use: one gap after the left group
         let after_left = if left.is_empty() {
@@ -59,7 +58,7 @@ impl View for StatusBar {
         // The right group ends at the last column (#1643)
         let right_start = area.width.saturating_sub(right_width);
 
-        // Render center sections, centered (#1648) but kept one gap clear of
+        // The center sections: centered (#1648) but kept one gap clear of
         // the right group, then of the left group, which wins
         let before_right = if right.is_empty() {
             area.width
@@ -71,15 +70,12 @@ impl View for StatusBar {
             .max(after_left);
         self.render_group(ctx, &center, center_start, y);
 
-        // Render right sections, last: in a bar too narrow for its sections,
-        // they are drawn over the others
+        // Last: in a bar too narrow for its sections, they cover the others
         self.render_group(ctx, &right, right_start, y);
 
-        // Render key hints on second row if height > 1
         if self.height > 1 && !self.key_hints.is_empty() {
             self.render_key_hints(ctx, 0, y + 1, area.width);
         } else if self.height == 1 && !self.key_hints.is_empty() {
-            // Render key hints in remaining space
             let hints_start = after_left + 2;
             let hints_end = right_start.saturating_sub(2);
             if hints_start < hints_end {
@@ -237,12 +233,10 @@ impl StatusBar {
                 break;
             }
 
-            // Render key
             current_x += ctx.put_str_with(current_x, y, &hint.key, end, |ch| {
                 Cell::new(ch).fg(key_fg).bg(key_bg).bold()
             });
 
-            // Render description
             let desc = format!(" {} ", hint.description);
             current_x +=
                 ctx.put_str_with(current_x, y, &desc, end, |ch| Cell::new(ch).fg(fg).bg(bg));
@@ -267,7 +261,6 @@ impl StatusBar {
                 break;
             }
 
-            // Render key
             current_x += ctx.put_str_with(current_x, y, &hint.key, end, |ch| {
                 Cell::new(ch).fg(key_fg).bg(key_bg)
             });
@@ -275,7 +268,6 @@ impl StatusBar {
             // Space
             current_x += 1;
 
-            // Render description
             current_x += ctx.put_str_with(current_x, y, &hint.description, end, |ch| {
                 Cell::new(ch).fg(fg).bg(bg)
             });

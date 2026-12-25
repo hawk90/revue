@@ -130,7 +130,7 @@ impl DomRenderer {
         let mut ids: HashMap<usize, DomId> = HashMap::with_capacity(sink.nodes.len());
         ids.insert(0, root_id);
 
-        // Breadth-first so a parent's DomId is always known before its children.
+        // A parent leaves the stack before its children, so its DomId is known.
         let mut queue = vec![0usize];
         while let Some(idx) = queue.pop() {
             let parent_id = ids[&idx];

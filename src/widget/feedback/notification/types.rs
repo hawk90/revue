@@ -88,7 +88,7 @@ impl Notification {
             title: None,
             message: message.into(),
             level: NotificationLevel::Info,
-            duration: 100, // Default ~3 seconds at 30fps
+            duration: 100, // ticks: ~3 seconds at 30 ticks per second
             tick: 0,
             dismissible: true,
             progress: None,

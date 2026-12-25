@@ -331,7 +331,7 @@ impl RangePicker {
     }
 }
 
-// KEEP HERE - Private implementation tests (accesses private fields: focus, show_presets)
+// In src, not tests/: private fields
 #[cfg(test)]
 mod tests {
     use super::super::types::PresetRange;
@@ -986,8 +986,7 @@ mod tests {
             .start_date(Date::new(2024, 1, 15))
             .end_date(Date::new(2024, 1, 20));
         picker.focus = RangeFocus::Presets;
-        picker.move_day_left(); // Should operate on end date
-                                // End date should change
+        picker.move_day_left(); // with the presets focused, the end date moves
         assert!(picker.end_cursor_day != 20 || picker.end.date.month != 1);
     }
 

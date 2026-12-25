@@ -22,10 +22,8 @@ impl CommandPalette {
     ) {
         let x = layout.x;
 
-        // Left border
         self.draw_left(ctx, layout, item_y);
 
-        // Background for selected
         let row_bg = if is_selected {
             self.selected_bg
         } else {
@@ -39,7 +37,6 @@ impl CommandPalette {
 
         let mut content_x = x + 2;
 
-        // Icon
         if self.show_icons {
             if let Some(icon) = cmd.icon {
                 let mut cell = Cell::new(icon);
@@ -64,7 +61,6 @@ impl CommandPalette {
         content_x = self.draw_label(ctx, item_y, content_x, text_end, cmd, row_bg);
         self.draw_details(ctx, item_y, content_x, text_end, shortcut_x, cmd, row_bg);
 
-        // Right border
         self.draw_right(ctx, layout, item_y);
     }
 
@@ -79,7 +75,6 @@ impl CommandPalette {
         cmd: &Command,
         row_bg: Color,
     ) -> u16 {
-        // Label with highlighting
         let highlighted = self.highlight_match(&cmd.label);
         for (ch, is_match) in highlighted {
             let cw = char_width(ch) as u16;
@@ -133,7 +128,6 @@ impl CommandPalette {
             }
         }
 
-        // Shortcut (right-aligned)
         if let (Some(shortcut_x), Some(shortcut)) = (shortcut_x, cmd.shortcut.as_ref()) {
             let mut dx: u16 = 0;
             for ch in shortcut.chars() {

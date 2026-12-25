@@ -291,7 +291,7 @@ fn test_form_state_whitespace_only_required() {
 
 #[test]
 fn test_form_state_whitespace_only_min_length() {
-    // Whitespace-only strings should fail min_length validation
+    // Spaces count as characters: two are fewer than 3
     let form = FormState::new().field("name", |f| f.min_length(3)).build();
     form.set_value("name", "  "); // Only spaces
     assert!(!form.is_valid());
@@ -307,9 +307,9 @@ fn test_form_state_empty_string_required() {
 
 #[test]
 fn test_form_state_trimming_whitespace() {
-    // String with leading/trailing whitespace should be trimmed
+    // Spaces are not trimmed: all 7 characters count
     let form = FormState::new().field("name", |f| f.min_length(3)).build();
-    form.set_value("name", "  abc  "); // Should trim to "abc" (length 3)
+    form.set_value("name", "  abc  ");
     assert!(form.is_valid());
 }
 

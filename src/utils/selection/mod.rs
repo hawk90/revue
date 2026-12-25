@@ -28,5 +28,4 @@ mod types;
 pub use keyed::KeyedSelection;
 pub use types::{SectionedSelection, Selection};
 
-// Re-export helper functions
 pub use helper::{wrap_next, wrap_prev};

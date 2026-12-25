@@ -32,7 +32,6 @@ impl View for PieChart {
             ctx.fill_box_background(bg);
         }
 
-        // Draw title using shared function
         let title_offset = render_title(ctx, rel_area, self.title.as_deref(), chrome);
 
         let legend_items: Vec<LegendItem<'_>> = self
@@ -56,13 +55,11 @@ impl View for PieChart {
         );
         let (frame, texts) = self.place_pie(chart_area, legend_box);
 
-        // Render pie
         self.render_pie(ctx, frame.center.0, frame.center.1, frame.radius);
 
-        // Render labels, clear of the legend drawn over them
+        // Clear of the legend drawn over them
         self.render_labels(ctx, &texts, frame, legend_box, chrome);
 
-        // Render legend using shared function
         render_legend_in(ctx, rel_area, &self.legend, &legend_items, chrome);
     }
 }

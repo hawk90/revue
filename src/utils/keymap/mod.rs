@@ -187,13 +187,11 @@ impl KeymapConfig {
             keys: self.pending.clone(),
         };
 
-        // Check global bindings first
         if let Some(action) = self.global_bindings.get(&chord) {
             self.pending.clear();
             return LookupResult::Action(action.clone());
         }
 
-        // Check mode-specific bindings
         let mode_bindings = self.bindings.get(&self.current_mode);
         if let Some(action) = mode_bindings.and_then(|m| m.get(&chord)) {
             self.pending.clear();
@@ -210,7 +208,6 @@ impl KeymapConfig {
             return LookupResult::Pending;
         }
 
-        // No match and no prefix match
         self.pending.clear();
         LookupResult::None
     }

@@ -6,7 +6,6 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-// Use lock utilities for consistent poison handling
 use crate::utils::lock as lock_util;
 
 /// State of a worker task
@@ -51,13 +50,11 @@ impl<T: Send + 'static> WorkerHandle<T> {
         let cancelled_clone = cancelled.clone();
 
         let thread = thread::spawn(move || {
-            // Update state to running
             {
                 let mut s = lock_util::lock_or_recover(&state_clone);
                 *s = WorkerState::Running;
             }
 
-            // Check if cancelled before starting
             if *lock_util::lock_or_recover(&cancelled_clone) {
                 let mut s = lock_util::lock_or_recover(&state_clone);
                 *s = WorkerState::Cancelled;
@@ -66,10 +63,8 @@ impl<T: Send + 'static> WorkerHandle<T> {
                 return;
             }
 
-            // Execute task with panic handling
             let task_result = crate::render::catch_panic(std::panic::AssertUnwindSafe(f));
 
-            // Store result
             match task_result {
                 Ok(value) => {
                     let mut r = lock_util::lock_or_recover(&result_clone);
@@ -113,7 +108,6 @@ impl<T: Send + 'static> WorkerHandle<T> {
         let cancelled_clone = cancelled.clone();
 
         let thread = thread::spawn(move || {
-            // Update state to running
             {
                 let mut s = lock_util::lock_or_recover(&state_clone);
                 *s = WorkerState::Running;
@@ -150,7 +144,6 @@ impl<T: Send + 'static> WorkerHandle<T> {
                 Err(_) => WorkerState::Failed,
             };
 
-            // Store result
             {
                 let mut r = lock_util::lock_or_recover(&result_clone);
                 *r = Some(result_value);
@@ -185,7 +178,6 @@ impl<T: Send + 'static> WorkerHandle<T> {
         let cancelled_clone = cancelled.clone();
 
         let thread = thread::spawn(move || {
-            // Update state to running
             {
                 let mut s = lock_util::lock_or_recover(&state_clone);
                 *s = WorkerState::Running;
@@ -216,7 +208,6 @@ impl<T: Send + 'static> WorkerHandle<T> {
             const MAX_SLEEP: Duration = Duration::from_millis(10);
 
             loop {
-                // Check cancellation
                 if *lock_util::lock_or_recover(&cancelled_clone) {
                     let mut s = lock_util::lock_or_recover(&state_clone);
                     *s = WorkerState::Cancelled;
@@ -308,12 +299,10 @@ impl<T: Send + 'static> WorkerHandle<T> {
     /// Returns `Err(WorkerError::Cancelled)` if the task was cancelled.
     /// Returns `Err(WorkerError::Panicked)` if the task panicked.
     pub fn join(mut self) -> WorkerResult<T> {
-        // Wait for thread to finish
         if let Some(thread) = self.thread.take() {
             let _ = thread.join();
         }
 
-        // Get result
         lock_util::lock_or_recover(&self.result)
             .take()
             .unwrap_or(Err(WorkerError::ChannelClosed))
@@ -431,7 +420,7 @@ mod tests {
         });
 
         handle.cancel();
-        // Note: cancel only affects pending tasks, running tasks continue
+        // cancel stops a blocking task only before it starts
     }
 
     #[test]
@@ -708,17 +697,13 @@ mod tests {
     #[test]
     #[cfg(not(feature = "async"))]
     fn test_polling_executor_panic_handling() {
-        // Test that panics in async code cause thread termination
-        // Note: The polling executor runs in a thread, so panics will
-        // terminate that thread. The handle should detect this as a failure.
+        // A panic in the future is caught and becomes an error
         let handle = WorkerHandle::spawn(async {
             panic!("intentional panic in async");
         });
 
         let result = handle.join();
-        // The panic will cause the thread to terminate, resulting in an error
         assert!(result.is_err());
-        // It might be Panicked or another error depending on how the thread exits
         match result {
             Err(WorkerError::Panicked(_)) => {
                 // Expected: panic was caught

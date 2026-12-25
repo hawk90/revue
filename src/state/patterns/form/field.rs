@@ -191,7 +191,6 @@ impl FormFieldBuilder {
         let touched = signal(false);
         let validators = Arc::new(self.validators);
 
-        // Create computed errors that auto-update when value changes
         let value_for_errors = value.clone();
         let validators_for_errors = validators.clone();
         let match_signal_clone = match_signal.clone();

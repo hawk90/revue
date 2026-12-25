@@ -143,7 +143,6 @@ impl Terminal {
                 .push(TermLine::with_capacity(self.width as usize));
         }
 
-        // Get current line
         let line = &mut self.lines[self.cursor_row];
 
         // Ensure line has enough cells
@@ -151,7 +150,6 @@ impl Terminal {
             line.cells.push(super::ansi::blank());
         }
 
-        // Set cell
         line.cells[self.cursor_col] = cell;
 
         // Advance the cursor, or leave it on the last column

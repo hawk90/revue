@@ -104,7 +104,6 @@ mod tests {
     fn test_global_drag_context_singleton() {
         let ctx1 = drag_context();
         let ctx2 = drag_context();
-        // Should return the same instance
         assert!(std::sync::Arc::ptr_eq(&ctx1, &ctx2));
     }
 }

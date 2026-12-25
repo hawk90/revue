@@ -7,12 +7,10 @@ mod language;
 mod theme;
 mod types;
 
-// Re-export helper functions for convenience
 pub use helpers::{highlight, highlight_line};
 
 mod helpers;
 
-// Re-export public API
 pub use highlighter::SyntaxHighlighter;
 pub use language::Language;
 pub use theme::SyntaxTheme;

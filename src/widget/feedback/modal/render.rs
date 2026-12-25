@@ -19,7 +19,6 @@ impl View for Modal {
         let x = (area.width.saturating_sub(modal_width)) / 2;
         let y = (area.height.saturating_sub(modal_height)) / 2;
 
-        // Draw border
         self.render_border(ctx, x, y, modal_width, modal_height);
         self.draw_title(ctx, x, y, modal_width, modal_height);
         self.draw_content(ctx, x, y, modal_width, modal_height);
@@ -39,12 +38,11 @@ impl Modal {
     /// Calculate required height
     #[doc(hidden)]
     pub fn required_height(&self) -> u16 {
-        // If height is explicitly set, use it
         if let Some(h) = self.height {
             return h;
         }
 
-        // For body widget, use a default content height of 5 lines
+        // A body widget is given 5 rows
         let content_lines = if self.body.is_some() {
             5u16
         } else {
@@ -136,7 +134,7 @@ impl Modal {
         modal_width: u16,
         modal_height: u16,
     ) {
-        // Draw content — adjust for title presence
+        // Below the title and its separator, when there is a title
         let has_title = self.has_title(modal_width);
         let content_y = if has_title { y + 3 } else { y + 1 };
         let content_width = modal_width.saturating_sub(4);
@@ -148,11 +146,9 @@ impl Modal {
         };
 
         if let Some(ref body_widget) = self.body {
-            // Render child widget
             let content_area = ctx.sub_area(x + 2, content_y, content_width, content_height);
             ctx.render_child(body_widget.as_ref(), content_area);
         } else {
-            // Render text content
             for (i, line) in self.content.iter().enumerate() {
                 let cy = content_y + i as u16;
                 if cy >= y + modal_height.saturating_sub(2) {

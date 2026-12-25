@@ -49,7 +49,8 @@ impl FormStateBuilder {
             }
         }
 
-        // Second pass: build fields with matches (target field must exist)
+        // Second pass: fields with matches. A target that is unknown, or not built
+        // yet because it has `matches` too, adds no check
         for (name, builder, match_field) in pending_matches {
             let match_signal = fields.get(&match_field).map(|f| f.value_signal().clone());
             fields.insert(name, builder.build_with_match(match_signal));
@@ -203,7 +204,6 @@ impl FormState {
     pub fn submit(&self) -> bool {
         self.submitted.set(true);
 
-        // Touch all fields
         for field in self.fields.values() {
             field.touch();
         }

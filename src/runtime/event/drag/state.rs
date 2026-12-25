@@ -52,8 +52,6 @@ pub enum DropResult {
 mod tests {
     use super::*;
 
-    // DragState tests
-
     #[test]
     fn test_drag_state_default() {
         assert_eq!(DragState::default(), DragState::Idle);

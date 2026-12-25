@@ -112,14 +112,12 @@ impl Profiler {
 
     /// Record a render event
     pub fn record_render(&mut self, event: RenderEvent) {
-        // Update stats
         let stats = self
             .stats
             .entry(event.component.clone())
             .or_insert_with(|| ComponentStats::new(&event.component));
         stats.record(event.duration, event.reason);
 
-        // Add to current frame
         if let Some(frame) = &mut self.current_frame {
             frame.add_event(event);
         }
@@ -233,7 +231,6 @@ impl Profiler {
         );
         self.render_text(buffer, area, area.x, area.y, &header, config.fg_color);
 
-        // Get the selected frame or last frame
         let frame = self
             .selected_frame
             .and_then(|i| self.frames.get(i))
@@ -258,7 +255,6 @@ impl Profiler {
                     continue;
                 }
 
-                // Calculate bar width based on duration
                 let total_time = frame.total_render_time().as_nanos() as f64;
                 let event_time = event.duration.as_nanos() as f64;
                 let width = if total_time > 0.0 {
@@ -268,7 +264,6 @@ impl Profiler {
                 };
                 let width = width.max(1).min(area.width);
 
-                // Draw bar
                 let color = event.reason.color();
                 for x in area.x..area.x.saturating_add(width) {
                     if let Some(cell) = buffer.get_mut(x, y) {
@@ -344,7 +339,6 @@ impl Profiler {
                 Color::rgb(220, 100, 100) // Red - slow
             };
 
-            // Draw bar
             for y in bar_y..content_y.saturating_add(content_height as u16) {
                 if let Some(cell) = buffer.get_mut(x, y) {
                     cell.bg = Some(color);
@@ -522,7 +516,6 @@ impl Profiler {
             let count_str = format!("{} {:>count_room$}", name, count);
             self.render_text(buffer, area, area.x, y, &count_str, config.fg_color);
 
-            // Draw bar
             let bar_start = area.x.saturating_add(bar_offset);
             for x in bar_start..bar_start.saturating_add(bar_width) {
                 if x < area.x.saturating_add(area.width) {
@@ -723,7 +716,6 @@ mod tests {
 
     #[test]
     fn test_render_reason_colors() {
-        // Each reason should have a distinct color
         let reasons = [
             RenderReason::Initial,
             RenderReason::StateChange,

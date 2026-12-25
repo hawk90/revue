@@ -47,8 +47,7 @@ impl Skeleton {
 
     fn draw_circle(&self, ctx: &mut RenderContext, ch: char, color: Color) {
         let area = ctx.area;
-        // Simple circle representation using unicode
-        // For small sizes, just use filled block
+        // One row is a dot, two rows a 2x2 box, more a box with rounded corners
         let size = self.height.max(1).min(area.height);
         // A zero-height area: nothing to draw
         if size == 0 {
@@ -58,7 +57,6 @@ impl Skeleton {
         if size == 1 {
             put(ctx, 0, 0, '●', color);
         } else if size == 2 {
-            // 2x2 circle
             let chars = ['╭', '╮', '╰', '╯'];
             for (i, c) in chars.iter().enumerate() {
                 let x = (i % 2) as u16;
@@ -66,7 +64,6 @@ impl Skeleton {
                 put(ctx, x, y, *c, color);
             }
         } else {
-            // Larger circle approximation
             // Top row
             put(ctx, 0, 0, '╭', color);
             for x in 1..size - 1 {

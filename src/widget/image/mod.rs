@@ -122,21 +122,15 @@ impl View for Image {
             return;
         }
 
-        // For now, render placeholder characters
-        // In a real implementation, we would emit the Kitty escape sequence
-        // through the terminal's write buffer
+        // Draws only the placeholder, in every terminal: nothing sends
+        // `kitty_escape()` to the terminal, so the image itself is never shown.
         let (scaled_w, scaled_h) = self.scaled_dimensions(area.width, area.height);
 
-        // Fill area with placeholder
         for y in 0..scaled_h.min(area.height) {
             for x in 0..scaled_w.min(area.width) {
                 ctx.set(x, y, Cell::new(self.placeholder));
             }
         }
-
-        // Note: Actual Kitty protocol rendering would be done by the terminal
-        // renderer, not here. This widget stores the image data and provides
-        // the kitty_escape() method for the renderer to use.
     }
 }
 

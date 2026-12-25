@@ -2,7 +2,6 @@
 //!
 //! This module contains all standalone types used by the DataGrid widget.
 
-// Submodules
 pub mod aggregation;
 pub mod colors;
 pub mod column;
@@ -11,7 +10,6 @@ pub mod export;
 pub mod options;
 pub mod row;
 
-// Re-exports for backward compatibility
 pub use aggregation::{AggregationType, ColumnAggregation, FooterRow};
 pub use colors::GridColors;
 pub use column::GridColumn;

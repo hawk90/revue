@@ -24,12 +24,10 @@ impl<'a> SixelEncoder<'a> {
         // Build color palette (up to 256 colors)
         let palette = self.build_palette();
 
-        // Start Sixel sequence
         // DCS P1 ; P2 ; P3 q
         // P1 = 0 (normal), P2 = 0 (default), P3 = 0 (don't set ratio)
         output.push_str("\x1bPq");
 
-        // Set raster attributes: width x height
         {
             use std::fmt::Write;
             let _ = write!(output, "\"1;1;{};{}", self.width, self.height);
@@ -52,20 +50,17 @@ impl<'a> SixelEncoder<'a> {
         for band in 0..self.height.div_ceil(6) {
             let band_start = band * 6;
 
-            // For each color in palette
             for (color_idx, _) in palette.iter().enumerate() {
                 let mut _run_start = 0;
                 let mut last_sixel: Option<u8> = None;
                 let mut run_length = 0;
 
-                // Select color
                 {
                     use std::fmt::Write;
                     let _ = write!(output, "#{}", color_idx);
                 }
 
                 for x in 0..self.width {
-                    // Build sixel byte for this column
                     let mut sixel_byte: u8 = 0;
 
                     for bit in 0..6 {
@@ -81,7 +76,6 @@ impl<'a> SixelEncoder<'a> {
                             let b = self.data[pixel_idx + 2];
                             let a = self.data[pixel_idx + 3];
 
-                            // Check if this pixel matches current color
                             if a > 127 {
                                 let (pr, pg, pb) = palette[color_idx];
                                 if Self::color_match(r, g, b, pr, pg, pb) {
@@ -95,7 +89,6 @@ impl<'a> SixelEncoder<'a> {
                     if Some(sixel_byte) == last_sixel {
                         run_length += 1;
                     } else {
-                        // Flush previous run
                         if let Some(prev_sixel) = last_sixel {
                             Self::encode_run_into(&mut output, prev_sixel, run_length);
                         }
@@ -105,7 +98,6 @@ impl<'a> SixelEncoder<'a> {
                     }
                 }
 
-                // Flush final run
                 if let Some(prev_sixel) = last_sixel {
                     Self::encode_run_into(&mut output, prev_sixel, run_length);
                 }
@@ -118,7 +110,6 @@ impl<'a> SixelEncoder<'a> {
             output.push('-');
         }
 
-        // End Sixel sequence
         output.push_str("\x1b\\");
 
         output
@@ -133,7 +124,6 @@ impl<'a> SixelEncoder<'a> {
         // Count color occurrences (quantize to reduce colors)
         for pixel in self.data.chunks(4) {
             if pixel.len() == 4 && pixel[3] > 127 {
-                // Quantize to reduce color space
                 let r = (pixel[0] / 32) * 32;
                 let g = (pixel[1] / 32) * 32;
                 let b = (pixel[2] / 32) * 32;
@@ -141,7 +131,6 @@ impl<'a> SixelEncoder<'a> {
             }
         }
 
-        // Sort by frequency and take top 256
         let mut colors: Vec<_> = color_counts.into_iter().collect();
         colors.sort_by_key(|b| std::cmp::Reverse(b.1));
 

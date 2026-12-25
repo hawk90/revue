@@ -36,7 +36,6 @@ impl View for SearchBar {
 impl SearchBar {
     /// The background, the borders and the icon on row 0
     fn draw_frame(&self, ctx: &mut RenderContext, width: u16) {
-        // Draw background
         let bg = self.field_bg(ctx);
         ctx.fill_row(0, width, None, Some(bg));
 

@@ -123,7 +123,6 @@ impl SearchState {
     /// Set search query
     pub fn set_query(&mut self, query: impl Into<String>) {
         self.query = query.into();
-        // Cache lowercase version for case-insensitive search
         self.query_lowercased = self.query.to_lowercase();
         self.last_update = Some(crate::utils::clock::now());
     }
@@ -138,7 +137,6 @@ impl SearchState {
     /// Push a character to the query
     pub fn push(&mut self, ch: char) {
         self.query.push(ch);
-        // Update cached lowercase version
         for c in ch.to_lowercase() {
             self.query_lowercased.push(c);
         }
@@ -168,14 +166,12 @@ impl SearchState {
             return true;
         }
 
-        // Use cached lowercase query for better performance
         let query = if self.case_sensitive {
             &self.query
         } else {
             &self.query_lowercased
         };
 
-        // For case-insensitive search, lowercase the search text once
         let text_lower = if self.case_sensitive {
             None
         } else {
@@ -230,14 +226,12 @@ impl SearchState {
             return Some(0);
         }
 
-        // Use cached lowercase query for better performance
         let query = if self.case_sensitive {
             &self.query
         } else {
             &self.query_lowercased
         };
 
-        // For case-insensitive search, lowercase the search text once
         let text_lower = if self.case_sensitive {
             None
         } else {

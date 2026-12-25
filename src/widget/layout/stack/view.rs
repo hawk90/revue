@@ -16,7 +16,6 @@ impl View for Stack {
             return;
         }
 
-        // Check if overflow: hidden is set via CSS
         let overflow_hidden = ctx.css_overflow_hidden();
         let parent_clip = ctx.clip();
 

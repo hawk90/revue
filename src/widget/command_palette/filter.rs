@@ -46,7 +46,6 @@ impl CommandPalette {
             .map(|(idx, _score)| idx)
             .collect();
 
-        // Sort by score
         self.filtered.sort_by(|&a, &b| {
             let score_a = self.commands[a].match_score(&self.query);
             let score_b = self.commands[b].match_score(&self.query);
@@ -89,7 +88,6 @@ impl CommandPalette {
             return label.chars().map(|c| (c, false)).collect();
         }
 
-        // Get fuzzy match to find matched character indices
         if let Some(m) = fuzzy_match(&self.query, label) {
             label
                 .chars()

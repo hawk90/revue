@@ -62,7 +62,7 @@ impl Combobox {
     /// dropdown. Returns whether the key was the combobox's, a cursor move
     /// included.
     pub fn handle_key_event(&mut self, event: &KeyEvent) -> bool {
-        // The dropdown's keys whatever the modifiers, as before
+        // The dropdown's keys whatever the modifiers
         if self.dropdown_key(event.key) {
             return true;
         }

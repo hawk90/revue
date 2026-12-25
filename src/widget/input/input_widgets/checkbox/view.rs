@@ -62,10 +62,8 @@ impl View for Checkbox {
             x += 1;
         }
 
-        // Render checkbox
         x = self.draw_box(ctx, x, check_fg, label_fg);
 
-        // Space before label
         ctx.set(x, 0, Cell::new(' '));
         x += 1;
 

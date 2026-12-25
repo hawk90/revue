@@ -122,7 +122,6 @@ pub mod timeseries;
 pub mod types;
 pub mod waveline;
 
-// Re-exports for convenience
 // Some chart_common types are re-exported for public API but not used internally
 #[allow(unused_imports)]
 pub use chart_common::{

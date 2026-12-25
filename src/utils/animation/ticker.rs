@@ -48,7 +48,6 @@ impl Ticker {
         self.last_tick = Some(now);
         self.frame_count += 1;
 
-        // Update FPS every second
         let elapsed = now - self.fps_update_time;
         if elapsed >= Duration::from_secs(1) {
             self.fps = self.frame_count as f64 / elapsed.as_secs_f64();
@@ -56,7 +55,6 @@ impl Ticker {
             self.fps_update_time = now;
         }
 
-        // Clamp to reasonable range
         dt.clamp(0.001, 0.1)
     }
 

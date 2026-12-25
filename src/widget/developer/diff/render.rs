@@ -205,7 +205,6 @@ impl DiffViewer {
         // Header
         self.render_header(ctx, half_width);
 
-        // Content
         let visible_lines = (area.height - 1) as usize;
         for (i, row) in self.scrolled(self.rows(), visible_lines).enumerate() {
             let y = 1 + i as u16;

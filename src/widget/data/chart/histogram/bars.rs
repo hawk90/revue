@@ -27,7 +27,6 @@ impl Histogram {
 
             let bar_height = self.bar_cells(value, chart_area.height);
 
-            // Draw bar
             for dx in 0..bar_width {
                 for dy in 0..bar_height {
                     let x = chart_area.x + bar_x_start + dx;
@@ -79,7 +78,6 @@ impl Histogram {
 
             let bar_length = self.bar_cells(value, chart_area.width);
 
-            // Draw bar
             for dy in 0..bar_thickness {
                 for dx in 0..bar_length {
                     let x = chart_area.x + dx;

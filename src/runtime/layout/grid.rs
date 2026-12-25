@@ -24,10 +24,8 @@ pub fn compute_grid(
     let padding = node.spacing.padding;
     let col_gap = node.flex.column_gap.unwrap_or(node.flex.gap);
     let row_gap = node.flex.row_gap.unwrap_or(node.flex.gap);
-    // Use references for template vectors (often large, expensive to clone)
     let template_columns = &node.grid.template_columns;
     let template_rows = &node.grid.template_rows;
-    // Collect just child IDs (Vec<u64> is cheap to clone)
     let children: Vec<u64> = node.children.to_vec();
 
     if children.is_empty() {
@@ -42,7 +40,6 @@ pub fn compute_grid(
         .saturating_sub(padding.top)
         .saturating_sub(padding.bottom);
 
-    // Determine grid dimensions
     let num_cols = if template_columns.is_empty() {
         // Auto-detect: use square root of children count, minimum 1
         ((children.len() as f32).sqrt().ceil() as usize).clamp(1, MAX_GRID_SIZE)
@@ -51,7 +48,6 @@ pub fn compute_grid(
     };
 
     let num_rows = if template_rows.is_empty() {
-        // Auto-detect: calculate needed rows
         let needed = children.len().div_ceil(num_cols);
         needed.clamp(1, MAX_GRID_SIZE)
     } else {
@@ -73,16 +69,13 @@ pub fn compute_grid(
             None => continue,
         };
 
-        // Get placement or auto-place
         let (col, row, col_span, row_span) = get_placement(child, i, num_cols);
 
-        // Clamp to grid bounds
         let col = col.min(num_cols.saturating_sub(1));
         let row = row.min(num_rows.saturating_sub(1));
         let col_end = (col + col_span).min(num_cols);
         let row_end = (row + row_span).min(num_rows);
 
-        // Calculate position and size from tracks
         let x = col_positions.get(col).copied().unwrap_or(0);
         let y = row_positions.get(row).copied().unwrap_or(0);
 
@@ -106,7 +99,6 @@ pub fn compute_grid(
             row_sizes.get(row).copied().unwrap_or(0)
         };
 
-        // Update child's computed layout
         if let Some(child_mut) = tree.get_mut(child_id) {
             child_mut.computed = ComputedLayout::new(
                 padding.left.saturating_add(x),
@@ -158,7 +150,7 @@ fn calculate_track_sizes(
                 total_fr += fr;
             }
             GridTrack::Auto | GridTrack::MinContent | GridTrack::MaxContent => {
-                // Treat as 1fr for simplicity
+                // Content is not measured: all three count as 1fr
                 total_fr += 1.0;
             }
         }
@@ -232,7 +224,6 @@ fn get_placement(
         index % num_cols
     };
 
-    // Check for explicit row placement
     let row = if grid.row.start > 0 {
         (grid.row.start - 1) as usize
     } else {
@@ -496,7 +487,7 @@ mod tests {
         // Span 2 columns using negative end (span notation)
         if let Some(child) = tree.get_mut(child_ids[0]) {
             child.grid.column.start = 1;
-            child.grid.column.end = -2; // Span 2 columns
+            child.grid.column.end = -2;
         }
 
         compute_grid(&mut tree, parent_id, 90, 30);
@@ -514,7 +505,6 @@ mod tests {
             1,
         );
 
-        // Span 2 rows
         if let Some(child) = tree.get_mut(child_ids[0]) {
             child.grid.row.start = 1;
             child.grid.row.end = 3; // End at row 3 (span 2)
@@ -632,7 +622,7 @@ mod tests {
     }
     #[test]
     fn equal_fr_tracks_differ_by_at_most_a_cell() {
-        // The last track took the remainder: 2, 2, 2, 0 (#1514)
+        // Not 2, 2, 2, 0, where the last track takes the remainder (#1514)
         let t = vec![GridTrack::Fr(1.0); 4];
         assert_eq!(calculate_track_sizes(6, &t, 4, 0), [2, 1, 2, 1]);
         assert_eq!(

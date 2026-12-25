@@ -131,7 +131,7 @@ impl EventBus {
     /// Subscribe to an event type (enables filtering)
     pub fn subscribe(&mut self, id: EventId) -> Subscription {
         self.filters.insert(id, true);
-        // Return a simple subscription ID (could be enhanced)
+        // The number of event types subscribed to, not a unique id
         self.filters.len()
     }
 

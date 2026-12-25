@@ -245,16 +245,14 @@ impl Arc {
 
 impl Shape for Arc {
     fn draw(&self, grid: &mut dyn Grid) {
-        // Normalize angles
         let start = self.start_angle;
         let mut end = self.end_angle;
 
-        // Ensure we draw in the correct direction
+        // An end before the start goes on by full turns until it is past it
         while end < start {
             end += std::f64::consts::TAU;
         }
 
-        // Calculate number of steps based on arc length
         let arc_length = self.radius * (end - start).abs();
         let steps = (arc_length * 2.0).max(20.0) as usize;
 
@@ -360,7 +358,7 @@ impl Shape for FilledPolygon {
             .map(|(_, y)| *y)
             .fold(f64::NEG_INFINITY, f64::max);
 
-        // Scanline fill using ray casting
+        // Every dot of the bounding box, kept when it is inside (ray casting)
         for py in min_y.max(0.0) as usize..=max_y as usize {
             for px in min_x.max(0.0) as usize..=max_x as usize {
                 if self.point_in_polygon(px as f64, py as f64) {
@@ -505,7 +503,6 @@ impl Points {
 
 impl Shape for Points {
     fn draw(&self, grid: &mut dyn Grid) {
-        // Draw connected lines between consecutive points
         for window in self.coords.windows(2) {
             if let [p0, p1] = window {
                 Line::new(p0.0, p0.1, p1.0, p1.1, self.color).draw(grid);

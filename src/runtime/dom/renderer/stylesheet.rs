@@ -15,17 +15,14 @@ impl DomRenderer {
     /// Set the stylesheet
     pub fn set_stylesheet(&mut self, stylesheet: StyleSheet) {
         self.stylesheet = stylesheet;
-        // Invalidate cached selectors when stylesheet changes
         self.cached_selectors = None;
-        // Invalidate style cache
         self.styles.clear();
     }
 
     /// Get mutable access to the stylesheet (for hot reload)
     pub fn stylesheet_mut(&mut self) -> &mut StyleSheet {
-        // Invalidate cached selectors when stylesheet might be modified
+        // The caller may change the rules, so drop both caches
         self.cached_selectors = None;
-        // Invalidate style cache
         self.styles.clear();
         &mut self.stylesheet
     }

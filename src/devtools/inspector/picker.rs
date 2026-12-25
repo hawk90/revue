@@ -158,12 +158,10 @@ impl ComponentPicker {
             return;
         }
 
-        // Draw highlight box around hovered component
         if let Some(rect) = self.highlight_rect(nodes) {
             self.draw_highlight(buffer, rect);
         }
 
-        // Draw tooltip
         if let Some(tooltip) = self.tooltip_text(nodes) {
             if let Some((mx, my)) = self.mouse_pos {
                 self.draw_tooltip(buffer, mx, my, &tooltip);

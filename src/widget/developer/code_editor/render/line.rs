@@ -150,19 +150,15 @@ impl CodeEditor {
         };
         let mut cell = Cell::new(marker.unwrap_or(ch));
 
-        // Check cursor position
         let is_cursor = columns.cursor == Some((line_idx, char_idx));
 
-        // Check selection
         let is_selected = super::selected(columns.selection, line_idx, char_idx);
 
-        // Check bracket match
         let is_bracket_match = bracket_match
             .as_ref()
             .map(|m| m.position == (line_idx, char_idx))
             .unwrap_or(false);
 
-        // Check find match
         let find_match = self.get_find_match_at(line_idx, char_idx);
 
         if is_cursor {

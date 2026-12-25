@@ -27,22 +27,18 @@ impl TypeStoreCache {
     {
         let type_id = TypeId::of::<T>();
 
-        // Try to read from cache
         {
             let stores = read_or_recover(&self.stores);
             if let Some(store_any) = stores.get(&type_id) {
-                // Try to downcast to Arc<T>
                 if let Ok(store) = Arc::downcast::<T>(store_any.clone()) {
                     return store;
                 }
             }
         }
 
-        // Not in cache, create new instance
         let new_store = Arc::new(factory());
         let store_any: Arc<dyn Any + Send + Sync> = new_store.clone();
 
-        // Insert into cache
         {
             let mut stores = write_or_recover(&self.stores);
             stores.insert(type_id, store_any);

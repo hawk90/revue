@@ -33,7 +33,6 @@ impl Select {
             return;
         }
 
-        // Collect matches with scores
         let mut matches: Vec<(usize, i32)> = self
             .options
             .iter()
@@ -41,7 +40,6 @@ impl Select {
             .filter_map(|(i, opt)| fuzzy_match(self.query(), opt).map(|m| (i, m.score)))
             .collect();
 
-        // Sort by score descending
         matches.sort_by_key(|b| std::cmp::Reverse(b.1));
 
         self.filtered = matches.into_iter().map(|(i, _)| i).collect();

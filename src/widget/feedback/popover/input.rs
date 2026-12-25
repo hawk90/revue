@@ -49,7 +49,6 @@ impl Popover {
     /// Returns `true` if the click was handled.
     pub fn handle_click(&mut self, x: u16, y: u16, area_width: u16, area_height: u16) -> bool {
         if !self.open {
-            // Check if click is on anchor (toggle open)
             if matches!(self.trigger, PopoverTrigger::Click)
                 && x == self.anchor.0
                 && y == self.anchor.1
@@ -60,13 +59,12 @@ impl Popover {
             return false;
         }
 
-        // Check if click is inside popover
         let inside = self
             .calculate_position(area_width, area_height)
             .is_some_and(|(rect, _)| rect.contains(x, y));
 
         if inside {
-            // Click inside popover - could be handled by content
+            // A click on the popover is taken and does nothing
             true
         } else if self.close_on_click_outside {
             self.hide();

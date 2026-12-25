@@ -102,16 +102,13 @@ impl TransitionManager {
     ) {
         let property = property.into();
 
-        // Remove existing transition for this property
         self.active.retain(|t| t.property != property);
 
-        // Skip animation entirely if reduced motion is preferred
         if should_skip_animation() {
             // Don't add any transition - the property will use final value directly
             return;
         }
 
-        // Add new transition
         self.active
             .push(ActiveTransition::new(&property, from, to, transition));
     }
@@ -129,7 +126,6 @@ impl TransitionManager {
             transition.update(delta);
         }
 
-        // Remove completed transitions
         self.active.retain(|t| !t.is_complete());
     }
 
@@ -195,12 +191,10 @@ impl TransitionManager {
             }
         }
 
-        // Skip animation entirely if reduced motion is preferred
         if should_skip_animation() {
             return;
         }
 
-        // Add new transition
         self.node_transitions
             .entry(element_id)
             .or_default()
@@ -219,11 +213,9 @@ impl TransitionManager {
             for transition in transitions.iter_mut() {
                 transition.update(delta);
             }
-            // Remove completed transitions
             transitions.retain(|t| !t.is_complete());
         }
 
-        // Remove entries with no active transitions
         self.node_transitions.retain(|_, v| !v.is_empty());
     }
 

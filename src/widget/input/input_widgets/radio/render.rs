@@ -68,7 +68,6 @@ impl RadioGroup {
             current_x += 1;
         }
 
-        // Space before label
         ctx.set(current_x, y, Cell::new(' '));
         current_x += 1;
 

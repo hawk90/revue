@@ -9,7 +9,6 @@ use super::specificity::Specificity;
 use crate::style::{apply_declaration, Rule, Style, StyleSheet};
 use std::collections::{HashMap, VecDeque};
 
-// Import StyleMerge trait for merge() method
 use super::merge::StyleMerge;
 
 /// Whether `selector` can change its match while the node keeps its DomId:
@@ -51,7 +50,7 @@ fn is_dynamic_pseudo_class(pseudo: &PseudoClass) -> bool {
         | PseudoClass::OnlyChild
         | PseudoClass::NthChild(_)
         | PseudoClass::NthLastChild(_) => true,
-        // Empty is relatively stable (can be cached)
+        // Reads `state.empty`, which the DOM tree never sets: `:empty` never matches
         PseudoClass::Empty => false,
         // `:not(:hover)` changes whenever `:hover` does (#1683)
         PseudoClass::Not(inner) => is_dynamic_pseudo_class(inner),
@@ -103,14 +102,12 @@ impl MatchCache {
 
     /// Insert rules into the cache
     fn insert(&mut self, id: DomId, rules: CachedMatchedRules) {
-        // Evict if at capacity
         if self.lru_order.len() >= self.max_size {
             if let Some(evict_id) = self.lru_order.pop_front() {
                 self.cache.remove(&evict_id);
             }
         }
 
-        // Add new entry
         self.lru_order.push_back(id);
         self.cache.insert(id, rules);
     }
@@ -163,8 +160,7 @@ impl SelectorIndex {
                 None => continue,
             };
 
-            // Determine the primary key for this selector
-            // Priority: id > element > class > universal
+            // Indexed under one key: id > element > class > universal
             if let Some(ref id) = target.id {
                 by_id.entry(id.clone()).or_default().push(idx);
             } else if let Some(ref element) = target.element {
@@ -350,10 +346,9 @@ impl<'a> StyleResolver<'a> {
     pub fn new(stylesheet: &'a StyleSheet) -> Self {
         let selectors = parse_rule_selectors(stylesheet);
 
-        // Build the index for fast lookup
         let index = SelectorIndex::build(&selectors);
 
-        // Create match cache with reasonable size (tunable based on typical DOM size)
+        // A fixed size, meant to cover a typical DOM
         let match_cache = MatchCache::new(512);
 
         Self {
@@ -411,8 +406,6 @@ impl<'a> StyleResolver<'a> {
     {
         let node_id = node.id;
 
-        // Check cache first (fast path)
-        // Only use cache if we have an entry for this node
         if let Some(cached) = self.match_cache.get(node_id) {
             return cached
                 .selector_indices
@@ -421,7 +414,6 @@ impl<'a> StyleResolver<'a> {
                 .collect();
         }
 
-        // Cache miss - compute matched rules
         let (matched, dynamic) = match_rules(&self.selectors, &self.index, node, &get_node);
 
         // Only cache when no candidate reads node state or position: those

@@ -61,7 +61,6 @@ fn parse_segments(s: &str) -> Vec<Segment<'_>> {
 
     while let Some((start, c)) = chars.next() {
         if c.is_ascii_digit() {
-            // Collect numeric segment
             let mut end = start + c.len_utf8();
             while let Some(&(i, next_c)) = chars.peek() {
                 if next_c.is_ascii_digit() {
@@ -78,7 +77,6 @@ fn parse_segments(s: &str) -> Vec<Segment<'_>> {
                 segments.push(Segment::Text(&s[start..end]));
             }
         } else {
-            // Collect text segment
             let mut end = start + c.len_utf8();
             while let Some(&(i, next_c)) = chars.peek() {
                 if !next_c.is_ascii_digit() {

@@ -83,7 +83,6 @@ impl CustomEventBus {
     pub fn emit<E: CustomEvent>(&self, event: E) -> DispatchResult {
         let result = self.dispatcher.dispatch(event);
 
-        // Record in history
         if let Ok(mut history) = self.history.write() {
             history.push_back(EventRecord {
                 id: result.event_id,
@@ -93,7 +92,6 @@ impl CustomEventBus {
                 handler_count: result.handler_count,
             });
 
-            // Trim history (O(1) with VecDeque::pop_front)
             while history.len() > self.max_history {
                 history.pop_front();
             }
@@ -153,7 +151,6 @@ mod tests {
     #[test]
     fn test_event_bus_with_max_history() {
         let bus = CustomEventBus::new().with_max_history(50);
-        // Can't directly access max_history, but we can verify it works by adding events
         assert!(bus.history().is_empty());
     }
 
@@ -176,7 +173,7 @@ mod tests {
             bus.emit(event);
         }
         let history = bus.history();
-        assert_eq!(history.len(), 3); // Should be limited to max_history
+        assert_eq!(history.len(), 3);
     }
 
     #[test]
@@ -186,7 +183,6 @@ mod tests {
         bus.emit(AppEvent::new("test"));
         let history = bus.history();
         assert_eq!(history.len(), 1);
-        // Handler was called (handler_count should be 1)
         assert_eq!(history[0].handler_count, 1);
         bus.off(handler_id);
     }
@@ -197,7 +193,6 @@ mod tests {
         let handler_id =
             bus.once(|_event: &AppEvent, _meta: &mut EventMeta| EventResponse::Handled);
 
-        // First emit - handler should be called
         bus.emit(AppEvent::new("test1"));
         let history1 = bus.history();
         assert_eq!(history1.len(), 1);
@@ -207,7 +202,7 @@ mod tests {
         bus.emit(AppEvent::new("test2"));
         let history2 = bus.history();
         assert_eq!(history2.len(), 2);
-        assert_eq!(history2[1].handler_count, 0); // No handlers called
+        assert_eq!(history2[1].handler_count, 0);
 
         bus.off(handler_id);
     }
@@ -217,15 +212,12 @@ mod tests {
         let mut bus = CustomEventBus::new();
         let handler_id = bus.on(|_event: &AppEvent, _meta: &mut EventMeta| EventResponse::Handled);
 
-        // Emit with handler
         bus.emit(AppEvent::new("test1"));
         let history1 = bus.history();
         assert_eq!(history1[0].handler_count, 1);
 
-        // Remove handler
         bus.off(handler_id);
 
-        // Emit without handler
         bus.emit(AppEvent::new("test2"));
         let history2 = bus.history();
         assert_eq!(history2.len(), 2);
@@ -250,7 +242,6 @@ mod tests {
         bus.emit(AppEvent::new("test"));
 
         bus.clear();
-        // After clear, no handlers should be called
         bus.emit(AppEvent::new("test2"));
         let history = bus.history();
         assert_eq!(history.len(), 2);
@@ -266,11 +257,10 @@ mod tests {
         assert_eq!(history.len(), 1);
         let record = &history[0];
 
-        // Verify public fields are accessible
         assert!(record.id.value() > 0);
         assert_eq!(record.event_type, "app");
         assert!(!record.cancelled);
-        assert_eq!(record.handler_count, 0); // No handlers registered
+        assert_eq!(record.handler_count, 0);
     }
 
     #[test]

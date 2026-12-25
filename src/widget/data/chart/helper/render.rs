@@ -150,7 +150,6 @@ impl View for Chart {
         // ordinary text.
         let chrome = ctx.css_color(Color::WHITE);
 
-        // Fill background
         if let Some(bg) = self.bg_color {
             ctx.fill_box_background(bg);
         }

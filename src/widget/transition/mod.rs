@@ -31,9 +31,7 @@ mod types;
 
 pub use types::{Animation, AnimationPreset, TransitionPhase};
 
-// Re-export main widgets
 pub use core::Transition;
 pub use group::TransitionGroup;
 
-// Re-export helper functions
 pub use helper::{transition, transition_group};

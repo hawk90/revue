@@ -31,7 +31,6 @@ impl ImageProtocol {
                         "Unknown REVUE_IMAGE_PROTOCOL: {}, using auto-detection",
                         protocol
                     );
-                    // Fall through to auto-detect
                     Self::detect_auto()
                 }
             };
@@ -42,12 +41,10 @@ impl ImageProtocol {
 
     /// Auto-detect protocol without checking user override
     fn detect_auto() -> Self {
-        // Use centralized terminal detection
         match terminal_type() {
             TerminalType::Kitty => ImageProtocol::Kitty,
             TerminalType::Iterm2 => ImageProtocol::Iterm2,
             TerminalType::Unknown => {
-                // Check for Sixel support as fallback
                 if is_sixel_capable() {
                     return ImageProtocol::Sixel;
                 }

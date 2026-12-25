@@ -99,7 +99,6 @@ pub fn char_to_byte_index_with_char(s: &str, char_idx: usize) -> (usize, Option<
 /// and validating UTF-8 boundaries.
 #[inline]
 pub fn byte_to_char_index(s: &str, byte_idx: usize) -> usize {
-    // Clamp to valid range
     let byte_idx = byte_idx.min(s.len());
 
     // Use is_char_boundary to safely handle invalid byte positions
@@ -107,7 +106,6 @@ pub fn byte_to_char_index(s: &str, byte_idx: usize) -> usize {
     let safe_idx = if s.is_char_boundary(byte_idx) {
         byte_idx
     } else {
-        // Find the previous valid character boundary by scanning backwards
         let mut safe = 0;
         for (i, _) in s.char_indices() {
             if i <= byte_idx && s.is_char_boundary(i) {
@@ -387,7 +385,6 @@ pub fn progress_bar_precise(value: f64, width: usize) -> String {
         .saturating_sub(full_blocks)
         .saturating_sub(if remainder > 0 { 1 } else { 0 });
 
-    // Pre-allocate capacity
     let capacity = (full_blocks + partial.len() + empty) * 3;
     let mut result = String::with_capacity(capacity);
 

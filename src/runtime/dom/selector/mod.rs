@@ -16,7 +16,6 @@ pub(crate) mod matching;
 mod parser;
 mod types;
 
-// Re-export public API
 pub use parser::{parse_selector, parse_selectors};
 #[cfg(test)]
 pub use types::SelectorParseError;
@@ -605,13 +604,11 @@ mod tests {
         // Create a 256-character identifier (at the limit)
         let long_id = "a".repeat(256);
         let result = parse_selector(&format!("#{}", long_id));
-        // Should succeed - 256 is allowed
         assert!(result.is_ok());
     }
 
     #[test]
     fn test_parse_error_class_too_long() {
-        // Create a 257-character class name
         let long_class = "b".repeat(257);
         let result = parse_selector(&format!(".{}", long_class));
         assert!(result.is_err());
@@ -621,7 +618,6 @@ mod tests {
 
     #[test]
     fn test_parse_error_element_too_long() {
-        // Create a 257-character element name
         let long_element = "c".repeat(257);
         let result = parse_selector(&long_element);
         assert!(result.is_err());
@@ -631,7 +627,6 @@ mod tests {
 
     #[test]
     fn test_parse_error_attribute_name_too_long() {
-        // Create a 257-character attribute name
         let long_attr = "d".repeat(257);
         let err = parse_selector(&format!("[{}]", long_attr)).unwrap_err();
         assert!(err.message.contains("Identifier exceeds maximum length"));

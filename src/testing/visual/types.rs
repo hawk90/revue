@@ -137,12 +137,10 @@ impl CapturedCell {
         include_styles: bool,
         include_colors: bool,
     ) -> bool {
-        // Symbol must match
         if self.symbol != other.symbol {
             return false;
         }
 
-        // Compare colors if enabled
         if include_colors {
             if !crate::testing::visual::comparison::colors_match(&self.fg, &other.fg, tolerance) {
                 return false;
@@ -152,7 +150,6 @@ impl CapturedCell {
             }
         }
 
-        // Compare styles if enabled
         !include_styles
             || (self.bold == other.bold
                 && self.italic == other.italic
@@ -227,7 +224,6 @@ impl VisualDiff {
         let total = self.differences.len();
         output.push_str(&format!("Found {} cell difference(s):\n\n", total));
 
-        // Show first 10 differences
         for (i, diff) in self.differences.iter().take(10).enumerate() {
             output.push_str(&format!(
                 "  {}. ({}, {}): '{}' -> '{}'\n",
@@ -238,7 +234,6 @@ impl VisualDiff {
                 diff.actual.symbol
             ));
 
-            // Show color diff if applicable
             if diff.actual.fg != diff.expected.fg {
                 output.push_str(&format!(
                     "     fg: {:?} -> {:?}\n",
@@ -288,7 +283,6 @@ mod tests {
     fn test_visual_test_config_with_dir() {
         let config = VisualTestConfig::with_dir("custom/path");
         assert_eq!(config.golden_dir, PathBuf::from("custom/path"));
-        // Other fields should have defaults
         assert!(config.include_styles);
     }
 

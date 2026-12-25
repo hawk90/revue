@@ -26,7 +26,6 @@ impl View for Waveline {
         let mut chart_y = 0u16;
         let mut chart_height = height.min(area.height);
 
-        // Background
         if let Some(bg) = self.bg_color {
             for y in 0..chart_height {
                 for x in 0..area.width {
@@ -42,7 +41,6 @@ impl View for Waveline {
         // `GradientBox` is left alone. The label is ordinary text.
         let chrome = ctx.css_color(Color::WHITE);
 
-        // Label
         if let Some(ref label) = self.label {
             let bg = self.bg_color;
             ctx.put_str_with(0, chart_y, label, u16::MAX, |ch| {
@@ -59,7 +57,7 @@ impl View for Waveline {
             return;
         }
 
-        // Determine data range
+        // The latest `max_points` samples
         let data = if let Some(max) = self.max_points {
             if self.data.len() > max {
                 &self.data[self.data.len() - max..]
@@ -70,7 +68,6 @@ impl View for Waveline {
             &self.data[..]
         };
 
-        // Draw baseline
         if self.show_baseline {
             let baseline_row = ((1.0 - self.baseline) * (chart_height - 1) as f64) as u16;
             let y = chart_y + baseline_row;

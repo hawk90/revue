@@ -209,11 +209,10 @@ fn test_terminal_helper() {
     assert_eq!(term.lines.len(), 40);
 }
 
-// The private-state tests that were inline in core.rs
+// Tests of private state
 
 #[test]
 fn test_write_char_private() {
-    // Test private write_char method
     let mut terminal = Terminal::new(80, 24);
     terminal.write_char('a');
     assert_eq!(terminal.get_input(), "");
@@ -250,18 +249,15 @@ fn a_tab_inside_an_escape_sequence_acts_and_the_sequence_goes_on() {
 
 #[test]
 fn test_put_cell_private() {
-    // Test private put_cell method
     let mut terminal = Terminal::new(80, 24);
 
-    // This test would require accessing private types
-    // Just ensure the terminal works as expected
+    // `write` puts each char with `put_cell`
     terminal.write("test");
     assert_eq!(terminal.lines[0].cells.len(), 4);
 }
 
 #[test]
 fn test_newline_private() {
-    // Test private newline method
     // Terminal pre-allocates all lines, so lines.len() equals height
     let mut terminal = Terminal::new(80, 24);
     terminal.writeln("line1");
@@ -273,7 +269,6 @@ fn test_newline_private() {
 
 #[test]
 fn test_trim_scrollback_private() {
-    // Test private trim_scrollback method
     let mut terminal = Terminal::new(80, 24);
     terminal.max_scrollback = 5;
 
@@ -288,7 +283,6 @@ fn test_trim_scrollback_private() {
 
 #[test]
 fn test_visible_range_private() {
-    // Test private visible_range method
     let terminal = Terminal::new(80, 24);
     let range = terminal.visible_range();
     // Should return a valid range
@@ -297,7 +291,6 @@ fn test_visible_range_private() {
 
 #[test]
 fn test_render_cursor_private() {
-    // Test private cursor rendering logic
     let mut terminal = Terminal::new(80, 24);
     terminal.focus();
     terminal.write("ab\ncd");

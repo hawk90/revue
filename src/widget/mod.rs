@@ -243,7 +243,7 @@ mod breadcrumb;
 mod callout;
 mod canvas;
 mod command_palette;
-pub mod data; // Data widgets (calendar, chart, table, timer, etc.)
+pub mod data; // calendar, chart, table, timer, etc.
 mod datetime_picker;
 mod debug_overlay;
 mod developer;
@@ -273,7 +273,7 @@ mod range_picker;
 pub mod slides;
 mod sortable;
 mod streamline;
-pub mod syntax; // Syntax highlighting module
+pub mod syntax;
 pub mod theme;
 mod theme_picker;
 pub mod traits;
@@ -312,7 +312,7 @@ pub use layout::{
     SplitOrientation, SplitState, SplitView, Splitter, SplitterStyle, Stack, Tab, TabBar, TabState,
     TabView, Tabs, TrackSize, VSplit,
 };
-// Input widgets (re-exported from input_widgets module)
+// Input widgets and other modules
 pub use breadcrumb::{breadcrumb, crumb, Breadcrumb, BreadcrumbItem, SeparatorStyle};
 pub use callout::{
     callout, danger, important, info_callout, note, tip, warning_callout, Callout, CalloutType,
@@ -351,7 +351,7 @@ pub use input_widgets::{
     SelectionList, SelectionStyle, Slider, SliderOrientation, SliderStyle, Step, StepStatus,
     Stepper, StepperOrientation, StepperStyle, Suggestion, Switch, SwitchStyle, TextArea,
 };
-// Form widgets (re-exported from form module)
+// Form widgets and other modules
 #[cfg(feature = "qrcode")]
 pub use self::qrcode::{qrcode, qrcode_url, ErrorCorrection, QrCodeWidget, QrStyle};
 pub use data::timer::{pomodoro, timer as timer_widget, Timer, TimerFormat, TimerState};
@@ -469,8 +469,6 @@ pub use developer::{diff, diff_viewer, ChangeType, DiffColors, DiffLine, DiffMod
 pub use developer::{
     htop, process_monitor, ProcColors, ProcessInfo, ProcessMonitor, ProcessSort, ProcessView,
 };
-
-// Re-export common widget constructors
 
 /// Create a new text widget
 pub fn text(content: impl Into<String>) -> Text {

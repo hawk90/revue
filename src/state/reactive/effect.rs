@@ -56,7 +56,6 @@ impl Effect {
         let active = Arc::new(AtomicBool::new(true));
         let id = SubscriberId::new();
 
-        // Wrap the user function to include active check
         let active_clone = active.clone();
         let effect_fn: Arc<dyn Fn() + Send + Sync> = Arc::new(move || {
             if active_clone.load(Ordering::SeqCst) {
@@ -106,39 +105,19 @@ impl Effect {
         let effect_fn = self.effect_fn.clone();
         let id = self.id;
 
-        // Self-referential callback pattern:
-        //
-        // When a signal changes, it needs to re-run the effect AND re-register
-        // the same callback for future changes. This creates a chicken-and-egg
-        // problem: the callback needs to reference itself to re-register.
-        //
-        // Solution: Use an RwLock<Option<CallbackType>> as an indirection layer.
-        // 1. Create the cell with None
-        // 2. Create the callback that reads from the cell to get "itself"
-        // 3. Store the callback in the cell
-        // 4. Now the callback can access itself through the cell
-        //
-        // This is similar to the "lazy initialization" pattern for self-referential
-        // structures, but using interior mutability instead of unsafe code.
+        // Every run registers the callback again, so it needs itself: it reads
+        // itself from this cell, filled right after it is built.
         type CallbackType = Arc<dyn Fn() + Send + Sync>;
         let callback_cell: Arc<RwLock<Option<CallbackType>>> = Arc::new(RwLock::new(None));
 
         let callback_cell_clone = callback_cell.clone();
         let callback: CallbackType = Arc::new(move || {
-            // Get reference to ourselves for re-registration
-            //
-            // SAFETY: callback_cell is always initialized before this closure can be called
-            // - Initial call: stored before any callback invocation
-            // - Subsequent calls: callback persists in cell for the lifetime of the effect
-            //
-            // We handle the unlikely case of uninitialized callback gracefully by
-            // returning early instead of panicking.
+            // Itself, to register again. The cell is filled before anything can
+            // call this.
             let self_callback = match read_or_recover(&callback_cell_clone).as_ref() {
                 Some(cb) => cb.clone(),
                 None => {
-                    // This should never happen in normal operation
-                    // If it does, it indicates a serious bug in the effect system
-                    // We return early to avoid a panic in production
+                    // Should not happen: debug builds panic, release builds skip the run
                     #[cfg(debug_assertions)]
                     {
                         panic!("Callback must be initialized before invocation - this is a bug in the effect system");
@@ -150,7 +129,6 @@ impl Effect {
                 }
             };
 
-            // Re-establish tracking with same callback
             let subscriber = Subscriber {
                 id,
                 callback: self_callback,
@@ -159,10 +137,8 @@ impl Effect {
             run_tracked(subscriber, || effect_fn());
         });
 
-        // Store callback in cell so it can reference itself
         *write_or_recover(&callback_cell) = Some(callback.clone());
 
-        // Initial run with tracking
         let subscriber = Subscriber { id, callback };
 
         run_tracked(subscriber, || (self.effect_fn)());

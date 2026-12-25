@@ -93,7 +93,6 @@ impl LayoutEngine {
         let node_id = dom_id.inner();
         let mut node = style_to_layout_node(node_id, style);
 
-        // Set children
         let child_ids: Vec<u64> = children
             .iter()
             .filter_map(|id| self.nodes.get(id).copied())
@@ -103,7 +102,6 @@ impl LayoutEngine {
         self.tree.insert(node);
         self.nodes.insert(dom_id, node_id);
 
-        // Update parent references for children
         for child_id in child_ids {
             if let Some(child) = self.tree.get_mut(child_id) {
                 child.parent = Some(node_id);
@@ -379,7 +377,6 @@ mod tests {
     fn test_compute_layout_with_children() {
         let mut engine = LayoutEngine::new();
 
-        // Create children
         let mut child_style = Style::default();
         child_style.sizing.width = Size::Fixed(50);
         child_style.sizing.height = Size::Fixed(30);
@@ -388,7 +385,6 @@ mod tests {
         engine.create_node(child1, &child_style).unwrap();
         engine.create_node(child2, &child_style).unwrap();
 
-        // Create parent
         let mut parent_style = Style::default();
         parent_style.layout.display = Display::Flex;
         parent_style.layout.flex_direction = FlexDirection::Row;
@@ -408,7 +404,6 @@ mod tests {
         let child1_layout = engine.layout(child1).unwrap();
         let child2_layout = engine.layout(child2).unwrap();
 
-        // Children should be laid out in a row
         assert_eq!(child1_layout.x, 0);
         assert_eq!(child2_layout.x, 50); // After first child
     }
@@ -455,7 +450,7 @@ mod tests {
     }
     #[test]
     fn equal_flex_grow_children_differ_by_at_most_a_cell() {
-        // The last child took the remainder: 1, 1, 1, 3 (#1514)
+        // Not 1, 1, 1, 3, where the last child takes the remainder (#1514)
         let mut engine = LayoutEngine::new();
         let mut cs = Style::default();
         cs.layout.flex_grow = 1.0;

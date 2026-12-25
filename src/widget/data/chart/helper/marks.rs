@@ -47,7 +47,6 @@ impl Chart {
 
         let ch = self.get_line_char(x1 as i32 - x0 as i32, y1 as i32 - y0 as i32);
         bresenham((x0, y0), (x1, y1), |x, y, step| {
-            // Check bounds
             if x >= bounds.x
                 && x < bounds.x + bounds.width
                 && y >= bounds.y
@@ -134,7 +133,6 @@ impl Chart {
             let (x0, y0) = window[0];
             let (x1, y1) = window[1];
 
-            // Fill vertical columns between the two points
             for x in x0..=x1 {
                 if x < cx || x >= cx + cw {
                     continue;
@@ -153,7 +151,7 @@ impl Chart {
 
                 for y in y_start..=y_end {
                     if y >= cy && y < cy + ch {
-                        // Use a transparent fill character
+                        // Denser shades toward the bottom
                         let gradient = (y - y_start) as f64 / (y_end - y_start).max(1) as f64;
                         let ch = if gradient < 0.33 {
                             '░'

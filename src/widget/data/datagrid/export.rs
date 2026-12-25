@@ -24,7 +24,6 @@ impl DataGrid {
                 .collect()
         };
 
-        // Export headers
         if options.include_headers {
             let headers: Vec<_> = visible_cols
                 .iter()
@@ -34,7 +33,7 @@ impl DataGrid {
             output.push('\n');
         }
 
-        // Get rows to export
+        // Positions in the filtered rows
         let row_indices: Vec<usize> = if options.selected_only {
             self.filtered_indices()
                 .iter()
@@ -46,7 +45,6 @@ impl DataGrid {
             (0..self.filtered_count()).collect()
         };
 
-        // Export rows
         for row_idx in row_indices {
             if let Some(&actual_idx) = self.filtered_indices().get(row_idx) {
                 if let Some(row) = self.rows.get(actual_idx) {

@@ -52,13 +52,11 @@ impl ScreenReader for MacOSBackend {
         if !self.available {
             // Not available, do nothing
         } else {
-            // Use NSAccessibility to post notification
-            // In a real implementation, this would use objc or cocoa crate
+            // Runs AppleScript through `osascript`; NSAccessibility is not used
             #[cfg(target_os = "macos")]
             {
                 use crate::utils::shell::escape_applescript;
 
-                // Use osascript to trigger VoiceOver announcement
                 let script = if priority == Priority::Assertive {
                     format!(
                         "tell application \"VoiceOver\" to output \"{}\"",
@@ -121,13 +119,12 @@ impl ScreenReader for WindowsBackend {
         if !self.available {
             // Not available, do nothing
         } else {
-            // Use UI Automation to announce
-            // In a real implementation, this would use windows-rs crate
+            // Speaks with SAPI, not with the running screen reader
             #[cfg(target_os = "windows")]
             {
                 use crate::utils::shell::escape_powershell;
 
-                // Use PowerShell to trigger announcement via SAPI
+                // PowerShell drives SAPI
                 // Using single-quoted string with proper escaping
                 let script = format!(
                     "Add-Type -AssemblyName System.Speech; \
@@ -149,7 +146,7 @@ impl ScreenReader for WindowsBackend {
 
     fn active_screen_reader(&self) -> Option<String> {
         if self.available {
-            // Could detect specific screen reader (NVDA, JAWS, Narrator)
+            // Which screen reader runs (NVDA, JAWS, Narrator) is not detected
             Some("Windows Screen Reader".to_string())
         } else {
             None
@@ -182,14 +179,12 @@ impl ScreenReader for LinuxBackend {
         if !self.available {
             // Not available, do nothing
         } else {
-            // Use AT-SPI D-Bus interface
-            // In a real implementation, this would use atspi or zbus crate
+            // Speaks with speech-dispatcher's `spd-say`; AT-SPI is not used
             #[cfg(target_os = "linux")]
             {
                 // Sanitize message to prevent command injection
                 let sanitized = sanitize_string(message);
 
-                // Use spd-say (speech-dispatcher) as fallback
                 let mut cmd = Command::new("spd-say");
 
                 if priority == Priority::Assertive {
@@ -208,7 +203,7 @@ impl ScreenReader for LinuxBackend {
 
     fn active_screen_reader(&self) -> Option<String> {
         if self.available {
-            // Could detect Orca specifically
+            // Which screen reader runs (Orca) is not detected
             Some("AT-SPI".to_string())
         } else {
             None
@@ -290,7 +285,6 @@ impl ScreenReader for LoggingBackend {
 
         write_or_recover(&self.announcements).push(announcement);
 
-        // Also print to stderr for visibility
         let priority_str = match priority {
             Priority::Polite => "polite",
             Priority::Assertive => "ASSERTIVE",
@@ -442,7 +436,6 @@ mod tests {
     fn test_macos_backend_active_screen_reader() {
         let backend = MacOSBackend::new();
         let name = backend.active_screen_reader();
-        // Should return Some("VoiceOver") if available, None otherwise
         if backend.is_available() {
             assert_eq!(name, Some("VoiceOver".to_string()));
         } else {
@@ -453,7 +446,6 @@ mod tests {
     #[test]
     fn test_macos_backend_announce_not_available() {
         let backend = MacOSBackend { available: false };
-        // Should not panic when not available
         backend.announce("test", Priority::Polite);
     }
 
@@ -622,7 +614,6 @@ mod tests {
     #[test]
     fn test_null_backend_announce() {
         let backend = NullBackend;
-        // Should not panic
         backend.announce("test", Priority::Polite);
     }
 

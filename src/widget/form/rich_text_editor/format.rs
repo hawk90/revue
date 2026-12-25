@@ -40,7 +40,6 @@ impl RichTextEditor {
     pub fn set_block_type(&mut self, block_type: BlockType) {
         let old_type = self.blocks[self.cursor.0].block_type;
 
-        // Record for undo
         self.undo_stack.push(EditOp::ChangeBlockType {
             block: self.cursor.0,
             old: old_type,

@@ -65,7 +65,6 @@ impl RichTextEditor {
                 continue;
             }
 
-            // Parse block type from line
             let block = Self::parse_markdown_line(line);
             self.blocks.push(block);
         }
@@ -99,8 +98,7 @@ impl RichTextEditor {
             }
         }
 
-        // Numbered list: digits, then ". " (#1076: any line starting with a
-        // digit and holding ". " anywhere was one)
+        // Numbered list: digits, then ". ", at the start of the line (#1076)
         let digits = line.bytes().take_while(u8::is_ascii_digit).count();
         if digits > 0 {
             if let Some(rest) = line[digits..].strip_prefix(". ") {
@@ -108,7 +106,6 @@ impl RichTextEditor {
             }
         }
 
-        // Regular paragraph
         Block::paragraph(line)
     }
 }

@@ -110,7 +110,7 @@ impl Diagram {
                 continue;
             }
 
-            // Parse arrows: A --> B or A -->|label| B
+            // A --> B or A -->|label| B
             if let Some((left, right)) = line.split_once("-->") {
                 let from = left.trim();
                 let (label, to) = if right.contains('|') {
@@ -124,11 +124,9 @@ impl Diagram {
                     (None, right.trim())
                 };
 
-                // Extract node IDs and labels
                 let (from_id, from_label) = Self::parse_node_def(from);
                 let (to_id, to_label) = Self::parse_node_def(to);
 
-                // Add nodes if not exists
                 if !self.nodes.iter().any(|n| n.id == from_id) {
                     self.nodes.push(DiagramNode::new(
                         &from_id,

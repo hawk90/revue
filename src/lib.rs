@@ -483,4 +483,3 @@ pub type Result<T> = std::result::Result<T, Error>;
 pub mod prelude;
 
 // Tests: tests/lib.rs
-// All tests use only public constants, functions, and types from revue

@@ -197,4 +197,3 @@ pub const PROFILER_REPORT_INTERVAL: Duration = Duration::from_secs(5);
 ///
 /// Time window for calculating average FPS.
 pub const FPS_COUNTER_WINDOW: Duration = Duration::from_secs(1);
-// All constant value tests use only public constants

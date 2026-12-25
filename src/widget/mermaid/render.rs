@@ -28,7 +28,7 @@ impl View for Diagram {
             0u16
         };
 
-        // Create mutable copy for layout computation
+        // A copy, for the layout to write into
         let mut diagram = Diagram {
             title: self.title.clone(),
             diagram_type: self.diagram_type,
@@ -43,18 +43,16 @@ impl View for Diagram {
 
         diagram.compute_layout(area.width, area.height - title_height);
         // The layout is relative to the space under the title. Shift it once
-        // here so nodes and edges agree: offsetting only the nodes left every
-        // arrow two rows up, under the first box.
+        // here so nodes and edges agree.
         for pos in diagram.positions.values_mut() {
             pos.1 += title_height;
         }
 
-        // Render edges first (behind nodes)
+        // Edges first, behind the nodes
         for edge in &diagram.edges {
             diagram.render_edge(ctx, edge);
         }
 
-        // Render nodes
         for node in &diagram.nodes {
             if let (Some(&(x, y)), Some(&(w, h))) =
                 (diagram.positions.get(&node.id), diagram.sizes.get(&node.id))
@@ -87,7 +85,6 @@ impl Diagram {
             .unwrap_or_else(|| ctx.css_color(Color::WHITE));
         let bg = node.bg.or(Some(self.colors.node_bg));
 
-        // Draw box based on shape
         match node.shape {
             NodeShape::Rectangle | NodeShape::Rounded | NodeShape::Diamond if width < 3 => {
                 // No room for a border and a label
@@ -120,7 +117,6 @@ impl Diagram {
                 ctx.set(x, y + 1, cell);
                 ctx.set(x + width - 1, y + 1, cell);
 
-                // Label
                 // Centered in columns, and kept inside the side borders: a
                 // label wider than its box is cut, not drawn over them.
                 let inner = width.saturating_sub(2);
@@ -149,7 +145,7 @@ impl Diagram {
                 ctx.set(x + width - 1, y + 2, cell);
             }
             NodeShape::Diamond => {
-                // Simplified diamond as <>
+                // A diamond is one row: <label>
                 let _mid = width / 2;
 
                 let mut cell = Cell::new('<');
@@ -165,7 +161,7 @@ impl Diagram {
                 ctx.set(x + width - 1, y + 1, cell);
             }
             _ => {
-                // Default: just render label
+                // Any other shape is its label alone
                 ctx.put_str_with(x, y, &node.label, area.width, |ch| Cell::new(ch).fg(fg));
             }
         }

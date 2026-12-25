@@ -251,10 +251,9 @@ impl<T: Send + Sync + Clone + 'static> SignalVec<T> {
     ) -> VecSubscription<T> {
         let callback = Arc::new(callback);
 
-        // Register the callback
         lock_or_recover(&self.diff_subscribers).push(callback.clone());
 
-        // Create a subscription to the inner signal (to keep it alive)
+        // Does nothing when called; dropped with the returned subscription
         let inner_sub = self.inner.subscribe(|| {});
 
         VecSubscription {
@@ -314,7 +313,6 @@ pub struct VecSubscription<T> {
 
 impl<T> Drop for VecSubscription<T> {
     fn drop(&mut self) {
-        // Remove the callback from subscribers when dropped
         lock_or_recover(&self._diff_subscribers).retain(|cb| !Arc::ptr_eq(cb, &self._callback));
     }
 }

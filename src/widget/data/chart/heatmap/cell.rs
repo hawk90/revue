@@ -27,7 +27,6 @@ impl HeatMap {
     /// the legend both go through it
     pub(super) fn color_at_position(&self, normalized: f64) -> Color {
         if let (ColorScale::Custom, Some((low, high))) = (self.color_scale, &self.custom_colors) {
-            // Linear interpolation
             Color::rgb(
                 (low.r as f64 + normalized * (high.r as f64 - low.r as f64)) as u8,
                 (low.g as f64 + normalized * (high.g as f64 - low.g as f64)) as u8,
@@ -87,7 +86,6 @@ impl HeatMap {
         let mut cell_text = Text::new(&cell_str);
 
         if self.show_values {
-            // Show value with colored background
             cell_text = cell_text.bg(color);
             // Contrast text color using perceptual luminance (ITU-R BT.601)
             let luminance =

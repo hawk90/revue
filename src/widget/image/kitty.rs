@@ -22,7 +22,6 @@ impl Image {
             }
         };
 
-        // Encode data as base64
         let encoded = BASE64.encode(&self.data);
 
         // Split into chunks (max 4096 bytes per chunk)
@@ -64,7 +63,6 @@ impl Image {
 
     /// Check if the terminal likely supports Kitty graphics
     pub fn is_kitty_supported() -> bool {
-        // Check for TERM_PROGRAM=kitty or KITTY_WINDOW_ID
         std::env::var("KITTY_WINDOW_ID").is_ok()
             || std::env::var("TERM_PROGRAM")
                 .map(|v| v == "kitty")

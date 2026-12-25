@@ -50,7 +50,6 @@ impl SnapshotManager {
     pub fn assert_snapshot(&self, name: &str, content: &str) {
         let path = self.snapshot_path(name);
 
-        // Create directory if needed
         if let Some(parent) = path.parent() {
             if !parent.exists() {
                 fs::create_dir_all(parent)
@@ -66,12 +65,10 @@ impl SnapshotManager {
         } else {
             // Compare mode: check against existing
             if !path.exists() {
-                // Snapshot doesn't exist, create it
                 fs::write(&path, content)
                     .unwrap_or_else(|e| panic!("Failed to create snapshot '{}': {}", name, e));
                 println!("Created new snapshot: {}", name);
             } else {
-                // Load and compare
                 let expected = fs::read_to_string(&path)
                     .unwrap_or_else(|e| panic!("Failed to read snapshot '{}': {}", name, e));
 
@@ -292,30 +289,24 @@ mod tests {
     fn test_full_snapshot_workflow() {
         use std::env;
 
-        // Create temp directory
         let temp_dir = env::temp_dir().join("revue_snapshot_test");
         let _ = fs::remove_dir_all(&temp_dir); // Clean up any previous run
         fs::create_dir_all(&temp_dir).unwrap();
 
         let manager = SnapshotManager::with_dir(&temp_dir);
 
-        // Initially no snapshots
         assert!(!manager.snapshot_exists("test_snap"));
         assert!(manager.list_snapshots().is_empty());
 
-        // Create a snapshot
         manager.assert_snapshot("test_snap", "Hello World");
 
-        // Should now exist
         assert!(manager.snapshot_exists("test_snap"));
         let snapshots = manager.list_snapshots();
         assert!(snapshots.contains(&"test_snap".to_string()));
 
-        // Delete the snapshot
         manager.delete_snapshot("test_snap");
         assert!(!manager.snapshot_exists("test_snap"));
 
-        // Cleanup
         let _ = fs::remove_dir_all(&temp_dir);
     }
 
@@ -335,7 +326,6 @@ mod tests {
         let content = fs::read_to_string(&path).unwrap();
         assert_eq!(content, "Test content");
 
-        // Cleanup
         let _ = fs::remove_dir_all(&temp_dir);
     }
 
@@ -347,7 +337,6 @@ mod tests {
         let _ = fs::remove_dir_all(&temp_dir);
         fs::create_dir_all(&temp_dir).unwrap();
 
-        // Pre-create a snapshot file
         let path = temp_dir.join("existing.snap");
         fs::write(&path, "Expected content").unwrap();
 
@@ -356,7 +345,6 @@ mod tests {
         // This should not panic since content matches
         manager.assert_snapshot("existing", "Expected content");
 
-        // Cleanup
         let _ = fs::remove_dir_all(&temp_dir);
     }
 
@@ -377,7 +365,6 @@ mod tests {
         assert!(content.contains("Test"));
         assert!(content.contains("Buffer"));
 
-        // Cleanup
         let _ = fs::remove_dir_all(&temp_dir);
     }
 }

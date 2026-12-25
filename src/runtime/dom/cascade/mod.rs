@@ -13,7 +13,6 @@ mod specificity;
 #[cfg(test)]
 mod tests;
 
-// Public exports
 #[allow(unused_imports)]
 pub use merge::StyleMerge;
 pub(crate) use resolver::CompiledSelectors;

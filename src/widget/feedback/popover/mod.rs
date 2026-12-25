@@ -34,7 +34,6 @@ mod view;
 use crate::style::Color;
 use crate::widget::traits::{WidgetProps, WidgetState};
 
-// Re-exports
 pub use types::{PopoverArrow, PopoverPosition, PopoverStyle, PopoverTrigger};
 
 pub use helper::popover;

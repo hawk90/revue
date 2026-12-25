@@ -160,10 +160,8 @@ impl TestReport {
     /// report to `$GITHUB_STEP_SUMMARY` (keeping what is already there), sets
     /// the `passed`/`failed`/`total` outputs and annotates each failure.
     pub fn write_summary(&self, ci: &CiEnvironment) {
-        // Print summary
         println!("\n{}", self.summary());
 
-        // GitHub Actions specific
         if ci.provider == super::types::CiProvider::GitHubActions {
             // Append to the step summary if available: earlier steps' and
             // earlier calls' summaries in the same job live in that file too
@@ -257,10 +255,8 @@ impl TestReport {
             return Ok(());
         }
 
-        // Create artifacts directory
         fs::create_dir_all(&ci.artifacts_dir)?;
 
-        // Save report
         let report_path = ci.artifacts_dir.join("visual-test-report.md");
         self.save(&report_path)?;
 

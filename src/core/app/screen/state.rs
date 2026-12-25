@@ -96,8 +96,7 @@ mod tests {
     #[test]
     fn test_simple_screen_render() {
         let screen = SimpleScreen::new("test", |_ctx| {});
-        // Note: Can't actually call render without a RenderContext
-        // This test just verifies the screen can be created
+        // `render` is not called: this only checks that the screen can be made
         let _ = screen;
     }
 

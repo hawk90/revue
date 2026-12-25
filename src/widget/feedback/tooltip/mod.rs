@@ -79,14 +79,11 @@ pub fn tooltip(text: impl Into<String>) -> Tooltip {
     Tooltip::new(text)
 }
 
-// KEEP HERE - accesses private fields
-// Tests for private methods that cannot be extracted
+// In src, not tests/: private methods
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    // These tests access private methods and must stay inline
 
     #[test]
     fn test_tooltip_wrap_text() {

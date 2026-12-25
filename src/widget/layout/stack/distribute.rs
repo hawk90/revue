@@ -50,7 +50,6 @@ impl Stack {
 
         let mut result = vec![0u16; n];
 
-        // Assign fixed sizes
         for (i, cs) in child_sizes.iter().enumerate() {
             if let ChildSize::Fixed(size) = cs {
                 result[i] = *size;
@@ -86,7 +85,6 @@ impl Stack {
                 .map(|(i, _)| i)
                 .collect();
 
-            // Space for flex children: remaining minus space for auto children
             // Each auto child's size while flex takes the rest: a cell, or its
             // minimum as far as there is room.
             // Minimums first, as without flex.
@@ -127,7 +125,6 @@ impl Stack {
                 result[i] = size;
             }
 
-            // Auto children get 1 pixel each when flex is active
             for (i, size) in auto_sizes.into_iter().enumerate() {
                 if size > 0 {
                     result[i] = size;

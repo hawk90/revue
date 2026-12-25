@@ -64,7 +64,6 @@ impl View for Collapsible {
 
         self.render_header(ctx, area.width, header_fg, is_focused);
 
-        // Render content if expanded
         if self.expanded && area.height > 1 {
             self.render_content(ctx, area);
         }
@@ -76,12 +75,10 @@ impl Collapsible {
     fn render_header(&self, ctx: &mut RenderContext, width: u16, header_fg: Color, bold: bool) {
         let x: u16 = 2; // icon + space
 
-        // Background for header (if set)
         if let Some(bg) = self.header_bg {
             ctx.fill_bg(0, 0, width, 1, bg);
         }
 
-        // Icon
         let mut icon_cell = Cell::new(self.icon());
         icon_cell.fg = Some(header_fg);
         if let Some(bg) = self.header_bg {
@@ -156,7 +153,6 @@ impl Collapsible {
         width: u16,
         content_width: u16,
     ) {
-        // Background for content
         if let Some(bg) = self.content_bg {
             ctx.fill_bg(0, y, width, 1, bg);
         }

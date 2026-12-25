@@ -150,7 +150,6 @@ pub fn compute_bins(data: &[f64], config: &BinConfig) -> Vec<HistogramBin> {
     // cover the data and not 1 past its minimum (#990)
     let range = if max > min { max - min } else { 1.0 };
 
-    // Determine bin edges
     let edges = match config {
         BinConfig::Auto => {
             // Sturges' rule
@@ -179,7 +178,6 @@ pub fn compute_bins(data: &[f64], config: &BinConfig) -> Vec<HistogramBin> {
         BinConfig::Edges(edges) => edges.clone(),
     };
 
-    // Count values in each bin
     let total = valid_data.len();
     let mut bins = Vec::new();
 

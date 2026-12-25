@@ -132,7 +132,6 @@ impl EventLogger {
         let event = LoggedEvent::new(id, event_type, details);
         self.events.push_back(event);
 
-        // Trim if needed
         while self.events.len() > self.max_events {
             self.events.pop_front();
         }
@@ -426,8 +425,6 @@ mod tests {
         let id = logger.log_key("Enter", "Ctrl");
 
         assert_eq!(logger.count(), 1);
-        // `id >= 0` was the old assertion; the id is unsigned so it could not
-        // fail. The comment already said what was meant.
         assert_eq!(id, 0, "the first logged event should get id 0");
     }
 
@@ -674,9 +671,8 @@ mod tests {
     fn test_event_logger_filtered_count() {
         let mut logger = EventLogger::new().filter(EventFilter::keys_only());
         logger.log_key("A", "");
-        logger.log_click(0, 0, "left"); // This won't be logged because filter is keys_only
+        logger.log_click(0, 0, "left"); // logged too: the filter only affects what is shown
 
-        // But we still need to log via log() which doesn't respect filter
         assert!(logger.filtered_count() <= logger.count());
     }
 

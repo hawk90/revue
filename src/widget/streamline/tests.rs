@@ -126,7 +126,6 @@ fn test_streamline_get_layer_color() {
 fn test_streamline_get_layer_color_wraps() {
     use crate::style::Color;
 
-    // Test that palette wraps around
     let s = Streamline::new().palette(vec![Color::rgb(1, 1, 1), Color::rgb(2, 2, 2)]);
 
     let c0 = s.get_layer_color(0);
@@ -518,7 +517,6 @@ fn test_streamline_empty_layer_data() {
     let s = Streamline::new().layer(StreamLayer::new("Empty").data(vec![]));
 
     let stacks = s.compute_stacks();
-    // Empty data should return empty stacks
     assert!(stacks.is_empty());
 }
 

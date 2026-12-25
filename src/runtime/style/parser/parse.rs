@@ -53,7 +53,6 @@ const MAX_KEYFRAMES: usize = 100;
 const MAX_KEYFRAME_BLOCKS: usize = 50;
 
 pub fn parse(css: &str) -> Result<StyleSheet, ParseError> {
-    // Check CSS size limit before parsing
     if css.len() > MAX_CSS_SIZE {
         return Err(make_error(
             css,
@@ -73,19 +72,16 @@ pub fn parse(css: &str) -> Result<StyleSheet, ParseError> {
     let mut total_declarations = 0;
 
     while pos < bytes.len() {
-        // Skip whitespace and comments
         pos = skip_whitespace_and_comments_bytes(bytes, pos);
         if pos >= bytes.len() {
             break;
         }
 
-        // Check for CSS variable definition (in :root)
         if starts_with_ignore_case(&bytes[pos..], b":root") {
             pos = parse_root_variables_str(css, pos, &mut sheet)?;
             continue;
         }
 
-        // Check for @keyframes definition
         if starts_with_ignore_case(&bytes[pos..], b"@keyframes") {
             if sheet.keyframes.len() >= MAX_KEYFRAMES {
                 return Err(limit_error(
@@ -129,7 +125,6 @@ fn parse_rule(
     total_declarations: &mut usize,
 ) -> Result<(Rule, usize), ParseError> {
     let bytes = css.as_bytes();
-    // Parse selector
     let (selector, new_pos) = parse_selector_str(css, pos)?;
     pos = new_pos;
     // An invalid selector never matches (the cascade skips a selector it
@@ -142,10 +137,8 @@ fn parse_rule(
         );
     }
 
-    // Skip whitespace and comments
     pos = skip_whitespace_and_comments_bytes(bytes, pos);
 
-    // Expect '{'
     if pos >= bytes.len() || bytes[pos] != b'{' {
         return Err(make_error(
             css,
@@ -164,11 +157,9 @@ fn parse_rule(
     }
     pos += 1;
 
-    // Parse declarations
     let (declarations, new_pos) = parse_declarations_str(css, pos)?;
     pos = new_pos;
 
-    // Check total declaration limit
     *total_declarations += declarations.len();
     if *total_declarations > MAX_DECLARATIONS {
         return Err(limit_error(
@@ -181,7 +172,6 @@ fn parse_rule(
         ));
     }
 
-    // Expect '}'
     if pos >= bytes.len() || bytes[pos] != b'}' {
         return Err(missing_brace_error(css, pos, '}'));
     }
@@ -221,23 +211,19 @@ fn skip_whitespace_bytes(bytes: &[u8], mut pos: usize) -> usize {
 fn skip_whitespace_and_comments_bytes(bytes: &[u8], mut pos: usize) -> usize {
     loop {
         pos = skip_whitespace_bytes(bytes, pos);
-        // Check for block comment start (/*)
         if pos + 1 < bytes.len() && bytes[pos] == b'/' && bytes[pos + 1] == b'*' {
-            // Skip block comment
             pos += 2;
             let mut closed = false;
 
-            // Look for comment end (*/)
             while pos + 1 < bytes.len() {
                 if bytes[pos] == b'*' && bytes[pos + 1] == b'/' {
-                    pos += 2; // Skip the closing */
+                    pos += 2;
                     closed = true;
                     break;
                 }
                 pos += 1;
             }
 
-            // If we reached the end without finding closing */, skip to end
             if !closed {
                 #[cfg(debug_assertions)]
                 eprintln!("[revue css] warning: unterminated comment in CSS");
@@ -262,7 +248,6 @@ fn parse_root_variables_str(
     pos += 5;
     pos = skip_whitespace_bytes(bytes, pos);
 
-    // Expect '{'
     if pos >= bytes.len() || bytes[pos] != b'{' {
         return Err(make_error(
             css,
@@ -273,7 +258,6 @@ fn parse_root_variables_str(
     }
     pos += 1;
 
-    // Parse variable declarations
     loop {
         pos = skip_whitespace_and_comments_bytes(bytes, pos);
 
@@ -292,7 +276,6 @@ fn parse_root_variables_str(
             continue;
         }
 
-        // Variable name starts with --
         if !bytes[pos..].starts_with(b"--") {
             return Err(make_error(
                 css,
@@ -316,7 +299,6 @@ fn parse_root_variables_str(
 
         pos = skip_whitespace_and_comments_bytes(bytes, pos);
 
-        // Expect ':'
         if pos >= bytes.len() || bytes[pos] != b':' {
             return Err(make_error(
                 css,
@@ -531,7 +513,6 @@ fn parse_keyframes_block(
     pos += 10;
     pos = skip_whitespace_bytes(bytes, pos);
 
-    // Parse animation name
     let name_start = pos;
     while pos < bytes.len() && !bytes[pos].is_ascii_whitespace() && bytes[pos] != b'{' {
         pos += 1;
@@ -549,7 +530,6 @@ fn parse_keyframes_block(
 
     pos = skip_whitespace_bytes(bytes, pos);
 
-    // Expect outer '{'
     if pos >= bytes.len() || bytes[pos] != b'{' {
         return Err(make_error(
             css,
@@ -562,7 +542,6 @@ fn parse_keyframes_block(
 
     let mut keyframe_blocks = Vec::new();
 
-    // Parse keyframe blocks
     loop {
         pos = skip_whitespace_and_comments_bytes(bytes, pos);
 
@@ -599,7 +578,6 @@ fn parse_keyframes_block(
             ));
         }
 
-        // Expect '{'
         if pos >= bytes.len() || bytes[pos] != b'{' {
             return Err(make_error(
                 css,
@@ -610,11 +588,9 @@ fn parse_keyframes_block(
         }
         pos += 1;
 
-        // Parse declarations
         let (declarations, new_pos) = parse_declarations_str(css, pos)?;
         pos = new_pos;
 
-        // Expect '}'
         if pos >= bytes.len() || bytes[pos] != b'}' {
             return Err(missing_brace_error(css, pos, '}'));
         }

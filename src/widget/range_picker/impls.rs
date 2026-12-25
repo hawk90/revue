@@ -266,7 +266,7 @@ pub fn analytics_range_picker() -> RangePicker {
     ])
 }
 
-// KEEP HERE - Private implementation tests (accesses private fields: start.date, end.date, start_cursor_day, end_cursor_day, active_preset, start.time, end.time)
+// In src, not tests/: private fields
 #[cfg(test)]
 mod tests {
     use super::super::tests::on_june_15;
@@ -732,7 +732,7 @@ mod tests {
     #[test]
     fn test_swap_if_needed_swaps_cursor_days() {
         let mut picker = RangePicker::new();
-        // Set dates directly without swap (manually)
+        // Set directly: the setters would swap them
         picker.start.date = Date::new(2024, 12, 31);
         picker.end.date = Date::new(2024, 1, 1);
         picker.start_cursor_day = 31;

@@ -18,5 +18,4 @@ pub use search::Search;
 pub use types::{JsonNode, JsonType};
 pub use view::JsonViewer;
 
-// Re-export helper
 pub use helpers::json_viewer;

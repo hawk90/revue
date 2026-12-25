@@ -79,7 +79,6 @@ fn draw_frame(
     color: Color,
     bg: Color,
 ) {
-    // Draw border
     // Top
     ctx.set(x, y, cell('╭', Some(color), bg));
 
@@ -151,7 +150,6 @@ fn draw_content(
         dx += cw;
     }
 
-    // Dismiss hint for dismissible toasts
     if has_close {
         let dismiss_x = x + toast_w - 3;
         ctx.set(dismiss_x, content_y, cell('×', Some(DISABLED_FG), bg));

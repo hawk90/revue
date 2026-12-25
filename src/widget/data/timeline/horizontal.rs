@@ -17,7 +17,6 @@ impl Timeline {
         let event_width = 15u16;
         let line_y = 1u16;
 
-        // Draw horizontal line
         for x in 0..area.width {
             let mut cell = Cell::new('─');
             cell.fg = Some(self.line_color);
@@ -33,7 +32,6 @@ impl Timeline {
             self.scroll.track(i..i + 1);
         }
 
-        // Draw events
         let mut x = 0u16;
         for (i, event) in self.events.iter().enumerate().skip(self.scroll.offset()) {
             if x >= area.width {
@@ -43,7 +41,6 @@ impl Timeline {
             let is_selected = self.selected == Some(i);
             let color = event.display_color();
 
-            // Draw icon
             let icon = event.event_type.icon();
             let mut icon_cell = Cell::new(icon);
             icon_cell.fg = Some(color);

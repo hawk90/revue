@@ -454,37 +454,30 @@ fn calculate_contrast_ratio(fg: Color, bg: Color) -> f32 {
 /// Convenience macro for accessibility assertions
 #[macro_export]
 macro_rules! a11y_assert {
-    // Assert focus order
     (focus_order: $runner:expr, [$($expected:expr),* $(,)?]) => {
         $runner.assert_focus_order(&[$($expected),*])
     };
 
-    // Assert aria label
     (aria_label: $runner:expr, $widget:expr, $label:expr) => {
         $runner.assert_aria_label($widget, $label)
     };
 
-    // Assert role
     (role: $runner:expr, $widget:expr, $role:expr) => {
         $runner.assert_role($widget, $role)
     };
 
-    // Assert required
     (required: $runner:expr, $widget:expr) => {
         $runner.assert_required($widget)
     };
 
-    // Assert focusable
     (focusable: $runner:expr, $widget:expr) => {
         $runner.assert_focusable($widget)
     };
 
-    // Assert disabled
     (disabled: $runner:expr, $widget:expr) => {
         $runner.assert_disabled($widget)
     };
 
-    // Assert enabled
     (enabled: $runner:expr, $widget:expr) => {
         $runner.assert_enabled($widget)
     };

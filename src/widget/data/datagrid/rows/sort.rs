@@ -12,7 +12,6 @@ impl DataGrid {
             return;
         }
 
-        // Clear multi-column sort when using single sort
         self.sort_columns.clear();
 
         if self.sort_column == Some(column) {
@@ -35,16 +34,12 @@ impl DataGrid {
             return;
         }
 
-        // Clear single-column sort
         self.sort_column = None;
 
-        // Check if column is already in multi-sort
         if let Some(pos) = self.sort_columns.iter().position(|(c, _)| *c == column) {
-            // Toggle direction
             let (_, ref mut dir) = self.sort_columns[pos];
             *dir = dir.toggle();
         } else {
-            // Add new column with ascending direction
             self.sort_columns.push((column, SortDirection::Ascending));
         }
 

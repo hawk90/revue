@@ -151,20 +151,9 @@ pub use border::{
 #[allow(deprecated)] // the same rows as `text::wrap_text`, until 4.0 (#1474)
 pub use text::wrap_text;
 pub use text::{
-    byte_to_char_index,
-    center,
-    char_count,
-    char_slice,
-    // Character index utilities (UTF-8 safe)
-    char_to_byte_index,
-    char_to_byte_index_with_char,
-    insert_at_char,
-    pad_left,
-    pad_right,
-    remove_char_at,
-    remove_char_range,
-    truncate,
-    truncate_start,
+    byte_to_char_index, center, char_count, char_slice, char_to_byte_index,
+    char_to_byte_index_with_char, insert_at_char, pad_left, pad_right, remove_char_at,
+    remove_char_range, truncate, truncate_start,
 };
 
 // Color utilities
@@ -195,29 +184,10 @@ pub use highlight::{
 
 // Formatting
 pub use format::{
-    // Duration
-    format_duration,
-    format_duration_compact,
-    format_duration_short,
-    // Numbers
-    format_number,
-    format_number_short,
-    format_percent,
-    format_percent_precise,
-    format_rate,
-    format_rate_compact,
-    // Relative time
-    format_relative_time,
-    format_relative_time_short,
-    // Size
-    format_size,
-    format_size_compact,
-    format_size_si,
-    format_std_duration,
-    format_std_duration_short,
-    ordinal,
-    // Misc
-    pluralize,
+    format_duration, format_duration_compact, format_duration_short, format_number,
+    format_number_short, format_percent, format_percent_precise, format_rate, format_rate_compact,
+    format_relative_time, format_relative_time_short, format_size, format_size_compact,
+    format_size_si, format_std_duration, format_std_duration_short, ordinal, pluralize,
     pluralize_s,
 };
 
@@ -287,33 +257,12 @@ pub use accessibility::{
 
 // Accessibility signal-based API
 pub use accessibility_signal::{
-    // Core announcement functions
-    announce,
-    // Widget-specific helpers
-    announce_button_clicked,
-    announce_checkbox_changed,
-    announce_dialog_closed,
-    announce_dialog_opened,
-    announce_error,
-    announce_focus_region,
-    announce_list_selection,
-    announce_loaded,
-    announce_loading,
-    announce_now,
-    announce_progress,
-    announce_progress_complete,
-    announce_success,
-    announce_tab_changed,
-    announce_validation_error,
-    has_announcements,
-    is_accessibility_enabled,
-    is_high_contrast,
-    prefers_reduced_motion,
-    set_accessibility_enabled,
-    set_high_contrast,
-    // Preference getters/setters
-    set_reduced_motion,
-    take_announcements,
+    announce, announce_button_clicked, announce_checkbox_changed, announce_dialog_closed,
+    announce_dialog_opened, announce_error, announce_focus_region, announce_list_selection,
+    announce_loaded, announce_loading, announce_now, announce_progress, announce_progress_complete,
+    announce_success, announce_tab_changed, announce_validation_error, has_announcements,
+    is_accessibility_enabled, is_high_contrast, prefers_reduced_motion, set_accessibility_enabled,
+    set_high_contrast, set_reduced_motion, take_announcements,
 };
 
 // Text Buffer
@@ -421,14 +370,6 @@ mod tests {
         assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
         assert!(read_capped(&dir.path().join("missing"), 5).is_err());
     }
-
-    // Module Export Tests
-    //
-    // This test module verifies that all publicly exported types and functions
-    // from the utils module are accessible and compile correctly.
-    //
-    // These tests use compile-time type checking to verify the API surface
-    // without executing functionality, which is tested in individual modules.
 
     #[test]
     #[allow(deprecated)] // TextBuffer, until 4.0

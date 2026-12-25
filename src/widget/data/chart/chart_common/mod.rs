@@ -12,7 +12,6 @@ mod orientation;
 pub(crate) mod plot;
 mod tooltip;
 
-// Re-exports
 pub use axis::{Axis, AxisFormat};
 pub use color_scheme::ColorScheme;
 pub use grid::{ChartGrid, GridStyle};

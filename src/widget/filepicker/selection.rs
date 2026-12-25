@@ -12,7 +12,7 @@ impl FilePicker {
     pub fn enter(&mut self) -> Option<PickerResult> {
         if let Some(entry) = self.entries.get(self.highlighted) {
             if entry.is_dir {
-                let _ = self.navigate_to(&entry.path.clone()); // Ignore errors for valid entries
+                let _ = self.navigate_to(&entry.path.clone()); // a directory that cannot be entered is ignored
                 None
             } else {
                 match self.mode {
@@ -128,8 +128,8 @@ impl FilePicker {
                 if self.selected.is_empty() {
                     PickerResult::None
                 } else {
-                    // Canonicalize paths where possible, keep original on failure
-                    // This prevents silent dropping of valid selections that just can't be canonicalized
+                    // A path that cannot be canonicalized is kept as it is, so a
+                    // selection is never dropped silently
                     let paths: Vec<PathBuf> = self
                         .selected
                         .iter()

@@ -81,14 +81,12 @@ impl RichTextEditor {
     /// Remove the text from `start` to `end` (blocks between them go)
     fn delete_range(&mut self, start: (usize, usize), end: (usize, usize)) {
         if start.0 == end.0 {
-            // Single block deletion
             let block = &mut self.blocks[start.0];
             let text = block.text();
             let chars: Vec<char> = text.chars().collect();
             let new_text: String = chars[..start.1].iter().chain(&chars[end.1..]).collect();
             block.set_text(new_text);
         } else {
-            // Multi-block deletion
             let first_text = {
                 let block = &self.blocks[start.0];
                 let text = block.text();
@@ -103,10 +101,8 @@ impl RichTextEditor {
                 chars[end.1..].iter().collect::<String>()
             };
 
-            // Merge first and last into first
             self.blocks[start.0].set_text(format!("{}{}", first_text, last_text));
 
-            // Remove blocks in between
             for _ in start.0 + 1..=end.0 {
                 if start.0 + 1 < self.blocks.len() {
                     self.blocks.remove(start.0 + 1);

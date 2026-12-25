@@ -522,7 +522,7 @@ mod tests {
         let text = "Hello 👋 World 🌍";
         let wrapped = wrap_chars(text, 10);
         assert!(!wrapped.is_empty());
-        // Ensure emojis are not broken
+        // Always true for a `String`: this does not check for a split emoji
         for line in &wrapped {
             assert!(line.is_char_boundary(line.len()));
         }
@@ -544,7 +544,6 @@ mod tests {
         // Mix of ASCII (width 1) and CJK (width 2)
         let text = "Hi你好"; // H(1) + i(1) + 你(2) + 好(2) = 6 columns
         let wrapped = wrap_chars(text, 4);
-        // Should wrap to fit in width 4
         assert_eq!(display_width(&wrapped[0]), 4);
         // First line should contain "Hi你" (1+1+2=4 columns)
         assert_eq!(wrapped[0], "Hi你");
@@ -552,22 +551,16 @@ mod tests {
 
     #[test]
     fn test_truncate_with_display_width() {
-        // Truncate using display width
         let text = "Hi你好世界"; // H(1) + i(1) + 你(2) + 好(2) + 世(2) + 界(2) = 10 columns
         let result = truncate(text, 6);
-        // truncate_to_width breaks when adding a char would exceed width
-        // So with width 6: H(1) + i(1) + 你(2) = 4, then adding 好(2) would make 6
-        // The function allows equality, so we get "Hi你好"
-        // But if there's any off-by-one, we get "Hi你" = 5 columns
+        // The `…` takes one column, so 好 does not fit: "Hi你…", 5 columns
         let result_width = display_width(&result);
         assert!(result_width <= 6);
-        // Verify the result is character-boundary safe
         assert!(result.is_char_boundary(result.len()));
     }
 
     #[test]
     fn test_truncate_cjk_to_exact_width() {
-        // Test exact width truncation with CJK
         let text = "你好"; // 4 columns
         let result = truncate(text, 4);
         assert_eq!(display_width(&result), 4);
@@ -590,7 +583,7 @@ mod tests {
 
     #[test]
     fn test_truncate_unicode() {
-        // Ensure truncation doesn't break in the middle of a character
+        // Always true for a `String`: only checks that nothing panics
         let text = "Hello 世界";
         let result = truncate(text, 8);
         assert!(result.is_char_boundary(result.len()));
@@ -598,7 +591,7 @@ mod tests {
 
     #[test]
     fn test_truncate_very_short_width() {
-        // Width less than ellipsis length
+        // Not enough width for the text, but for one character and the `…`
         let result = truncate("Hello World", 2);
         assert_eq!(result, "H…");
 
@@ -620,7 +613,6 @@ mod tests {
 
     #[test]
     fn test_wrap_single_long_word() {
-        // A word longer than width
         let text = "Supercalifragilisticexpialidocious";
         let wrapped = wrap_chars(text, 10);
         assert!(wrapped.len() >= 3);
@@ -642,7 +634,6 @@ mod tests {
     fn test_wrap_preserves_newlines() {
         let text = "Line1\n\nLine3";
         let wrapped = wrap_text(text, 20);
-        // Should preserve the empty line
         assert!(wrapped.len() >= 3);
     }
 
@@ -743,9 +734,7 @@ mod tests {
 
     #[test]
     fn test_ellipsis_middle_short_text() {
-        // Text shorter than width
         let result = truncate_middle("Hi", 10);
-        // Should return original text (no truncation needed)
         assert_eq!(result, "Hi");
     }
 }

@@ -47,19 +47,16 @@ impl Digits {
     }
 
     fn add_thousands_separator(&self, s: &str, sep: char) -> String {
-        // Handle negative numbers
         let (sign, num) = if let Some(rest) = s.strip_prefix('-') {
             ("-", rest)
         } else {
             ("", s)
         };
 
-        // Split on decimal point
         let parts: Vec<&str> = num.split('.').collect();
         let integer_part = parts[0];
         let decimal_part = parts.get(1);
 
-        // Add separators to integer part
         let mut result = String::new();
         for (i, c) in integer_part.chars().rev().enumerate() {
             if i > 0 && i % 3 == 0 {
@@ -69,7 +66,6 @@ impl Digits {
         }
         let integer_with_sep: String = result.chars().rev().collect();
 
-        // Reconstruct
         match decimal_part {
             Some(dec) => format!("{}{}.{}", sign, integer_with_sep, dec),
             None => format!("{}{}", sign, integer_with_sep),

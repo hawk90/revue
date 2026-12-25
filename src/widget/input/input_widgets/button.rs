@@ -253,7 +253,6 @@ impl View for Button {
         let content_width = self.content_width();
         let button_width = self.natural_width().min(area.width);
 
-        // Render button background
         for x in 0..button_width {
             let mut cell = Cell::new(' ');
             cell.bg = Some(bg);
@@ -264,7 +263,6 @@ impl View for Button {
         let content_start = (button_width.saturating_sub(content_width)) / 2;
         let mut x = content_start;
 
-        // Render icon if present
         if let Some(icon) = self.icon {
             if x < button_width {
                 let bold = self.state.focused && !self.state.disabled;
@@ -290,7 +288,6 @@ impl View for Button {
             }
         }
 
-        // Render label
         if self.state.focused && !self.state.disabled {
             ctx.draw_text_bg_bold(x, 0, &self.label, fg, bg);
         } else {

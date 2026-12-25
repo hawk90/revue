@@ -231,7 +231,7 @@ fn test_render_preview_mode_with_lists() {
     assert_eq!(row(&buffer, 1), "• Item 1");
     assert_eq!(row(&buffer, 2), "• Item 2");
     // Only the text after the number: numbers count blocks, not list
-    // items (a bug reported from the #930 audit)
+    // items
     assert!(
         row(&buffer, 3).ends_with(". Number 1"),
         "{}",
@@ -644,8 +644,7 @@ fn test_render_with_unicode() {
     let content = "Unicode: 你好 🌍 🎉";
     let editor = RichTextEditor::new().content(content);
     let buffer = screen(&editor, 40, 10);
-    // Each wide glyph takes two columns. (What the second column holds is
-    // #974: it is not a continuation cell.)
+    // Each wide glyph takes two columns
     for (x, ch) in [(9, '你'), (11, '好'), (14, '🌍'), (17, '🎉')] {
         assert_eq!(buffer.get(x, 1).unwrap().symbol, ch);
     }

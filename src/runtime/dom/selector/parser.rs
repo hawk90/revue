@@ -151,7 +151,6 @@ impl<'a> SelectorParser<'a> {
                 break;
             }
 
-            // Parse combinator if not first part
             let combinator = if !parts.is_empty() {
                 self.parse_combinator()
             } else {
@@ -160,7 +159,6 @@ impl<'a> SelectorParser<'a> {
 
             self.skip_whitespace();
 
-            // Parse selector part
             let part = self.parse_selector_part()?;
 
             if part.is_empty() && combinator.is_some() {
@@ -342,7 +340,6 @@ impl<'a> SelectorParser<'a> {
     fn parse_nth_expr(input: &str) -> Result<NthExpr, String> {
         let s = input.trim().to_lowercase();
 
-        // Keywords
         if s == "odd" {
             return Ok(NthExpr::new(2, 1));
         }
@@ -407,7 +404,6 @@ impl<'a> SelectorParser<'a> {
 
         self.skip_whitespace();
 
-        // Check for case insensitive flag
         let case_insensitive = if self.peek() == Some('i') || self.peek() == Some('I') {
             self.advance();
             self.skip_whitespace();

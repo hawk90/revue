@@ -406,8 +406,7 @@ impl<'a, V: crate::widget::View> Pilot<'a, V> {
         }
         #[cfg(not(feature = "async"))]
         {
-            // Without async feature, just call the future in a blocking way
-            // This is a simplified approach - the user should enable async feature
+            // The future is never run: that needs the `async` feature
             let _ = f;
             panic!("Async support requires the 'async' feature to be enabled");
         }

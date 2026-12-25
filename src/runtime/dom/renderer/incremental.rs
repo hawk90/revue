@@ -17,10 +17,8 @@ impl DomRenderer {
     /// style.
     pub fn build<V: View>(&mut self, root: &V) {
         if self.tree.is_empty() {
-            // First build - create from scratch
             self.build_fresh(root);
         } else {
-            // Incremental update
             self.build_incremental(root);
         }
     }
@@ -28,12 +26,10 @@ impl DomRenderer {
     /// Incremental DOM update - reuses existing nodes when possible
     pub(crate) fn build_incremental<V: View>(&mut self, root: &V) {
         let Some(root_id) = self.tree.root_id() else {
-            // No root, do fresh build
             self.build_fresh(root);
             return;
         };
 
-        // Update root node
         let new_meta = root.meta();
         if !update_node_meta_matched(self, root_id, &new_meta, MatchKind::Positional) {
             // Root changed - full rebuild needed
@@ -43,7 +39,6 @@ impl DomRenderer {
 
         self.apply_inline_style(root_id, &root.inline_style());
 
-        // Recursively update children
         update_children_internal(self, root_id, root.children());
     }
 
@@ -52,13 +47,11 @@ impl DomRenderer {
         // Collect all descendant IDs first
         let descendants = collect_descendants_internal(&self.tree, node_id);
 
-        // Remove styles for all nodes
         self.styles.remove(&node_id);
         for &id in &descendants {
             self.styles.remove(&id);
         }
 
-        // Remove from tree
         self.tree.remove(node_id);
     }
 }
@@ -114,8 +107,8 @@ fn update_node_meta_matched(
         }
         renderer.styles.remove(&node_id);
         // The style walk turns back at settled nodes, so an unchanged ancestor
-        // would hide this one - which is how a class added after the first
-        // frame used to change nothing at all.
+        // would hide this one, and a class added after the first frame would
+        // change nothing.
         renderer.tree.mark_subtree_dirty(node_id);
         // A `+` or `~` rule keyed on this node's class matches its siblings,
         // not itself.
@@ -217,7 +210,6 @@ fn update_children_internal(
     parent_id: DomId,
     new_children: &[Box<dyn View>],
 ) {
-    // Get current children IDs
     let old_children: Vec<DomId> = renderer
         .tree
         .get(parent_id)

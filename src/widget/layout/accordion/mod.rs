@@ -143,11 +143,9 @@ impl Accordion {
                 section.expanded = !section.expanded;
             } else {
                 let was_expanded = section.expanded;
-                // Collapse all others
                 for s in &mut self.sections {
                     s.expanded = false;
                 }
-                // Toggle selected
                 self.sections[self.selection.index].expanded = !was_expanded;
             }
         }

@@ -37,14 +37,12 @@ fn test_context_menu_navigation() {
 
     menu.show(10, 10);
 
-    // Navigate down
     menu.handle_key(&Key::Down);
     assert_eq!(menu.selected, 1);
 
     menu.handle_key(&Key::Char('j'));
     assert_eq!(menu.selected, 2);
 
-    // Navigate up
     menu.handle_key(&Key::Up);
     assert_eq!(menu.selected, 1);
 
@@ -60,7 +58,6 @@ fn test_context_menu_boundary() {
 
     menu.show(0, 0);
 
-    // Move down to last item
     menu.handle_key(&Key::Down);
     assert_eq!(menu.selected, 1);
 
@@ -68,7 +65,6 @@ fn test_context_menu_boundary() {
     menu.handle_key(&Key::Down);
     assert_eq!(menu.selected, 1);
 
-    // Move up to first
     menu.handle_key(&Key::Up);
     assert_eq!(menu.selected, 0);
 

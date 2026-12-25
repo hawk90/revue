@@ -612,8 +612,7 @@ mod tests {
         insp.set_root(WidgetInfo::new("Root", Rect::new(0, 0, 80, 24)));
         insp.render(&mut ctx);
 
-        // Check that inspector panel was rendered
-        // The border character should be present
+        // Nothing is asserted: this only checks that render does not panic
     }
 
     // Additional inspector tests
@@ -649,7 +648,6 @@ mod tests {
         let mut insp = Inspector::new();
         insp.set_root(WidgetInfo::new("Root", Rect::new(0, 0, 80, 24)));
         insp.select_next();
-        // Should wrap back to 0
         assert_eq!(insp.selected, 0);
     }
 
@@ -661,7 +659,6 @@ mod tests {
         insp.set_root(root);
         insp.selected = 0;
         insp.select_prev();
-        // Should wrap to last
         assert_eq!(insp.selected, 1);
     }
 
@@ -813,7 +810,6 @@ mod tests {
         let insp = Inspector::new();
         // Don't show, render should do nothing
         insp.render(&mut ctx);
-        // Should not panic
     }
 
     #[test]
@@ -831,7 +827,7 @@ mod tests {
         let mut insp = Inspector::new();
         insp.show();
         insp.render(&mut ctx);
-        // Should render panel but no tree
+        // Not asserted: the panel is drawn, with no tree
     }
 
     #[test]

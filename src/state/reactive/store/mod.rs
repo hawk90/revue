@@ -133,7 +133,7 @@ pub trait StoreExt: Store {
 
 impl<T: Store> StoreExt for T {
     fn subscribe(&self) -> StoreSubscription {
-        // Placeholder for future subscription system
+        // A placeholder: nothing is registered, so it is never notified
         StoreSubscription {
             store_id: self.id(),
             _phantom: std::marker::PhantomData,
@@ -153,8 +153,7 @@ pub struct StoreSubscription {
 
 impl Drop for StoreSubscription {
     fn drop(&mut self) {
-        // Store subscriptions are automatically cleaned up when dropped
-        // The store registry maintains weak references
+        // Nothing to undo: `subscribe` registers nothing
     }
 }
 
@@ -219,7 +218,6 @@ pub fn store_registry() -> &'static StoreRegistry {
     REGISTRY.get_or_init(StoreRegistry::new)
 }
 
-// Re-export usage helpers
 pub use usage::{create_store, use_store};
 
 #[cfg(test)]

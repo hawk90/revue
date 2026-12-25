@@ -133,18 +133,15 @@ impl View for TransitionGroup {
 
     fn render(&self, ctx: &mut RenderContext) {
         let area = ctx.area;
-        // The transitioning content takes the stylesheet; the dimming applied
-        // mid-animation is progress, not a color choice.
+        // The items take the stylesheet's colors
         let default_bg = ctx.css_background(Color::BLACK);
         let default_fg = ctx.css_color(Color::WHITE);
 
-        // Render each item
         for (y, item) in (0_u16..).zip(self.items.iter()) {
             if y >= area.height {
                 break;
             }
 
-            // Render item in terminal columns
             ctx.put_str_with(0, y, item, area.width, |ch| {
                 Cell::new(ch).fg(default_fg).bg(default_bg)
             });

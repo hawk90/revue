@@ -300,7 +300,6 @@ impl AppBuilder {
             }
         }
 
-        // Initialize plugins
         if let Err(e) = self.plugins.init() {
             log_warn!("Plugin initialization failed: {}", e);
         }
@@ -511,7 +510,6 @@ mod tests {
     #[test]
     fn test_builder_css_valid() {
         let builder = AppBuilder::new().css("div { color: red; }");
-        // Should parse without error; stylesheet gets updated
         assert!(!builder.stylesheet.rules.is_empty());
     }
 
@@ -526,7 +524,6 @@ mod tests {
     fn test_builder_css_invalid() {
         // Invalid CSS should log warning but not panic
         let builder = AppBuilder::new().css("not { valid {{{ css");
-        // Should still return a builder (with warning logged)
         assert!(builder.style_paths.is_empty());
     }
 
@@ -535,7 +532,6 @@ mod tests {
         let builder = AppBuilder::new()
             .css("div { color: red; }")
             .css("span { color: blue; }");
-        // Both should be merged
         assert!(!builder.stylesheet.rules.is_empty());
     }
 
@@ -582,16 +578,13 @@ mod tests {
     #[ignore = "flaky: crossterm::terminal::size() returns (0,0) in parallel test environment"]
     fn test_builder_build_initializes_buffers() {
         let app = AppBuilder::new().build();
-        // Should have initialized buffers
         assert!(app.buffers[0].width() > 0 || app.buffers[0].height() > 0);
     }
 
     #[test]
     fn test_builder_devtools_actually_enables() {
-        // Build with devtools enabled
         let app = AppBuilder::new().devtools(true).build();
 
-        // Verify devtools was enabled by build()
         assert!(
             app.is_devtools_enabled(),
             "devtools should be enabled after build() with devtools(true)"
@@ -600,10 +593,8 @@ mod tests {
 
     #[test]
     fn test_builder_devtools_disabled_by_default_when_feature_off() {
-        // Build with devtools explicitly disabled
         let app = AppBuilder::new().devtools(false).build();
 
-        // Verify devtools is disabled
         assert!(
             !app.is_devtools_enabled(),
             "devtools should be disabled when devtools(false)"
@@ -616,7 +607,6 @@ mod tests {
     fn test_builder_hot_reload_with_style_path() {
         use std::io::Write;
 
-        // Create a temporary CSS file
         let temp_dir = match tempfile::tempdir() {
             Ok(dir) => dir,
             Err(_) => return, // Skip test if tempdir creation fails
@@ -628,20 +618,16 @@ mod tests {
         };
         let _ = writeln!(file, "div {{ color: red; }}");
 
-        // Build with hot reload enabled
         let app = AppBuilder::new().hot_reload(true).style(&css_path).build();
 
-        // Verify hot reload is set up (app has hot_reload field)
         assert!(app.hot_reload.is_some(), "hot_reload should be initialized");
     }
 
     #[test]
     #[cfg(feature = "hot-reload")]
     fn test_builder_hot_reload_disabled_no_watcher() {
-        // Build with hot reload disabled
         let app = AppBuilder::new().hot_reload(false).build();
 
-        // Verify hot reload is not set up
         assert!(
             app.hot_reload.is_none(),
             "hot_reload should be None when disabled"
@@ -671,10 +657,8 @@ mod tests {
     #[test]
     #[cfg(feature = "hot-reload")]
     fn test_builder_hot_reload_no_style_paths() {
-        // Build with hot reload enabled but no style paths
         let app = AppBuilder::new().hot_reload(true).build();
 
-        // hot_reload should be None because there are no style paths to watch
         assert!(
             app.hot_reload.is_none(),
             "hot_reload should be None when no style paths"

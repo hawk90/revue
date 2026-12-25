@@ -202,7 +202,6 @@ mod tests {
         nodes.insert(1, child1_with_parent);
         nodes.insert(2, child2_with_parent);
 
-        // Check depths
         assert_eq!(nodes[&0].depth(&nodes), 0);
         assert_eq!(nodes[&1].depth(&nodes), 1);
         assert_eq!(nodes[&2].depth(&nodes), 2);

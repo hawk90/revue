@@ -118,7 +118,6 @@ impl VisualTest {
         );
         let golden_path = self.golden_path();
 
-        // Ensure directory exists
         if let Some(parent) = golden_path.parent() {
             if !parent.exists() {
                 fs::create_dir_all(parent)
@@ -139,7 +138,6 @@ impl VisualTest {
             if self.config.fail_on_missing {
                 panic!("Golden file not found: {:?}", golden_path);
             } else {
-                // Create new golden file
                 actual
                     .save(&golden_path)
                     .unwrap_or_else(|e| panic!("Failed to create golden file: {}", e));
@@ -148,14 +146,12 @@ impl VisualTest {
             }
         }
 
-        // Load and compare
         let expected = VisualCapture::load(&golden_path)
             .unwrap_or_else(|e| panic!("Failed to load golden file: {}", e));
 
         let diff = actual.diff(&expected, self.config.color_tolerance);
 
         if diff.has_differences() {
-            // Generate diff file if enabled
             if self.config.generate_diff {
                 let diff_content = diff.to_string();
                 let diff_path = self.diff_path();
@@ -300,10 +296,8 @@ World",
         let c1 = Some(Color::rgb(100, 100, 100));
         let c2 = Some(Color::rgb(105, 100, 100));
 
-        // Exact match fails
         assert!(!colors_match(&c1, &c2, 0));
 
-        // Within tolerance passes
         assert!(colors_match(&c1, &c2, 10));
     }
 
@@ -481,9 +475,7 @@ CD",
             ..Default::default()
         };
 
-        // Without colors, should match
         assert!(cell1.matches(&cell2, 0, false, false));
-        // With colors, should not match
         assert!(!cell1.matches(&cell2, 0, false, true));
     }
 
@@ -500,9 +492,7 @@ CD",
             ..Default::default()
         };
 
-        // Without styles, should match
         assert!(cell1.matches(&cell2, 0, false, false));
-        // With styles, should not match
         assert!(!cell1.matches(&cell2, 0, true, false));
     }
 

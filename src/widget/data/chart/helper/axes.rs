@@ -65,7 +65,6 @@ impl Chart {
             let y = inner_y + cell;
             put_label(ctx, &label, (y_label_x, y), columns, true, style);
 
-            // Draw grid line between the ends
             if self.y_axis.grid && cell > 0 && cell < span {
                 for x in inner_x..inner_x + inner_w {
                     let ch = self.grid_style.map_or('┄', GridStyle::across);

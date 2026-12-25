@@ -4,7 +4,6 @@ mod callout_type;
 mod core;
 mod helpers;
 mod impls;
-// KEEP HERE - Private implementation tests (all tests access private fields: content, callout_type, title, collapsible, expanded, variant, show_icon, etc.)
 
 #[cfg(test)]
 mod tests {
@@ -92,15 +91,12 @@ mod tests {
 
     #[test]
     fn test_callout_height() {
-        // Collapsed
         let collapsed = Callout::new("Content").collapsible(true).expanded(false);
         assert_eq!(collapsed.height(), 1);
 
-        // Filled with single line content
         let filled = Callout::new("Single line").variant(CalloutVariant::Filled);
         assert_eq!(filled.height(), 2); // title + content (accent bar adds no rows)
 
-        // Filled with multi-line content
         let multi = Callout::new(
             "Line 1
 Line 2
@@ -109,11 +105,9 @@ Line 3",
         .variant(CalloutVariant::Filled);
         assert_eq!(multi.height(), 4); // title + 3 content lines
 
-        // Left border variant
         let left = Callout::new("Content").variant(CalloutVariant::LeftBorder);
         assert_eq!(left.height(), 2); // title + content
 
-        // Minimal variant
         let minimal = Callout::new("Content").variant(CalloutVariant::Minimal);
         assert_eq!(minimal.height(), 2); // title + content
     }
@@ -134,7 +128,7 @@ Line 3",
         assert!(c.handle_key(&Key::Right));
         assert!(c.is_expanded());
 
-        assert!(!c.handle_key(&Key::Up)); // Not handled
+        assert!(!c.handle_key(&Key::Up));
     }
 
     #[test]

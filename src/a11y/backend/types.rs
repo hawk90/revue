@@ -146,7 +146,6 @@ impl Default for ScreenReaderConfig {
         }
     }
 }
-// All tests use only public methods and fields from BackendType and ScreenReaderConfig
 
 #[cfg(test)]
 mod tests {

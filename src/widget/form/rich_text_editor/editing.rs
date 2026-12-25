@@ -104,7 +104,6 @@ impl RichTextEditor {
 
     /// Handle keyboard input
     pub fn handle_key(&mut self, key: &Key) -> bool {
-        // Handle dialog input
         if self.is_dialog_open() {
             return self.handle_dialog_key(key);
         }

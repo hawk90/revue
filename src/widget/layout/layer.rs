@@ -199,7 +199,7 @@ impl View for Layers {
 
         let area = self.apply_constraints(ctx.area);
 
-        // Build render order: sort by z-index (stable to preserve insertion order for ties)
+        // By z-index; the stable sort keeps insertion order for ties
         let mut order: Vec<usize> = (0..self.children.len()).collect();
         order.sort_by_key(|&i| self.children[i].z_index);
 
@@ -267,10 +267,9 @@ mod tests {
 
         let l = Layers::new()
             .child_z(Text::new("AAAA"), 0)
-            .child_z(Text::new("BB"), 1); // Higher z, renders last, overwrites
+            .child_z(Text::new("BB"), 1);
         l.render(&mut ctx);
 
-        // "BB" should overwrite first 2 chars of "AAAA"
         assert_eq!(buf.get(0, 0).unwrap().symbol, 'B');
         assert_eq!(buf.get(1, 0).unwrap().symbol, 'B');
         assert_eq!(buf.get(2, 0).unwrap().symbol, 'A');

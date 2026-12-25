@@ -302,7 +302,6 @@ impl<T: Clone> WorkerReceiver<T> {
         let mut queue = lock_util::lock_or_recover(&self.inner.to_ui);
         let count = queue.len();
         let messages: Vec<WorkerMessage<T>> = queue.drain(..).collect();
-        // Update the atomic counter
         if count > 0 {
             self.inner.message_count.fetch_sub(count, Ordering::Release);
         }

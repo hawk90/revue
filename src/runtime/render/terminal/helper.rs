@@ -15,16 +15,14 @@ mod tests {
     use super::*;
 
     // These tests require a TTY to work properly. Skip them in CI/non-TTY environments.
-    // Using serial to prevent concurrent terminal access issues.
     #[test]
     #[ignore = "Requires TTY - skipped in CI"]
     fn test_stdout_terminal() {
         let result = stdout_terminal();
         assert!(result.is_ok());
         let terminal = result.unwrap();
-        // Terminal was created successfully - size returns (u16, u16)
         let (width, height) = terminal.size();
-        // Width and height should be positive (from actual terminal size or 0 if in test)
+        // Always true: any size passes, 0x0 included
         assert!(width > 0 || height > 0 || (width == 0 && height == 0));
     }
 

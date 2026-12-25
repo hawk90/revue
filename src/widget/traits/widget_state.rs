@@ -292,7 +292,7 @@ impl WidgetState {
         // Being disabled changes what the widget looks like when nothing else
         // says otherwise - it does not silence the stylesheet. Returning the
         // grey here instead would make `:disabled { color: ... }` computable but
-        // unpaintable, which is what it used to be.
+        // unpaintable.
         let default = if self.disabled { DISABLED_FG } else { default };
 
         if let Some(fg) = self.fg {

@@ -37,7 +37,6 @@ mod types;
 pub use report::{TestReport, TestResult};
 pub use types::{CiEnvironment, CiProvider};
 
-// Include tests from tests.rs
 #[cfg(test)]
 mod tests {
     use super::super::{CiEnvironment, CiProvider, TestReport, TestResult};
@@ -45,11 +44,8 @@ mod tests {
 
     #[test]
     fn test_ci_environment_detect() {
-        // CI detection should work without panicking
         let ci = CiEnvironment::detect();
-        // Provider name should be non-empty
         assert!(!ci.provider_name().is_empty());
-        // Artifacts dir should be set
         assert!(!ci.artifacts_dir.as_os_str().is_empty());
     }
 

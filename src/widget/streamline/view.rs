@@ -84,7 +84,6 @@ impl View for Streamline {
         let mut chart_y: u16 = 0;
         let mut chart_height = height.min(area.height);
 
-        // Title
         if let Some(ref title) = self.title {
             let title_x = (area.width.saturating_sub(display_width_u16(title))) / 2;
             ctx.draw_text(title_x, chart_y, title, chrome);
@@ -92,7 +91,6 @@ impl View for Streamline {
             chart_height = chart_height.saturating_sub(1);
         }
 
-        // Legend
         if self.show_legend && !self.layers.is_empty() {
             self.draw_legend(ctx, chart_y, chrome);
             chart_y += 1;
@@ -117,20 +115,17 @@ impl View for Streamline {
 
         let plot = Plot::new(&stacks, chart_y, plot_height, area.width);
 
-        // Render each layer
         for (layer_idx, layer_stack) in stacks.iter().enumerate() {
             let display_color = self.display_color(layer_idx);
 
             self.draw_bands(ctx, &plot, layer_stack, display_color);
 
-            // Draw label on the stream
             if self.show_labels && !self.layers[layer_idx].name.is_empty() {
                 let label = &self.layers[layer_idx].name;
                 draw_stream_label(ctx, &plot, layer_stack, label, chrome, display_color);
             }
         }
 
-        // X-axis labels
         if !self.x_labels.is_empty() {
             self.draw_x_labels(ctx, &plot, chart_y + plot_height, chrome);
         }

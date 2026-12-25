@@ -226,7 +226,7 @@ impl Positioned {
         child_width: u16,
         child_height: u16,
     ) -> (u16, u16) {
-        // Calculate base position (relative to parent top-left)
+        // Relative to the parent's top left
         let base_x = if let Some(x) = self.x {
             if x >= 0 {
                 x as u16
@@ -298,11 +298,9 @@ impl View for Positioned {
             return;
         }
 
-        // Determine child size
         let child_width = self.width.unwrap_or(parent.width);
         let child_height = self.height.unwrap_or(parent.height);
 
-        // Calculate position in relative coordinates
         let (rel_x, rel_y) = self.calculate_position_relative(
             parent.width,
             parent.height,
@@ -310,7 +308,7 @@ impl View for Positioned {
             child_height,
         );
 
-        // Create bounded child area (clamp to parent bounds)
+        // Clamped to the parent
         let clamped_x = rel_x.min(parent.width);
         let clamped_y = rel_y.min(parent.height);
         let bounded_w = child_width.min(parent.width.saturating_sub(clamped_x));
@@ -318,7 +316,6 @@ impl View for Positioned {
 
         let child_area = ctx.sub_area(clamped_x, clamped_y, bounded_w, bounded_h);
 
-        // Render child in calculated area
         ctx.render_child(self.child.as_ref(), child_area);
     }
 }

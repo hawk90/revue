@@ -182,7 +182,7 @@ impl ImeState {
         }
 
         // Reject overly long compositions to prevent memory exhaustion
-        // Check both byte length and char count for proper Unicode handling
+        // The byte length decides: no string has more characters than bytes.
         // Validation must happen BEFORE any string allocation - and before
         // starting a composition, so a rejected update changes nothing
         let byte_len = text.len();

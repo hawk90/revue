@@ -95,8 +95,6 @@ impl DragData {
 mod tests {
     use super::*;
 
-    // DragData tests
-
     #[test]
     fn test_drag_data_new() {
         let data = DragData::new("custom", (42i32,));

@@ -223,7 +223,6 @@ impl Table {
             0
         };
 
-        // Calculate fixed and auto columns
         let mut widths: Vec<u16> = self.columns.iter().map(|c| c.width).collect();
         let fixed_total = widths.iter().fold(0u16, |sum, &w| sum.saturating_add(w));
         let auto_count = widths.iter().filter(|&&w| w == 0).count();
@@ -349,8 +348,8 @@ impl Table {
         let (fg, bg) = if self.selection.is_selected(index) {
             (self.selected_fg, self.selected_bg)
         } else {
-            // These were `(None, None)`, so a rule matching the table
-            // never reached its rows.
+            // The stylesheet's colors, so a rule on the table reaches
+            // its rows.
             (ctx.css_color_if_set(), ctx.css_background_if_set())
         };
         RowStyle {

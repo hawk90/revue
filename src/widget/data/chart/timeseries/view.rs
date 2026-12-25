@@ -161,7 +161,6 @@ impl View for TimeSeries {
 
         let mut current_y = 0u16;
 
-        // Background
         if let Some(bg) = self.bg_color {
             fill_background(
                 ctx,
@@ -170,13 +169,11 @@ impl View for TimeSeries {
             );
         }
 
-        // Title
         if let Some(ref title) = self.title {
             self.draw_title(ctx, title, current_y, chrome);
             current_y += 1;
         }
 
-        // Legend
         if self.show_legend && !self.series.is_empty() {
             self.draw_legend(ctx, current_y, chrome);
             current_y += 1;

@@ -176,7 +176,6 @@ impl<T: Clone> ResponsiveValue<T> {
 
     /// Resolve value for current width
     pub fn resolve(&self, breakpoints: &Breakpoints, width: u16) -> T {
-        // Find the current breakpoint
         let current = breakpoints.current(width);
 
         // Walk from current breakpoint down to find a defined value

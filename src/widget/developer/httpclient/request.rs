@@ -25,7 +25,6 @@ impl HttpRequest {
     pub fn new(url: impl Into<String>) -> Option<Self> {
         let url = url.into();
 
-        // Validate URL length
         if url.len() > MAX_URL_LENGTH {
             return None;
         }

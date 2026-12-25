@@ -154,14 +154,12 @@ impl Timer {
                 }
             }
 
-            // Reschedule repeating timers
             for (id, interval) in to_reschedule {
                 if let Some(entry) = self.timers.get_mut(id) {
                     entry.expires_at = now + interval;
                 }
             }
 
-            // Remove one-shot timers that expired
             self.timers.retain(|_, entry| {
                 !entry.active || entry.repeat.is_some() || entry.expires_at > now
             });

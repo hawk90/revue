@@ -9,7 +9,6 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-// Use lock utilities for consistent poison handling
 use crate::utils::lock as lock_util;
 
 /// Shared state between pool and workers
@@ -87,13 +86,11 @@ impl WorkerPool {
             return false;
         }
 
-        // Get and increment sequence number for FIFO ordering
         let seq = state.queue.next_seq;
         state.queue.next_seq = state.queue.next_seq.wrapping_add(1);
 
         let task = QueuedTask::new(f, priority, seq);
         if state.queue.push(task) {
-            // Wake one waiting worker
             cvar.notify_one();
             return true;
         }
@@ -121,7 +118,6 @@ impl WorkerPool {
         let (lock, cvar) = &*self.state;
         let mut state = lock_util::lock_or_recover(lock);
         state.shutdown = true;
-        // Wake all workers so they can exit
         cvar.notify_all();
     }
 
@@ -194,11 +190,9 @@ impl Worker {
                 let (lock, cvar) = &*state;
 
                 loop {
-                    // Wait for a task or shutdown signal
                     let task = {
                         let mut state = lock_util::lock_or_recover(lock);
 
-                        // Wait while queue is empty and not shutting down
                         while state.queue.is_empty() && !state.shutdown {
                             // Condvar::wait can also return poisoned, handle it
                             state = cvar.wait(state).unwrap_or_else(|poisoned| {
@@ -207,12 +201,10 @@ impl Worker {
                             });
                         }
 
-                        // Check if we should exit
                         if state.shutdown && state.queue.is_empty() {
                             break;
                         }
 
-                        // Pop a task from the queue
                         state.queue.pop()
                     };
 
@@ -231,7 +223,6 @@ impl Worker {
                     }
                 }
 
-                // Mark as inactive
                 if let Ok(mut active) = active_clone.lock() {
                     *active = false;
                 }
@@ -347,11 +338,9 @@ impl PartialOrd for QueuedTask {
 
 impl Ord for QueuedTask {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        // First compare by priority (higher priority = greater)
         match self.priority.cmp(&other.priority) {
             std::cmp::Ordering::Equal => {
-                // For same priority, lower sequence number (earlier) should come first
-                // Reverse the seq comparison so lower seq = "greater" in max-heap
+                // Lower seq is greater, so the max-heap gives the earlier task first
                 other.seq.cmp(&self.seq)
             }
             other => other,

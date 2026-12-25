@@ -40,7 +40,6 @@ impl Image {
     /// - The image is corrupted
     /// - The image format is not supported
     pub fn from_png(data: Vec<u8>) -> ImageResult<Self> {
-        // Check file size
         if data.len() > MAX_IMAGE_FILE_SIZE {
             return Err(ImageError::FileTooLarge {
                 size: data.len(),
@@ -57,7 +56,6 @@ impl Image {
             .decode()
             .map_err(|e| ImageError::DecodeError(e.to_string()))?;
 
-        // Check dimensions
         let width = img.width();
         let height = img.height();
 
@@ -69,7 +67,7 @@ impl Image {
             });
         }
 
-        // Check total pixels to prevent integer overflow
+        // Cap the pixels held in memory
         let pixels = width as u64 * height as u64;
         if pixels > MAX_IMAGE_PIXELS {
             return Err(ImageError::DimensionsTooLarge {

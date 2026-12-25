@@ -74,7 +74,7 @@ impl<T: ToString + Clone> VirtualList<T> {
     }
 }
 
-// KEEP HERE: tests access private methods (total_height, index_at_row, row_of_index, get_item_height)
+// In src, not tests/: the methods under test are private
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -142,7 +142,6 @@ mod tests {
     }
 
     // VirtualList::get_item_height tests
-    // KEEP HERE: accesses private method get_item_height (test-only, not public)
 
     #[test]
     fn test_get_item_height_uniform() {

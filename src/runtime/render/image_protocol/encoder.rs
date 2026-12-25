@@ -131,7 +131,6 @@ impl ImageEncoder {
             }
         };
 
-        // Encode data as base64
         let encoded = BASE64.encode(&self.data);
 
         // Split into chunks (max 4096 bytes per chunk)
@@ -176,7 +175,6 @@ impl ImageEncoder {
 
     /// Encode using iTerm2 inline image protocol (OSC 1337)
     fn encode_iterm2(&self, cols: u16, rows: u16) -> String {
-        // Convert to PNG if not already
         let png_data = match self.format {
             PixelFormat::Png => Ok(self.data.clone()),
             PixelFormat::Rgb | PixelFormat::Rgba => self.encode_to_png_internal(),
@@ -190,10 +188,8 @@ impl ImageEncoder {
             }
         };
 
-        // Base64 encode the image
         let encoded = BASE64.encode(&png_data);
 
-        // Build the iTerm2 escape sequence
         // Format: OSC 1337 ; File=[args]:base64data BEL
         let args = format!(
             "name={};size={};width={};height={};inline=1",
@@ -208,10 +204,8 @@ impl ImageEncoder {
 
     /// Encode using Sixel graphics protocol
     fn encode_sixel(&self, _cols: u16, _rows: u16) -> String {
-        // Convert to RGBA if needed
         let rgba_data = self.to_rgba();
 
-        // Create a Sixel encoder
         let sixel = SixelEncoder::new(self.width, self.height, &rgba_data);
         sixel.encode()
     }
@@ -222,12 +216,10 @@ impl ImageEncoder {
 
         let mut png_data = Vec::new();
 
-        // Validate dimensions
         if self.width == 0 || self.height == 0 {
             return Err(ImageError::InvalidDimensions(self.width, self.height));
         }
 
-        // Use image crate to encode
         let color_type = match self.format {
             PixelFormat::Rgb => image::ExtendedColorType::Rgb8,
             PixelFormat::Rgba => image::ExtendedColorType::Rgba8,
@@ -246,7 +238,6 @@ impl ImageEncoder {
         match self.format {
             PixelFormat::Rgba => self.data.clone(),
             PixelFormat::Rgb => {
-                // Convert RGB to RGBA
                 let mut rgba = Vec::with_capacity(self.data.len() / 3 * 4);
                 for chunk in self.data.chunks(3) {
                     if chunk.len() == 3 {

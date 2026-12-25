@@ -202,7 +202,6 @@ impl<T: ToString + Clone> VirtualList<T> {
     pub fn set_items(&mut self, items: Vec<T>) {
         self.items = items;
         self.rebuild_height_cache();
-        // Adjust selection if out of bounds
         if let Some(idx) = self.selected {
             if idx >= self.items.len() {
                 self.selected = if self.items.is_empty() {
@@ -212,7 +211,6 @@ impl<T: ToString + Clone> VirtualList<T> {
                 };
             }
         }
-        // Adjust scroll offset
         if self.scroll_offset >= self.items.len() {
             self.scroll_offset = self.items.len().saturating_sub(1);
         }
@@ -234,7 +232,6 @@ impl<T: ToString + Clone> VirtualList<T> {
         if index < self.items.len() {
             let item = self.items.remove(index);
             self.rebuild_height_cache();
-            // Adjust selection
             if let Some(sel) = self.selected {
                 if sel >= self.items.len() {
                     self.selected = if self.items.is_empty() {

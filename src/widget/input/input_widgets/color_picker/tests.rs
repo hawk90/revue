@@ -538,7 +538,7 @@ fn test_render_with_border() {
     assert_eq!(buffer.get(0, 0).unwrap().symbol, '┌');
 }
 
-// Utility function tests (keep existing)
+// Utility function tests
 
 #[test]
 fn test_rgb_to_hsl() {

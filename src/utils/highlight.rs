@@ -84,7 +84,6 @@ pub fn highlight_matches(text: &str, indices: &[usize]) -> Vec<HighlightSpan> {
         let should_highlight = indices.contains(&i);
 
         if should_highlight != in_highlight {
-            // State change
             if !current_text.is_empty() {
                 let byte_start = text
                     .char_indices()
@@ -185,7 +184,6 @@ pub fn highlight_substring_case(
             continue;
         }
 
-        // Add non-highlighted span before match
         if start > last_end {
             spans.push(HighlightSpan::normal(
                 text[last_end..start].to_string(),
@@ -194,7 +192,6 @@ pub fn highlight_substring_case(
             ));
         }
 
-        // Add highlighted span
         spans.push(HighlightSpan::highlighted(
             text[start..end].to_string(),
             start,
@@ -204,7 +201,6 @@ pub fn highlight_substring_case(
         last_end = end;
     }
 
-    // Add remaining non-highlighted text
     if last_end < text.len() {
         spans.push(HighlightSpan::normal(
             text[last_end..].to_string(),
@@ -271,7 +267,6 @@ pub fn highlight_ranges(text: &str, ranges: &[(usize, usize)]) -> Vec<HighlightS
 
     for &(start, end) in &sorted[1..] {
         if start <= current.1 {
-            // Overlapping, merge
             current.1 = current.1.max(end);
         } else {
             merged.push(current);
@@ -280,7 +275,6 @@ pub fn highlight_ranges(text: &str, ranges: &[(usize, usize)]) -> Vec<HighlightS
     }
     merged.push(current);
 
-    // Create spans
     let mut spans = Vec::new();
     let mut last_end = 0;
 

@@ -66,10 +66,8 @@ impl View for NotificationCenter {
             .collect::<Vec<_>>();
         let mut drawn = Vec::with_capacity(visible.len());
 
-        // Calculate starting position based on notification position (relative coordinates)
         let (start_x, mut current_y, direction) = self.stack_origin(area);
 
-        // Render each notification
         for notification in visible.iter() {
             let height = self.notification_height(notification);
             // By id: the keys move over the drawn ones, not over every
@@ -78,8 +76,8 @@ impl View for NotificationCenter {
 
             // A box that does not fit is left out and the next one tries the
             // same place: growing down, one past the bottom of the area;
-            // growing up, one with no room above the last box (it was pinned
-            // at row 0 and drawn over the others, #1048)
+            // growing up, one with no room above the last box: pinned at
+            // row 0 it would cover the others (#1048)
             let y = if direction < 0 {
                 match current_y.checked_sub(height) {
                     Some(y) => y,

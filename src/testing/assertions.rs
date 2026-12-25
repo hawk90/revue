@@ -356,7 +356,6 @@ mod tests {
     fn test_line_contains_out_of_bounds() {
         let buffer = make_buffer("Line 1\nLine 2");
         let assertion = LineContains::new(10, "text"); // Out of bounds
-                                                       // Out of bounds line should fail (empty line)
         assert!(assertion.check(&buffer).is_fail());
     }
 
@@ -426,11 +425,9 @@ mod tests {
     fn test_multiline_buffer() {
         let buffer = make_buffer("Line A\nLine B\nLine C");
 
-        // Test contains across lines
         let assertion = ContainsText::new("Line B");
         assert!(assertion.check(&buffer).is_pass());
 
-        // Test specific lines
         let assertion = LineContains::new(0, "Line A");
         assert!(assertion.check(&buffer).is_pass());
 

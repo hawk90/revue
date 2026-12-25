@@ -97,7 +97,7 @@ impl TextArea {
         if self.show_line_numbers {
             let max_line = self.edit.line_count();
             let digits = format!("{}", max_line).len();
-            (digits + 2) as u16 // digits + space + separator
+            (digits + 2) as u16 // digits + a space + an empty column
         } else {
             0
         }

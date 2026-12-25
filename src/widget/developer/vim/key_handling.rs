@@ -234,7 +234,6 @@ impl VimState {
 
     /// Keep an edit or insert action for `.`
     fn remember_for_repeat(&mut self, action: &VimAction) {
-        // Save for repeat
         if *action != VimAction::None
             && *action != VimAction::Escape
             && matches!(

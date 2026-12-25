@@ -62,13 +62,11 @@ pub fn parse(input: &str) -> Result<Query, ParseError> {
                 query.filters.push(Filter::Text(text));
             }
             Token::Field { name, op, value } => {
-                // Handle special fields
                 match name.to_lowercase().as_str() {
                     "sort" => {
                         // sort:field or sort:field:desc
                         let parts: Vec<&str> = value.split(':').collect();
 
-                        // Validate that we have a non-empty field name
                         if parts.is_empty() || parts[0].is_empty() {
                             return Err(ParseError::new(
                                 "sort requires a field name (e.g., sort:name or sort:name:desc)",
@@ -76,7 +74,6 @@ pub fn parse(input: &str) -> Result<Query, ParseError> {
                             ));
                         }
 
-                        // Validate direction if provided
                         if parts.len() > 1 && !parts[1].is_empty() {
                             let dir_lower = parts[1].to_lowercase();
                             if dir_lower != "asc" && dir_lower != "desc" {
@@ -138,13 +135,11 @@ fn tokenize(input: &str) -> Result<Vec<Token>, ParseError> {
     let mut chars = input.chars().peekable();
 
     while let Some(&ch) = chars.peek() {
-        // Skip whitespace
         if ch.is_whitespace() {
             chars.next();
             continue;
         }
 
-        // Parse quoted string
         if ch == '"' || ch == '\'' {
             let quote = ch;
             chars.next();
@@ -162,7 +157,6 @@ fn tokenize(input: &str) -> Result<Vec<Token>, ParseError> {
             continue;
         }
 
-        // Parse word or field:value
         let mut word = String::new();
         while let Some(&c) = chars.peek() {
             if c.is_whitespace() {
@@ -176,7 +170,6 @@ fn tokenize(input: &str) -> Result<Vec<Token>, ParseError> {
             continue;
         }
 
-        // Check for field:value pattern
         if let Some(token) = parse_field_token(&word) {
             tokens.push(token);
         } else {
@@ -188,8 +181,6 @@ fn tokenize(input: &str) -> Result<Vec<Token>, ParseError> {
 }
 
 fn parse_field_token(word: &str) -> Option<Token> {
-    // Try to find operator patterns
-
     // field~value (contains)
     if let Some(idx) = word.find('~') {
         let name = word[..idx].to_string();
@@ -212,7 +203,6 @@ fn parse_field_token(word: &str) -> Option<Token> {
             return None;
         }
 
-        // Check for operators
         let (op, value) = if let Some(v) = rest.strip_prefix(">=") {
             (Operator::Ge, v)
         } else if let Some(v) = rest.strip_prefix("<=") {
@@ -356,9 +346,7 @@ mod tests {
         let result = parse("sort:");
         assert!(result.is_ok());
         let query = result.unwrap();
-        // No sort field should be set (it was treated as text)
         assert!(query.sort.is_none());
-        // The text "sort:" should be in filters
         assert_eq!(query.filters.len(), 1);
     }
 
@@ -383,7 +371,6 @@ mod tests {
 
     #[test]
     fn test_parse_sort_asc_explicit() {
-        // sort:name:asc should work
         let query = parse("sort:name:asc").unwrap();
         let sort = query.sort.unwrap();
         assert_eq!(sort.field, "name");

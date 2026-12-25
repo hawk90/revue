@@ -133,7 +133,7 @@ impl View for Spinner {
         };
         let current_frame = frames[frame % frames.len()];
 
-        // Render spinner character (get first char from frame string)
+        // The first char of the frame string
         if let Some(ch) = current_frame.chars().next() {
             let mut cell = Cell::new(ch);
             // Builder first, then the stylesheet, then the widget's own default.

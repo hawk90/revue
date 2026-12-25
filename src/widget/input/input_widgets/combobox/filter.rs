@@ -65,7 +65,6 @@ impl Combobox {
             }
         }
 
-        // Sort by score descending
         matches.sort_by_key(|b| std::cmp::Reverse(b.1));
 
         self.filtered = matches.into_iter().map(|(i, _)| i).collect();

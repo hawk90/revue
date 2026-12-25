@@ -43,7 +43,7 @@ impl FileFilter {
                 path.file_name()
                     .and_then(|n| n.to_str())
                     .map(|name| {
-                        // Simple glob matching
+                        // One `*`, first or last, is the only wildcard
                         if let Some(suffix) = pattern.strip_prefix('*') {
                             name.ends_with(suffix)
                         } else if let Some(prefix) = pattern.strip_suffix('*') {
@@ -54,7 +54,7 @@ impl FileFilter {
                     })
                     .unwrap_or(false)
             }
-            FileFilter::Custom(_) => true, // Custom filters need external handling
+            FileFilter::Custom(_) => true, // the named filter is not applied: every path matches
             FileFilter::DirectoriesOnly => path.is_dir(),
         }
     }

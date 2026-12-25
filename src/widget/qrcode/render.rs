@@ -215,7 +215,6 @@ impl View for QrCodeWidget {
 
     fn render(&self, ctx: &mut RenderContext) {
         let Some(matrix) = self.get_matrix() else {
-            // Render error message if QR generation fails
             ctx.draw_text(0, 0, "QR Error", Color::RED);
             return;
         };

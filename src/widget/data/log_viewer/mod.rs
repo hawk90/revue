@@ -11,7 +11,6 @@ mod tests;
 mod types;
 mod view;
 
-// Public exports
 pub use entry::{LogEntry, SearchMatch};
 pub use filter::LogFilter;
 pub use parser::LogParser;

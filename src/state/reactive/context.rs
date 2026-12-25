@@ -318,7 +318,6 @@ pub fn use_context<T: Clone + Send + Sync + 'static>(context: &Context<T>) -> Op
         return from_global;
     }
 
-    // Fall back to default
     context.default.clone()
 }
 

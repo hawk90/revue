@@ -110,7 +110,6 @@ impl PluginRegistry {
         }
         self.plugins.push(entry);
 
-        // Sort by priority (descending)
         self.plugins
             .sort_by_key(|e| std::cmp::Reverse(e.plugin.priority()));
     }

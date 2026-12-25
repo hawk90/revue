@@ -3,7 +3,6 @@
 //! A WYSIWYG-style text editor with formatting toolbar, markdown shortcuts,
 //! live preview, and export capabilities.
 
-// Public modules for testing
 pub mod block;
 pub mod core;
 pub mod cursor;
@@ -23,7 +22,7 @@ pub mod types;
 pub mod undo;
 mod view;
 
-// KEEP HERE - Private implementation tests in tests/ directory (accesses private fields of RichTextEditor)
+// In src, not tests/: they read private fields
 #[cfg(test)]
 mod tests;
 
@@ -31,7 +30,6 @@ use crate::style::Color;
 use crate::utils::ScrollState;
 use crate::{impl_props_builders, impl_styled_view};
 
-// Public exports (also used internally)
 pub use block::{Block, BlockType, FormattedSpan};
 pub use link::{ImageRef, Link};
 pub use text_format::TextFormat;

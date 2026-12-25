@@ -34,9 +34,8 @@ impl View for Toast {
         let color = ctx.css_color(self.level.color());
         let bg = self.level.bg_color();
 
-        // Build overlay entry for toast (renders on top of everything)
         let overlay_area = crate::layout::Rect::new(abs_x, abs_y, toast_width, toast_height);
-        let mut entry = crate::widget::traits::OverlayEntry::new(200, overlay_area); // z=200: above dropdowns
+        let mut entry = crate::widget::traits::OverlayEntry::new(200, overlay_area); // above dropdowns (100) and tooltips (150)
 
         // Draw border (relative to overlay area); a borderless toast is
         // filled with its background all the same

@@ -184,7 +184,6 @@ pub fn merge_rects(rects: &[Rect]) -> Vec<Rect> {
         let mut current = remaining.remove(0);
         let mut changed = true;
 
-        // Keep merging until no more overlaps
         while changed {
             changed = false;
             let mut i = 0;

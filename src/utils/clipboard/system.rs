@@ -43,7 +43,6 @@ impl SystemClipboard {
                 // Use direct command execution instead of shell to avoid injection risk
                 let check_cmd = |cmd: &str| -> bool {
                     // Most clipboard tools support --version or --help for availability check
-                    // Try to execute the command directly without shell
                     Command::new(cmd)
                         .arg("--version")
                         .stdout(Stdio::null())
@@ -90,7 +89,6 @@ impl SystemClipboard {
                 // Use direct command execution instead of shell to avoid injection risk
                 let check_cmd = |cmd: &str| -> bool {
                     // Most clipboard tools support --version or --help for availability check
-                    // Try to execute the command directly without shell
                     Command::new(cmd)
                         .arg("--version")
                         .stdout(Stdio::null())

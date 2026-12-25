@@ -25,11 +25,9 @@ fn test_match_pseudo_hover() {
 
     let get_node = |_: DomId| -> Option<&DomNode> { None };
 
-    // Not hovered - should not match
     let matches = resolver.match_node(&node, get_node);
     assert_eq!(matches.len(), 0);
 
-    // Hovered - should match
     node.state.hovered = true;
     let matches = resolver.match_node(&node, get_node);
     assert_eq!(matches.len(), 1);
@@ -51,11 +49,9 @@ fn test_match_pseudo_focus() {
     let mut node = DomNode::new(dom_id, WidgetMeta::new("Input"));
     let get_node = |_: DomId| -> Option<&DomNode> { None };
 
-    // Not focused
     let matches = resolver.match_node(&node, get_node);
     assert_eq!(matches.len(), 0);
 
-    // Focused
     node.state.focused = true;
     let matches = resolver.match_node(&node, get_node);
     assert_eq!(matches.len(), 1);
@@ -145,11 +141,9 @@ fn test_match_pseudo_checked() {
     let mut node = DomNode::new(dom_id, WidgetMeta::new("Checkbox"));
     let get_node = |_: DomId| -> Option<&DomNode> { None };
 
-    // Not checked
     let matches = resolver.match_node(&node, get_node);
     assert_eq!(matches.len(), 0);
 
-    // Checked
     node.state.checked = true;
     let matches = resolver.match_node(&node, get_node);
     assert_eq!(matches.len(), 1);

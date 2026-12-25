@@ -201,12 +201,10 @@ impl Snapshot {
     pub fn assert_snapshot_string(&self, name: &str, actual: &str) -> SnapshotResult {
         let path = self.snapshot_path(name);
 
-        // Ensure directory exists
         if let Some(parent) = path.parent() {
             let _ = fs::create_dir_all(parent);
         }
 
-        // Read existing snapshot with size validation
         let expected = if path.exists() {
             // Check file size to prevent DoS
             let metadata_ok = fs::metadata(&path)
@@ -439,7 +437,6 @@ mod tests {
     #[test]
     fn test_snapshot_helper() {
         let snap = snapshot();
-        // Verify snapshot helper returns valid instance
         assert!(!snap.config.snapshot_dir.as_os_str().is_empty());
     }
 
@@ -514,7 +511,7 @@ mod tests {
         let text = Text::new("Test");
         let buffer = snap.render_view(&text, 10, 1);
         let output = snap.buffer_to_string(&buffer);
-        // Should include ANSI color codes
+        // Passes for any output that is not empty: color codes are not checked
         assert!(output.contains("Test") || !output.is_empty());
     }
 
@@ -525,7 +522,7 @@ mod tests {
         let text = Text::new("Test");
         let buffer = snap.render_view(&text, 10, 1);
         let output = snap.buffer_to_string(&buffer);
-        // Should contain text
+        // Passes for any output that is not empty
         assert!(output.contains("Test") || !output.is_empty());
     }
 
@@ -619,7 +616,6 @@ mod tests {
         let text = Text::new("Test");
         let buffer = snap.render_view(&text, 10, 5);
         let output = snap.buffer_to_string(&buffer);
-        // Should not have trailing empty lines
         let lines: Vec<&str> = output.lines().collect();
         if let Some(last) = lines.last() {
             assert!(!last.is_empty());

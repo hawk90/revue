@@ -19,7 +19,7 @@ impl DataGrid {
             return;
         }
 
-        // Ensure column_widths is populated (indexed like `columns`)
+        // `column_widths` is indexed like `columns`
         if self.column_widths.is_empty() {
             self.column_widths = self.widths_by_column(area.width);
         }
@@ -44,13 +44,11 @@ impl DataGrid {
         let col = &self.columns[col_idx];
         let constrained = col.clamp_width(new_width);
 
-        // Update column width
         if col_idx < self.column_widths.len() {
             let old_width = self.column_widths[col_idx];
             if old_width != constrained {
                 self.column_widths[col_idx] = constrained;
 
-                // Call callback
                 if let Some(ref mut cb) = self.on_column_resize {
                     cb(col_idx, constrained);
                 }
@@ -79,9 +77,9 @@ impl DataGrid {
     /// (`max_width` 0 = no limit; a larger `min_width` wins), as a drag
     /// resize is.
     pub fn set_column_width(&mut self, col: usize, width: u16) {
-        // Ensure column_widths is populated
+        // Columns with no width yet get 10
         while self.column_widths.len() <= col {
-            self.column_widths.push(10); // Default width
+            self.column_widths.push(10);
         }
 
         let col_def = self.columns.get(col);

@@ -125,11 +125,9 @@ impl DependencyTracker {
         // Clear old dependencies for this subscriber (re-tracking)
         self.clear_subscriber_deps(subscriber.id);
 
-        // Store callback for later notification
         self.subscribers
             .insert(subscriber.id, subscriber.callback.clone());
 
-        // Push onto stack
         self.subscriber_stack.push(subscriber);
     }
 
@@ -169,14 +167,10 @@ impl DependencyTracker {
     /// the lock. This also prevents deadlock if callbacks re-enter the tracker.
     pub fn notify_subscribers(&self, signal_id: SignalId) {
         if let Some(subscriber_ids) = self.dependencies.get(&signal_id) {
-            // Collect subscriber IDs (cheap: just u64, not Arc)
-            // Use Vec with small capacity since most signals have few dependents
             let ids: Vec<_> = subscriber_ids.iter().copied().collect();
 
-            // Now we've dropped the lock on dependencies, look up callbacks
             for id in ids {
                 if let Some(callback) = self.subscribers.get(&id) {
-                    // Call the Arc callback directly without cloning
                     callback();
                 }
             }
@@ -266,7 +260,6 @@ pub fn notify_dependents(signal_id: SignalId) {
 
 /// Notify the dependents tracked on this thread
 pub(crate) fn notify_local_dependents(signal_id: SignalId) {
-    // Check and increment recursion depth
     let _depth = enter_notify();
     let batching = super::batch::is_batching();
 

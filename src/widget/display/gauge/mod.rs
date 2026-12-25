@@ -103,7 +103,7 @@ impl Gauge {
     /// If min >= max, they will be swapped to ensure valid range.
     /// If min == max after potential swap, value defaults to 0.0.
     pub fn value_range(mut self, value: f64, min: f64, max: f64) -> Self {
-        // Ensure min < max
+        // Swapped when given the wrong way around
         let (min, max) = if min < max { (min, max) } else { (max, min) };
 
         self.min = min;
@@ -203,7 +203,6 @@ impl Gauge {
     pub fn thresholds(mut self, warning: f64, critical: f64) -> Self {
         let warning = warning.clamp(0.0, 1.0);
         let critical = critical.clamp(0.0, 1.0);
-        // Ensure warning < critical
         let (warning, critical) = if warning < critical {
             (warning, critical)
         } else {

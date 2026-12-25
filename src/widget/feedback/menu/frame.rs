@@ -15,7 +15,6 @@ pub(super) fn draw_frame(
     fg: Color,
     bg: Color,
 ) {
-    // Draw border and background
     for dy in 0..height {
         for dx in 0..width {
             let ch = if dy == 0 && dx == 0 {

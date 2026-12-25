@@ -270,7 +270,6 @@ impl crate::widget::traits::View for Combobox {
     }
 
     fn render(&self, ctx: &mut crate::widget::traits::RenderContext) {
-        // Delegate to the render module
         render::render_combobox(self, ctx);
     }
 

@@ -303,7 +303,7 @@ pub fn render_axis_title(
         let title_y = area.y + area.height - 1;
         put_text_centered(ctx, title, (area.x, area.width), title_y, color);
     }
-    // Y axis title rendering would go here (rotated text, not commonly needed)
+    // A Y axis title is not drawn here; `Chart` draws its own
 }
 
 /// Draw `text` centered in the `width` columns from column `x` on row `y`

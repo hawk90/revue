@@ -343,13 +343,11 @@ where
 
     /// Constrain size within limits
     fn constrain_size(&self, mut width: u16, mut height: u16) -> (u16, u16) {
-        // Apply grid snapping
         if let Some((gw, gh)) = self.snap_to_grid {
             width = ((width + gw / 2) / gw) * gw;
             height = ((height + gh / 2) / gh) * gh;
         }
 
-        // Apply min/max constraints
         width = width.max(self.min_width);
         height = height.max(self.min_height);
 
@@ -360,11 +358,9 @@ where
             height = height.min(self.max_height);
         }
 
-        // Apply aspect ratio
         if self.preserve_aspect {
             let current_ratio = width as f32 / height.max(1) as f32;
             if (current_ratio - self.aspect_ratio).abs() > 0.01 {
-                // Adjust height to match aspect ratio
                 let new_height = (width as f32 / self.aspect_ratio)
                     .max(0.0)
                     .min(u16::MAX as f32) as u16;

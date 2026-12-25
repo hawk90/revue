@@ -211,24 +211,20 @@ impl AccessibilityTree {
     pub fn remove_node(&mut self, id: &TreeNodeId) -> Option<TreeNode> {
         if let Some(node) = self.nodes.remove(id) {
             self.inserted.remove(id);
-            // Remove from parent's children
             if let Some(parent_id) = &node.parent {
                 if let Some(parent) = self.nodes.get_mut(parent_id) {
                     parent.children.retain(|c| c != id);
                 }
             }
 
-            // Recursively remove children
             for child_id in &node.children {
                 self.remove_node(child_id);
             }
 
-            // Clear focus if focused node was removed
             if self.focus.as_ref() == Some(id) {
                 self.focus = None;
             }
 
-            // Clear the root if the root was removed
             if self.root.as_ref() == Some(id) {
                 self.root = None;
             }
@@ -266,14 +262,12 @@ impl AccessibilityTree {
     pub fn set_focus(&mut self, id: &TreeNodeId) -> bool {
         if let Some(node) = self.nodes.get(id) {
             if node.is_focusable() {
-                // Clear old focus
                 if let Some(old_id) = &self.focus {
                     if let Some(old_node) = self.nodes.get_mut(old_id) {
                         old_node.state.focused = false;
                     }
                 }
 
-                // Set new focus
                 if let Some(new_node) = self.nodes.get_mut(id) {
                     new_node.state.focused = true;
                 }

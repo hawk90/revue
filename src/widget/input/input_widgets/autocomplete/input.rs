@@ -12,7 +12,7 @@ impl Autocomplete {
     /// again. Returns whether the key was the field's, a cursor move
     /// included.
     pub fn handle_key(&mut self, key: KeyEvent) -> bool {
-        // The suggestions' keys whatever the modifiers, as before
+        // The suggestions' keys whatever the modifiers
         if self.dropdown_visible {
             match key.key {
                 Key::Up => {

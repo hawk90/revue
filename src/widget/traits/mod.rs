@@ -129,7 +129,6 @@ mod timeout;
 mod view;
 mod widget_state;
 
-// Re-export all public types
 pub use draggable::Draggable;
 pub use element::Element;
 pub use event::{EventResult, FocusStyle};

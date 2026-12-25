@@ -101,7 +101,6 @@ mod tests {
 
     #[test]
     fn test_parse_hex_color_web_colors() {
-        // Common web colors
         assert_eq!(parse_hex_color("#f00"), None); // Short form not supported
         assert_eq!(parse_hex_color("#ff0000"), Some((255, 0, 0))); // Red
         assert_eq!(parse_hex_color("#00ff00"), Some((0, 255, 0))); // Green

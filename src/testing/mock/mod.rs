@@ -31,7 +31,6 @@ mod terminal;
 mod time;
 mod types;
 
-// Re-export public API
 pub use capture::RenderCapture;
 pub use helpers::{
     capture_render, mock_alt_key, mock_click, mock_ctrl_key, mock_key, mock_mouse, mock_terminal,
@@ -93,7 +92,6 @@ mod tests {
 
         assert_eq!(sim.len(), 9); // Enter + 5 chars + wait + 2 mouse events (down + up)
 
-        // First event should be Enter key
         if let Some(SimulatedEvent::Key(key)) = sim.poll_event() {
             assert_eq!(key.key, Key::Enter);
         } else {
@@ -105,7 +103,6 @@ mod tests {
     fn test_render_capture() {
         let mut capture = RenderCapture::new(20, 5);
 
-        // Set some content
         if let Some(cell) = capture.buffer_mut().get_mut(0, 0) {
             cell.symbol = 'H';
         }

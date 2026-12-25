@@ -40,7 +40,6 @@ impl RichTextEditor {
                     });
                 }
                 EditOp::SplitBlock { block, col } => {
-                    // Merge blocks back
                     self.join_with_next(block);
                     self.cursor = (block, col);
                     self.redo_stack.push(EditOp::SplitBlock { block, col });
@@ -65,7 +64,6 @@ impl RichTextEditor {
                     old,
                     new: new_fmt,
                 } => {
-                    // Apply old format to the affected span range
                     self.set_range_format(block, start, end, old);
                     self.redo_stack.push(EditOp::SetFormat {
                         block,
@@ -164,7 +162,6 @@ impl RichTextEditor {
                     old: old_fmt,
                     new,
                 } => {
-                    // Apply new format to the affected span range
                     self.set_range_format(block, start, end, new);
                     self.undo_stack.push(EditOp::SetFormat {
                         block,
@@ -289,7 +286,6 @@ impl RichTextEditor {
         for span in &mut block_ref.spans {
             let span_start = char_idx;
             let span_end = char_idx + span.text.chars().count();
-            // Check if this span overlaps with the format range
             if span_end > start && span_start < end {
                 span.format = format;
             }

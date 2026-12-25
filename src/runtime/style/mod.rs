@@ -148,22 +148,8 @@ pub mod themes;
 mod transition;
 
 pub use animation::{
-    easing,
-    // Widget animation presets
-    widget_animations,
-    Animation,
-    AnimationDirection,
-    AnimationFillMode,
-    AnimationGroup,
-    AnimationState,
-    Animations,
-    Choreographer,
-    // CSS @keyframes animations
-    CssKeyframe,
-    GroupMode,
-    KeyframeAnimation,
-    // Choreography
-    Stagger,
+    easing, widget_animations, Animation, AnimationDirection, AnimationFillMode, AnimationGroup,
+    AnimationState, Animations, Choreographer, CssKeyframe, GroupMode, KeyframeAnimation, Stagger,
     Tween,
 };
 pub use computed::ComputedStyle;
@@ -187,16 +173,8 @@ pub use theme_signal::{
 };
 pub use themes::BuiltinTheme;
 pub use transition::{
-    effective_duration,
-    lerp_f32,
-    lerp_u8,
-    // Reduced motion support
-    should_skip_animation,
-    ActiveTransition,
-    Easing,
-    Transition,
-    TransitionManager,
-    Transitions,
+    effective_duration, lerp_f32, lerp_u8, should_skip_animation, ActiveTransition, Easing,
+    Transition, TransitionManager, Transitions,
 };
 
 /// Parse a CSS file

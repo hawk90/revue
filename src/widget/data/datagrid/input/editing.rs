@@ -94,7 +94,6 @@ impl DataGrid {
 
     /// Start editing the selected cell
     pub fn start_edit(&mut self) -> bool {
-        // Early bounds check - no clone needed, just copy indices
         let selected_row = self.selected_row;
         let selected_col = self.selected_col;
 
@@ -106,7 +105,6 @@ impl DataGrid {
             return false;
         }
 
-        // Get actual row index from filtered cache (zero-copy access)
         let row_idx = match self.filtered_cache.get(selected_row) {
             Some(&idx) => idx,
             None => return false,
@@ -116,7 +114,6 @@ impl DataGrid {
             return false;
         }
 
-        // Get current cell value
         let col_key = &self.columns[selected_col].key;
         let value = self.rows[row_idx].get(col_key).unwrap_or("").to_string();
 
@@ -130,7 +127,6 @@ impl DataGrid {
             return false;
         }
 
-        // Validate bounds before accessing
         if self.edit_state.col >= self.columns.len() {
             self.edit_state.active = false;
             return false;
@@ -143,7 +139,6 @@ impl DataGrid {
         let col_key = self.columns[self.edit_state.col].key.clone();
         let row = &mut self.rows[self.edit_state.row];
 
-        // Update the cell value
         if let Some(cell) = row.data.iter_mut().find(|(k, _)| k == &col_key) {
             cell.1 = self.edit_state.buffer.clone();
         } else {
@@ -224,7 +219,7 @@ impl DataGrid {
         &mut self,
         event: &KeyEvent,
     ) -> bool {
-        // Escape and Enter whatever the modifiers, as before
+        // Escape and Enter whatever the modifiers
         match event.key {
             Key::Escape => {
                 self.cancel_edit();

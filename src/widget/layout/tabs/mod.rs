@@ -200,7 +200,7 @@ pub fn tabs() -> Tabs {
 impl_styled_view!(Tabs);
 impl_props_builders!(Tabs);
 
-// Tests below access private fields and must stay inline
+// In src, not tests/: private fields
 
 #[cfg(test)]
 mod tests;

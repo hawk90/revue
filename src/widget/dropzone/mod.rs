@@ -33,7 +33,6 @@ use crate::event::drag::{DragData, DragId};
 use crate::style::Color;
 use crate::widget::traits::{WidgetProps, WidgetState};
 
-// Re-exports
 pub use helper::drop_zone;
 pub use types::DropZoneStyle;
 

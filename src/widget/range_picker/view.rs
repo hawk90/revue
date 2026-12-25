@@ -32,7 +32,6 @@ impl View for RangePicker {
         let x: u16 = 0;
         let y: u16 = 0;
 
-        // Render start calendar
         let start_focused = self.focus == RangeFocus::Start;
         self.render_calendar(
             ctx,
@@ -44,7 +43,7 @@ impl View for RangePicker {
             start_focused,
         );
 
-        // Render end calendar (next to start)
+        // Next to the start calendar
         let end_x = x + 24;
         let end_focused = self.focus == RangeFocus::End;
         self.render_calendar(
@@ -57,7 +56,6 @@ impl View for RangePicker {
             end_focused,
         );
 
-        // Render presets if enabled
         if self.show_presets {
             let presets_x = end_x + 24;
             let presets_focused = self.focus == RangeFocus::Presets;
@@ -146,7 +144,6 @@ impl RangePicker {
         };
         self.draw_text(ctx, x, y, &header, header_color, true);
 
-        // Day headers
         let day_headers = match self.first_day {
             crate::widget::data::calendar::FirstDayOfWeek::Sunday => "Su Mo Tu We Th Fr Sa",
             crate::widget::data::calendar::FirstDayOfWeek::Monday => "Mo Tu We Th Fr Sa Su",

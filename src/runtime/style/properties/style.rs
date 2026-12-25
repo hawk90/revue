@@ -215,7 +215,6 @@ impl Style {
                 visible: parent.visual.visible,
                 text_align: parent.visual.text_align,
                 font_weight: parent.visual.font_weight,
-                // Non-inherited - use defaults
                 ..VisualStyle::default()
             },
         }

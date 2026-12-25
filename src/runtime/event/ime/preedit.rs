@@ -2,8 +2,6 @@
 
 use super::ImeState;
 
-// Preedit String Builder
-
 /// Builder for rendering preedit (composition) string with styling
 #[derive(Debug, Clone)]
 pub struct PreeditString {
@@ -41,7 +39,6 @@ impl PreeditString {
             return Self::new();
         }
 
-        // Split text at cursor position
         let chars: Vec<char> = text.chars().collect();
         let (before, after) = chars.split_at(cursor.min(chars.len()));
 
@@ -56,7 +53,6 @@ impl PreeditString {
             });
         }
 
-        // Add cursor marker segment
         preedit.segments.push(PreeditSegment {
             text: String::new(),
             highlighted: false,

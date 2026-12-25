@@ -90,8 +90,7 @@ impl ScreenManager {
             _entered_at: crate::utils::clock::now(),
             visible: false,
         };
-        // For direct registration, we push it but keep it hidden
-        // This is mainly for pre-created screens
+        // On the stack but hidden, for screens made in advance
         self.stack.push(entry);
     }
 
@@ -112,10 +111,8 @@ impl ScreenManager {
 
         // Create screen from registry or find in stack
         let mut screen = if let Some(idx) = self.stack.iter().position(|e| e.screen.id() == id) {
-            // Move to top
             self.stack.remove(idx).screen
         } else {
-            // Try to create from registry
             match self.registry.get(&id) {
                 Some(factory) => factory(),
                 None => return false,
@@ -174,12 +171,10 @@ impl ScreenManager {
     /// Take the top screen off, even the last one.
     fn pop_top(&mut self) -> bool {
         if let Some(mut entry) = self.stack.pop() {
-            // Send events
             entry.screen.on_event(ScreenEvent::Blur);
             entry.screen.on_event(ScreenEvent::Hide);
             entry.screen.on_event(ScreenEvent::Unmount);
 
-            // Resume previous screen
             if let Some(current) = self.stack.last_mut() {
                 current.visible = true;
                 current.screen.on_event(ScreenEvent::Resume);
@@ -224,7 +219,6 @@ impl ScreenManager {
         if !self.can_push_keeping(&id, 1) {
             return false;
         }
-        // Pop all except root
         while self.stack.len() > 1 {
             self.pop();
         }
@@ -279,7 +273,6 @@ impl ScreenManager {
 
     /// Handle key event
     pub fn handle_key(&mut self, key: &KeyEvent) -> ScreenResult {
-        // Check for Escape to dismiss
         if key.is_escape() {
             if let Some(entry) = self.stack.last() {
                 if entry.screen.config().dismissable && self.can_pop() {
@@ -289,7 +282,6 @@ impl ScreenManager {
             }
         }
 
-        // Pass to current screen
         if let Some(entry) = self.stack.last_mut() {
             let result = entry.screen.on_key(key);
             self.process_result(result)
@@ -300,14 +292,12 @@ impl ScreenManager {
 
     /// Update screens
     pub fn update(&mut self) -> ScreenResult {
-        // Update transition
         if let Some(ref transition) = self.transition {
             if transition.is_complete() {
                 self.transition = None;
             }
         }
 
-        // Update current screen
         if let Some(entry) = self.stack.last_mut() {
             let result = entry.screen.update();
             self.process_result(result)
@@ -398,7 +388,6 @@ mod tests {
     use super::*;
     use crate::core::app::screen::types::ScreenConfig;
 
-    // Mock screen for testing
     struct MockScreen {
         id: ScreenId,
         config: ScreenConfig,
@@ -474,7 +463,6 @@ mod tests {
 
         manager.register(screen_id, || Box::new(MockScreen::new(screen_id.into())));
 
-        // Push should now work
         assert!(manager.push(screen_id));
         assert_eq!(manager.depth(), 1);
     }
@@ -505,7 +493,6 @@ mod tests {
     fn test_pop_requires_one_screen() {
         let (mut manager, screen_id) = create_test_manager();
 
-        // Can't pop the last screen
         assert!(!manager.pop()); // Should fail - only one screen
         assert_eq!(manager.depth(), 1);
         assert_eq!(manager.current_id().unwrap(), screen_id);
@@ -594,7 +581,6 @@ mod tests {
 
         assert_eq!(manager.depth(), 3);
 
-        // Pop to screen2
         assert!(manager.pop_to("screen2"));
         assert_eq!(manager.depth(), 2);
         assert_eq!(manager.current_id().unwrap(), "screen2".into());
@@ -606,7 +592,6 @@ mod tests {
         manager.register("screen1", || Box::new(MockScreen::new("screen1".into())));
         manager.push("screen1");
 
-        // Try to pop to non-existent screen
         assert!(!manager.pop_to("nonexistent"));
         assert_eq!(manager.depth(), 1);
     }
@@ -677,11 +662,9 @@ mod tests {
         manager.push("modal");
         assert_eq!(manager.depth(), 2);
 
-        // Create mock key event for escape
         let key = crate::event::Key::Escape;
         let key_event = KeyEvent::new(key);
 
-        // Should pop because modal screen is dismissable
         let result = manager.handle_key(&key_event);
         assert!(matches!(result, ScreenResult::Render));
 
@@ -702,16 +685,14 @@ mod tests {
         manager.push(screen_id);
         assert_eq!(manager.depth(), 1);
 
-        // Create mock key event for escape
         let key = crate::event::Key::Escape;
         let key_event = KeyEvent::new(key);
 
         // Should NOT pop because screen is not dismissable
         let result = manager.handle_key(&key_event);
-        // Screen should pass the event to the screen
+        // The key goes to the screen, which returns Pass
         assert!(matches!(result, ScreenResult::Pass));
 
-        // Stack should still have the screen
         assert_eq!(manager.depth(), 1);
     }
 
@@ -728,7 +709,6 @@ mod tests {
         manager.register("screen", || Box::new(MockScreen::new("screen".into())));
         manager.push("screen");
 
-        // Update should work
         let result = manager.update();
         assert!(matches!(result, ScreenResult::Continue));
     }
@@ -742,7 +722,7 @@ mod tests {
         manager.push("screen1");
         manager.push("screen2");
 
-        // Only top should be visible
+        // Only checks that screen1 is not the current screen
         assert!(
             !manager.has_screen(&"screen1".into())
                 || manager.current_id() != Some("screen1".into())
@@ -789,9 +769,8 @@ mod tests {
         manager.push("screen");
         assert_eq!(manager.depth(), 1);
 
-        // Pushing same screen again should move it to top (no duplicate)
+        // The screen is on the stack already: it moves to the top, no duplicate
         manager.push("screen");
-        // Since screen1 exists, it's moved to top - depth stays 1
         assert_eq!(manager.depth(), 1);
     }
 
@@ -859,7 +838,6 @@ mod tests {
     #[test]
     fn test_render_empty_manager() {
         let manager = ScreenManager::new();
-        // Should not panic when rendering with no screens
         let mut buffer = crate::render::Buffer::new(80, 24);
         let mut ctx =
             crate::widget::RenderContext::new(&mut buffer, crate::layout::Rect::new(0, 0, 80, 24));
@@ -916,7 +894,6 @@ mod tests {
     #[test]
     fn test_dismissible_false_prevents_escape_pop() {
         let mut manager = ScreenManager::new();
-        // Create screen with dismissible = false
         manager.register("base", || {
             let mut screen = MockScreen::new("base".into());
             screen.config.dismissable = true;
@@ -956,7 +933,6 @@ mod tests {
         let key = crate::event::Key::Escape;
         let key_event = KeyEvent::new(key);
 
-        // Should pop because modal is dismissible
         manager.handle_key(&key_event);
         assert_eq!(manager.depth(), 1);
     }
@@ -982,7 +958,6 @@ mod tests {
         let mut manager = ScreenManager::new();
         manager.register("same", || Box::new(MockScreen::new("same_v1".into())));
 
-        // First push
         manager.push("same");
         assert_eq!(manager.depth(), 1);
 
@@ -1015,7 +990,7 @@ mod tests {
         manager.push("screen1");
         manager.push("screen2");
 
-        // MockScreen returns Pass, so no Pop result
+        // MockScreen's `update` returns Continue, so nothing is popped
         let result = manager.update();
         assert!(matches!(result, ScreenResult::Continue));
     }

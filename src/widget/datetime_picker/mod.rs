@@ -45,7 +45,6 @@ use crate::{impl_styled_view, impl_widget_builders};
 
 pub use types::{DateTime, DateTimeFormat, DateTimeMode, Time, TimeField};
 
-// Re-export helpers
 pub use helpers::{date_picker, datetime_picker, time_picker};
 
 /// DateTime picker widget
@@ -398,7 +397,6 @@ impl View for DateTimePicker {
 impl_styled_view!(DateTimePicker);
 impl_widget_builders!(DateTimePicker);
 
-// Implement navigation trait
 impl navigation::Navigation for DateTimePicker {
     fn date(&self) -> Date {
         self.date
@@ -441,7 +439,6 @@ impl navigation::Navigation for DateTimePicker {
     }
 }
 
-// Implement input trait
 impl input::Input for DateTimePicker {
     fn mode(&self) -> DateTimeMode {
         self.mode
@@ -519,7 +516,6 @@ impl input::Input for DateTimePicker {
     }
 }
 
-// Implement rendering trait
 impl render::Rendering for DateTimePicker {
     fn date(&self) -> Date {
         self.date
@@ -594,7 +590,7 @@ impl render::Rendering for DateTimePicker {
     }
 }
 
-// KEEP HERE - Tests for internal helpers and render functions
+// In src, not tests/: `month_name` and `first_weekday` are private
 #[cfg(test)]
 mod tests {
     //! DateTime picker tests
@@ -608,7 +604,6 @@ mod tests {
     use crate::widget::data::calendar::{Date, FirstDayOfWeek};
     use crate::widget::traits::{RenderContext, View};
 
-    // KEEP HERE - Internal helper function test
     #[test]
     fn test_month_name() {
         assert_eq!(month_name(1), "January");
@@ -619,7 +614,6 @@ mod tests {
 
     #[test]
     fn test_first_weekday() {
-        // Test known dates
         let p = datetime_picker().selected_date(Date::new(2025, 1, 1));
         let weekday = p.first_weekday();
         // January 2025 starts on Wednesday (3 for Sunday-first, 2 for Monday-first)
@@ -635,7 +629,6 @@ mod tests {
         assert!(weekday <= 6);
     }
 
-    // KEEP HERE - Render tests require access to private RenderContext
     #[test]
     fn test_picker_render_datetime() {
         let p = datetime_picker()

@@ -24,12 +24,11 @@ impl DataGrid {
         let filtered_indices = self.filtered_indices();
 
         for render_idx in render_start..render_end {
-            // Skip rows above viewport (but within overscan)
+            // Skip the rows above the overscan rows
             if render_idx < self.scroll_row.saturating_sub(self.options.overscan) {
                 continue;
             }
 
-            // Get actual row index from filtered cache
             let Some(&actual_row_idx) = filtered_indices.get(render_idx) else {
                 continue;
             };
@@ -38,7 +37,6 @@ impl DataGrid {
                 continue;
             };
 
-            // Calculate Y position relative to viewport
             let viewport_offset = render_idx.saturating_sub(self.scroll_row);
             if viewport_offset >= params.visible_height {
                 continue;

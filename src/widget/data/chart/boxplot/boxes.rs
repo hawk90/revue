@@ -30,7 +30,7 @@ impl<'a> BoxPlotRender<'a> {
             let box_left = group_center.saturating_sub(box_width / 2);
             let box_right = box_left + box_width;
 
-            // Calculate y positions (inverted because y increases downward)
+            // Rows are counted from the top, so a higher value has a smaller row
             let y_whisker_low = self.value_row(stats.whisker_low);
             let y_q1 = self.value_row(stats.q1);
             let y_median = self.value_row(stats.median);

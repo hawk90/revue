@@ -19,7 +19,6 @@ pub use types::{
     FooterRow, GridColors, GridColumn, GridOptions, GridRow, SortDirection,
 };
 
-// Re-export main widget
 pub use core::DataGrid;
 
 // Helper functions

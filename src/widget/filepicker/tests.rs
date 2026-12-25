@@ -319,7 +319,7 @@ fn navigate_to_an_unreadable_directory_is_an_error_and_stays_put() {
 #[test]
 fn an_entry_whose_name_is_not_utf8_is_listed() {
     use std::os::unix::ffi::OsStrExt;
-    // No file needed: the name alone used to make from_path give up.
+    // No file needed: a name that is not UTF-8 must still give an entry.
     let path = Path::new("/nowhere").join(std::ffi::OsStr::from_bytes(b"bad-\xff-name.txt"));
     let entry = PickerEntry::from_path(&path).expect("entry left out of the listing");
     assert_eq!(entry.name, "bad-\u{fffd}-name.txt");

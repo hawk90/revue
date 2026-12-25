@@ -27,7 +27,6 @@ impl View for Splitter {
         let idle_color = self.color.unwrap_or_else(|| ctx.css_color(DARK_GRAY));
         let areas = self.pane_areas(area);
 
-        // Draw splitters between panes
         for (i, (_, pane_area)) in areas.iter().enumerate().take(areas.len().saturating_sub(1)) {
             let is_active = self.active_divider == Some(i);
             // The idle divider takes `color`; the one being dragged keeps its

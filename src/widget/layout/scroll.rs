@@ -281,7 +281,6 @@ impl ScrollView {
             return;
         };
 
-        // Draw scrollbar track
         for y in 0..viewport_height {
             let mut cell = Cell::new('│');
             cell.fg = Some(
@@ -291,7 +290,6 @@ impl ScrollView {
             ctx.set(scrollbar_x, y, cell);
         }
 
-        // Draw scrollbar thumb
         for y in thumb_position..(thumb_position + thumb_height).min(viewport_height) {
             let mut cell = Cell::new('█');
             cell.fg = Some(
@@ -367,8 +365,7 @@ impl View for ScrollView {
     crate::impl_view_meta!("ScrollView");
 
     fn render(&self, ctx: &mut RenderContext) {
-        // ScrollView alone just renders the scrollbar
-        // Content should be rendered via render_content method
+        // Only the scrollbar: the content is drawn by `render_content`
         self.render_scrollbar(ctx);
     }
 }

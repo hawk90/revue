@@ -106,7 +106,6 @@ impl TextArea {
             (m.start, m.end, state.replace_with.clone())
         };
 
-        // Replace the text
         self.replace_range(start, end, &replace_with);
         self.refresh_matches();
 

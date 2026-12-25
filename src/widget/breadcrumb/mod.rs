@@ -8,13 +8,11 @@ mod types;
 
 pub use types::{BreadcrumbItem, SeparatorStyle};
 
-// Re-export core types
 pub use core::Breadcrumb;
 
-// Re-export helper functions
 pub use helper::{breadcrumb, crumb};
 
-// KEEP HERE - Tests that access private fields (BreadcrumbItem: label, icon, clickable)
+// In src, not tests/: `total_width` is private to the crate
 
 #[cfg(test)]
 mod tests {
@@ -137,8 +135,6 @@ mod tests {
         assert_eq!(bc.len(), 1);
     }
 
-    // Additional coverage tests
-
     #[test]
     fn test_breadcrumb_default() {
         let bc = Breadcrumb::default();
@@ -185,8 +181,7 @@ mod tests {
             .item_color(Color::WHITE)
             .selected_color(Color::CYAN)
             .separator_color(Color::rgb(80, 80, 80));
-        // Colors are set through builder pattern - can't test private fields
-        // Test that breadcrumb still works after setting colors
+        // The colors are private: only check that the breadcrumb still works
         assert_eq!(bc.len(), 0);
     }
 

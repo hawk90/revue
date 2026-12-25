@@ -209,13 +209,11 @@ impl Plugin for PerformancePlugin {
     }
 
     fn on_tick(&mut self, ctx: &mut PluginContext, delta: Duration) -> crate::Result<()> {
-        // Record frame time
         self.frame_times.push(delta);
         if self.frame_times.len() > self.max_samples {
             self.frame_times.remove(0);
         }
 
-        // Update metrics
         let fps = self.calculate_fps();
         ctx.set_data("fps", fps);
         ctx.set_data("frame_time_ms", delta.as_secs_f64() * 1000.0);

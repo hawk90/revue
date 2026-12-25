@@ -57,7 +57,6 @@ impl EventDispatcher {
         };
 
         if let Ok(mut handlers) = self.handlers.write() {
-            // Get or create the handler list for this event type
             let type_handlers = handlers.entry(type_id).or_default();
             type_handlers.push(entry);
             // Sort by priority (higher priority first)
@@ -78,11 +77,9 @@ impl EventDispatcher {
     /// Remove an event handler
     pub fn off(&mut self, handler_id: CustomHandlerId) {
         if let Ok(mut handlers) = self.handlers.write() {
-            // Remove from all type lists
             for type_handlers in handlers.values_mut() {
                 type_handlers.retain(|h| h.id != handler_id);
             }
-            // Clean up empty type lists
             handlers.retain(|_, list| !list.is_empty());
         }
     }
@@ -115,7 +112,7 @@ impl EventDispatcher {
         // Take a snapshot of this type's handlers (O(1) lookup by TypeId) and
         // release the lock before calling them: a handler may register or
         // remove handlers, which needs the write lock - taken on this thread
-        // while it held the read lock, that deadlocked.
+        // while it held the read lock, that would deadlock.
         let type_handlers: Vec<HandlerEntry> = {
             let handlers = match self.handlers.read() {
                 Ok(h) => h,
@@ -124,7 +121,6 @@ impl EventDispatcher {
             handlers.get(&type_id).cloned().unwrap_or_default()
         };
         if type_handlers.is_empty() {
-            // No handlers for this event type
             return DispatchResult {
                 event_id: meta.id,
                 cancelled: false,

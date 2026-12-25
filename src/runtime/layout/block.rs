@@ -25,7 +25,6 @@ pub fn compute_block(
         return;
     }
 
-    // Calculate content area
     let content_width = available_width
         .saturating_sub(padding.left)
         .saturating_sub(padding.right);
@@ -53,7 +52,6 @@ pub fn compute_block(
             Size::Auto => content_width.saturating_sub(margin.horizontal()),
         };
 
-        // Height defaults to 1 for auto
         let child_height = match child.sizing.height {
             Size::Fixed(v) => v,
             // Clamp to prevent overflow when converting f32 to u16
@@ -63,7 +61,6 @@ pub fn compute_block(
             Size::Auto => 1, // Minimum height for block items
         };
 
-        // Apply min/max constraints
         let child_width = apply_constraints(
             child_width,
             child.sizing.min_width,
@@ -77,16 +74,13 @@ pub fn compute_block(
             content_height,
         );
 
-        // Position with margin
         let x = padding.left.saturating_add(margin.left);
         let y = y_pos.saturating_add(margin.top);
 
-        // Update child's computed layout
         if let Some(child_mut) = tree.get_mut(child_id) {
             child_mut.computed = ComputedLayout::new(x, y, child_width, child_height);
         }
 
-        // Advance y position
         y_pos = y_pos
             .saturating_add(margin.top)
             .saturating_add(child_height)
@@ -192,7 +186,6 @@ mod tests {
         let (mut tree, parent_id, child_ids) =
             setup_tree_with_children(vec![Size::Fixed(10), Size::Fixed(10)]);
 
-        // Add margin to first child
         if let Some(child) = tree.get_mut(child_ids[0]) {
             child.spacing.margin = Edges {
                 top: 5,

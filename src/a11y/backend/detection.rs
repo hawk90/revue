@@ -6,7 +6,6 @@ pub(crate) fn is_voiceover_running() -> bool {
     {
         use std::process::Command;
 
-        // Check if VoiceOver process is running
         if let Ok(output) = Command::new("pgrep").arg("-x").arg("VoiceOver").output() {
             return output.status.success();
         }

@@ -14,7 +14,7 @@ pub(super) fn detect_delimiter(content: &str, delimiter: Delimiter) -> char {
         return c;
     }
 
-    // Count occurrences in first few lines
+    // The first five lines are enough to tell
     let first_lines: String = content.lines().take(5).collect::<Vec<_>>().join("\n");
 
     let delimiters = [',', '\t', ';', '|'];

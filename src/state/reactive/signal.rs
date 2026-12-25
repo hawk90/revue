@@ -110,7 +110,7 @@ pub struct Signal<T> {
 // All fields are inherently thread-safe:
 // - id: SignalId (Copy, u64)
 // - value: Arc<RwLock<T>> (Send+Sync when T: Send+Sync)
-// - subscribers: Arc<RwLock<Vec<...>>> (Send+Sync with Send+Sync callbacks)
+// - subscribers: Arc<RwLock<HashMap<...>>> (Send+Sync with Send+Sync callbacks)
 
 impl<T: 'static> Signal<T> {
     /// Create a new signal with initial value
@@ -433,16 +433,15 @@ mod tests {
 
         for i in 0..5 {
             let sub = signal.subscribe(move || {
-                // Each callback conditionally drops based on index
+                // No subscription is dropped: this only notifies five subscribers
                 if i == 2 {
-                    // Drop the subscription at index 2
+                    // Empty
                 }
             });
             subscriptions.push(sub);
         }
 
-        // This should not deadlock even though one callback might
-        // indirectly cause a subscription drop
+        // This should not deadlock
         signal.set(1);
     }
 

@@ -285,7 +285,6 @@ mod tests {
     use super::*;
     use serial_test::serial;
 
-    // Helper to reset global state before each test
     fn setup() {
         set_accessibility_enabled(true);
         let _ = take_announcements(); // Clear any pending

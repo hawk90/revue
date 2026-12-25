@@ -120,7 +120,7 @@ impl SlideContent {
     /// -->
     /// ```
     fn extract_notes(markdown: &str) -> Option<String> {
-        // Simple regex-free approach: find <!-- notes: ... -->. The markers
+        // <!-- notes: ... -->. The markers
         // are ASCII, so an ASCII-lowercased copy keeps every byte offset of
         // `markdown` (#875)
         let lower = markdown.to_ascii_lowercase();
@@ -135,7 +135,7 @@ impl SlideContent {
             }
         }
 
-        // Also try <!-- notes\n format
+        // The same with a line break after `<!--`
         if let Some(start_idx) = lower.find("<!--\nnotes:") {
             let content_start = start_idx + "<!--\nnotes:".len();
             if let Some(end_offset) = markdown[content_start..].find("-->") {
@@ -169,7 +169,7 @@ pub fn parse_slides(source: &str) -> Vec<SlideContent> {
     for line in source.lines() {
         let trimmed = line.trim_start();
 
-        // Track code blocks to avoid splitting on --- inside them
+        // A --- inside a code block is no delimiter
         if !in_code_block {
             if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
                 in_code_block = true;
@@ -184,9 +184,7 @@ pub fn parse_slides(source: &str) -> Vec<SlideContent> {
             code_fence.clear();
         }
 
-        // Check for slide delimiter (only outside code blocks)
         if !in_code_block && is_slide_delimiter(line) {
-            // Save current slide if not empty
             if !current.trim().is_empty() {
                 slides.push(SlideContent::new(current.clone()));
             }
@@ -194,12 +192,10 @@ pub fn parse_slides(source: &str) -> Vec<SlideContent> {
             continue;
         }
 
-        // Add line to current slide
         current.push_str(line);
         current.push('\n');
     }
 
-    // Don't forget the last slide
     if !current.trim().is_empty() {
         slides.push(SlideContent::new(current));
     }

@@ -377,7 +377,7 @@ impl View for ScreenStack {
     fn render(&self, ctx: &mut RenderContext) {
         let area = self.apply_constraints(ctx.area);
 
-        // Render visible screens (modal screens hide those below)
+        // A modal screen hides those below it
         let mut start_idx = 0;
         for (i, screen) in self.screens.iter().enumerate().rev() {
             if screen.modal {

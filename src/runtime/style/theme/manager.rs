@@ -33,7 +33,6 @@ impl ThemeManager {
             dark_theme: "dark".to_string(),
         };
 
-        // Register default themes
         manager.register("dark", Theme::dark());
         manager.register("light", Theme::light());
         manager.register("high_contrast", Theme::high_contrast());
@@ -63,7 +62,6 @@ impl ThemeManager {
 
     /// Unregister a theme
     pub fn unregister(&mut self, id: &str) -> Option<Theme> {
-        // Don't remove current theme
         if id == self.current_id {
             return None;
         }
@@ -138,8 +136,7 @@ impl ThemeManager {
     /// Switches between `dark_theme` (default: "dark") and `light_theme` (default: "light").
     /// Use [`Self::set_dark_theme`] and [`Self::set_light_theme`] to customize toggle targets.
     pub fn toggle_dark_light(&mut self) {
-        // Clone is necessary here due to Rust borrowing rules - we can't hold
-        // a reference to self.light_theme/self.dark_theme while calling set_theme(&mut self)
+        // Cloned: `set_theme` borrows all of `self`
         let new_id = if self.current().is_dark() {
             self.light_theme.clone()
         } else {

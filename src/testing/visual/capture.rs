@@ -57,7 +57,6 @@ impl VisualCapture {
     pub fn diff(&self, other: &Self, tolerance: u8) -> crate::testing::visual::types::VisualDiff {
         let mut differences = Vec::new();
 
-        // Check size mismatch
         if self.width != other.width || self.height != other.height {
             return crate::testing::visual::types::VisualDiff {
                 size_mismatch: Some(((self.width, self.height), (other.width, other.height))),
@@ -69,7 +68,6 @@ impl VisualCapture {
             };
         }
 
-        // Compare cells
         for y in 0..self.height {
             for x in 0..self.width {
                 // Skip cells that don't exist (indicates capture bug)
@@ -223,7 +221,6 @@ impl VisualCapture {
         while let Some(line) = lines.next() {
             let line = line.trim_end();
 
-            // Parse header
             if line.starts_with("# Size:") {
                 let parts: Vec<&str> = line.split_whitespace().collect();
                 if parts.len() >= 3 {
@@ -276,7 +273,6 @@ impl VisualCapture {
                 continue;
             }
 
-            // Parse sections
             if in_text {
                 text_lines.push(line.to_string());
             } else if in_colors {
@@ -316,7 +312,6 @@ impl VisualCapture {
             }
         }
 
-        // Build cells from text lines
         if height == 0 {
             height = text_lines.len() as u16;
         }
@@ -396,7 +391,6 @@ mod tests {
 
     fn create_test_buffer(width: u16, height: u16) -> Buffer {
         let mut buffer = Buffer::new(width, height);
-        // Add some test content
         for y in 0..height {
             for x in 0..width {
                 let digit = ((x + y) % 10) as u8 + b'0';
@@ -433,9 +427,7 @@ mod tests {
         let capture = VisualCapture::from_buffer(&buffer, true, false);
 
         assert!(capture.include_styles);
-        // First cell should have bold
         assert!(capture.cells[0].bold);
-        // Second cell should have italic
         assert!(capture.cells[1].italic);
     }
 
@@ -445,9 +437,7 @@ mod tests {
         let capture = VisualCapture::from_buffer(&buffer, false, true);
 
         assert!(capture.include_colors);
-        // First cell should have red fg
         assert_eq!(capture.cells[0].fg, Some(Color::RED));
-        // Second cell should have blue bg
         assert_eq!(capture.cells[1].bg, Some(Color::BLUE));
     }
 
@@ -574,7 +564,6 @@ mod tests {
         let capture = VisualCapture::from_buffer(&buffer, false, true);
 
         let serialized = capture.serialize();
-        // Red should be #ff0000, Blue should be #0000ff
         assert!(serialized.contains("#ff0000") || serialized.contains("#FF0000"));
     }
 
@@ -584,7 +573,7 @@ mod tests {
         let capture = VisualCapture::from_buffer(&buffer, true, false);
 
         let serialized = capture.serialize();
-        // Should contain B for bold and I for italic
+        // B for bold and I for italic; either one alone passes
         assert!(serialized.contains('B') || serialized.contains('I'));
     }
 
@@ -743,11 +732,8 @@ CD
 1:1,bg:#00ff00";
 
         let capture = VisualCapture::deserialize(content).unwrap();
-        // (0,0) should have red fg
         assert_eq!(capture.cells[0].fg, Some(Color::rgb(255, 0, 0)));
-        // (1,1) should have green bg
         assert_eq!(capture.cells[3].bg, Some(Color::rgb(0, 255, 0)));
-        // Other cells should have no colors
         assert!(capture.cells[1].fg.is_none());
         assert!(capture.cells[2].bg.is_none());
     }
@@ -797,7 +783,6 @@ B";
     fn test_deserialize_empty_content() {
         let content = "";
         let result = VisualCapture::deserialize(content);
-        // Should create a 0x0 capture
         assert!(result.is_ok());
         let capture = result.unwrap();
         assert_eq!(capture.width, 0);
@@ -832,11 +817,9 @@ B";
         let capture1 = VisualCapture::from_buffer(&buffer1, false, true);
         let capture2 = VisualCapture::from_buffer(&buffer2, false, true);
 
-        // With tolerance 0, should have difference
         let diff = capture1.diff(&capture2, 0);
         assert!(!diff.differences.is_empty());
 
-        // With tolerance 10, should match
         let diff = capture1.diff(&capture2, 10);
         assert!(diff.differences.is_empty());
     }

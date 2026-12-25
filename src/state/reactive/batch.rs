@@ -352,7 +352,6 @@ impl Drop for Transaction {
     fn drop(&mut self) {
         // If not committed, updates are discarded
         if !self.committed && !self.updates.is_empty() {
-            // Log warning in debug mode
             #[cfg(debug_assertions)]
             eprintln!(
                 "Warning: Transaction dropped without commit ({} updates discarded)",
@@ -699,7 +698,6 @@ mod tests {
             !executed.load(Ordering::SeqCst),
             "Updates should be discarded"
         );
-        // After rollback, tx is moved and cannot be accessed
     }
 
     #[test]
@@ -731,8 +729,6 @@ mod tests {
 
         assert_eq!(tx.len(), 2);
         tx.commit();
-        // After commit, tx is moved and cannot be accessed
-        // The commit method calls batch() which drains updates
     }
 
     // BatchGuard tests

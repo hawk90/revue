@@ -92,7 +92,6 @@ impl EmptyState {
         let area = ctx.area;
         let accent = self.accent(ctx);
 
-        // Calculate vertical centering
         let content_height = self.height();
         let start_y = if area.height > content_height {
             (area.height - content_height) / 2
@@ -153,7 +152,6 @@ impl EmptyState {
         // Description and action sit under the title, past the icon
         let indent: u16 = if self.show_icon { 2 } else { 0 };
 
-        // Description
         if let Some(ref desc) = self.description {
             if y < area.height {
                 draw_clipped(ctx, indent, y, desc, LIGHT_GRAY, Modifier::empty());
@@ -161,7 +159,6 @@ impl EmptyState {
             }
         }
 
-        // Action
         if let Some(ref action_text) = self.action {
             if y < area.height {
                 let btn_text = format!("[{}]", action_text);
@@ -174,13 +171,11 @@ impl EmptyState {
         let accent = self.accent(ctx);
         let mut x: u16 = 0;
 
-        // Icon
         if self.show_icon {
             self.draw_icon(ctx, x, 0, accent);
             x += 2;
         }
 
-        // Title
         draw_clipped(ctx, x, 0, &self.title, LIGHT_GRAY, Modifier::empty());
     }
 }

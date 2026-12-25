@@ -230,7 +230,6 @@ impl View for ErrorBoundary {
             return;
         }
 
-        // Try rendering child with panic catch
         if let Some(ref child) = self.child {
             // A panic inside the child skips the code that restores the
             // buffer's clip and a constrained `ctx.area`; put both back
@@ -254,7 +253,6 @@ impl View for ErrorBoundary {
                 };
                 *self.error_message.borrow_mut() = Some(msg);
 
-                // Render fallback
                 if let Some(ref fallback) = self.fallback {
                     fallback.render(ctx);
                 } else {

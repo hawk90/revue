@@ -63,7 +63,6 @@ pub fn suggest_property(unknown: &str) -> Vec<&'static str> {
         .iter()
         .filter_map(|prop| {
             let dist = levenshtein_distance(unknown, prop);
-            // Only suggest if distance is reasonable
             if dist <= 3 && dist < unknown.len() {
                 Some((*prop, dist))
             } else {

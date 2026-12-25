@@ -15,7 +15,6 @@ impl Autocomplete {
     fn render_input(&self, ctx: &mut RenderContext) -> Color {
         let area = ctx.area;
 
-        // Render input box
         let input_width = area.width;
         for x in 0..input_width {
             ctx.set(x, 0, Cell::new(' ').bg(self.input_bg));
@@ -79,7 +78,6 @@ impl Autocomplete {
                     (input_fg, self.dropdown_bg)
                 };
 
-                // Fill background
                 for x in 0..input_width {
                     ctx.set(x, y, Cell::new(' ').bg(bg));
                 }

@@ -163,7 +163,6 @@ impl Locale {
         Locale::new("ru", "Russian")
             .native_name("Русский")
             .plural_rule(|n| {
-                // Russian has complex plural rules
                 if n % 10 == 1 && n % 100 != 11 {
                     0
                 } else if n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) {

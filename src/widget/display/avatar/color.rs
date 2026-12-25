@@ -6,7 +6,6 @@ use crate::style::Color;
 impl Avatar {
     /// Get background color (auto-generate from name if not set)
     pub(super) fn name_color(&self) -> Color {
-        // Generate color from name hash
         let hash: u32 = self
             .name
             .bytes()
@@ -14,7 +13,7 @@ impl Avatar {
         // 0..360 does not fit in a u8; keep the full range.
         let hue = (hash % 360) as u16;
 
-        // Convert HSL to RGB (simplified)
+        // HSL to RGB
         let h = f32::from(hue) / 60.0;
         let s = 0.6_f32;
         let l = 0.4_f32;

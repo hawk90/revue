@@ -244,7 +244,6 @@ fn test_theme_manager_default_is_new() {
 #[test]
 fn test_theme_manager_with_theme_invalid() {
     let manager = ThemeManager::with_theme("nonexistent");
-    // Should fall back to default
     assert_eq!(manager.current_id(), "dark");
 }
 
@@ -286,11 +285,9 @@ fn test_theme_manager_cycle_goes_to_the_next_id() {
 fn test_theme_manager_cycle_wraps() {
     let mut manager = ThemeManager::new();
     let first = manager.current_id().to_string();
-    // Cycle through all themes
     for _ in 0..manager.len() {
         manager.cycle();
     }
-    // Should be back to the first theme
     assert_eq!(manager.current_id(), first);
 }
 

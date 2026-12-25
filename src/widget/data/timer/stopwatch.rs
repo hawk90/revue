@@ -195,7 +195,6 @@ impl Stopwatch {
 
         let mut content = vstack();
 
-        // Title
         if let Some(title) = &self.title {
             content = content.child(Text::new(title).bold());
         }
@@ -258,7 +257,7 @@ impl_props_builders!(Stopwatch);
 mod tests {
     use super::*;
 
-    // KEEP HERE: accesses private field elapsed_ms
+    // In src, not tests/: `elapsed_ms` is private
     #[test]
     fn test_stopwatch_format_elapsed() {
         let mut sw = Stopwatch::new();
@@ -269,7 +268,6 @@ mod tests {
         assert_eq!(sw.format_elapsed(), "01:05");
     }
 
-    // KEEP HERE: accesses private field elapsed_ms
     #[test]
     fn test_stopwatch_elapsed_seconds() {
         let mut sw = Stopwatch::new();

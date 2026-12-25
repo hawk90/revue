@@ -200,15 +200,12 @@ impl ProfilerInner {
             return;
         }
 
-        // Update stats
         let stats = self.stats.entry(name.to_string()).or_default();
         stats.record(duration);
 
-        // Add to recent
         self.recent
             .push(Timing::new(name, duration, Instant::now()));
 
-        // Trim if needed
         if self.recent.len() > self.max_recent {
             self.recent.remove(0);
         }
@@ -318,7 +315,6 @@ impl Profiler {
         output.push_str("Performance Report\n");
         output.push_str("==================\n\n");
 
-        // Sort by total time descending
         let mut entries: Vec<_> = stats.into_iter().collect();
         entries.sort_by_key(|b| std::cmp::Reverse(b.1.total));
 
@@ -326,7 +322,7 @@ impl Profiler {
             "{:<30} {:>8} {:>10} {:>10} {:>10} {:>10}",
             "Operation", "Calls", "Total(ms)", "Avg(ms)", "Min(ms)", "Max(ms)"
         );
-        // The separator spans the header: it was a fixed 80 under 83 (#1534)
+        // The separator spans the header (#1534)
         let separator = "-".repeat(display_width(&header));
         output.push_str(&header);
         output.push('\n');
