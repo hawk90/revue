@@ -732,8 +732,9 @@ fn watch_cases(cases: &mut Vec<Case>) {
         const WINDOW: Duration = Duration::from_millis(1500);
         let deadline = Instant::now() + WATCH_WAIT;
         let dir = scratch();
+        // Not written before the watch: the event of such a write can still
+        // arrive, and would open the window the first save then falls into.
         let file = dir.path().join("a.css");
-        fs::write(&file, ".a{}").unwrap();
         let Some(mut hr) = watcher(dir.path(), WINDOW, deadline) else {
             return too_slow(case);
         };
